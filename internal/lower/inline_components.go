@@ -35,7 +35,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 		return nil
 	}
 	cycles := findRecursiveCycles(pkg, opts)
-	reactive := collectReactiveVars(pkg)
+	reactive := programVars(pkg)
 	onList := make(map[*ir.Component]bool, len(pkg.Components))
 	for _, c := range pkg.Components {
 		onList[c] = true
@@ -1756,6 +1756,9 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// declared a handler for.
 	for i := funcStart; i < len(*hoist.funcs); i++ {
 		(*hoist.funcs)[i].Block = substituteEventsInFunc(st.pkg, (*hoist.funcs)[i], n)
+	}
+	for _, v := range (*hoist.vars)[varStart:] {
+		substituteEventsInInit(st.pkg, v, n)
 	}
 	body = substituteSlots(st.pkg, body, n)
 	body = calleeReadsInContent(st.pkg, body, calleeProps(comp, bindings), renames, symRenames)

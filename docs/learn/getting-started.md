@@ -358,10 +358,12 @@ artifact and host in one; a `go.main` is a Go program. Same source, three
 outputs.
 
 `sngl generate` writes every build into the current directory, or into `-o`.
-`sngl run` runs the builds one after another in the order written, each
-starting when the one before exits; a served page never exits, and Ctrl-C
-stops `sngl run` altogether, so pass `--target` to run just one:
-`sngl generate --target tui` builds only that root.
+The two Go builds here would both write `model.go` there, so `sngl generate`
+refuses to and asks for one root at a time, each in a directory of its own:
+`sngl generate --target tui -o tui` builds only that root. `sngl run` runs the
+builds one after another in the order written, each starting when the one
+before exits; a served page never exits, and Ctrl-C stops `sngl run`
+altogether, so pass `--target` to run just one.
 
 `sngl build`, `sngl run` and `sngl test` build for debugging unless told
 otherwise: a C program compiles at `-O0`. `--release` changes the default of

@@ -125,8 +125,10 @@ data class Executed(
     var lastId: Long = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -463,20 +465,20 @@ fun classify(f: Failure): Failure {
     	return f
     }
     var kind = SnglFailureKind.SERVER
-    if ((c.substring(0, 7) == "SQLITE_")) {
-    	var __cse1 = c.substring(0, 15)
-    	var __cse2 = c.substring(0, 12)
-    	if (((((((c.substring(0, 17) == "SQLITE_CONSTRAINT") || (__cse1 == "SQLITE_MISMATCH")) || (__cse2 == "SQLITE_RANGE")) || (c.substring(0, 13) == "SQLITE_TOOBIG")) || (__cse2 == "SQLITE_ERROR")) || (__cse1 == "SQLITE_READONLY"))) {
+    if ((run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (7).coerceIn(__a, __s.length)) } == "SQLITE_")) {
+    	var __cse1 = run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (15).coerceIn(__a, __s.length)) }
+    	var __cse2 = run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (12).coerceIn(__a, __s.length)) }
+    	if (((((((run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (17).coerceIn(__a, __s.length)) } == "SQLITE_CONSTRAINT") || (__cse1 == "SQLITE_MISMATCH")) || (__cse2 == "SQLITE_RANGE")) || (run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (13).coerceIn(__a, __s.length)) } == "SQLITE_TOOBIG")) || (__cse2 == "SQLITE_ERROR")) || (__cse1 == "SQLITE_READONLY"))) {
     		kind = SnglFailureKind.REQUEST
     	} else {
-    		var __cse0 = c.substring(0, 11)
+    		var __cse0 = run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (11).coerceIn(__a, __s.length)) }
     		if (((__cse0 == "SQLITE_AUTH") || (__cse0 == "SQLITE_PERM"))) {
     			kind = SnglFailureKind.AUTH
     		} else {
-    			if (((c.substring(0, 15) == "SQLITE_CANTOPEN") || (c.substring(0, 13) == "SQLITE_NOTADB"))) {
+    			if (((run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (15).coerceIn(__a, __s.length)) } == "SQLITE_CANTOPEN") || (run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (13).coerceIn(__a, __s.length)) } == "SQLITE_NOTADB"))) {
     				kind = SnglFailureKind.TRANSPORT
     			} else {
-    				if ((c.substring(0, 16) == "SQLITE_INTERRUPT")) {
+    				if ((run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (16).coerceIn(__a, __s.length)) } == "SQLITE_INTERRUPT")) {
     					kind = SnglFailureKind.CANCELLED
     				}
     			}
@@ -484,7 +486,7 @@ fun classify(f: Failure): Failure {
     	}
     } else {
     	if ((c.length == 5)) {
-    		var class__l0 = c.substring(0, 2)
+    		var class__l0 = run { val __s = c; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (2).coerceIn(__a, __s.length)) }
     		if ((class__l0 == "08")) {
     			kind = SnglFailureKind.TRANSPORT
     		} else {
@@ -1165,4 +1167,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:43cddadde92d1efa08d9f249e4595832
+pass sha256:0120823b71d1d6aec1b9b817a52c8b8e

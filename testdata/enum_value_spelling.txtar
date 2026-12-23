@@ -879,8 +879,10 @@ data class Look(
     var weight: SnglFontWeight = SnglFontWeight.UNSET
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1242,6 +1244,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:8ae1db976a1965d7caaf969010b6974d
 -- run/kotlin/android --
-pass sha256:6b53e18f27277fc6460f1d4b144c5cce
+pass sha256:f6dcce8f4912e78fd1032724b247f4e3
 -- run/none/html --
 pass sha256:fbc63f7f9b240c2c68aab5c594d600b7

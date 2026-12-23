@@ -1,0 +1,401 @@
+# A float32 as text is the fewest digits that read back as one, in a view, a
+# constant, a translation and a failed assertion. Kotlin did not compile it, and html, C and
+# the interpreter wrote the digits of the double holding it.
+
+sngl test --platform=none app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! sngl test --platform=none bad.sngl
+stdout 'wanted 0.2, got 0.1 \(c.tenth\)'
+
+sngl test --platform=html app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! sngl test --platform=html bad.sngl
+stdout 'wanted 0.2, got 0.1 \(c.tenth\)'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! sngl test --platform=bubbletea bad.sngl
+stdout 'wanted 0.2, got 0.1 \(c.tenth\)'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! sngl test --platform=fyne bad.sngl
+stdout 'wanted 0.2, got 0.1 \(c.tenth\)'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! sngl test --platform=gtk4 bad.sngl
+stdout 'wanted 0.2, got 0.1 \(c.tenth\)'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! sngl test --target cgtk4 bad.sngl
+stdout 'wanted 0.2, got 0.1 \(c.tenth\)'
+
+sngl test --platform=android app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! sngl test --platform=android bad.sngl
+stdout 'wanted 0.2, got 0.1 \(c.tenth\)'
+
+-- app.sngl --
+import i18n "sngl:i18n"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+const third = float32(1) / float32(3)
+
+component page ui.node {
+    var half float32 = float32(1.5)
+    var tenth float32 = float32(0.1)
+    var whole float32 = float32(3)
+    var wide float = 0.1
+
+    func said() => $"is {tenth}"
+    func many() => i18n.format(`{n, plural, one{one} other{{n} of them}}`, {n=tenth})
+
+    ui.text #all(value="{half} {tenth} {whole} {wide}")
+}
+
+func testText(t test.Test, p page) {
+    t.assert(p.all.value == "1.5 0.1 3 0.1")
+    p.tenth = p.tenth + float32(0.2)
+    t.assert(string(p.tenth) == "0.3")
+    p.wide = 0.1 + 0.2
+    t.assert(string(p.wide) == "0.30000000000000004")
+}
+
+func testTranslated(t test.Test, p page) {
+    t.setContext(i18n.locale, "en")
+    t.assert(p.said() == "is 0.1")
+    t.assert(p.many() == "0.1 of them")
+    p.tenth = float32(1)
+    t.assert(p.many() == "one")
+}
+
+func testConst(t test.Test) {
+    t.assert("{third}" == "0.33333334")
+    t.assert("{float32(0.1)}" == "0.1")
+}
+
+func testSmall(t test.Test, p page) {
+    p.tenth = float32(0.0625)
+    p.half = -p.tenth
+    t.assert("{p.half} {p.tenth}" == "-0.0625 0.0625")
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- bad.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var tenth float32 = float32(0.1)
+
+    ui.text(value="{tenth}")
+}
+
+func testTenth(t test.Test, c page) {
+    t.assert(c.tenth == float32(0.2))
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:604959f9c7859ff8d77f74cc0595a06a
+{
+  "results": [
+    {
+      "Desc": "Const",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:47f4332c0995f44da6c97a5852a3197d
+{
+  "results": [
+    {
+      "Desc": "Small",
+      "Passed": true
+    },
+    {
+      "Desc": "Text",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/bad.sngl/page/1 --
+sha256:b2bf8234f868105f5823d535eb837950
+{
+  "results": [
+    {
+      "Desc": "Tenth",
+      "Error": "assert failed: wanted 0.2, got 0.1 (c.tenth)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+      ]
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/_/1 --
+sha256:84158d5550f722f7e5cf1d8a0fea6fc7
+{
+  "results": [
+    {
+      "Desc": "Const",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:391364a409aa29c2994c4e538304a19a
+{
+  "results": [
+    {
+      "Desc": "Small",
+      "Passed": true
+    },
+    {
+      "Desc": "Text",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/bad.sngl/page/1 --
+sha256:8265b7e824df3c3575d7f1160fd7900c
+{
+  "results": [
+    {
+      "Desc": "Tenth",
+      "Error": "assert failed: wanted 0.2, got 0.1 (c.tenth)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+      ]
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/_/1 --
+sha256:40630ff4b507e9ae85dcd1597ea5e3b9
+{
+  "results": [
+    {
+      "Desc": "Const",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:c1948b624ac5f69c80ada387eb1d838b
+{
+  "results": [
+    {
+      "Desc": "Small",
+      "Passed": true
+    },
+    {
+      "Desc": "Text",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/bad.sngl/page/1 --
+sha256:60e110c5a74fc5713f0eca1bc06a9487
+{
+  "results": [
+    {
+      "Desc": "Tenth",
+      "Error": "assert failed: wanted 0.2, got 0.1 (c.tenth)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+      ]
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/_/1 --
+sha256:bf336c4e9f9b3d38b84fa43832fdfa5e
+{
+  "results": [
+    {
+      "Desc": "Const",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:28b37ff1ec53157a238c9548ee7dafcf
+{
+  "results": [
+    {
+      "Desc": "Text",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    },
+    {
+      "Desc": "Small",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/bad.sngl/page/1 --
+sha256:d72c2415525e525a6e9e7f3353542295
+{
+  "results": [
+    {
+      "Desc": "Tenth",
+      "Error": "assert failed: wanted 0.2, got 0.1 (c.tenth)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+      ]
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/_/1 --
+sha256:0e0ac2a4b5b8c3c9a4ba587e5b1b5e1e
+{
+  "results": [
+    {
+      "Desc": "Const",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:b86103ad34f132336f91afdb4d5d5715
+{
+  "results": [
+    {
+      "Desc": "Small",
+      "Passed": true
+    },
+    {
+      "Desc": "Text",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/bad.sngl/page/1 --
+sha256:77046b24c350a9a2c83c3dd4043aefb4
+{
+  "results": [
+    {
+      "Desc": "Tenth",
+      "Error": "assert failed: wanted 0.2, got 0.1 (c.tenth)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+      ]
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/_/1 --
+sha256:0387b512969f1d2efca53204043c8dd8
+{
+  "results": [
+    {
+      "Desc": "Const",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:bee62db3aebad70de0e01fbc01175e7c
+{
+  "results": [
+    {
+      "Desc": "Small",
+      "Passed": true
+    },
+    {
+      "Desc": "Text",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/bad.sngl/page/1 --
+sha256:ea5c2c2d61128050b0a2cae73b0688f9
+{
+  "results": [
+    {
+      "Desc": "Tenth",
+      "Error": "assert failed: wanted 0.2, got 0.1 (c.tenth)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 0.2, got 0.1 (c.tenth)"
+      ]
+    }
+  ]
+}

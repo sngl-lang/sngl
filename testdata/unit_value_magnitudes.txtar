@@ -671,8 +671,10 @@ data class Measurement(
     val rem: Double = 0.0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -817,6 +819,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:2ddead6c8964b15cc61c6dbad986652b
 -- run/kotlin/android --
-pass sha256:e45fa6e1bafee1175105423d596253ce
+pass sha256:81d0a1d448a63a5fd569f66199bd8619
 -- run/none/html --
 pass sha256:8da9195ef7f59c65947c071e6c46de98

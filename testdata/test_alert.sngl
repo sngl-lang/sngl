@@ -27,9 +27,12 @@ func testErrorIsANoOpInTests(t Test, c main) {
     Alert.error("some error")
 }
 
-func testConfirmReturnsTrueInTests(t Test, c main) {
+func testConfirmAnswersAsTheTestSays(t Test, c main) {
     c.confirmed = Alert.confirm("Are you sure?")
-    t.assert(c.confirmed == true)
+    t.assert(c.confirmed == false)
+    t.setContext(answer, func(message string) => message == "Are you sure?")
+    c.confirmed = Alert.confirm("Are you sure?")
+    t.assert(c.confirmed)
 }
 
 func testPickReturnsMockPath(t Test, c main) {

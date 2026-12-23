@@ -72,7 +72,7 @@ func testProd(t test.Test) {
     t.assert(retries == 5)
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:f57c00764acf15c668fa8b70f9df2f48
+sha256:9db33cd808e815ccd008880716b88e4a
 {
   "results": [
     {

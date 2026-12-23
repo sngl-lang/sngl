@@ -551,9 +551,9 @@ func TestAControlInsideAScrollIsPressed(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.taps == 0)) { t.Errorf("assert failed: %s", "(c.taps == 0)") }
+	if !((c.taps == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.taps)", 0, c.taps) }
 	c.tapClick()
-	if !((c.taps == 1)) { t.Errorf("assert failed: %s", "(c.taps == 1)") }
+	if !((c.taps == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.taps)", 1, c.taps) }
 }
 
 
@@ -653,9 +653,9 @@ func TestAControlInsideAScrollIsPressed(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.taps == 0)) { t.Errorf("assert failed: %s", "(c.taps == 0)") }
+	if !((c.taps == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.taps)", 0, c.taps) }
 	c.tapClick()
-	if !((c.taps == 1)) { t.Errorf("assert failed: %s", "(c.taps == 1)") }
+	if !((c.taps == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.taps)", 1, c.taps) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3940,8 +3940,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4209,9 +4211,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.taps == 0)", (c.taps == 0))
+        if (!((c.taps == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.taps) + " (c.taps)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.taps == 1)", (c.taps == 1))
+        if (!((c.taps == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.taps) + " (c.taps)")
     }
 
 }
@@ -4321,17 +4323,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7a25289b1dcdaabb6ba5266bb05cae11
+pass sha256:131cbe00815119f78b0b528d37c61042
 -- run/go/fyne --
-pass sha256:4a409d09e48f6d87f2f29a2d0722b84d
+pass sha256:cb2099f0b5c2ca72cdd234e9dc299a65
 -- run/go/gtk4 --
 pass sha256:8ea6fd0430fd017b7d9549c2f74ce692
 -- run/kotlin/android --
-pass sha256:a73903e8cb0cbe87d8fd82284216f113
+pass sha256:2094f0e68c7e457a296b5958f1f26740
 -- run/none/html --
 pass sha256:e088cf16a3a9332dff8eca4f5b2175a7
 -- testrun/html/none/component_scroll.sngl/main/1 --
-sha256:6e28f3c23d1f025f6aac19a67bcdf670
+sha256:5eceadcdb3e00035be0823415011989a
 {
   "results": [
     {

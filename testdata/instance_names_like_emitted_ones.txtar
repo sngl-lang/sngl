@@ -529,7 +529,7 @@ func TestBump(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((c.parent == 2)) { t.Errorf("assert failed: %s", "(c.parent == 2)") }
+	if !((c.parent == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.parent)", 2, c.parent) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3961,6 +3961,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:0c54f56668a35b8a3eeec9fd3b7f33bc
+pass sha256:aeed6abac32f037356eb758a9dd17dda
 -- run/go/gtk4 --
 pass sha256:e9525e62f45bdacaaa8bf688cdc2e073

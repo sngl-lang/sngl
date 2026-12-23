@@ -200,12 +200,12 @@ func TestShown(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((Show__int(c.n) == "<1>")) { t.Errorf("assert failed: %s", "(Show__int(c.n) == \"<1>\")") }
-	if !((Show__Point(c.p) == "<(1, 2)>")) { t.Errorf("assert failed: %s", "(Show__Point(c.p) == \"<(1, 2)>\")") }
-	if !((fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == "7")) { t.Errorf("assert failed: %s", "(fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == \"7\")") }
+	if !((Show__int(c.n) == "<1>")) { t.Errorf("assert failed: wanted %q, got %q (c.int.value)", "<1>", Show__int(c.n)) }
+	if !((Show__Point(c.p) == "<(1, 2)>")) { t.Errorf("assert failed: wanted %q, got %q (c.point.value)", "<(1, 2)>", Show__Point(c.p)) }
+	if !((fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == "7")) { t.Errorf("assert failed: wanted %q, got %q (c.key.value)", "7", fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)}))) }
 	c.growClick()
-	if !((Show__int(c.n) == "<2>")) { t.Errorf("assert failed: %s", "(Show__int(c.n) == \"<2>\")") }
-	if !((fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == "8")) { t.Errorf("assert failed: %s", "(fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == \"8\")") }
+	if !((Show__int(c.n) == "<2>")) { t.Errorf("assert failed: wanted %q, got %q (c.int.value)", "<2>", Show__int(c.n)) }
+	if !((fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == "8")) { t.Errorf("assert failed: wanted %q, got %q (c.key.value)", "8", fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)}))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -261,8 +261,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -349,12 +351,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(show__int(c.n) == \"<1>\")", (show__int(c.n) == "<1>"))
-        org.junit.Assert.assertTrue("(show__Point(c.p) == \"<(1, 2)>\")", (show__Point(c.p) == "<(1, 2)>"))
-        org.junit.Assert.assertTrue("(keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == \"7\")", (keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == "7"))
+        if (!((show__int(c.n) == "<1>"))) org.junit.Assert.fail("assert failed: wanted \"" + ("<1>").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (show__int(c.n)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.int.value)")
+        if (!((show__Point(c.p) == "<(1, 2)>"))) org.junit.Assert.fail("assert failed: wanted \"" + ("<(1, 2)>").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (show__Point(c.p)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.point.value)")
+        if (!((keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == "7"))) org.junit.Assert.fail("assert failed: wanted \"" + ("7").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (keyOf__int_Slot(Slot(key = (c.n + 6))).toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.key.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("grow")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(show__int(c.n) == \"<2>\")", (show__int(c.n) == "<2>"))
-        org.junit.Assert.assertTrue("(keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == \"8\")", (keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == "8"))
+        if (!((show__int(c.n) == "<2>"))) org.junit.Assert.fail("assert failed: wanted \"" + ("<2>").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (show__int(c.n)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.int.value)")
+        if (!((keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == "8"))) org.junit.Assert.fail("assert failed: wanted \"" + ("8").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (keyOf__int_Slot(Slot(key = (c.n + 6))).toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.key.value)")
     }
 
 }
@@ -445,8 +447,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:bcc39e27a2f8f0c27d82894677f50eca
+pass sha256:3dc4d35045b687dcbd2f2a2082ec44d1
 -- run/kotlin/android --
-pass sha256:5fb9820ccd198ed1b88c3a39bd3dc286
+pass sha256:6bd13a0ca0d535bf92407c81835cf8d9
 -- run/none/html --
 pass sha256:55ccb43b7bcbe84b798fdbf3e3af86a4

@@ -632,10 +632,10 @@ func TestProgramMovesTheThumb(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.level == 0.25)) { t.Errorf("assert failed: %s", "(c.level == 0.25)") }
+	if !((c.level == 0.25)) { t.Errorf("assert failed: wanted %v, got %v (c.level)", 0.25, c.level) }
 	c.level = 1.5
-	if !((c.level == 1.5)) { t.Errorf("assert failed: %s", "(c.level == 1.5)") }
-	if !((c.seen == "none")) { t.Errorf("assert failed: %s", "(c.seen == \"none\")") }
+	if !((c.level == 1.5)) { t.Errorf("assert failed: wanted %v, got %v (c.level)", 1.5, c.level) }
+	if !((c.seen == "none")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "none", c.seen) }
 }
 
 func TestCommitCarriesTheValue(t *testing.T) {
@@ -643,8 +643,8 @@ func TestCommitCarriesTheValue(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.change__trigger__inst0(0.75)
-	if !((c.seen == "picked 0.75")) { t.Errorf("assert failed: %s", "(c.seen == \"picked 0.75\")") }
-	if !((c.level == 0.75)) { t.Errorf("assert failed: %s", "(c.level == 0.75)") }
+	if !((c.seen == "picked 0.75")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "picked 0.75", c.seen) }
+	if !((c.level == 0.75)) { t.Errorf("assert failed: wanted %v, got %v (c.level)", 0.75, c.level) }
 }
 
 
@@ -774,11 +774,11 @@ func TestProgramMovesTheThumb(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.level == 0.25)) { t.Errorf("assert failed: %s", "(c.level == 0.25)") }
+	if !((c.level == 0.25)) { t.Errorf("assert failed: wanted %v, got %v (c.level)", 0.25, c.level) }
 	c.level = 1.5
 	c.__wrote_level()
-	if !((c.level == 1.5)) { t.Errorf("assert failed: %s", "(c.level == 1.5)") }
-	if !((c.seen == "none")) { t.Errorf("assert failed: %s", "(c.seen == \"none\")") }
+	if !((c.level == 1.5)) { t.Errorf("assert failed: wanted %v, got %v (c.level)", 1.5, c.level) }
+	if !((c.seen == "none")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "none", c.seen) }
 }
 
 func TestCommitCarriesTheValue(t *testing.T) {
@@ -786,8 +786,8 @@ func TestCommitCarriesTheValue(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.change__trigger__inst0(0.75)
-	if !((c.seen == "picked 0.75")) { t.Errorf("assert failed: %s", "(c.seen == \"picked 0.75\")") }
-	if !((c.level == 0.75)) { t.Errorf("assert failed: %s", "(c.level == 0.75)") }
+	if !((c.seen == "picked 0.75")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "picked 0.75", c.seen) }
+	if !((c.level == 0.75)) { t.Errorf("assert failed: wanted %v, got %v (c.level)", 0.75, c.level) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3761,8 +3761,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4036,13 +4038,13 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.level == 0.25)", (c.level == 0.25))
+        if (!((c.level == 0.25))) org.junit.Assert.fail("assert failed: wanted " + _snglFloatStr(0.25) + ", got " + _snglFloatStr(c.level) + " (c.level)")
         composeTestRule.runOnUiThread {
             c.level = 1.5
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.level == 1.5)", (c.level == 1.5))
-        org.junit.Assert.assertTrue("(c.seen == \"none\")", (c.seen == "none"))
+        if (!((c.level == 1.5))) org.junit.Assert.fail("assert failed: wanted " + _snglFloatStr(1.5) + ", got " + _snglFloatStr(c.level) + " (c.level)")
+        if (!((c.seen == "none"))) org.junit.Assert.fail("assert failed: wanted \"" + ("none").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
     }
 
     @Test fun testCommitCarriesTheValue() {
@@ -4051,8 +4053,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetProgress) and (androidx.compose.ui.test.hasTestTag("s") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("s")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it((0.75).toFloat()) }; composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.seen == \"picked 0.75\")", (c.seen == "picked 0.75"))
-        org.junit.Assert.assertTrue("(c.level == 0.75)", (c.level == 0.75))
+        if (!((c.seen == "picked 0.75"))) org.junit.Assert.fail("assert failed: wanted \"" + ("picked 0.75").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
+        if (!((c.level == 0.75))) org.junit.Assert.fail("assert failed: wanted " + _snglFloatStr(0.75) + ", got " + _snglFloatStr(c.level) + " (c.level)")
     }
 
 }
@@ -4160,17 +4162,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:37d0bb85700c15a7d14e40d979e2a507
+pass sha256:819b5627ff889fe7440d13525d5468fa
 -- run/go/fyne --
-pass sha256:be52bf6f2ec172dddeed7431bd87e3bd
+pass sha256:719d87d1bf6846ac3e48b03e8f80f802
 -- run/go/gtk4 --
 pass sha256:d3b329dd01ea0ff8d874551b47fb7c84
 -- run/kotlin/android --
-pass sha256:f865a6e3a25905baa8943c0f2f3af1f2
+pass sha256:a1dc03266366efb86cbae8c55b27694b
 -- run/none/html --
 pass sha256:21395b9ed04333a08fc222fe763c9853
 -- testrun/html/none/component_slider.sngl/main/1 --
-sha256:07dc2cc84edea3608a61f54785301c2c
+sha256:c58a9a5d72e9b1526880be4fc7c8aa2e
 {
   "results": [
     {

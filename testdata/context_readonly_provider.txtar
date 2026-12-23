@@ -167,10 +167,10 @@ func TestTheProviderFollowsItsState(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.saidClick()
-	if !((c.heard__inst0 == "quiet")) { t.Errorf("assert failed: %s", "(c.heard__inst0 == \"quiet\")") }
+	if !((c.heard__inst0 == "quiet")) { t.Errorf("assert failed: wanted %q, got %q (c.s.heard)", "quiet", c.heard__inst0) }
 	c.loudClick()
 	c.saidClick()
-	if !((c.heard__inst0 == "loud")) { t.Errorf("assert failed: %s", "(c.heard__inst0 == \"loud\")") }
+	if !((c.heard__inst0 == "loud")) { t.Errorf("assert failed: wanted %q, got %q (c.s.heard)", "loud", c.heard__inst0) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -216,8 +216,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -780,10 +782,10 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("said")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.heard__inst0 == \"quiet\")", (c.heard__inst0 == "quiet"))
+        if (!((c.heard__inst0 == "quiet"))) org.junit.Assert.fail("assert failed: wanted \"" + ("quiet").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.heard__inst0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.s.heard)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("loud")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("said")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.heard__inst0 == \"loud\")", (c.heard__inst0 == "loud"))
+        if (!((c.heard__inst0 == "loud"))) org.junit.Assert.fail("assert failed: wanted \"" + ("loud").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.heard__inst0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.s.heard)")
     }
 
 }
@@ -1380,8 +1382,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:33e01a81ba71406f494b2d4236d51929
+pass sha256:e4e0e93ceda8168fe935b7bb05445ed1
 -- run/kotlin/android --
-pass sha256:8de7b512c7caa5e0e0f3c7895670a136
+pass sha256:9c0dd7a78f1dfadf7337c9fbbc609cab
 -- run/none/html --
 pass sha256:299e783a6ed4cdaf184a66869efa4374

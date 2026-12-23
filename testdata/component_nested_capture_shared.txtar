@@ -636,7 +636,7 @@ func TestTwoInstantiationsShareOneCapturedVar(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.count == 11)) { t.Errorf("assert failed: %s", "(c.count == 11)") }
+	if !((c.count == 11)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 11, c.count) }
 }
 
 
@@ -863,7 +863,7 @@ func TestTwoInstantiationsShareOneCapturedVar(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.count == 11)) { t.Errorf("assert failed: %s", "(c.count == 11)") }
+	if !((c.count == 11)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 11, c.count) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3957,8 +3957,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4036,7 +4038,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.count == 11)", (c.count == 11))
+        if (!((c.count == 11))) org.junit.Assert.fail("assert failed: wanted " + (11) + ", got " + (c.count) + " (c.count)")
     }
 
 }
@@ -4180,17 +4182,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f0b5ea8f74c3fbcdfa8f9d8391562b90
+pass sha256:74b09e22b0793a5a3d362978b9209f02
 -- run/go/fyne --
-pass sha256:ae45cc8c2821f1a322d3e00ff5e1f12d
+pass sha256:5a2e51823732524426c54f9b2da5e3fe
 -- run/go/gtk4 --
 pass sha256:a98aba31fff495b046c873c46d76d317
 -- run/kotlin/android --
-pass sha256:90f8814c456f1f7e9f75b1eeb29f9518
+pass sha256:bfa3214acbf25715ed9d32cc129d6188
 -- run/none/html --
 pass sha256:a6eafd59488da756123b26a55c3e4e27
 -- testrun/html/none/component_nested_capture_shared.sngl/main/1 --
-sha256:74b71a70c026428b4aa416edbebb1058
+sha256:4120812dc88306ccdac76f3ff03f2f65
 {
   "results": [
     {

@@ -291,7 +291,7 @@ window.__sngl_boot = () => {
       ;
       if (markup.indexOf(p) < 0) {
         ;
-        t.assertTrue(markup === p, "(markup === p)");
+        if (!(markup === p)) t.error("assert failed: wanted " + JSON.stringify(markup) + " (markup), got " + JSON.stringify(p) + " (p)");
       }
       ;
     }
@@ -1110,9 +1110,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:747d771539437d4f9a648ac36089d51d
+pass sha256:5df80d7a4d9d36188131c6959fe27204
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
-sha256:fe00d701ade5033a19f271df20c32d92
+sha256:2b4dce578174f4de0d08a36571eded81
 {
   "results": [
     {

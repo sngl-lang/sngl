@@ -762,11 +762,11 @@ func TestShadow(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.boxChange(true)
-	if !((c.on == true)) { t.Errorf("assert failed: %s", "(c.on == true)") }
+	if !((c.on == true)) { t.Errorf("assert failed: wanted %v (c.on), got %v (true)", c.on, true) }
 	c.fieldInput("q")
-	if !((c.v__r0 == "x!")) { t.Errorf("assert failed: %s", "(c.v__r0 == \"x!\")") }
+	if !((c.v__r0 == "x!")) { t.Errorf("assert failed: wanted %q, got %q (c.v)", "x!", c.v__r0) }
 	c.swChange(true)
-	if !((c.seen == "true true")) { t.Errorf("assert failed: %s", "(c.seen == \"true true\")") }
+	if !((c.seen == "true true")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "true true", c.seen) }
 }
 
 
@@ -1044,11 +1044,11 @@ func TestShadow(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.boxChange(true)
-	if !((c.on == true)) { t.Errorf("assert failed: %s", "(c.on == true)") }
+	if !((c.on == true)) { t.Errorf("assert failed: wanted %v (c.on), got %v (true)", c.on, true) }
 	c.fieldInput("q")
-	if !((c.v == "x!")) { t.Errorf("assert failed: %s", "(c.v == \"x!\")") }
+	if !((c.v == "x!")) { t.Errorf("assert failed: wanted %q, got %q (c.v)", "x!", c.v) }
 	c.swChange(true)
-	if !((c.seen == "true true")) { t.Errorf("assert failed: %s", "(c.seen == \"true true\")") }
+	if !((c.seen == "true true")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "true true", c.seen) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4216,8 +4216,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4612,11 +4614,11 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("box") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("box")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.on == true)", (c.on == true))
+        if (!((c.on == true))) org.junit.Assert.fail("assert failed: wanted " + (c.on) + " (c.on), got " + (true) + " (true)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("field")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString("q")) }; composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.v == \"x!\")", (c.v == "x!"))
+        if (!((c.v == "x!"))) org.junit.Assert.fail("assert failed: wanted \"" + ("x!").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.v).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.v)")
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("sw") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("sw")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.seen == \"true true\")", (c.seen == "true true"))
+        if (!((c.seen == "true true"))) org.junit.Assert.fail("assert failed: wanted \"" + ("true true").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
     }
 
 }
@@ -4758,12 +4760,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:5ae64f32414a90ecce3ffdf813012bec
+pass sha256:b7d4eb7ef1be94e44004cde84898252d
 -- run/go/fyne --
-pass sha256:2b21b939b88d9bc03df379b28f4d99d9
+pass sha256:d228a950662d1e19d3547d8eb1f83b53
 -- run/go/gtk4 --
 pass sha256:485ec8c79342d1ec9fc57eb6af7845f0
 -- run/kotlin/android --
-pass sha256:d6eb20f798e26f936a4642b0a0b3ec8a
+pass sha256:a99079724391c4e1fb746db55b0eaa72
 -- run/none/html --
 pass sha256:5bfa7a17d40899bbcbe18263add60390

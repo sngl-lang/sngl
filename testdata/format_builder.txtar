@@ -47,6 +47,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -114,13 +115,13 @@ func __fmt0(__v0 Tag, __v1 Tag, __v2 bool, __v3 string) string {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
+	if (pad == "0") && (snglstring.Substring(text, 0, 1) == "-") {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
-	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
+	digits := snglstring.Substring(text, utf8.RuneCountInString(sign), utf8.RuneCountInString(text))
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
 		fill = (fill + pad)
@@ -190,9 +191,11 @@ func TestBuilt(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((__fmt0(c.tag, c.tag, true, _fill(fmt.Sprint(c.n), 2, " ")) == "#go and #GO,  3")) { t.Errorf("assert failed: %s", "(__fmt0(c.tag, c.tag, true, _fill(fmt.Sprint(c.n), 2, \" \")) == \"#go and #GO,  3\")") }
+	__left0 := __fmt0(c.tag, c.tag, true, _fill(fmt.Sprint(c.n), 2, " "))
+	if !((__left0 == "#go and #GO,  3")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "#go and #GO,  3", __left0) }
 	c.renameClick()
-	if !((__fmt0(c.tag, c.tag, true, _fill(fmt.Sprint(c.n), 2, " ")) == "#sngl and #SNGL,  3")) { t.Errorf("assert failed: %s", "(__fmt0(c.tag, c.tag, true, _fill(fmt.Sprint(c.n), 2, \" \")) == \"#sngl and #SNGL,  3\")") }
+	__left1 := __fmt0(c.tag, c.tag, true, _fill(fmt.Sprint(c.n), 2, " "))
+	if !((__left1 == "#sngl and #SNGL,  3")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "#sngl and #SNGL,  3", __left1) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -249,8 +252,10 @@ class Builder {
     override fun toString() = "Builder()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -311,8 +316,8 @@ fun __fmt0(__v0: Tag, __v1: Tag, __v2: Boolean, __v3: String): String {
 }
 
 fun _fill(text: String, width: Int, pad: String): String {
-    var sign = (if (((pad == "0") && (text.substring(0, 1) == "-"))) "-" else "")
-    var digits = text.substring(sign.length, text.length)
+    var sign = (if (((pad == "0") && (run { val __s = text; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (1).coerceIn(__a, __s.length)) } == "-"))) "-" else "")
+    var digits = run { val __s = text; val __a = (sign.length).coerceIn(0, __s.length); __s.substring(__a, (text.length).coerceIn(__a, __s.length)) }
     var fill = ""
     while (((pad != "") && (((sign.length + fill.length) + digits.length) < width))) {
     	fill = (fill + pad)
@@ -347,9 +352,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(__fmt0(c.tag, c.tag, true, _fill(c.n.toString(), 2, \" \")) == \"#go and #GO,  3\")", (__fmt0(c.tag, c.tag, true, _fill(c.n.toString(), 2, " ")) == "#go and #GO,  3"))
+        var __left0 = __fmt0(c.tag, c.tag, true, _fill(c.n.toString(), 2, " "))
+        if (!((__left0 == "#go and #GO,  3"))) org.junit.Assert.fail("assert failed: wanted \"" + ("#go and #GO,  3").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.out.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("rename")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(__fmt0(c.tag, c.tag, true, _fill(c.n.toString(), 2, \" \")) == \"#sngl and #SNGL,  3\")", (__fmt0(c.tag, c.tag, true, _fill(c.n.toString(), 2, " ")) == "#sngl and #SNGL,  3"))
+        var __left1 = __fmt0(c.tag, c.tag, true, _fill(c.n.toString(), 2, " "))
+        if (!((__left1 == "#sngl and #SNGL,  3"))) org.junit.Assert.fail("assert failed: wanted \"" + ("#sngl and #SNGL,  3").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left1).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.out.value)")
     }
 
 }
@@ -415,7 +422,7 @@ window.__sngl_boot = () => {
   }
   function _fill(text, width, pad) {
     let sign = pad === "0" && text.substring(0, 1) === "-" ? "-" : "";
-    let digits = text.substring(sign.length, text.length);
+    let digits = ((s, a, b) => a < b ? s.substring(a, b) : "")(text, sign.length, text.length);
     let fill = "";
     while (pad !== "" && sign.length + fill.length + digits.length < width) {
       ;
@@ -445,8 +452,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:59519b16a909c05bb3947066cf20b9de
+pass sha256:ea6ef2ff3aa7b8ae0fdc4cf67180d503
 -- run/kotlin/android --
-pass sha256:3d2da1be050ffe98d960103c5a294fc4
+pass sha256:8bd36dcdb8a9261acbf7bf970dc64e85
 -- run/none/html --
-pass sha256:08833b04b1fe3711a8359eb264630a19
+pass sha256:c12233e7e2413c00fb3c38768fef4529

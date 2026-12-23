@@ -12,7 +12,7 @@ import . "sngl:test"
 // or hides the popover panel.
 component main node {
     var visible = false
-    popover(open=visible, position="bottom", openOn="click") {
+    popover(open=&visible, position="bottom", openOn="click") {
         button(text="toggle")
     }
 }
@@ -519,11 +519,11 @@ func TestPopoverOpenToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 	c.visible = true
-	if !((c.visible == true)) { t.Errorf("assert failed: %s", "(c.visible == true)") }
+	if !((c.visible == true)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (true)", c.visible, true) }
 	c.visible = false
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 }
 
 
@@ -570,6 +570,10 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
+func (m *Model) __n0_open_handler(__open bool) {
+	m.visible = __open
+}
+
 func (m *Model) __n1_click_handler() {
 }
 
@@ -610,11 +614,11 @@ func TestPopoverOpenToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 	c.visible = true
-	if !((c.visible == true)) { t.Errorf("assert failed: %s", "(c.visible == true)") }
+	if !((c.visible == true)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (true)", c.visible, true) }
 	c.visible = false
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3454,6 +3458,17 @@ func __wrote_visible() {
 	}()))
 }
 
+func __n0_closed_handler() {
+	m.visible = false
+	cgo.GtkWidgetSetVisible((cgo.PGtkWidget)(unsafe.Pointer(m.__n0)), cgo.CGboolean(func() int {
+		if m.visible {
+			return 1
+		} else {
+			return 0
+		}
+	}()))
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -3475,6 +3490,7 @@ func snglBuild() {
 	}()))
 	cgo.GtkPopoverSetAutohide((cgo.PGtkPopover)(unsafe.Pointer(m.__n0)), cgo.CGboolean(1))
 	_applyLook(m.__n0, Look{})
+	_rtSignalConnect(m.__n0, "closed", __n0_closed_handler)
 	m.__n1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "toggle")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
@@ -3570,8 +3586,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3660,17 +3678,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.visible == false)", (c.visible == false))
+        if (!((c.visible == false))) org.junit.Assert.fail("assert failed: wanted " + (c.visible) + " (c.visible), got " + (false) + " (false)")
         composeTestRule.runOnUiThread {
             c.visible = true
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.visible == true)", (c.visible == true))
+        if (!((c.visible == true))) org.junit.Assert.fail("assert failed: wanted " + (c.visible) + " (c.visible), got " + (true) + " (true)")
         composeTestRule.runOnUiThread {
             c.visible = false
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.visible == false)", (c.visible == false))
+        if (!((c.visible == false))) org.junit.Assert.fail("assert failed: wanted " + (c.visible) + " (c.visible), got " + (false) + " (false)")
     }
 
 }
@@ -3687,7 +3705,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div style="position:relative">
+<div id="$0" style="position:relative">
   <button>
     <span>toggle</span>
   </button>
@@ -3717,22 +3735,26 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
+  var $0 = document.getElementById("$0");
+  $0.addEventListener("open", function(e) {
+    state.visible = e;
+  });
 })();
 };
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:00cf371bfe193d6ed9d3fb35768a0aee
+pass sha256:66b2bba3bcdc12b5e2242314fc4178bd
 -- run/go/fyne --
-pass sha256:fb7e368339f222bb73669c4232461c03
+pass sha256:703bee9b1adbc7f0db5c31894d9e7aae
 -- run/go/gtk4 --
-pass sha256:3dda02b4cfc244b5bf31c5629927327a
+pass sha256:ddb670cb7819a511cdb98c614d5fae22
 -- run/kotlin/android --
-pass sha256:dacb736387edb7f6e70119e9adec94ae
+pass sha256:7d80b48313b119b148a80b907b24f8fe
 -- run/none/html --
-pass sha256:6baa7c2934e5d4e1492dccafc236c59d
+pass sha256:06c383aadc2c6cd5667cc5d8cd75065d
 -- testrun/html/none/component_popover.sngl/main/1 --
-sha256:c91fd77f099564b1e3d1b25af75415b0
+sha256:1f5f658361e72cf6c8ccfb2af2f0a2b1
 {
   "results": [
     {

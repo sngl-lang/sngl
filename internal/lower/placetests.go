@@ -756,8 +756,11 @@ func (p *placement) dropCopies(held map[*ir.Var]bool) {
 					return nil
 				}
 				id, ok := ix.Operand.(*ir.Ident)
+				if !ok {
+					return nil
+				}
 				v, _ := id.Sym.In(p.pkg).(*ir.Var)
-				if !ok || !held[v] || done[v] {
+				if !held[v] || done[v] {
 					return nil
 				}
 				key, ok := ofSelf(ix.Idx, fn.Params[0])

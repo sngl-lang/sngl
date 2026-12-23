@@ -35,7 +35,9 @@ func init() {
 	// rune index — matching the interpreter and const folder.
 	regImp("string.length", []string{"unicode/utf8"}, func(a []string) string { return "utf8.RuneCountInString(" + a[0] + ")" })
 	regImp("string.indexOf", []string{"strings"}, func(a []string) string { return "strings.Index(" + a[0] + ", " + a[1] + ")" })
-	reg("string.substring", func(a []string) string { return "string([]rune(" + a[0] + ")[" + a[1] + ":" + a[2] + "])" })
+	regImp("string.substring", []string{"duckfam.us/sngl/pkg/go/snglstring"}, func(a []string) string {
+		return "snglstring.Substring(" + a[0] + ", " + a[1] + ", " + a[2] + ")"
+	})
 	// An option is a pointer, which snglparse answers; the interpreter reads
 	// the same grammar there. A base left out is 10: an intrinsic with no body
 	// is called as written.
@@ -249,13 +251,10 @@ func init() {
 	// --- color ---
 	regImp("color.hex", []string{"duckfam.us/sngl/pkg/go/snglcolor"}, func(a []string) string { return "snglcolor.Hex(" + a[0] + ")" })
 
-	// --- File ---
+	// --- Alert ---
 	// Alert.* is deliberately absent: GoIRContext.evalAlertCall owns it, so a
-	// platform can replace it (gtk4 writes to os.Stderr) and the default
-	// appends to m.toasts. An emitter here would win over both — the platform
-	// would keep declaring the "os" import for a call that no longer used it.
-	reg("File.pick", func(a []string) string { return `""` })
-	reg("File.pickFolder", func(a []string) string { return `""` })
+	// platform can replace it and the default appends to m.toasts. An emitter
+	// here would win over both.
 
 	// --- intl (locale-aware formatting) ---
 	// Each maps to the same-named entry point in the Go i18n runtime; the

@@ -124,7 +124,7 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	if lit, ok := fs.Identity.(*ir.Literal); ok && lit.Value == ir.IdentifiedByPosition {
 		fs.Identity = nil
 	}
-	if fs.Identity == nil || fs.RefElem || fs.Iter == nil {
+	if fs.Identity == nil || fs.RefElem || fs.Iter == nil || fs.ValueSym == nil && fs.Value == "_" {
 		return
 	}
 	list := fs.Iter.ExprType()

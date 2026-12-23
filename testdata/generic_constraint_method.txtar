@@ -67,6 +67,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -156,7 +157,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
+		out = (snglstring.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -236,12 +237,12 @@ func TestShown(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((Render__int("n", c.ns) == "n: <1> <2> [1, 2]")) { t.Errorf("assert failed: %s", "(Render__int(\"n\", c.ns) == \"n: <1> <2> [1, 2]\")") }
-	if !((Render__Point("p", c.ps) == "p: <(1, 2)> [(1, 2)]")) { t.Errorf("assert failed: %s", "(Render__Point(\"p\", c.ps) == \"p: <(1, 2)> [(1, 2)]\")") }
-	if !((Hex__int((c.ns[0] + 254)) == "ff")) { t.Errorf("assert failed: %s", "(Hex__int((c.ns[0] + 254)) == \"ff\")") }
+	if !((Render__int("n", c.ns) == "n: <1> <2> [1, 2]")) { t.Errorf("assert failed: wanted %q, got %q (c.ints.value)", "n: <1> <2> [1, 2]", Render__int("n", c.ns)) }
+	if !((Render__Point("p", c.ps) == "p: <(1, 2)> [(1, 2)]")) { t.Errorf("assert failed: wanted %q, got %q (c.points.value)", "p: <(1, 2)> [(1, 2)]", Render__Point("p", c.ps)) }
+	if !((Hex__int((c.ns[0] + 254)) == "ff")) { t.Errorf("assert failed: wanted %q, got %q (c.hexed.value)", "ff", Hex__int((c.ns[0] + 254))) }
 	c.growClick()
-	if !((Render__int("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]")) { t.Errorf("assert failed: %s", "(Render__int(\"n\", c.ns) == \"n: <1> <2> <3> [1, 2, 3]\")") }
-	if !((Render__Point("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]")) { t.Errorf("assert failed: %s", "(Render__Point(\"p\", c.ps) == \"p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]\")") }
+	if !((Render__int("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]")) { t.Errorf("assert failed: wanted %q, got %q (c.ints.value)", "n: <1> <2> <3> [1, 2, 3]", Render__int("n", c.ns)) }
+	if !((Render__Point("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]")) { t.Errorf("assert failed: wanted %q, got %q (c.points.value)", "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]", Render__Point("p", c.ps)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -292,8 +293,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -371,7 +374,7 @@ fun _baseText(x: Int, base: Int): String {
     var m = kotlin.math.abs(x)
     while ((m > 0)) {
     	var d = (m % base)
-    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".substring(d, (d + 1)) + out)
+    	out = (run { val __s = "0123456789abcdefghijklmnopqrstuvwxyz"; val __a = (d).coerceIn(0, __s.length); __s.substring(__a, ((d + 1)).coerceIn(__a, __s.length)) } + out)
     	m = (m / base)
     }
     return (if ((x < 0)) ("-" + out) else out)
@@ -404,12 +407,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(render__int(\"n\", c.ns) == \"n: <1> <2> [1, 2]\")", (render__int("n", c.ns) == "n: <1> <2> [1, 2]"))
-        org.junit.Assert.assertTrue("(render__Point(\"p\", c.ps) == \"p: <(1, 2)> [(1, 2)]\")", (render__Point("p", c.ps) == "p: <(1, 2)> [(1, 2)]"))
-        org.junit.Assert.assertTrue("(hex__int((c.ns[0] + 254)) == \"ff\")", (hex__int((c.ns[0] + 254)) == "ff"))
+        if (!((render__int("n", c.ns) == "n: <1> <2> [1, 2]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("n: <1> <2> [1, 2]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__int("n", c.ns)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.ints.value)")
+        if (!((render__Point("p", c.ps) == "p: <(1, 2)> [(1, 2)]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("p: <(1, 2)> [(1, 2)]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__Point("p", c.ps)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.points.value)")
+        if (!((hex__int((c.ns[0] + 254)) == "ff"))) org.junit.Assert.fail("assert failed: wanted \"" + ("ff").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (hex__int((c.ns[0] + 254))).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.hexed.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("grow")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(render__int(\"n\", c.ns) == \"n: <1> <2> <3> [1, 2, 3]\")", (render__int("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]"))
-        org.junit.Assert.assertTrue("(render__Point(\"p\", c.ps) == \"p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]\")", (render__Point("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]"))
+        if (!((render__int("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("n: <1> <2> <3> [1, 2, 3]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__int("n", c.ns)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.ints.value)")
+        if (!((render__Point("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__Point("p", c.ps)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.points.value)")
     }
 
 }
@@ -500,7 +503,7 @@ window.__sngl_boot = () => {
     while (m > 0) {
       ;
       let d = m % base;
-      out = "0123456789abcdefghijklmnopqrstuvwxyz".substring(d, d + 1) + out;
+      out = ((s, a, b) => a < b ? s.substring(a, b) : "")("0123456789abcdefghijklmnopqrstuvwxyz", d, d + 1) + out;
       m = Math.trunc(m / base);
     }
     ;
@@ -534,8 +537,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:cd73dd7c6a2fac3b2d74cdcdad935b37
+pass sha256:a010cef9ebd35a2663296f3b6c1272a9
 -- run/kotlin/android --
-pass sha256:3c252eb0333c41af4c2498d3a1d56fb9
+pass sha256:d65b92ada06c6236c430390153eee6a7
 -- run/none/html --
-pass sha256:854ba5b8cf3c93f5b849f64722b2d0ae
+pass sha256:ee245589459e11cbcfe04f1fa6ac20e1

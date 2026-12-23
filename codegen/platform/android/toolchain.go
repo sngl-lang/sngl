@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/androidtc"
 )
 
@@ -64,8 +65,7 @@ type toolchain struct {
 // toolchainCacheDir is where the SDK packages, the native tools and the
 // libraries a gradle-free build downloads are kept.
 func toolchainCacheDir() string {
-	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".cache", "sngl", "android-toolchain")
+	return filepath.Join(codegen.SnglCacheDir(), "android-toolchain")
 }
 
 // resolveToolchain locates all required tools for combo c, first checking

@@ -64,7 +64,7 @@ ui.app(title="Tabs") {
     }
 }
 -- testrun/android/kotlin/centered.sngl/_/1 --
-sha256:af6f3e7cae3dbf665fa12461a8047d79
+sha256:f05ad55ff522c2459cbf229bc75389dc
 {
   "results": [
     {
@@ -77,7 +77,7 @@ sha256:af6f3e7cae3dbf665fa12461a8047d79
   }
 }
 -- testrun/android/kotlin/stretched.sngl/_/1 --
-sha256:4a30ca1c48c7f952f5281550a3430c69
+sha256:e8ccf65e09decd087c6ce40b35cd6fb9
 {
   "results": [
     {

@@ -26,6 +26,7 @@ func stampUsage(pkg *ir.Package, _ Features, _ Options) error {
 	u := scanUsage(pkg)
 	pkg.UsesI18n = u.i18n
 	pkg.UsesAlert = u.alert
+	pkg.UsesConfirm = u.confirm
 	pkg.UsesErrorHandling = pkgUsesErrorHandling(pkg)
 	return nil
 }
@@ -35,8 +36,9 @@ type usage struct {
 	// i18n: an i18n entry-point call (ir.IsI18nCall), or a bare
 	// i18n.<pluralKey> Select surviving in a plural-map literal.
 	i18n bool
-	// alert: a call whose receiver is the Alert stdlib namespace.
-	alert bool
+	// alert: a call whose receiver is the Alert stdlib namespace, but confirm.
+	alert   bool
+	confirm bool
 }
 
 func scanUsage(pkg *ir.Package) usage {
@@ -48,7 +50,10 @@ func scanUsage(pkg *ir.Package) usage {
 				u.i18n = true
 			}
 			if n.Func.In(pkg) != nil {
-				if n.Func.In(pkg).RecvName() == "Alert" {
+				switch {
+				case n.Func.In(pkg).Intrinsic == ir.AlertConfirmID:
+					u.confirm = true
+				case n.Func.In(pkg).RecvName() == "Alert":
 					u.alert = true
 				}
 			}
@@ -57,7 +62,7 @@ func scanUsage(pkg *ir.Package) usage {
 				u.i18n = true
 			}
 		}
-		if u.i18n && u.alert {
+		if u.i18n && u.alert && u.confirm {
 			return ir.SkipAll
 		}
 		return nil

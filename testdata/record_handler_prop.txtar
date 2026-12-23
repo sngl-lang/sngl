@@ -8928,8 +8928,10 @@ data class MenuItem__record(
     var select: () -> Unit = {  -> }
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -9258,7 +9260,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:54c66d1ac7e174aac39057d060b71519
+pass sha256:090453043d225748c42897b6dc3c41d7
 -- run/go/bubbletea --
 pass sha256:70c9eae368036e501b7452dd79c9e7db
 -- run/go/fyne --
@@ -9268,6 +9270,6 @@ pass sha256:06bc58197014befb9673a071f33629ac
 -- run/go/html --
 pass sha256:aedc22bc47c6b84333416b6bb4ad67f9
 -- run/kotlin/android --
-pass sha256:5ea8dbf6c5c1a5ef498adf0d7623b5c4
+pass sha256:d6199abf03e6655c2473593de8d33eb4
 -- run/none/html --
 pass sha256:5bcefb363f0c3e499ce28f9cb6c26181

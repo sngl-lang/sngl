@@ -834,7 +834,7 @@ func TestNestedStructsCross(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.go__r0Click()
-	if !((c.said == "451157 | 451157 9 5 -1 2 2026-11-1 | 451156 9 5 -1 2 2025-11-1 | 3 6 7 8 1999-12-31 | 141 kept 2 false")) { t.Errorf("assert failed: %s", "(c.said == \"451157 | 451157 9 5 -1 2 2026-11-1 | 451156 9 5 -1 2 2025-11-1 | 3 6 7 8 1999-12-31 | 141 kept 2 false\")") }
+	if !((c.said == "451157 | 451157 9 5 -1 2 2026-11-1 | 451156 9 5 -1 2 2025-11-1 | 3 6 7 8 1999-12-31 | 141 kept 2 false")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "451157 | 451157 9 5 -1 2 2026-11-1 | 451156 9 5 -1 2 2025-11-1 | 3 6 7 8 1999-12-31 | 141 kept 2 false", c.said) }
 }
 
 
@@ -861,4 +861,4 @@ static inline test_param snglP_send(int a0, test_change * a1) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:d9ecdcc3145c09288b5cdcf2fe455eae
+pass sha256:10b3488dc2005fd38f2e0235fe237fb6

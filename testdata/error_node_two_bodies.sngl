@@ -1,0 +1,10 @@
+// A node's body ends its statement. A second body, a call, a selection or an
+// assignment after it is refused rather than read in the body's place.
+import ui "sngl:ui"
+
+ui.app {
+    var n = 0
+    ui.vbox { ui.text("one") } { ui.text("two") } // ERROR(parse) "a node's body ends it"
+    ui.hbox { ui.text("one") }(style={gap=1px}) // ERROR(parse) "a node's body ends it"
+    n { ui.text("one") } = 2 // ERROR(parse) "a node's body ends it"
+}

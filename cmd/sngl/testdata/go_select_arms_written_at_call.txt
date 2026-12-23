@@ -1,0 +1,50 @@
+# go.select takes its arms apart to write the cases, so a list it cannot read,
+# and an arm outside one, are refused where they are written.
+
+! sngl generate --platform fyne --out out bound.sngl
+stderr 'bound.sngl:9:28: go cannot write intrinsic go.recv where this call is'
+
+! sngl generate --platform fyne --out out bare.sngl
+stderr 'bare.sngl:9:16: go cannot write intrinsic go.recv where this call is'
+
+! sngl generate --platform fyne --out out empty.sngl
+stderr 'empty.sngl:9:18: go cannot write intrinsic go.select where this call is'
+
+-- bound.sngl --
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+ui.app {
+    var n = 0
+    ui.text("{n}")
+    ui.button(text="x", @click {
+        var done = go.makeChan(false)
+        var arms = [go.recv(done, func(at bool) { n++ })]
+        go.select(arms)
+    })
+}
+-- bare.sngl --
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+ui.app {
+    var n = 0
+    ui.text("{n}")
+    ui.button(text="x", @click {
+        var done = go.makeChan(false)
+        go.recv(done, func(at bool) { n++ })
+    })
+}
+-- empty.sngl --
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+ui.app {
+    var n = 0
+    ui.text("{n}")
+    ui.button(text="x", @click {
+        var arms list[go.Case] = []
+        go.select(arms)
+        n++
+    })
+}

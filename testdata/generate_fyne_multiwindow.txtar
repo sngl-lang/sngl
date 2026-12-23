@@ -145,6 +145,8 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n1.SetText("App page")
 	m.__n0.Add(m.__n1)
 	m.__n2 = fynelayout.NewHyperlink("")
+	m.__n2.SetText("Go to Settings")
+	m.__n2.SetHref("settings")
 	m.__n0.Add(m.__n2)
 	m.app__r0.Add(m.__n0)
 	fynelayout.AppAttach(m.app__r0)
@@ -170,4 +172,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:aadb955707e1f75acb683097192d10e9
+pass sha256:6b718c6f4c7fa952900d702b51660696

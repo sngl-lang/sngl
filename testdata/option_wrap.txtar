@@ -648,8 +648,10 @@ data class Holder(
     var inner: Box? = null
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -798,6 +800,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:266bbe48165d2112824300139344d5b0
 -- run/kotlin/android --
-pass sha256:2f753b1c2f5c176e30a841b16aca3cbc
+pass sha256:712b136e75247ac338eceb0e38481198
 -- run/none/html --
 pass sha256:7cc66f2a6361180dc33077bae8ddf3b6

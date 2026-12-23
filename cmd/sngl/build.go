@@ -26,7 +26,7 @@ func init() {
 	buildCmd.Flags().String("language", "", "target language (alias --lang)")
 	buildCmd.Flags().String("platform", "", "target platform")
 	buildCmd.Flags().StringP("out", "o", ".", "directory to place built binaries")
-	buildCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
+	buildCmd.Flags().StringSlice("opt", nil, optUsage)
 	buildCmd.Flags().StringSlice("target", nil, "the roots to build, by #id (default: every one)")
 	addReleaseFlag(buildCmd)
 }

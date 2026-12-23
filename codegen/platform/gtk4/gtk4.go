@@ -404,7 +404,7 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 	if err := fe.Close(); err != nil {
 		return err
 	}
-	if err := writeFile(sink, shimFile, []byte(shim(pkg.CCalls == ir.CCallsDirect, pkgName))); err != nil {
+	if err := writeFile(sink, shimFile, []byte(shim(pkg, pkgName))); err != nil {
 		return err
 	}
 	if golang.PackageUsesI18n(pkg) {

@@ -41,6 +41,7 @@ var markImpls = map[markKey]markImpl{
 	{"language/c", "outs"}:                   markCOuts,
 	{"language/c", "frees"}:                  markCFrees,
 	{"macro", "unusable"}:                    markUnusable,
+	{"macro", "untracked"}:                   markUntracked,
 	{"language/kotlin", "native"}:            markKotlinNative,
 	{"language/kotlin", "source"}:            markKotlinSource,
 	{"language/kotlin", "override"}:          markKotlinOverride,
@@ -1160,7 +1161,7 @@ func markBuiltin(m *mark) error {
 	case *ir.UnitDef:
 		d.Builtin = kind
 	case *ir.Func:
-		if !kind.IsCMarshal() && kind != ir.BuiltinText && kind != ir.BuiltinFormatWith && kind != ir.BuiltinAppendFormatWith && kind != ir.BuiltinIdentity && kind != ir.BuiltinHTTPClosed {
+		if !kind.IsCMarshal() && kind != ir.BuiltinText && kind != ir.BuiltinFormatWith && kind != ir.BuiltinAppendFormatWith && kind != ir.BuiltinIdentity && kind != ir.BuiltinHTTPClosed && kind != ir.BuiltinDialogCancel {
 			return fmt.Errorf("#[builtin(%q)] cannot mark %s", raw, ast.DeclFormName(m.decl))
 		}
 		d.Builtin = kind
@@ -1172,7 +1173,7 @@ func markBuiltin(m *mark) error {
 		d.Builtin = kind
 		return nil
 	case *ir.Context:
-		if kind != ir.BuiltinHTTPAnswer {
+		if kind != ir.BuiltinHTTPAnswer && kind != ir.BuiltinDialogAnswer {
 			return fmt.Errorf("#[builtin(%q)] cannot mark %s", raw, ast.DeclFormName(m.decl))
 		}
 		d.Builtin = kind
@@ -1271,6 +1272,9 @@ func markIntrinsic(m *mark) error {
 		fn.Purity = ir.PurityMutates
 	case slices.Contains(flags, flagReadonly):
 		fn.Purity = ir.PurityReadonly
+	}
+	if fn.MutatesReceiver && returnsValue(fn.Return) {
+		return fmt.Errorf("#[intrinsic(%q)] on %s says it mutates its receiver, which a func that returns a value may not", id, fn.Name)
 	}
 	if fn.Const && fn.Purity > ir.PurityPure {
 		return fmt.Errorf("#[intrinsic(%q)] on const func %s says it reads or writes state, which a const func does not", id, fn.Name)

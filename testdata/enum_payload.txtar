@@ -4613,8 +4613,10 @@ data class Failure(
     var code: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4959,6 +4961,6 @@ pass sha256:545fb2da1c6f3dbe85360f01e9085b35
 -- run/go/gtk4 --
 pass sha256:081311f5f71983cc05bf14a4de3215d2
 -- run/kotlin/android --
-pass sha256:f2805c4c1e9a585f94cae1f69ea97221
+pass sha256:49edaac84324c6d1a8dc66eb6e1c146a
 -- run/none/html --
 pass sha256:4d0c47176e60c91703e7ac73df0d06f8

@@ -1,6 +1,11 @@
 package gtk4
 
-import "strings"
+import (
+	"strings"
+
+	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/ir"
+)
 
 // shimFile is the Go file holding the runtime calls a Go program's posting
 // and its carried files make, each a function of the program's own, written
@@ -78,10 +83,12 @@ func snglGtkCarryFile(name, data string, n int) {
 
 // shim is shimFile's text for a program that calls C directly or not, in the
 // package the program is written in.
-func shim(direct bool, pkgName string) string {
+func shim(pkg *ir.Package, pkgName string) string {
+	direct := pkg.CCalls == ir.CCallsDirect
 	text := strings.TrimSpace(shimWrapper) + "\n"
 	if direct {
 		text = shimDirect
 	}
+	text += codegen.DialogShim(pkg)
 	return strings.Replace(text, "\npackage main\n", "\npackage "+pkgName+"\n", 1)
 }

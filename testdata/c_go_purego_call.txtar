@@ -556,12 +556,16 @@ func TestCallsC(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((float64(snglC_cos(float64(0.0))) == 1.0)) { t.Errorf("assert failed: %s", "(float64(snglC_cos(float64(0.0))) == 1.0)") }
-	if !((int(snglC_abs(int32(c.n))) == 3)) { t.Errorf("assert failed: %s", "(int(snglC_abs(int32(c.n))) == 3)") }
-	if !((snglC_isdigit(int32(55)) != 0)) { t.Errorf("assert failed: %s", "(snglC_isdigit(int32(55)) != 0)") }
-	if !(!(snglC_isdigit(int32(65)) != 0)) { t.Errorf("assert failed: %s", "!(snglC_isdigit(int32(65)) != 0)") }
-	if !((int(snglC_strlen("hello")) == 5)) { t.Errorf("assert failed: %s", "(int(snglC_strlen(\"hello\")) == 5)") }
-	if !((int(snglC_fclose(snglC_fopen("/dev/null", "r"))) == 0)) { t.Errorf("assert failed: %s", "(int(snglC_fclose(snglC_fopen(\"/dev/null\", \"r\"))) == 0)") }
+	var __left0 float64 = float64(snglC_cos(float64(0.0)))
+	if !((__left0 == 1.0)) { t.Errorf("assert failed: wanted %v, got %v (cos(0.0))", 1.0, __left0) }
+	var __left1 int = int(snglC_abs(int32(c.n)))
+	if !((__left1 == 3)) { t.Errorf("assert failed: wanted %v, got %v (abs(c.n))", 3, __left1) }
+	if !((snglC_isdigit(int32(55)) != 0)) { t.Errorf("assert failed: wanted true, got false (isDigit(55))") }
+	if !(!(snglC_isdigit(int32(65)) != 0)) { t.Errorf("assert failed: didn't want true (isDigit(65))") }
+	var __left2 int = int(snglC_strlen("hello"))
+	if !((__left2 == 5)) { t.Errorf("assert failed: wanted %v, got %v (length(\"hello\"))", 5, __left2) }
+	var __left3 int = int(snglC_fclose(snglC_fopen("/dev/null", "r")))
+	if !((__left3 == 0)) { t.Errorf("assert failed: wanted %v, got %v (close(open(\"/dev/null\", \"r\")))", 0, __left3) }
 }
 
 
@@ -599,4 +603,4 @@ func init() {
 	cload.Bind(&snglC_strlen, "m", "strlen")
 }
 -- run/go/bubbletea --
-pass sha256:fad6922985e130641cb30594832180f5
+pass sha256:95b6dd9f9e4a3f74fdea2f49fe0ff1eb

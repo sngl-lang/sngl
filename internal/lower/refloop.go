@@ -126,6 +126,7 @@ func (st *refLoopState) lowerFor(n *ir.For) {
 	for i := range n.Else {
 		n.Else[i] = r.stmt(n.Else[i])
 	}
+	n.Identity = r.expr(n.Identity)
 	// Desugar into an ordinary two-var loop over indices: Key=index,
 	// Value="_" (the element binding is discarded — every element use was
 	// rewritten to iter[index]). Downstream reactivity and codegen treat this
@@ -154,9 +155,10 @@ type refLoopRewriter struct {
 // don't alias).
 func (r *refLoopRewriter) indexAccess() ir.Expr {
 	return &ir.Index{
-		Operand: cloneExpr(r.iter),
-		Idx:     &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: ir.SymRef(r.idxSym)},
-		Type:    r.elemType,
+		Operand:  cloneExpr(r.iter),
+		Idx:      &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: ir.SymRef(r.idxSym)},
+		Type:     r.elemType,
+		LoopElem: true,
 	}
 }
 

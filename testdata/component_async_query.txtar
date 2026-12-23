@@ -15,13 +15,13 @@ import . "sngl:test"
 import . "sngl:ui"
 import api "js:./api"
 
-// How many answers have arrived, read or not.
-var answered = 0
-
 func lookup(name string, life async.Lifetime) async.Result[float] {
-    var n = api.lookupLength(name)
-    answered += 1
-    return {ok=n}
+    return {ok=api.lookupLength(name)}
+}
+
+func answered() float {
+    var n = api.answered()
+    return n
 }
 
 component latest node {
@@ -45,9 +45,9 @@ component latest node {
 }
 
 func testTheLatestKeyWins(t Test, c latest) {
-    var before = answered
+    var before = answered()
     c.fast.click()
-    t.wait(func() => answered >= before + 2, 2000)
+    t.wait(func() => answered() >= before + 2, 2000)
     t.assert(browser.text(c.out) == "4")
     t.assert(browser.text(c.busy) == "false")
     t.assert(c.loads == 1)
@@ -74,9 +74,9 @@ component dropped node {
 }
 
 func testAnUnmountedQueryWritesNothing(t Test, c dropped) {
-    var before = answered
+    var before = answered()
     c.hide.click()
-    t.wait(func() => answered > before, 2000)
+    t.wait(func() => answered() > before, 2000)
     t.assert(c.loads == 0)
 }
 
@@ -85,10 +85,17 @@ app {
     dropped
 }
 -- api/index.ts --
+// How many answers have arrived, read or not.
+let arrived = 0;
+export function answered(): number {
+    return arrived;
+}
+
 // "slow" answers well after "fast" does, so a test can ask for both and see
 // which one lands.
 export async function lookupLength(name: string): Promise<number> {
     await new Promise((r) => setTimeout(r, name === "slow" ? 300 : 10));
+    arrived++;
     return name.length;
 }
 -- out/none/html/index.html --
@@ -136,17 +143,23 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-virt:/sngl/api/index.ts
+  var arrived = 0;
+  function answered() {
+    return arrived;
+  }
   async function lookupLength(name) {
     await new Promise((r) => setTimeout(r, name === "slow" ? 300 : 10));
+    arrived++;
     return name.length;
   }
 
   // sngl-entry.js
-  var state = { answered: 0, name__inst0: "slow", length__inst0: null, loading__inst0: false, loads__inst0: 0, shown__inst0: true, loads__inst1: 0, visible__inst0: true, failure__inst0: null, attempt__inst1: 0, refreshes__inst1: 0, asked__inst1: -1, life__inst1: null, value__inst0: null, pending__inst0: false, failure__inst1: null, attempt__inst0__inst0: 0, refreshes__inst0__inst0: 0, asked__inst0__inst0: 0, life__inst0__inst0: null };
+  var state = { name__inst0: "slow", length__inst0: null, loading__inst0: false, loads__inst0: 0, shown__inst0: true, loads__inst1: 0, visible__inst0: true, failure__inst0: null, attempt__inst1: 0, refreshes__inst1: 0, asked__inst1: -1, life__inst1: null, value__inst0: null, pending__inst0: false, failure__inst1: null, attempt__inst0__inst0: 0, refreshes__inst0__inst0: 0, asked__inst0__inst0: 0, life__inst0__inst0: null };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("life__inst1" in __snglPre)) state.life__inst1 = { _id: 0 };
   if (!("life__inst0__inst0" in __snglPre)) state.life__inst0__inst0 = { _id: 0 };
+  state.answered = () => answered2();
   state.fastClick = () => $2.click();
   state.againClick = () => $3.click();
   state.hideClick = () => $4.click();
@@ -154,9 +167,11 @@ window.__sngl_boot = () => {
     window.__sngl_state = state;
   }
   async function lookup(name, life) {
-    let n = await lookupLength(name);
-    state.answered += 1;
-    return { tag: "ok", value: n };
+    return { tag: "ok", value: await lookupLength(name) };
+  }
+  function answered2() {
+    let n = answered();
+    return n;
   }
   function refresh__inst1() {
     state.refreshes__inst1 += 1;
@@ -249,7 +264,7 @@ window.__sngl_boot = () => {
     __effect0_teardown();
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { lookup, refresh__inst1, Lifetime_end, __effect0_mount, __effect0_unmount, __effect2_mount, __effect2_unmount, __snglTeardown });
+    Object.assign(window, { lookup, answered: answered2, refresh__inst1, Lifetime_end, __effect0_mount, __effect0_unmount, __effect2_mount, __effect2_unmount, __snglTeardown });
   }
   var __effect0_key = { key: "", n: 0 };
   var __effect0_live = [];
@@ -622,9 +637,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:7d0ff5fdd5df40bab44b72989ffe7ac0
+pass sha256:2da1e12f3edeef1418ac6c69aefbf91c
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
-sha256:040cde71a5f84be4538bfd6d7b1fc51e
+sha256:71b5bbcb026f1f7ab8313dfe5fc2f3e6
 {
   "results": [
     {
@@ -634,7 +649,7 @@ sha256:040cde71a5f84be4538bfd6d7b1fc51e
   ]
 }
 -- testrun/html/none/component_async_query.sngl/latest/1 --
-sha256:273d18b1e5df3d9bcc846a4434d0bee2
+sha256:5b56ac42612fedf675aceb2266f6f849
 {
   "results": [
     {

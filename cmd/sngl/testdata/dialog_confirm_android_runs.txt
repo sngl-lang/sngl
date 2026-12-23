@@ -1,0 +1,70 @@
+# On android Alert.confirm puts a Material dialog over the screen: the button
+# under it still answers while the question is up, OK runs what the question
+# guards, and Cancel does not. The test presses the dialog's own buttons, which
+# no SNGL test can name, through Compose's test rule.
+
+sngl test --platform=android app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import kt "sngl:language/kotlin"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[kt.native("androidx.compose.ui.test.SemanticsMatcher")]
+struct Matcher {}
+
+#[kt.native("androidx.compose.ui.test.SemanticsNodeInteraction")]
+struct Node {}
+
+#[kt.native("androidx.compose.ui.test.hasText")]
+func hasText(text string) Matcher
+
+#[kt.native("composeTestRule.onNode")]
+func onNode(m Matcher) Node
+
+#[kt.native("performClick", "androidx.compose.ui.test.performClick", method)]
+func Node.press()
+
+component app ui.surface {
+    var ticks = 0
+    var removed = 0
+    var asked = 0
+    ui.window(title="Asks") {
+        ui.vbox {
+            ui.button #del(text="Delete", @click {
+                if dialog.Alert.confirm("Remove it?") {
+                    removed += 1
+                }
+                asked += 1
+            })
+            ui.button #tick(text="Tick", @click { ticks += 1 })
+        }
+    }
+}
+
+func testPressingTheDialog(t test.Test, c app) {
+    t.setContext(dialog.answer, dialog.ask)
+    c.del.click()
+    c.tick.click()
+    t.assert(c.ticks == 1)
+    t.assert(c.asked == 0)
+    onNode(hasText("OK")).press()
+    t.wait(func() => c.asked == 1, 5000)
+    t.assert(c.removed == 1)
+    c.del.click()
+    onNode(hasText("Cancel")).press()
+    t.wait(func() => c.asked == 2, 5000)
+    t.assert(c.removed == 1)
+}
+-- testrun/android/kotlin/app.sngl/app/1 --
+sha256:e1eb9875e05c06be7b69ee46f1d5d776
+{
+  "results": [
+    {
+      "Desc": "PressingTheDialog",
+      "Passed": true
+    }
+  ]
+}

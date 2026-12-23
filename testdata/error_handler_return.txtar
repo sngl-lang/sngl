@@ -673,8 +673,8 @@ func TestReturnEndsOnlyTheHandler(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.callClick()
 	c.raiseClick()
-	if !((c.caught == "cr")) { t.Errorf("assert failed: %s", "(c.caught == \"cr\")") }
-	if !((c.after == "cr")) { t.Errorf("assert failed: %s", "(c.after == \"cr\")") }
+	if !((c.caught == "cr")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "cr", c.caught) }
+	if !((c.after == "cr")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "cr", c.after) }
 }
 
 
@@ -842,8 +842,8 @@ func TestReturnEndsOnlyTheHandler(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.callClick()
 	c.raiseClick()
-	if !((c.caught == "cr")) { t.Errorf("assert failed: %s", "(c.caught == \"cr\")") }
-	if !((c.after == "cr")) { t.Errorf("assert failed: %s", "(c.after == \"cr\")") }
+	if !((c.caught == "cr")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "cr", c.caught) }
+	if !((c.after == "cr")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "cr", c.after) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3923,8 +3923,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4033,8 +4035,8 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("call")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.caught == \"cr\")", (c.caught == "cr"))
-        org.junit.Assert.assertTrue("(c.after == \"cr\")", (c.after == "cr"))
+        if (!((c.caught == "cr"))) org.junit.Assert.fail("assert failed: wanted \"" + ("cr").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.caught).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
+        if (!((c.after == "cr"))) org.junit.Assert.fail("assert failed: wanted \"" + ("cr").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.after).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.after)")
     }
 
 }
@@ -4144,14 +4146,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:250192327c5f3e4189da56626344c016
+pass sha256:723cd289971478e883aebc550c6c50c4
 -- run/go/fyne --
-pass sha256:c6ec7a7abc509f47ccabf37a939c9764
+pass sha256:c359bd21d2b1ad64cfa11e199e038919
 -- run/go/gtk4 --
 pass sha256:c3dc627598c63a13b617320a5f5b244a
 -- run/go/html --
 pass sha256:c5dc7c5bf823f210c65244759a7c377c
 -- run/kotlin/android --
-pass sha256:3b0cad3ba92cd92ecf04341fa021d102
+pass sha256:5f436697d9c1301f308b490e4f66c645
 -- run/none/html --
 pass sha256:9a0f3e700c9a1407f21a64e639ce156f

@@ -7,9 +7,8 @@ struct Share {
     flex float = 0.0
 }
 
-var share = Share{}
-
 func grow(n int) float {
+    var share = Share{}
     var g = 0.0
     g = n != 0 ? 1.0 : 0.0
     share.flex = n != 0 ? 2.0 : 0.0

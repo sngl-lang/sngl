@@ -521,9 +521,9 @@ func TestTooltipTextMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.msg__r0 == "hello")) { t.Errorf("assert failed: %s", "(c.msg__r0 == \"hello\")") }
+	if !((c.msg__r0 == "hello")) { t.Errorf("assert failed: wanted %q, got %q (c.msg)", "hello", c.msg__r0) }
 	c.msg__r0 = "goodbye"
-	if !((c.msg__r0 == "goodbye")) { t.Errorf("assert failed: %s", "(c.msg__r0 == \"goodbye\")") }
+	if !((c.msg__r0 == "goodbye")) { t.Errorf("assert failed: wanted %q, got %q (c.msg)", "goodbye", c.msg__r0) }
 }
 
 
@@ -610,9 +610,9 @@ func TestTooltipTextMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.msg == "hello")) { t.Errorf("assert failed: %s", "(c.msg == \"hello\")") }
+	if !((c.msg == "hello")) { t.Errorf("assert failed: wanted %q, got %q (c.msg)", "hello", c.msg) }
 	c.msg = "goodbye"
-	if !((c.msg == "goodbye")) { t.Errorf("assert failed: %s", "(c.msg == \"goodbye\")") }
+	if !((c.msg == "goodbye")) { t.Errorf("assert failed: wanted %q, got %q (c.msg)", "goodbye", c.msg) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3555,8 +3555,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3645,12 +3647,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.msg == \"hello\")", (c.msg == "hello"))
+        if (!((c.msg == "hello"))) org.junit.Assert.fail("assert failed: wanted \"" + ("hello").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.msg).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.msg)")
         composeTestRule.runOnUiThread {
             c.msg = "goodbye"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.msg == \"goodbye\")", (c.msg == "goodbye"))
+        if (!((c.msg == "goodbye"))) org.junit.Assert.fail("assert failed: wanted \"" + ("goodbye").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.msg).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.msg)")
     }
 
 }
@@ -3713,17 +3715,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:840bc89f47ba2991000d31d83ade1796
+pass sha256:8a4dc649f4d4d8296b0e3522ee6df04a
 -- run/go/fyne --
-pass sha256:ad5b0707df5e4be1dc1b6ff6bc26699a
+pass sha256:f780d39532b1293e15190dd74eec0d35
 -- run/go/gtk4 --
 pass sha256:ae567d6bab25b06272e2773cf69fb1c6
 -- run/kotlin/android --
-pass sha256:c0b6ee4fc59c8e38884487be92977f8b
+pass sha256:59c7682c60050c1d2a33d23635d96b47
 -- run/none/html --
 pass sha256:ccccdc6833efaf3a6db7bca6a8efb7b0
 -- testrun/html/none/component_tooltip.sngl/main/1 --
-sha256:af4e9dc27fdb038d687b4b6a182ccc92
+sha256:5f480901299087162d199ec9fdea470e
 {
   "results": [
     {

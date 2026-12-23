@@ -3,7 +3,7 @@
 # checker took a trigger only off a read of the `#id` itself, so the call
 # was "no method click on type button"; it fires through the read that
 # initialized the local, which is the path every target's invoker finds the
-# node by.
+# node by. held.sngl holds an instance's node, which no null test narrows.
 #
 # The page's only node is under an `if`, which html's prewalk then never
 # met: every prop of the button fell through to setAttribute, and
@@ -25,6 +25,24 @@ sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=android app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=none held.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne held.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 held.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea held.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html held.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android held.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -52,38 +70,90 @@ func testAButtonUnderAnIfIsClicked(t test.Test, c page) {
 ui.app {
     page()
 }
+-- held.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component panel ui.node {
+    var hits = 0
+    ui.button #b(text="{hits}", @click { hits += 1 })
+}
+
+component page ui.node {
+    panel #p()
+}
+
+func testAnInstancesButtonIsClicked(t test.Test, c page) {
+    var b = c.p.b
+    b.click()
+    t.assert(c.p.hits == 1)
+}
+
+ui.app {
+    page()
+}
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:c99f32085300d30855065afe3050121d
+sha256:7bd4bce49751b9f14c691c9f023530e8
 {
   "results": [
     {
       "Desc": "AButtonUnderAnIfIsClicked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/held.sngl/page/1 --
+sha256:de2cac0a88b1fbc6da4b1a4110ea4b94
+{
+  "results": [
+    {
+      "Desc": "AnInstancesButtonIsClicked",
       "Passed": true
     }
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:eca1340f468d6db15dc7d7ad8eb45ebc
+sha256:c30db38c280b627f296781095c686833
 {
   "results": [
     {
       "Desc": "AButtonUnderAnIfIsClicked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/held.sngl/page/1 --
+sha256:54a91fb792d52b6d5a4d88969802d72f
+{
+  "results": [
+    {
+      "Desc": "AnInstancesButtonIsClicked",
       "Passed": true
     }
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:9d113ee73a78a235a313877bfb8a65e1
+sha256:6bcfa8a50359f2dc15d6bcec3a33d35b
 {
   "results": [
     {
       "Desc": "AButtonUnderAnIfIsClicked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/held.sngl/page/1 --
+sha256:85d68832e606b907c13d3ae0492ed7f8
+{
+  "results": [
+    {
+      "Desc": "AnInstancesButtonIsClicked",
       "Passed": true
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:c7ab41ad49919f6b3561d4776ccffa70
+sha256:b265137f1e4111c9070a323dcce3822c
 {
   "results": [
     {
@@ -92,12 +162,32 @@ sha256:c7ab41ad49919f6b3561d4776ccffa70
     }
   ]
 }
+-- testrun/gtk4/go/held.sngl/page/1 --
+sha256:cdf32523e505372a5bb73ba89c5a3d9c
+{
+  "results": [
+    {
+      "Desc": "AnInstancesButtonIsClicked",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/app.sngl/page/1 --
-sha256:f99c1393fca5ba224a4cfd920857f98b
+sha256:9b2d7087b05d602f7f30a802de74844d
 {
   "results": [
     {
       "Desc": "AButtonUnderAnIfIsClicked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/held.sngl/page/1 --
+sha256:85eb5d9677b63295e54742b318678078
+{
+  "results": [
+    {
+      "Desc": "AnInstancesButtonIsClicked",
       "Passed": true
     }
   ]

@@ -3,9 +3,8 @@ statement then reads. The duplicates are mostly the compiler's own: a pass
 that substitutes an argument into a body leaves a copy at every use.
 
 Two calls with different arguments are two values and stay two calls, and a
-repeat of the first argument gets its own temp. An impure call is not touched
-at all, since moving one changes when it runs: hoisting one `noisy()` across
-the other would move a read across a write.
+repeat of the first argument gets its own temp. A call that is not pure is
+not touched at all: what it reads is not in its arguments.
 
 android reaches the handler body by a different route -- its primitives
 declare the callback as a prop, so the body is a lambda in the node's props
@@ -13,7 +12,7 @@ and NodeInst.Handlers is empty. Walking the view for handlers found nothing
 here, and this handler made the call twice while every other target bound a
 temp.
 
-deny out/go/bubbletea/model.go `__cse2` -- the statement over the impure call binds no temp; both calls to noisy() stay where they were written
+deny out/go/bubbletea/model.go `__cse2` -- the statement over the call that reads state binds no temp; both calls to noisy(1) stay where they were written
 
 targets bubbletea html android
 
@@ -35,11 +34,8 @@ component main node {
     var log = 0
     var ticks = 0
 
-    // Impure: it writes state, so the two calls below are two events.
-    func noisy() int {
-        ticks = ticks + 1
-        return ticks
-    }
+    // It reads state, so the two calls below stay two.
+    func noisy(k int) => ticks * k
 
     button(text="one", @click {
         total = weight(seed) + weight(seed) * 2
@@ -48,7 +44,8 @@ component main node {
         total = weight(a) * 100 + weight(b) + weight(a)
     })
     button(text="three", @click {
-        log = noisy() + noisy()
+        log = noisy(1) + noisy(1)
+        ticks += 1
     })
     text(value=string(total) + string(log))
 }
@@ -193,9 +190,8 @@ func Weight(n int) int {
 	return 0
 }
 
-func (m *Model) noisy__inst0() int {
-	m.ticks__inst0 = (m.ticks__inst0 + 1)
-	return m.ticks__inst0
+func (m *Model) noisy__inst0(k int) int {
+	return (m.ticks__inst0 * k)
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -636,7 +632,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			var __cse1 int = Weight(m.a__inst0)
 			m.total__inst0 = (((__cse1 * 100) + Weight(m.b__inst0)) + __cse1)
 		case msg.Code == tea.KeyEnter && m.__focusID == 2:
-			m.log__inst0 = (m.noisy__inst0() + m.noisy__inst0())
+			m.log__inst0 = (m.noisy__inst0(1) + m.noisy__inst0(1))
+			m.ticks__inst0 += 1
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -741,8 +738,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -757,10 +756,7 @@ class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
     val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun noisy__inst0(): Int {
-        ticks__inst0 = (ticks__inst0 + 1)
-        return ticks__inst0
-    }
+    fun noisy__inst0(k: Int): Int = (ticks__inst0 * k)
     fun created__inst0(saved: android.os.Bundle?) {
         edgeToEdge(self__inst1)
         SnglProcess.start(self__inst1)
@@ -848,7 +844,8 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 Text(text = "two", modifier = Modifier)
             }
             Button(onClick = {
-                state.log__inst0 = (state.noisy__inst0() + state.noisy__inst0())
+                state.log__inst0 = (state.noisy__inst0(1) + state.noisy__inst0(1))
+                state.ticks__inst0 += 1
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "three", modifier = Modifier)
             }
@@ -904,9 +901,8 @@ body { font-family: system-ui, sans-serif; }
     ;
     return 0;
   }
-  function noisy__inst0() {
-    state.ticks__inst0 = state.ticks__inst0 + 1;
-    return state.ticks__inst0;
+  function noisy__inst0(k) {
+    return state.ticks__inst0 * k;
   }
   function String(v) {
     return "" + v;
@@ -926,8 +922,9 @@ body { font-family: system-ui, sans-serif; }
     __n1.textContent = String(state.total__inst0) + String(state.log__inst0);
   });
   $2.addEventListener("click", function() {
-    state.log__inst0 = noisy__inst0() + noisy__inst0();
+    state.log__inst0 = noisy__inst0(1) + noisy__inst0(1);
     __n1.textContent = String(state.total__inst0) + String(state.log__inst0);
+    state.ticks__inst0 += 1;
   });
   function __sngl_init() {
     __n1.textContent = String(state.total__inst0) + String(state.log__inst0);
@@ -937,8 +934,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a46c16475e49593de82a96c026bf1ad1
+pass sha256:dd76d22e376e2d65abd8d341338350d6
 -- run/kotlin/android --
-pass sha256:5eaf1a4c02ee5902fe594744f8fef222
+pass sha256:2f45a1f2c89c312285232f451ec06f25
 -- run/none/html --
-pass sha256:bb35d65e33179dbf269d1a4164804c15
+pass sha256:1f7d26c3458498ab3f8794b048eeb3c9

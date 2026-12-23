@@ -20,9 +20,9 @@ type IntrinsicDef struct {
 	// that says neither -- which is not pure.
 	Purity Purity
 	// MutatesReceiver marks an intrinsic whose first parameter (the receiver)
-	// is mutated in place by the native implementation, even though the SNGL
-	// signature returns a value. Reactivity treats a statement-level call as a
-	// write to the receiver var, and backends emit an in-place mutation.
+	// is mutated in place by the native implementation. Reactivity treats a
+	// statement-level call as a write to the receiver var, and backends emit
+	// an in-place mutation. It returns nothing (markIntrinsic).
 	MutatesReceiver bool
 	// BuildOnly says no target emits the id: the build's evaluator answers
 	// every call, and one it cannot is an error.

@@ -207,6 +207,9 @@ const (
 	// says so (lower.passTestAnswer).
 	BuiltinHTTPAnswer BuiltinKind = "httpAnswer"
 	BuiltinHTTPClosed BuiltinKind = "httpClosed"
+	// DialogAnswer and DialogCancel are the same pair in sngl:dialog.
+	BuiltinDialogAnswer BuiltinKind = "dialogAnswer"
+	BuiltinDialogCancel BuiltinKind = "dialogCancel"
 
 	// Predeclared constants. These annotate a const declaration whose written
 	// value is a placeholder: the real one is not known until a build picks a
@@ -354,7 +357,7 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
 		BuiltinCString, BuiltinCInt, BuiltinCDouble, BuiltinCBool, BuiltinCHeld, BuiltinText,
 		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith, BuiltinIdentity,
-		BuiltinHTTPAnswer, BuiltinHTTPClosed,
+		BuiltinHTTPAnswer, BuiltinHTTPClosed, BuiltinDialogAnswer, BuiltinDialogCancel,
 		BuiltinNull, BuiltinTargetPlatform,
 	}
 }
@@ -364,5 +367,16 @@ func AllBuiltinKinds() []BuiltinKind {
 func (b BuiltinKind) Valid() bool {
 	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
 		b.IsSlotBound() || b.IsFamilyRole() || b.IsNode() || b.IsDirective() || b.IsEmitter() || b.IsCommand() || b.IsCMarshal() || b.IsConst() || b == BuiltinText || b == BuiltinCHeld ||
-		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinIdentity || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
+		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinIdentity || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed || b == BuiltinDialogAnswer || b == BuiltinDialogCancel
+}
+
+// TestAnswer pairs a context that answers a call in place of the network or
+// the user with the function every test starts it as.
+type TestAnswer struct {
+	Context, Start BuiltinKind
+}
+
+var TestAnswers = []TestAnswer{
+	{BuiltinHTTPAnswer, BuiltinHTTPClosed},
+	{BuiltinDialogAnswer, BuiltinDialogCancel},
 }

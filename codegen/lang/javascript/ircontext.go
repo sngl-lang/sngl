@@ -115,9 +115,26 @@ func (jc *JsIRContext) fieldKey(n *ir.Select) string {
 }
 func (jc *JsIRContext) Index(n *ir.Index, operand, idx string) string {
 	if t := n.Operand.ExprType(); t != nil && t.Kind == ir.TypeMap {
-		return operand + ".get(" + idx + ")"
+		return jc.mapEntry(t, operand, idx)
 	}
 	return operand + "[" + idx + "]"
+}
+
+// Map's own get answers undefined for a missing key.
+func (jc *JsIRContext) mapEntry(t *ir.Type, m, key string) string {
+	return "(" + m + ".get(" + key + ") ?? " + jc.mapZero(t) + ")"
+}
+
+func (jc *JsIRContext) mapZero(t *ir.Type) string {
+	if len(t.Elems) == 2 {
+		if z := ir.ZeroExpr(t.Elems[1]); z != nil {
+			if _, fn := z.(*ir.Lambda); fn {
+				return "(" + jc.EvalExpr(z) + ")"
+			}
+			return jc.EvalExpr(z)
+		}
+	}
+	return "null"
 }
 func (jc *JsIRContext) ListLit(_ *ir.ListLit, elems []string) string {
 	return "[" + strings.Join(elems, ", ") + "]"
@@ -207,7 +224,7 @@ func (jc *JsIRContext) AssignText(n *ir.Assign, target, value string) string {
 		// A compound write reads the entry, applies the operator, and sets it
 		// back. The read needs a default, which for a map SNGL types as the
 		// value type's zero.
-		return recv + ".set(" + key + ", " + jc.compound(n, recv+".get("+key+")", value) + ")"
+		return recv + ".set(" + key + ", " + jc.compound(n, jc.mapEntry(idx.Operand.ExprType(), recv, key), value) + ")"
 	}
 	if n.Op != ast.AssignSet && narrowsCompound(n) {
 		return target + " = " + jc.compound(n, target, value)
@@ -259,6 +276,11 @@ func (jc *JsIRContext) CallStmtLines(n *ir.CallStmt) []string {
 		}
 		if lines := jc.raiseFailure(n.Call); lines != nil {
 			return lines
+		}
+	}
+	if n.Call != nil && (ir.IsTestCall(n.Call, ir.TestAssertID) || ir.IsTestCall(n.Call, ir.TestMustID)) {
+		if line, ok := lowerTestAssert(jc.Ctx.Pkg, n, jc.EvalExpr(n.Call.Args[0].Value), jc); ok {
+			return []string{line}
 		}
 	}
 	return []string{jc.EvalExpr(n.Call)}
@@ -451,6 +473,31 @@ func (jc *JsIRContext) shadowedState(n *ir.Ident) (string, bool) {
 	return jc.stateRecv() + "." + n.Name, true
 }
 
+// A missing key gets its entry first, so a write into it is kept.
+func (jc *JsIRContext) MutTargetIndex(n *ir.Index, operand, idx string) string {
+	if t := n.Operand.ExprType(); t != nil && t.Kind == ir.TypeMap {
+		return "(" + operand + ".get(" + idx + ") ?? " + operand + ".set(" + idx + ", " + jc.mapZero(t) + ").get(" + idx + "))"
+	}
+	return operand + "[" + idx + "]"
+}
+
+func (jc *JsIRContext) writtenReceiver(e ir.Expr) string {
+	for at := e; ; {
+		switch n := at.(type) {
+		case *ir.Select:
+			at = n.Operand
+			continue
+		case *ir.Index:
+			if isMapExpr(n.Operand) {
+				return irwalk.EvalMutTarget(jc, e)
+			}
+			at = n.Operand
+			continue
+		}
+		return jc.EvalExpr(e)
+	}
+}
+
 func (jc *JsIRContext) MutTargetField(n *ir.Select) string { return jc.fieldKey(n) }
 
 func (jc *JsIRContext) StmtPrefix(s ir.Stmt) []string {
@@ -609,6 +656,9 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	if host, ok := jc.hostValueIdent(n); ok {
 		return host
 	}
+	if fn, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Func); ok && fn.Foreign.Name != "" && jc.Ctx.Helpers != nil {
+		jc.Ctx.Helpers["native:"+fn.Foreign.Name] = true
+	}
 	name := n.Name
 	if jc.EventVar != "" && jc.EventParam != nil && n.Sym.In(jc.Ctx.Pkg) == jc.EventParam {
 		return jc.EventVar
@@ -616,11 +666,17 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	if field, ok := jc.shadowedState(n); ok {
 		return field
 	}
+	if method, ok := jc.boundMethod(n); ok {
+		return method
+	}
 	sym, kind := jc.Ctx.Resolve(name)
 	switch kind {
 	case codegen.NameLocal:
 		return jc.Ctx.RenamedName(name)
 	case codegen.NameComputed:
+		if t := n.ExprType(); t != nil && t.Kind == ir.TypeFunc {
+			return name
+		}
 		return name + "()"
 	case codegen.NameStateVar:
 		return jc.stateRecv() + "." + name
@@ -639,6 +695,28 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	default:
 		return name
 	}
+}
+
+// boundMethod is an arrow because the function takes the instance's state first.
+func (jc *JsIRContext) boundMethod(n *ir.Ident) (string, bool) {
+	fn, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Func)
+	if !ok || !fn.OnComponent() || n.Type == nil || n.Type.Kind != ir.TypeFunc {
+		return "", false
+	}
+	if jc.Ctx.ClosureMethods && jc.Ctx.Component != nil && slices.Contains(jc.Ctx.Component.Funcs, fn) {
+		return "", false
+	}
+	if _, ok := codegen.OwnerMethod(jc.Ctx.Pkg, fn.RecvName(), fn.Name); !ok {
+		return "", false
+	}
+	var params []string
+	for _, p := range fn.Params {
+		if !p.Receiver {
+			params = append(params, p.Name)
+		}
+	}
+	args := append([]string{"state"}, params...)
+	return "((" + strings.Join(params, ", ") + ") => " + fn.RecvName() + "_" + fn.Name + "(" + strings.Join(args, ", ") + "))", true
 }
 
 // nativeEnumMemberJS returns the JavaScript a member of t erases to in the
@@ -688,7 +766,20 @@ func (jc *JsIRContext) evalCall(n *ir.Call) string {
 	if out, ok := jc.lifetimeCall(n); ok {
 		return out
 	}
-	if out, _, ok := codegen.EmitIntrinsicCall(jc.Ctx.Pkg, langJS, jc.Ctx.Platform, n, jc.EvalExpr); ok {
+	operand := jc.EvalExpr
+	if fn := n.Func.In(jc.Ctx.Pkg); fn != nil && fn.MutatesReceiver {
+		recv := n.Receiver
+		if recv == nil && len(n.Args) > 0 {
+			recv = n.Args[0].Value
+		}
+		operand = func(e ir.Expr) string {
+			if e == recv {
+				return jc.writtenReceiver(e)
+			}
+			return jc.EvalExpr(e)
+		}
+	}
+	if out, _, ok := codegen.EmitIntrinsicCall(jc.Ctx.Pkg, langJS, jc.Ctx.Platform, n, operand); ok {
 		// The style intrinsic's expansion names a page helper. Recorded here
 		// because the expansion is a package-level registration with no access
 		// to the per-build Emission, and this is the one place that knows the
@@ -1013,7 +1104,11 @@ func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// answer as a method on its Model rather than as a free function.
 	if jc.Ctx != nil {
 		if _, ok := codegen.OwnerMethod(jc.Ctx.Pkg, receiverName, method); ok {
-			return receiverName + "_" + method + "(" + strings.Join(args, ", ") + ")"
+			call := receiverName + "_" + method + "(" + strings.Join(args, ", ") + ")"
+			if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+				call = "await " + call
+			}
+			return call
 		}
 	}
 
@@ -1055,6 +1150,9 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 			}
 			if s, _, ok := codegen.ColorStringConversion(jc.Ctx.Pkg, langJS, n, jc.EvalExpr); ok {
 				return s
+			}
+			if isFloat32(n.Operand.ExprType()) {
+				return float32Text(operand)
 			}
 			if jc.Ctx != nil && jc.Ctx.Helpers != nil {
 				jc.Ctx.Helpers["String"] = true
@@ -1404,4 +1502,12 @@ func (jc *JsIRContext) MatchExpr(n *ir.MatchExpr) string {
 func isInstance(e ir.Expr) bool {
 	t := e.ExprType()
 	return t == nil || t.Kind == ir.TypeComponent
+}
+
+func isFloat32(t *ir.Type) bool { return t != nil && t.Kind == ir.TypeFloat && t.Bits == 32 }
+
+// float32Text writes the fewest digits that read back as the same float32,
+// where String writes those of the double holding it.
+func float32Text(operand string) string {
+	return `((v) => { let p = 1; while (p < 9 && Math.fround(+v.toPrecision(p)) !== v) p++; return "" + +v.toPrecision(p); })(` + operand + ")"
 }

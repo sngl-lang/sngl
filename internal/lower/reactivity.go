@@ -707,6 +707,12 @@ func (st *reactivityState) findSlotVar(name string) *ir.Var {
 }
 
 func collectReactiveVars(pkg *ir.Package) map[*ir.Var]bool {
+	out := programVars(pkg)
+	maps.DeleteFunc(out, func(v *ir.Var, _ bool) bool { return v.Untracked })
+	return out
+}
+
+func programVars(pkg *ir.Package) map[*ir.Var]bool {
 	out := make(map[*ir.Var]bool)
 	add := func(vars []*ir.Var) {
 		for _, v := range vars {
@@ -2153,7 +2159,7 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 		Params:      []*ir.Param{parentParam},
 		Return:      ir.TypVoid,
 		Synthesized: true,
-		Lowered:     ir.FuncLowering{SlotRender: true},
+		Lowered:     ir.FuncLowering{SlotRender: true, SlotLoop: loop != nil},
 	}
 
 	// 1. Teardown: for var __entry = __slotN { lower.RemoveChild(parent, __entry) }
@@ -2492,6 +2498,7 @@ func (st *reactivityState) buildRenderSlotFor(slotID string, stmts []ir.Stmt) *i
 			case *ir.If:
 				if n.LoweredSlotID == slotID {
 					fn = st.synthesizeRenderSlotFunc(slotID, n.Cond, nil, n.Body, n.Else)
+					fn.Lowered.SlotPos = ir.StmtPos(n)
 					return
 				}
 				walk(n.Body)
@@ -2499,6 +2506,7 @@ func (st *reactivityState) buildRenderSlotFor(slotID string, stmts []ir.Stmt) *i
 			case *ir.For:
 				if n.LoweredSlotID == slotID {
 					fn = st.synthesizeRenderSlotFunc(slotID, nil, n, n.Body, n.Else)
+					fn.Lowered.SlotPos = ir.StmtPos(n)
 					return
 				}
 				walk(n.Body)

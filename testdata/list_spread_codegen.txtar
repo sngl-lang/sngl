@@ -799,26 +799,31 @@ func TestListSpread(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.aroundLen == 4)) { t.Errorf("assert failed: %s", "(c.aroundLen == 4)") }
-	if !((c.around[0] == 0)) { t.Errorf("assert failed: %s", "(c.around[0] == 0)") }
-	if !((c.around[1] == 4)) { t.Errorf("assert failed: %s", "(c.around[1] == 4)") }
-	if !((c.around[2] == 5)) { t.Errorf("assert failed: %s", "(c.around[2] == 5)") }
-	if !((c.around[3] == 9)) { t.Errorf("assert failed: %s", "(c.around[3] == 9)") }
+	if !((c.aroundLen == 4)) { t.Errorf("assert failed: wanted %v, got %v (c.aroundLen)", 4, c.aroundLen) }
+	if !((c.around[0] == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.around[0])", 0, c.around[0]) }
+	if !((c.around[1] == 4)) { t.Errorf("assert failed: wanted %v, got %v (c.around[1])", 4, c.around[1]) }
+	if !((c.around[2] == 5)) { t.Errorf("assert failed: wanted %v, got %v (c.around[2])", 5, c.around[2]) }
+	if !((c.around[3] == 9)) { t.Errorf("assert failed: wanted %v, got %v (c.around[3])", 9, c.around[3]) }
 	c.scribble()
-	if !((c.xs[0] == 4)) { t.Errorf("assert failed: %s", "(c.xs[0] == 4)") }
-	if !((c.copied[0] == 7)) { t.Errorf("assert failed: %s", "(c.copied[0] == 7)") }
-	if !((c.joinedLen(9) == 7)) { t.Errorf("assert failed: %s", "(c.joinedLen(9) == 7)") }
-	if !((c.joinedAt(1) == 5)) { t.Errorf("assert failed: %s", "(c.joinedAt(1) == 5)") }
-	if !((c.joinedAt(2) == 0)) { t.Errorf("assert failed: %s", "(c.joinedAt(2) == 0)") }
-	if !((c.joinedAt(5) == 3)) { t.Errorf("assert failed: %s", "(c.joinedAt(5) == 3)") }
-	if !((c.widened[0] == 4.0)) { t.Errorf("assert failed: %s", "(c.widened[0] == 4.0)") }
-	if !((c.widened[2] == 2.5)) { t.Errorf("assert failed: %s", "(c.widened[2] == 2.5)") }
-	if !((c.floats[1] == 5.0)) { t.Errorf("assert failed: %s", "(c.floats[1] == 5.0)") }
-	if !((c.fieldAt(1) == 2)) { t.Errorf("assert failed: %s", "(c.fieldAt(1) == 2)") }
-	if !((c.holes[0] != nil)) { t.Errorf("assert failed: %s", "(c.holes[0] != nil)") }
-	if !((c.holes[1] == nil)) { t.Errorf("assert failed: %s", "(c.holes[1] == nil)") }
-	if !((c.leading[0] == nil)) { t.Errorf("assert failed: %s", "(c.leading[0] == nil)") }
-	if !((c.leading[1] != nil)) { t.Errorf("assert failed: %s", "(c.leading[1] != nil)") }
+	if !((c.xs[0] == 4)) { t.Errorf("assert failed: wanted %v, got %v (c.xs[0])", 4, c.xs[0]) }
+	if !((c.copied[0] == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.copied[0])", 7, c.copied[0]) }
+	var __left0 int = c.joinedLen(9)
+	if !((__left0 == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedLen(9))", 7, __left0) }
+	var __left1 int = c.joinedAt(1)
+	if !((__left1 == 5)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedAt(1))", 5, __left1) }
+	var __left2 int = c.joinedAt(2)
+	if !((__left2 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedAt(2))", 0, __left2) }
+	var __left3 int = c.joinedAt(5)
+	if !((__left3 == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedAt(5))", 3, __left3) }
+	if !((c.widened[0] == 4.0)) { t.Errorf("assert failed: wanted %v, got %v (c.widened[0])", 4.0, c.widened[0]) }
+	if !((c.widened[2] == 2.5)) { t.Errorf("assert failed: wanted %v, got %v (c.widened[2])", 2.5, c.widened[2]) }
+	if !((c.floats[1] == 5.0)) { t.Errorf("assert failed: wanted %v, got %v (c.floats[1])", 5.0, c.floats[1]) }
+	var __left4 int = c.fieldAt(1)
+	if !((__left4 == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.fieldAt(1))", 2, __left4) }
+	if !((c.holes[0] != nil)) { t.Errorf("assert failed: wanted true, got false (c.holes[0] != null)") }
+	if !((c.holes[1] == nil)) { t.Errorf("assert failed: wanted true, got false (c.holes[1] == null)") }
+	if !((c.leading[0] == nil)) { t.Errorf("assert failed: wanted true, got false (c.leading[0] == null)") }
+	if !((c.leading[1] != nil)) { t.Errorf("assert failed: wanted true, got false (c.leading[1] != null)") }
 }
 
 
@@ -1051,26 +1056,31 @@ func TestListSpread(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.aroundLen == 4)) { t.Errorf("assert failed: %s", "(c.aroundLen == 4)") }
-	if !((c.around[0] == 0)) { t.Errorf("assert failed: %s", "(c.around[0] == 0)") }
-	if !((c.around[1] == 4)) { t.Errorf("assert failed: %s", "(c.around[1] == 4)") }
-	if !((c.around[2] == 5)) { t.Errorf("assert failed: %s", "(c.around[2] == 5)") }
-	if !((c.around[3] == 9)) { t.Errorf("assert failed: %s", "(c.around[3] == 9)") }
+	if !((c.aroundLen == 4)) { t.Errorf("assert failed: wanted %v, got %v (c.aroundLen)", 4, c.aroundLen) }
+	if !((c.around[0] == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.around[0])", 0, c.around[0]) }
+	if !((c.around[1] == 4)) { t.Errorf("assert failed: wanted %v, got %v (c.around[1])", 4, c.around[1]) }
+	if !((c.around[2] == 5)) { t.Errorf("assert failed: wanted %v, got %v (c.around[2])", 5, c.around[2]) }
+	if !((c.around[3] == 9)) { t.Errorf("assert failed: wanted %v, got %v (c.around[3])", 9, c.around[3]) }
 	c.scribble()
-	if !((c.xs[0] == 4)) { t.Errorf("assert failed: %s", "(c.xs[0] == 4)") }
-	if !((c.copied[0] == 7)) { t.Errorf("assert failed: %s", "(c.copied[0] == 7)") }
-	if !((c.joinedLen(9) == 7)) { t.Errorf("assert failed: %s", "(c.joinedLen(9) == 7)") }
-	if !((c.joinedAt(1) == 5)) { t.Errorf("assert failed: %s", "(c.joinedAt(1) == 5)") }
-	if !((c.joinedAt(2) == 0)) { t.Errorf("assert failed: %s", "(c.joinedAt(2) == 0)") }
-	if !((c.joinedAt(5) == 3)) { t.Errorf("assert failed: %s", "(c.joinedAt(5) == 3)") }
-	if !((c.widened[0] == 4.0)) { t.Errorf("assert failed: %s", "(c.widened[0] == 4.0)") }
-	if !((c.widened[2] == 2.5)) { t.Errorf("assert failed: %s", "(c.widened[2] == 2.5)") }
-	if !((c.floats[1] == 5.0)) { t.Errorf("assert failed: %s", "(c.floats[1] == 5.0)") }
-	if !((c.fieldAt(1) == 2)) { t.Errorf("assert failed: %s", "(c.fieldAt(1) == 2)") }
-	if !((c.holes[0] != nil)) { t.Errorf("assert failed: %s", "(c.holes[0] != nil)") }
-	if !((c.holes[1] == nil)) { t.Errorf("assert failed: %s", "(c.holes[1] == nil)") }
-	if !((c.leading[0] == nil)) { t.Errorf("assert failed: %s", "(c.leading[0] == nil)") }
-	if !((c.leading[1] != nil)) { t.Errorf("assert failed: %s", "(c.leading[1] != nil)") }
+	if !((c.xs[0] == 4)) { t.Errorf("assert failed: wanted %v, got %v (c.xs[0])", 4, c.xs[0]) }
+	if !((c.copied[0] == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.copied[0])", 7, c.copied[0]) }
+	var __left0 int = c.joinedLen(9)
+	if !((__left0 == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedLen(9))", 7, __left0) }
+	var __left1 int = c.joinedAt(1)
+	if !((__left1 == 5)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedAt(1))", 5, __left1) }
+	var __left2 int = c.joinedAt(2)
+	if !((__left2 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedAt(2))", 0, __left2) }
+	var __left3 int = c.joinedAt(5)
+	if !((__left3 == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.joinedAt(5))", 3, __left3) }
+	if !((c.widened[0] == 4.0)) { t.Errorf("assert failed: wanted %v, got %v (c.widened[0])", 4.0, c.widened[0]) }
+	if !((c.widened[2] == 2.5)) { t.Errorf("assert failed: wanted %v, got %v (c.widened[2])", 2.5, c.widened[2]) }
+	if !((c.floats[1] == 5.0)) { t.Errorf("assert failed: wanted %v, got %v (c.floats[1])", 5.0, c.floats[1]) }
+	var __left4 int = c.fieldAt(1)
+	if !((__left4 == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.fieldAt(1))", 2, __left4) }
+	if !((c.holes[0] != nil)) { t.Errorf("assert failed: wanted true, got false (c.holes[0] != null)") }
+	if !((c.holes[1] == nil)) { t.Errorf("assert failed: wanted true, got false (c.holes[1] == null)") }
+	if !((c.leading[0] == nil)) { t.Errorf("assert failed: wanted true, got false (c.leading[0] == null)") }
+	if !((c.leading[1] != nil)) { t.Errorf("assert failed: wanted true, got false (c.leading[1] != null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4128,8 +4138,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4215,29 +4227,34 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.aroundLen == 4)", (c.aroundLen == 4))
-        org.junit.Assert.assertTrue("(c.around[0] == 0)", (c.around[0] == 0))
-        org.junit.Assert.assertTrue("(c.around[1] == 4)", (c.around[1] == 4))
-        org.junit.Assert.assertTrue("(c.around[2] == 5)", (c.around[2] == 5))
-        org.junit.Assert.assertTrue("(c.around[3] == 9)", (c.around[3] == 9))
+        if (!((c.aroundLen == 4))) org.junit.Assert.fail("assert failed: wanted " + (4) + ", got " + (c.aroundLen) + " (c.aroundLen)")
+        if (!((c.around[0] == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.around[0]) + " (c.around[0])")
+        if (!((c.around[1] == 4))) org.junit.Assert.fail("assert failed: wanted " + (4) + ", got " + (c.around[1]) + " (c.around[1])")
+        if (!((c.around[2] == 5))) org.junit.Assert.fail("assert failed: wanted " + (5) + ", got " + (c.around[2]) + " (c.around[2])")
+        if (!((c.around[3] == 9))) org.junit.Assert.fail("assert failed: wanted " + (9) + ", got " + (c.around[3]) + " (c.around[3])")
         composeTestRule.runOnUiThread {
             c.scribble()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.xs[0] == 4)", (c.xs[0] == 4))
-        org.junit.Assert.assertTrue("(c.copied[0] == 7)", (c.copied[0] == 7))
-        org.junit.Assert.assertTrue("(c.joinedLen(9) == 7)", (c.joinedLen(9) == 7))
-        org.junit.Assert.assertTrue("(c.joinedAt(1) == 5)", (c.joinedAt(1) == 5))
-        org.junit.Assert.assertTrue("(c.joinedAt(2) == 0)", (c.joinedAt(2) == 0))
-        org.junit.Assert.assertTrue("(c.joinedAt(5) == 3)", (c.joinedAt(5) == 3))
-        org.junit.Assert.assertTrue("(c.widened[0] == 4.0)", (c.widened[0] == 4.0))
-        org.junit.Assert.assertTrue("(c.widened[2] == 2.5)", (c.widened[2] == 2.5))
-        org.junit.Assert.assertTrue("(c.floats[1] == 5.0)", (c.floats[1] == 5.0))
-        org.junit.Assert.assertTrue("(c.fieldAt(1) == 2)", (c.fieldAt(1) == 2))
-        org.junit.Assert.assertTrue("(c.holes[0] != null)", (c.holes[0] != null))
-        org.junit.Assert.assertTrue("(c.holes[1] == null)", (c.holes[1] == null))
-        org.junit.Assert.assertTrue("(c.leading[0] == null)", (c.leading[0] == null))
-        org.junit.Assert.assertTrue("(c.leading[1] != null)", (c.leading[1] != null))
+        if (!((c.xs[0] == 4))) org.junit.Assert.fail("assert failed: wanted " + (4) + ", got " + (c.xs[0]) + " (c.xs[0])")
+        if (!((c.copied[0] == 7))) org.junit.Assert.fail("assert failed: wanted " + (7) + ", got " + (c.copied[0]) + " (c.copied[0])")
+        var __left0 = c.joinedLen(9)
+        if (!((__left0 == 7))) org.junit.Assert.fail("assert failed: wanted " + (7) + ", got " + (__left0) + " (c.joinedLen(9))")
+        var __left1 = c.joinedAt(1)
+        if (!((__left1 == 5))) org.junit.Assert.fail("assert failed: wanted " + (5) + ", got " + (__left1) + " (c.joinedAt(1))")
+        var __left2 = c.joinedAt(2)
+        if (!((__left2 == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (__left2) + " (c.joinedAt(2))")
+        var __left3 = c.joinedAt(5)
+        if (!((__left3 == 3))) org.junit.Assert.fail("assert failed: wanted " + (3) + ", got " + (__left3) + " (c.joinedAt(5))")
+        if (!((c.widened[0] == 4.0))) org.junit.Assert.fail("assert failed: wanted " + _snglFloatStr(4.0) + ", got " + _snglFloatStr(c.widened[0]) + " (c.widened[0])")
+        if (!((c.widened[2] == 2.5))) org.junit.Assert.fail("assert failed: wanted " + _snglFloatStr(2.5) + ", got " + _snglFloatStr(c.widened[2]) + " (c.widened[2])")
+        if (!((c.floats[1] == 5.0))) org.junit.Assert.fail("assert failed: wanted " + _snglFloatStr(5.0) + ", got " + _snglFloatStr(c.floats[1]) + " (c.floats[1])")
+        var __left4 = c.fieldAt(1)
+        if (!((__left4 == 2))) org.junit.Assert.fail("assert failed: wanted " + (2) + ", got " + (__left4) + " (c.fieldAt(1))")
+        if (!((c.holes[0] != null))) org.junit.Assert.fail("assert failed: wanted true, got false (c.holes[0] != null)")
+        if (!((c.holes[1] == null))) org.junit.Assert.fail("assert failed: wanted true, got false (c.holes[1] == null)")
+        if (!((c.leading[0] == null))) org.junit.Assert.fail("assert failed: wanted true, got false (c.leading[0] == null)")
+        if (!((c.leading[1] != null))) org.junit.Assert.fail("assert failed: wanted true, got false (c.leading[1] != null)")
     }
 
 }
@@ -4329,12 +4346,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:3f2922f1d7c10d7c8d14036baac1b4a6
+pass sha256:5cadee8585650209e27215ff7c331141
 -- run/go/fyne --
-pass sha256:08683520ad34b39effb23aa54903a70d
+pass sha256:749e29c5f46107192250611b6448e0b6
 -- run/go/gtk4 --
 pass sha256:87117ad8f62fb66f4ccd9579b1ddf5e1
 -- run/kotlin/android --
-pass sha256:e00644e2d41b669bc9231a035d06d0aa
+pass sha256:02fa8f495eeeb6868c8ea337cbd33070
 -- run/none/html --
 pass sha256:4ad673833903b0a529b3f73f43ec6c76

@@ -28,15 +28,13 @@ component main node {
     func outer(a int) int {
         func deep(k int) int {
             func deeper(j int) int {
-                log = log + "."
-                return j + 1
+                return j + 1 + log.length()
             }
             return deeper(k) * 2
         }
 
         func rec(k int) int {
-            log = log + "!"
-            if k <= 0 {
+            if k <= log.length() {
                 return 0
             }
             return rec(k - 1) + k
@@ -47,6 +45,7 @@ component main node {
     text(value="{n}{log}")
     button(text="go", @click {
         n = outer(n)
+        log = log + "."
     })
 }
 
@@ -66,6 +65,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"unicode/utf8"
 )
 
 func snglOptEqual[T comparable](p, q *T) bool {
@@ -176,8 +176,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) outer__deep__deeper__inst0(j int) int {
-	m.log__inst0 = (m.log__inst0 + ".")
-	return (j + 1)
+	return ((j + 1) + utf8.RuneCountInString(m.log__inst0))
 }
 
 func (m *Model) outer__deep__inst0(k int) int {
@@ -185,8 +184,7 @@ func (m *Model) outer__deep__inst0(k int) int {
 }
 
 func (m *Model) outer__rec__inst0(k int) int {
-	m.log__inst0 = (m.log__inst0 + "!")
-	if k <= 0 {
+	if k <= utf8.RuneCountInString(m.log__inst0) {
 		return 0
 	}
 	return (m.outer__rec__inst0((k - 1)) + k)
@@ -545,6 +543,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.n__inst0 = m.outer__inst0(m.n__inst0)
+			m.log__inst0 = (m.log__inst0 + ".")
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -599,4 +598,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:9a3d59d96b83084edb9fedb2aedbf66d
+pass sha256:6a89b8c4cbacf0f019ca7d5ff492fb22

@@ -1,0 +1,418 @@
+# A function that asks, answers a value and writes the program's state, as an
+# untracked one may: what it writes is there for it to read, and there once its
+# caller goes on. It ran whole off the thread that draws, where bubbletea lost
+# what it wrote.
+
+sngl test --platform=none app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '7 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import macro "sngl:macro"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+var n = 0
+
+#[macro.untracked]
+func take(by int) bool {
+    n += by
+    if dialog.Alert.confirm("take {n}") {
+        n += 10
+        return true
+    }
+    return false
+}
+
+component page ui.node {
+    #[macro.untracked]
+    var tries = 0
+    var asked = ""
+    var log list[string] = []
+
+    func note(what string) {
+        dialog.Alert.confirm("note")
+        log.push(what)
+    }
+
+    #[macro.untracked]
+    func outer(what string) string {
+        note(what)
+        if take(2) {
+            return "{what} taken"
+        }
+        n += 100
+        return "{what} left"
+    }
+
+    func counted() bool {
+        tries += 1
+        return dialog.Alert.confirm("try {tries}")
+    }
+
+    ui.button #inIf(text="b", @click {
+        if take(1) {
+            asked = "yes"
+        } else {
+            asked = "left"
+        }
+    })
+    ui.button #inVar(text="b", @click {
+        var got = outer("a")
+        asked = got + "!"
+    })
+    ui.button #inExpr(text="b", @click {
+        asked = "{n} {outer("b")} {n}"
+    })
+    ui.button #inAnd(text="b", @click {
+        var both = take(1) && take(1)
+        var either = take(1) || take(1)
+        asked = "{both} {either}"
+    })
+    ui.button #alone(text="b", @click {
+        take(1)
+        asked = "done"
+    })
+    ui.button #tried(text="b", @click {
+        match counted() {
+            true { asked = "yes" }
+            else { asked = "no" }
+        }
+    })
+    ui.text(value="{asked}{n}{log.length}")
+}
+
+func testInACondition(t test.Test, c page) {
+    c.inIf.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "left")
+    t.assert(n == 1)
+}
+
+func testReadingItsOwnWrite(t test.Test, c page) {
+    t.setContext(dialog.answer, func(q string) => q == "take 2")
+    c.inIf.click()
+    t.wait(func() => c.asked == "left", 2000)
+    c.inIf.click()
+    t.wait(func() => c.asked == "yes", 2000)
+    t.assert(n == 12)
+}
+
+func testInAVar(t test.Test, c page) {
+    c.inVar.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "a left!")
+    t.assert(c.log.length == 1)
+    t.assert(n == 102)
+}
+
+func testInsideAnExpression(t test.Test, c page) {
+    c.inExpr.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "0 b left 102")
+}
+
+func testAskedOnlyWhereItMatters(t test.Test, c page) {
+    c.inAnd.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "false false")
+    t.assert(n == 3)
+}
+
+func testItsAnswerIgnored(t test.Test, c page) {
+    t.setContext(dialog.answer, func(q string) => true)
+    c.alone.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(n == 11)
+}
+
+func testAnUntrackedVar(t test.Test, c page) {
+    t.setContext(dialog.answer, func(q string) => q == "try 2")
+    c.tried.click()
+    t.wait(func() => c.asked == "no", 2000)
+    c.tried.click()
+    t.wait(func() => c.asked == "yes", 2000)
+    t.assert(c.tries == 2)
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:cddc1a68558af05952add94b94083ce8
+{
+  "results": [
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:496a8b45679268ce103fd2b9aee1160a
+{
+  "results": [
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:6abf3e05d3b40c60aba1e60bb86368c1
+{
+  "results": [
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:4d1a606071addee907758391a2ed7993
+{
+  "results": [
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:1f264725634bf8a236124b6746a70f15
+{
+  "results": [
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:10204d7e3c0d867e162ad85811c6b9e1
+{
+  "results": [
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:d4ace1ac316168d9a8bd6a1737095226
+{
+  "results": [
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    }
+  ]
+}

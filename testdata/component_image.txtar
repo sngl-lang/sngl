@@ -462,9 +462,9 @@ func TestImageSrcMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.src == "https://example.com/a.png")) { t.Errorf("assert failed: %s", "(c.src == \"https://example.com/a.png\")") }
+	if !((c.src == "https://example.com/a.png")) { t.Errorf("assert failed: wanted %q, got %q (c.src)", "https://example.com/a.png", c.src) }
 	c.src = "https://example.com/b.png"
-	if !((c.src == "https://example.com/b.png")) { t.Errorf("assert failed: %s", "(c.src == \"https://example.com/b.png\")") }
+	if !((c.src == "https://example.com/b.png")) { t.Errorf("assert failed: wanted %q, got %q (c.src)", "https://example.com/b.png", c.src) }
 }
 
 
@@ -564,10 +564,10 @@ func TestImageSrcMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.src == "https://example.com/a.png")) { t.Errorf("assert failed: %s", "(c.src == \"https://example.com/a.png\")") }
+	if !((c.src == "https://example.com/a.png")) { t.Errorf("assert failed: wanted %q, got %q (c.src)", "https://example.com/a.png", c.src) }
 	c.src = "https://example.com/b.png"
 	c.__wrote_src()
-	if !((c.src == "https://example.com/b.png")) { t.Errorf("assert failed: %s", "(c.src == \"https://example.com/b.png\")") }
+	if !((c.src == "https://example.com/b.png")) { t.Errorf("assert failed: wanted %q, got %q (c.src)", "https://example.com/b.png", c.src) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -592,6 +592,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -1475,18 +1476,18 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 }
 
 func _pictureRead(url__l0 string, pic cgo.Object) {
-	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+	if (snglstring.Substring(url__l0, 0, 7) == "http://") || (snglstring.Substring(url__l0, 0, 8) == "https://") {
 		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__l0)[0:1]) == "/" {
-		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
+	if snglstring.Substring(url__l0, 0, 1) == "/" {
+		__lt0 = snglstring.Substring(url__l0, 1, utf8.RuneCountInString(url__l0))
 	} else {
 		__lt0 = url__l0
 	}
 	name := __lt0
-	if string([]rune(url__l0)[0:5]) == "file:" {
+	if snglstring.Substring(url__l0, 0, 5) == "file:" {
 		var uriErr *cgo.Error
 		__ref0 := _filenameFromUri__result(cgo.GFilenameFromUri(url__l0, nil, uriErr))
 		uriErr = __ref0.Out2
@@ -4163,8 +4164,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4400,12 +4403,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.src == \"https://example.com/a.png\")", (c.src == "https://example.com/a.png"))
+        if (!((c.src == "https://example.com/a.png"))) org.junit.Assert.fail("assert failed: wanted \"" + ("https://example.com/a.png").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.src).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.src)")
         composeTestRule.runOnUiThread {
             c.src = "https://example.com/b.png"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.src == \"https://example.com/b.png\")", (c.src == "https://example.com/b.png"))
+        if (!((c.src == "https://example.com/b.png"))) org.junit.Assert.fail("assert failed: wanted \"" + ("https://example.com/b.png").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.src).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.src)")
     }
 
 }
@@ -4474,17 +4477,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9b97847d61a3ac307e5b3d6b9f834f3e
+pass sha256:41c73a258d20c6b3e179317a60834083
 -- run/go/fyne --
-pass sha256:bd3413fa77bd9f2ae9743f8ff7a291b8
+pass sha256:592eded7864fcaeb33f84c242247e30e
 -- run/go/gtk4 --
-pass sha256:65a338de2a6c3f7947b372f4a719c267
+pass sha256:785d21a342edd1974e8bc7f8d73637f7
 -- run/kotlin/android --
-pass sha256:b7746f231bcf97f9b2bef91ee87874fa
+pass sha256:bd99586d4128d1c6d4f2135535a0d13d
 -- run/none/html --
 pass sha256:fdb34d4b64732605ec0bab4c3bc16bcc
 -- testrun/html/none/component_image.sngl/main/1 --
-sha256:889cf3b328514bb1ef63024848323b6a
+sha256:5b8c8d4311811282373f05ed5903b4b6
 {
   "results": [
     {

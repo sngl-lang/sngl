@@ -24,10 +24,12 @@ const maxCallDepth = 100
 type LambdaValue struct {
 	fn  *ir.Func
 	env *Env
-	// ctx is the provided values where the function value was made, which its
-	// body reads wherever it is later called -- the answer passContext gives,
-	// since a call through a value cannot know what to pass.
-	ctx map[*ir.Context]any
+	// ctx is the provided values where the function value was made, whose
+	// providers its body reads wherever it is later called (liveContext) --
+	// the answer passContext gives, since a call through a value cannot know
+	// what to pass.
+	ctx    map[*ir.Context]any
+	ctxGen int
 	// site is the function whose code the body is, for the build host to ask
 	// a host call in it of: the function a lambda was written in, or a named
 	// function taken as a value. Nil is the root's code.
@@ -39,12 +41,14 @@ type LambdaValue struct {
 
 // newLambda is a lambda written where env is running.
 func newLambda(fn *ir.Func, env *Env) *LambdaValue {
-	return &LambdaValue{fn: fn, env: env, ctx: capturedContext(env), site: env.runningFunc()}
+	ctx, gen := env.heldContext()
+	return &LambdaValue{fn: fn, env: env, ctx: ctx, ctxGen: gen, site: env.runningFunc()}
 }
 
 // funcValue is the named function fn taken as a value.
 func funcValue(fn *ir.Func, env *Env) *LambdaValue {
-	return &LambdaValue{fn: fn, env: env, ctx: capturedContext(env), site: fn}
+	ctx, gen := env.heldContext()
+	return &LambdaValue{fn: fn, env: env, ctx: ctx, ctxGen: gen, site: fn}
 }
 
 // call invokes the lambda with the given values.
@@ -89,12 +93,33 @@ func (lv *LambdaValue) Call(args []any) (any, error) {
 		}
 	}
 	defer child.enterFrame(lv.site)()
-	res, err := child.underContext(lv.ctx, func() (any, error) { return child.execBlockForResult(lv.fn.Block) })
+	res, err := child.underContext(liveContext(lv.ctx, lv.ctxGen), func() (any, error) { return child.execBlockForResult(lv.fn.Block) })
 	lv.env.RebindFrom(child)
 	if ended {
 		lv.env.writeBack()
 	}
 	return res, err
+}
+
+func (env *Env) callElsewhere(lv *LambdaValue, args []any) (any, error) {
+	defer env.rereadBound()
+	if env.origin == nil || !env.takenFrom(lv.env) {
+		return lv.Call(args)
+	}
+	env.writeBack()
+	defer env.refreshFrom(lv.env)
+	return lv.Call(args)
+}
+
+func (env *Env) takenFrom(scope *Env) bool {
+	for e := env; e != nil; e = e.parent {
+		for o := e.origin; o != nil; o = o.origin {
+			if o == scope {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // callWithEnv is like call but uses the provided env directly (no snapshot).
@@ -108,7 +133,7 @@ func (lv *LambdaValue) CallWithEnv(env *Env, args []any) (any, error) {
 		}
 	}
 	defer env.enterFrame(lv.site)()
-	return env.underContext(lv.ctx, func() (any, error) { return env.execBlockForResult(lv.fn.Block) })
+	return env.underContext(liveContext(lv.ctx, lv.ctxGen), func() (any, error) { return env.execBlockForResult(lv.fn.Block) })
 }
 
 // nullResult is what calling null gives: the zero of its result type.
@@ -381,11 +406,13 @@ func (u unitValue) magnitude() float64 {
 // target holds the record and nothing else, so preferring the spelling here
 // is a memory only the interpreter has -- and this is the one renderer every
 // target has to match.
-func (u unitValue) String() string {
+func (u unitValue) String() string { return u.text("") }
+
+func (u unitValue) text(language string) string {
 	var parts []string
 	u.eachBase(nil, func(b string) {
 		if amt := u.amountIn(b); amt != 0 {
-			parts = append(parts, ir.FormatUnitTerm(amt, b))
+			parts = append(parts, opeval.UnitText(amt, b, language))
 		}
 	})
 	if len(parts) == 0 {
@@ -460,6 +487,7 @@ type Env struct {
 	// maxLoopIterations. A test sets it to something small, since asserting
 	// the bound by reaching the real one would run ten million iterations.
 	maxIterations int
+	language      string
 	Log           []string
 	// Locale is the active BCP-47 locale for i18n calls (default "en").
 	Locale string
@@ -471,6 +499,7 @@ type Env struct {
 	// ContextVals holds runtime overrides for context values keyed by *ir.Context.
 	// Set by t.setContext(); read by Eval(*ir.ContextRead).
 	ContextVals map[*ir.Context]any
+	ctxEntry    *contextEntry
 	// childEnvs caches child component envs so state persists across
 	// ResolveElementRef calls and re-renders.
 	childEnvs map[childKey]*Env
@@ -498,6 +527,7 @@ type Env struct {
 	// platform runs the checked IR without lowering, the same reason the
 	// interpreter honors For.Else itself, so it answers the question here.
 	caught map[*ir.Func]bool
+	viewAt string
 	// inst is the instantiation this component scope was entered through, or
 	// nil at the root and for the children-less call form. It is what an emit
 	// needs: the handlers a call site supplied are written there, and the scope
@@ -710,6 +740,7 @@ func (env *Env) scopeCopy() *Env {
 		depth:         env.depth,
 		RenderDepth:   env.RenderDepth,
 		maxIterations: env.maxIterations,
+		language:      env.language,
 		Locale:        env.Locale,
 		Clock:         env.Clock,
 		ContextVals:   env.ContextVals, // shared reference — overrides visible in child envs
@@ -719,6 +750,7 @@ func (env *Env) scopeCopy() *Env {
 		childEnvs:     childEnvs, // shared reference — cached child envs persist through scope changes
 		callChildEnvs: env.callChildEnvs,
 		parent:        env.parent,
+		viewAt:        env.viewAt,
 		// The instantiation this scope belongs to. A snapshot of a frame is
 		// still that frame, and dropping it broke the one thing that reads it:
 		// an emit finds the nearest enclosing instantiation to know whose
@@ -761,6 +793,17 @@ func (env *Env) writeBack() {
 // If ctx is named "locale" its value is also applied to env.Locale for i18n
 // compat, until the i18n stack reads context throughout.
 func (env *Env) SetContext(ctx *ir.Context, val any) {
+	env.setContext(ctx, val)
+	src := contextSourceOf(env.ContextVals)
+	if src == nil {
+		src = &contextSource{entry: &contextEntry{vals: map[*ir.Context]any{}}}
+		env.ContextVals[contextOrigin] = src
+	}
+	src.entry.vals[ctx] = val
+	src.entry.gen++
+}
+
+func (env *Env) setContext(ctx *ir.Context, val any) {
 	if env.ContextVals == nil {
 		env.ContextVals = make(map[*ir.Context]any)
 	}
@@ -855,7 +898,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._format":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -868,7 +915,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Format(fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Format(fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._numberInt":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -1009,7 +1060,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		key := fmt.Sprintf("%v", keyVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Tr(key, key, argsMap), true, nil
 
 	case "format":
@@ -1025,7 +1079,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		tmpl := fmt.Sprintf("%v", tmplVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Format(tmpl, argsMap), true, nil
 
 	case "numberInt":
@@ -1134,6 +1191,37 @@ func toStringAnyMap(v any) map[string]any {
 	return map[string]any{}
 }
 
+func (env *Env) translationArgs(v any) (map[string]any, error) {
+	args := maps.Clone(toStringAnyMap(v))
+	if s, ok := v.(*Struct); ok && s.Def != nil {
+		for _, f := range s.Def.Fields {
+			if x, ok := args[f.Name].(float64); ok && f.Type.Kind == ir.TypeFloat && f.Type.Bits == 32 {
+				args[f.Name] = float32(x)
+			}
+		}
+	}
+	for name, val := range args {
+		if s, ok := val.(*Struct); ok && s.Def != nil && s.Def.Builtin == ir.BuiltinColor {
+			args[name] = colorHex(s)
+			continue
+		}
+		u, ok := val.(unitValue)
+		if !ok || u.Table == nil || u.Table.Decl == nil || env.Pkg == nil || env.Pkg.Symbols == nil {
+			continue
+		}
+		fn, _, ok := ir.ResolveMethod(nil, env.Pkg.Symbols.Root, u.Table.Decl.SymType(), "format")
+		if !ok || ir.IsDefaultFormat(fn) {
+			continue
+		}
+		text, err := env.callUserFuncArgValues(fn, []ir.CallArg{{}}, []any{val})
+		if err != nil {
+			return nil, err
+		}
+		args[name] = text
+	}
+	return args, nil
+}
+
 // toStringStringMap coerces a runtime value to map[string]string.
 func toStringStringMap(v any) map[string]string {
 	m := map[string]string{}
@@ -1223,7 +1311,7 @@ func (env *Env) Eval(e ir.Expr) (any, error) {
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.Eval(n.Then)
@@ -1333,11 +1421,16 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	if env.hasRecv && readsReceiver(e) {
 		return env.recv, nil
 	}
+	if fn, ok := e.Sym.Raw.(*ir.Func); ok && isFuncType(e.Type) {
+		return funcValue(fn, env), nil
+	}
 	if e.Sym.Raw != nil {
 		return env.lookup(e.Sym.Raw)
 	}
 	return nil, fmt.Errorf("undefined variable %q", e.Name)
 }
+
+func isFuncType(t *ir.Type) bool { return t != nil && t.Kind == ir.TypeFunc }
 
 // readsReceiver reports whether e reads the implicit component receiver: a
 // resolved `this` param, or the bare name for a reference the test harness
@@ -1431,6 +1524,7 @@ func (env *Env) markCaught(h *ir.Func) {
 	for e := env; e != nil; e = e.parent {
 		if _, ok := e.caught[h]; ok {
 			e.caught[h] = true
+			env.Redraws()
 			return
 		}
 	}
@@ -1546,7 +1640,7 @@ func (env *Env) evalSelect(e *ir.Select) (any, error) {
 			return intrinsics["list.length"]([]any{obj})
 		}
 	}
-	return nil, fmt.Errorf("cannot select field %q on %T", e.Field, obj)
+	return nil, fmt.Errorf("cannot select field %q on %s", e.Field, typeNameOf(e.Operand, obj))
 }
 
 // instanceVar is the var named field of the instance a node handle m names,
@@ -1613,6 +1707,10 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	return env.indexOf(e, obj, idx)
+}
+
+func (env *Env) indexOf(e *ir.Index, obj, idx any) (any, error) {
 	if list, ok := obj.([]any); ok {
 		i := ToInt(idx)
 		if i < 0 || i >= len(list) {
@@ -1636,10 +1734,13 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 		if v, ok := m[key]; ok {
 			return v, nil
 		}
-		// Miss → the zero value of the map's element type.
-		return zeroValueFor(e.Type), nil
+		// Nobody acquired an owned type's zero, so nobody owes its release.
+		held := env.handles
+		env.handles = nil
+		defer func() { env.handles = held }()
+		return env.zeroOf(e.Type)
 	}
-	return nil, fmt.Errorf("cannot index %T", obj)
+	return nil, fmt.Errorf("cannot index %s", typeNameOf(e.Operand, obj))
 }
 
 func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
@@ -1671,7 +1772,10 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 		}
 		return toFloat(v), nil
 	case ir.TypeString:
-		return fmt.Sprintf("%v", v), nil
+		if u, ok := v.(unitValue); ok {
+			return u.text(env.language), nil
+		}
+		return opeval.Text(v, e.Operand.ExprType(), env.language), nil
 	case ir.TypeBool:
 		if b, ok := v.(bool); ok {
 			return b, nil
@@ -1944,14 +2048,14 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("&& requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("&& requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb && rb, nil
 	case ast.BinOr:
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("|| requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("|| requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb || rb, nil
 	case ast.BinLt, ast.BinLte, ast.BinGt, ast.BinGte:
@@ -2001,7 +2105,7 @@ func (env *Env) evalUnary(e *ir.Unary) (any, error) {
 	case ast.UnaryNot:
 		b, ok := v.(bool)
 		if !ok {
-			return nil, fmt.Errorf("! requires bool operand, got %T", v)
+			return nil, fmt.Errorf("! requires bool operand, got %s", ValueTypeName(v))
 		}
 		return !b, nil
 	case ast.UnaryNeg:
@@ -2205,7 +2309,7 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			return lv.Call(args)
+			return env.callElsewhere(lv, args)
 		}
 		// Calling null does nothing, and gives the result type's zero.
 		if t := call.Callee.ExprType(); v == nil && t != nil && t.Kind == ir.TypeFunc && t.Sig != nil {
@@ -2248,7 +2352,7 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	case "Alert.info", "Alert.warn", "Alert.error":
 		return env.logAlertSingle(method, call.Args)
 	case "Alert.confirm":
-		return env.logAlertConfirm(call.Args)
+		return env.evalAlertConfirm(call)
 	case "File.pick":
 		env.Log = append(env.Log, "[File.pick]")
 		return "/mock/file.txt", nil
@@ -2260,6 +2364,18 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	// The receiver alone first: a test or component receiver evaluates the
 	// rest itself, and evaluating them here too ran each twice.
 	var evalArgs []any
+	if def := ir.LookupIntrinsic(call.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver && len(call.Args) > 0 {
+		place, err := env.settledPlace(call.Args[0].Value)
+		if err != nil {
+			return nil, err
+		}
+		if place != call.Args[0].Value {
+			cp := *call
+			cp.Args = slices.Clone(call.Args)
+			cp.Args[0].Value = place
+			call = &cp
+		}
+	}
 	if len(call.Args) > 0 {
 		recv, err := env.Eval(call.Args[0].Value)
 		if err != nil {
@@ -2497,7 +2613,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("filter requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("filter requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			var out []any
 			for _, item := range list {
@@ -2518,7 +2634,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("map requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("map requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			out := make([]any, len(list))
 			for i, item := range list {
@@ -2569,7 +2685,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("sortBy requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("sortBy requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			sorted := slices.Clone(list)
 			var failed error
@@ -2616,7 +2732,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		}
 		return mapMethodResult(method, m, rest)
 	}
-	return nil, fmt.Errorf("unsupported method %q on %T", method, recv)
+	return nil, fmt.Errorf("unsupported method %q on %s", method, typeNameOf(recvExpr, recv))
 }
 
 // isListMutation is whether method is one of list's in-place mutations, which
@@ -2675,12 +2791,15 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 			// which the effect fixtures caught the moment they stopped spelling
 			// it `xs = xs.push(v)`, an ir.Assign that noted itself.
 			owner.noteAssigned(t.Sym.Raw)
+			if err := env.rereadSiblings(owner, owner.writeBoundList(t.Sym.Raw, newList, kind, index, item)); err != nil {
+				return nil, err
+			}
 		} else {
 			env.Set(t.Sym.Raw, newList)
 			env.noteAssigned(t.Sym.Raw)
 		}
 	case *ir.Select:
-		obj, err := env.Eval(t.Operand)
+		obj, err := env.placeHeld(t.Operand)
 		if err != nil {
 			return nil, err
 		}
@@ -2698,7 +2817,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 	case *ir.Index:
 		// A list held in an element or an entry: `xs[0].push(5)`. The holder
 		// is shared, as a struct is, so writing its slot is the write.
-		obj, err := env.Eval(t.Operand)
+		obj, err := env.placeHeld(t.Operand)
 		if err != nil {
 			return nil, err
 		}
@@ -2716,7 +2835,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 		case map[string]any:
 			o[fmt.Sprintf("%v", idx)] = newList
 		default:
-			return nil, fmt.Errorf("testrunner.writeBackList: cannot index %T", obj)
+			return nil, fmt.Errorf("cannot index %s", typeNameOf(t.Operand, obj))
 		}
 	default:
 		return nil, fmt.Errorf("testrunner.writeBackList: unhandled target ir.Expr %T", target)
@@ -2939,15 +3058,8 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		// Each call has a scope of its own for its parameters and locals,
 		// which a closure it makes keeps after it returns, so a function
 		// value that captured a local reads and writes it for as long as
-		// it lives (testdata/closure_captures_variable.sngl). One returning
-		// nothing writes its caller's bindings in place; one returning a
-		// value writes a snapshot, carried back as it returns.
-		var execEnv *Env
-		if !isPure {
-			execEnv = env.Frame()
-		} else {
-			execEnv = env.Snapshot()
-		}
+		// it lives (testdata/closure_captures_variable.sngl).
+		execEnv := env.Frame()
 
 		// If the function declares a leading `this` receiver but the caller
 		// supplied one-fewer arguments (intra-component method calls compile
@@ -2961,20 +3073,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 			argIdx := i - argOffset
 			if argIdx >= 0 && argIdx < len(args) {
 				execEnv.Set(p, bindArg(args[argIdx], p))
-			}
-		}
-		var localVars []ir.Symbol
-		restoreVoid := func() {
-			if isPure {
-				// A return type does not make a body pure: what it wrote to
-				// state outside its own frame has to reach the caller.
-				for _, p := range params {
-					delete(execEnv.assigned, p)
-				}
-				for _, sym := range localVars {
-					delete(execEnv.assigned, sym)
-				}
-				env.RebindFrom(execEnv)
 			}
 		}
 
@@ -2997,7 +3095,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 				if lv.Init != nil {
 					var err error
 					if v, err = execEnv.Eval(lv.Init); err != nil {
-						restoreVoid()
 						return nil, err
 					}
 				}
@@ -3005,7 +3102,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					v = copyOf(v, lv.Init.ExprType())
 				}
 				execEnv.Set(lv.Sym, v)
-				localVars = append(localVars, lv.Sym)
 				continue
 			}
 			if err := execEnv.Exec(stmt); err != nil {
@@ -3013,24 +3109,20 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					nested, nestedResult = true, ret.value
 					break
 				}
-				restoreVoid()
 				return nil, err
 			}
 		}
 
 		if nested {
-			restoreVoid()
 			return nestedResult, nil
 		}
 
 		if tailExpr == nil {
-			restoreVoid()
 			return nil, nil
 		}
 
 		if isPure {
 			result, newArgs, isTail, err := execEnv.evalTailAware(tailExpr, fn)
-			restoreVoid()
 			if err != nil {
 				return nil, err
 			}
@@ -3042,7 +3134,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		}
 
 		result, err := execEnv.Eval(tailExpr)
-		restoreVoid()
 		return result, err
 	}
 }
@@ -3091,7 +3182,7 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.evalTailAware(n.Then, fn)
@@ -3191,16 +3282,26 @@ func (env *Env) logAlertSingle(method string, args []ir.CallArg) (any, error) {
 	return nil, nil
 }
 
-func (env *Env) logAlertConfirm(args []ir.CallArg) (any, error) {
-	if len(args) < 1 {
-		return true, nil
-	}
-	v, err := env.Eval(args[0].Value)
+func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
+	values, err := env.evalCallArgs(call.Args)
 	if err != nil {
 		return nil, err
 	}
-	env.Log = append(env.Log, fmt.Sprintf("[confirm] %v", v))
-	return true, nil
+	args, err := env.boundArgValues(call.Func.Raw, call.Args, values)
+	if err != nil {
+		return nil, err
+	}
+	env.Log = append(env.Log, fmt.Sprintf("[confirm] %v", args[0]))
+	if len(args) < 2 || args[1] == nil {
+		return false, nil
+	}
+	switch fn := args[1].(type) {
+	case *LambdaValue:
+		return fn.Call(args[:1])
+	case *ir.Func:
+		return env.CallUserFuncValues(fn, args[:1])
+	}
+	return nil, fmt.Errorf("Alert.confirm: an answer of %s is no function", ValueTypeName(args[1]))
 }
 
 // --- helpers ---
@@ -3454,14 +3555,22 @@ func zeroValueFor(t *ir.Type) any {
 // without this a provider's value was never evaluated at all and every read
 // beneath one answered the context's default.
 func (env *Env) pushContext(ctx *ir.Context, value ir.Expr) (func(), error) {
-	v, err := env.Eval(value)
+	v, err := env.view(value)
 	if err != nil {
 		return func() {}, err
 	}
 	prev, had := env.ContextVals[ctx]
 	prevLocale := env.Locale
-	env.SetContext(ctx, v)
+	origin, sourced := env.ContextVals[contextOrigin]
+	outer := maps.Clone(env.ContextVals)
+	env.setContext(ctx, v)
+	env.provideContext(ctx, value, outer)
 	return func() {
+		if sourced {
+			env.ContextVals[contextOrigin] = origin
+		} else {
+			delete(env.ContextVals, contextOrigin)
+		}
 		if had {
 			env.ContextVals[ctx] = prev
 		} else {
@@ -3491,7 +3600,7 @@ func (env *Env) underContext(vals map[*ir.Context]any, fn func() (any, error)) (
 	prev, prevLocale := env.ContextVals, env.Locale
 	env.ContextVals = maps.Clone(prev)
 	for ctx, v := range vals {
-		env.SetContext(ctx, v)
+		env.setContext(ctx, v)
 	}
 	defer func() { env.ContextVals, env.Locale = prev, prevLocale }()
 	return fn()

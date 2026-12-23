@@ -3835,8 +3835,10 @@ data class PageArgs(
     var on: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4028,6 +4030,6 @@ pass sha256:c0e2d7f92c14b89f911322f530b273ca
 -- run/go/gtk4 --
 pass sha256:dd6fe7427cca314f772916a9ec9a6407
 -- run/kotlin/android --
-pass sha256:7e572996ad87e815e38808e1623bf377
+pass sha256:2f4fe22f4abf130d2a4693e40c7f9619
 -- run/none/html --
 pass sha256:11f359a024a07db4e8587b3b3277709f

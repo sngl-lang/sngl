@@ -208,7 +208,7 @@ func TestFlip(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.flipClick()
-	if !(!c.loud) { t.Errorf("assert failed: %s", "!c.loud") }
+	if !(!c.loud) { t.Errorf("assert failed: didn't want true (c.loud)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -233,6 +233,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -902,13 +903,13 @@ func _spanChanged(from cgo.Widget) {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
+	if (pad == "0") && (snglstring.Substring(text, 0, 1) == "-") {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
-	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
+	digits := snglstring.Substring(text, utf8.RuneCountInString(sign), utf8.RuneCountInString(text))
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
 		fill = (fill + pad)
@@ -932,7 +933,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
+		out = (snglstring.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -3663,8 +3664,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:1a8da2581f3355e85a5c4da8982ec75e
+pass sha256:b5e17a8f4270e89c402ad987e32020c2
 -- run/go/gtk4 --
-pass sha256:a5fe054780296407e51d181d2d8adec2
+pass sha256:4b19859833e820ca835805feecd3d95e
 -- run/none/html --
 pass sha256:c7cfab655e9f2a36df0882c9a8a9fc55

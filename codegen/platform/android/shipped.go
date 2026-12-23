@@ -101,6 +101,9 @@ var iconButtonKt string
 //go:embed chip.kt
 var chipKt string
 
+//go:embed confirm.kt
+var confirmKt string
+
 // shippedComposables are the Kotlin the platform writes beside MainScreen.kt
 // for a program that uses it: a composable by the intrinsic id
 // lib/platform/android declares it under, or a function by the native name a
@@ -150,6 +153,12 @@ const (
 func emitShippedComposables(req *codegen.Request, sink codegen.Sink, mainScreen, pkg string) error {
 	rendered, called := shippedUses(req.Pkg)
 	written := map[string]bool{}
+	if req.Pkg.UsesConfirm {
+		src := strings.Replace(confirmKt, "package PACKAGE", "package "+pkg, 1)
+		if err := writeAndroidFile(sink, path.Join(path.Dir(mainScreen), "SnglConfirm.kt"), []byte(src)); err != nil {
+			return err
+		}
+	}
 	for _, c := range shippedComposables {
 		if !rendered[c.intrinsic] && !called[c.call] || written[c.name] {
 			continue

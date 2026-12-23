@@ -1,16 +1,18 @@
 package lower
 
 import (
-	"fmt"
+	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
 
-// AsyncStartIntrinsic runs its one argument, a no-argument closure, without
-// waiting for it. The host language answers it -- in Go a `go func(){…}()`.
+// AsyncStartIntrinsic runs its first argument, a no-argument closure, without
+// waiting for it. The host language answers it -- in Go a `go func(){…}()`. The
+// rest are the ids of the lifetimes it runs for (offloadState.lives).
 //
 // AsyncDoIntrinsic runs its one argument back on the thread the target
 // draws on. The *platform* answers that one, because there is no such thread
@@ -69,18 +71,110 @@ func applyAsyncOffload(pkg *ir.Package, caps Features, opts Options) error {
 		return nil
 	}
 	recolorAsync(pkg)
-	st := &offloadState{pkg: pkg, pts: pkg.PointsTo}
+	st := &offloadState{pkg: pkg, pts: pkg.PointsTo, platform: opts.Platform, thens: map[*ir.Func]*ir.Func{}, waits: map[*ir.Func]*ir.Func{}, offs: map[*ir.Func]*ir.Func{}, ranOnLoop: map[*ir.Func]bool{}, onlyOff: map[*ir.Func]bool{}, props: componentProps(pkg), workOnLoop: caps.WorkOnLoop}
 	if !caps.AsyncPost {
 		return refuseAsyncOffload(pkg, opts, st)
 	}
-	for _, fn := range offloadEntryPoints(pkg) {
-		block, err := st.transform(fn.Block)
+	entries := st.plan()
+	st.runOffLoop(entries)
+	for _, fn := range entries {
+		block, err := st.transform(fn.Block, nil)
 		if err != nil {
 			return err
 		}
 		fn.Block = block
 	}
+	if !caps.Ref {
+		boxAcrossWaits(pkg, append(entries, st.copies...))
+	}
 	return nil
+}
+
+// boxAcrossWaits boxes each local written across a wait, as passNoRef does one
+// a program's own lambda writes.
+func boxAcrossWaits(pkg *ir.Package, fns []*ir.Func) {
+	reg := newBoxRegistry(pkg)
+	for _, sd := range pkg.Structs {
+		if elem, ok := strings.CutPrefix(sd.Name, "__ref_"); ok && sd.RefBox {
+			reg.byElem[elem] = sd
+		}
+	}
+	boxes := map[ir.Symbol]*ir.StructDef{}
+	elems := map[ir.Symbol]*ir.Type{}
+	seen := map[ir.Symbol]bool{}
+	for _, fn := range fns {
+		localParams(pkg, fn)
+		var locals []*ir.LocalVar
+		_ = ir.Walk(fn.Block, func(n ir.Node) error {
+			if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
+				locals = append(locals, lv)
+			}
+			return nil
+		})
+		for _, lv := range locals {
+			if !seen[lv.Sym] {
+				seen[lv.Sym] = true
+				if writesTo(pkg, fn.Block, lv.Sym) != paramUnwritten && readInLambda(pkg, fn.Block, lv.Sym) {
+					boxes[lv.Sym], elems[lv.Sym] = reg.boxFor(lv.Type), lv.Type
+					lv.Sym.Type = &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(boxes[lv.Sym])}
+				}
+			}
+		}
+		_ = ir.RewriteExprs(fn.Block, func(e ir.Expr) (ir.Expr, error) {
+			id, ok := e.(*ir.Ident)
+			if !ok || boxes[id.Sym.In(pkg)] == nil || id.Type == id.Sym.In(pkg).SymType() {
+				return e, nil
+			}
+			sym := id.Sym.In(pkg)
+			return &ir.Select{Operand: &ir.Ident{Name: id.Name, Type: sym.SymType(), Sym: id.Sym}, Field: "value", Type: elems[sym]}, nil
+		})
+		for _, lv := range locals {
+			if def := boxes[lv.Sym]; def != nil {
+				lv.Type = lv.Sym.Type
+				lv.Init = &ir.StructLit{Type: lv.Type, Def: ir.RefTo(def), Fields: []ir.FieldInit{{Name: "value", Value: orNullLiteral(lv.Init, elems[lv.Sym])}}}
+			}
+		}
+	}
+}
+
+// localParams moves each such parameter to a local: a parameter's own type is
+// its callers'.
+func localParams(pkg *ir.Package, fn *ir.Func) {
+	_, lifted := pkg.LiftedCaptures[fn]
+	for i, p := range slices.Backward(fn.Params) {
+		// A lifted literal's first is the references it captured.
+		if lifted && i == 0 {
+			continue
+		}
+		if writesTo(pkg, fn.Block, p) == paramUnwritten || !readInLambda(pkg, fn.Block, p) {
+			continue
+		}
+		sym := &ir.Var{Name: "__kept_" + p.Name, Type: p.Type, Synthesized: true}
+		_ = ir.RewriteExprs(fn.Block, func(e ir.Expr) (ir.Expr, error) {
+			if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(p) {
+				return &ir.Ident{Name: sym.Name, Type: id.Type, Sym: ir.SymRef(sym)}, nil
+			}
+			return e, nil
+		})
+		init := &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
+		fn.Block = slices.Insert(fn.Block, 0, ir.Stmt(&ir.LocalVar{Name: sym.Name, Type: p.Type, Init: init, Sym: sym}))
+	}
+}
+
+func readInLambda(pkg *ir.Package, block []ir.Stmt, sym ir.Symbol) bool {
+	found := false
+	_ = ir.Walk(block, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok {
+			_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
+				id, ok := n.(*ir.Ident)
+				found = found || ok && id.Sym.In(pkg) == sym
+				return nil
+			})
+			return ir.SkipDir
+		}
+		return nil
+	})
+	return found
 }
 
 // refuseAsyncOffload reports the first blocking call in a build whose target
@@ -157,43 +251,59 @@ func recolorAsync(pkg *ir.Package) {
 	}
 }
 
-// offloadEntryPoints returns the functions whose bodies get a goroutine: an
-// async one the target itself invokes -- an event handler, a timer body, an
-// effect's settle, the kicker a reactive fetch lowers to.
-//
-// What disqualifies a candidate is being called from another candidate. Two
-// nested goroutines would each post their own tail, and the outer one's would
-// run the moment the inner goroutine started rather than after it finished --
-// so the inner call stays an ordinary blocking call, made from a goroutine
-// that is already off the UI thread.
-func offloadEntryPoints(pkg *ir.Package) []*ir.Func {
-	var cands []*ir.Func
-	for _, fn := range offloadableFuncs(pkg) {
+// plan returns the functions whose bodies are split: each that waits and
+// returns nothing, but for one whose caller needs it ended when the call does.
+func (st *offloadState) plan() []*ir.Func {
+	split := map[*ir.Func]bool{}
+	var order []*ir.Func
+	bodies := offloadableFuncs(st.pkg)
+	whole := wholeBodies(st.pkg, bodies)
+	st.whole = whole
+	awaited := awaitedLiterals(st.pkg)
+	st.findState()
+	for _, fn := range bodies {
 		// A bodyless declaration is the blocking function itself, not a place
-		// one is called from. A test is entered by the harness, which runs it
-		// to its end and draws nothing meanwhile, so it waits where it calls.
-		if fn.IsAsync && returnsNothing(fn) && len(fn.Block) > 0 && !fn.IsTest {
-			cands = append(cands, fn)
+		// one is called from.
+		if fn.IsAsync && returnsNothing(fn) && len(fn.Block) > 0 && !fn.IsTest && !ir.TakesTest(fn) && !awaited[fn] {
+			split[fn] = true
+			order = append(order, fn)
 		}
 	}
-	cand := make(map[*ir.Func]bool, len(cands))
-	for _, fn := range cands {
-		cand[fn] = true
+	st.owners = map[*ir.Func]ir.Owner{}
+	for _, o := range ir.Owners(st.pkg) {
+		for _, fn := range o.Funcs {
+			st.owners[fn] = o
+		}
 	}
-	// A candidate reached from another candidate's body is not an entry point.
-	// Repeat until nothing changes: dropping one can make a third reachable
-	// only from it, which is then an entry point in its own right.
+	st.answers = st.answersToSplit(bodies)
+
 	for {
-		called := map[*ir.Func]bool{}
-		for _, fn := range cands {
-			if cand[fn] {
-				collectCallees(pkg, fn.Block, called)
+		inline, elsewhere := map[*ir.Func]bool{}, map[*ir.Func]bool{}
+		for _, fn := range whole {
+			if !split[fn] {
+				st.callsOf(fn.Block, split, func(c *ir.Call) {
+					elsewhere[c.Func.In(st.pkg)] = true
+					if st.answers[fn] && !raises(c) {
+						inline[c.Func.In(st.pkg)] = true
+					}
+				})
+			}
+		}
+		for _, fn := range order {
+			if split[fn] {
+				st.callsOf(fn.Block, split, func(c *ir.Call) {
+					if raises(c) {
+						elsewhere[c.Func.In(st.pkg)] = true
+					} else {
+						inline[c.Func.In(st.pkg)] = true
+					}
+				})
 			}
 		}
 		changed := false
-		for _, fn := range cands {
-			if cand[fn] && called[fn] {
-				cand[fn] = false
+		for _, fn := range order {
+			if split[fn] && elsewhere[fn] && !inline[fn] && !st.heldAsValue(fn) {
+				split[fn] = false
 				changed = true
 			}
 		}
@@ -201,13 +311,215 @@ func offloadEntryPoints(pkg *ir.Package) []*ir.Func {
 			break
 		}
 	}
-	var out []*ir.Func
-	for _, fn := range cands {
-		if cand[fn] {
-			out = append(out, fn)
+
+	st.bodies = map[*ir.Func][]ir.Stmt{}
+	var entries []*ir.Func
+	for _, fn := range order {
+		if split[fn] {
+			entries = append(entries, fn)
+			if _, declared := st.owners[fn]; declared {
+				st.bodies[fn] = ir.CloneStmtsSharingDecls(fn.Block)
+			}
+		}
+	}
+	for fn := range st.answers {
+		st.bodies[fn] = ir.CloneStmtsSharingDecls(fn.Block)
+	}
+	tests := st.runByTests(awaited, whole, split)
+	st.testRun = tests
+	for _, fn := range whole {
+		if awaited[fn] && !tests[fn] && (st.blockWaits(fn.Block) || st.touchesOff(fn)) {
+			st.offLoop = append(st.offLoop, fn)
+		}
+	}
+	for _, fn := range whole {
+		if !tests[fn] {
+			continue
+		}
+		st.namesOf(fn.Block, func(id *ir.Ident, named *ir.Func) {
+			if split[named] {
+				cp := st.waitingCopy(named, split)
+				id.Name, id.Sym = cp.Name, ir.SymRef(cp)
+			}
+		})
+	}
+	off := map[*ir.Func]bool{}
+	for _, fn := range st.offLoop {
+		off[fn] = true
+	}
+	redirect := func(c *ir.Call) { c.Func = ir.RefTo(st.waitingCopy(c.Func.In(st.pkg), split)) }
+	for _, fn := range whole {
+		if !split[fn] && !off[fn] {
+			st.callsOf(fn.Block, split, redirect)
+		}
+	}
+	calls := maps.Clone(st.answers)
+	for _, fn := range order {
+		calls[fn] = true
+		st.onlyOff[fn] = !split[fn]
+	}
+	for fn := range tests {
+		st.callsOf(fn.Block, st.onlyOff, func(c *ir.Call) { st.onlyOff[c.Func.In(st.pkg)] = false })
+	}
+	raising := func(c *ir.Call) {
+		if fn := c.Func.In(st.pkg); raises(c) && st.needsOff(fn) {
+			c.Func = ir.RefTo(st.offCopy(fn))
+		}
+	}
+	for _, fn := range entries {
+		st.callsOf(fn.Block, calls, raising)
+	}
+	for _, fn := range bodies {
+		st.callsOf(st.bodies[fn], calls, raising)
+	}
+	return entries
+}
+
+func componentProps(pkg *ir.Package) map[*ir.Param]bool {
+	out := map[*ir.Param]bool{}
+	for _, c := range pkg.Components {
+		for _, p := range c.Props {
+			if p.Sym != nil {
+				out[p.Sym] = true
+			}
 		}
 	}
 	return out
+}
+
+func wholeBodies(pkg *ir.Package, bodies []*ir.Func) []*ir.Func {
+	out := slices.Clone(bodies)
+	seen := map[*ir.Func]bool{}
+	for _, fn := range bodies {
+		seen[fn] = true
+	}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok && l.Func != nil && !seen[l.Func] {
+			seen[l.Func] = true
+			out = append(out, l.Func)
+		}
+		return nil
+	})
+	return out
+}
+
+func (st *offloadState) callsOf(block []ir.Stmt, set map[*ir.Func]bool, f func(*ir.Call)) {
+	_ = ir.Walk(block, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Call:
+			if fn := x.Func.In(st.pkg); fn != nil && set[fn] && !x.Detached {
+				if _, declared := st.owners[fn]; declared {
+					f(x)
+				}
+			}
+		}
+		return nil
+	})
+}
+
+func raises(c *ir.Call) bool { return c.ErrorMode != ir.ErrorNone }
+
+func (st *offloadState) heldAsValue(fn *ir.Func) bool {
+	held := false
+	_ = ir.Walk(st.pkg, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Closure:
+			held = held || x.Func.In(st.pkg) == fn
+		case *ir.Ident:
+			held = held || x.Sym.In(st.pkg) == ir.Symbol(fn)
+		}
+		if held {
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return held
+}
+
+func (st *offloadState) waitingCopy(fn *ir.Func, split map[*ir.Func]bool) *ir.Func {
+	if cp := st.waits[fn]; cp != nil {
+		return cp
+	}
+	cp := st.copyOf(fn, waitSuffix)
+	st.waits[fn] = cp
+	st.callsOf(cp.Block, split, func(c *ir.Call) { c.Func = ir.RefTo(st.waitingCopy(c.Func.In(st.pkg), split)) })
+	return cp
+}
+
+const waitSuffix = "__wait"
+
+func (st *offloadState) copyOf(fn *ir.Func, suffix string) *ir.Func {
+	cp := *fn
+	cp.Name = fn.Name + suffix
+	cp.Params = slices.Clone(fn.Params)
+	body, split := st.bodies[fn]
+	if !split {
+		body = fn.Block
+	}
+	cp.Block = ir.CloneStmtsSharingDecls(body)
+	if suffix != waitSuffix {
+		st.awaitedIn(cp.Block)
+	}
+	if caps, ok := st.pkg.LiftedCaptures[fn]; ok {
+		st.pkg.LiftedCaptures[&cp] = caps
+	}
+	st.owners[&cp] = st.owners[fn]
+	st.owners[fn].AddFuncs(&cp)
+	return &cp
+}
+
+const doneParam = "__async_done"
+
+func (st *offloadState) afterCall(fn *ir.Func) (*ir.Func, error) {
+	if cp := st.thens[fn]; cp != nil {
+		return cp, nil
+	}
+	cp := st.copyOf(fn, "__then")
+	st.thens[fn] = cp
+	st.copies = append(st.copies, cp)
+	done := &ir.Param{Name: doneParam, Type: thunkType()}
+	if st.answers[fn] {
+		done.Type = ir.FuncOf([]*ir.Param{{Name: "answer", Type: fn.Return}}, ir.TypVoid)
+	}
+	cp.Params = append(cp.Params, done)
+	if st.answers[fn] {
+		cp.Return = ir.TypVoid
+		block, err := st.transform(st.handBack(cp.Block, done), nil)
+		cp.Block = block
+		return cp, err
+	}
+	end := func() []ir.Stmt { return []ir.Stmt{callValue(doneParam, done)} }
+	block, err := st.transform(beforeReturns(cp.Block, end), end)
+	if err != nil {
+		return nil, err
+	}
+	cp.Block = block
+	return cp, nil
+}
+
+func beforeReturns(block []ir.Stmt, end after) []ir.Stmt {
+	leaves := map[ir.Stmt]bool{}
+	_ = ir.Walk(block, func(n ir.Node) error {
+		switch n := n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Return:
+			leaves[n] = true
+		}
+		return nil
+	})
+	return ir.RewriteBlocks(block, func(stmts []ir.Stmt) []ir.Stmt {
+		var out []ir.Stmt
+		for _, s := range stmts {
+			if leaves[s] {
+				out = append(out, end()...)
+			}
+			out = append(out, s)
+		}
+		return out
+	})
 }
 
 // offloadableFuncs is every body the target may enter from its own thread: the
@@ -275,7 +587,14 @@ func offloadableFuncs(pkg *ir.Package) []*ir.Func {
 func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.In(pkg) == nil || !schedulesItsCallback(c.Func.In(pkg)) {
+		if !ok || c.Func.In(pkg) == nil {
+			return nil
+		}
+		if id := c.Func.In(pkg).Intrinsic; id == ir.NodeOpCreateComponent || id == ir.NodeOpUpdateComponent {
+			handedToInstance(c, add)
+			return nil
+		}
+		if !schedulesItsCallback(c.Func.In(pkg)) {
 			return nil
 		}
 		for _, a := range c.Args {
@@ -287,10 +606,30 @@ func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 	})
 }
 
+func handedToInstance(c *ir.Call, add func(*ir.Func)) {
+	for _, a := range c.Args {
+		props := []ir.Expr{a.Value}
+		if lit, ok := a.Value.(*ir.StructLit); ok {
+			props = props[:0]
+			for _, f := range lit.Fields {
+				props = append(props, f.Value)
+			}
+		}
+		for _, p := range props {
+			if l, ok := p.(*ir.Lambda); ok {
+				add(l.Func)
+			}
+		}
+	}
+}
+
 // schedulesItsCallback answers the question the flag exists for, and
 // AsyncDoIntrinsic is the second thing it is true of: a post runs its closure
 // from the loop the platform owns, which is the same thread a native scheduler
 // calls back on.
+//
+// AttachHandler is the third: an instance built at run time attaches its
+// handlers with it, where the view walk finds none.
 //
 // Named here rather than flagged, because the id has no one declaration to flag
 // -- this pass synthesizes calls to it, and a platform package may declare its
@@ -298,7 +637,7 @@ func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 // standing before this pass runs are read, so the posts it goes on to generate
 // are not candidates.
 func schedulesItsCallback(fn *ir.Func) bool {
-	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic
+	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic || fn.Intrinsic == ir.NodeOpAttachHandler
 }
 
 // LeavesTheLoop reports whether a call of fn runs a function it is handed
@@ -314,8 +653,7 @@ func LeavesTheLoop(fn *ir.Func) bool {
 // Matching a bare *ir.Lambda is what this did, and the whole failure mode of
 // missing one is silent: the tick stops being an entry point and a blocking
 // call in it goes back onto the drawing thread with the generated code still
-// compiling. Nothing wraps one today -- Go sets neither NoLambda nor a
-// conversion at an argument position -- so this is the guard rather than a fix.
+// compiling. C wraps the tick of its timers in an ir.CConvert.
 //
 // A callback passed *by name* is the case this does not cover, and the flag
 // then protects nothing: an *ir.Ident bound to a func var is none of the three.
@@ -332,6 +670,8 @@ func callbackFunc(pkg *ir.Package, e ir.Expr) *ir.Func {
 		case *ir.Closure:
 			return x.Func.In(pkg)
 		case *ir.Conversion:
+			e = x.Operand
+		case *ir.CConvert:
 			e = x.Operand
 		default:
 			return nil
@@ -377,26 +717,41 @@ func returnsNothing(fn *ir.Func) bool {
 	return fn.Return == nil || fn.Return.Kind == ir.TypeVoid
 }
 
-func collectCallees(pkg *ir.Package, stmts []ir.Stmt, out map[*ir.Func]bool) {
-	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil {
-			out[c.Func.In(pkg)] = true
-		}
-		return nil
-	})
-}
-
 // offloadState carries the points-to information alongside the counter,
 // because deciding whether a statement blocks is not a question about the
 // statement alone: a call through a funcvar names no ir.Func, and the only
 // record of what it may reach is the analysis the checker already ran.
 type offloadState struct {
+	testRun map[*ir.Func]bool
 	// pkg is the package the pass runs over, which references are read under.
 	pkg *ir.Package
 
 	n    int
 	args int
 	pts  *ir.PointsToInfo
+
+	platform string
+	conds    int
+	conts    int
+
+	owners    map[*ir.Func]ir.Owner
+	answers   map[*ir.Func]bool
+	bodies    map[*ir.Func][]ir.Stmt
+	copies    []*ir.Func
+	thens     map[*ir.Func]*ir.Func
+	waits     map[*ir.Func]*ir.Func
+	offs      map[*ir.Func]*ir.Func
+	onlyOff   map[*ir.Func]bool
+	ranOnLoop map[*ir.Func]bool
+	returns   *ir.Type
+
+	workOnLoop bool
+	props      map[*ir.Param]bool
+	state      map[*ir.Var]bool
+	captured   map[closureField]*ir.Var
+	offLoop    []*ir.Func
+	whole      []*ir.Func
+	posts      int
 }
 
 func (st *offloadState) fresh() string {
@@ -412,41 +767,396 @@ func (st *offloadState) freshArg() string {
 	return name
 }
 
-func (st *offloadState) transform(block []ir.Stmt) ([]ir.Stmt, error) {
-	first, last, count := -1, -1, 0
-	for i, s := range block {
-		if st.stmtWaits(s) {
-			if first < 0 {
-				first = i
-			}
-			last = i
-			count++
-		}
-	}
-	if count == 0 {
-		return block, nil
-	}
-	if last-first+1 != count {
-		return nil, fmt.Errorf("%s: a statement between two blocking calls has to run somewhere, and neither side is right: the goroutine is off the drawing thread and the answer has not arrived yet. Move it before the first call or after the last", offloadPos(block[first+1]))
-	}
+// after makes fresh statements at each call, since each path out of a block
+// ends in its own. Nil is nothing.
+type after func() []ir.Stmt
 
-	var bg, post []ir.Stmt
-	for _, s := range block[first : last+1] {
-		b, p, err := st.split(s)
+func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error) {
+	i := slices.IndexFunc(block, st.stmtWaits)
+	if i < 0 {
+		if then == nil || neverEnds(block) {
+			return block, nil
+		}
+		return append(slices.Clip(block), then()...), nil
+	}
+	out := append([]ir.Stmt(nil), block[:i]...)
+	rest := block[i+1:]
+	again := func(stmts ...ir.Stmt) ([]ir.Stmt, error) {
+		tail, err := st.transform(append(stmts, rest...), then)
+		return append(out, tail...), err
+	}
+	if heard := st.hearAfter(block[i]); heard != nil {
+		return again(heard...)
+	}
+	switch n := block[i].(type) {
+	case *ir.If:
+		if n.Guarded() {
+			return st.startWhole(out, n, rest, then)
+		}
+		if st.exprWaits(n.Cond) {
+			pre, then, err := st.sharedTail(rest, then)
+			if err != nil {
+				return nil, err
+			}
+			yes, err := st.transform(n.Body, then)
+			if err != nil {
+				return nil, err
+			}
+			no, err := st.transform(n.Else, then)
+			if err != nil {
+				return nil, err
+			}
+			chosen, err := st.choose(n, n.Cond, yes, no)
+			return append(append(out, pre...), chosen...), err
+		}
+		pre, then, err := st.sharedTail(rest, then)
 		if err != nil {
 			return nil, err
 		}
-		bg = append(bg, b...)
-		post = append(post, p...)
+		branched := *n
+		if branched.Body, err = st.transform(n.Body, then); err != nil {
+			return nil, err
+		}
+		if branched.Else, err = st.transform(n.Else, then); err != nil {
+			return nil, err
+		}
+		return append(append(out, pre...), &branched), nil
+	case *ir.Match:
+		if n.Headless() && slices.ContainsFunc(n.Heads(), st.exprWaits) {
+			return again(n.Chain()...)
+		}
+		if st.exprWaits(n.Subject) {
+			decl, subject := st.bindLocal(n.Subject)
+			settled := *n
+			settled.Subject = subject
+			return again(decl, &settled)
+		}
+		pre, then, err := st.sharedTail(rest, then)
+		if err != nil {
+			return nil, err
+		}
+		branched := *n
+		branched.Arms = nil
+		for _, arm := range n.Arms {
+			a := *arm
+			if a.Body, err = st.transform(arm.Body, then); err != nil {
+				return nil, err
+			}
+			branched.Arms = append(branched.Arms, &a)
+		}
+		if then != nil && (len(n.Arms) == 0 || !n.Unasked(len(n.Arms)-1)) {
+			branched.Arms = append(branched.Arms, &ir.MatchArm{Else: true, Body: then()})
+		}
+		return append(append(out, pre...), &branched), nil
+	case *ir.For:
+		return st.startWhole(out, n, rest, then)
+	case *ir.LocalVar, *ir.Assign:
+		value := answerOf(n)
+		c, ok := (*value).(*ir.Call)
+		if !ok || !st.isAnswer(c) {
+			pre, lifted := (&waitLifter{st: st, is: st.isAnswer}).lift(*value)
+			if len(pre) > 0 {
+				*value = lifted
+				return again(append(pre, n)...)
+			}
+			if pre := st.liftOutOfState(value); len(pre) > 0 {
+				return again(append(pre, n)...)
+			}
+			break
+		}
+		if pre := st.settleArgs(c); len(pre) > 0 {
+			return again(append(pre, n)...)
+		}
+		called, err := st.answerCall(n, c, rest, then)
+		return append(out, called...), err
+	case *ir.CallStmt:
+		if pre := st.settleArgs(n.Call); len(pre) > 0 {
+			return again(append(pre, n)...)
+		}
+		if st.isAnswer(n.Call) {
+			called, err := st.answerCall(n, n.Call, rest, then)
+			return append(out, called...), err
+		}
+		fn := n.Call.Func.In(st.pkg)
+		if _, split := st.bodies[fn]; !split || st.answers[fn] {
+			break
+		}
+		if len(rest) == 0 && then == nil {
+			return append(out, n), nil
+		}
+		tail, err := st.transform(rest, then)
+		if err != nil {
+			return nil, err
+		}
+		called, err := st.callThen(n.Call, thunk(tail))
+		return append(out, called...), err
 	}
-	post = append(post, block[last+1:]...)
 
+	// A call after one whose answer is written may read it.
+	var bg, post []ir.Stmt
+	end := i
+	for end < len(block) && len(post) == 0 && st.flat(block[end]) && (end == i || !st.startsFromState(block[end])) {
+		b, p, err := st.split(block[end])
+		if err != nil {
+			return nil, err
+		}
+		bg, post = append(bg, b...), append(post, p...)
+		end++
+	}
+	if end == i {
+		_, _, err := st.split(block[i])
+		return nil, err
+	}
+	tail, err := st.transform(block[end:], then)
+	if err != nil {
+		return nil, err
+	}
+	post = append(post, tail...)
 	if len(post) > 0 {
 		bg = append(bg, callStmt(AsyncDoIntrinsic, closure(post)))
 	}
-	out := append([]ir.Stmt(nil), block[:first]...)
-	out = append(out, st.bindArgs(block[first])...)
-	return append(out, callStmt(AsyncStartIntrinsic, closure(bg))), nil
+	pre := st.bindArgs(block[i])
+	return append(append(out, pre...), st.start(bg, pre)), nil
+}
+
+func (st *offloadState) startsFromState(s ir.Stmt) bool {
+	found := false
+	_ = ir.WalkExprs(s, func(e ir.Expr) error {
+		c, ok := e.(*ir.Call)
+		if !ok || !st.callWaits(c) {
+			return nil
+		}
+		found = found || c.Func.In(st.pkg) == nil && st.stateOf(c.Callee) != nil
+		for _, a := range c.Args {
+			found = found || a.Value != nil && !isInstanceArg(a.Value.ExprType()) && len(st.useOf(a.Value).reads) > 0
+		}
+		return nil
+	})
+	return found
+}
+
+// liftOutOfState binds the calls value waits on ahead of it where it reads
+// state besides, which only the drawing thread may.
+func (st *offloadState) liftOutOfState(value *ir.Expr) []ir.Stmt {
+	reads := false
+	_ = ir.WalkExprs(*value, func(e ir.Expr) error {
+		if c, ok := e.(*ir.Call); ok && st.callWaits(c) {
+			return ir.SkipDir
+		}
+		reads = reads || len(st.useOf(e).reads) > 0 && !st.exprWaits(e)
+		return nil
+	})
+	if !reads || !st.exprWaits(*value) {
+		return nil
+	}
+	pre, lifted := (&waitLifter{st: st, is: func(e ir.Expr) bool {
+		c, ok := e.(*ir.Call)
+		return ok && st.callWaits(c)
+	}}).lift(*value)
+	*value = lifted
+	return pre
+}
+
+func (st *offloadState) flat(s ir.Stmt) bool {
+	if !st.stmtWaits(s) {
+		return false
+	}
+	switch n := s.(type) {
+	case *ir.CallStmt:
+		if fn := n.Call.Func.In(st.pkg); st.isAnswer(n.Call) || st.bodies[fn] != nil && !st.answers[fn] {
+			return false
+		}
+		return !slices.ContainsFunc(n.Call.Args, func(a ir.CallArg) bool { return st.exprWaits(a.Value) })
+	case *ir.Assign, *ir.LocalVar:
+		return !(&waitLifter{is: st.isAnswer}).has(*answerOf(n))
+	}
+	return false
+}
+
+func (st *offloadState) callThen(c *ir.Call, done *ir.Lambda) ([]ir.Stmt, error) {
+	cp, err := st.afterCall(c.Func.In(st.pkg))
+	if err != nil {
+		return nil, err
+	}
+	call := *c
+	call.Func, call.Type = ir.RefTo(cp), ir.TypVoid
+	arg := ir.CallArg{Value: done}
+	if len(call.Args) > 0 && call.Args[len(call.Args)-1].Name != "" {
+		arg.Name = doneParam
+	}
+	call.Args = append(slices.Clone(call.Args), arg)
+	return []ir.Stmt{&ir.CallStmt{Call: &call}}, nil
+}
+
+func (st *offloadState) sharedTail(rest []ir.Stmt, then after) ([]ir.Stmt, after, error) {
+	if len(rest) == 0 {
+		return nil, then, nil
+	}
+	tail, err := st.transform(rest, then)
+	if err != nil {
+		return nil, nil, err
+	}
+	pre, then := st.shared(tail)
+	return pre, then, nil
+}
+
+func (st *offloadState) choose(n *ir.If, cond ir.Expr, yes, no []ir.Stmt) ([]ir.Stmt, error) {
+	branch := func(cond ir.Expr) []ir.Stmt {
+		b := *n
+		b.Cond, b.Body, b.Else = cond, yes, no
+		return []ir.Stmt{&b}
+	}
+	if !st.exprWaits(cond) {
+		return branch(cond), nil
+	}
+	switch x := cond.(type) {
+	case *ir.Unary:
+		if x.Op == ast.UnaryNot {
+			return st.choose(n, x.Operand, no, yes)
+		}
+	case *ir.Binary:
+		if x.Op != ast.BinAnd && x.Op != ast.BinOr {
+			break
+		}
+		var pre, right []ir.Stmt
+		var err error
+		if x.Op == ast.BinAnd {
+			var other after
+			pre, other = st.shared(no)
+			if right, err = st.choose(n, x.Right, yes, other()); err != nil {
+				return nil, err
+			}
+			yes, no = right, other()
+		} else {
+			var other after
+			pre, other = st.shared(yes)
+			if right, err = st.choose(n, x.Right, other(), no); err != nil {
+				return nil, err
+			}
+			yes, no = other(), right
+		}
+		left, err := st.choose(n, x.Left, yes, no)
+		return append(pre, left...), err
+	}
+	decl, got := st.bindLocal(cond)
+	return st.transform([]ir.Stmt{decl}, func() []ir.Stmt { return branch(got) })
+}
+
+func (st *offloadState) shared(block []ir.Stmt) ([]ir.Stmt, after) {
+	if len(block) == 0 {
+		return nil, func() []ir.Stmt { return nil }
+	}
+	name := "__async_then" + strconv.Itoa(st.conts)
+	st.conts++
+	sym := &ir.Var{Name: name, Type: thunkType(), Synthesized: true}
+	decl := &ir.LocalVar{Name: name, Type: sym.Type, Init: thunk(block), Sym: sym}
+	return []ir.Stmt{decl}, func() []ir.Stmt { return []ir.Stmt{callValue(name, sym)} }
+}
+
+func (st *offloadState) bindLocal(e ir.Expr) (ir.Stmt, ir.Expr) {
+	name := "__async_got" + strconv.Itoa(st.conds)
+	st.conds++
+	t := e.ExprType()
+	sym := &ir.Var{Name: name, Type: t, Synthesized: true}
+	return &ir.LocalVar{Name: name, Type: t, Init: e, Sym: sym}, &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
+}
+
+func (st *offloadState) settleArgs(c *ir.Call) []ir.Stmt {
+	var pre []ir.Stmt
+	for i, a := range c.Args {
+		if st.exprWaits(a.Value) {
+			decl, got := st.bindLocal(a.Value)
+			pre = append(pre, decl)
+			c.Args[i].Value = got
+		}
+	}
+	return pre
+}
+
+// hearAfter is s with the error handler of the call it makes, where that
+// handler waits, run after the call rather than by it. Nil where none does.
+func (st *offloadState) hearAfter(s ir.Stmt) []ir.Stmt {
+	var c *ir.Call
+	if n, ok := s.(*ir.CallStmt); ok {
+		c = n.Call
+	} else if v := answerOf(s); v != nil {
+		c, _ = (*v).(*ir.Call)
+	}
+	if c == nil || c.ErrorMode != ir.ErrorPerCall || c.ErrorHandler == nil || !st.blockWaits(c.ErrorHandler.Block) {
+		return nil
+	}
+	fn := *c.ErrorHandler
+	c.ErrorHandler = &fn
+	body := deepCloneStmts(fn.Block)
+	decl, raised := st.bindLocal(&ir.Literal{Type: ir.TypBool, Value: "false"})
+	pre := []ir.Stmt{decl}
+	fn.Block = []ir.Stmt{&ir.Assign{Target: raised, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}}}
+	keep := func(e ir.Expr) ir.Expr {
+		kept, got := st.bindLocal(e)
+		kept.(*ir.LocalVar).Init = nil
+		pre = append(pre, kept)
+		fn.Block = append(fn.Block, &ir.Assign{Target: got, Value: e})
+		return got
+	}
+	// A field at a time: a local of type error has no type in Go, and no zero
+	// in C.
+	fields, whole := map[string]ir.Expr{}, map[ir.Symbol]ir.Expr{}
+	caught := func(e ir.Expr) ir.Symbol {
+		if id, ok := e.(*ir.Ident); ok {
+			if p, ok := id.Sym.In(st.pkg).(*ir.Param); ok && slices.Contains(fn.Params, p) {
+				return p
+			}
+		}
+		return nil
+	}
+	_ = ir.RewriteExprs(body, func(e ir.Expr) (ir.Expr, error) {
+		if x, ok := e.(*ir.Select); ok && caught(x.Operand) != nil {
+			if fields[x.Field] == nil {
+				fields[x.Field] = keep(x)
+			}
+			return fields[x.Field], nil
+		}
+		if p := caught(e); p != nil {
+			if whole[p] == nil {
+				whole[p] = keep(e)
+			}
+			return whole[p], nil
+		}
+		return e, nil
+	})
+	if ir.BlockReturns(body) {
+		body = []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Callee: &ir.Lambda{Type: thunkType(), Func: &ir.Func{Block: body, Return: ir.TypVoid, IsAsync: true}}, Type: ir.TypVoid}}}
+	}
+	return append(pre, s, &ir.If{Cond: raised, Body: body})
+}
+
+func (st *offloadState) startWhole(out []ir.Stmt, s ir.Stmt, rest []ir.Stmt, then after) ([]ir.Stmt, error) {
+	tail, err := st.transform(rest, then)
+	if err != nil {
+		return nil, err
+	}
+	bg := []ir.Stmt{s}
+	st.runWhole(bg)
+	if !st.workOnLoop {
+		bg = st.onLoop(bg)
+	}
+	if len(tail) > 0 {
+		bg = append(bg, callStmt(AsyncDoIntrinsic, closure(tail)))
+	}
+	return append(out, st.start(bg, nil)), nil
+}
+
+func neverEnds(block []ir.Stmt) bool {
+	if len(block) == 0 {
+		return false
+	}
+	switch n := block[len(block)-1].(type) {
+	case *ir.Return:
+		return true
+	case *ir.If:
+		return !n.Guarded() && neverEnds(n.Body) && neverEnds(n.Else)
+	}
+	return false
 }
 
 // split says which half of the rewrite one statement's work belongs to. A
@@ -456,12 +1166,16 @@ func (st *offloadState) split(s ir.Stmt) (bg, post []ir.Stmt, err error) {
 	switch n := s.(type) {
 	case *ir.CallStmt:
 		// Nothing is bound, so nothing crosses.
+		st.onLoopHeard(n.Call)
+		st.runLiterals(n.Call)
 		return []ir.Stmt{n}, nil, nil
 	case *ir.LocalVar:
 		// A local declared here is read only by what follows, and what
 		// follows is nested inside this closure. Lexical capture carries it.
+		st.runLiterals(n.Init)
 		return []ir.Stmt{n}, nil, nil
 	case *ir.Assign:
+		st.runLiterals(n.Value)
 		name := st.fresh()
 		t := n.Value.ExprType()
 		sym := &ir.Var{Name: name, Type: t, Synthesized: true}
@@ -473,20 +1187,27 @@ func (st *offloadState) split(s ir.Stmt) (bg, post []ir.Stmt, err error) {
 			Value:  &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true},
 		}
 		return []ir.Stmt{tmp}, []ir.Stmt{back}, nil
-	case *ir.If, *ir.For, *ir.Match:
-		// The split is over one flat run of statements, and the branch a
-		// blocking call sits in is not that run: whether it happens at all is
-		// decided on the drawing thread, and hoisting the whole `if` onto the
-		// goroutine would move its condition -- and anything else in it -- off
-		// that thread with it. Saying so is the honest answer; saying "no
-		// answer to hand back" named the wrong thing entirely.
-		return nil, nil, fmt.Errorf("%s: this blocking call is inside an if, a for or a match, and only a call written directly in the body can be moved off the drawing thread -- lift it out, or put it in a function of its own marked as blocking", offloadPos(s))
 	// An ir.Return is deliberately not here. An entry point returns nothing --
 	// that is what makes it one -- so a `return` in its body carries no value,
 	// and a case for one would be a branch no program can reach.
 	default:
-		return nil, nil, fmt.Errorf("%s: a blocking call here has no answer to hand back -- it is only supported in a call statement or on the right of an assignment", offloadPos(s))
+		return nil, nil, ir.Decline(st.platform, "%s: a blocking call here has no answer to hand back -- it is only supported in a call statement or on the right of an assignment", waitingCallPos(st.pkg, s))
 	}
+}
+
+func thunkType() *ir.Type {
+	return &ir.Type{Kind: ir.TypeFunc, Sig: &ir.FuncSig{Return: ir.TypVoid}}
+}
+
+func thunk(body []ir.Stmt) *ir.Lambda {
+	return &ir.Lambda{Type: thunkType(), Func: &ir.Func{Block: body, Return: ir.TypVoid}}
+}
+
+func callValue(name string, sym ir.Symbol) ir.Stmt {
+	return &ir.CallStmt{Call: &ir.Call{
+		Callee: &ir.Ident{Name: name, Type: sym.SymType(), Sym: ir.RefTo(sym), Synthesized: true},
+		Type:   ir.TypVoid,
+	}}
 }
 
 func closure(body []ir.Stmt) *ir.Lambda {
@@ -501,39 +1222,11 @@ func callStmt(id string, arg ir.Expr) *ir.CallStmt {
 	}}
 }
 
-// stmtWaits reports whether s makes a call that does not complete now. It does
-// not descend into a lambda: a blocking call inside one runs when that lambda
-// is called, which is not here.
-func (st *offloadState) stmtWaits(s ir.Stmt) bool {
-	switch n := s.(type) {
-	case *ir.CallStmt:
-		return st.exprWaits(n.Call)
-	case *ir.Assign:
-		return st.exprWaits(n.Value)
-	case *ir.LocalVar:
-		return st.exprWaits(n.Init)
-	case *ir.Return:
-		return st.exprWaits(n.Value)
-	case *ir.If:
-		return st.exprWaits(n.Cond) || st.blockWaits(n.Body) || st.blockWaits(n.Else)
-	case *ir.Match:
-		if st.exprWaits(n.Subject) {
-			return true
-		}
-		for _, arm := range n.Arms {
-			if st.blockWaits(arm.Body) {
-				return true
-			}
-		}
-	case *ir.For:
-		return st.exprWaits(n.Iter) || st.blockWaits(n.Body) || st.blockWaits(n.Else)
-	}
-	return false
-}
+func (st *offloadState) stmtWaits(s ir.Stmt) bool { return ir.StmtWaits(s, st.callWaits) }
 
-func (st *offloadState) blockWaits(stmts []ir.Stmt) bool {
-	return slices.ContainsFunc(stmts, st.stmtWaits)
-}
+func (st *offloadState) blockWaits(stmts []ir.Stmt) bool { return ir.BlockWaits(stmts, st.callWaits) }
+
+func (st *offloadState) exprWaits(e ir.Expr) bool { return ir.ExprWaits(e, st.callWaits) }
 
 // callWaits is whether x itself waits -- a call of an async function, or
 // through a func value an async function may flow into -- leaving aside what
@@ -628,20 +1321,21 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 		}
 		// So is the value a call through a var calls: a prop's cell, which a
 		// setter on the drawing thread may write while the goroutine reads it.
-		if id, ok := c.Callee.(*ir.Ident); ok && c.Func.In(st.pkg) == nil {
-			if _, isVar := id.Sym.In(st.pkg).(*ir.Var); isVar {
-				name := st.freshArg()
-				sym := &ir.Var{Name: name, Type: id.Type, Synthesized: true}
-				pre = append(pre, &ir.LocalVar{Name: name, Type: id.Type, Init: id, Sym: sym})
-				c.Callee = &ir.Ident{Name: name, Type: id.Type, Sym: ir.SymRef(sym), Synthesized: true}
-			}
+		if c.Func.In(st.pkg) == nil && st.readsPlace(c.Callee) {
+			name, t := st.freshArg(), c.Callee.ExprType()
+			sym := &ir.Var{Name: name, Type: t, Synthesized: true}
+			pre = append(pre, &ir.LocalVar{Name: name, Type: t, Init: c.Callee, Sym: sym})
+			c.Callee = &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
 		}
 		for i, a := range c.Args {
 			if a.Value == nil || st.exprWaits(a.Value) || isConstLeaf(a.Value) {
 				continue
 			}
-			name := st.freshArg()
 			t := a.Value.ExprType()
+			if isInstanceArg(t) {
+				continue
+			}
+			name := st.freshArg()
 			sym := &ir.Var{Name: name, Type: t, Synthesized: true}
 			// Read into `_` too: the optimizer reduces a call of a function
 			// literal ignoring its parameter to the literal's body, and the
@@ -657,76 +1351,25 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 	return pre
 }
 
-// isConstLeaf is a value reading nothing: a literal.
-func isConstLeaf(e ir.Expr) bool {
-	_, ok := e.(*ir.Literal)
-	return ok
-}
-
-// exprWaits recurses by hand rather than through ir.Walk because it must stop
-// at a lambda: a blocking call written inside one runs when that lambda is
-// called, which is not here.
-func (st *offloadState) exprWaits(e ir.Expr) bool {
+func (st *offloadState) readsPlace(e ir.Expr) bool {
 	switch x := e.(type) {
-	case nil:
-		return false
-	case *ir.Lambda, *ir.Closure:
-		return false
-	case *ir.Call:
-		if st.callWaits(x) {
-			return true
-		}
-		if st.exprWaits(x.Receiver) || st.exprWaits(x.Callee) {
-			return true
-		}
-		for _, a := range x.Args {
-			if st.exprWaits(a.Value) {
-				return true
-			}
-		}
-	case *ir.Binary:
-		return st.exprWaits(x.Left) || st.exprWaits(x.Right)
-	case *ir.Unary:
-		return st.exprWaits(x.Operand)
-	case *ir.Ternary:
-		return st.exprWaits(x.Cond) || st.exprWaits(x.Then) || st.exprWaits(x.Else)
-	case *ir.MatchExpr:
-		if st.exprWaits(x.Subject) {
-			return true
-		}
-		for _, arm := range x.Arms {
-			if st.exprWaits(arm.Value) {
-				return true
-			}
-		}
-	case *ir.Conversion:
-		return st.exprWaits(x.Operand)
-	case *ir.CConvert:
-		return st.exprWaits(x.Operand)
-	case *ir.Select:
-		return st.exprWaits(x.Operand)
+	case *ir.Ident:
+		_, isVar := x.Sym.In(st.pkg).(*ir.Var)
+		return isVar
 	case *ir.Index:
-		return st.exprWaits(x.Operand) || st.exprWaits(x.Idx)
-	case *ir.Spread:
-		return st.exprWaits(x.Operand)
-	case *ir.ListLit:
-		if slices.ContainsFunc(x.Elems, st.exprWaits) {
-			return true
-		}
-	case *ir.StructLit:
-		for _, f := range x.Fields {
-			if st.exprWaits(f.Value) {
-				return true
-			}
-		}
-	case *ir.MapLitIR:
-		for _, ent := range x.Entries {
-			if st.exprWaits(ent.Key) || st.exprWaits(ent.Value) {
-				return true
-			}
-		}
+		return st.stateOf(e) != nil && !st.exprWaits(e)
+	case *ir.Select:
+		return st.stateOf(e) != nil && !st.exprWaits(e)
 	}
 	return false
 }
 
-func offloadPos(s ir.Stmt) ast.Pos { return ir.StmtPos(s) }
+// isInstanceArg is a method's receiver: the model itself, which no temp holds.
+func isInstanceArg(t *ir.Type) bool {
+	return t != nil && (t.Kind == ir.TypeComponent || t.Kind == ir.TypeInstance)
+}
+
+func isConstLeaf(e ir.Expr) bool {
+	_, ok := e.(*ir.Literal)
+	return ok
+}

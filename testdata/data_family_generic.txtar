@@ -698,8 +698,10 @@ data class Pick__record__Method(
     var value: Method = Method.LEVELUP
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -862,6 +864,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:f892261d7e81d6491ee97e41149d6e08
 -- run/kotlin/android --
-pass sha256:faf7ad5fac786a217e204c8652e67f67
+pass sha256:8e7303ebf7cdb63498d24fd5abe43719
 -- run/none/html --
 pass sha256:c0501d5c25581e3e5c28a6ed9b1b2bb5

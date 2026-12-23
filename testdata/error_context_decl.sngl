@@ -2,7 +2,7 @@
 import ui "sngl:ui"
 
 component var theme = "light"
-component var theme = "dark" // ERROR(check) "duplicate declaration of \"theme\""
+component var theme = "dark" // ERROR(check) "\"theme\" redeclared in this file (previous declaration at"
 component var noDefault      // ERROR(check) "a context needs a default value"
 
 component main ui.node {

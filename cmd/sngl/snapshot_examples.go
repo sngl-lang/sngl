@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/internal/snapshot"
@@ -151,11 +152,11 @@ func renderExamples(examples map[string]string, outDir string, platforms []strin
 		return err
 	}
 
-	tmpDir, err := os.MkdirTemp("", "sngl-examples-*")
+	tmpDir, release, err := codegen.WorkDir("snapshot")
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(tmpDir)
+	defer release()
 
 	for name, src := range examples {
 		if !force {

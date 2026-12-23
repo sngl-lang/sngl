@@ -61,7 +61,7 @@ var alwaysOn = []string{
 	"AnonStructs",
 	// A program naming sngl:async is refused on a target with no answer for
 	// it, and every target is asked -- what differs is the answer.
-	"AsyncCapable",
+	"AssertOperands", "AsyncCapable",
 	// A function a call site hands a component's prop waits as it does,
 	// wherever the component is built.
 	"AsyncProps",
@@ -117,6 +117,7 @@ var alwaysOn = []string{
 	"ImplicitState",
 	"IndexedIter",
 	"InlinePure",
+	"InstancePlaces",
 	"IterKind",
 	// A helper a `sngl:` package declares and an emitted body calls has to be
 	// in pkg.Funcs for any target, because that is what every backend emits
@@ -140,6 +141,8 @@ var alwaysOn = []string{
 	// them on one without Navigation, and on one with it the stacks in a
 	// surface other than the document (html's dialogs), which the pass finds
 	// by the package rather than by a capability.
+	// No target emits a native's declaration for its name to reach.
+	"NativeValues",
 	"Navigation",
 	// What a page is read as a value is the same on every target; only what
 	// shows it differs (passNavigation, or the target's own codegen).
@@ -150,6 +153,8 @@ var alwaysOn = []string{
 	"NodePropReads",
 	// An owned value a component holds is released on every target.
 	"OwnedState",
+	// Every target spells a written place more than once.
+	"PlaceOnce",
 	"PlatformExtensionBody",
 	"PropBindings",
 	// A temp a splice held an event's argument in, which a later pass left
@@ -327,6 +332,9 @@ var soleGate = map[string][]string{
 	// async flags to decide which half of the build to name in its refusal,
 	// so neither turns a pass on.
 	"AsyncSpawn": nil,
+
+	// Turns OffLoopWrites off, which runs only with AsyncCalls withheld.
+	"WorkOnLoop": nil,
 
 	// Nor this: passCMarshal runs for every target and reads it to choose
 	// between converting a C call's arguments and declining the program.

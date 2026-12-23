@@ -1,6 +1,10 @@
 package interp
 
-import "duckfam.us/sngl/ir"
+import (
+	"slices"
+
+	"duckfam.us/sngl/ir"
+)
 
 // raise runs the handler the call site supplied for the event a component
 // raised.
@@ -30,7 +34,55 @@ func (env *Env) raise(event string, args []ir.CallArg) error {
 		if h == nil || e.parent == nil {
 			return nil
 		}
+		defer env.rereadBound()
 		return e.parent.runHandler(h, env, args)
+	}
+	return nil
+}
+
+func (env *Env) rereadBound() {
+	var mounted []*Env
+	for e := env; e != nil; e = e.parent {
+		if e.inst != nil && e.Comp != nil && e.parent != nil {
+			mounted = append(mounted, e)
+		}
+	}
+	for _, e := range slices.Backward(mounted) {
+		for p := range e.Comp.ValueProps() {
+			target := e.inst.Binding(p.Name)
+			if !p.TwoWay() || p.Sym == nil || target == nil || !ir.Reevaluable(target) {
+				continue
+			}
+			v, err := e.parent.Eval(target)
+			if err != nil {
+				continue
+			}
+			for s := env; s != nil; s = s.parent {
+				if s.vals.has(p.Sym) {
+					s.Set(p.Sym, v)
+				}
+				if s == e {
+					break
+				}
+			}
+		}
+	}
+}
+
+// rereadSiblings is rereadBound after a write of one of owner's props, where
+// another may be bound to the same place.
+func (env *Env) rereadSiblings(owner *Env, err error) error {
+	if err != nil || owner.inst == nil || owner.Comp == nil {
+		return err
+	}
+	bound := 0
+	for p := range owner.Comp.ValueProps() {
+		if p.TwoWay() && owner.inst.Binding(p.Name) != nil {
+			bound++
+		}
+	}
+	if bound > 1 {
+		env.rereadBound()
 	}
 	return nil
 }

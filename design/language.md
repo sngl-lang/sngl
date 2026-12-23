@@ -58,9 +58,68 @@ bodyless one is pure only when it is `const func`. So the builtin methods,
 value are marked, and a side-effecting native (a draw call, a timer,
 `error.raise`, `async.start`) is not — it used to be pure by default.
 
+**A function that returns a value may not mutate** (`checkValueFuncWrites`,
+`internal/checker/value_writes.go`), so no target's evaluation order shows in
+the program's state (#328: `slots[at] = bump()` wrote one slot on html and
+another on the interpreter). It was the rule of the first design and was
+documented as a compile error, but nothing checked it, and the documents that
+said so were dropped while `Purity` went on describing three kinds.
+
+`Purity` cannot answer it: `PurityMutates` is also a host's effect, which a
+value function may have. The check asks for the *writes* a body makes outside
+itself, each with the symbol it is reached through, so a caller can answer
+what a callee cannot: a `ref` parameter is judged by what the call hands it,
+and an action parameter by the action. A function kept to its own locals
+through `set(&x, 4)` or `s.add(1)` is therefore no writer. A value function is
+taken at its word where it is called, so a write is reported once, at the
+function nearest to it. A native writes the `ref`s it is handed and runs the
+functions, unless it is const or `readonly`.
+
+**A target's package is the host**, so its functions are natives to the rule
+and exempt from it: win32's constructors answer the window they record in
+`_ctls`, and a window procedure answers C. A program's callback a host wants
+an answer from -- a `GSourceFunc`, a `#[kt.override]` func answering a bool --
+is held to it unless its func says `#[macro.untracked]`, which the error on a
+`#[kt.override]` func suggests (`testdata/error_value_func_writes.sngl`,
+`error_value_method_writes.sngl`, `value_func_effects.sngl`,
+`android_kt_override_untracked.txtar`). The mark on a func (`Func.Untracked`)
+is read by the rule and by nothing else: its writes are state's, redraw as any
+write does, and give it `PurityMutates`. Nothing orders a marked call within a
+statement; the order is the author's.
+
+**An untracked var is storage** (`ir.Var.Untracked`, `#[macro.untracked]` on a
+var). One field says it for every target: `collectReactiveVars` leaves it out,
+so no pass writes an updater, a key or a memo for it, and a splice's copy of
+the var carries it. `programVars` is the set with it in, for a pass that asks
+something else: what an off-loop write must post to the UI thread, what a slot
+lifted into an instance must be handed, which branch may not be decided at
+build time. Writing one sets `Func.WritesUntracked` and not `PurityMutates`,
+and raises a pure function to read-only, so nothing folds, merges or inlines a
+call of it (`cmd/sngl/testdata/untracked_runs.txt`, twice).
+
+What shows one is as it was last drawn. html, fyne, gtk4 and win32 get that from
+having no updater. On Compose the var is a plain property of the state class, or
+a `SnglUntracked` cell `remember`ed by a component composed on its own, and a
+computed over one is read each time rather than by `derivedStateOf`, which would
+keep its first answer (`testdata/untracked.txtar`, `untracked_view.txtar`). The
+interpreter mounts the whole view after everything that runs, so it holds what
+an expression over one evaluated to until state is next written
+(`internal/interp/held.go`). Bubble Tea redraws the frame after every message
+and has nowhere to hold it, so it declines a view that shows one
+(`ir.ViewUntracked`); a function a view calls that writes the var itself, a
+cache, is not showing it. A test's or a program's read of such a prop through an
+`#id` is answered with the prop's expression on a compiled target, which would
+read the var now, so it is declined (`declineUntrackedRead`); a test asks a
+func the view calls what it answered instead (`untracked_runs.txt`, drawn).
+
+Refused at check are the places that would have to follow a write
+(`checkUntrackedInViews`, `testdata/error_untracked.sngl`): an effect's `on`, a
+two-way binding -- a Compose field shows what its state holds, so typing in one
+showed nothing -- and a `&` loop in a view.
+
 **Inferred purity counts a call it knows nothing about.** An undeclared
 native's `Purity` is `PurityUnknown`, which ranks *below* pure, so
-`highestCalledPurity` used to let it through: a function whose body only calls
+`calledEffects` used to let it through: a function whose body only calls
 one came out pure, and passCSE merged `roll() + roll()` into one roll
 (`testdata/cse_unknown_native_not_shared.txtar`). Such a call now counts as
 read-only -- the host may answer differently each time, and it has no way to
@@ -335,7 +394,8 @@ itself, since Go refuses a local nothing reads. An earlier version substituted
 where the handler read the parameter "before it writes anything", and each
 refinement of that was a hole, since the targets order a statement's operands
 differently (Go evaluates `bump()` before the index in `slots[at] = bump()`,
-JavaScript after). A payload built in place is held field by field, or whole
+JavaScript after). A value function writes no state since #328, so what is left
+of that is a host's effect and an action the handler runs first. A payload built in place is held field by field, or whole
 where it spreads or the handler writes it. A library wrapper is still spliced
 in strict mode whatever it reads, and passNoInlineComponents still splices a
 program's component outside a reactive position; on the Go targets and html a
@@ -628,7 +688,12 @@ writes, since every target keeps a copy's state in a map keyed by string. An
 expression on the loop rather than a decl pointer, so every walk, clone and
 rename the loop's variables go through reaches it, and the reach analyses keep
 a `key` method nothing else calls. A pass that rebuilds a loop around new
-statements carries it over (`positionBlock`, `shape_draw`, the slot render).
+statements carries it over (`positionBlock`, `shape_draw`, the slot render), and
+one that replaces the loop's variables rewrites it with the body: an element
+bound with `&` still has its type's `key()`, which `passRefLoop` left reading
+the variable it had replaced with `list[idx]`. It walks its indices from there
+on, so a splice that gives a body's loops their identities
+(`bindLoopIdentities`) leaves it alone.
 
 `lower.CopyIdentity(loops)` is the copy's key as its state and lifetimes know
 it: each loop's identity, or its index where it has none, joined by
@@ -769,7 +834,7 @@ first, and a count kept for the whole check gave `settings.load` one name in
 position evaluated only some of the time -- the right of `&&`/`||`, a ternary's
 branch, a match's own arms, a condition loop's head -- has no such place
 (`noPrelude`), and neither has a view body: there the subject is read again per
-arm tested, and `reportImpureMatchSubjects` refuses one that writes state,
+arm tested, and `reportImpureMatchSubjects` refuses one with a host effect,
 after the purity fixed point. Binding ahead of the statement evaluates the
 subject before the rest of the statement, as a spread's operand is.
 `testdata/match.sngl`, `match_fold.sngl`, `error_match.sngl`,
@@ -790,6 +855,16 @@ the question "does this one carry anything", and `ir.MemberPayload` the
 payload's type at a value's type arguments. A top-level enum's payloads
 resolve after every type's shell, as a struct's fields do
 (`resolveEnumBody`).
+
+**A comma list shares a type as a struct's fields do**: `a, b int` is
+`a int, b int`. It used to be an atom `a` beside `b int`, the one place a list
+of names did not. The builder resolves it (`shareEnumPayloads`), giving each
+name the one type node and marking all but the owner `SharesPayload`, which
+the checker reads to resolve it once. A list
+that mixes atoms and types is a parse error, so the formatter, which writes a
+body holding both across lines, never prints an atom into a list that would
+give it a type (`TestFormatEnumSharedPayload`,
+`testdata/enum_shared_payload.sngl`).
 
 The IR spells what a program does with one in constructs every walk already
 reaches (`ir/enums.go`), so no pass learned a node:
@@ -936,6 +1011,137 @@ The general things it needed, each of its own:
   waiting statement's waiting calls to an `__async_argN` ahead of the
   goroutine, which read `m.__effect0_key` -- what the next settle overwrites --
   off the thread that owns it (`testdata/async_query_go.txtar`).
+- **What follows a wait is a closure, wherever the wait stands**
+  (`offloadState.transform`). A wait in an `if` or `match` head or in a branch,
+  a second after statements of its own, and a void function a handler calls are
+  each split, what follows bound to a local (`__async_thenN`) where two paths
+  end in it, and a function's `__then` copy taking what its caller does next.
+  Such a function used to run whole on the goroutine: a race on fyne and
+  gtk4, and on bubbletea its writes went to the snapshot and were lost. A
+  `&&` or `||` becomes nested branches (`choose`) rather than a local the
+  closures share, since C's closures hold a local by value; one of the
+  program's own written across a wait is boxed there (`boxAcrossWaits`). A
+  loop that waits, and a block that catches what it raises, has no place to
+  split at and runs whole (`startWhole`), what follows it posted after. A
+  parameter written across a wait becomes
+  such a local first (`localParams`,
+  `cmd/sngl/testdata/dialog_confirm_parameter_written_runs.txt`). The instance
+  a component's method takes is never bound to a temp: it is the Model itself
+  (`cmd/sngl/testdata/dialog_confirm_method_answer_runs.txt`). A C function with a `#[c.release]`
+  parameter calls what it is handed later, from the loop, so a wait in a
+  C timer's tick is split as one behind Go's `schedules` is.
+- **A function that waits, answers and writes hands its answer on**
+  (`answersToSplit`, `answerCall`). One that only waits runs whole on its
+  caller's goroutine; an untracked one may also write state, which is lost
+  there on bubbletea and a race on fyne and gtk4. Its `__then` copy is a void
+  function taking what to do with the answer. Posting the writes instead was not enough: `n += 1` before
+  `confirm("{n}")` asked with the old `n`. One that may raise runs whole,
+  as a function called through a value does
+  (`cmd/sngl/testdata/dialog_confirm_answer_writes_runs.txt`).
+- **A function called through a value runs whole, and hands the drawing thread
+  what it does between waits** (`runOffLoop`, `runOnLoop`). Its type leaves no
+  room for what follows it, so its caller waits on the goroutine. Each run of
+  its statements that touches the program's state is an `async.run`: a closure
+  the drawing thread runs while the goroutine blocks (`snglasync.Run`, over
+  what the platform's `async.do` calls). A later read sees the write, and no
+  read is off the thread that owns it. The drawing thread never waits for the
+  goroutine, so the two cannot deadlock. A local read after such a closure is
+  declared ahead of it, a `return`, `break` or `continue` in it sets a flag the
+  goroutine acts on, and what it raises is raised again on the goroutine. A
+  test's body holds the drawing thread, so the agent claims it
+  (`snglasync.Loop`) and a run asked for there is a plain call. A program that
+  ends with one posted leaves its goroutine blocked, which ends with the
+  process. The `__off` copy of a named function does the same, as does a void
+  function called where its raise is caught, which used to write bubbletea's
+  snapshot. The writes were posted at first, without waiting: a function
+  reading its own write read the old value, and declining those refused a
+  refresh that sets a list and then its length
+  (`cmd/sngl/testdata/async_func_value_reads_its_writes_runs.txt`,
+  `cmd/sngl/testdata/async_caught_raise_writes_runs.txt`). The checker colors
+  the literal or the name itself where the slot it fills waits
+  (`colorAsyncSlots`): C's lifted literal split itself and Kotlin's opened a
+  coroutine of its own, so neither was waited for
+  (`cmd/sngl/testdata/dialog_confirm_func_value_runs.txt`).
+- **What a request reads may be gone by the time it reads it** (`snglasync.Go`).
+  Its first reads are posted, so a page opened and closed again before the
+  drawing thread is idle left them reading through a guard, `about != null`,
+  that no longer held, and the program died. The goroutine is started under the
+  lifetimes its requests are handed (`offloadState.lives`), so what reads need
+  not be handed one itself. Once every one has ended, a Go fault in a read ends
+  the goroutine and not the program, while a raise still reaches its handler.
+  A test's leftover request is dropped the same way by the next one, which
+  starts from fresh state. Work started under no lifetime, or `async.forever`,
+  has neither
+  (`cmd/sngl/testdata/query_left_before_it_asks_runs.txt`).
+- **Where a wait can hide is one walk** (`ir.StmtWaits`), which each question
+  about waiting asks with its own test of a call. The offload's own copy of
+  that switch left out an assignment's target, so `votes[ask()] += 1` stood on
+  the drawing thread waiting for the answer the drawing thread had to give,
+  and the program froze.
+- **What a written place is indexed by is bound first** (`passPlaceOnce`)
+  where reading it waits or writes, since a target spells such a place more
+  than once and asked each time. The place itself is never bound: a list
+  pushed onto through a local is a copy on Go, and the push was lost
+  (`waitLifter.call`, `cmd/sngl/testdata/async_wait_in_place_runs.txt`,
+  `cmd/sngl/testdata/async_push_what_is_waited_for_runs.txt`).
+- **An `@error` handler that waits runs after the call** (`hearAfter`), which
+  leaves it a flag and the fields of the error it reads: a handler runs where
+  the raise is caught, which is no place to split.
+- **A copy's literals are its own.** `runOffLoop` finds what runs on a
+  goroutine before `copyOf` clones a body, so a clone settles what it holds
+  itself (`awaitedIn`, `testdata/async_then_copy_on_loop.txtar`). A literal of
+  `save__then` wrote the state and the widgets from its goroutine.
+- **`sngl test` cannot show either fault**: a test holds the drawing thread
+  and answers in the user's place. `cmd/sngl/testdata/async_real_program_runs.txt`
+  drives a built program on its own loop under the race detector.
+- **C hands nothing back** (`#[gen.can(workOnLoop)]`). What its `async.start`
+  runs is on the loop's own thread, on a stack of its own (`sngl_work.c`), so
+  such a body touches the state where it stands.
+- **A waiting call may stand in any expression** (`waitLifter`): each is bound
+  to a local, with what the expression evaluates before it, and one in a
+  ternary's or a `match`'s arm makes the arm a branch
+  (`cmd/sngl/testdata/dialog_confirm_answer_in_expression_runs.txt`).
+- **A goroutine makes the call and reads nothing else** (`liftOutOfState`):
+  `last = names[key()]` moved whole off the loop raced with a handler writing
+  `names`, so a waiting call standing in an expression that reads state is
+  bound ahead of it (`testdata/async_index_on_loop.txtar`).
+- **A function kept in a container is waited for through its class**
+  (`internal/checker/held_funcs.go`). A list's `*Type` is rebuilt at each
+  literal, copy and loop, so points-to never tied `for var f = stored` to what
+  `stored` was given, and `f()` read as a call that does not wait: a Go program
+  froze on its drawing thread, or went on before the answer, and html showed a
+  promise. Everything that holds a function without being a func-typed slot --
+  a list, map, option, struct field, payload, generic struct's value, event,
+  context -- is joined by union-find with whatever it is given to or taken
+  from, and one waiting function colors every function type of its class. What
+  a call through a value passes is joined to the functions points-to says it
+  may reach, solved again until that adds none, and to every function value of
+  its type only where points-to can say nothing; a call through a field counts
+  what any value of the struct was given there (`heldField`), a copy of a whole
+  struct leaving points-to nothing to follow. Joining is coarser than
+  points-to and never crosses to an unrelated list of the same type, so nothing
+  changes for a program that keeps no waiting function, and a view may still
+  call from the others (`testdata/held_func_in_view.sngl`). A function of the
+  class that does not wait is called from a goroutine like the rest, so it has
+  an `__off` copy handing its writes over (`touchesOff`); Kotlin wraps it in a
+  lambda, taking no plain reference for a `suspend` type inside a generic
+  (`cmd/sngl/testdata/async_held_func_runs.txt`). A view calling one that waits
+  is refused whatever it waits for
+  (`testdata/error_held_func_in_view.sngl`).
+- **An instance built at run time has entry points too** (`handedToInstance`,
+  `schedulesItsCallback`): it attaches its handlers with `lower.AttachHandler`
+  and holds none for the view walk to find, so a `confirm` in the handler of a
+  row a `for` draws ran on the drawing thread and froze fyne. What such a call
+  reads out of state is bound before the goroutine starts, and a later wait
+  that reads any starts one of its own (`startsFromState`).
+- **A view cannot ask** (`refuseAsyncEffectsInViews`): a call both async and
+  mutating is refused wherever a view evaluates it (`ir.WalkView`,
+  `ir.RenderCalls`) or a var starts from it, through any function or function
+  value it reaches (`testdata/error_dialog_confirm_in_view_reached.sngl`).
+  Points-to has no call site, so a parameter is each function any caller hands
+  it, and the error names the function taking it
+  (`testdata/error_dialog_confirm_in_view_handed.sngl`). Zero-parameter ones were accepted and drew
+  the stub's answer (`testdata/error_dialog_confirm_in_view.sngl`).
 - **A function literal called where it stands waits where its function does**
   (`ir.CallsAsyncValue`): an adapter's `fetch=func(k K) => call(k)` is
   substituted into the mount as `(lambda)(key)`, which was neither awaited nor
@@ -1038,7 +1244,8 @@ providers it was written beneath, though it fires after they have unwound.
 
 `passContext` (`internal/lower/context.go`) states it. Every function that
 transitively reads a context (`contextFuncs`, reachability to a fixed point)
-takes `__ctx_<name>` as a hidden parameter, and every call passes the value
+takes `__ctx_<name>` as a hidden parameter (`__ctx_<name>_2` for the second of
+one name, as `http.answer` and `dialog.answer` are), and every call passes the value
 active where it is written — a provider's, the caller's own parameter, the
 component's entry value, or the default at a root. A test function is a root
 and is not threaded: the harness calls it with the parameters it declares, and
@@ -1071,13 +1278,27 @@ parameters named afresh (`__ctxArgN`), since spliced into a component with a
 prop named like one the lambda read the prop for its argument
 (`cmd/sngl/testdata/context_func_value_param_runs.txt`) -- and a lambda's
 body is lowered where it is written. The interpreter agrees by capturing the
-provided values when a `LambdaValue` is made. Passing the invoker's values
+providers when a `LambdaValue` is made. Passing the invoker's values
 instead would need every function type to carry the contexts, which a host
 callback cannot supply. So **taking a function is reading what it reads**:
 `callsIn` counts an `ir.Ident` naming a function as an edge beside a call,
 or a component that takes one (an adapter's `fetch=lookup`) under a provider
 its caller wrote was no reader of the context, was handed no value, and bound
 the default (`testdata/context_func_value_under_provider.txtar`).
+
+**Where it is taken says which provider, not which value.** The lambda reads the
+component's own `__ctx_<name>`, so what a test sets or a provider's state becomes
+after it is made is what the next call reads, as a direct call would. A language
+without lambdas has to keep that read: `passLambda` leaves a lambda reading a
+context, itself or through a function it calls (`readsContext`), for the target
+to lift, as it does one that emits. Lifted before `passContext`, its state held a
+copy, and a function in a list asked for `http.answer` after a test had set one
+answered from the default. The interpreter keeps with a scope's values where they came from
+(`contextSource`) and asks again at the call. One made in a called function
+keeps what the call was given, a hidden parameter, except where a target inlined
+the function and so made it in the handler, which is why the spec promises neither
+(`cmd/sngl/testdata/context_func_value_held_runs.txt`,
+`testdata/context_held_func_reads_now.sngl`).
 
 **An effect handler with no statements is a function that returns**
 (`handlerFunc`): still declared, since `@update {}` decides which handler a
@@ -1162,6 +1383,18 @@ and a first argument that is not a context is a positioned error
 a `sngl:` method whose first parameter is a bare type parameter took its
 operand as that parameter, since every operand fits one, so such a parameter
 receives the operand only where it is marked the receiver (`receivesOperand`).
+
+## A function named as a value
+
+The checker writes the call an elided one stands for, so an `ir.Ident` whose
+sym is a function and whose type is a func is always the function, and no
+emitter asks where it is read. Each target spells it as its declaration was
+emitted: Go a method value, Kotlin `::f`, or a lambda reading the property a
+computed is (`KtIRContext.funcReference`), and JavaScript the name, or for a
+component's function, which takes the instance's state first, an arrow handing
+it over (`JsIRContext.boundMethod`). The interpreter, html and android each
+called a computed instead, storing its result where the function was wanted
+(`cmd/sngl/testdata/func_named_as_value_runs.txt`).
 
 ## Formatting an interpolated field
 

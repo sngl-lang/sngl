@@ -131,7 +131,7 @@ window.__sngl_boot = () => {
 -- run/none/html --
 pass sha256:1baa7934373c39a2f75890956bf38bb3
 -- testrun/html/none/component_browser_async.sngl/direct/1 --
-sha256:93488a91855fe88914c8b95546fac3ea
+sha256:f9425c97a163eb365602cb159fb37efc
 {
   "results": [
     {
@@ -141,7 +141,7 @@ sha256:93488a91855fe88914c8b95546fac3ea
   ]
 }
 -- testrun/html/none/component_browser_async.sngl/stored/1 --
-sha256:6ecc70961e34ef613ebac7723b5bebbe
+sha256:e9464d107f0af30a937b49d834a69609
 {
   "results": [
     {

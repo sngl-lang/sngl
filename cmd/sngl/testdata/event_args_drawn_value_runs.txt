@@ -85,6 +85,8 @@ stdout 'ok   1 tests, 0 failures'
 # argument's state, `record(bump(), at)` and `slots[at] = bump()`. Go
 # evaluates the call before the index, JavaScript after, so the parameter is
 # a temp declared where the event is raised, never the argument again.
+# Neither statement depends on that order: a parameter reads what was raised,
+# and bump writes the state the argument read, not the parameter.
 
 sngl test --platform=none order.sngl
 stdout 'ok   2 tests, 0 failures'
@@ -385,11 +387,13 @@ ui.app {
     main
 }
 -- twice.sngl --
+import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
 
 var counter = 0
 
+#[macro.untracked]
 func bump() int {
     counter = counter + 1
     return counter
@@ -419,6 +423,7 @@ ui.app {
     main
 }
 -- order.sngl --
+import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -430,6 +435,7 @@ var items = [entry{n=0}]
 var slots = [0, 0, 0]
 var got = 0
 
+#[macro.untracked]
 func bump() int {
     items[0] = entry{n=items[0].n + 1}
     return 5
@@ -621,7 +627,7 @@ ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:3b12d9daebcd06f5e58d4d1e308296ee
+sha256:997e27f853d071968b6b41044f5d69d8
 {
   "results": [
     {
@@ -631,7 +637,7 @@ sha256:3b12d9daebcd06f5e58d4d1e308296ee
   ]
 }
 -- testrun/android/kotlin/moved.sngl/main/1 --
-sha256:ba629f4a099c2e320f5d33e7df826e90
+sha256:4017c4d66ade7fa610f0898c78f4970d
 {
   "results": [
     {
@@ -645,7 +651,7 @@ sha256:ba629f4a099c2e320f5d33e7df826e90
   ]
 }
 -- testrun/android/kotlin/nested.sngl/main/1 --
-sha256:4bf6cbdd7336af1451bf2e2cb2b6e3b7
+sha256:628af6271bc2526cff273af7bd7fad07
 {
   "results": [
     {
@@ -655,7 +661,7 @@ sha256:4bf6cbdd7336af1451bf2e2cb2b6e3b7
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:116774b766951dad4f88eaae13bd1a8e
+sha256:ad5b10bec9a3e2767abb147fb8fab527
 {
   "results": [
     {
@@ -665,7 +671,7 @@ sha256:116774b766951dad4f88eaae13bd1a8e
   ]
 }
 -- testrun/bubbletea/go/assign.sngl/main/1 --
-sha256:9339dab05d0f48c98b9816ba6060d196
+sha256:b6eaf8f0dc76a29c07838dd2d1e1df9d
 {
   "results": [
     {
@@ -675,7 +681,7 @@ sha256:9339dab05d0f48c98b9816ba6060d196
   ]
 }
 -- testrun/bubbletea/go/closure.sngl/main/1 --
-sha256:0f1d95774af66827ba071165f362f0c6
+sha256:6a5b7a860ee161e9359330eb01dd64df
 {
   "results": [
     {
@@ -689,7 +695,7 @@ sha256:0f1d95774af66827ba071165f362f0c6
   ]
 }
 -- testrun/bubbletea/go/nested.sngl/main/1 --
-sha256:bbccfd4356dc641c4a3d9ee3b0b0245e
+sha256:1417c9817a9a45c709f0182808a36a55
 {
   "results": [
     {
@@ -699,7 +705,7 @@ sha256:bbccfd4356dc641c4a3d9ee3b0b0245e
   ]
 }
 -- testrun/bubbletea/go/order.sngl/main/1 --
-sha256:c886e0d55dc9229473d08b09cf4987cb
+sha256:f1c51ec0b511726a692b377b7d1c17d6
 {
   "results": [
     {
@@ -713,7 +719,7 @@ sha256:c886e0d55dc9229473d08b09cf4987cb
   ]
 }
 -- testrun/bubbletea/go/rows.sngl/page/1 --
-sha256:a04c53a8cc295640539e6a53bdcec714
+sha256:b00a330d62021e070d3014b97ef5b7a5
 {
   "results": [
     {
@@ -727,7 +733,7 @@ sha256:a04c53a8cc295640539e6a53bdcec714
   ]
 }
 -- testrun/bubbletea/go/twice.sngl/main/1 --
-sha256:df2e4f6419546eb8842f83bd6e468e68
+sha256:4e5c1f3f250d10a094c281792bb6dfbf
 {
   "results": [
     {
@@ -737,7 +743,7 @@ sha256:df2e4f6419546eb8842f83bd6e468e68
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:ad4a89ebdea9c555507530e371498220
+sha256:75b4d7f3f5ba465076fbc4779d5bede9
 {
   "results": [
     {
@@ -747,7 +753,7 @@ sha256:ad4a89ebdea9c555507530e371498220
   ]
 }
 -- testrun/fyne/go/rows.sngl/page/1 --
-sha256:e8983fad2e076efea13049a53594ab4a
+sha256:16d1909ca6cd4f739e1005801ebe9381
 {
   "results": [
     {
@@ -761,7 +767,7 @@ sha256:e8983fad2e076efea13049a53594ab4a
   ]
 }
 -- testrun/fyne/go/twice.sngl/main/1 --
-sha256:5d94559582ec95a3abcefcb4cea854a3
+sha256:299b8361b4ea0ece89179250840b0b86
 {
   "results": [
     {
@@ -771,7 +777,7 @@ sha256:5d94559582ec95a3abcefcb4cea854a3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:dcf2d0b994cf77c1ab8ea04da74acc30
+sha256:ec94e31d47a18b1114ad38e11c626836
 {
   "results": [
     {
@@ -781,7 +787,7 @@ sha256:dcf2d0b994cf77c1ab8ea04da74acc30
   ]
 }
 -- testrun/gtk4/go/rows.sngl/page/1 --
-sha256:5d5b405b008295eb6b204f01a55cb07b
+sha256:a2dea9dbab5ae784bec467447d61045f
 {
   "results": [
     {
@@ -795,7 +801,7 @@ sha256:5d5b405b008295eb6b204f01a55cb07b
   ]
 }
 -- testrun/html/none/alias.sngl/main/1 --
-sha256:2412bab46e5fbecb272b79e18b598500
+sha256:b3fa2100ede13418334c7f4a072cfeab
 {
   "results": [
     {
@@ -809,7 +815,7 @@ sha256:2412bab46e5fbecb272b79e18b598500
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:02957731a55026a973a13008c28fec2a
+sha256:7b1b01651a16670866aea72a6768f91c
 {
   "results": [
     {
@@ -819,7 +825,7 @@ sha256:02957731a55026a973a13008c28fec2a
   ]
 }
 -- testrun/html/none/assign.sngl/main/1 --
-sha256:02c1a645b281541018c40bf5a7970a14
+sha256:22adc069e5da1b77bc20af624a1d06bb
 {
   "results": [
     {
@@ -829,7 +835,7 @@ sha256:02c1a645b281541018c40bf5a7970a14
   ]
 }
 -- testrun/html/none/closure.sngl/main/1 --
-sha256:36b10ae976a49a8463cc4269622bfa8c
+sha256:85d68abecb07089ee6cfa8ae533a737e
 {
   "results": [
     {
@@ -843,7 +849,7 @@ sha256:36b10ae976a49a8463cc4269622bfa8c
   ]
 }
 -- testrun/html/none/nested.sngl/main/1 --
-sha256:0799ee8bbdfea7a89ca839eec06e9fe1
+sha256:92ec54758ea869ed1f8ca0a39b3ca647
 {
   "results": [
     {
@@ -853,7 +859,7 @@ sha256:0799ee8bbdfea7a89ca839eec06e9fe1
   ]
 }
 -- testrun/html/none/order.sngl/main/1 --
-sha256:60840d4838ad341bd499c7a4cec637ec
+sha256:5ffeb02574278730161cf34b013948c0
 {
   "results": [
     {
@@ -867,7 +873,7 @@ sha256:60840d4838ad341bd499c7a4cec637ec
   ]
 }
 -- testrun/html/none/rows.sngl/page/1 --
-sha256:184847ba8dd4bf40bb44207932c23917
+sha256:f87a6a7edd34ada7f2b4957fe0eb62e1
 {
   "results": [
     {
@@ -881,7 +887,7 @@ sha256:184847ba8dd4bf40bb44207932c23917
   ]
 }
 -- testrun/html/none/twice.sngl/main/1 --
-sha256:a282ed5e9d3c60c9981c39d01ba36daf
+sha256:45d1057cc947675ba171ede125ea1de2
 {
   "results": [
     {

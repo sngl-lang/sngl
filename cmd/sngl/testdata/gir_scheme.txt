@@ -1116,7 +1116,7 @@ ui.app {
     time.timer(interval=100ms, @tick { bar.pulse() })
 }
 -- testrun/gtk4/c/level.sngl/meter/1 --
-sha256:d797739b7785e514d0887f6c8831a7e2
+sha256:b169a20e1210ea811d60fd7c25fdbdad
 {
   "results": [
     {
@@ -1126,7 +1126,7 @@ sha256:d797739b7785e514d0887f6c8831a7e2
   ]
 }
 -- testrun/gtk4/go/level.sngl/meter/1 --
-sha256:76b5a6716045e32c2415bebee25c9a01
+sha256:fa7e1bc344020741c3a9b9a91420586f
 {
   "results": [
     {

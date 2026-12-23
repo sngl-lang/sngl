@@ -504,12 +504,16 @@ func TestHeldValuesComeBack(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	o := snglC_g_cancellable_new()
 	snglC_g_object_set_data_full(o, "a", cload.Hold(State{Title: "one", Count: 1}), cload.Release())
-	if !((Describe(o, "a") == "one 1")) { t.Errorf("assert failed: %s", "(Describe(o, \"a\") == \"one 1\")") }
-	if !((Describe(o, "b") == "none")) { t.Errorf("assert failed: %s", "(Describe(o, \"b\") == \"none\")") }
+	__left0 := Describe(o, "a")
+	if !((__left0 == "one 1")) { t.Errorf("assert failed: wanted %q, got %q (describe(o, \"a\"))", "one 1", __left0) }
+	__left1 := Describe(o, "b")
+	if !((__left1 == "none")) { t.Errorf("assert failed: wanted %q, got %q (describe(o, \"b\"))", "none", __left1) }
 	snglC_g_object_set_data_full(o, "a", cload.Hold(State{Title: "two", Count: 2}), cload.Release())
 	snglC_g_object_set_data_full(o, "b", cload.Hold(State{Title: "three", Count: 3}), cload.Release())
-	if !((Describe(o, "a") == "two 2")) { t.Errorf("assert failed: %s", "(Describe(o, \"a\") == \"two 2\")") }
-	if !((Describe(o, "b") == "three 3")) { t.Errorf("assert failed: %s", "(Describe(o, \"b\") == \"three 3\")") }
+	__left2 := Describe(o, "a")
+	if !((__left2 == "two 2")) { t.Errorf("assert failed: wanted %q, got %q (describe(o, \"a\"))", "two 2", __left2) }
+	__left3 := Describe(o, "b")
+	if !((__left3 == "three 3")) { t.Errorf("assert failed: wanted %q, got %q (describe(o, \"b\"))", "three 3", __left3) }
 	snglC_g_object_unref(o)
 }
 
@@ -544,4 +548,4 @@ func init() {
 	cload.Bind(&snglC_g_object_unref, "gio-2.0", "g_object_unref")
 }
 -- run/go/bubbletea --
-pass sha256:28ca8f6d43c609cc577b34d04be84d42
+pass sha256:ad2c80f499e1ef52e3869907acf8c817

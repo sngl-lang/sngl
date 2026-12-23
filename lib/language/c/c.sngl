@@ -131,6 +131,7 @@ const component main(
     inlineComponents,
     viewStatements,
     entryWrites,
+    workOnLoop,
     cCalls,
 )]
 #[gen.name("c")]

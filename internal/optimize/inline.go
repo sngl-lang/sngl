@@ -791,7 +791,10 @@ func substituteParams(pkg *ir.Package, e ir.Expr, subs map[*ir.Param]ir.Expr) ir
 			})
 		}
 	case *ir.Closure:
-		// A closure's body is reached where passLambda declared it, not here.
+		// Its body is reached where passLambda declared it; its state is made here.
+		if x.State != nil {
+			substituteParams(pkg, x.State, subs)
+		}
 	default:
 		panic(fmt.Sprintf("substituteParams: unhandled expr %T", x))
 	}
@@ -899,8 +902,10 @@ func cloneExpr(e ir.Expr) ir.Expr {
 		}
 		return &cp
 	case *ir.Closure:
-		// Treat closures as opaque (matches Lambda).
 		cp := *x
+		if x.State != nil {
+			cp.State = cloneExpr(x.State).(*ir.StructLit)
+		}
 		return &cp
 	case *ir.MapLitIR:
 		cp := *x

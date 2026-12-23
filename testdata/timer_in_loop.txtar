@@ -565,6 +565,7 @@ type Timer__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 }
 
 type _NamedKey struct {
@@ -736,6 +737,9 @@ type snglState struct {
 	__inst1_was_interval map[string]time.Duration
 	__rendering0         bool
 	__renderAgain0       bool
+	__building           bool
+	__heldTickets        int
+	__held_timer         map[string]*Timer__inst
 	__n0                 cgo.Widget
 	__n1                 cgo.Widget
 }
@@ -3793,7 +3797,13 @@ func __n0_visible_handler(__visible bool) {
 func Timer__new(interval time.Duration, enabled bool, tick func()) *Timer__inst {
 	__self := &Timer__inst{__prop_interval: interval, __prop_enabled: enabled, __prop_tick: tick, __effect0_key: (time.Duration(0) * time.Millisecond), __effect0_live: []time.Duration{}, __effect0_desired: []time.Duration{}}
 	__self.__root = _rtContents()
-	Timer__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_timer[__self.__ticket] = __self
+	} else {
+		Timer__effects0_settle(__self)
+	}
 	return __self
 }
 
@@ -3882,8 +3892,23 @@ func Timer__set_tick(__self *Timer__inst, __v func()) {
 }
 
 func Timer__destroy(__self *Timer__inst) {
+	delete(m.__held_timer, __self.__ticket)
 	Timer__snglTeardown(__self)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_timer[__key]; return __ok }() {
+			__inst := m.__held_timer[__key]
+			delete(m.__held_timer, __key)
+			Timer__effects0_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -3901,9 +3926,13 @@ func snglInit() {
 	m.__inst1_was_interval = map[string]time.Duration{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_timer = map[string]*Timer__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n0 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n0, "loop")
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -3915,6 +3944,7 @@ func snglBuild() {
 	_applyLook(m.__n1, Look{})
 	_rtBoxAppend(m.__n0, m.__n1)
 	_appAttach(m.__n0)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4158,7 +4188,7 @@ body { font-family: system-ui, sans-serif; }
             if (__key2_n > 0) {
               __key2 = __key2 + "#" + String(__key2_n);
             }
-            if (__inst1_live.has(__key2) && __inst1_was_interval.get(__key2) === p.elem) {
+            if (__inst1_live.has(__key2) && (__inst1_was_interval.get(__key2) ?? 0) === p.elem) {
               __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               __n2.__set_tick(() => {
                 state.n__inst0 += 1;
@@ -4223,6 +4253,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:abda5ec747ea10f52ff54e8d4f4dfd34
 -- run/go/gtk4 --
-pass sha256:c50b58d04f3e183fb68e594b821d6bf3
+pass sha256:3856b766ca2430b07378db36aa5fb39e
 -- run/none/html --
-pass sha256:905ba1e32e05a0a371dec6ea3e5370b3
+pass sha256:ae6d66c74021de687b9b654a1b2b1afe

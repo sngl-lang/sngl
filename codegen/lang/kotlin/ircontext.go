@@ -3,6 +3,7 @@ package kotlin
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -399,14 +400,28 @@ func (kc *KtIRContext) ListLit(n *ir.ListLit, elems []string) string {
 	if len(elems) == 0 && n != nil && n.Type != nil && n.Type.Kind == ir.TypeList && len(n.Type.Elems) == 1 && !n.Type.Elems[0].HasTypeParam() {
 		return "listOf<" + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[0]) + ">()"
 	}
-	return "listOf(" + strings.Join(elems, ", ") + ")"
+	return "listOf" + kc.waitedElems(n.Type) + "(" + strings.Join(elems, ", ") + ")"
 }
+
+// waitedElems is the type arguments of a literal of t, written only where
+// inference would take a function in it for one nobody waits for.
+func (kc *KtIRContext) waitedElems(t *ir.Type) string {
+	if !ir.HoldsWaited(t) {
+		return ""
+	}
+	args := make([]string, len(t.Elems))
+	for i, e := range t.Elems {
+		args[i] = IRTypeToKt(kc.Ctx.Pkg, e)
+	}
+	return "<" + strings.Join(args, ", ") + ">"
+}
+
 func (kc *KtIRContext) MapLit(n *ir.MapLitIR, keys, vals []string) string {
 	if len(keys) == 0 && n != nil && n.Type != nil && n.Type.Kind == ir.TypeMap && len(n.Type.Elems) == 2 && !slices.ContainsFunc(n.Type.Elems, (*ir.Type).HasTypeParam) {
 		return "mapOf<" + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[0]) + ", " + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[1]) + ">()"
 	}
 	var b strings.Builder
-	b.WriteString("mapOf(")
+	b.WriteString("mapOf" + kc.waitedElems(n.Type) + "(")
 	for i := range keys {
 		if i > 0 {
 			b.WriteString(", ")
@@ -689,6 +704,10 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 	}
 	var e ir.Expr = sel
 	for {
+		if idx, ok := e.(*ir.Index); ok && innerList(idx) {
+			e = idx.Operand
+			continue
+		}
 		s, ok := e.(*ir.Select)
 		if !ok {
 			break
@@ -787,14 +806,15 @@ func BridgeRecordRoot(pkg *ir.Package, sel *ir.Select) ir.Expr {
 
 // ownMap reports whether e names a map local the compiler synthesized and
 // LocalVarText declared mutable: nothing else holds it, so a write in place
-// is seen by nobody it should not be.
+// is seen by nobody it should not be. A map's entry held to be written
+// through is the map's.
 func ownMap(pkg *ir.Package, e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok {
 		return false
 	}
 	v, ok := id.Sym.In(pkg).(*ir.Var)
-	return ok && v != nil && v.Synthesized && v.Type != nil && v.Type.Kind == ir.TypeMap
+	return ok && v != nil && v.Synthesized && !strings.HasPrefix(v.Name, ir.EntryPrefix) && v.Type != nil && v.Type.Kind == ir.TypeMap
 }
 
 func isMapExpr(e ir.Expr) bool {
@@ -1009,9 +1029,12 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 				if len(ll.Elems) == 0 {
 					return "var " + n.Name + " = mutableListOf<" + elem + ">()"
 				}
-				if rest, cut := strings.CutPrefix(initStr, "listOf("); cut {
+				if rest, cut := strings.CutPrefix(initStr, "listOf"+kc.waitedElems(n.Type)+"("); cut {
 					return "var " + n.Name + " = mutableListOf<" + elem + ">(" + rest
 				}
+			}
+			if ix, ok := n.Init.(*ir.Index); ok && isMapExpr(ix.Operand) {
+				return "var " + n.Name + " = " + strings.TrimSuffix(kc.valueCopyFor(n, initStr), ".toMutableList()") + ".toMutableList()"
 			}
 		}
 		// A map the compiler made for its own function is written in place
@@ -1022,6 +1045,9 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 					return "var " + n.Name + " = mutableMapOf" + rest
 				}
 			}
+			if ir.IsValueCopy(n.Init) {
+				return "var " + n.Name + " = " + strings.TrimSuffix(initStr, ".toMap()") + ".toMutableMap()"
+			}
 		}
 		// A variant's class is narrower than the sealed class a later write
 		// may hold another variant of, `null` alone infers `Nothing?`, and a
@@ -1031,7 +1057,7 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 		// An option holding a value at first infers the value's type, which
 		// a later `null` does not fit; `null` alone infers `Nothing?`.
 		option := n.Type != nil && n.Type.Kind == ir.TypeOption
-		if ir.PayloadEnum(kc.Ctx.Pkg, n.Type) != nil || option || host && sd.Foreign.Scheme == "kotlin" {
+		if ir.PayloadEnum(kc.Ctx.Pkg, n.Type) != nil || option || ir.WaitedFor(n.Type) || host && sd.Foreign.Scheme == "kotlin" {
 			return "var " + n.Name + ": " + IRTypeToKt(kc.Ctx.Pkg, n.Type) + " = " + kc.valueCopyFor(n, initStr)
 		}
 		return "var " + n.Name + " = " + kc.valueCopyFor(n, initStr)
@@ -1293,7 +1319,7 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 		return rewritten
 	}
 	if rewritten, ok := kc.identRewrite(name); ok && !isParamRef(kc.Ctx.Pkg, n) {
-		return funcReference(n.Sym.In(kc.Ctx.Pkg), rewritten)
+		return kc.funcReference(n, rewritten)
 	}
 	if p, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Param); ok {
 		if kc.receiver != nil && p == kc.receiver {
@@ -1308,15 +1334,33 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 	case codegen.NameLocal:
 		return SafeIdent(kc.Ctx.RenamedName(name))
 	default:
-		return funcReference(n.Sym.In(kc.Ctx.Pkg), SafeIdent(name))
+		return kc.funcReference(n, SafeIdent(name))
 	}
 }
 
 // funcReference spells a function named as a value as Kotlin's reference to
-// it, `::f` or `state::f`; anything else is returned as spelled.
-func funcReference(sym ir.Symbol, spelled string) string {
-	if !takesArgs(sym) {
+// it, `::f` or `state::f`, and one emitted as a property as a lambda reading
+// it; anything else is returned as spelled.
+func (kc *KtIRContext) funcReference(n *ir.Ident, spelled string) string {
+	fn, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Func)
+	if !ok {
 		return spelled
+	}
+	if t := n.ExprType(); !takesArgs(fn) && (t == nil || t.Kind != ir.TypeFunc) {
+		return spelled
+	}
+	if kc.isScopeComputed(n.Name, fn) {
+		return "{ " + spelled + " }"
+	}
+	if ir.WaitedFor(n.Type) && !fn.IsAsync {
+		// Kotlin takes no reference to a plain function for a suspend one
+		// where the type is a generic's.
+		args := make([]string, len(n.Type.Sig.Params))
+		for i := range args {
+			args[i] = "a" + strconv.Itoa(i)
+		}
+		list := strings.Join(args, ", ")
+		return "{ " + list + " -> " + spelled + "(" + list + ") }"
 	}
 	if i := strings.LastIndexByte(spelled, '.'); i >= 0 {
 		return spelled[:i] + "::" + spelled[i+1:]
@@ -1324,14 +1368,10 @@ func funcReference(sym ir.Symbol, spelled string) string {
 	return "::" + spelled
 }
 
-// takesArgs reports whether sym is a function a bare name can only be a
+// takesArgs reports whether fn is a function a bare name can only be a
 // reference to: one with a parameter past its receiver, which no implicit
 // call reads as a getter.
-func takesArgs(sym ir.Symbol) bool {
-	fn, ok := sym.(*ir.Func)
-	if !ok {
-		return false
-	}
+func takesArgs(fn *ir.Func) bool {
 	params := fn.Params
 	if len(params) > 0 && params[0].Receiver {
 		params = params[1:]
@@ -1897,6 +1937,9 @@ func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 		}
 		return "0"
 	case ir.TypeFloat:
+		if t.Bits == 32 {
+			return "0.0f"
+		}
 		return "0.0"
 	case ir.TypeBool:
 		return "false"
@@ -2013,7 +2056,7 @@ func (kc *KtIRContext) evalLambda(n *ir.Lambda) string {
 	}
 	// A handler that waits is started rather than run: the host calls it
 	// with nowhere to wait, so its body is a coroutine of its own.
-	if ir.BlockHasAsyncCall(n.Func.Block) && (n.Func.Return == nil || n.Func.Return.Kind == ir.TypeVoid) {
+	if !ir.WaitedFor(n.Type) && ir.BlockHasAsyncCall(n.Func.Block) && (n.Func.Return == nil || n.Func.Return.Kind == ir.TypeVoid) {
 		var b strings.Builder
 		b.WriteString("{ " + strings.Join(params, ", ") + " ->\n")
 		for _, line := range kc.Coroutine(n.Func.Block) {
@@ -2504,14 +2547,16 @@ func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 	// A struct the program declares is a data class whose every field has a
 	// default, so its zero is the class called with none. `null` was no value
 	// of it: `(facts[m] ?: null).kind` did not compile.
-	if v := t.Elems[1]; v.Kind == ir.TypeStruct && !ir.IsColorStruct(v) && !ir.StringReprStruct(v) {
+	if v := t.Elems[1]; ir.IsColorStruct(v) {
+		return colorKtType + "()"
+	} else if v.Kind == ir.TypeStruct && !ir.StringReprStruct(v) {
 		if sd, ok := v.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name == "" {
 			if name := IRTypeToKt(pkg, v); name != "String" {
 				return name + "()"
 			}
 		}
 	}
-	return ktZeroFor(pkg, t.Elems[1])
+	return KtFieldZero(pkg, t.Elems[1])
 }
 
 // FloatStringFn names the helper `string(<float>)` lowers to, and
@@ -2532,28 +2577,13 @@ const SplitDecl = `fun ` + SplitFn + `(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 `
 
-const FloatStringDecl = `fun ` + FloatStringFn + `(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-`
-
-// colorKtType names the Kotlin class SNGL's `color` is carried as, and
-// ColorDecl is its declaration -- the counterpart of Go's color.NRGBA. Its channels are the UByte its uint8 fields are,
-// so the stdlib's arithmetic on them wraps as everywhere else; what hands one
-// to Compose converts it to the Int Compose takes.
-const colorKtType = "Color"
-
-// toString mirrors Go's snglcolor.String: a color is its complete value, so
-// a translucent one keeps its alpha rather than printing as an opaque one.
-const ColorDecl = `data class ` + colorKtType + `(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+const FloatStringDecl = `fun ` + FloatStringFn + `(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
 }
 `
+
+const colorKtType = "Color"
 
 // hostValueIdent resolves a reference to a const or var that *is* a Kotlin
 // identifier -- `StrokeCap.Round`, a property with no call form at all -- to

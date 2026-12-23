@@ -46,6 +46,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglopt"
 	"duckfam.us/sngl/pkg/go/snglparse"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -595,15 +596,15 @@ func _applyLook(w cgo.Widget, look Look) {
 
 func ParseDate(s string) *time.Time {
 	var unset *time.Time
-	if ((utf8.RuneCountInString(s) != 10) || (string([]rune(s)[4:5]) != "-")) || (string([]rune(s)[7:8]) != "-") {
+	if ((utf8.RuneCountInString(s) != 10) || (snglstring.Substring(s, 4, 5) != "-")) || (snglstring.Substring(s, 7, 8) != "-") {
 		return unset
 	}
-	if !_digits(((string([]rune(s)[0:4]) + string([]rune(s)[5:7])) + string([]rune(s)[8:10]))) {
+	if !_digits(((snglstring.Substring(s, 0, 4) + snglstring.Substring(s, 5, 7)) + snglstring.Substring(s, 8, 10))) {
 		return unset
 	}
-	var y int = snglopt.Or(snglparse.Int(string([]rune(s)[0:4]), 10), 0)
-	var m__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
-	var d int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
+	var y int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 0, 4), 10), 0)
+	var m__l0 int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 5, 7), 10), 0)
+	var d int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 8, 10), 10), 0)
 	if (((m__l0 < 1) || (m__l0 > 12)) || (d < 1)) || (d > _daysIn(y, m__l0)) {
 		return unset
 	}
@@ -1129,7 +1130,7 @@ func _digits(t string) bool {
 	if t == "" {
 		return true
 	}
-	return ((strings.Index("0123456789", string([]rune(t)[0:1])) >= 0) && _digits(string([]rune(t)[1:utf8.RuneCountInString(t)])))
+	return ((strings.Index("0123456789", snglstring.Substring(t, 0, 1)) >= 0) && _digits(snglstring.Substring(t, 1, utf8.RuneCountInString(t))))
 }
 
 func _daysIn(y int, m__l0 int) int {
@@ -3040,7 +3041,7 @@ func __effect1_up() {
 
 func __effect2_mount() {
 	if m.__effect2_key != nil {
-		SelectDay(m.cal, snglopt.Or(snglparse.Int(string([]rune((*(m.__effect2_key)).Format("2006-01-02"))[0:4]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect2_key)).Format("2006-01-02"))[5:7]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect2_key)).Format("2006-01-02"))[8:10]), 10), 0))
+		SelectDay(m.cal, snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect2_key)).Format("2006-01-02"), 0, 4), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect2_key)).Format("2006-01-02"), 5, 7), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect2_key)).Format("2006-01-02"), 8, 10), 10), 0))
 	}
 }
 
@@ -3066,7 +3067,7 @@ func __effect2_up() {
 
 func __effect3_mount() {
 	if m.__effect3_key != nil {
-		SelectDay(m.cal__1, snglopt.Or(snglparse.Int(string([]rune((*(m.__effect3_key)).Format("2006-01-02"))[0:4]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect3_key)).Format("2006-01-02"))[5:7]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect3_key)).Format("2006-01-02"))[8:10]), 10), 0))
+		SelectDay(m.cal__1, snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect3_key)).Format("2006-01-02"), 0, 4), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect3_key)).Format("2006-01-02"), 5, 7), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect3_key)).Format("2006-01-02"), 8, 10), 10), 0))
 	}
 }
 
@@ -3295,4 +3296,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:4793cbbb9f54a2213d61fe94a475c65d
+pass sha256:1a2cfab18125498ac4ac9288e0bbcdf6

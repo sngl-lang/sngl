@@ -18,16 +18,6 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// UnitLiteral renders a unit literal as its magnitude(s) for a platform
-// emitting its own JS. Falls back to "null" for a literal carrying no
-// resolvable unit, which is what every other literal kind does there.
-func UnitLiteral(pkg *ir.Package, n *ir.Literal) string {
-	if s, ok := unitLiteralJS(pkg, n); ok {
-		return s
-	}
-	return "null"
-}
-
 // unitLiteralJS renders a unit literal as its magnitude(s). Reports false
 // when n is not a unit literal or its suffix does not resolve, leaving the
 // caller's own fallback in charge.

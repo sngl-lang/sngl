@@ -1,0 +1,142 @@
+# A caller's code run by a component, as an event's handler or a function given to
+# a prop, writes the place a two-way prop is bound to: the component reads the
+# prop as the caller left it.
+
+sngl test --platform=none f3.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=html f3.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=bubbletea f3.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=fyne f3.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --target cgtk4 f3.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=android f3.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+-- f3.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component inner(n ref[int], said func(k int) = null) ui.node {
+    ui.button #b(text="b", @click {
+        *n += 1
+        said(*n)
+        *n += 1
+    })
+}
+
+component calls(n ref[int], f func()) ui.node {
+    ui.button #b(text="b", @click {
+        *n += 1
+        f()
+        *n += 1
+    })
+}
+
+component page ui.node {
+    var n = 0
+    var m = 0
+    inner #i(n=&n, @said(k) { n = k * 10 })
+    calls #viaProp(n=&m, f=func() { m *= 10 })
+}
+
+func testCaller(t test.Test, c page) {
+    c.i.b.click()
+    t.assert(c.n == 11)
+}
+
+func testCallersFunction(t test.Test, c page) {
+    c.viaProp.b.click()
+    t.assert(c.m == 11)
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/f3.sngl/page/1 --
+sha256:4878820fe9c8f7cb821fb81a61442157
+{
+  "results": [
+    {
+      "Desc": "Caller",
+      "Passed": true
+    },
+    {
+      "Desc": "CallersFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/f3.sngl/page/1 --
+sha256:94b1978ce3830f017e1a2fd352168258
+{
+  "results": [
+    {
+      "Desc": "Caller",
+      "Passed": true
+    },
+    {
+      "Desc": "CallersFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/f3.sngl/page/1 --
+sha256:b436fb3347a7285d8c068c92db1a8b52
+{
+  "results": [
+    {
+      "Desc": "Caller",
+      "Passed": true
+    },
+    {
+      "Desc": "CallersFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/f3.sngl/page/1 --
+sha256:d277032cc786c1713ebdb51e67df0530
+{
+  "results": [
+    {
+      "Desc": "Caller",
+      "Passed": true
+    },
+    {
+      "Desc": "CallersFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/f3.sngl/page/1 --
+sha256:58fe5ab373f33b0f7605fa77a53dfa1e
+{
+  "results": [
+    {
+      "Desc": "Caller",
+      "Passed": true
+    },
+    {
+      "Desc": "CallersFunction",
+      "Passed": true
+    }
+  ]
+}

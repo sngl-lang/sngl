@@ -5,7 +5,8 @@ import (
 	"strings"
 
 	"duckfam.us/sngl/ast"
-	"duckfam.us/sngl/internal/parser"
+	"duckfam.us/sngl/internal/assertmsg"
+	"duckfam.us/sngl/internal/opeval"
 	"duckfam.us/sngl/ir"
 )
 
@@ -60,54 +61,24 @@ func (env *Env) assertCompare(top ir.Expr, e *ir.Binary) (*AssertError, error) {
 		return nil, nil
 	}
 
-	var msg string
-	switch e.Op {
-	case ast.BinEq:
-		msg = formatEqFailure(e.Left, e.Right, left, right)
-	case ast.BinNeq:
-		msg = formatNeqFailure(e.Left, e.Right, left, right)
-	default:
-		msg = "wanted " + operandRepr(e.Left, left) + " " + binOpSym(e.Op) + " " + operandRepr(e.Right, right)
-	}
+	msg := message(assertmsg.Compare(e), map[ir.Expr]any{e.Left: left, e.Right: right})
 	return &AssertError{Expr: top, Got: false, Msg: msg}, nil
 }
 
-// formatEqFailure: equality failed, so left != right. The literal side
-// (when exactly one side is literal) reads as the wanted target; the
-// other side carries the observed value with its source.
-func formatEqFailure(le, re ir.Expr, lv, rv any) string {
-	lLit := isLiteral(le)
-	rLit := isLiteral(re)
-	switch {
-	case lLit && !rLit:
-		return "wanted " + formatValue(lv) + ", got " + operandRepr(re, rv)
-	case !lLit && rLit:
-		return "wanted " + formatValue(rv) + ", got " + operandRepr(le, lv)
-	default:
-		return "wanted " + operandRepr(le, lv) + ", got " + operandRepr(re, rv)
-	}
-}
-
-// formatNeqFailure: inequality failed, so both sides were equal. Phrase
-// it as the value we didn't want, attributing it to the non-literal side.
-func formatNeqFailure(le, re ir.Expr, lv, rv any) string {
-	lLit := isLiteral(le)
-	rLit := isLiteral(re)
-	switch {
-	case lLit && !rLit:
-		return "didn't want " + formatValue(lv) + " (" + sourceOrEmpty(re) + ")"
-	case !lLit && rLit:
-		return "didn't want " + formatValue(rv) + " (" + sourceOrEmpty(le) + ")"
-	case !lLit && !rLit:
-		ls := sourceOrEmpty(le)
-		rs := sourceOrEmpty(re)
-		if ls != "" && rs != "" {
-			return "didn't want " + formatValue(lv) + " (" + ls + " == " + rs + ")"
+func message(parts []assertmsg.Part, values map[ir.Expr]any) string {
+	var b strings.Builder
+	for _, p := range parts {
+		if p.Value != nil {
+			v := values[p.Value]
+			if f, ok := v.(float64); ok {
+				b.WriteString(opeval.Text(f, p.Value.ExprType(), ""))
+			} else {
+				b.WriteString(formatValue(v))
+			}
 		}
-		return "didn't want " + formatValue(lv)
-	default:
-		return "didn't want " + formatValue(lv)
+		b.WriteString(p.Text)
 	}
+	return b.String()
 }
 
 func (env *Env) assertNot(top ir.Expr, e *ir.Unary) (*AssertError, error) {
@@ -117,16 +88,12 @@ func (env *Env) assertNot(top ir.Expr, e *ir.Unary) (*AssertError, error) {
 	}
 	b, ok := v.(bool)
 	if !ok {
-		return nil, fmt.Errorf("! requires bool operand, got %T", v)
+		return nil, fmt.Errorf("! requires bool operand, got %s", ValueTypeName(v))
 	}
 	if !b {
 		return nil, nil
 	}
-	msg := "didn't want true"
-	if src := includableSrc(e.Operand); src != "" {
-		msg += " (" + src + ")"
-	}
-	return &AssertError{Expr: top, Got: true, Msg: msg}, nil
+	return &AssertError{Expr: top, Got: true, Msg: assertmsg.Not(e)}, nil
 }
 
 func (env *Env) assertContains(top ir.Expr, containerExpr, needleExpr ir.Expr) (*AssertError, error) {
@@ -146,8 +113,7 @@ func (env *Env) assertContains(top ir.Expr, containerExpr, needleExpr ir.Expr) (
 	if containsValue(container, needle) {
 		return nil, nil
 	}
-	msg := "wanted " + operandRepr(containerExpr, container) +
-		" to contain " + operandRepr(needleExpr, needle)
+	msg := message(assertmsg.Contains(containerExpr, needleExpr), map[ir.Expr]any{containerExpr: container, needleExpr: needle})
 	return &AssertError{Expr: top, Got: false, Msg: msg}, nil
 }
 
@@ -158,70 +124,12 @@ func (env *Env) assertDefault(expr ir.Expr) (*AssertError, error) {
 	}
 	b, ok := v.(bool)
 	if !ok {
-		return nil, fmt.Errorf("t.assert() requires bool argument, got %T (%v)", v, v)
+		return nil, fmt.Errorf("t.assert() requires bool argument, got %s (%v)", ValueTypeName(v), v)
 	}
 	if b {
 		return nil, nil
 	}
-	msg := "wanted true, got false"
-	if src := includableSrc(expr); src != "" {
-		msg += " (" + src + ")"
-	}
-	return &AssertError{Expr: expr, Got: v, Msg: msg}, nil
-}
-
-// operandRepr renders an operand as "<value>" or "<value> (<source>)"
-// depending on whether the source form adds information.
-func operandRepr(e ir.Expr, val any) string {
-	s := formatValue(val)
-	if src := includableSrc(e); src != "" {
-		return s + " (" + src + ")"
-	}
-	return s
-}
-
-// includableSrc returns the source form of e suitable for inline display,
-// or "" when e is a literal (source is redundant with value) or the
-// rendered source spans multiple lines (would break message layout).
-func includableSrc(e ir.Expr) string {
-	if isLiteral(e) {
-		return ""
-	}
-	src := sourceOrEmpty(e)
-	if src == "" || strings.ContainsRune(src, '\n') {
-		return ""
-	}
-	return src
-}
-
-func sourceOrEmpty(e ir.Expr) string {
-	if a := IRASTOf(e); a != nil {
-		return parser.FormatExpr(a)
-	}
-	return ""
-}
-
-func isLiteral(e ir.Expr) bool {
-	_, ok := e.(*ir.Literal)
-	return ok
-}
-
-func binOpSym(op ast.BinaryOp) string {
-	switch op {
-	case ast.BinEq:
-		return "=="
-	case ast.BinNeq:
-		return "!="
-	case ast.BinLt:
-		return "<"
-	case ast.BinLte:
-		return "<="
-	case ast.BinGt:
-		return ">"
-	case ast.BinGte:
-		return ">="
-	}
-	return "?"
+	return &AssertError{Expr: expr, Got: v, Msg: assertmsg.Plain(ir.ExprAST(expr))}, nil
 }
 
 // containsCallShape recognizes list.contains / string.contains calls in
@@ -345,62 +253,4 @@ func sortStrings(s []string) {
 			s[j-1], s[j] = s[j], s[j-1]
 		}
 	}
-}
-
-func IRASTOf(e ir.Expr) ast.Expr {
-	switch x := e.(type) {
-	case *ir.Literal:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Ident:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Binary:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Unary:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Ternary:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.MatchExpr:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Call:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Conversion:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Select:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Index:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.StructLit:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.ListLit:
-		if x.AST != nil {
-			return x.AST
-		}
-	case *ir.Lambda:
-		if x.AST != nil {
-			return x.AST
-		}
-	}
-	return nil
 }

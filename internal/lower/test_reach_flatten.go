@@ -48,7 +48,7 @@ var passTestReach = pass{
 			}
 			answerInstancePresence(pkg, fn, params)
 			noteRecordPicks(pkg, fn)
-			if err := answerTestPropReads(pkg, fn, params, opts.blockReads); err != nil {
+			if err := answerTestPropReads(pkg, fn, params, opts.blockReads, opts); err != nil {
 				return err
 			}
 			if err := f.fireTriggers(fn); err != nil {
@@ -323,7 +323,7 @@ func (f *reachFlattener) uid(node *ir.NodeInst) string {
 // answerTestPropReads answers each one-way prop fn reads through its instance
 // (rewriteTestPropRead), to a fixed point: an answer may read another prop.
 // Before the flattening, which leaves a node no path to its call site.
-func answerTestPropReads(pkg *ir.Package, fn *ir.Func, params map[*ir.Param]bool, reads blockReads) error {
+func answerTestPropReads(pkg *ir.Package, fn *ir.Func, params map[*ir.Param]bool, reads blockReads, opts Options) error {
 	for {
 		changed := false
 		if err := ir.Rewrite(fn.Block, func(n ir.Node) (ir.Node, error) {
@@ -344,6 +344,9 @@ func answerTestPropReads(pkg *ir.Package, fn *ir.Func, params map[*ir.Param]bool
 				e = rewriteTestPropRead(pkg, sel, params, reads)
 			}
 			if e != nil {
+				if err := declineUntrackedRead(pkg, sel, e, opts); err != nil {
+					return n, err
+				}
 				changed = true
 				return e, ir.SkipDir
 			}

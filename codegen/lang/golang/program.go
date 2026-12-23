@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"slices"
-	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -43,7 +42,6 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	gc.Ctx.FreeBody = true
 	gc.FreeFuncScope = true
 	gc.Ctx.FreeFuncs = placedFreeFuncs(pkg)
-	gc.AlertFunc = placedAlert
 
 	a := codegen.AnalyzeCommon(pkg)
 	var b strings.Builder
@@ -287,28 +285,6 @@ func placedFreeFuncs(pkg *ir.Package) map[string]string {
 		out[fn.Name] = name
 	}
 	return out
-}
-
-// placedAlert is sngl:dialog's Alert on a placed program, whose platform
-// shows no toast of its own: the message on stderr, tagged with its variant.
-// The fallback wrote a Model's toast list, which no placed program declares.
-func placedAlert(gc *GoIRContext, method string, args []ir.CallArg) []string {
-	variant := strconv.Quote(method)
-	switch method {
-	case "toast":
-		variant = `"info"`
-		if len(args) > 1 {
-			variant = gc.EvalExpr(args[1].Value)
-		}
-	case "info", "warn", "error":
-	case "confirm":
-		return []string{"true"}
-	default:
-		return []string{"// unsupported Alert." + method}
-	}
-	gc.RequireImport("fmt")
-	gc.RequireImport("os")
-	return []string{fmt.Sprintf("fmt.Fprintln(os.Stderr, %s+\": \"+%s)", variant, gc.EvalExpr(args[0].Value))}
 }
 
 // libraryCStructs are the C structs with fields (ir.StructDef.IsCStruct)

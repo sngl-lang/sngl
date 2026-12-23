@@ -75,7 +75,7 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 	if pkg == nil {
 		return nil
 	}
-	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg)}
+	st := &slotChildSynth{pkg: pkg, reactive: programVars(pkg)}
 	st.cells = runtimeProps(pkg, rootComponent(pkg, opts))
 	st.readHandles = readNodeHandles(pkg)
 	st.handleReads = handleReads(pkg, pkg)
@@ -484,6 +484,16 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			// SkipDir: the call travels to the instantiation site whole, so
 			// its arguments stay written against the scope they were read in.
 			return &ir.Ident{Name: p.Name, Type: typ, Sym: ir.SymRef(p)}, ir.SkipDir
+		case *ir.Select, *ir.Index:
+			// Whole, since the list and the index lifted apart are set one
+			// after the other, and between them the index may be past the end.
+			key, ok := loopElemKey(st.pkg, x)
+			if !ok || readsAny(st.pkg, x.(ir.Expr), local) || readsAny(st.pkg, x.(ir.Expr), l.own) {
+				return node, nil
+			}
+			typ := x.(ir.Expr).ExprType()
+			p := l.prop(key, typ, x.(ir.Expr))
+			return &ir.Ident{Name: p.Name, Type: typ, Sym: ir.SymRef(p)}, ir.SkipDir
 		case *ir.Ident:
 			if x.Sym.In(st.pkg) == nil || !liftableSym(x.Sym.In(st.pkg)) || local[x.Sym.In(st.pkg)] || l.relayed[x.Sym.In(st.pkg)] || l.own[x.Sym.In(st.pkg)] {
 				return node, nil
@@ -504,6 +514,30 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 		}
 		return node, nil
 	})
+}
+
+// loopElemKey is false for a read past an option or an index the program
+// wrote, which may stand under a test the site does not make.
+func loopElemKey(pkg *ir.Package, n any) (string, bool) {
+	switch x := n.(type) {
+	case *ir.Select:
+		if t := x.Operand.ExprType(); t == nil || t.Kind != ir.TypeStruct {
+			return "", false
+		}
+		key, ok := loopElemKey(pkg, x.Operand)
+		return key + "." + x.Field, ok
+	case *ir.Index:
+		if !x.LoopElem {
+			return "", false
+		}
+		list, ok := loopElemKey(pkg, x.Operand)
+		if !ok {
+			list, ok = exprKey(pkg, x.Operand)
+		}
+		at, known := exprKey(pkg, x.Idx)
+		return "elem(" + list + "," + at + ")", ok && known
+	}
+	return "", false
 }
 
 // lift is what lifting into one component has declared so far, so several

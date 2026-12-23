@@ -28,7 +28,7 @@ func testGreeterRenders(t Test, c greeter) {
 app {
 }
 -- testrun/gtk4/go/app.sngl/greeter/1 --
-sha256:45cd151c45d45837b2dff8c6a10a1cc4
+sha256:223d364e3774b6c1d3c8632722dbe6a2
 {
   "results": [
     {

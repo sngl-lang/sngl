@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/buildhost"
 	"duckfam.us/sngl/internal/gencache"
 	"duckfam.us/sngl/internal/interp"
@@ -80,11 +81,11 @@ var KotlincRecords ToolRecords
 // the Kotlin and Compose libraries the app builds with, and reads what it
 // declares.
 func compileKotlin(text, name string) ([]ktmeta.Decl, error) {
-	dir, err := os.MkdirTemp("", "sngl-kotlin-")
+	dir, release, err := codegen.WorkDir("kotlin")
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(dir)
+	defer release()
 	srcDir := filepath.Join(dir, "src")
 	if err := os.Mkdir(srcDir, 0o755); err != nil {
 		return nil, err

@@ -771,8 +771,10 @@ data class Holder__Pet(
     var item: Pet = Pet()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -985,6 +987,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:c8ab525d907520f6f2f230a7b62147dd
 -- run/kotlin/android --
-pass sha256:b20f3b92bc07bf2a4a04440be9fd6a30
+pass sha256:67a70487bc3bf89ba18419b2a2fd8c16
 -- run/none/html --
 pass sha256:faccf5a4efde8dc0da0b54a345f47a89

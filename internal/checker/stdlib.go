@@ -1440,13 +1440,22 @@ func (c *checker) checkOverride(pe pendingExtension, libBodyScope *ir.Scope) {
 	}
 }
 
+func raiseToCalled(fn *ir.Func) bool {
+	p, writesUntracked := calledEffects(fn)
+	raised := p > fn.Purity || writesUntracked && !fn.WritesUntracked
+	fn.Purity = max(fn.Purity, p)
+	fn.WritesUntracked = fn.WritesUntracked || writesUntracked
+	return raised
+}
+
 // The max purity among the functions fn's body calls, PurityPure when it calls
-// none. Drives the Phase 2b propagation above.
-func highestCalledPurity(fn *ir.Func) ir.Purity {
+// none, and whether one writes an untracked var. Drives the Phase 2b
+// propagation above.
+func calledEffects(fn *ir.Func) (maxP ir.Purity, writesUntracked bool) {
+	maxP = ir.PurityPure
 	if fn == nil || len(fn.Block) == 0 {
-		return ir.PurityPure
+		return maxP, false
 	}
-	maxP := ir.PurityPure
 	bump := func(p ir.Purity) {
 		if p > maxP {
 			maxP = p
@@ -1472,6 +1481,7 @@ func highestCalledPurity(fn *ir.Func) ir.Purity {
 					p = ir.PurityReadonly
 				}
 				bump(p)
+				writesUntracked = writesUntracked || x.Func.Raw.WritesUntracked
 			}
 			if x.Callee != nil {
 				walkExpr(x.Callee)
@@ -1589,7 +1599,7 @@ func highestCalledPurity(fn *ir.Func) ir.Purity {
 	for _, s := range fn.Block {
 		walkStmt(s)
 	}
-	return maxP
+	return maxP, writesUntracked
 }
 
 // Platform sources use a library import's alias as the `component <alias>.X`

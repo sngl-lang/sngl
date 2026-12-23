@@ -1,0 +1,69 @@
+# A component's function named in the literal a var starts from is called on its
+# instance. A test on html called it without one.
+
+sngl test --platform=none app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import http "sngl:http"
+import ui "sngl:ui"
+
+struct entry {
+    label string
+    run   func()
+}
+
+component page ui.node {
+    var status = ""
+    var done = false
+
+    func refresh() {
+        http.get(url="http://x.test")
+        status = "yes"
+    }
+
+    var actions list[entry] = [{label="refresh", run=refresh}]
+
+    ui.button #menu(text="b", @click {
+        actions[0].run()
+        done = true
+    })
+    ui.text(value="{status}")
+}
+
+func testAnAction(t test.Test, c page) {
+    c.menu.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "yes")
+}
+
+ui.app {
+    page
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:7e2221faeeda996f33d23fedb6a21329
+{
+  "results": [
+    {
+      "Desc": "AnAction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:e495bd78a837c9237b2cf5434879bfdd
+{
+  "results": [
+    {
+      "Desc": "AnAction",
+      "Passed": true
+    }
+  ]
+}

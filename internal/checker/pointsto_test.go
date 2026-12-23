@@ -47,7 +47,7 @@ func TestCollectConstraints_DirectAssign(t *testing.T) {
 	}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{syncFn}}
 
-	cs := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotVarKey(v), funcs: []*ir.Func{syncFn}}
 	if len(cs) != 1 || !equalConstraint(cs[0], want) {
 		t.Fatalf("got %+v, want [%+v]", cs, want)
@@ -79,7 +79,7 @@ func TestCollectConstraints_FuncvarParamPassthrough(t *testing.T) {
 	}
 	pkg := &ir.Package{Funcs: []*ir.Func{syncFn, g, caller}}
 
-	cs := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotParamKey(p), funcs: []*ir.Func{syncFn}}
 	for _, c := range cs {
 		if equalConstraint(c, want) {
@@ -97,7 +97,7 @@ func TestCollectConstraints_AssignFuncvar(t *testing.T) {
 	w := &ir.Var{Name: "w", Type: funcType(), Init: identTo(v)}
 	pkg := &ir.Package{Vars: []*ir.Var{v, w}, Funcs: []*ir.Func{syncFn}}
 
-	cs := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	wantV := constraint{dst: ir.SlotVarKey(v), funcs: []*ir.Func{syncFn}}
 	wantW := constraint{dst: ir.SlotVarKey(w), srcs: []ir.PointsToKey{ir.SlotVarKey(v)}}
 
@@ -144,7 +144,7 @@ func TestCollectConstraints_StructField(t *testing.T) {
 		Funcs: []*ir.Func{syncFn, fn},
 	}
 
-	cs := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotFieldKey(structType, "onClick"), funcs: []*ir.Func{syncFn}}
 	for _, c := range cs {
 		if equalConstraint(c, want) {
@@ -170,7 +170,7 @@ func TestCollectConstraints_ListElem(t *testing.T) {
 	}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{syncFn, asyncFn}}
 
-	cs := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	wantSync := constraint{dst: ir.SlotListElemKey(listType), funcs: []*ir.Func{syncFn}}
 	wantAsync := constraint{dst: ir.SlotListElemKey(listType), funcs: []*ir.Func{asyncFn}}
 	foundSync, foundAsync := false, false
@@ -200,7 +200,7 @@ func TestCollectConstraints_ReturnFuncvar(t *testing.T) {
 	}
 	pkg := &ir.Package{Funcs: []*ir.Func{asyncFn, pick}}
 
-	cs := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotReturnKey(pick), funcs: []*ir.Func{asyncFn}}
 	for _, c := range cs {
 		if equalConstraint(c, want) {
@@ -215,7 +215,7 @@ func TestPointsTo_DirectStore_SyncSlot(t *testing.T) {
 	v := &ir.Var{Name: "v", Type: funcType(), Init: identTo(syncFn)}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{syncFn}}
 
-	info := analyzePointsTo(pkg)
+	info, _ := analyzePointsTo(pkg)
 	key := ir.SlotVarKey(v)
 	if info.SlotColor[key] != ir.ColorSync {
 		t.Fatalf("want SlotColor Sync, got %v", info.SlotColor[key])
@@ -231,7 +231,7 @@ func TestPointsTo_DirectStore_AsyncSlot(t *testing.T) {
 	v := &ir.Var{Name: "v", Type: funcType(), Init: identTo(asyncFn)}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{asyncFn}}
 
-	info := analyzePointsTo(pkg)
+	info, _ := analyzePointsTo(pkg)
 	if info.SlotColor[ir.SlotVarKey(v)] != ir.ColorAsync {
 		t.Fatalf("want SlotColor Async, got %v", info.SlotColor[ir.SlotVarKey(v)])
 	}
@@ -250,7 +250,7 @@ func TestPointsTo_MixedStore_PromotesAsync(t *testing.T) {
 	}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{fn, syncFn, asyncFn}}
 
-	info := analyzePointsTo(pkg)
+	info, _ := analyzePointsTo(pkg)
 	if info.SlotColor[ir.SlotVarKey(v)] != ir.ColorAsync {
 		t.Fatalf("mixed candidates should promote to Async; got %v", info.SlotColor[ir.SlotVarKey(v)])
 	}
@@ -299,7 +299,7 @@ func TestPointsTo_TransitiveSubset(t *testing.T) {
 	w := &ir.Var{Name: "w", Type: funcType(), Init: identTo(v)}
 	pkg := &ir.Package{Vars: []*ir.Var{v, w}, Funcs: []*ir.Func{asyncFn}}
 
-	info := analyzePointsTo(pkg)
+	info, _ := analyzePointsTo(pkg)
 	if info.SlotColor[ir.SlotVarKey(w)] != ir.ColorAsync {
 		t.Fatalf("transitive flow should color w Async; got %v", info.SlotColor[ir.SlotVarKey(w)])
 	}

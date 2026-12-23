@@ -138,7 +138,7 @@ sngl build --target tui -o bin shared.sngl
 # artifact of the same file builds it as ever.
 
 ! sngl generate --target tui --out=rt read.sngl
-stderr 'read.sngl:25:\d+: component playback is the kotlin service Playback'
+stderr 'read.sngl:31:\d+: component playback is the kotlin service Playback'
 stderr 'which a bubbletea build has no host to make, and the program reads it here'
 sngl generate --target phone --opt=gradle=false --out=rp read.sngl
 grep -count=1 'class Playback : Service\(\) \{' rp/MainScreen.kt
@@ -156,11 +156,17 @@ component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
     }
 }
 
@@ -362,11 +368,17 @@ component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
     }
 }
 
@@ -436,11 +448,17 @@ component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
     }
 }
 
@@ -473,11 +491,17 @@ component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
     }
 }
 
@@ -516,11 +540,17 @@ component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
     }
 }
 
@@ -632,22 +662,22 @@ go.main #tui {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:e0b6685d3c07db9fde711a036e524adc
+sha256:2e864813161a425d44bb200a769ec7f7
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/ids.sngl/1 --
-sha256:79fb64b1d10d0f2b9c1645fc237c7030
+sha256:ffb571800a09ca6703194cfb500372f5
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/bare.sngl/1 --
-sha256:80f97688b0696aeba974f96c42baf846
+sha256:67307c5a7c78c9b46ad0ea826a665721
 {
   "stdout": "phone"
 }
 -- testrun/build/android/kotlin/two.sngl/1 --
-sha256:63372ff923eca2365ae5dd9829a0d305
+sha256:0de64d802977cddd14dce515cf0c27d7
 {
   "stdout": "app"
 }

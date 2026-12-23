@@ -9,12 +9,10 @@ component main node {
 
     func step(a int) int {
         func mark(k int) int {
-            log = log + "!"
-            return k
+            return k + log.length()
         }
         func mark(k int) int { // ERROR(check) "mark is already declared in this scope"
-            log = log + "?"
-            return k
+            return k - log.length()
         }
         return mark(a)
     }

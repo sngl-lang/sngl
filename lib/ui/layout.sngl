@@ -267,9 +267,10 @@ component _example_divider node {
 
 // Resizable two-pane layout. Exactly two children define the panes.
 // `direction` is "horizontal" (side-by-side) or "vertical". `position`
-// is the split location as a 0.0-1.0 fraction and is two-way bound;
-// `minPosition`/`maxPosition` clamp user drags. Set `resizable=false`
-// to lock the split.
+// is the split location as a 0.0-1.0 fraction and `minPosition` and
+// `maxPosition` its bounds. No target has a divider to drag yet: each
+// draws the panes in a box and reads none of the three, nor
+// `resizable`, and none fires `@resize`.
 component splitview(
     style       Style = Style{},
     direction   string = "",

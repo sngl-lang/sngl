@@ -1195,20 +1195,20 @@ func TestReachesOneInstance(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if c.show {
-		if !(!c.donePresent()) { t.Errorf("assert failed: %s", "!c.donePresent()") }
+		if !(!c.donePresent()) { t.Errorf("assert failed: wanted true, got false (c.b.done == null)") }
 		c.hitClick()
-		if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.hits__inst0 == 1)") }
-		if !(true) { t.Errorf("assert failed: %s", "true") }
-		if !(((("[one:" + fmt.Sprint(c.hits__inst0)) + "]") == "[one:1]")) { t.Errorf("assert failed: %s", "(((\"[one:\" + fmt.Sprint(c.hits__inst0)) + \"]\") == \"[one:1]\")") }
+		if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 1, c.hits__inst0) }
+		if !(true) { t.Errorf("assert failed: wanted true, got false (c.b.label == \"one\")") }
+		if !(((("[one:" + fmt.Sprint(c.hits__inst0)) + "]") == "[one:1]")) { t.Errorf("assert failed: wanted %q, got %q (c.b.shown.value)", "[one:1]", (("[one:" + fmt.Sprint(c.hits__inst0)) + "]")) }
 		c.hitClick()
-		if !(c.donePresent()) { t.Errorf("assert failed: %s", "c.donePresent()") }
+		if !(c.donePresent()) { t.Errorf("assert failed: wanted true, got false (c.b.done != null)") }
 		c.reset__inst0()
-		if !((c.hits__inst0 == 0)) { t.Errorf("assert failed: %s", "(c.hits__inst0 == 0)") }
+		if !((c.hits__inst0 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 0, c.hits__inst0) }
 	} else {
-		if !(false) { t.Errorf("assert failed: %s", "false") }
+		if !(false) { t.Errorf("assert failed: wanted true, got false (false)") }
 	}
 	c.toggleClick()
-	if !(!c.show) { t.Errorf("assert failed: %s", "!c.show") }
+	if !(!c.show) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
 }
 
 func TestReachesOneCopy(t *testing.T) {
@@ -1216,18 +1216,21 @@ func TestReachesOneCopy(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if (1 < len(c.names)) {
-		if !(!c.finPresentAt("1")) { t.Errorf("assert failed: %s", "!c.finPresentAt(\"1\")") }
+		if !(!c.finPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.r[1].fin == null)") }
 		c.tapClickAt("1")
-		if !((func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }() == 1)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }() == 1)") }
-		if !((func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)") }
-		if !((("1" + c.names[1]) == "1b")) { t.Errorf("assert failed: %s", "((\"1\" + c.names[1]) == \"1b\")") }
-		if !(((((("<" + ("1" + c.names[1])) + ":") + fmt.Sprint(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + ">") == "<1b:1>")) { t.Errorf("assert failed: %s", "(((((\"<\" + (\"1\" + c.names[1])) + \":\") + fmt.Sprint(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + \">\") == \"<1b:1>\")") }
+		var __left0 int = func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }()
+		if !((__left0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.r[1].taps)", 1, __left0) }
+		var __left1 int = func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }()
+		if !((__left1 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.r[0].taps)", 0, __left1) }
+		if !((("1" + c.names[1]) == "1b")) { t.Errorf("assert failed: wanted %q, got %q (c.r[1].label)", "1b", ("1" + c.names[1])) }
+		__left2 := (((("<" + ("1" + c.names[1])) + ":") + fmt.Sprint(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + ">")
+		if !((__left2 == "<1b:1>")) { t.Errorf("assert failed: wanted %q, got %q (c.r[1].face.value)", "<1b:1>", __left2) }
 		c.tapClickAt("1")
-		if !(c.finPresentAt("1")) { t.Errorf("assert failed: %s", "c.finPresentAt(\"1\")") }
-		if !(!c.finPresentAt("0")) { t.Errorf("assert failed: %s", "!c.finPresentAt(\"0\")") }
-		if !((c.log == "b1;b2;")) { t.Errorf("assert failed: %s", "(c.log == \"b1;b2;\")") }
+		if !(c.finPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.r[1].fin != null)") }
+		if !(!c.finPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.r[0].fin == null)") }
+		if !((c.log == "b1;b2;")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b1;b2;", c.log) }
 	} else {
-		if !(false) { t.Errorf("assert failed: %s", "false") }
+		if !(false) { t.Errorf("assert failed: wanted true, got false (false)") }
 	}
 }
 
@@ -1236,8 +1239,9 @@ func TestFiresACopysEvent(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.__fire_r_tapped__t0(7, 0)
-	if !((c.log == "a7;")) { t.Errorf("assert failed: %s", "(c.log == \"a7;\")") }
-	if !((func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)") }
+	if !((c.log == "a7;")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "a7;", c.log) }
+	var __left0 int = func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }()
+	if !((__left0 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.r[0].taps)", 0, __left0) }
 }
 
 
@@ -1985,20 +1989,20 @@ func TestReachesOneInstance(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if c.show {
-		if !(!c.donePresent()) { t.Errorf("assert failed: %s", "!c.donePresent()") }
+		if !(!c.donePresent()) { t.Errorf("assert failed: wanted true, got false (c.b.done == null)") }
 		c.hitClick()
-		if !((c.bReadHits() == 1)) { t.Errorf("assert failed: %s", "(c.bReadHits() == 1)") }
-		if !(true) { t.Errorf("assert failed: %s", "true") }
-		if !(((("[one:" + fmt.Sprint(c.bReadHits())) + "]") == "[one:1]")) { t.Errorf("assert failed: %s", "(((\"[one:\" + fmt.Sprint(c.bReadHits())) + \"]\") == \"[one:1]\")") }
+		if !((c.bReadHits() == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 1, c.bReadHits()) }
+		if !(true) { t.Errorf("assert failed: wanted true, got false (c.b.label == \"one\")") }
+		if !(((("[one:" + fmt.Sprint(c.bReadHits())) + "]") == "[one:1]")) { t.Errorf("assert failed: wanted %q, got %q (c.b.shown.value)", "[one:1]", (("[one:" + fmt.Sprint(c.bReadHits())) + "]")) }
 		c.hitClick()
-		if !(c.donePresent()) { t.Errorf("assert failed: %s", "c.donePresent()") }
+		if !(c.donePresent()) { t.Errorf("assert failed: wanted true, got false (c.b.done != null)") }
 		c.bCallReset()
-		if !((c.bReadHits() == 0)) { t.Errorf("assert failed: %s", "(c.bReadHits() == 0)") }
+		if !((c.bReadHits() == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 0, c.bReadHits()) }
 	} else {
-		if !(false) { t.Errorf("assert failed: %s", "false") }
+		if !(false) { t.Errorf("assert failed: wanted true, got false (false)") }
 	}
 	c.toggleClick()
-	if !(!c.show) { t.Errorf("assert failed: %s", "!c.show") }
+	if !(!c.show) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
 }
 
 func TestReachesOneCopy(t *testing.T) {
@@ -2006,18 +2010,18 @@ func TestReachesOneCopy(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if (1 < len(c.names)) {
-		if !(!c.finPresentAt("1")) { t.Errorf("assert failed: %s", "!c.finPresentAt(\"1\")") }
+		if !(!c.finPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.r[1].fin == null)") }
 		c.tapClickAt("1")
-		if !((c.rReadTapsAt("1") == 1)) { t.Errorf("assert failed: %s", "(c.rReadTapsAt(\"1\") == 1)") }
-		if !((c.rReadTapsAt("0") == 0)) { t.Errorf("assert failed: %s", "(c.rReadTapsAt(\"0\") == 0)") }
-		if !((("1" + c.names[1]) == "1b")) { t.Errorf("assert failed: %s", "((\"1\" + c.names[1]) == \"1b\")") }
-		if !(((((("<" + ("1" + c.names[1])) + ":") + fmt.Sprint(c.rReadTapsAt("1"))) + ">") == "<1b:1>")) { t.Errorf("assert failed: %s", "(((((\"<\" + (\"1\" + c.names[1])) + \":\") + fmt.Sprint(c.rReadTapsAt(\"1\"))) + \">\") == \"<1b:1>\")") }
+		if !((c.rReadTapsAt("1") == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.r[1].taps)", 1, c.rReadTapsAt("1")) }
+		if !((c.rReadTapsAt("0") == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.r[0].taps)", 0, c.rReadTapsAt("0")) }
+		if !((("1" + c.names[1]) == "1b")) { t.Errorf("assert failed: wanted %q, got %q (c.r[1].label)", "1b", ("1" + c.names[1])) }
+		if !(((((("<" + ("1" + c.names[1])) + ":") + fmt.Sprint(c.rReadTapsAt("1"))) + ">") == "<1b:1>")) { t.Errorf("assert failed: wanted %q, got %q (c.r[1].face.value)", "<1b:1>", (((("<" + ("1" + c.names[1])) + ":") + fmt.Sprint(c.rReadTapsAt("1"))) + ">")) }
 		c.tapClickAt("1")
-		if !(c.finPresentAt("1")) { t.Errorf("assert failed: %s", "c.finPresentAt(\"1\")") }
-		if !(!c.finPresentAt("0")) { t.Errorf("assert failed: %s", "!c.finPresentAt(\"0\")") }
-		if !((c.log == "b1;b2;")) { t.Errorf("assert failed: %s", "(c.log == \"b1;b2;\")") }
+		if !(c.finPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.r[1].fin != null)") }
+		if !(!c.finPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.r[0].fin == null)") }
+		if !((c.log == "b1;b2;")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b1;b2;", c.log) }
 	} else {
-		if !(false) { t.Errorf("assert failed: %s", "false") }
+		if !(false) { t.Errorf("assert failed: wanted true, got false (false)") }
 	}
 }
 
@@ -2026,8 +2030,8 @@ func TestFiresACopysEvent(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.__fire_r_tapped__t0(7, 0)
-	if !((c.log == "a7;")) { t.Errorf("assert failed: %s", "(c.log == \"a7;\")") }
-	if !((c.rReadTapsAt("0") == 0)) { t.Errorf("assert failed: %s", "(c.rReadTapsAt(\"0\") == 0)") }
+	if !((c.log == "a7;")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "a7;", c.log) }
+	if !((c.rReadTapsAt("0") == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.r[0].taps)", 0, c.rReadTapsAt("0")) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -5826,8 +5830,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -6135,23 +6141,23 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if (c.show) {
-            org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"done\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"done\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done")))
+            if (!(!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b.done == null)")
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("((SnglInstances[\"b\"]!![\"hits\"]!!(listOf()) as Int) == 1)", ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 1))
-            org.junit.Assert.assertTrue("true", true)
-            org.junit.Assert.assertTrue("(((\"[one:\" + (SnglInstances[\"b\"]!![\"hits\"]!!(listOf()) as Int).toString()) + \"]\") == \"[one:1]\")", ((("[one:" + (SnglInstances["b"]!!["hits"]!!(listOf()) as Int).toString()) + "]") == "[one:1]"))
+            if (!(((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int)) + " (c.b.hits)")
+            if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b.label == \"one\")")
+            if (!(((("[one:" + (SnglInstances["b"]!!["hits"]!!(listOf()) as Int).toString()) + "]") == "[one:1]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("[one:1]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((("[one:" + (SnglInstances["b"]!!["hits"]!!(listOf()) as Int).toString()) + "]")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.b.shown.value)")
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"done\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"done\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done")))
+            if (!((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b.done != null)")
             composeTestRule.runOnUiThread {
                 SnglInstances["b"]!!["reset"]!!(listOf())
             }
             composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("((SnglInstances[\"b\"]!![\"hits\"]!!(listOf()) as Int) == 0)", ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 0))
+            if (!(((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int)) + " (c.b.hits)")
         } else {
-            org.junit.Assert.assertTrue("false", false)
+            if (!(false)) org.junit.Assert.fail("assert failed: wanted true, got false (false)")
         }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toggle")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.show", !c.show)
+        if (!(!c.show)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b == null)")
     }
 
     @Test fun testReachesOneCopy() {
@@ -6160,18 +6166,18 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if ((1 < c.names.size)) {
-            org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"fin\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())
+            if (!(!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.r[1].fin == null)")
             composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("tap") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("((SnglInstances[\"r[\" + \"1\" + \"]\"]!![\"taps\"]!!(listOf()) as Int) == 1)", ((SnglInstances["r[" + "1" + "]"]!!["taps"]!!(listOf()) as Int) == 1))
-            org.junit.Assert.assertTrue("((SnglInstances[\"r[\" + \"0\" + \"]\"]!![\"taps\"]!!(listOf()) as Int) == 0)", ((SnglInstances["r[" + "0" + "]"]!!["taps"]!!(listOf()) as Int) == 0))
-            org.junit.Assert.assertTrue("((\"1\" + c.names[1]) == \"1b\")", (("1" + c.names[1]) == "1b"))
-            org.junit.Assert.assertTrue("(((((\"<\" + (\"1\" + c.names[1])) + \":\") + (SnglInstances[\"r[\" + \"1\" + \"]\"]!![\"taps\"]!!(listOf()) as Int).toString()) + \">\") == \"<1b:1>\")", ((((("<" + ("1" + c.names[1])) + ":") + (SnglInstances["r[" + "1" + "]"]!!["taps"]!!(listOf()) as Int).toString()) + ">") == "<1b:1>"))
+            if (!(((SnglInstances["r[" + "1" + "]"]!!["taps"]!!(listOf()) as Int) == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + ((SnglInstances["r[" + "1" + "]"]!!["taps"]!!(listOf()) as Int)) + " (c.r[1].taps)")
+            if (!(((SnglInstances["r[" + "0" + "]"]!!["taps"]!!(listOf()) as Int) == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + ((SnglInstances["r[" + "0" + "]"]!!["taps"]!!(listOf()) as Int)) + " (c.r[0].taps)")
+            if (!((("1" + c.names[1]) == "1b"))) org.junit.Assert.fail("assert failed: wanted \"" + ("1b").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (("1" + c.names[1])).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.r[1].label)")
+            if (!(((((("<" + ("1" + c.names[1])) + ":") + (SnglInstances["r[" + "1" + "]"]!!["taps"]!!(listOf()) as Int).toString()) + ">") == "<1b:1>"))) org.junit.Assert.fail("assert failed: wanted \"" + ("<1b:1>").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((((("<" + ("1" + c.names[1])) + ":") + (SnglInstances["r[" + "1" + "]"]!!["taps"]!!(listOf()) as Int).toString()) + ">")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.r[1].face.value)")
             composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("tap") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"fin\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty()", composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())
-            org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"fin\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
-            org.junit.Assert.assertTrue("(c.log == \"b1;b2;\")", (c.log == "b1;b2;"))
+            if (!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.r[1].fin != null)")
+            if (!(!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.r[0].fin == null)")
+            if (!((c.log == "b1;b2;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("b1;b2;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         } else {
-            org.junit.Assert.assertTrue("false", false)
+            if (!(false)) org.junit.Assert.fail("assert failed: wanted true, got false (false)")
         }
     }
 
@@ -6184,8 +6190,8 @@ class MainScreenTest {
             c.__fire_r_tapped__t0(7, 0)
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"a7;\")", (c.log == "a7;"))
-        org.junit.Assert.assertTrue("((SnglInstances[\"r[\" + \"0\" + \"]\"]!![\"taps\"]!!(listOf()) as Int) == 0)", ((SnglInstances["r[" + "0" + "]"]!!["taps"]!!(listOf()) as Int) == 0))
+        if (!((c.log == "a7;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("a7;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
+        if (!(((SnglInstances["r[" + "0" + "]"]!!["taps"]!!(listOf()) as Int) == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + ((SnglInstances["r[" + "0" + "]"]!!["taps"]!!(listOf()) as Int)) + " (c.r[0].taps)")
     }
 
 }
@@ -6711,12 +6717,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a141d77252e6e9edd31d2d99103cb31c
+pass sha256:b26998f9362d95ef2f8d44c88e6ba7fe
 -- run/go/fyne --
-pass sha256:8cc1e52fad46a0645f60fc495c4d512c
+pass sha256:dd0732d07b11c3f3f3cbf132a23ed83d
 -- run/go/gtk4 --
 pass sha256:3ed2ec5182e8c1b960d858909f1c1cc2
 -- run/kotlin/android --
-pass sha256:19db1341149fd62d2da338981c19bcef
+pass sha256:f14b69e15eab536640ce8cba1a4ba041
 -- run/none/html --
 pass sha256:9824df55ff1d1cbe1fb32bb68007ac8c

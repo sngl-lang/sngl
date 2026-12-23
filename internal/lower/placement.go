@@ -58,7 +58,7 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 			ir.RewriteTypes(c, func(t *ir.Type) *ir.Type { return t.Substitute(bound) })
 		}
 	}
-	p := &placement{plat: plat, records: collectRecords(pkg), pkg: pkg, language: feats.language, platform: opts.Platform, places: placesRead(pkg)}
+	p := &placement{plat: plat, records: collectRecords(pkg), pkg: pkg, language: feats.language, platform: opts.Platform, places: placesRead(pkg), mounts: newHeldMounts()}
 	// Read off the node operations, which the rewrite below makes calls.
 	if root := pkg.RootDecl(); root != nil {
 		p.rootTops, p.rootType = bodyTops(pkg, root)
@@ -87,6 +87,7 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 		return p.err
 	}
 	liftRoot(pkg)
+	p.mounts.wrap(pkg)
 	p.clearCopies(pkg)
 	p.hoistNodes(pkg)
 	p.hoistShared(pkg)
@@ -220,7 +221,23 @@ func (p *placement) hoistNodes(pkg *ir.Package) {
 	for _, fn := range pkg.Funcs {
 		if !inRecord[fn] {
 			_ = ir.Rewrite(fn, bind)
+			continue
 		}
+		// A record's own nodes are fields by now, so a ref left here with no
+		// local is the page's.
+		own := map[string]bool{}
+		_ = ir.Walk(fn.Block, func(n ir.Node) error {
+			if lv, ok := n.(*ir.LocalVar); ok {
+				own[lv.Name] = true
+			}
+			return nil
+		})
+		_ = ir.Rewrite(fn, func(n ir.Node) (ir.Node, error) {
+			if id, ok := n.(*ir.Ident); ok && own[id.Name] {
+				return n, nil
+			}
+			return bind(n)
+		})
 	}
 	// A closure's function is a reference the walk does not follow, and a
 	// lambda lifted out of a component the inliner spliced away is in no
@@ -508,6 +525,7 @@ type placement struct {
 	// records are the components the program builds at run time, as
 	// placement writes them (placerecords.go).
 	records map[*ir.Component]*record
+	mounts  *heldMounts
 	// copies is the package's map from each copy's key to the node, for
 	// each node loops render that a test reaches one copy of (copyWrite).
 	copies map[string]*ir.Var

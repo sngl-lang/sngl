@@ -948,11 +948,11 @@ func TestEntryPerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 \")") }
-	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 \")") }
+	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 ", c.heads) }
+	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 ", c.contents) }
 	c.addClick()
-	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 3:15 \")") }
-	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 c15 \")") }
+	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 3:15 ", c.heads) }
+	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 c15 ", c.contents) }
 }
 
 
@@ -1404,11 +1404,11 @@ func TestEntryPerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 \")") }
-	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 \")") }
+	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 ", c.heads) }
+	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 ", c.contents) }
 	c.addClick()
-	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 3:15 \")") }
-	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 c15 \")") }
+	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 3:15 ", c.heads) }
+	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 c15 ", c.contents) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1497,6 +1497,7 @@ type Card__slot0__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n4                cgo.Widget
 	__n5                cgo.Widget
 	__n0                cgo.Widget
@@ -1663,20 +1664,23 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	items          []int
-	heads          string
-	contents       string
-	__slot0        []cgo.Widget
-	__anchor0      cgo.Widget
-	__inst1_live   map[string]*Card__slot0__inst
-	__rendering0   bool
-	__renderAgain0 bool
-	__n3           cgo.Widget
-	add            cgo.Widget
+	_attached          []cgo.Widget
+	_heard             _HeardState
+	_holding           bool
+	_started           bool
+	items              []int
+	heads              string
+	contents           string
+	__slot0            []cgo.Widget
+	__anchor0          cgo.Widget
+	__inst1_live       map[string]*Card__slot0__inst
+	__rendering0       bool
+	__renderAgain0     bool
+	__building         bool
+	__heldTickets      int
+	__held_Card__slot0 map[string]*Card__slot0__inst
+	__n3               cgo.Widget
+	add                cgo.Widget
 }
 
 var m = &snglState{}
@@ -4441,7 +4445,13 @@ func Card__slot0__new(start int, __p0 __anon_id_elem_cdfd47, report func(string)
 	})
 	_rtBoxAppend(__self.__n5, __self.__n1)
 	_rtBoxAppend(__self.__n4, __self.__n5)
-	Card__slot0__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_Card__slot0[__self.__ticket] = __self
+	} else {
+		Card__slot0__effects0_settle(__self)
+	}
 	__self.__root = __self.__n4
 	return __self
 }
@@ -4545,6 +4555,7 @@ func Card__slot0__set___on0(__self *Card__slot0__inst, __v func(string)) {
 }
 
 func Card__slot0__destroy(__self *Card__slot0__inst) {
+	delete(m.__held_Card__slot0, __self.__ticket)
 	return
 }
 
@@ -4655,6 +4666,20 @@ func Add_clicked_handler() {
 	__renderSlot0(m.__n3)
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_Card__slot0[__key]; return __ok }() {
+			__inst := m.__held_Card__slot0[__key]
+			delete(m.__held_Card__slot0, __key)
+			Card__slot0__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -4669,9 +4694,13 @@ func snglInit() {
 	m.__inst1_live = map[string]*Card__slot0__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_Card__slot0 = map[string]*Card__slot0__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n3 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n3)), cgo.CGtkOrientation(1))
 	_applyLook(m.__n3, Look{Spaced: true, Spacing: 6})
@@ -4683,6 +4712,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__n3, m.add)
 	__renderSlot0(m.__n3)
 	_appAttach(m.__n3)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4787,8 +4817,10 @@ data class __anon_id_elem_cdfd47(
     var elem: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5063,11 +5095,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.heads == \"1:5 2:10 \")", (c.heads == "1:5 2:10 "))
-        org.junit.Assert.assertTrue("(c.contents == \"c5 c10 \")", (c.contents == "c5 c10 "))
+        if (!((c.heads == "1:5 2:10 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("1:5 2:10 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.heads).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heads)")
+        if (!((c.contents == "c5 c10 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("c5 c10 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.contents).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.contents)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.heads == \"1:5 2:10 3:15 \")", (c.heads == "1:5 2:10 3:15 "))
-        org.junit.Assert.assertTrue("(c.contents == \"c5 c10 c15 \")", (c.contents == "c5 c10 c15 "))
+        if (!((c.heads == "1:5 2:10 3:15 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("1:5 2:10 3:15 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.heads).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heads)")
+        if (!((c.contents == "c5 c10 c15 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("c5 c10 c15 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.contents).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.contents)")
     }
 
 }
@@ -5372,12 +5404,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:82c816ed272a7b07a17509c00031fdbd
+pass sha256:0b733f3d22f2d58737e67fdc36b07b8c
 -- run/go/fyne --
-pass sha256:3f65075964d03bd2fa5f757035f84f7a
+pass sha256:99067ac75ddb9d1d36a75eeda7fccf24
 -- run/go/gtk4 --
-pass sha256:516ffb095219ecb40ca116efe80692db
+pass sha256:80d396bf34692b1fca729d6e22c7220b
 -- run/kotlin/android --
-pass sha256:2c897aad927d594dfbae3f60f88a0db5
+pass sha256:46ef8bcac1472dfc77d0bc2006816aa6
 -- run/none/html --
 pass sha256:ea61389edcb612f3c6387ca3a924350f

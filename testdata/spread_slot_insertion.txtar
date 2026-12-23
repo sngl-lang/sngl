@@ -606,7 +606,7 @@ func TestSpreadIntoSlot(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.aClick()
 	c.bClick()
-	if !((c.seen == "row3;part7;")) { t.Errorf("assert failed: %s", "(c.seen == \"row3;part7;\")") }
+	if !((c.seen == "row3;part7;")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "row3;part7;", c.seen) }
 }
 
 
@@ -724,7 +724,7 @@ func TestSpreadIntoSlot(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.aClick()
 	c.bClick()
-	if !((c.seen == "row3;part7;")) { t.Errorf("assert failed: %s", "(c.seen == \"row3;part7;\")") }
+	if !((c.seen == "row3;part7;")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "row3;part7;", c.seen) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3732,8 +3732,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3963,7 +3965,7 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("a")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("b")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.seen == \"row3;part7;\")", (c.seen == "row3;part7;"))
+        if (!((c.seen == "row3;part7;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("row3;part7;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
     }
 
 }
@@ -4030,12 +4032,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0aef53f5717df1c4513a49463866e596
+pass sha256:db3e3cc9d70eaccc9a094c60aa9eb508
 -- run/go/fyne --
-pass sha256:cf1192c52bca9372cfd52492350a4ecd
+pass sha256:014f8043693f1a5c7427d7fa91708f7f
 -- run/go/gtk4 --
 pass sha256:730c113c09149170ea7900001ca92f72
 -- run/kotlin/android --
-pass sha256:6662b27af8e4a8f43a1157efc64bf6bf
+pass sha256:17a5a1bf4a5026798dfb77264d551ad3
 -- run/none/html --
 pass sha256:43ed6b4e5ad203577a419748298a0598

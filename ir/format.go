@@ -226,6 +226,15 @@ func FormatCall(v View, scope *Scope, call *Call) (Expr, bool) {
 	return nil, false
 }
 
+// DisplayText is the string `"{x}"` is for x, a call of its type's format on
+// that format's own defaults; ok is false where the type has none.
+func DisplayText(v View, scope *Scope, x Expr) (Expr, bool) {
+	if fn, _, ok := ResolveMethod(v, scope, x.ExprType(), "format"); ok && IsDefaultFormat(fn) {
+		return &Conversion{Type: TypString, Operand: x}, true
+	}
+	return formatCall(v, scope, &Call{Type: TypString}, "format", x, nil, &StructLit{})
+}
+
 // formatCall is the call of x's method, format or appendFormat, that call
 // stands for, appending to out for an appendFormat, with pack's fields for
 // its arguments.

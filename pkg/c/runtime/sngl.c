@@ -842,7 +842,7 @@ static char sngl_point(void) {
 /* The shortest digits that read back as v, written as Go's strconv writes
  * them with 'g' and no precision, which the interpreter and every Go target
  * print: an exponent below -4 or from 6 up is written as one. */
-sngl_string sngl_float_format(double v) {
+static sngl_string float_format(double v, bool narrow) {
 	if (isnan(v)) {
 		return SNGL_STR("NaN");
 	}
@@ -853,7 +853,7 @@ sngl_string sngl_float_format(double v) {
 	int digits = 1;
 	for (; digits < 17; digits++) {
 		snprintf(buf, sizeof buf, "%.*e", digits - 1, v);
-		if (strtod(buf, NULL) == v) {
+		if (narrow ? strtof(buf, NULL) == (float)v : strtod(buf, NULL) == v) {
 			break;
 		}
 	}
@@ -872,6 +872,9 @@ sngl_string sngl_float_format(double v) {
 	}
 	return sngl_string_bytes(buf, (size_t)n);
 }
+
+sngl_string sngl_float_format(double v) { return float_format(v, false); }
+sngl_string sngl_float32_format(float v) { return float_format(v, true); }
 
 /* sngl_number is s, a number written with a dot, as the C library reads it
  * under the program's locale -- GTK sets the locale from the environment,

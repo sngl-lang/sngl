@@ -22,7 +22,7 @@ stdout 'textContent="plain"'
 
 # The name a component-level wildcard matched reaches the declaration too:
 # `vbox` renders through html.div, and `element` reads the tag it resolved to.
-stdout 'tag="div"'
+stdout 'tag ?= ?"div"'
 
 -- app.sngl --
 import . "sngl:ui"

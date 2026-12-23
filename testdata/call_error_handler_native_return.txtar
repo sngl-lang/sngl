@@ -589,8 +589,8 @@ func TestReturnEndsHandlerOnly(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.badClick()
-	if !((c.caught == "c")) { t.Errorf("assert failed: %s", "(c.caught == \"c\")") }
-	if !((c.after == "b")) { t.Errorf("assert failed: %s", "(c.after == \"b\")") }
+	if !((c.caught == "c")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "c", c.caught) }
+	if !((c.after == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "b", c.after) }
 }
 
 
@@ -722,8 +722,8 @@ func TestReturnEndsHandlerOnly(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.badClick()
-	if !((c.caught == "c")) { t.Errorf("assert failed: %s", "(c.caught == \"c\")") }
-	if !((c.after == "b")) { t.Errorf("assert failed: %s", "(c.after == \"b\")") }
+	if !((c.caught == "c")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "c", c.caught) }
+	if !((c.after == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "b", c.after) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3715,8 +3715,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:00466c90817d58da58a11770f12577f3
+pass sha256:5cb371125e2c54cd15ceaddf6d5d7fd3
 -- run/go/fyne --
-pass sha256:e887d53597d0ae4d067880cbbe510d1f
+pass sha256:f4b8ccf1c31ee60ffd4f73b9b3c29e66
 -- run/go/gtk4 --
 pass sha256:70c4b1c1c4e1022d12992a11baddb7b7

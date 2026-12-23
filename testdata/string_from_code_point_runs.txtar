@@ -4712,7 +4712,7 @@ func TestFromCodePoint(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.said == "A|é|😀|�|�|�|�|")) { t.Errorf("assert failed: %s", "(c.said == \"A|é|😀|�|�|�|�|\")") }
+	if !((c.said == "A|é|😀|�|�|�|�|")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "A|é|😀|�|�|�|�|", c.said) }
 }
 
 
@@ -4754,8 +4754,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4830,7 +4832,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("read")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.said == \"A|é|😀|�|�|�|�|\")", (c.said == "A|é|😀|�|�|�|�|"))
+        if (!((c.said == "A|é|😀|�|�|�|�|"))) org.junit.Assert.fail("assert failed: wanted \"" + ("A|é|😀|�|�|�|�|").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.said).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.said)")
     }
 
 }
@@ -4899,10 +4901,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:33a3ae370017fd5a04bc483552c55437
+pass sha256:cedfb38649495ced640f453ff0c3943d
 -- run/go/bubbletea --
-pass sha256:c8e67d3bc0144705fb2fb33b3563c32c
+pass sha256:7af0e5e501008eddca4b53a9c89696e0
 -- run/kotlin/android --
-pass sha256:01e69dd719aebcb1d7a45c8e01e42547
+pass sha256:775ee06f5bca4ccecd851f6c8250d098
 -- run/none/html --
 pass sha256:7964a9bafcd51b55d310022a4109d5d4

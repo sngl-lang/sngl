@@ -562,7 +562,7 @@ func TestDatepickerValueMutates(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	fresh := mustParseDate("0001-01-01")
 	c.d = fresh
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (true)") }
 }
 
 
@@ -686,7 +686,7 @@ func TestDatepickerValueMutates(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	fresh := mustParseDate("0001-01-01")
 	c.d = fresh
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (true)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -713,6 +713,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglopt"
 	"duckfam.us/sngl/pkg/go/snglparse"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -1220,15 +1221,15 @@ func _applyLook(w cgo.Widget, look Look) {
 
 func ParseDate(s string) *time.Time {
 	var unset *time.Time
-	if ((utf8.RuneCountInString(s) != 10) || (string([]rune(s)[4:5]) != "-")) || (string([]rune(s)[7:8]) != "-") {
+	if ((utf8.RuneCountInString(s) != 10) || (snglstring.Substring(s, 4, 5) != "-")) || (snglstring.Substring(s, 7, 8) != "-") {
 		return unset
 	}
-	if !_digits(((string([]rune(s)[0:4]) + string([]rune(s)[5:7])) + string([]rune(s)[8:10]))) {
+	if !_digits(((snglstring.Substring(s, 0, 4) + snglstring.Substring(s, 5, 7)) + snglstring.Substring(s, 8, 10))) {
 		return unset
 	}
-	var y int = snglopt.Or(snglparse.Int(string([]rune(s)[0:4]), 10), 0)
-	var m__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
-	var d int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
+	var y int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 0, 4), 10), 0)
+	var m__l0 int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 5, 7), 10), 0)
+	var d int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 8, 10), 10), 0)
 	if (((m__l0 < 1) || (m__l0 > 12)) || (d < 1)) || (d > _daysIn(y, m__l0)) {
 		return unset
 	}
@@ -1721,7 +1722,7 @@ func _digits(t string) bool {
 	if t == "" {
 		return true
 	}
-	return ((strings.Index("0123456789", string([]rune(t)[0:1])) >= 0) && _digits(string([]rune(t)[1:utf8.RuneCountInString(t)])))
+	return ((strings.Index("0123456789", snglstring.Substring(t, 0, 1)) >= 0) && _digits(snglstring.Substring(t, 1, utf8.RuneCountInString(t))))
 }
 
 func _daysIn(y int, m__l0 int) int {
@@ -3609,7 +3610,7 @@ func __after_sngl_platform_gtk4__hear() {
 
 func __effect0_mount() {
 	if m.__effect0_key != nil {
-		SelectDay(m.cal, snglopt.Or(snglparse.Int(string([]rune((*(m.__effect0_key)).Format("2006-01-02"))[0:4]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect0_key)).Format("2006-01-02"))[5:7]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect0_key)).Format("2006-01-02"))[8:10]), 10), 0))
+		SelectDay(m.cal, snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect0_key)).Format("2006-01-02"), 0, 4), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect0_key)).Format("2006-01-02"), 5, 7), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect0_key)).Format("2006-01-02"), 8, 10), 10), 0))
 	}
 }
 
@@ -3773,8 +3774,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3930,7 +3933,7 @@ class MainScreenTest {
             c.d = fresh
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("true", true)
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (true)")
     }
 
 }
@@ -3993,17 +3996,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cf1763d90fd626c47a8373d3737e1ee7
+pass sha256:07899352553fab40ad550ee40eb6cadf
 -- run/go/fyne --
-pass sha256:1a3081102c4287ebd910b0cd9d9bf067
+pass sha256:38138cbab82eea4cd5359931a2972293
 -- run/go/gtk4 --
-pass sha256:b7bd49567ed21768c4baaba3afcc373b
+pass sha256:2db44d33360541283125ccfe7d6b5a52
 -- run/kotlin/android --
-pass sha256:fac542d773c1c157f50279fddf5d3a17
+pass sha256:f5e1a9773f0de9e57ccc5329d71da837
 -- run/none/html --
 pass sha256:8904bb99cad93f2e0c6664c233751a79
 -- testrun/html/none/component_datepicker.sngl/main/1 --
-sha256:0f0d8267c418ce4d554d83a71bfc5d36
+sha256:f8053ecf5a3779ab2ce13dcd780d8a3e
 {
   "results": [
     {

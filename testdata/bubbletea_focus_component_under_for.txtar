@@ -698,7 +698,7 @@ func TestNothingPicked(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.last == "")) { t.Errorf("assert failed: %s", "(c.last == \"\")") }
+	if !((c.last == "")) { t.Errorf("assert failed: wanted %q, got %q (c.last)", "", c.last) }
 }
 
 
@@ -710,4 +710,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:2fd7f31934611dc05202ca49e8cac4ad
+pass sha256:e851a57a321dae0589850d2317724084

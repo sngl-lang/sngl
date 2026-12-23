@@ -23,15 +23,9 @@ unit Len {
 
 var log string = ""
 
-func Len.doubled(v Len) Len {
-    log = log + "!"
-    return v + v
-}
+func Len.doubled(v Len) => log == "" ? v + v : v
 
-func int.twice(n int) int {
-    log = log + "?"
-    return n * 2
-}
+func int.twice(n int) => n * 2 + log.length()
 
 component main node {
     var five Len = 5mm
@@ -41,6 +35,7 @@ component main node {
     effect(@mount {
         d = five.doubled()
         t2 = 3.twice()
+        log = "!"
     })
 
     text(value="{d}{t2}")
@@ -62,6 +57,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"unicode/utf8"
 )
 
 func snglOptEqual[T comparable](p, q *T) bool {
@@ -189,13 +185,17 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func LenDoubled(v__l0 Len, m *Model) Len {
-	m.log = (m.log + "!")
-	return (v__l0 + v__l0)
+	var __lt0 Len
+	if m.log == "" {
+		__lt0 = (v__l0 + v__l0)
+	} else {
+		__lt0 = v__l0
+	}
+	return __lt0
 }
 
 func IntTwice(n int, m *Model) int {
-	m.log = (m.log + "?")
-	return (n * 2)
+	return ((n * 2) + utf8.RuneCountInString(m.log))
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -453,6 +453,7 @@ func LineCap(height__l0 int, lines int) int {
 func (m *Model) __effect0_mount() {
 	m.d__inst0 = LenDoubled(m.five__inst0, m)
 	m.t2__inst0 = IntTwice(3, m)
+	m.log = "!"
 }
 
 func (m *Model) __effect0_down() {
@@ -641,6 +642,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
 	"os"
+	"unicode/utf8"
 )
 
 func snglStrLen(v Len) string {
@@ -691,13 +693,17 @@ func New() *Model {
 }
 
 func LenDoubled(v Len, m *Model) Len {
-	m.log = (m.log + "!")
-	return (v + v)
+	var __lt0 Len
+	if m.log == "" {
+		__lt0 = (v + v)
+	} else {
+		__lt0 = v
+	}
+	return __lt0
 }
 
 func IntTwice(n int, m *Model) int {
-	m.log = (m.log + "?")
-	return (n * 2)
+	return ((n * 2) + utf8.RuneCountInString(m.log))
 }
 
 func (m *Model) __effect0_mount() {
@@ -705,6 +711,7 @@ func (m *Model) __effect0_mount() {
 	m.__n1.SetText((snglStrLen(m.d__inst0) + fmt.Sprint(m.t2__inst0)))
 	m.t2__inst0 = IntTwice(3, m)
 	m.__n1.SetText((snglStrLen(m.d__inst0) + fmt.Sprint(m.t2__inst0)))
+	m.log = "!"
 }
 
 func (m *Model) __effect0_down() {
@@ -821,6 +828,6 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/bubbletea --
-pass sha256:b6f1253f34e182bae419c0ae0ac5f147
+pass sha256:2dace24376aa5d4047235c781f4bd54a
 -- run/go/fyne --
-pass sha256:ff418aeaa8afb0e960949253f0383ae7
+pass sha256:172e70acb55e7892140c1d39c3ef5ed9

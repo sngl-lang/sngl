@@ -166,6 +166,8 @@ var orderConstraints = []orderConstraint{
 	{"DirectCalls", "NoReactivity",
 		"the same, for a render slot whose condition calls through a name"},
 
+	{"NativeValues", "CMarshal",
+		"a C function handed on as a value is a call only once NativeValues has made one of it, and CMarshal is what converts the call's arguments, or declines it"},
 	{"NoInlineComponents", "Settle",
 		"a splice is what writes a call site's literal into the test it decides"},
 	{"Settle", "SlotChildInstances",

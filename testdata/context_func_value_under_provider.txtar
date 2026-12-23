@@ -204,7 +204,7 @@ func TestValueReadsTheProvider(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.ask__reach0Click()
-	if !((c.got__inst0 == "mirror 1")) { t.Errorf("assert failed: %s", "(c.got__inst0 == \"mirror 1\")") }
+	if !((c.got__inst0 == "mirror 1")) { t.Errorf("assert failed: wanted %q, got %q (c.a.got)", "mirror 1", c.got__inst0) }
 }
 
 func TestValueReadsTheDefault(t *testing.T) {
@@ -212,7 +212,7 @@ func TestValueReadsTheDefault(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.ask__reach1Click()
-	if !((c.got__inst1 == "default 1")) { t.Errorf("assert failed: %s", "(c.got__inst1 == \"default 1\")") }
+	if !((c.got__inst1 == "default 1")) { t.Errorf("assert failed: wanted %q, got %q (c.a.got)", "default 1", c.got__inst1) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -268,8 +268,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -397,7 +399,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ask__reach0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.got__inst0 == \"mirror 1\")", (c.got__inst0 == "mirror 1"))
+        if (!((c.got__inst0 == "mirror 1"))) org.junit.Assert.fail("assert failed: wanted \"" + ("mirror 1").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.got__inst0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.a.got)")
     }
 
     @Test fun testValueReadsTheDefault() {
@@ -406,7 +408,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ask__reach1")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.got__inst1 == \"default 1\")", (c.got__inst1 == "default 1"))
+        if (!((c.got__inst1 == "default 1"))) org.junit.Assert.fail("assert failed: wanted \"" + ("default 1").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.got__inst1).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.a.got)")
     }
 
 }
@@ -487,8 +489,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:9a7d7392e613aad64342e032db15ab64
+pass sha256:8cf32045fbdc799312a4c02037e0d401
 -- run/kotlin/android --
-pass sha256:a9bd0445dae4732c0121b99a12d0e2dc
+pass sha256:24990d5f8b3771e935e5055d9746c11b
 -- run/none/html --
 pass sha256:f32eb0e3f50bc1a14e1031620a0b2d21

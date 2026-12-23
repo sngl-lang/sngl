@@ -866,14 +866,14 @@ func TestOwnedStringsAreCopiedAndFreed(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.first == "née 1")) { t.Errorf("assert failed: %s", "(c.first == \"née 1\")") }
-	if !((c.second == "née 2")) { t.Errorf("assert failed: %s", "(c.second == \"née 2\")") }
-	if !(c.some) { t.Errorf("assert failed: %s", "c.some") }
-	if !(c.none) { t.Errorf("assert failed: %s", "c.none") }
-	if !((c.filled == "née 4")) { t.Errorf("assert failed: %s", "(c.filled == \"née 4\")") }
-	if !((c.empty == "")) { t.Errorf("assert failed: %s", "(c.empty == \"\")") }
-	if !((c.joined == "ab")) { t.Errorf("assert failed: %s", "(c.joined == \"ab\")") }
-	if !((c.count == 500)) { t.Errorf("assert failed: %s", "(c.count == 500)") }
+	if !((c.first == "née 1")) { t.Errorf("assert failed: wanted %q, got %q (c.first)", "née 1", c.first) }
+	if !((c.second == "née 2")) { t.Errorf("assert failed: wanted %q, got %q (c.second)", "née 2", c.second) }
+	if !(c.some) { t.Errorf("assert failed: wanted true, got false (c.some)") }
+	if !(c.none) { t.Errorf("assert failed: wanted true, got false (c.none)") }
+	if !((c.filled == "née 4")) { t.Errorf("assert failed: wanted %q, got %q (c.filled)", "née 4", c.filled) }
+	if !((c.empty == "")) { t.Errorf("assert failed: wanted %q, got %q (c.empty)", "", c.empty) }
+	if !((c.joined == "ab")) { t.Errorf("assert failed: wanted %q, got %q (c.joined)", "ab", c.joined) }
+	if !((c.count == 500)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 500, c.count) }
 }
 
 
@@ -902,4 +902,4 @@ static inline const char * snglV_join2(int a0, const char * a1, const char * a2)
 
 #endif
 -- run/go/bubbletea --
-pass sha256:1c8357cee02c216fae7d54485173fa14
+pass sha256:61e10080c4b4ac57e408ce2256c299bf

@@ -634,7 +634,7 @@ func TestHeldValuesComeBack(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.runClick()
-	if !((c.said == "one 3, uno 4, none, none")) { t.Errorf("assert failed: %s", "(c.said == \"one 3, uno 4, none, none\")") }
+	if !((c.said == "one 3, uno 4, none, none")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "one 3, uno 4, none, none", c.said) }
 }
 
 
@@ -654,7 +654,7 @@ package main
 #include "held.h"
 #include <stdint.h>
 
-extern void snglRelease_0b06e2c2a81f(void *);
+extern void snglRelease_f64571cf13bb(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -688,10 +688,10 @@ func snglClosure(ctx unsafe.Pointer) any {
 // A value C holds is registered as a closure is, and let go the same way.
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-//export snglRelease_0b06e2c2a81f
-func snglRelease_0b06e2c2a81f(ctx unsafe.Pointer) { snglRelease(ctx) }
+//export snglRelease_f64571cf13bb
+func snglRelease_f64571cf13bb(ctx unsafe.Pointer) { snglRelease(ctx) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_0b06e2c2a81f) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_f64571cf13bb) }
 -- run/go/bubbletea --
-pass sha256:79f1cfe5ea9da78b6c38e6244420de72
+pass sha256:a6fcd1fd5a647627a2a13a20120be3ac

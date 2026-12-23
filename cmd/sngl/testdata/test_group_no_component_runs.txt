@@ -86,7 +86,7 @@ func testNoComponent(t test.Test) {
     t.assert(double(2) == 4)
 }
 -- testrun/android/kotlin/built.sngl/_/1 --
-sha256:1540eea603d6867c802aa3cee66c4a64
+sha256:cea20d2716d5308c911da8af9db9861d
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:1540eea603d6867c802aa3cee66c4a64
   ]
 }
 -- testrun/android/kotlin/focus.sngl/_/1 --
-sha256:1540eea603d6867c802aa3cee66c4a64
+sha256:cea20d2716d5308c911da8af9db9861d
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:1540eea603d6867c802aa3cee66c4a64
   ]
 }
 -- testrun/android/kotlin/focus.sngl/panel/1 --
-sha256:6c671622ade5106249fba0094289d25a
+sha256:b21d26c3890b1bf3427e693e18d76674
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:6c671622ade5106249fba0094289d25a
   ]
 }
 -- testrun/bubbletea/go/built.sngl/_/1 --
-sha256:20cf0a50c075567d63056b2e656daa30
+sha256:07a600db0341c9f69d8bb015468b99af
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:20cf0a50c075567d63056b2e656daa30
   ]
 }
 -- testrun/bubbletea/go/focus.sngl/_/1 --
-sha256:20cf0a50c075567d63056b2e656daa30
+sha256:07a600db0341c9f69d8bb015468b99af
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:20cf0a50c075567d63056b2e656daa30
   ]
 }
 -- testrun/bubbletea/go/focus.sngl/panel/1 --
-sha256:e92a8e0eba6c647a79666cae206fed6d
+sha256:69c8c19a728cd9bf5a5f5f93dd6c6428
 {
   "results": [
     {
@@ -146,7 +146,7 @@ sha256:e92a8e0eba6c647a79666cae206fed6d
   ]
 }
 -- testrun/fyne/go/built.sngl/_/1 --
-sha256:2ef149c3421ae27d80deb405f0ca4d1e
+sha256:bbb158f67f4628d95b9b84ada7d2f9dd
 {
   "results": [
     {
@@ -156,7 +156,7 @@ sha256:2ef149c3421ae27d80deb405f0ca4d1e
   ]
 }
 -- testrun/fyne/go/focus.sngl/_/1 --
-sha256:2ef149c3421ae27d80deb405f0ca4d1e
+sha256:bbb158f67f4628d95b9b84ada7d2f9dd
 {
   "results": [
     {
@@ -166,7 +166,7 @@ sha256:2ef149c3421ae27d80deb405f0ca4d1e
   ]
 }
 -- testrun/fyne/go/focus.sngl/panel/1 --
-sha256:c2d2cdbb22af981c383de6017b42dcd8
+sha256:fede5b9e3b9d6ca3e1dd13c0b451c54a
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:c2d2cdbb22af981c383de6017b42dcd8
   ]
 }
 -- testrun/gtk4/go/built.sngl/_/1 --
-sha256:a79e3826b51e47052a0b3508d8b0df2e
+sha256:68aa409b86d68687dc6fbe0c1d5d4d0b
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:a79e3826b51e47052a0b3508d8b0df2e
   ]
 }
 -- testrun/gtk4/go/focus.sngl/_/1 --
-sha256:a79e3826b51e47052a0b3508d8b0df2e
+sha256:68aa409b86d68687dc6fbe0c1d5d4d0b
 {
   "results": [
     {
@@ -196,7 +196,7 @@ sha256:a79e3826b51e47052a0b3508d8b0df2e
   ]
 }
 -- testrun/gtk4/go/focus.sngl/panel/1 --
-sha256:6d7b1318a569340f1e2ba1f836124f76
+sha256:f215ca4c3f81e75fcfa6c5ed9c674ab5
 {
   "results": [
     {
@@ -206,7 +206,7 @@ sha256:6d7b1318a569340f1e2ba1f836124f76
   ]
 }
 -- testrun/html/none/built.sngl/_/1 --
-sha256:662501fef0871f911d58c7a1020aa9a7
+sha256:f94c455f775ca7f6354d8d2a98b83b8a
 {
   "results": [
     {
@@ -216,7 +216,7 @@ sha256:662501fef0871f911d58c7a1020aa9a7
   ]
 }
 -- testrun/html/none/focus.sngl/_/1 --
-sha256:662501fef0871f911d58c7a1020aa9a7
+sha256:f94c455f775ca7f6354d8d2a98b83b8a
 {
   "results": [
     {
@@ -226,7 +226,7 @@ sha256:662501fef0871f911d58c7a1020aa9a7
   ]
 }
 -- testrun/html/none/focus.sngl/panel/1 --
-sha256:d00650cd2ff9c48992d31b4843376963
+sha256:30d2ecf0ae7ec74c156a0afd22d8faca
 {
   "results": [
     {

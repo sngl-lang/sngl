@@ -51,7 +51,7 @@ func testTheProgramGoesAway(t test.Test, c page) {
     t.assert(depth(1000000000) > 0)
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:d11235fdb858a0666f9cbd1445f97b88
+sha256:1d667fbc290798a6eb08f4b59683850d
 {
   "results": [
     {
@@ -67,7 +67,7 @@ sha256:d11235fdb858a0666f9cbd1445f97b88
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:d5eb79a9537bdace2b129264e67763f2
+sha256:d8964ac630ec424ee4dddeb3eeea5735
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:d5eb79a9537bdace2b129264e67763f2
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:4173c82d29e6698460de4735f4f6524b
+sha256:1f7139a06483c7ebd02907f2e8fedabf
 {
   "results": [
     {
@@ -105,7 +105,7 @@ sha256:4173c82d29e6698460de4735f4f6524b
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:29c0f0243686650ba985d0edcb8f83ca
+sha256:88ce4366d03a0ec4487015e842d8a10d
 {
   "results": [
     {
@@ -124,7 +124,7 @@ sha256:29c0f0243686650ba985d0edcb8f83ca
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:c19b88829a621796537f0cb593d06ac5
+sha256:db62ccaf7ecb1e7dabc65cecd8a9284e
 {
   "results": [
     {

@@ -245,7 +245,7 @@ func TestOff(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.offClickAt("0")
-	if !((c.on == false)) { t.Errorf("assert failed: %s", "(c.on == false)") }
+	if !((c.on == false)) { t.Errorf("assert failed: wanted %v (c.on), got %v (false)", c.on, false) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3619,6 +3619,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:c37465378a73f6c5c54f76c0ae359d2a
+pass sha256:6e17f2aa3f7cfe4807dc7208efc4198b
 -- run/go/gtk4 --
 pass sha256:b0d824e1a27c6ffe2f7550de1401c3ea

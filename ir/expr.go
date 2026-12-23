@@ -429,6 +429,9 @@ type Index struct {
 	Type    *Type
 	Operand Expr
 	Idx     Expr
+	// LoopElem says this is the element an `&` loop stands on, which is in
+	// the list wherever the loop's body is rendered.
+	LoopElem bool `json:",omitempty"`
 }
 
 // StructLit is a resolved struct literal. Fields are the ones the program

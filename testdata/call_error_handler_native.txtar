@@ -621,8 +621,8 @@ func TestFailureIsCaught(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.badClick()
-	if !((c.caught == "strconv.Atoi: parsing \"x\": invalid syntax")) { t.Errorf("assert failed: %s", "(c.caught == \"strconv.Atoi: parsing \\\"x\\\": invalid syntax\")") }
-	if !((c.after == "b")) { t.Errorf("assert failed: %s", "(c.after == \"b\")") }
+	if !((c.caught == "strconv.Atoi: parsing \"x\": invalid syntax")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "strconv.Atoi: parsing \"x\": invalid syntax", c.caught) }
+	if !((c.after == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "b", c.after) }
 }
 
 func TestSuccessSkipsHandler(t *testing.T) {
@@ -630,8 +630,8 @@ func TestSuccessSkipsHandler(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.goodClick()
-	if !((c.caught == "")) { t.Errorf("assert failed: %s", "(c.caught == \"\")") }
-	if !((c.after == "g")) { t.Errorf("assert failed: %s", "(c.after == \"g\")") }
+	if !((c.caught == "")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "", c.caught) }
+	if !((c.after == "g")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "g", c.after) }
 }
 
 
@@ -779,8 +779,8 @@ func TestFailureIsCaught(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.badClick()
-	if !((c.caught == "strconv.Atoi: parsing \"x\": invalid syntax")) { t.Errorf("assert failed: %s", "(c.caught == \"strconv.Atoi: parsing \\\"x\\\": invalid syntax\")") }
-	if !((c.after == "b")) { t.Errorf("assert failed: %s", "(c.after == \"b\")") }
+	if !((c.caught == "strconv.Atoi: parsing \"x\": invalid syntax")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "strconv.Atoi: parsing \"x\": invalid syntax", c.caught) }
+	if !((c.after == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "b", c.after) }
 }
 
 func TestSuccessSkipsHandler(t *testing.T) {
@@ -788,8 +788,8 @@ func TestSuccessSkipsHandler(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.goodClick()
-	if !((c.caught == "")) { t.Errorf("assert failed: %s", "(c.caught == \"\")") }
-	if !((c.after == "g")) { t.Errorf("assert failed: %s", "(c.after == \"g\")") }
+	if !((c.caught == "")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "", c.caught) }
+	if !((c.after == "g")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "g", c.after) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3792,8 +3792,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:eb8f6854574076e21128f8df8bed9de8
+pass sha256:82050040e9b8a5155ba4fc73a30bb014
 -- run/go/fyne --
-pass sha256:8232bf48a3fd03d2dc9ef46fce42c3d6
+pass sha256:d5c1ae1962fa0d70f0a710f9772148a0
 -- run/go/gtk4 --
 pass sha256:253c573634dfdb08ae07611c9f049184

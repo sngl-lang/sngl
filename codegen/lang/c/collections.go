@@ -282,8 +282,10 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 	// another holder shares it, recording the length it leaves.
 	_, held := c.kept(recv)
 	before, after := "", ""
-	if held {
+	if def := ir.LookupIntrinsic(id); held || def != nil && def.MutatesReceiver {
 		xs = irwalk.EvalMutTarget(c, recv)
+	}
+	if held {
 		if u := c.unshare(t); u != "" {
 			before, after = "\t"+u+"(l);\n", "\tsngl_kept_len(l->data, l->len);\n"
 		}
@@ -1028,11 +1030,10 @@ func (c *Context) mapRemove(n *ir.Call) string {
 	if t == nil || t.Kind != ir.TypeMap {
 		return c.fail("map.remove of a %s", t)
 	}
-	m := c.EvalExpr(recv)
+	m := irwalk.EvalMutTarget(c, recv)
 	suffix, held := c.kept(recv)
 	alloc, before, drop, after := "sngl_alloc", "", "", ""
 	if held {
-		m = irwalk.EvalMutTarget(c, recv)
 		alloc = "sngl_keep_alloc"
 		if u := c.unshare(t); u != "" {
 			before = "\t" + u + "(m);\n"

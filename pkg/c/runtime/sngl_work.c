@@ -175,3 +175,29 @@ void sngl_work_start(void (*fn)(void *ctx), void *ctx, void (*release)(void *ctx
 	w->release = release;
 	sngl_post(sngl_work_begin, w, NULL);
 }
+
+typedef struct sngl_question {
+	void (*ask)(const char *message, void (*answered)(void *ctx), void *ctx, void (*release)(void *ctx));
+	int (*answer)(void);
+	const char *message;
+	void *work;
+	bool yes;
+} sngl_question;
+
+static void sngl_question_answered(void *p) {
+	sngl_question *q = p;
+	q->yes = q->answer() != 0;
+	sngl_work_wake(q->work);
+}
+
+static void sngl_question_ask(void *p) {
+	sngl_question *q = p;
+	q->ask(q->message, sngl_question_answered, q, NULL);
+}
+
+bool sngl_work_ask(void (*ask)(const char *message, void (*answered)(void *ctx), void *ctx, void (*release)(void *ctx)), int (*answer)(void), sngl_string message) {
+	sngl_question q = {ask, answer, message.ptr != NULL ? message.ptr : "", sngl_work_self(), false};
+	sngl_post(sngl_question_ask, &q, NULL);
+	sngl_work_wait();
+	return q.yes;
+}

@@ -391,6 +391,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -453,6 +454,7 @@ type Asker__inst struct {
 	__effects1_torn     bool
 	__effects1_steps    int
 	__root              cgo.Widget
+	__ticket            string
 }
 
 type _NamedKey struct {
@@ -649,6 +651,9 @@ type snglState struct {
 	__inst1_live          map[string]*Asker__inst
 	__rendering0          bool
 	__renderAgain0        bool
+	__building            bool
+	__heldTickets         int
+	__held_asker          map[string]*Asker__inst
 	__n0                  cgo.Widget
 	__n3                  cgo.Widget
 	__n4                  cgo.Widget
@@ -1459,18 +1464,18 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 }
 
 func _pictureRead(url__l0 string, pic cgo.Object) {
-	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+	if (snglstring.Substring(url__l0, 0, 7) == "http://") || (snglstring.Substring(url__l0, 0, 8) == "https://") {
 		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__l0)[0:1]) == "/" {
-		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
+	if snglstring.Substring(url__l0, 0, 1) == "/" {
+		__lt0 = snglstring.Substring(url__l0, 1, utf8.RuneCountInString(url__l0))
 	} else {
 		__lt0 = url__l0
 	}
 	name := __lt0
-	if string([]rune(url__l0)[0:5]) == "file:" {
+	if snglstring.Substring(url__l0, 0, 5) == "file:" {
 		var uriErr *cgo.Error
 		__ref0 := _filenameFromUri__result(cgo.GFilenameFromUri(url__l0, nil, uriErr))
 		uriErr = __ref0.Out2
@@ -4184,7 +4189,13 @@ func __n6_clicked_handler() {
 func Asker__new(n int) *Asker__inst {
 	__self := &Asker__inst{__prop_n: n, __effect2_live: []int{}, __effect2_desired: []int{}}
 	__self.__root = _rtContents()
-	Asker__effects1_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_asker[__self.__ticket] = __self
+	} else {
+		Asker__effects1_settle(__self)
+	}
 	return __self
 }
 
@@ -4243,7 +4254,22 @@ func Asker__set_n(__self *Asker__inst, __v int) {
 }
 
 func Asker__destroy(__self *Asker__inst) {
+	delete(m.__held_asker, __self.__ticket)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_asker[__key]; return __ok }() {
+			__inst := m.__held_asker[__key]
+			delete(m.__held_asker, __key)
+			Asker__effects1_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -4268,9 +4294,13 @@ func snglInit() {
 	m.__inst1_live = map[string]*Asker__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_asker = map[string]*Asker__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n0 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n0, "")
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -4305,6 +4335,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__n0, m.__n3)
 	_appAttach(m.__n0)
 	__effects0_settle()
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4372,4 +4403,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:b3530464800a933481ae6538f3297610
 -- run/go/gtk4 --
-pass sha256:b5299708491e5839d856a6c30a88fa88
+pass sha256:57d735a5b74ec8822fe0f34aa004029f

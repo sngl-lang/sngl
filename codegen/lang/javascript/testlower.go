@@ -2,9 +2,11 @@ package javascript
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/assertmsg"
 	"duckfam.us/sngl/ir"
 )
 
@@ -185,7 +187,7 @@ func lowerTestStmt(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) []string {
 	if recv, _, ok := codegen.TestMount(s); ok {
 		return []string{mountLine(recv)}
 	}
-	if line, ok := lowerTestAssert(pkg, s, jc); ok {
+	if line, ok := lowerTestAssert(pkg, s, "t", jc); ok {
 		return []string{line}
 	}
 	if line, ok := lowerTestSnapshot(pkg, s, jc); ok {
@@ -255,25 +257,44 @@ func testSetContext(pkg *ir.Package, s ir.Stmt) (string, bool) {
 	return name, ok
 }
 
-// lowerTestAssert intercepts `t.assert(expr)` and `t.must(expr)` call
-// statements and routes them through the agent T so failures land in the
-// JSON-RPC test report: an assert through assertTrue(b, msg), a must through
-// fatal, which stops the test. Mirrors lowerTestAssert in the Go/Kotlin
-// testlowers.
-func lowerTestAssert(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) (string, bool) {
+func lowerTestAssert(pkg *ir.Package, s ir.Stmt, t string, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
 	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 2 {
 		return "", false
 	}
 	switch {
 	case ir.IsTestCall(cs.Call, ir.TestAssertID):
-		expr := jc.EvalExpr(cs.Call.Args[1].Value)
-		return fmt.Sprintf("t.assertTrue(%s, %q)", expr, expr), true
+		return fmt.Sprintf("if (!(%s)) %s.error(%s)", jc.EvalExpr(cs.Call.Args[1].Value), t, assertMessage(cs, "assert", jc)), true
 	case ir.IsTestCall(cs.Call, ir.TestMustID):
-		expr := jc.EvalExpr(cs.Call.Args[1].Value)
-		return fmt.Sprintf("if (!(%s)) t.fatal(%q)", expr, expr), true
+		return fmt.Sprintf("if (!(%s)) %s.fatal(%s)", jc.EvalExpr(cs.Call.Args[1].Value), t, assertMessage(cs, "must", jc)), true
 	}
 	return "", false
+}
+
+func assertMessage(cs *ir.CallStmt, name string, jc *JsIRContext) string {
+	out := name + " failed: "
+	var parts []string
+	for _, p := range assertmsg.Of(cs.Call.Args[1].Value, assertmsg.Written(cs.AST)) {
+		if p.Value == nil {
+			out += p.Text
+			continue
+		}
+		value := jc.EvalExpr(p.Value)
+		switch t := p.Value.ExprType(); {
+		case t.Kind == ir.TypeString:
+			value = "JSON.stringify(" + value + ")"
+		case isFloat32(t):
+			value = float32Text(value)
+		default:
+			value = "String(" + value + ")"
+		}
+		parts = append(parts, strconv.Quote(out), value)
+		out = ""
+	}
+	if out != "" {
+		parts = append(parts, strconv.Quote(out))
+	}
+	return strings.Join(parts, " + ")
 }
 
 // lowerTestSnapshot intercepts `t.snapshot(name)` call statements and

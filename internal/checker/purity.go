@@ -19,7 +19,19 @@ func analyzeEffects(lib *ir.Builtins, f *ir.Func, varSet map[*ir.Var]struct{}) {
 		reads:  make(map[*ir.Var]struct{}),
 		writes: make(map[*ir.Var]struct{}),
 		locals: freshLocals(f.Block),
+		params: map[*ir.Param]bool{},
 	}
+	for _, p := range f.Params {
+		w.params[p] = true
+	}
+	ir.Walk(f.Block, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok && l.Func != nil {
+			for _, p := range l.Func.Params {
+				w.params[p] = true
+			}
+		}
+		return nil
+	})
 	ir.Walk(f.Block, w.visit)
 
 	switch {
@@ -28,7 +40,7 @@ func analyzeEffects(lib *ir.Builtins, f *ir.Func, varSet map[*ir.Var]struct{}) {
 		// a body that only describes the foreign declaration (see buildFunc).
 	case w.mutates:
 		f.Purity = ir.PurityMutates
-	case len(w.reads) > 0:
+	case len(w.reads) > 0 || w.writesUntracked:
 		f.Purity = ir.PurityReadonly
 	default:
 		f.Purity = ir.PurityPure
@@ -36,6 +48,7 @@ func analyzeEffects(lib *ir.Builtins, f *ir.Func, varSet map[*ir.Var]struct{}) {
 
 	f.Reads = append(f.Reads[:0], w.readOrder...)
 	f.Writes = append(f.Writes[:0], w.writeOrder...)
+	f.WritesUntracked = w.writesUntracked
 }
 
 type effectWalker struct {
@@ -49,8 +62,10 @@ type effectWalker struct {
 	readOrder, writeOrder []*ir.Var
 	// locals are the vars the function declares itself and starts from a value
 	// nothing else holds (freshValue), so writing into one is no effect.
-	locals  map[*ir.Var]struct{}
-	mutates bool
+	locals          map[*ir.Var]struct{}
+	params          map[*ir.Param]bool
+	mutates         bool
+	writesUntracked bool
 }
 
 // externalVar returns the reactive var an expression refers to, or nil when the
@@ -101,14 +116,13 @@ func (w *effectWalker) visit(n ir.Node) error {
 		//
 		// The call is judged here, by what its receiver is, and the call-graph
 		// fixed point does not lift the caller to the callee's own purity
-		// (highestCalledPurity): a list the function built itself is a write
+		// (calledEffects): a list the function built itself is a write
 		// nothing outside the call sees, and anything else -- a parameter, a
 		// loop variable, a field -- may be a value the caller holds.
 		if x.Func.Raw != nil && x.Func.Raw.Intrinsic != "" && len(x.Args) > 0 {
 			if def, ok := w.lib.IntrinsicByName(x.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
 				recv := x.Args[0].Value
 				if v := w.rootVar(recv); v != nil {
-					w.mutates = true
 					w.write(v)
 				} else if !w.freshLocal(recv) {
 					w.mutates = true
@@ -130,12 +144,15 @@ func (w *effectWalker) visit(n ir.Node) error {
 // mutation. The target is also walked for reads (e.g. `m[k] = v` reads m, k).
 func (w *effectWalker) recordWrite(target ir.Expr) {
 	if v := w.externalVar(target); v != nil {
-		w.mutates = true
 		w.write(v)
 		return
 	}
-	if _, ok := target.(*ir.Ident); ok {
-		// Local/param/loop-var write — no external effect.
+	if id, ok := target.(*ir.Ident); ok {
+		// A parameter the function does not declare is a two-way prop, whose
+		// writes are the caller's.
+		if p, ok := id.Sym.Raw.(*ir.Param); ok && !w.params[p] {
+			w.mutates = true
+		}
 		return
 	}
 	// A field or element of a value the function built itself: filling in a
@@ -151,9 +168,10 @@ func (w *effectWalker) recordWrite(target ir.Expr) {
 	// recording only `mutates` here left Writes naming a strictly narrower set
 	// than the one the lowering acts on. The target is still walked for the
 	// reads it performs (`m[k] = v` reads m and k).
-	w.mutates = true
 	if v := w.rootVar(target); v != nil {
 		w.write(v)
+	} else {
+		w.mutates = true
 	}
 	ir.Walk(target, w.visit)
 }
@@ -262,9 +280,7 @@ func (w *effectWalker) rootVar(e ir.Expr) *ir.Var {
 // settle it -- so a function without them would be a key nothing rekeys.
 func AnalyzeSynthesizedFunc(pkg *ir.Package, owner *ir.Component, fn *ir.Func) {
 	analyzeEffects(ir.Published(), fn, stateVars(pkg, owner))
-	if p := highestCalledPurity(fn); p > fn.Purity {
-		fn.Purity = p
-	}
+	raiseToCalled(fn)
 }
 
 // stateVars is the state a function owner declares can read and write: the
@@ -329,6 +345,11 @@ func (w *effectWalker) read(v *ir.Var) {
 }
 
 func (w *effectWalker) write(v *ir.Var) {
+	if v.Untracked {
+		w.writesUntracked = true
+		return
+	}
+	w.mutates = true
 	if _, ok := w.writes[v]; !ok {
 		w.writes[v] = struct{}{}
 		w.writeOrder = append(w.writeOrder, v)

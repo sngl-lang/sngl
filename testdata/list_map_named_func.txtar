@@ -545,7 +545,7 @@ func TestANamedFunctionIsMapped(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.mapped == 2)) { t.Errorf("assert failed: %s", "(c.mapped == 2)") }
+	if !((c.mapped == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.mapped)", 2, c.mapped) }
 }
 
 
@@ -705,7 +705,7 @@ func TestANamedFunctionIsMapped(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.mapped == 2)) { t.Errorf("assert failed: %s", "(c.mapped == 2)") }
+	if !((c.mapped == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.mapped)", 2, c.mapped) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3686,8 +3686,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:923e77900b7f353a0684665b5f0fea96
+pass sha256:7c030f8beb654ab560ba0c3428230e72
 -- run/go/fyne --
-pass sha256:885e1e237d2edd276c381bb95b5f799d
+pass sha256:25a199252d2ed47b2df1dc687cce8371
 -- run/go/gtk4 --
 pass sha256:26cd24a4b1c252d5a0967cea8903fe97

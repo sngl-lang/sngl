@@ -14,7 +14,7 @@ import (
 // test earns on the way back out.
 //
 // `h` promotes an addressable operand and `fresh` promotes one that is not --
-// the result of an impure call, which no optimizer folds away. `&` is legal on
+// the result of a call reading state, which no optimizer folds away. `&` is legal on
 // the first and does not compile on the second, so a program holding only the
 // first would not say which spelling the emitter picked.
 //
@@ -37,10 +37,9 @@ struct Holder {
     inner option[Box] = null
 }
 
-var made = 0
+var made = 1
 
 func nextBox() Box {
-    made = made + 1
     return Box{value=made * 10}
 }
 
@@ -61,6 +60,7 @@ app {
     })
     button #fill(text="fill", @click {
         fresh = Holder{inner=nextBox()}
+        made = made + 1
     })
     text #out(value=string(seen) + "/" + string(copied))
 }
