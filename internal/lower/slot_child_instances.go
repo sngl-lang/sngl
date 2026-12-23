@@ -72,13 +72,15 @@ type slotChildSynth struct {
 	// heldHandles is the node handles the lifted body holds, a method called
 	// through one of which is the lifted component's own (passHandleBlocks).
 	heldHandles map[*ir.Var]bool
+	// inlineSlots is Features.InlineSlots.
+	inlineSlots bool
 }
 
 func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg)}
+	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg), inlineSlots: caps.InlineSlots}
 	st.cells = runtimeProps(pkg, rootComponent(pkg, opts))
 	st.readHandles = readNodeHandles(pkg)
 	st.handleReads = handleReads(pkg, pkg)
@@ -172,9 +174,14 @@ func (st *slotChildSynth) convertChildren(stmts []ir.Stmt) {
 //
 // A node whose subtree holds its own control flow is left alone: its body would
 // become a reactive slot inside the synthesized component, which changes what
-// re-renders and is a larger question than placement.
+// re-renders and is a larger question than placement. So is a span the target
+// draws no slot among: the slot there is its whole flow (slotFlows), and a
+// span's place in it is no cursor's.
 func (st *slotChildSynth) convertible(n *ir.NodeInst) bool {
 	if n == nil || isInstanceNode(st.pkg, n) || rendersARaise(n) {
+		return false
+	}
+	if !st.inlineSlots && ir.IsSpanFamily(nodeFamily(st.pkg, n)) {
 		return false
 	}
 	simple := true
