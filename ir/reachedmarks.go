@@ -35,6 +35,9 @@ type ReachedMarks struct {
 	// marked #[manifest.element]), each as written and in the order found:
 	// merging the ones that name one entry is the build's.
 	Manifest []ManifestElement `json:",omitempty"`
+	// Selves are the manifest.self nodes reached, each with the class component
+	// it is written in or shown in: what they say of its entry.
+	Selves []ClassEntry `json:",omitempty"`
 	// UnreadManifest says a reached manifest declaration holds a prop that is
 	// no constant read here, for the build to decline rather than leave it
 	// out.
@@ -134,6 +137,23 @@ type AndroidService struct {
 	Action string `json:",omitempty"`
 	// Exported is whether another app may bind the service.
 	Exported bool `json:",omitempty"`
+}
+
+// ManifestSelf is the tag of manifest.self, which is no XML element: it says
+// more of the entry of the class component around it.
+const ManifestSelf = "self"
+
+// ClassEntry is one manifest.self node. Kind and Class are the kind and the
+// class of the nearest class component around it (HostClass), empty where the
+// program writes none: the activity the app is shown in is then the build's
+// to name.
+type ClassEntry struct {
+	Kind, Class string `json:",omitempty"`
+	Entry       ManifestElement
+}
+
+func (e ClassEntry) equal(o ClassEntry) bool {
+	return e.Kind == o.Kind && e.Class == o.Class && e.Entry.equal(o.Entry)
 }
 
 // ClassFilter is an intent filter of a service component: Class is the
@@ -260,8 +280,8 @@ func NoteReachedMarks(pkg *Package) {
 	}
 	from(visit)
 	if declares {
-		mr := manifestReach{pkg: pkg, holds: map[*Component]bool{}, called: map[*Func]bool{}}
-		from(mr.visit(nil))
+		mr := manifestReach{pkg: pkg, holds: map[*Component]bool{}, called: map[*Func]bool{}, slots: map[*Component]map[string]*HostClass{}}
+		from(mr.visit(nil, nil))
 	}
 }
 
@@ -276,13 +296,17 @@ type manifestReach struct {
 	holds map[*Component]bool
 	// called are the funcs walked: a call binds nothing a declaration reads.
 	called map[*Func]bool
+	// slots memoizes slotClasses.
+	slots map[*Component]map[string]*HostClass
 }
 
 // visit is the callback of a walk of statements whose props in binds. A
 // declaration holds its children, so the walk does not descend into one; a
 // component is walked under what its node binds; and what a caller writes in
-// a component's slot is the caller's, read under in.
-func (mr *manifestReach) visit(in *manifestScope) func(Node) error {
+// a component's slot is the caller's, read under in. class is the nearest
+// class component around the statements, nil for none: a class component's
+// body is its own, and what a slot holds is the class's it is inserted in.
+func (mr *manifestReach) visit(in *manifestScope, class *HostClass) func(Node) error {
 	pkg := mr.pkg
 	var visit func(n Node) error
 	visit = func(n Node) error {
@@ -290,7 +314,7 @@ func (mr *manifestReach) visit(in *manifestScope) func(Node) error {
 		case *Call:
 			if fn := x.Func.In(pkg); fn != nil && !mr.called[fn] {
 				mr.called[fn] = true
-				return Walk(fn.Block, mr.visit(nil))
+				return Walk(fn.Block, mr.visit(nil, class))
 			}
 		case *NodeInst:
 			c := x.Component.In(pkg)
@@ -298,17 +322,143 @@ func (mr *manifestReach) visit(in *manifestScope) func(Node) error {
 			case c == nil:
 			case c.ManifestTag != "":
 				e := mr.element(x, c, nil, in)
+				if e.Tag == ManifestSelf {
+					self := ClassEntry{Entry: e}
+					if class != nil {
+						self.Kind, self.Class = class.Kind, class.Name
+					}
+					if !slices.ContainsFunc(pkg.Reached.Selves, self.equal) {
+						pkg.Reached.Selves = append(pkg.Reached.Selves, self)
+					}
+					return SkipDir
+				}
 				if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
 					pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
 				}
 				return SkipDir
-			case !in.expanding(c) && mr.reaches(c):
-				return Walk(c.Stmts, mr.visit(in.bind(pkg, x, c)))
+			default:
+				if !in.expanding(c) && mr.reaches(c) {
+					own := class
+					if c.HostClass != nil {
+						own = c.HostClass
+					}
+					_ = Walk(c.Stmts, mr.visit(in.bind(pkg, x, c), own))
+				}
+				shown := mr.slotClasses(c)
+				if len(shown) == 0 {
+					return nil
+				}
+				// What the node hands its slots stands in the class the
+				// component inserts each in.
+				for p := range x.ValueProps() {
+					_ = Walk(p.Value, visit)
+				}
+				for h := range x.Handlers() {
+					_ = Walk(h.Func().Block, visit)
+				}
+				under := func(slot string) func(Node) error {
+					if hc := shown[slot]; hc != nil {
+						return mr.visit(in, hc)
+					}
+					return visit
+				}
+				_ = Walk(x.Children, under(""))
+				for _, name := range SlotNames(x.Slots) {
+					if sc := x.Slots[name]; sc != nil {
+						_ = Walk(sc.Body, under(name))
+					}
+				}
+				return SkipDir
 			}
 		}
 		return nil
 	}
 	return visit
+}
+
+// slotClasses is the class component each of c's slots is inserted in, by the
+// slot's name, "" for the rest slot: c's own class, or that of a component
+// its body renders around the insertion, the nearest. A slot in none has no
+// entry, and is in whatever class c is.
+func (mr *manifestReach) slotClasses(c *Component) map[string]*HostClass {
+	if out, ok := mr.slots[c]; ok {
+		return out
+	}
+	// A component holding itself in its own slot reads its table empty.
+	mr.slots[c] = nil
+	var out map[string]*HostClass
+	var visit func(class *HostClass) func(Node) error
+	visit = func(class *HostClass) func(Node) error {
+		return func(n Node) error {
+			switch x := n.(type) {
+			case *SlotInst:
+				name := x.Name
+				if x.Rest {
+					name = ""
+				}
+				if class != nil && out[name] == nil {
+					if out == nil {
+						out = map[string]*HostClass{}
+					}
+					out[name] = class
+				}
+			case *NodeInst:
+				cc := x.Component.In(mr.pkg)
+				if cc == nil {
+					return nil
+				}
+				shown := mr.slotClasses(cc)
+				under := func(slot string) *HostClass {
+					if hc := shown[slot]; hc != nil {
+						return hc
+					}
+					return class
+				}
+				_ = Walk(x.Children, visit(under("")))
+				for _, name := range SlotNames(x.Slots) {
+					if sc := x.Slots[name]; sc != nil {
+						_ = Walk(sc.Body, visit(under(name)))
+					}
+				}
+				return SkipDir
+			}
+			return nil
+		}
+	}
+	_ = Walk(c.Stmts, visit(c.HostClass))
+	mr.slots[c] = out
+	return out
+}
+
+// DeclaresOnly reports whether each of stmts is a node that draws nothing and
+// only says what the app is built with or declares: a library, a manifest
+// declaration, or a component holding only those.
+func DeclaresOnly(pkg *Package, stmts []Stmt) bool {
+	return declaresOnly(pkg, stmts, map[*Component]bool{})
+}
+
+func declaresOnly(pkg *Package, stmts []Stmt, within map[*Component]bool) bool {
+	for _, s := range stmts {
+		x, ok := s.(*NodeInst)
+		if !ok {
+			return false
+		}
+		c := x.Component.In(pkg)
+		switch {
+		case c == nil || within[c]:
+			return false
+		case c.ManifestTag != "" || c.LibraryProps != nil:
+			continue
+		case len(c.Stmts) == 0 || c.HostClass != nil || len(c.Vars) > 0:
+			return false
+		}
+		within[c] = true
+		if !declaresOnly(pkg, c.Stmts, within) {
+			return false
+		}
+		delete(within, c)
+	}
+	return true
 }
 
 // reaches reports whether c's body reaches a manifest declaration, through

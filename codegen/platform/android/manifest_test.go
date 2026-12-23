@@ -531,33 +531,33 @@ func TestManifestActivityDefaults(t *testing.T) {
 	launcher := func(o ir.ActivityOptions) *ir.HostClass {
 		return &ir.HostClass{Name: "A", Kind: "activity", Filters: []ir.ManifestElement{launcherFilter()}, Activity: o}
 	}
-	a, err := manifestActivity(launcher(ir.ActivityOptions{}), cfg)
+	a, err := manifestActivity(launcher(ir.ActivityOptions{}), nil, cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if a.LaunchMode != "singleTop" || a.ConfigChanges != "orientation" || !a.SupportsPictureInPicture {
 		t.Errorf("launcher with empty options: %+v", a)
 	}
-	a, _ = manifestActivity(launcher(ir.ActivityOptions{LaunchMode: "singleTask", ConfigChanges: "x"}), cfg)
+	a, _ = manifestActivity(launcher(ir.ActivityOptions{LaunchMode: "singleTask", ConfigChanges: "x"}), nil, cfg)
 	if a.LaunchMode != "singleTask" {
 		t.Errorf("a mark's launchMode lost: %q", a.LaunchMode)
 	}
 	if a.ConfigChanges != "x" {
 		t.Errorf("a mark's configChanges lost: %q", a.ConfigChanges)
 	}
-	a, _ = manifestActivity(&ir.HostClass{Name: "B", Kind: "activity"}, cfg)
+	a, _ = manifestActivity(&ir.HostClass{Name: "B", Kind: "activity"}, nil, cfg)
 	if a.LaunchMode != "" || a.ConfigChanges != "" || a.SupportsPictureInPicture || a.Exported {
 		t.Errorf("a non-launcher took the app's options: %+v", a)
 	}
-	a, _ = manifestActivity(&ir.HostClass{Name: "C", Kind: "activity", Filters: []ir.ManifestElement{launcherFilter()}}, Config{})
+	a, _ = manifestActivity(&ir.HostClass{Name: "C", Kind: "activity", Filters: []ir.ManifestElement{launcherFilter()}}, nil, Config{})
 	if !a.Exported {
 		t.Errorf("ExportedSet false with a filter is not exported")
 	}
-	a, _ = manifestActivity(launcher(ir.ActivityOptions{ExportedSet: true, Exported: false}), cfg)
+	a, _ = manifestActivity(launcher(ir.ActivityOptions{ExportedSet: true, Exported: false}), nil, cfg)
 	if a.Exported {
 		t.Errorf("exported=false with a filter is exported")
 	}
-	a, _ = manifestActivity(&ir.HostClass{Name: "D", Kind: "activity", Activity: ir.ActivityOptions{ExportedSet: true, Exported: true}}, cfg)
+	a, _ = manifestActivity(&ir.HostClass{Name: "D", Kind: "activity", Activity: ir.ActivityOptions{ExportedSet: true, Exported: true}}, nil, cfg)
 	if !a.Exported {
 		t.Errorf("exported=true without a filter is not exported")
 	}

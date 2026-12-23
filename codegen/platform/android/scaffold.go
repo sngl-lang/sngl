@@ -80,7 +80,10 @@ type ManifestActivity struct {
 	Exported                  bool
 	SupportsPictureInPicture  bool
 	ConfigChanges, LaunchMode string
-	Filters                   []ir.ManifestElement
+	// More are what manifest.self says of it that no field above does, in the
+	// order written, and Filters its children: the filters, and any <meta-data>.
+	More    []ir.ManifestAttr
+	Filters []ir.ManifestElement
 }
 
 // goLauncher is an activity Go writes the class of -- a device test's

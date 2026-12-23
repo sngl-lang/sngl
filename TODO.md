@@ -82,8 +82,8 @@ Each is fixtures first, then code, then `design/` and the spec.
 
 - [X] 1. A wrapper's props reach a manifest node that stands outside any declaration (`handed.sngl` in `android_manifest_nodes.txt`).
 - [ ] 2. A `for` over a const list feeds a const prop; a const map is a constant.
-- [ ] 3. A service's and an application's body may hold nodes that draw nothing.
-- [ ] 4. `manifest.self`; the nearest class. First fixture: a service inside an activity's window.
+- [X] 3. A service's and an application's body may hold nodes that draw nothing.
+- [X] 4. `manifest.self`; the nearest class. `cmd/sngl/testdata/android_manifest_self.txt`, a service inside an activity's window among them.
 - [ ] 5. `manifest.root` and `manifest.application`, families, `xml.element`; `maven:` writes the portals and `mavenpkg.Pin` looks through them, so no pin moves.
 - [ ] 6. `android.launcher` as a node; the marks and options above go.
 - [ ] 7. Merge rules, `manifest.feature`, `manifest.queries` and their macros.

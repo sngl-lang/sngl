@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -431,7 +432,11 @@ func applicationOf(classes []hostClass) *hostClass {
 // them unset -- cfg's launchMode, configChanges and supportsPictureInPicture;
 // no other activity does. A mark's supportsPictureInPicture=false is unset, so
 // it cannot override android.app's true.
-func manifestActivity(hc *ir.HostClass, cfg Config) (ManifestActivity, error) {
+//
+// selves are the manifest.self entries written in it or shown in it
+// (activitySelves), each saying more of the entry: two that say one thing
+// differently, or the mark and one of them, are declined.
+func manifestActivity(hc *ir.HostClass, selves []ir.ManifestElement, cfg Config) (ManifestActivity, error) {
 	o := hc.Activity
 	a := ManifestActivity{
 		Name:                     hc.Name,
@@ -443,8 +448,47 @@ func manifestActivity(hc *ir.HostClass, cfg Config) (ManifestActivity, error) {
 	if o.ExportedSet {
 		a.Exported = o.Exported
 	}
-	if len(hc.Filters) > 0 {
-		filters, err := mergeManifest(hc.Filters)
+	children := hc.Filters
+	if len(selves) > 0 {
+		// The mark's word is a side of the merge, where it says anything.
+		mark := ir.ManifestElement{Tag: "activity", Attrs: []ir.ManifestAttr{{Name: "name", Value: "." + hc.Name}}}
+		say := func(said bool, name, value string) {
+			if said {
+				mark.Attrs = append(mark.Attrs, ir.ManifestAttr{Name: name, Value: value})
+			}
+		}
+		say(o.ExportedSet, "exported", strconv.FormatBool(o.Exported))
+		say(o.SupportsPictureInPicture, "supportsPictureInPicture", "true")
+		say(o.ConfigChanges != "", "configChanges", o.ConfigChanges)
+		say(o.LaunchMode != "", "launchMode", o.LaunchMode)
+		merged, err := mergeManifest(append([]ir.ManifestElement{mark}, selves...))
+		if err != nil {
+			return a, err
+		}
+		e := merged[0]
+		children = append(slices.Clone(children), e.Children...)
+		isFilter := func(c ir.ManifestElement) bool { return c.Tag == "intent-filter" }
+		a.Exported = slices.ContainsFunc(children, isFilter)
+		for _, at := range e.Attrs {
+			switch at.Name {
+			case "name":
+			case "exported":
+				a.Exported = at.Value == "true"
+			case "supportsPictureInPicture":
+				a.SupportsPictureInPicture = at.Value == "true"
+			case "configChanges":
+				a.ConfigChanges = at.Value
+			case "launchMode":
+				a.LaunchMode = at.Value
+			default:
+				if at.Value != "" {
+					a.More = append(a.More, at)
+				}
+			}
+		}
+	}
+	if len(children) > 0 {
+		filters, err := mergeManifest(children)
 		if err != nil {
 			return a, err
 		}

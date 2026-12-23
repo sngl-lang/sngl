@@ -905,10 +905,28 @@ declaration itself. Two things about the name that are easy to get wrong:
   names `goLauncher("MainActivity")`
   (`cmd/sngl/testdata/android_intent_filter.txt`, `error_kt_self.sngl`,
   `TestActivityFiltersAreWritten`).
+- **`manifest.self` speaks of the nearest class component's entry.** Its tag,
+  `self` (`ir.ManifestSelf`), is no XML element and no row of the manifest
+  table, whose every row a library's manifest may hold: the reach walk
+  records it apart (`Reached.Selves`, `ir.ClassEntry`) with the class around
+  it, and the build makes it an `<activity>` or a `<service>` of that class's
+  name (`selfEntry`), so it merges with what the mark says as any two
+  declarations of one entry do, a clash naming both sides. The class is a
+  class component's own in its body, and in a slot the class the slot is
+  inserted in (`manifestReach.slotClasses`, which crosses a component that
+  renders the activity around its own slot), so a service rendered in an
+  activity's window keeps its filters to itself. The library's activity is
+  put around a bare `android.app` later than the walk, so a `self` in no
+  class is the one activity's there is and declined where there are several,
+  the rule a `#[kt.override]` func is held to (`activitySelves`). A prop only
+  one kind has is declined on the other (`selfProps`)
+  (`cmd/sngl/testdata/android_manifest_self.txt`).
 - **A service is a class component that draws nothing, reached like a
   library, and spliced once however often it is rendered.** A component
-  marked `#[android.component(service, …)]` holds state and funcs and no
-  node. Where the program renders it, `ir.NoteReachedMarks` adds its
+  marked `#[android.component(service, …)]` holds state and funcs, and no
+  node but what declares (`ir.DeclaresOnly`: a manifest node, a library, a
+  component of those), which `checkDrawsNothing` asks once every body is
+  checked. Where the program renders it, `ir.NoteReachedMarks` adds its
   `HostClass.Service` to `Reached.Services`, so the manifest's `<service>`
   comes from the marker through the path `#[android.service]` takes, and an
   unrendered one has neither entry nor class. `passNoInlineComponents`

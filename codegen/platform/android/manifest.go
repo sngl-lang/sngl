@@ -261,6 +261,8 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 			return ir.Decline("android", "%s: an <intent-filter> is written in the provider, receiver or service it is of", e.Pos)
 		case parent == "" && filtering:
 			return ir.Decline("android", "%s: %s <%s> is written in the <intent-filter> it is of", e.Pos, article, e.Tag)
+		case parent == "activity" && e.Tag != "intent-filter" && e.Tag != "meta-data":
+			return ir.Decline("android", "%s: a manifest.self holds a <meta-data> or an <intent-filter>, not a <%s>", e.Pos, e.Tag)
 		case (parent == "service" || parent == "provider" || parent == "receiver") && e.Tag != "intent-filter" && e.Tag != "meta-data":
 			return ir.Decline("android", "%s: a <%s> holds a <meta-data> or an <intent-filter>, not a <%s>", e.Pos, parent, e.Tag)
 		case parent == "intent-filter" && !filtering:
@@ -282,6 +284,75 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 		}
 	}
 	return nil
+}
+
+// selfProps are the props of manifest.self that only one kind of class
+// component's entry has.
+var selfProps = map[string]string{
+	"launchMode":               "activity",
+	"configChanges":            "activity",
+	"screenOrientation":        "activity",
+	"windowSoftInputMode":      "activity",
+	"supportsPictureInPicture": "activity",
+	"foregroundServiceType":    "service",
+	"directBootAware":          "service",
+}
+
+// selfEntry is what a manifest.self says of the class component named class,
+// of kind, as a declaration of its element: the entry the build has of the
+// class already is merged with it.
+func selfEntry(e ir.ManifestElement, kind, class string) (ir.ManifestElement, error) {
+	if kind == "application" {
+		return e, ir.Decline("android", "%s: manifest.self is an activity's or a service's entry, and the component around it is an application", e.Pos)
+	}
+	out := e
+	out.Tag = kind
+	out.Attrs = []ir.ManifestAttr{{Name: "name", Value: "." + class}}
+	for _, a := range e.Attrs {
+		if a.Value == "" {
+			continue
+		}
+		if of, ok := selfProps[a.Name]; ok && of != kind {
+			article := map[string]string{"activity": "an activity", "service": "a service"}
+			return e, ir.Decline("android", "%s: manifest.self: %s is %s's, and %s is %s", e.Pos, a.Name, article[of], class, article[kind])
+		}
+		out.Attrs = append(out.Attrs, a)
+	}
+	return out, checkManifestShape(out.Children, kind)
+}
+
+// activitySelves are the entries manifest.self says of each activity among
+// classes, by its class. One the program shows in no activity it writes is
+// the one activity's there is, as a #[kt.override] func is (hostClasses); of
+// several it could be any, and is declined.
+func activitySelves(pkg *ir.Package, classes []hostClass) (map[string][]ir.ManifestElement, error) {
+	if len(pkg.Reached.Selves) == 0 {
+		return nil, nil
+	}
+	var activities []*ir.HostClass
+	for i := range classes {
+		if classes[i].Decl.Kind == "activity" {
+			activities = append(activities, classes[i].Decl)
+		}
+	}
+	out := map[string][]ir.ManifestElement{}
+	for _, s := range pkg.Reached.Selves {
+		class := s.Class
+		switch {
+		case s.Kind == "" && len(activities) == 1:
+			class = activities[0].Name
+		case s.Kind == "" && len(activities) > 1:
+			return nil, ir.Decline("android", "%s: manifest.self is rendered in no activity, and the app has %d (%s); render it inside the one it speaks of", s.Entry.Pos, len(activities), activityNames(activities))
+		case s.Kind != "" && s.Kind != "activity":
+			continue
+		}
+		e, err := selfEntry(s.Entry, "activity", class)
+		if err != nil {
+			return nil, err
+		}
+		out[class] = append(out[class], e)
+	}
+	return out, nil
 }
 
 // manifestElements is everything the manifest declares but its activities,
@@ -310,13 +381,31 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 	for _, p := range append(permissions(pkg), extraPermissions...) {
 		els = append(els, ir.ManifestElement{Tag: "uses-permission", Attrs: []ir.ManifestAttr{{Name: "name", Value: p}}})
 	}
+	// What a manifest.self says of a service component, merged below with the
+	// entry its mark declares. An activity's are its own (activitySelves).
+	speaks := map[string]bool{}
+	for _, s := range pkg.Reached.Selves {
+		if s.Kind == "" || s.Kind == "activity" {
+			continue
+		}
+		e, err := selfEntry(s.Entry, s.Kind, s.Class)
+		if err != nil {
+			return nil, err
+		}
+		speaks["."+s.Class] = true
+		els = append(els, e)
+	}
 	svcs, _ := services(pkg)
 	for _, s := range svcs {
 		e := ir.ManifestElement{Tag: "service", Attrs: []ir.ManifestAttr{
 			{Name: "name", Value: s.Class},
-			{Name: "exported", Value: strconv.FormatBool(s.Exported)},
 			{Name: "foregroundServiceType", Value: s.ForegroundServiceType},
 		}}
+		// A mark that does not say a service is exported leaves it to a
+		// manifest.self that does; with none, it says it is not.
+		if s.Exported || !speaks[s.Class] {
+			e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "exported", Value: strconv.FormatBool(s.Exported)})
+		}
 		if s.Action != "" {
 			e.Children = []ir.ManifestElement{{Tag: "intent-filter", Children: []ir.ManifestElement{
 				{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: s.Action}}},

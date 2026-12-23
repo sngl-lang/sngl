@@ -86,3 +86,41 @@ const component definesPermission[F any](name const string, protectionLevel cons
 // The application's `android:appComponentFactory`, by its class.
 #[element("application")]
 const component appComponentFactory[F any](name const string, from const string = "") F {}
+
+// More of the entry of the class component it stands in: the nearest
+// `#[android.component]` around it, an activity's or a service's. A component
+// written in a service's body speaks of the service, and one shown in an
+// activity's window of the activity, so a component may bring what it needs of
+// whichever activity shows it. It holds an `intentFilter` or a `metaData`. An
+// activity with a filter is exported unless it says otherwise, and a service is
+// exported only where it says so.
+//
+//     #[android.component(service)]
+//     component playback ui.node {
+//         #[kt.self]
+//         var self android.Service
+//
+//         manifest.self(foregroundServiceType="mediaPlayback") {
+//             manifest.intentFilter { manifest.action(name="x.Play") }
+//         }
+//     }
+//
+// What only an activity or only a service has is declined on the other.
+#[element("self")]
+const component self[F any](
+    exported                 const bool = false,
+    enabled                  const string = "",
+    permission               const string = "",
+    // An activity's: how it is launched ("singleTask", "singleTop"), the
+    // configuration changes it handles itself, joined as the manifest joins
+    // them, the way up it is shown, and how the keyboard moves it.
+    launchMode               const string = "",
+    configChanges            const string = "",
+    screenOrientation        const string = "",
+    windowSoftInputMode      const string = "",
+    supportsPictureInPicture const bool = false,
+    // A service's.
+    foregroundServiceType    const string = "",
+    directBootAware          const bool = false,
+    children                 ...component F,
+) F {}

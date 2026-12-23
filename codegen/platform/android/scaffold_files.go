@@ -168,6 +168,10 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 			fmt.Fprintf(w, `
             android:launchMode="%s"`, a.LaunchMode)
 		}
+		for _, m := range a.More {
+			fmt.Fprintf(w, `
+            android:%s="%s"`, m.Name, manifestValue(m.Value, d.Package))
+		}
 		io.WriteString(w, ">")
 		for _, f := range a.Filters {
 			writeManifestElement(w, f, d.Package, "            ")

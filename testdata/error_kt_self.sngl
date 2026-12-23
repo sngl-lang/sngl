@@ -62,7 +62,7 @@ component playback ui.node {
     #[kt.self]
     var self Service
 
-    ui.text(value="x") // ERROR(check) "a service component's body is empty"
+    ui.text(value="x") // ERROR(check) "a service draws nothing"
 }
 
 // A service's vars and funcs are process state, and a comment or a disabled
@@ -146,7 +146,7 @@ component draws ui.node {
     #[kt.self]
     var self android.Application
 
-    ui.text(value="x") // ERROR(check) "an application component's body is empty"
+    ui.text(value="x") // ERROR(check) "an application draws nothing"
 }
 
 #[android.component(application)]

@@ -1118,11 +1118,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if app := applicationOf(classes); app != nil {
 		application = app.Decl.Name
 	}
+	selves, err := activitySelves(kc.Ctx.Pkg, classes)
+	if err != nil {
+		ctx.Fail(err)
+	}
 	for i := range classes {
 		if classes[i].Decl.Kind != "activity" {
 			continue
 		}
-		a, err := manifestActivity(classes[i].Decl, cfg)
+		a, err := manifestActivity(classes[i].Decl, selves[classes[i].Decl.Name], cfg)
 		if err != nil {
 			ctx.Fail(err)
 		}

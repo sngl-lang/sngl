@@ -723,16 +723,12 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	if !isKotlinHostType(self.Type) {
 		c.error(sm.pos, "#[kt.self]: %s is not a host type; a class extends a #[kt.native] struct", self.Type)
 	}
-	if cm.kind == "service" {
-		c.checkDrawsNothing(comp, "a service component", "a service")
-	}
 	if cm.kind == "application" {
 		for _, v := range comp.Vars {
 			if v != self {
 				c.error(varDeclPos(v.AST), "component %s declares var %s, and an application holds no state but its self", comp.Name, v.Name)
 			}
 		}
-		c.checkDrawsNothing(comp, "an application component", "an application")
 	}
 	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Activity: cm.activity, Library: c.inLibSource()}
 	if hc.Name == "" {
@@ -766,25 +762,25 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	self.SelfOf = hc
 }
 
-// checkDrawsNothing refuses a node in the body of a class component whose kind
-// draws nothing, with no composition to run its effects over the class's
-// lifecycle. What is refused is a node and a block of them; its vars and funcs
-// are process state, and a comment or a disabled node is none. subject starts
-// the message ("a service component"), kind is what draws nothing ("a service").
-func (c *checker) checkDrawsNothing(comp *ir.Component, subject, kind string) {
-	if comp.AST == nil {
-		return
-	}
-	i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
-		switch stmt.(type) {
-		case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
-			return true
+// checkDrawsNothing refuses a node that draws in the body of a class component
+// whose kind draws nothing, with no composition to run its effects over the
+// class's lifecycle: a service or an application. A node that only says what
+// the app is built with or declares (ir.DeclaresOnly) draws nothing, and its
+// vars and funcs are process state. It runs once every body is checked, since
+// what a component holds is known only then.
+func (c *checker) checkDrawsNothing(pkg *ir.Package) {
+	for _, comp := range pkg.Components {
+		hc := comp.HostClass
+		if hc == nil || hc.Kind != "service" && hc.Kind != "application" {
+			continue
 		}
-		return false
-	})
-	if i >= 0 {
-		name := strings.TrimPrefix(strings.TrimPrefix(kind, "a "), "an ")
-		c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(%s)]: %s's body is empty; %s draws nothing", name, subject, kind)
+		kind := map[string]string{"service": "a service", "application": "an application"}[hc.Kind]
+		for _, s := range comp.Stmts {
+			if !ir.DeclaresOnly(pkg, []ir.Stmt{s}) {
+				c.error(ir.StmtPos(s), "#[android.component(%s)]: %s draws nothing, so its component holds only what the app declares: a manifest node, an android.library, or a component of those", hc.Kind, kind)
+				break
+			}
+		}
 	}
 }
 
