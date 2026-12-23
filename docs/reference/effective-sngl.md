@@ -337,6 +337,8 @@ var transform func(string) string = null
 var callback func(string) int = null
 ```
 
+`null` here is a function that does nothing, so calling one is always safe and comparing one with `null` is an error. Declare `option[func()]` where the program must ask whether there is one.
+
 ## Type Conversions
 
 ### Explicit conversions

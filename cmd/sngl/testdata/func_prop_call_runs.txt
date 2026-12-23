@@ -1,0 +1,197 @@
+# A test calls the function an instance was given for a required func
+# parameter, on every target. testdata/func_prop_call.sngl is the interpreter's
+# half. rec.sngl hands both kinds down a recursion built at run time; bubbletea
+# keeps no state in one.
+sngl test --platform=html app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=none rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android rec.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component stepper(done func(n int)) ui.node {
+    ui.button #end(text="end", @click { done(2) })
+}
+
+component main ui.node {
+    var log = ""
+    var rows = ["a", "b"]
+
+    func note(n int) {
+        log = "n{n}"
+    }
+
+    stepper #a(@done(n) { log = "d{n}" })
+    stepper #d(done=note)
+    for var r = rows {
+        stepper #row(@done(n) { log = "{r}d{n}" })
+    }
+}
+
+func testCallsARequiredFunction(t test.Test, c main) {
+    c.a.done(5)
+    t.assert(c.log == "d5")
+    c.d.done(6)
+    t.assert(c.log == "n6")
+    c.row[1].done(7)
+    t.assert(c.log == "bd7")
+    c.d.end.click()
+    t.assert(c.log == "n2")
+}
+
+ui.app {
+    main
+}
+-- rec.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component tree(depth int, pick func(n int) = null, done func(n int)) ui.node {
+    var hits = 0
+    ui.text #said(value="{depth}{hits}")
+    ui.button #go(text="go", @click {
+        hits += 1
+        done(depth)
+        pick(depth)
+    })
+    if depth > 0 {
+        tree #sub(depth=depth - 1, pick=pick, done=done)
+    }
+}
+
+component main ui.node {
+    var log = ""
+    tree #a(depth=2, @pick(n) { log = "p{n}" }, @done(n) { log = "d{n}" })
+    tree #b(depth=1, @done(n) { log = "d{n}" })
+}
+
+func testRecursion(t test.Test, c main) {
+    c.b.go.click()
+    t.assert(c.log == "d1")
+    c.a.go.click()
+    t.assert(c.log == "p2")
+    t.assert(c.a.said.value == "21")
+    c.a.done(8)
+    t.assert(c.log == "d8")
+}
+
+ui.app {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:20db84aa6e222b76a62722c6dba56c95
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/rec.sngl/main/1 --
+sha256:fd6d6752cc1398ae9cf3446b779fcf00
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:f3322ea46012cd6b2bd743a81879ec3d
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:76cc18fff6255d26edf795910534be83
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/rec.sngl/main/1 --
+sha256:9a8479a962172d02532328a07e392414
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:39a5ca900ac97858dc9e817b76a90624
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/rec.sngl/main/1 --
+sha256:704b94690c58e73cb32536bfa67b7a24
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:ede45488b1227d752fd061f5d4fcbffd
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/rec.sngl/main/1 --
+sha256:8a408b565677586c99ac80bfa7604213
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}

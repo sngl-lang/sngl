@@ -231,17 +231,14 @@ parameter as a value the body reads -- substitution by name, a lift's captures -
 leaves that one alone, since the site declaring the event answers it, and a
 two-way prop's report shares the prop's name.
 
-An event left out is null, which a body asks with `change == null`: a
-comparison of the event's own `ir.Param` (`ir.NullTestedEvent`), the one read of
-one that is no raise. The answer is the call site's, so `lower.EventNulls` makes
-it a bool prop, `__null_change`, before anything inlines: false where a handler
-is written, and `note == null` for the function a handler given by name calls
-(`Arg.ByName`, `Arg.Named`), which asks the caller's own callers where that is
-an event of the caller's. So an event forwarded through any number of
-components is null at the bottom where it is null at the top, spliced or built
-at run time (`testdata/event_null.sngl`,
-`cmd/sngl/testdata/event_null_runs.txt`). The interpreter keeps no such prop and
-walks the call sites (`eventGiven`).
+Null given for a function is a function that does nothing, which each target
+spells as one (`ir.IsNullToFuncConv`) and the interpreter holds as one
+(`LambdaValue.null`), so a call needs no guard and Kotlin's function types stay
+non-nullable. Nothing can then tell the two apart, and the checker refuses the
+comparison (`funcAgainstNull`), an event's included, where a target would have
+answered false and the interpreter true. An `option[func(…)]` is what may be
+missing, and holding a null function it is not null
+(`testdata/func_null_call.sngl`, `testdata/error_func_null_compare.sngl`).
 
 A test calls a required `func` prop, `c.a.done(5)`, as a call of the read
 `c.a.done`, which passNodePropReads answers with what the call site gave. A

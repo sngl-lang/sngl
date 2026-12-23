@@ -493,8 +493,10 @@ one. A map's entries come in no defined order, before a removal or after it.
 A function type is written `func(P1, P2, …) R`, where each `Pi` is a parameter
 type and the optional `R` is the result type; its omission denotes a function
 that yields no value. Function types are values: they may be stored, passed,
-and returned, and a `null` is assignable to any function type (calling it
-yields the result type's zero value).
+and returned. A `null` is assignable to any function type and stands for a
+function that does nothing: calling it yields the result type's zero value. It is
+a function all the same, so comparing a function with `null` is an error; one
+that may be missing is an `option[func(…)]`.
 
 ### Struct, enum, and unit types
 
@@ -1687,7 +1689,8 @@ ArgExprCont =
   `bool`. `&&` and `||` evaluate their right operand only when the left does
   not decide the result.
 - Equality `==` / `!=` applies when the operands have the same kind, when both
-  are numeric, or when one is `null`; it yields `bool`.
+  are numeric, or when one is `null` and the other is no function; it yields
+  `bool`.
 - The relational operators `<`, `<=`, `>`, `>=` apply to two numbers of one type, to two
   values of one single-base unit type, or to two strings.
 - `+` is addition on numbers, concatenation when either operand is a `string`,
@@ -2241,9 +2244,8 @@ A component parameter is one of four kinds:
   result, which the component calls (`name(x, y)`) to report something and the
   caller answers with a handler, `@name(a, b) { … }`. The `= null` lets a caller
   leave it out, and calling it then does nothing; one with no default is
-  required, as any parameter is. An event left out is null, which the body asks
-  as it does of any function (`if change != null { … }`); besides that and
-  being called, its name stands only where a function is taken. A control's event reports what
+  required, as any parameter is. The body cannot ask whether one was left out;
+  besides being called, its name stands only where a function is taken. A control's event reports what
   the user, or a test's trigger, did: a write the program makes to a two-way
   parameter fires none of its events;
 - a **slot** — `name component …` — a region of UI the caller supplies,
@@ -2255,9 +2257,7 @@ passed by position, with the types the declaration gives, and may leave trailing
 parameters unbound; binding more than are passed, or annotating a type other
 than its position's, is an error. `name = fn` gives a function by name instead,
 one of the component's own events among them (`Entry(input = input)`), and that
-one takes everything the parameter passes. The parameter is null where the
-function given is: `stepper(change = change)` in a component whose own `change`
-was left out leaves the inner one out too. A call of an event is a call: it
+one takes everything the parameter passes. A call of an event is a call: it
 supplies every parameter.
 
 The arguments of a call of an event are values, evaluated where the call is,

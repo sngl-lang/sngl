@@ -20,7 +20,7 @@ var passDirectCalls = pass{
 	apply:   lowerDirectCalls,
 }
 
-func lowerDirectCalls(pkg *ir.Package, _ Features, _ Options) error {
+func lowerDirectCalls(pkg *ir.Package, c Features, _ Options) error {
 	return ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		call, ok := e.(*ir.Call)
 		if !ok || call.Func.In(pkg) != nil || call.Receiver != nil {
@@ -38,6 +38,10 @@ func lowerDirectCalls(pkg *ir.Package, _ Features, _ Options) error {
 		if fn, ok := id.Sym.In(pkg).(*ir.Func); ok && (!fn.IsMethod() || fn.OnComponent()) {
 			call.Func = ir.RefTo(fn)
 			call.Callee = nil
+			// passNoImplicitRecv has run, so the instance is written here.
+			if !c.ImplicitRecv {
+				return e, injectRecv(pkg, call)
+			}
 		}
 		return e, nil
 	})

@@ -1,0 +1,175 @@
+# Null given for a function is one that does nothing, and a function all the
+# same, on every target. testdata/func_null_call.sngl is the interpreter's half.
+sngl test --platform=none app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '3 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct hooks {
+    done func()
+    size func(n int) int
+}
+
+func missing[T any](x T) bool {
+    return x == null
+}
+
+component main ui.node {
+    var log = ""
+    var tell func(n int) = null
+    var twice func(n int) int = null
+    var held option[func(n int)] = null
+    var made = hooks{}
+    var size = 9
+    var gone = "unasked"
+
+    ui.text #state(value=held == null ? "null" : "set")
+    ui.text #doubled(value="{twice(4)}")
+    ui.text #sized(value="{size} {gone}")
+    ui.button #call(text="call", @click { tell(3) })
+    ui.button #hold(text="hold", @click { held = tell })
+    ui.button #drop(text="drop", @click { held = null })
+    ui.button #field(text="field", @click {
+        made.done()
+        size = made.size(3)
+        gone = "{missing(tell)}"
+    })
+    ui.button #set(text="set", @click {
+        tell = func(n int) { log = "v{n}" }
+        twice = func(n int) => n * 2
+    })
+}
+
+func testCallsNull(t test.Test, c main) {
+    c.call.click()
+    t.assert(c.log == "")
+    t.assert(c.doubled.value == "0")
+    c.set.click()
+    c.call.click()
+    t.assert(c.log == "v3")
+    t.assert(c.doubled.value == "8")
+}
+
+func testAnOptionHoldsIt(t test.Test, c main) {
+    t.assert(c.state.value == "null")
+    c.hold.click()
+    t.assert(c.state.value == "set")
+    c.drop.click()
+    t.assert(c.state.value == "null")
+}
+
+func testFieldLeftOut(t test.Test, c main) {
+    c.field.click()
+    t.assert(c.sized.value == "0 false")
+}
+
+ui.app {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:4c797edd4e4dcd8446dd8e04389908f8
+{
+  "results": [
+    {
+      "Desc": "AnOptionHoldsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FieldLeftOut",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:7785b1731141cdf7d8746c6aac401ca4
+{
+  "results": [
+    {
+      "Desc": "AnOptionHoldsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FieldLeftOut",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:dbbef4dcc8ec76c0db2afba6dd411769
+{
+  "results": [
+    {
+      "Desc": "AnOptionHoldsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FieldLeftOut",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:67523a065eaa66903dbf4904c6d890f7
+{
+  "results": [
+    {
+      "Desc": "AnOptionHoldsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FieldLeftOut",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:a363114a805ecc9181c0329a2f9ca6ef
+{
+  "results": [
+    {
+      "Desc": "AnOptionHoldsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FieldLeftOut",
+      "Passed": true
+    }
+  ]
+}

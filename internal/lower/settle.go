@@ -160,27 +160,12 @@ func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 		}
 		other = conv.Operand
 	}
-	if conv, ok := other.(*ir.Conversion); ok && ir.IsNullToFuncConv(conv) {
-		return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinEq)}
-	}
-	if !namesFunction(pkg, other) && (!alwaysPresent(pkg, other.ExprType()) || !Droppable(pkg, other)) {
+	// A literal runs none of its body.
+	_, lambda := other.(*ir.Lambda)
+	if !lambda && (!alwaysPresent(pkg, other.ExprType()) || !Droppable(pkg, other)) {
 		return nil
 	}
 	return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
-}
-
-// namesFunction reports whether e, of a function type, which holds null, is a
-// function all the same: a literal, or a declaration's name. Dropping either
-// runs none of its body.
-func namesFunction(pkg *ir.Package, e ir.Expr) bool {
-	switch x := e.(type) {
-	case *ir.Lambda:
-		return true
-	case *ir.Ident:
-		_, ok := x.Sym.In(pkg).(*ir.Func)
-		return ok
-	}
-	return false
 }
 
 // settledLogic answers `&&` and `||` where one operand folded to a bool and
@@ -229,8 +214,7 @@ func BoolLiteral(e ir.Expr) (bool, bool) {
 // comparing one against null has an answer the type already holds.
 //
 // An allowlist, and that direction is the point: the kinds that *can* be
-// absent are not a closed set -- `option` and a func null converts to,
-// but also an unbound type parameter, a foreign handle that is a host pointer,
+// absent are not a closed set -- `option`, but also an unbound type parameter, a foreign handle that is a host pointer,
 // and a `remote` still in flight. Listed the other way round, each new kind
 // would join the fold by default and be wrong there in silence.
 func alwaysPresent(pkg *ir.Package, t *ir.Type) bool {
@@ -239,7 +223,7 @@ func alwaysPresent(pkg *ir.Package, t *ir.Type) bool {
 	}
 	switch t.Kind {
 	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString,
-		ir.TypeUnit, ir.TypeEnum, ir.TypeList, ir.TypeMap:
+		ir.TypeUnit, ir.TypeEnum, ir.TypeList, ir.TypeMap, ir.TypeFunc:
 		return true
 	case ir.TypeStruct:
 		// A host type declaring no fields is what the host holds it as, a

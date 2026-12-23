@@ -1,5 +1,5 @@
-// An event is no value: a body calls it, compares it with null, or gives it
-// where a function is taken.
+// An event is no value: a body calls it, or gives it where a function is
+// taken.
 import ui "sngl:ui"
 
 component stepper(change func(n int) = null) ui.node {
