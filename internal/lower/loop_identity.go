@@ -61,6 +61,8 @@ type loopIdentityState struct {
 	added []*ir.Func
 	// base is how many of the functions the package held before this walk.
 	base int
+	// blanks is how many loops bound to `_` this walk has named.
+	blanks int
 }
 
 // identifiedPrefix names the function a keyed loop's records come from.
@@ -101,11 +103,28 @@ func (st *loopIdentityState) stmts(stmts []ir.Stmt) {
 	})
 }
 
+// nameBlank names the element of a loop bound to `_` where the loop's identity
+// reads it.
+func (st *loopIdentityState) nameBlank(fs *ir.For) {
+	name, sym := &fs.Key, &fs.KeySym
+	if fs.Value != "" {
+		name, sym = &fs.Value, &fs.ValueSym
+	}
+	if *name != "_" || *sym == nil || fs.Identity == nil {
+		return
+	}
+	named := &ir.LoopVar{Name: fmt.Sprintf("__each%d_%d", st.base, st.blanks), Type: (*sym).Type}
+	st.blanks++
+	fs.Identity = renameInExpr(st.pkg, fs.Identity, map[ir.Symbol]string{*sym: named.Name}, map[ir.Symbol]ir.Symbol{*sym: named})
+	*name, *sym = named.Name, named
+}
+
 // loop rewrites fs to walk its records, where it is a keyed loop over a list.
 func (st *loopIdentityState) loop(fs *ir.For) {
 	if identified(st.pkg, fs) {
 		return
 	}
+	st.nameBlank(fs)
 	// A loop a generic component wrote over its T asks the library's
 	// identity builtin, answered once the body is spliced at the caller's
 	// type (bindLoopIdentities); until then the loop is left as it is. A type

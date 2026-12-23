@@ -957,7 +957,7 @@ func loopIndex(fs *ir.For, depth int) *ir.LoopVar {
 		fs.Value, fs.ValueSym = fs.Key, fs.KeySym
 		// A loop binding nothing is given an element of its own: a counted
 		// loop counts on its element, and `_` is no counter.
-		if fs.Value == "" {
+		if fs.Value == "" || fs.Value == "_" {
 			fs.Value = fmt.Sprintf("__copyElem%d", depth)
 			fs.ValueSym = &ir.LoopVar{Name: fs.Value, Type: fs.ElemType}
 		}
@@ -967,6 +967,9 @@ func loopIndex(fs *ir.For, depth int) *ir.LoopVar {
 		// from the old kind binds the element to the index's name.
 		fs.Counted = ir.CountedSeq(fs)
 		fs.IterKind = ir.DeriveIterKind(fs)
+	}
+	if fs.Key == "_" {
+		fs.Key, fs.KeySym = fmt.Sprintf("__copy%d", depth), nil
 	}
 	if fs.KeySym == nil {
 		fs.KeySym = &ir.LoopVar{Name: fs.Key, Type: ir.TypInt}
