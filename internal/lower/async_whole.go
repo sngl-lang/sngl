@@ -257,14 +257,15 @@ func (st *offloadState) handedOver(block []ir.Stmt) bool {
 	return found
 }
 
-// runLiterals runs whole each literal e, which a goroutine evaluates, calls.
+// runLiterals runs whole each literal e, which a goroutine evaluates, calls
+// for what it does.
 func (st *offloadState) runLiterals(e ir.Expr) {
 	_ = ir.Walk(e, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Lambda:
 			return ir.SkipDir
 		case *ir.Call:
-			if l, ok := x.Callee.(*ir.Lambda); ok && !st.handedOver(l.Func.Block) {
+			if l, ok := x.Callee.(*ir.Lambda); ok && returnsNothing(l.Func) && !st.handedOver(l.Func.Block) {
 				st.runBody(l.Func)
 			}
 		}
