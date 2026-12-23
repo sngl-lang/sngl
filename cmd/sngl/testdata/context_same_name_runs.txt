@@ -1,0 +1,229 @@
+# sngl:dialog, sngl:http, two packages of the program's and the program itself
+# each declare a context named `answer`. A test sets every one, and each
+# answers its own readers. Its `locale` stands beside sngl:i18n's.
+
+[toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
+
+sngl test --platform none app.sngl
+stdout '2 tests, 0 failures'
+sngl test --platform html app.sngl
+stdout '2 tests, 0 failures'
+sngl test --platform bubbletea app.sngl
+stdout '2 tests, 0 failures'
+sngl test --platform fyne app.sngl
+stdout '2 tests, 0 failures'
+sngl test --platform win32 app.sngl
+stdout '2 tests, 0 failures'
+sngl test --target cwin32 app.sngl
+stdout '2 tests, 0 failures'
+sngl test --platform gtk4 app.sngl
+stdout '2 tests, 0 failures'
+sngl test --target cgtk4 app.sngl
+stdout '2 tests, 0 failures'
+sngl test --platform android app.sngl
+stdout '2 tests, 0 failures'
+
+-- one/one.sngl --
+component var answer string = "one"
+
+func said() => "said {answer}"
+-- two/two.sngl --
+component var answer int = 2
+
+func doubled() => answer * 2
+-- app.sngl --
+import one "./one"
+import two "./two"
+import dialog "sngl:dialog"
+import http "sngl:http"
+import i18n "sngl:i18n"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component var answer bool = false
+
+component var locale int = 7
+
+component page ui.node {
+    var n = 0
+    var body = ""
+
+    ui.button #del(text="del", @click {
+        if dialog.Alert.confirm("sure?") {
+            n += 1
+        }
+    })
+    ui.button #load(text="load", @click {
+        match var r = http.get(url="http://x.test") {
+            ok { body = r.body }
+            failed { body = "failed" }
+        }
+    })
+    ui.button #ask(text="ask", @click {
+        body = "{one.said()} {two.doubled()} {answer} {locale}"
+    })
+    ui.text(value="{n}{body}")
+    ui.text(value=$"Hello")
+}
+
+func greet(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body="from {r.url}"}
+}
+
+func testDefaults(t test.Test, c page) {
+    c.ask.click()
+    t.assert(c.body == "said one 4 false 7")
+    c.del.click()
+    t.assert(c.n == 0)
+}
+
+func testEachAnswersItsOwn(t test.Test, c page) {
+    t.setContext(dialog.answer, func(message string) => message == "sure?")
+    t.setContext(http.answer, greet)
+    t.setContext(one.answer, "uno")
+    t.setContext(two.answer, 5)
+    t.setContext(answer, true)
+    t.setContext(locale, 8)
+    c.del.click()
+    t.wait(func() => c.n == 1, 2000)
+    c.load.click()
+    t.wait(func() => c.body == "from http://x.test", 2000)
+    t.assert(c.body == "from http://x.test")
+    c.ask.click()
+    t.assert(c.body == "said uno 10 true 8")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4(name="Same") {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32(name="Same") {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:ec369df663325743eb2c4dbe47ae5e40
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:f258f6c159d22207eae7394ca477523e
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:4823f7cda0d6feffb34220f5fa9371a1
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:6c59edd59a83be729f31d4902f531438
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:69b33eec470de912bb1d064503e0fa1d
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:6054fa1445d9744b0a231a6680840f2c
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:d1e674a3f0f553f63c35bc8407f81596
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:7da0b2fc02383b9047cf5af7fc355042
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}

@@ -64,6 +64,8 @@ func applyNoContext(pkg *ir.Package, _ Features, _ Options) error {
 		return nil
 	}
 
+	distinctContextNames(pkg)
+
 	// Collect all funcs reachable from user code that have a SNGL body —
 	// includes stdlib wrappers (e.g. i18n.tr, i18n.numberInt) which live
 	// outside pkg.Funcs but are referenced from user code via Call.Func
@@ -81,6 +83,25 @@ func applyNoContext(pkg *ir.Package, _ Features, _ Options) error {
 
 	pkg.Contexts = nil
 	return reportSurvivingReads(pkg)
+}
+
+// distinctContextNames renames each context of the build that shares its name
+// with another, which every `__ctx_<name>` is made from. A library's keeps
+// its own: codegen asks for sngl:i18n's `__ctx_locale` by name.
+func distinctContextNames(pkg *ir.Package) {
+	taken := map[string]bool{}
+	for _, stdlib := range []bool{true, false} {
+		for _, ctx := range pkg.Contexts {
+			if ctx.Stdlib != stdlib {
+				continue
+			}
+			name := ctx.Name
+			for n := 2; taken[ctx.Name]; n++ {
+				ctx.Name = name + "__" + strconv.Itoa(n)
+			}
+			taken[ctx.Name] = true
+		}
+	}
 }
 
 // reportSurvivingReads fails the build if a *ir.ContextRead outlived the pass.

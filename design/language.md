@@ -1116,6 +1116,13 @@ declines the override otherwise, the activity's raising default excepted
 does not interpret such a function before the pass (`readsContext`), since its
 interpreter would answer the default; after, the call folds from its argument.
 
+**Two contexts of one name are two contexts.** sngl:dialog and sngl:http each
+declare `answer`, and a program testing both read one's value as the other's,
+since the hidden name was all that told them apart. `distinctContextNames`
+renames the build's copy of the second before anything is made from the name
+(`__ctx_answer__2`); a library's keeps its own, since codegen asks for
+`__ctx_locale` by name (`cmd/sngl/testdata/context_same_name_runs.txt`).
+
 **The scoped walk says what a context holds; the passes do not track it.**
 `ir.WalkScoped` and `ir.RewriteScoped` hand their callback an `ir.DynScope`
 and push it at each binder -- a provider over its children, a component's slot
