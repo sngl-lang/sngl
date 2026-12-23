@@ -125,12 +125,11 @@ type Model struct {
 	asked               int
 	life                Lifetime
 	__effect0_key       KeyN
-	__effect0_live      []KeyN
-	__effect0_desired   []KeyN
+	__effect0_live      bool
+	__effect0_next      KeyN
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 	__slot0             []fyne.CanvasObject
 	__slot0_at          fyne.CanvasObject
 	__inst0_live        map[string]*CardInstance
@@ -161,12 +160,11 @@ func New() *Model {
 	m.asked = -1
 	m.life = Lifetime{}
 	m.__effect0_key = KeyN{}
-	m.__effect0_live = []KeyN{}
-	m.__effect0_desired = []KeyN{}
+	m.__effect0_live = false
+	m.__effect0_next = KeyN{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__slot0 = nil
 	m.__slot0_at = nil
 	m.__inst0_live = map[string]*CardInstance{}
@@ -235,10 +233,9 @@ func (m *Model) __effect0_mount() {
 	m.loading = true
 	m.text3.SetText(fmt.Sprint(m.loading))
 	m.life = Lifetime{_id: snglasync.Begin()}
-	__async_arg0 := __effect0_mount_key.Key
 	__async_arg1 := m.life
 	go func() {
-		r := lookup(__async_arg0, __async_arg1)
+		r := lookup(__effect0_mount_key.Key, __async_arg1)
 		__snglDo(func() {
 			if mine != m.attempt || __effect0_mount_key.Key != m.name__inst0 || __effect0_mount_key.N != m.refreshes {
 				return
@@ -266,14 +263,13 @@ func (m *Model) __effect0_mount() {
 				m.text4.SetText(__lt2)
 			default:
 				got := r.Failed
-				__held_failure := func(_p1 *Failure) *Failure {
+				m.failure = func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
-				m.failure = __held_failure
 				var __lt3 string
 				if m.failure != nil {
 					__lt3 = (*m.failure).Message
@@ -291,61 +287,41 @@ func (m *Model) __effect0_unmount() {
 	lifetimeEnd(m.life)
 }
 
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []KeyN{}
-	m.__effect0_desired = append(m.__effect0_desired, KeyN{Key: m.name__inst0, N: m.refreshes})
-	for __effect0_i, _ := range m.__effect0_live {
-		__effect0_j := len(m.__effect0_live) - 1 - __effect0_i
-		if __effect0_j >= len(m.__effect0_desired) {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			m.__effect0_unmount()
-		} else if m.__effect0_desired[__effect0_j].Key != m.__effect0_live[__effect0_j].Key || m.__effect0_desired[__effect0_j].N != m.__effect0_live[__effect0_j].N {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			m.__effect0_unmount()
-		}
-	}
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		} else if m.__effect0_live[__effect0_i].Key != __effect0_k.Key || m.__effect0_live[__effect0_i].N != __effect0_k.N {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func (m *Model) __effect0_teardown() {
-	for __effect0_ti, _ := range m.__effect0_live {
-		m.__effect0_key = m.__effect0_live[len(m.__effect0_live)-1-__effect0_ti]
+	if m.__effect0_live {
+		m.__effect0_live = false
 		m.__effect0_unmount()
 	}
-	m.__effect0_live = []KeyN{}
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if m.__effects0_torn {
+		return
+	}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		m.__effect0_next = KeyN{Key: m.name__inst0, N: m.refreshes}
+		if m.__effect0_live && (m.__effect0_key.Key != m.__effect0_next.Key || m.__effect0_key.N != m.__effect0_next.N) {
+			m.__effect0_live = false
+			m.__effect0_unmount()
 		}
+		if !m.__effect0_live {
+			m.__effect0_live = true
+			m.__effect0_key = m.__effect0_next
+			m.__effect0_mount()
+		}
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -408,9 +384,6 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 	}
 }
 
-func (m *Model) app1_closed_handler() {
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
@@ -467,7 +440,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	__snglBuilding++
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	var __lt0 string
 	if m.length__inst0 != nil {
@@ -516,12 +488,11 @@ type CardInstance struct {
 	attempt__inst1      int
 	life__inst1         Lifetime
 	__effect1_key       KeyN
-	__effect1_live      []KeyN
-	__effect1_desired   []KeyN
+	__effect1_live      bool
+	__effect1_next      KeyN
 	__effects1_settling bool
 	__effects1_pending  bool
 	__effects1_torn     bool
-	__effects1_steps    int
 	text1               *widget.Label
 }
 
@@ -533,12 +504,11 @@ func newCardInstance(__model *Model, __a_name string) *CardInstance {
 	c.attempt__inst1 = 0
 	c.life__inst1 = Lifetime{}
 	c.__effect1_key = KeyN{}
-	c.__effect1_live = []KeyN{}
-	c.__effect1_desired = []KeyN{}
+	c.__effect1_live = false
+	c.__effect1_next = KeyN{}
 	c.__effects1_settling = false
 	c.__effects1_pending = false
 	c.__effects1_torn = false
-	c.__effects1_steps = 0
 	var __lt2 string
 	if c.length != nil {
 		__lt2 = c.__prop_name + " " + fmt.Sprint(*c.length)
@@ -557,10 +527,9 @@ func (c *CardInstance) __effect1_mount() {
 	c.attempt__inst1++
 	mine := c.attempt__inst1
 	c.life__inst1 = Lifetime{_id: snglasync.Begin()}
-	__async_arg2 := __effect1_mount_key.Key
 	__async_arg3 := c.life__inst1
 	go func() {
-		r := lookup(__async_arg2, __async_arg3)
+		r := lookup(__effect1_mount_key.Key, __async_arg3)
 		__snglDo(func() {
 			if mine != c.attempt__inst1 || __effect1_mount_key.Key != c.__prop_name || __effect1_mount_key.N != 0 {
 				return
@@ -568,8 +537,7 @@ func (c *CardInstance) __effect1_mount() {
 			switch {
 			case r.tag == 0:
 				got := r.Ok
-				__held_value := snglSome(got)
-				c.length = __held_value
+				c.length = snglSome(got)
 				var __lt0 string
 				if c.length != nil {
 					__lt0 = c.__prop_name + " " + fmt.Sprint(*c.length)
@@ -588,61 +556,41 @@ func (c *CardInstance) __effect1_unmount() {
 	lifetimeEnd(c.life__inst1)
 }
 
-func (c *CardInstance) __effect1_down() {
-	c.__effect1_desired = []KeyN{}
-	c.__effect1_desired = append(c.__effect1_desired, KeyN{Key: c.__prop_name})
-	for __effect1_i, _ := range c.__effect1_live {
-		__effect1_j := len(c.__effect1_live) - 1 - __effect1_i
-		if __effect1_j >= len(c.__effect1_desired) {
-			c.__effect1_key = c.__effect1_live[__effect1_j]
-			c.__effect1_unmount()
-		} else if c.__effect1_desired[__effect1_j].Key != c.__effect1_live[__effect1_j].Key || c.__effect1_desired[__effect1_j].N != c.__effect1_live[__effect1_j].N {
-			c.__effect1_key = c.__effect1_live[__effect1_j]
-			c.__effect1_unmount()
-		}
-	}
-}
-
-func (c *CardInstance) __effect1_up() {
-	for __effect1_i, __effect1_k := range c.__effect1_desired {
-		if __effect1_i >= len(c.__effect1_live) {
-			c.__effect1_key = __effect1_k
-			c.__effect1_mount()
-		} else if c.__effect1_live[__effect1_i].Key != __effect1_k.Key || c.__effect1_live[__effect1_i].N != __effect1_k.N {
-			c.__effect1_key = __effect1_k
-			c.__effect1_mount()
-		}
-	}
-	c.__effect1_live = c.__effect1_desired
-}
-
 func (c *CardInstance) __effect1_teardown() {
-	for __effect1_ti, _ := range c.__effect1_live {
-		c.__effect1_key = c.__effect1_live[len(c.__effect1_live)-1-__effect1_ti]
+	if c.__effect1_live {
+		c.__effect1_live = false
 		c.__effect1_unmount()
 	}
-	c.__effect1_live = []KeyN{}
 }
 
 func (c *CardInstance) __effects1_settle() {
-	if !c.__effects1_torn {
-		if c.__effects1_settling {
-			c.__effects1_pending = true
-		} else {
-			c.__effects1_settling = true
-			c.__effects1_pending = true
-			c.__effects1_steps = 0
-			for c.__effects1_pending && c.__effects1_steps < 512 {
-				c.__effects1_pending = false
-				c.__effects1_steps = c.__effects1_steps + 1
-				c.__effect1_down()
-				c.__effect1_up()
-			}
-			c.__effects1_settling = false
-			if c.__effects1_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if c.__effects1_torn {
+		return
+	}
+	if c.__effects1_settling {
+		c.__effects1_pending = true
+		return
+	}
+	c.__effects1_settling = true
+	c.__effects1_pending = true
+	__effects1_steps := 0
+	for c.__effects1_pending && __effects1_steps < 512 {
+		c.__effects1_pending = false
+		__effects1_steps = __effects1_steps + 1
+		c.__effect1_next = KeyN{Key: c.__prop_name}
+		if c.__effect1_live && (c.__effect1_key.Key != c.__effect1_next.Key || c.__effect1_key.N != c.__effect1_next.N) {
+			c.__effect1_live = false
+			c.__effect1_unmount()
 		}
+		if !c.__effect1_live {
+			c.__effect1_live = true
+			c.__effect1_key = c.__effect1_next
+			c.__effect1_mount()
+		}
+	}
+	c.__effects1_settling = false
+	if c.__effects1_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -758,19 +706,13 @@ type CardInst struct {
 	Attempt__inst1      int
 	Life__inst1         Lifetime
 	__effect1_key       KeyN
-	__effect1_live      []KeyN
-	__effect1_desired   []KeyN
+	__effect1_live      bool
+	__effect1_next      KeyN
 	__effects1_settling bool
 	__effects1_pending  bool
 	__effects1_torn     bool
-	__effects1_steps    int
 	Text1               cgo.Widget
 	__root              cgo.Widget
-}
-
-type _NamedKey struct {
-	Keyval int
-	Name   string
 }
 
 type Look struct {
@@ -858,18 +800,6 @@ type _GridRows struct {
 	Ends   []int
 }
 
-type _HeardState struct {
-	Hearing bool
-	Key     string
-	Ctrl    bool
-	Alt     bool
-	Shift   bool
-	Meta    bool
-	Editing bool
-	Stopped bool
-	Then    func()
-}
-
 type _ClickState struct {
 	Run func()
 }
@@ -881,10 +811,6 @@ type _LookCssState struct {
 
 type _LooksState struct {
 	Count int
-}
-
-type _KeyState struct {
-	Run func()
 }
 
 type _IconsState struct {
@@ -904,16 +830,14 @@ type snglState struct {
 	asked               int
 	life                Lifetime
 	_attached           []cgo.Widget
-	_heard              _HeardState
 	_holding            bool
 	_started            bool
 	__effect0_key       KeyN
-	__effect0_live      []KeyN
-	__effect0_desired   []KeyN
+	__effect0_live      bool
+	__effect0_next      KeyN
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 	__slot0             []cgo.Widget
 	__anchor0           cgo.Widget
 	__inst1_live        map[string]*CardInst
@@ -1065,32 +989,6 @@ func _appRun(build func()) int {
 
 func lifetimeEnd(life Lifetime) {
 	snglasync.End(life._id)
-}
-
-func _rtKeyHeard() string {
-	h := m._heard
-	if h.Hearing {
-		return h.Key
-	}
-	return ""
-}
-
-func _rtKeyHeld(which int) bool {
-	h := m._heard
-	if h.Hearing {
-		if which == 0 {
-			return h.Ctrl
-		} else if which == 1 {
-			return h.Alt
-		} else if which == 2 {
-			return h.Shift
-		} else if which == 3 {
-			return h.Meta
-		} else if which == 4 {
-			return h.Editing
-		}
-	}
-	return false
 }
 
 func _applyLook(w cgo.Widget, look Look) {
@@ -1751,25 +1649,6 @@ func _boxInsert(parent cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
 		cgo.GtkBoxInsertChildAfter(cgo.PGtkBox(unsafe.Pointer(box)), child, after)
 	}
 	_menuMoved(box, child)
-}
-
-func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
-	k := func(h any) *_KeyState {
-		if v, ok := h.(_KeyState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-key"))
-	if k == nil {
-		return false
-	}
-	outer := m._heard
-	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*k).Run
-	run()
-	stopped := m._heard.Stopped
-	m._heard = outer
-	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
@@ -2556,10 +2435,6 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 }
 
 func _keysWatch(win cgo.Widget) {
-	c := cgo.GtkEventControllerKeyNew()
-	cgo.GtkEventControllerSetPropagationPhase(c, 1)
-	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
-	cgo.GtkWidgetAddController(win, c)
 	b := cgo.GtkEventControllerKeyNew()
 	cgo.GtkEventControllerSetPropagationPhase(b, 2)
 	cgo.ConnectKeyBack(cgo.Pointer(b), "key-pressed", _keysBack, cgo.Pointer(win), 0)
@@ -2968,31 +2843,6 @@ func _anyOnScreen() bool {
 	return false
 }
 
-func _keysPressed(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	win := cgo.Widget(unsafe.Pointer(data))
-	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(win)))
-	if box == nil {
-		return false
-	}
-	editing := false
-	f := cgo.GtkRootGetFocus(cgo.Root(unsafe.Pointer(win)))
-	for f != nil && *f != win {
-		if _composing(*f) {
-			return false
-		}
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkTextViewGetType()) {
-			editing = true
-		}
-		f = cgo.ParentOf(*f)
-	}
-	name := _keyName(keyval, state)
-	if name == "" {
-		return false
-	}
-	return _hear(*box, name, state/4%2 != 0, state/8%2 != 0, state/1%2 != 0, state/268435456%2 != 0 || state/67108864%2 != 0, editing, func() {
-	})
-}
-
 func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
 	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(cgo.Widget(unsafe.Pointer(data)))))
 	if box == nil || keyval != 65307 || (state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0)) {
@@ -3067,53 +2917,6 @@ func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
 	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), key, cgo.Pointer(w))
 }
 
-func _composing(w cgo.Widget) bool {
-	controllers := cgo.GtkWidgetObserveControllers(w)
-	n := int(cgo.GListModelGetNItems(controllers))
-	composing := false
-	i := 0
-	for i < n && !composing {
-		c := cgo.GListModelGetItem(controllers, int(i))
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
-			im := cgo.GtkEventControllerKeyGetImContext(cgo.KeyController(unsafe.Pointer(c)))
-			if im != nil {
-				text := ""
-				text = cgo.GtkImContextGetPreeditString(*im, text, nil, nil)
-				composing = text != ""
-			}
-		}
-		cgo.GObjectUnref(c)
-		i++
-	}
-	cgo.GObjectUnref(cgo.Pointer(controllers))
-	return composing
-}
-
-func _keyName(keyval int, state int) string {
-	for _, k := range []_NamedKey{{Keyval: 65293, Name: "Enter"}, {Keyval: 65421, Name: "Enter"}, {Keyval: 65076, Name: "Enter"}, {Keyval: 65289, Name: "Tab"}, {Keyval: 65417, Name: "Tab"}, {Keyval: 65056, Name: "Tab"}, {Keyval: 65307, Name: "Escape"}, {Keyval: 65288, Name: "Backspace"}, {Keyval: 65535, Name: "Delete"}, {Keyval: 65439, Name: "Delete"}, {Keyval: 65379, Name: "Insert"}, {Keyval: 65438, Name: "Insert"}, {Keyval: 65362, Name: "ArrowUp"}, {Keyval: 65431, Name: "ArrowUp"}, {Keyval: 65364, Name: "ArrowDown"}, {Keyval: 65433, Name: "ArrowDown"}, {Keyval: 65361, Name: "ArrowLeft"}, {Keyval: 65430, Name: "ArrowLeft"}, {Keyval: 65363, Name: "ArrowRight"}, {Keyval: 65432, Name: "ArrowRight"}, {Keyval: 65360, Name: "Home"}, {Keyval: 65429, Name: "Home"}, {Keyval: 65367, Name: "End"}, {Keyval: 65436, Name: "End"}, {Keyval: 65365, Name: "PageUp"}, {Keyval: 65434, Name: "PageUp"}, {Keyval: 65366, Name: "PageDown"}, {Keyval: 65435, Name: "PageDown"}, {Keyval: 65470, Name: "F1"}, {Keyval: 65471, Name: "F2"}, {Keyval: 65472, Name: "F3"}, {Keyval: 65473, Name: "F4"}, {Keyval: 65474, Name: "F5"}, {Keyval: 65475, Name: "F6"}, {Keyval: 65476, Name: "F7"}, {Keyval: 65477, Name: "F8"}, {Keyval: 65478, Name: "F9"}, {Keyval: 65479, Name: "F10"}, {Keyval: 65480, Name: "F11"}, {Keyval: 65481, Name: "F12"}} {
-		if k.Keyval == keyval {
-			return k.Name
-		}
-	}
-	r := int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if r < 32 || r == 127 || r >= 128 && r < 160 || !cgo.GUnicharValidate(int(r)) {
-		return ""
-	}
-	if state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0) {
-		if state/1%2 != 0 {
-			r = int(cgo.GUnicharToupper(int(r)))
-		} else {
-			r = int(cgo.GUnicharTolower(int(r)))
-		}
-	}
-	return func(c int) string {
-		if c < 0 || c > utf8.MaxRune {
-			return string(utf8.RuneError)
-		}
-		return string(rune(c))
-	}(r)
-}
-
 func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	ga := naturals[a] - minimums[a]
 	gb := naturals[b] - minimums[b]
@@ -3142,10 +2945,9 @@ func __effect0_mount() {
 	m.loading = true
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text3)), fmt.Sprint(m.loading))
 	m.life = Lifetime{_id: snglasync.Begin()}
-	__async_arg0 := __effect0_mount_key.Key
 	__async_arg1 := m.life
 	go func() {
-		r := lookup(__async_arg0, __async_arg1)
+		r := lookup(__effect0_mount_key.Key, __async_arg1)
 		snglPost(func() {
 			if mine != m.attempt || __effect0_mount_key.Key != m.name || __effect0_mount_key.N != m.refreshes {
 				return
@@ -3173,14 +2975,13 @@ func __effect0_mount() {
 				cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text4)), __lt2)
 			default:
 				got := r.Failed
-				__held_failure := func(_p1 *Failure) *Failure {
+				m.failure = func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
-				m.failure = __held_failure
 				var __lt3 string
 				if m.failure != nil {
 					__lt3 = (*m.failure).Message
@@ -3198,61 +2999,41 @@ func __effect0_unmount() {
 	lifetimeEnd(m.life)
 }
 
-func __effect0_down() {
-	m.__effect0_desired = []KeyN{}
-	m.__effect0_desired = append(m.__effect0_desired, KeyN{Key: m.name, N: m.refreshes})
-	for __effect0_i, _ := range m.__effect0_live {
-		__effect0_j := len(m.__effect0_live) - 1 - __effect0_i
-		if __effect0_j >= len(m.__effect0_desired) {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			__effect0_unmount()
-		} else if m.__effect0_desired[__effect0_j].Key != m.__effect0_live[__effect0_j].Key || m.__effect0_desired[__effect0_j].N != m.__effect0_live[__effect0_j].N {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			__effect0_unmount()
-		}
-	}
-}
-
-func __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
-			__effect0_mount()
-		} else if m.__effect0_live[__effect0_i].Key != __effect0_k.Key || m.__effect0_live[__effect0_i].N != __effect0_k.N {
-			m.__effect0_key = __effect0_k
-			__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func __effect0_teardown() {
-	for __effect0_ti, _ := range m.__effect0_live {
-		m.__effect0_key = m.__effect0_live[len(m.__effect0_live)-1-__effect0_ti]
+	if m.__effect0_live {
+		m.__effect0_live = false
 		__effect0_unmount()
 	}
-	m.__effect0_live = []KeyN{}
 }
 
 func __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				__effect0_down()
-				__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if m.__effects0_torn {
+		return
+	}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		m.__effect0_next = KeyN{Key: m.name, N: m.refreshes}
+		if m.__effect0_live && (m.__effect0_key.Key != m.__effect0_next.Key || m.__effect0_key.N != m.__effect0_next.N) {
+			m.__effect0_live = false
+			__effect0_unmount()
 		}
+		if !m.__effect0_live {
+			m.__effect0_live = true
+			m.__effect0_key = m.__effect0_next
+			__effect0_mount()
+		}
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -3329,15 +3110,6 @@ func __renderSlot0(parent cgo.Widget) {
 	}
 }
 
-func app1_key_handler() {
-	_rtKeyHeard()
-	_rtKeyHeld(0)
-	_rtKeyHeld(1)
-	_rtKeyHeld(2)
-	_rtKeyHeld(3)
-	_rtKeyHeld(4)
-}
-
 func app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	_rtToplevelSetVisible(m.app1, m.visible)
@@ -3358,7 +3130,7 @@ func button3_clicked_handler() {
 }
 
 func card__new(name string) *CardInst {
-	__self := &CardInst{__prop_name: name, __effect1_live: []KeyN{}, __effect1_desired: []KeyN{}}
+	__self := &CardInst{__prop_name: name}
 	var __lt2 string
 	if __self.Length != nil {
 		__lt2 = __self.__prop_name + " " + fmt.Sprint(*__self.Length)
@@ -3380,10 +3152,9 @@ func card__effect1_mount(__self *CardInst) {
 	__self.Attempt__inst1++
 	mine := __self.Attempt__inst1
 	__self.Life__inst1 = Lifetime{_id: snglasync.Begin()}
-	__async_arg2 := __effect1_mount_key.Key
 	__async_arg3 := __self.Life__inst1
 	go func() {
-		r := lookup(__async_arg2, __async_arg3)
+		r := lookup(__effect1_mount_key.Key, __async_arg3)
 		snglPost(func() {
 			if mine != __self.Attempt__inst1 || __effect1_mount_key.Key != __self.__prop_name || __effect1_mount_key.N != 0 {
 				return
@@ -3391,8 +3162,7 @@ func card__effect1_mount(__self *CardInst) {
 			switch {
 			case r.tag == 0:
 				got := r.Ok
-				__held_value := snglSome(got)
-				__self.Length = __held_value
+				__self.Length = snglSome(got)
 				var __lt0 string
 				if __self.Length != nil {
 					__lt0 = __self.__prop_name + " " + fmt.Sprint(*__self.Length)
@@ -3411,61 +3181,41 @@ func card__effect1_unmount(__self *CardInst) {
 	lifetimeEnd(__self.Life__inst1)
 }
 
-func card__effect1_down(__self *CardInst) {
-	__self.__effect1_desired = []KeyN{}
-	__self.__effect1_desired = append(__self.__effect1_desired, KeyN{Key: __self.__prop_name})
-	for __effect1_i, _ := range __self.__effect1_live {
-		__effect1_j := len(__self.__effect1_live) - 1 - __effect1_i
-		if __effect1_j >= len(__self.__effect1_desired) {
-			__self.__effect1_key = __self.__effect1_live[__effect1_j]
-			card__effect1_unmount(__self)
-		} else if __self.__effect1_desired[__effect1_j].Key != __self.__effect1_live[__effect1_j].Key || __self.__effect1_desired[__effect1_j].N != __self.__effect1_live[__effect1_j].N {
-			__self.__effect1_key = __self.__effect1_live[__effect1_j]
-			card__effect1_unmount(__self)
-		}
-	}
-}
-
-func card__effect1_up(__self *CardInst) {
-	for __effect1_i, __effect1_k := range __self.__effect1_desired {
-		if __effect1_i >= len(__self.__effect1_live) {
-			__self.__effect1_key = __effect1_k
-			card__effect1_mount(__self)
-		} else if __self.__effect1_live[__effect1_i].Key != __effect1_k.Key || __self.__effect1_live[__effect1_i].N != __effect1_k.N {
-			__self.__effect1_key = __effect1_k
-			card__effect1_mount(__self)
-		}
-	}
-	__self.__effect1_live = __self.__effect1_desired
-}
-
 func card__effect1_teardown(__self *CardInst) {
-	for __effect1_ti, _ := range __self.__effect1_live {
-		__self.__effect1_key = __self.__effect1_live[len(__self.__effect1_live)-1-__effect1_ti]
+	if __self.__effect1_live {
+		__self.__effect1_live = false
 		card__effect1_unmount(__self)
 	}
-	__self.__effect1_live = []KeyN{}
 }
 
 func card__effects1_settle(__self *CardInst) {
-	if !__self.__effects1_torn {
-		if __self.__effects1_settling {
-			__self.__effects1_pending = true
-		} else {
-			__self.__effects1_settling = true
-			__self.__effects1_pending = true
-			__self.__effects1_steps = 0
-			for __self.__effects1_pending && __self.__effects1_steps < 512 {
-				__self.__effects1_pending = false
-				__self.__effects1_steps = __self.__effects1_steps + 1
-				card__effect1_down(__self)
-				card__effect1_up(__self)
-			}
-			__self.__effects1_settling = false
-			if __self.__effects1_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if __self.__effects1_torn {
+		return
+	}
+	if __self.__effects1_settling {
+		__self.__effects1_pending = true
+		return
+	}
+	__self.__effects1_settling = true
+	__self.__effects1_pending = true
+	__effects1_steps := 0
+	for __self.__effects1_pending && __effects1_steps < 512 {
+		__self.__effects1_pending = false
+		__effects1_steps = __effects1_steps + 1
+		__self.__effect1_next = KeyN{Key: __self.__prop_name}
+		if __self.__effect1_live && (__self.__effect1_key.Key != __self.__effect1_next.Key || __self.__effect1_key.N != __self.__effect1_next.N) {
+			__self.__effect1_live = false
+			card__effect1_unmount(__self)
 		}
+		if !__self.__effect1_live {
+			__self.__effect1_live = true
+			__self.__effect1_key = __self.__effect1_next
+			card__effect1_mount(__self)
+		}
+	}
+	__self.__effects1_settling = false
+	if __self.__effects1_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -3507,17 +3257,14 @@ func snglInit() {
 	m.asked = -1
 	m.life = Lifetime{}
 	m._attached = []cgo.Widget{}
-	m._heard = _HeardState{Then: func() {
-	}}
 	m._holding = false
 	m._started = false
 	m.__effect0_key = KeyN{}
-	m.__effect0_live = []KeyN{}
-	m.__effect0_desired = []KeyN{}
+	m.__effect0_live = false
+	m.__effect0_next = KeyN{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__slot0 = []cgo.Widget{}
 	m.__inst1_live = map[string]*CardInst{}
 	m.__rendering0 = false
@@ -3528,7 +3275,6 @@ func snglBuild() {
 	m.app1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.app1, "")
 	_rtToplevelSetVisible(m.app1, m.visible)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
 	_rtToplevelOnVisible(m.app1, app1_visible_handler)
 	var __lt0 string
 	if m.length != nil {
@@ -3598,6 +3344,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:5b9ea6189a53266fb717726d66bda983
+pass sha256:387138498c3838d14ddf8946b25db29b
 -- run/go/gtk4 --
-pass sha256:59f07c904ea2e0e24aa5f4b8ff6731e7
+pass sha256:c8f91da1b013277d8c6a69c11a6e3318

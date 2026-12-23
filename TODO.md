@@ -273,8 +273,9 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [ ] Don't write an input's value back into the widget that just produced it. On html this
   drives most of the four listeners per input and the mark/commit helpers
   (`lib/platform/html/html.sngl:613`). On gtk4 it is about 50 lines of effect machinery per
-  `:value`, a 512-pass settle loop per keystroke (`gtk4.sngl:4747`). A single-key effect
-  with no list could lower to a compare-and-set at its write sites.
+  `:value` (`gtk4.sngl:4747`).
+- [X] An effect no loop repeats is a flag and its key rather than lists of them, and a scope
+  nothing settles again settles without a guard or a loop.
 - [ ] gtk4/win32: read the entry's text once per keystroke, not twice
   (`gtk4.sngl:4734`); `Commit__inst0` re-sets what the changed handler just set.
 - [ ] A derived expression (`"Hello, " + name + "!"`) is written at every write site; emit

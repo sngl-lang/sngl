@@ -986,6 +986,20 @@ The general things it needed, each of its own:
   the brackets the teardown had let go of wanted and mounted them again: a
   second request, and a render into the box the destroy had freed, which
   crashed gtk4 (`cmd/sngl/testdata/async_query_destroyed_instance_runs.txt`).
+- **A bracket no loop repeats is a flag, not a list** (`singleHalves`): there
+  is one or none, so what runs is `__effectN_live` and the key it runs under.
+  The key is still read once a pass into `__effectN_next`, ahead of every
+  handler, because an unmount or another bracket's mount may write it and the
+  interpreter describes the whole tree before it begins anything; it is a local
+  where no handler runs first. A constant key is written where the handler
+  reads it. An `@update` keeps the list form, since its report reads the key
+  var (`testdata/effect_one_bracket.txtar`).
+- **A scope nothing settles again has no guard** (`effectGroup.called`): where
+  no write and no prop's setter calls the settle, it begins what the scope
+  describes and that is all (`testdata/effect_settled_once.txtar`). The guard is
+  kept for any other, even one whose handlers write nothing: a native may raise
+  an event as it runs, as setting an entry's text does, and that handler's
+  settle is what the guard holds back.
 - **A bracket under a `for` is its copy's** (`copyPaths`): beside the keys a
   settle describes, the lowering keeps the loops' indices of the copy each is
   the bracket of, and matches the last pass's to this one's by that, as the

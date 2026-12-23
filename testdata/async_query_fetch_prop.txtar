@@ -222,9 +222,6 @@ func (m *Model) __snglTeardown() {
 	m.__inst0_live = map[string]*__query_state0Instance{}
 }
 
-func (m *Model) app1_closed_handler() {
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
@@ -272,7 +269,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	__snglBuilding++
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.vbox1 = fynelayout.NewVBox()
 	m.__renderSlot0(m.vbox1)
@@ -299,12 +295,11 @@ type __query_state0Instance struct {
 	attempt             int
 	life                Lifetime
 	__effect0_key       KeyN
-	__effect0_live      []KeyN
-	__effect0_desired   []KeyN
+	__effect0_live      bool
+	__effect0_next      KeyN
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 }
 
 func new__query_state0Instance(__model *Model, __a_on string, __a_fetch func(string, Lifetime) ResultInt, __a_load func(int)) *__query_state0Instance {
@@ -316,12 +311,11 @@ func new__query_state0Instance(__model *Model, __a_on string, __a_fetch func(str
 	c.attempt = 0
 	c.life = Lifetime{}
 	c.__effect0_key = KeyN{}
-	c.__effect0_live = []KeyN{}
-	c.__effect0_desired = []KeyN{}
+	c.__effect0_live = false
+	c.__effect0_next = KeyN{}
 	c.__effects0_settling = false
 	c.__effects0_pending = false
 	c.__effects0_torn = false
-	c.__effects0_steps = 0
 	__snglMountAfterBuild(c.__effects0_settle)
 	c.Root = fynelayout.Nothing()
 	return c
@@ -333,10 +327,9 @@ func (c *__query_state0Instance) __effect0_mount() {
 	mine := c.attempt
 	c.life = Lifetime{_id: snglasync.Begin()}
 	__async_arg0 := c.__prop_fetch
-	__async_arg1 := __effect0_mount_key.Key
 	__async_arg2 := c.life
 	go func() {
-		r := __async_arg0(__async_arg1, __async_arg2)
+		r := __async_arg0(__effect0_mount_key.Key, __async_arg2)
 		__snglDo(func() {
 			if mine != c.attempt || __effect0_mount_key.Key != c.__prop_on || __effect0_mount_key.N != 0 {
 				return
@@ -356,61 +349,41 @@ func (c *__query_state0Instance) __effect0_unmount() {
 	lifetimeEnd(c.life)
 }
 
-func (c *__query_state0Instance) __effect0_down() {
-	c.__effect0_desired = []KeyN{}
-	c.__effect0_desired = append(c.__effect0_desired, KeyN{Key: c.__prop_on})
-	for __effect0_i, _ := range c.__effect0_live {
-		__effect0_j := len(c.__effect0_live) - 1 - __effect0_i
-		if __effect0_j >= len(c.__effect0_desired) {
-			c.__effect0_key = c.__effect0_live[__effect0_j]
-			c.__effect0_unmount()
-		} else if c.__effect0_desired[__effect0_j].Key != c.__effect0_live[__effect0_j].Key || c.__effect0_desired[__effect0_j].N != c.__effect0_live[__effect0_j].N {
-			c.__effect0_key = c.__effect0_live[__effect0_j]
-			c.__effect0_unmount()
-		}
-	}
-}
-
-func (c *__query_state0Instance) __effect0_up() {
-	for __effect0_i, __effect0_k := range c.__effect0_desired {
-		if __effect0_i >= len(c.__effect0_live) {
-			c.__effect0_key = __effect0_k
-			c.__effect0_mount()
-		} else if c.__effect0_live[__effect0_i].Key != __effect0_k.Key || c.__effect0_live[__effect0_i].N != __effect0_k.N {
-			c.__effect0_key = __effect0_k
-			c.__effect0_mount()
-		}
-	}
-	c.__effect0_live = c.__effect0_desired
-}
-
 func (c *__query_state0Instance) __effect0_teardown() {
-	for __effect0_ti, _ := range c.__effect0_live {
-		c.__effect0_key = c.__effect0_live[len(c.__effect0_live)-1-__effect0_ti]
+	if c.__effect0_live {
+		c.__effect0_live = false
 		c.__effect0_unmount()
 	}
-	c.__effect0_live = []KeyN{}
 }
 
 func (c *__query_state0Instance) __effects0_settle() {
-	if !c.__effects0_torn {
-		if c.__effects0_settling {
-			c.__effects0_pending = true
-		} else {
-			c.__effects0_settling = true
-			c.__effects0_pending = true
-			c.__effects0_steps = 0
-			for c.__effects0_pending && c.__effects0_steps < 512 {
-				c.__effects0_pending = false
-				c.__effects0_steps = c.__effects0_steps + 1
-				c.__effect0_down()
-				c.__effect0_up()
-			}
-			c.__effects0_settling = false
-			if c.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if c.__effects0_torn {
+		return
+	}
+	if c.__effects0_settling {
+		c.__effects0_pending = true
+		return
+	}
+	c.__effects0_settling = true
+	c.__effects0_pending = true
+	__effects0_steps := 0
+	for c.__effects0_pending && __effects0_steps < 512 {
+		c.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		c.__effect0_next = KeyN{Key: c.__prop_on}
+		if c.__effect0_live && (c.__effect0_key.Key != c.__effect0_next.Key || c.__effect0_key.N != c.__effect0_next.N) {
+			c.__effect0_live = false
+			c.__effect0_unmount()
 		}
+		if !c.__effect0_live {
+			c.__effect0_live = true
+			c.__effect0_key = c.__effect0_next
+			c.__effect0_mount()
+		}
+	}
+	c.__effects0_settling = false
+	if c.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -525,18 +498,12 @@ type QueryState0Inst struct {
 	Attempt__inst0      int
 	Life__inst0         Lifetime
 	__effect0_key       KeyN
-	__effect0_live      []KeyN
-	__effect0_desired   []KeyN
+	__effect0_live      bool
+	__effect0_next      KeyN
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 	__root              cgo.Widget
-}
-
-type _NamedKey struct {
-	Keyval int
-	Name   string
 }
 
 type _ToplevelState struct {
@@ -624,22 +591,6 @@ type _GridRows struct {
 	Ends   []int
 }
 
-type _HeardState struct {
-	Hearing bool
-	Key     string
-	Ctrl    bool
-	Alt     bool
-	Shift   bool
-	Meta    bool
-	Editing bool
-	Stopped bool
-	Then    func()
-}
-
-type _KeyState struct {
-	Run func()
-}
-
 type _LookCssState struct {
 	Name string
 	Key  string
@@ -659,7 +610,6 @@ type snglState struct {
 	total          int
 	visible        bool
 	_attached      []cgo.Widget
-	_heard         _HeardState
 	_holding       bool
 	_started       bool
 	__slot0        []cgo.Widget
@@ -796,32 +746,6 @@ func _appRun(build func()) int {
 
 func lifetimeEnd(life Lifetime) {
 	snglasync.End(life._id)
-}
-
-func _rtKeyHeard() string {
-	h := m._heard
-	if h.Hearing {
-		return h.Key
-	}
-	return ""
-}
-
-func _rtKeyHeld(which int) bool {
-	h := m._heard
-	if h.Hearing {
-		if which == 0 {
-			return h.Ctrl
-		} else if which == 1 {
-			return h.Alt
-		} else if which == 2 {
-			return h.Shift
-		} else if which == 3 {
-			return h.Meta
-		} else if which == 4 {
-			return h.Editing
-		}
-	}
-	return false
 }
 
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
@@ -1127,25 +1051,6 @@ func _boxInsert(parent cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
 		cgo.GtkBoxInsertChildAfter(cgo.PGtkBox(unsafe.Pointer(box)), child, after)
 	}
 	_menuMoved(box, child)
-}
-
-func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
-	k := func(h any) *_KeyState {
-		if v, ok := h.(_KeyState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-key"))
-	if k == nil {
-		return false
-	}
-	outer := m._heard
-	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*k).Run
-	run()
-	stopped := m._heard.Stopped
-	m._heard = outer
-	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
@@ -2202,10 +2107,6 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 }
 
 func _keysWatch(win cgo.Widget) {
-	c := cgo.GtkEventControllerKeyNew()
-	cgo.GtkEventControllerSetPropagationPhase(c, 1)
-	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
-	cgo.GtkWidgetAddController(win, c)
 	b := cgo.GtkEventControllerKeyNew()
 	cgo.GtkEventControllerSetPropagationPhase(b, 2)
 	cgo.ConnectKeyBack(cgo.Pointer(b), "key-pressed", _keysBack, cgo.Pointer(win), 0)
@@ -2614,31 +2515,6 @@ func _anyOnScreen() bool {
 	return false
 }
 
-func _keysPressed(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	win := cgo.Widget(unsafe.Pointer(data))
-	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(win)))
-	if box == nil {
-		return false
-	}
-	editing := false
-	f := cgo.GtkRootGetFocus(cgo.Root(unsafe.Pointer(win)))
-	for f != nil && *f != win {
-		if _composing(*f) {
-			return false
-		}
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkTextViewGetType()) {
-			editing = true
-		}
-		f = cgo.ParentOf(*f)
-	}
-	name := _keyName(keyval, state)
-	if name == "" {
-		return false
-	}
-	return _hear(*box, name, state/4%2 != 0, state/8%2 != 0, state/1%2 != 0, state/268435456%2 != 0 || state/67108864%2 != 0, editing, func() {
-	})
-}
-
 func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
 	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(cgo.Widget(unsafe.Pointer(data)))))
 	if box == nil || keyval != 65307 || (state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0)) {
@@ -2711,53 +2587,6 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		i--
 	}
 	return sizes
-}
-
-func _composing(w cgo.Widget) bool {
-	controllers := cgo.GtkWidgetObserveControllers(w)
-	n := int(cgo.GListModelGetNItems(controllers))
-	composing := false
-	i := 0
-	for i < n && !composing {
-		c := cgo.GListModelGetItem(controllers, int(i))
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
-			im := cgo.GtkEventControllerKeyGetImContext(cgo.KeyController(unsafe.Pointer(c)))
-			if im != nil {
-				text := ""
-				text = cgo.GtkImContextGetPreeditString(*im, text, nil, nil)
-				composing = text != ""
-			}
-		}
-		cgo.GObjectUnref(c)
-		i++
-	}
-	cgo.GObjectUnref(cgo.Pointer(controllers))
-	return composing
-}
-
-func _keyName(keyval int, state int) string {
-	for _, k := range []_NamedKey{{Keyval: 65293, Name: "Enter"}, {Keyval: 65421, Name: "Enter"}, {Keyval: 65076, Name: "Enter"}, {Keyval: 65289, Name: "Tab"}, {Keyval: 65417, Name: "Tab"}, {Keyval: 65056, Name: "Tab"}, {Keyval: 65307, Name: "Escape"}, {Keyval: 65288, Name: "Backspace"}, {Keyval: 65535, Name: "Delete"}, {Keyval: 65439, Name: "Delete"}, {Keyval: 65379, Name: "Insert"}, {Keyval: 65438, Name: "Insert"}, {Keyval: 65362, Name: "ArrowUp"}, {Keyval: 65431, Name: "ArrowUp"}, {Keyval: 65364, Name: "ArrowDown"}, {Keyval: 65433, Name: "ArrowDown"}, {Keyval: 65361, Name: "ArrowLeft"}, {Keyval: 65430, Name: "ArrowLeft"}, {Keyval: 65363, Name: "ArrowRight"}, {Keyval: 65432, Name: "ArrowRight"}, {Keyval: 65360, Name: "Home"}, {Keyval: 65429, Name: "Home"}, {Keyval: 65367, Name: "End"}, {Keyval: 65436, Name: "End"}, {Keyval: 65365, Name: "PageUp"}, {Keyval: 65434, Name: "PageUp"}, {Keyval: 65366, Name: "PageDown"}, {Keyval: 65435, Name: "PageDown"}, {Keyval: 65470, Name: "F1"}, {Keyval: 65471, Name: "F2"}, {Keyval: 65472, Name: "F3"}, {Keyval: 65473, Name: "F4"}, {Keyval: 65474, Name: "F5"}, {Keyval: 65475, Name: "F6"}, {Keyval: 65476, Name: "F7"}, {Keyval: 65477, Name: "F8"}, {Keyval: 65478, Name: "F9"}, {Keyval: 65479, Name: "F10"}, {Keyval: 65480, Name: "F11"}, {Keyval: 65481, Name: "F12"}} {
-		if k.Keyval == keyval {
-			return k.Name
-		}
-	}
-	r := int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if r < 32 || r == 127 || r >= 128 && r < 160 || !cgo.GUnicharValidate(int(r)) {
-		return ""
-	}
-	if state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0) {
-		if state/1%2 != 0 {
-			r = int(cgo.GUnicharToupper(int(r)))
-		} else {
-			r = int(cgo.GUnicharTolower(int(r)))
-		}
-	}
-	return func(c int) string {
-		if c < 0 || c > utf8.MaxRune {
-			return string(utf8.RuneError)
-		}
-		return string(rune(c))
-	}(r)
 }
 
 func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
@@ -2851,15 +2680,6 @@ func __snglTeardown() {
 	m.__inst1_live = map[string]*QueryState0Inst{}
 }
 
-func app1_key_handler() {
-	_rtKeyHeard()
-	_rtKeyHeld(0)
-	_rtKeyHeld(1)
-	_rtKeyHeld(2)
-	_rtKeyHeld(3)
-	_rtKeyHeld(4)
-}
-
 func app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	_rtToplevelSetVisible(m.app1, m.visible)
@@ -2871,7 +2691,7 @@ func button1_clicked_handler() {
 }
 
 func __query_state0__new(on string, fetch func(string, Lifetime) ResultInt, load func(int)) *QueryState0Inst {
-	__self := &QueryState0Inst{__prop_on: on, __prop_fetch: fetch, __prop_load: load, __effect0_live: []KeyN{}, __effect0_desired: []KeyN{}}
+	__self := &QueryState0Inst{__prop_on: on, __prop_fetch: fetch, __prop_load: load}
 	__self.__root = _rtContents()
 	__query_state0__effects0_settle(__self)
 	return __self
@@ -2883,10 +2703,9 @@ func __query_state0__effect0_mount(__self *QueryState0Inst) {
 	mine := __self.Attempt__inst0
 	__self.Life__inst0 = Lifetime{_id: snglasync.Begin()}
 	__async_arg0 := __self.__prop_fetch
-	__async_arg1 := __effect0_mount_key.Key
 	__async_arg2 := __self.Life__inst0
 	go func() {
-		r := __async_arg0(__async_arg1, __async_arg2)
+		r := __async_arg0(__effect0_mount_key.Key, __async_arg2)
 		snglPost(func() {
 			if mine != __self.Attempt__inst0 || __effect0_mount_key.Key != __self.__prop_on || __effect0_mount_key.N != 0 {
 				return
@@ -2906,61 +2725,41 @@ func __query_state0__effect0_unmount(__self *QueryState0Inst) {
 	lifetimeEnd(__self.Life__inst0)
 }
 
-func __query_state0__effect0_down(__self *QueryState0Inst) {
-	__self.__effect0_desired = []KeyN{}
-	__self.__effect0_desired = append(__self.__effect0_desired, KeyN{Key: __self.__prop_on})
-	for __effect0_i, _ := range __self.__effect0_live {
-		__effect0_j := len(__self.__effect0_live) - 1 - __effect0_i
-		if __effect0_j >= len(__self.__effect0_desired) {
-			__self.__effect0_key = __self.__effect0_live[__effect0_j]
-			__query_state0__effect0_unmount(__self)
-		} else if __self.__effect0_desired[__effect0_j].Key != __self.__effect0_live[__effect0_j].Key || __self.__effect0_desired[__effect0_j].N != __self.__effect0_live[__effect0_j].N {
-			__self.__effect0_key = __self.__effect0_live[__effect0_j]
-			__query_state0__effect0_unmount(__self)
-		}
-	}
-}
-
-func __query_state0__effect0_up(__self *QueryState0Inst) {
-	for __effect0_i, __effect0_k := range __self.__effect0_desired {
-		if __effect0_i >= len(__self.__effect0_live) {
-			__self.__effect0_key = __effect0_k
-			__query_state0__effect0_mount(__self)
-		} else if __self.__effect0_live[__effect0_i].Key != __effect0_k.Key || __self.__effect0_live[__effect0_i].N != __effect0_k.N {
-			__self.__effect0_key = __effect0_k
-			__query_state0__effect0_mount(__self)
-		}
-	}
-	__self.__effect0_live = __self.__effect0_desired
-}
-
 func __query_state0__effect0_teardown(__self *QueryState0Inst) {
-	for __effect0_ti, _ := range __self.__effect0_live {
-		__self.__effect0_key = __self.__effect0_live[len(__self.__effect0_live)-1-__effect0_ti]
+	if __self.__effect0_live {
+		__self.__effect0_live = false
 		__query_state0__effect0_unmount(__self)
 	}
-	__self.__effect0_live = []KeyN{}
 }
 
 func __query_state0__effects0_settle(__self *QueryState0Inst) {
-	if !__self.__effects0_torn {
-		if __self.__effects0_settling {
-			__self.__effects0_pending = true
-		} else {
-			__self.__effects0_settling = true
-			__self.__effects0_pending = true
-			__self.__effects0_steps = 0
-			for __self.__effects0_pending && __self.__effects0_steps < 512 {
-				__self.__effects0_pending = false
-				__self.__effects0_steps = __self.__effects0_steps + 1
-				__query_state0__effect0_down(__self)
-				__query_state0__effect0_up(__self)
-			}
-			__self.__effects0_settling = false
-			if __self.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if __self.__effects0_torn {
+		return
+	}
+	if __self.__effects0_settling {
+		__self.__effects0_pending = true
+		return
+	}
+	__self.__effects0_settling = true
+	__self.__effects0_pending = true
+	__effects0_steps := 0
+	for __self.__effects0_pending && __effects0_steps < 512 {
+		__self.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		__self.__effect0_next = KeyN{Key: __self.__prop_on}
+		if __self.__effect0_live && (__self.__effect0_key.Key != __self.__effect0_next.Key || __self.__effect0_key.N != __self.__effect0_next.N) {
+			__self.__effect0_live = false
+			__query_state0__effect0_unmount(__self)
 		}
+		if !__self.__effect0_live {
+			__self.__effect0_live = true
+			__self.__effect0_key = __self.__effect0_next
+			__query_state0__effect0_mount(__self)
+		}
+	}
+	__self.__effects0_settling = false
+	if __self.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -2998,8 +2797,6 @@ func snglInit() {
 	m.total = 0
 	m.visible = true
 	m._attached = []cgo.Widget{}
-	m._heard = _HeardState{Then: func() {
-	}}
 	m._holding = false
 	m._started = false
 	m.__slot0 = []cgo.Widget{}
@@ -3012,7 +2809,6 @@ func snglBuild() {
 	m.app1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.app1, "")
 	_rtToplevelSetVisible(m.app1, m.visible)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
 	_rtToplevelOnVisible(m.app1, app1_visible_handler)
 	m.vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox1)), cgo.CGtkOrientation(1))
@@ -3055,6 +2851,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:7fd718e0221d31442c4ce3832f7297e0
+pass sha256:074248c6642a3567a4db19f169cca8d5
 -- run/go/gtk4 --
-pass sha256:a4afa4782f55c54ffe1da5df7e7e0aa8
+pass sha256:e2289e6984fc54e2c904403a5fcfee5a

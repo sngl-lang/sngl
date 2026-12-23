@@ -117,11 +117,11 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	todos__inst0        []Todo
-	saved__inst0        int
-	n__inst0            int
-	log__inst0          []string
-	visible__inst0      bool
+	todos               []Todo
+	saved               int
+	n                   int
+	log                 []string
+	visible             bool
 	__effect0_key       []Todo
 	__effect0_dirty     bool
 	__effect1_key       int
@@ -131,7 +131,6 @@ type modelState struct {
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 	__focusID           int
 
 	__clicks      tui.Clicks[snglStop]
@@ -141,11 +140,11 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.todos__inst0 = []Todo{}
-	m.saved__inst0 = 0
-	m.n__inst0 = 0
-	m.log__inst0 = []string{}
-	m.visible__inst0 = true
+	m.todos = []Todo{}
+	m.saved = 0
+	m.n = 0
+	m.log = []string{}
+	m.visible = true
 	m.__effect0_key = []Todo{}
 	m.__effect0_dirty = false
 	m.__effect1_key = 0
@@ -155,7 +154,6 @@ func New() Model {
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__focusID = 0
 	m.__effects0_settle()
 	return m
@@ -167,35 +165,35 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) addTwo__inst0() {
-	m.todos__inst0 = append(m.todos__inst0, Todo{Title: "a"})
+func (m *Model) addTwo() {
+	m.todos = append(m.todos, Todo{Title: "a"})
 	m.__effect0_dirty = true
-	m.todos__inst0 = append(m.todos__inst0, Todo{Title: "b"})
+	m.todos = append(m.todos, Todo{Title: "b"})
 	m.__effect0_dirty = true
 	m.__effects0_settle()
 }
 
 func (m *Model) __effect0_update() {
-	m.saved__inst0 = len(m.__effect0_key)
+	m.saved = len(m.__effect0_key)
 }
 
 func (m *Model) __effect1_mount() {
-	m.log__inst0 = append(m.log__inst0, "mount "+fmt.Sprint(m.__effect1_key))
+	m.log = append(m.log, "mount "+fmt.Sprint(m.__effect1_key))
 }
 
 func (m *Model) __effect1_unmount() {
-	m.log__inst0 = append(m.log__inst0, "unmount "+fmt.Sprint(m.__effect1_key))
+	m.log = append(m.log, "unmount "+fmt.Sprint(m.__effect1_key))
 }
 
 func (m *Model) __effect1_update() {
-	m.log__inst0 = append(m.log__inst0, "update "+fmt.Sprint(m.__effect1_key))
+	m.log = append(m.log, "update "+fmt.Sprint(m.__effect1_key))
 }
 
 func (m *Model) __effect1_down() {
 	m.__effect1_desired = []int{}
-	m.__effect1_desired = append(m.__effect1_desired, m.n__inst0)
+	m.__effect1_desired = append(m.__effect1_desired, m.n)
 	for __effect1_i, _ := range m.__effect1_live {
-		var __effect1_j int = len(m.__effect1_live) - 1 - __effect1_i
+		__effect1_j := len(m.__effect1_live) - 1 - __effect1_i
 		if __effect1_j >= len(m.__effect1_desired) {
 			m.__effect1_key = m.__effect1_live[__effect1_j]
 			m.__effect1_unmount()
@@ -228,34 +226,35 @@ func (m *Model) __effect1_teardown() {
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				if m.__effect0_dirty {
-					m.__effect0_dirty = false
-					m.__effect0_key = m.todos__inst0
-					m.__effect0_update()
-				}
-				if m.__effect1_dirty {
-					m.__effect1_dirty = false
-					m.__effect1_key = m.n__inst0
-					m.__effect1_update()
-				}
-				m.__effect1_down()
-				m.__effect1_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if m.__effects0_torn {
+		return
+	}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		if m.__effect0_dirty {
+			m.__effect0_dirty = false
+			m.__effect0_key = m.todos
+			m.__effect0_update()
 		}
+		if m.__effect1_dirty {
+			m.__effect1_dirty = false
+			m.__effect1_key = m.n
+			m.__effect1_update()
+		}
+		m.__effect1_down()
+		m.__effect1_up()
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -267,7 +266,7 @@ func (m *Model) __snglTeardown() {
 func (m *Model) __focusNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
 }
@@ -275,84 +274,9 @@ func (m *Model) __focusNext() {
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
-}
-
-func (m Model) Todos__inst0() []Todo {
-	return m.todos__inst0
-}
-
-func (m Model) SetTodos__inst0(v []Todo) Model {
-	m.todos__inst0 = v
-	return m
-}
-
-type setTodos__inst0Msg struct{ value []Todo }
-
-func SetTodos__inst0Cmd(v []Todo) tea.Cmd {
-	return func() tea.Msg { return setTodos__inst0Msg{value: v} }
-}
-
-func (m Model) Saved__inst0() int {
-	return m.saved__inst0
-}
-
-func (m Model) SetSaved__inst0(v int) Model {
-	m.saved__inst0 = v
-	return m
-}
-
-type setSaved__inst0Msg struct{ value int }
-
-func SetSaved__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setSaved__inst0Msg{value: v} }
-}
-
-func (m Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m Model) SetN__inst0(v int) Model {
-	m.n__inst0 = v
-	return m
-}
-
-type setN__inst0Msg struct{ value int }
-
-func SetN__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst0Msg{value: v} }
-}
-
-func (m Model) Log__inst0() []string {
-	return m.log__inst0
-}
-
-func (m Model) SetLog__inst0(v []string) Model {
-	m.log__inst0 = v
-	return m
-}
-
-type setLog__inst0Msg struct{ value []string }
-
-func SetLog__inst0Cmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setLog__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -364,16 +288,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setTodos__inst0Msg:
-		m = m.SetTodos__inst0(msg.value)
-	case setSaved__inst0Msg:
-		m = m.SetSaved__inst0(msg.value)
-	case setN__inst0Msg:
-		m = m.SetN__inst0(msg.value)
-	case setLog__inst0Msg:
-		m = m.SetLog__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -386,21 +300,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.addTwo__inst0()
+			m.addTwo()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.n__inst0 += 1
+			m.n++
 			m.__effect1_dirty = true
 			m.__effects0_settle()
 		}
@@ -424,7 +333,7 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		var part0Parts []string
 		var part0Part_0 string
 		part0Part_0Focused := m.__focusID == 0
@@ -437,7 +346,7 @@ func (m Model) View() tea.View {
 		part0Part_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0Part_0)
 		part0Parts = append(part0Parts, part0Part_0)
 		var part0Part_1 string
-		part0Part_1Text := fmt.Sprint(m.saved__inst0)
+		part0Part_1Text := fmt.Sprint(m.saved)
 		part0Part_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_1Text).Render(part0Part_1Text)
 		part0Parts = append(part0Parts, part0Part_1)
 		var part0Part_2 string
@@ -451,7 +360,7 @@ func (m Model) View() tea.View {
 		part0Part_2 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0Part_2)
 		part0Parts = append(part0Parts, part0Part_2)
 		var part0Part_3 string
-		part0Part_3Text := strings.Join(m.log__inst0, ",")
+		part0Part_3Text := strings.Join(m.log, ",")
 		part0Part_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_3Text).Render(part0Part_3Text)
 		part0Parts = append(part0Parts, part0Part_3)
 		part0 = tui.Spaced(false, lipgloss.Left, 0, part0Parts...)
@@ -501,11 +410,11 @@ type Todo struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	todos__inst0        []Todo
-	saved__inst0        int
-	n__inst0            int
-	log__inst0          []string
-	visible__inst0      bool
+	todos               []Todo
+	saved               int
+	n                   int
+	log                 []string
+	visible             bool
 	__effect0_key       []Todo
 	__effect0_dirty     bool
 	__effect1_key       int
@@ -515,24 +424,23 @@ type Model struct {
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 
-	__n0    *fynelayout.Toplevel
-	__n3    *fynelayout.Button
-	__n1    *widget.Label
-	__n4    *fynelayout.Button
-	__n2    *widget.Label
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
+	text1   *widget.Label
+	button2 *fynelayout.Button
+	text2   *widget.Label
 	__built bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.todos__inst0 = []Todo{}
-	m.saved__inst0 = 0
-	m.n__inst0 = 0
-	m.log__inst0 = []string{}
-	m.visible__inst0 = true
+	m.todos = []Todo{}
+	m.saved = 0
+	m.n = 0
+	m.log = []string{}
+	m.visible = true
 	m.__effect0_key = []Todo{}
 	m.__effect0_dirty = false
 	m.__effect1_key = 0
@@ -542,43 +450,42 @@ func New() *Model {
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	return m
 }
 
-func (m *Model) addTwo__inst0() {
-	m.todos__inst0 = append(m.todos__inst0, Todo{Title: "a"})
+func (m *Model) addTwo() {
+	m.todos = append(m.todos, Todo{Title: "a"})
 	m.__effect0_dirty = true
-	m.todos__inst0 = append(m.todos__inst0, Todo{Title: "b"})
+	m.todos = append(m.todos, Todo{Title: "b"})
 	m.__effect0_dirty = true
 	m.__effects0_settle()
 }
 
 func (m *Model) __effect0_update() {
-	m.saved__inst0 = len(m.__effect0_key)
-	m.__n1.SetText(fmt.Sprint(m.saved__inst0))
+	m.saved = len(m.__effect0_key)
+	m.text1.SetText(fmt.Sprint(m.saved))
 }
 
 func (m *Model) __effect1_mount() {
-	m.log__inst0 = append(m.log__inst0, "mount "+fmt.Sprint(m.__effect1_key))
-	m.__n2.SetText(strings.Join(m.log__inst0, ","))
+	m.log = append(m.log, "mount "+fmt.Sprint(m.__effect1_key))
+	m.text2.SetText(strings.Join(m.log, ","))
 }
 
 func (m *Model) __effect1_unmount() {
-	m.log__inst0 = append(m.log__inst0, "unmount "+fmt.Sprint(m.__effect1_key))
-	m.__n2.SetText(strings.Join(m.log__inst0, ","))
+	m.log = append(m.log, "unmount "+fmt.Sprint(m.__effect1_key))
+	m.text2.SetText(strings.Join(m.log, ","))
 }
 
 func (m *Model) __effect1_update() {
-	m.log__inst0 = append(m.log__inst0, "update "+fmt.Sprint(m.__effect1_key))
-	m.__n2.SetText(strings.Join(m.log__inst0, ","))
+	m.log = append(m.log, "update "+fmt.Sprint(m.__effect1_key))
+	m.text2.SetText(strings.Join(m.log, ","))
 }
 
 func (m *Model) __effect1_down() {
 	m.__effect1_desired = []int{}
-	m.__effect1_desired = append(m.__effect1_desired, m.n__inst0)
+	m.__effect1_desired = append(m.__effect1_desired, m.n)
 	for __effect1_i, _ := range m.__effect1_live {
-		var __effect1_j int = len(m.__effect1_live) - 1 - __effect1_i
+		__effect1_j := len(m.__effect1_live) - 1 - __effect1_i
 		if __effect1_j >= len(m.__effect1_desired) {
 			m.__effect1_key = m.__effect1_live[__effect1_j]
 			m.__effect1_unmount()
@@ -611,34 +518,35 @@ func (m *Model) __effect1_teardown() {
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				if m.__effect0_dirty {
-					m.__effect0_dirty = false
-					m.__effect0_key = m.todos__inst0
-					m.__effect0_update()
-				}
-				if m.__effect1_dirty {
-					m.__effect1_dirty = false
-					m.__effect1_key = m.n__inst0
-					m.__effect1_update()
-				}
-				m.__effect1_down()
-				m.__effect1_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if m.__effects0_torn {
+		return
+	}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		if m.__effect0_dirty {
+			m.__effect0_dirty = false
+			m.__effect0_key = m.todos
+			m.__effect0_update()
 		}
+		if m.__effect1_dirty {
+			m.__effect1_dirty = false
+			m.__effect1_key = m.n
+			m.__effect1_update()
+		}
+		m.__effect1_down()
+		m.__effect1_up()
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -647,91 +555,47 @@ func (m *Model) __snglTeardown() {
 	m.__effect1_teardown()
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) button1_click_handler() {
+	m.addTwo()
 }
 
-func (m *Model) __n3_click_handler() {
-	m.addTwo__inst0()
-}
-
-func (m *Model) __n4_click_handler() {
-	m.n__inst0 += 1
+func (m *Model) button2_click_handler() {
+	m.n++
 	m.__effect1_dirty = true
 	m.__effects0_settle()
-}
-
-func (m *Model) Todos__inst0() []Todo {
-	return m.todos__inst0
-}
-
-func (m *Model) SetTodos__inst0(v []Todo) {
-	m.todos__inst0 = v
-}
-
-func (m *Model) Saved__inst0() int {
-	return m.saved__inst0
-}
-
-func (m *Model) SetSaved__inst0(v int) {
-	m.saved__inst0 = v
-}
-
-func (m *Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m *Model) SetN__inst0(v int) {
-	m.n__inst0 = v
-}
-
-func (m *Model) Log__inst0() []string {
-	return m.log__inst0
-}
-
-func (m *Model) SetLog__inst0(v []string) {
-	m.log__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("add")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n0.Add(m.__n3)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(fmt.Sprint(m.saved__inst0))
-	m.__n0.Add(m.__n1)
-	m.__n4 = fynelayout.NewButton("", nil)
-	m.__n4.SetText("bump")
-	m.__n4.OnTapped = m.__n4_click_handler
-	m.__n0.Add(m.__n4)
-	m.__n2 = widget.NewLabel("")
-	m.__n2.SetText(strings.Join(m.log__inst0, ","))
-	m.__n0.Add(m.__n2)
-	fynelayout.AppAttach(m.__n0)
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("add")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(fmt.Sprint(m.saved))
+	m.app1.Add(m.text1)
+	m.button2 = fynelayout.NewButton("", nil)
+	m.button2.SetText("bump")
+	m.button2.OnTapped = m.button2_click_handler
+	m.app1.Add(m.button2)
+	m.text2 = widget.NewLabel("")
+	m.text2.SetText(strings.Join(m.log, ","))
+	m.app1.Add(m.text2)
+	fynelayout.AppAttach(m.app1)
 	m.__effects0_settle()
-	return m.__n0.Container
+	return m.app1.Container
 }
 
 func main() {
@@ -755,7 +619,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -768,8 +631,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.DisposableEffect
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
@@ -782,71 +643,67 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
-    val todos__inst0 = mutableStateListOf<Todo>()
-    var saved__inst0 by mutableStateOf(0)
-    var n__inst0 by mutableStateOf(0)
-    val log__inst0 = mutableStateListOf<String>()
-    var visible__inst0 by mutableStateOf(true)
+internal class MainScreenState {
+    val todos = mutableStateListOf<Todo>()
+    var saved by mutableStateOf(0)
+    var n by mutableStateOf(0)
+    val log = mutableStateListOf<String>()
+    var visible by mutableStateOf(true)
     val __effect0_key = mutableStateListOf<Todo>()
     var __effect0_dirty by mutableStateOf(false)
     var __effect1_key by mutableStateOf(0)
     var __effect1_dirty by mutableStateOf(false)
     var __effects0_settling by mutableStateOf(false)
     var __effects0_pending by mutableStateOf(false)
-    var __effects0_torn by mutableStateOf(false)
-    var __effects0_steps by mutableStateOf(0)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun addTwo__inst0() {
-        todos__inst0.add(Todo(title = "a"))
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun addTwo() {
+        todos.add(Todo(title = "a"))
         __effect0_dirty = true
-        todos__inst0.add(Todo(title = "b"))
+        todos.add(Todo(title = "b"))
         __effect0_dirty = true
         __effects0_settle()
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
     fun __effect0_update() {
-        saved__inst0 = __effect0_key.size
+        saved = __effect0_key.size
     }
     fun __effect1_update() {
-        log__inst0.add(("update " + __effect1_key.toString()))
+        log.add("update " + __effect1_key.toString())
     }
     fun __effects0_settle() {
-        if (!__effects0_torn) {
-        	if (__effects0_settling) {
-        		__effects0_pending = true
-        	} else {
-        		__effects0_settling = true
-        		__effects0_pending = true
-        		__effects0_steps = 0
-        		while ((__effects0_pending && (__effects0_steps < 512))) {
-        			__effects0_pending = false
-        			__effects0_steps = (__effects0_steps + 1)
-        			if (__effect0_dirty) {
-        				__effect0_dirty = false
-        				(todos__inst0).let { __v -> __effect0_key.clear(); __effect0_key.addAll(__v) }
-        				__effect0_update()
-        			}
-        			if (__effect1_dirty) {
-        				__effect1_dirty = false
-        				__effect1_key = n__inst0
-        				__effect1_update()
-        			}
-        		}
-        		__effects0_settling = false
-        		if (__effects0_pending) {
-        			throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
-        		}
-        	}
+        if (__effects0_settling) {
+            __effects0_pending = true
+            return
+        }
+        __effects0_settling = true
+        __effects0_pending = true
+        var __effects0_steps = 0
+        while (__effects0_pending && __effects0_steps < 512) {
+            __effects0_pending = false
+            __effects0_steps = __effects0_steps + 1
+            if (__effect0_dirty) {
+                __effect0_dirty = false
+                todos.let { __v -> __effect0_key.clear(); __effect0_key.addAll(__v) }
+                __effect0_update()
+            }
+            if (__effect1_dirty) {
+                __effect1_dirty = false
+                __effect1_key = n
+                __effect1_update()
+            }
+        }
+        __effects0_settling = false
+        if (__effects0_pending) {
+            throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
         }
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -866,8 +723,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -878,33 +735,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -915,32 +770,32 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         Column {
             Button(onClick = {
-                state.addTwo__inst0()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "add", modifier = Modifier)
+                state.addTwo()
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "add")
             }
-            Text(text = state.saved__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            val __snglEffectKey1 = state.n__inst0
+            Text(text = state.saved.toString(), modifier = Modifier.safeDrawingPadding())
+            val __snglEffectKey1 = state.n
             DisposableEffect(__snglEffectKey1) {
                 run {
                     val k = __snglEffectKey1
-                    state.log__inst0.add(("mount " + k.toString()))
+                    state.log.add("mount " + k.toString())
                 }
                 onDispose {
                     run {
                         val k = __snglEffectKey1
-                        state.log__inst0.add(("unmount " + k.toString()))
+                        state.log.add("unmount " + k.toString())
                     }
                 }
             }
             Button(onClick = {
-                state.n__inst0 += 1
+                state.n += 1
                 state.__effect1_dirty = true
                 state.__effects0_settle()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "bump", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "bump")
             }
-            Text(text = state.log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.log.joinToString(","), modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -964,40 +819,40 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>add</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
 <button id="$1">
   <span>bump</span>
 </button>
-<span id="__n2" data-sngl-id="__n2">
+<span data-sngl-id="text2">
 </span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { todos__inst0: [], saved__inst0: 0, n__inst0: 0, log__inst0: [], visible__inst0: true };
-  function addTwo__inst0() {
-    state.todos__inst0.push({ title: "a" });
+  var state = { todos: [], saved: 0, n: 0, log: [], visible: true };
+  function addTwo() {
+    state.todos.push({ title: "a" });
     __effect0_dirty = true;
-    state.todos__inst0.push({ title: "b" });
+    state.todos.push({ title: "b" });
     __effect0_dirty = true;
     __effects0_settle();
   }
   function __effect0_update() {
-    state.saved__inst0 = __effect0_key.length;
-    __n1.textContent = String(state.saved__inst0);
+    state.saved = __effect0_key.length;
+    text1.textContent = String(state.saved);
   }
   function __effect1_mount() {
-    state.log__inst0.push("mount " + String(__effect1_key));
-    __n2.textContent = state.log__inst0.join(",");
+    state.log.push("mount " + String(__effect1_key));
+    text2.textContent = state.log.join(",");
   }
   function __effect1_unmount() {
-    state.log__inst0.push("unmount " + String(__effect1_key));
-    __n2.textContent = state.log__inst0.join(",");
+    state.log.push("unmount " + String(__effect1_key));
+    text2.textContent = state.log.join(",");
   }
   function __effect1_update() {
-    state.log__inst0.push("update " + String(__effect1_key));
-    __n2.textContent = state.log__inst0.join(",");
+    state.log.push("update " + String(__effect1_key));
+    text2.textContent = state.log.join(",");
   }
   function __snglTeardown() {
     __effects0_torn = true;
@@ -1012,10 +867,9 @@ body { font-family: system-ui, sans-serif; }
   var __effects0_settling = false;
   var __effects0_pending = false;
   var __effects0_torn = false;
-  var __effects0_steps = 0;
   function __effect1_down() {
     __effect1_desired = [];
-    __effect1_desired.push(state.n__inst0);
+    __effect1_desired.push(state.n);
     for (const [__effect1_i, _] of __effect1_live.entries()) {
       let __effect1_j = __effect1_live.length - 1 - __effect1_i;
       if (__effect1_j >= __effect1_desired.length) {
@@ -1047,51 +901,52 @@ body { font-family: system-ui, sans-serif; }
     __effect1_live = [];
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          if (__effect0_dirty) {
-            __effect0_dirty = false;
-            __effect0_key = state.todos__inst0;
-            __effect0_update();
-          }
-          if (__effect1_dirty) {
-            __effect1_dirty = false;
-            __effect1_key = state.n__inst0;
-            __effect1_update();
-          }
-          __effect1_down();
-          __effect1_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
+    if (__effects0_torn) {
+      return;
+    }
+    if (__effects0_settling) {
+      __effects0_pending = true;
+      return;
+    }
+    __effects0_settling = true;
+    __effects0_pending = true;
+    let __effects0_steps = 0;
+    while (__effects0_pending && __effects0_steps < 512) {
+      __effects0_pending = false;
+      __effects0_steps = __effects0_steps + 1;
+      if (__effect0_dirty) {
+        __effect0_dirty = false;
+        __effect0_key = state.todos;
+        __effect0_update();
       }
+      if (__effect1_dirty) {
+        __effect1_dirty = false;
+        __effect1_key = state.n;
+        __effect1_update();
+      }
+      __effect1_down();
+      __effect1_up();
+    }
+    __effects0_settling = false;
+    if (__effects0_pending) {
+      throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
     }
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $0.addEventListener("click", function() {
-    addTwo__inst0();
+    addTwo();
   });
   $1.addEventListener("click", function() {
-    state.n__inst0 += 1;
+    state.n += 1;
     __effect1_dirty = true;
     __effects0_settle();
   });
   function __sngl_init() {
-    __n1.textContent = String(state.saved__inst0);
-    __n2.textContent = state.log__inst0.join(",");
+    text1.textContent = String(state.saved);
+    text2.textContent = state.log.join(",");
   }
   __sngl_init();
   __effects0_settle();
@@ -1100,10 +955,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:c23b7d3af30b709146b5d8f426a6f065
+pass sha256:5c63a25c19d89abf96c2c4d5b09dfecf
 -- run/go/fyne --
-pass sha256:1feb95dacc70a212989a2f63b2abbe6b
+pass sha256:cd5b19f5660ad3342a441e7014c44484
 -- run/kotlin/android --
-pass sha256:bbae119d7b37d77262beb574a9e971e7
+pass sha256:96963535e5940976fd25ed53eee1fd01
 -- run/none/html --
-pass sha256:ad470d0df8b363157171a676917573fa
+pass sha256:cd7bdfd81700303e684320035e82a284

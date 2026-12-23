@@ -134,8 +134,8 @@ func TestTeardownStops(t *testing.T) {
 
 // A non-positive interval arms nothing, and tearing that down does not panic.
 //
-// The `d > 0ms` test is inside `@mount`, not in the effect's desired list, so a
-// zero key is still appended to `__effect0_live` and unmount still runs for it
+// The `d > 0ms` test is inside `@mount`, not in what the effect is placed
+// under, so a zero key still sets `__effect0_live` and unmount still runs for it
 // -- with `handle` never assigned. `(*time.Timer)(nil).Stop()` is a nil
 // dereference, so `live` is the difference between this and a crash at
 // teardown, and nothing asserted that until this fixture: the whole suite stayed

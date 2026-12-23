@@ -71,15 +71,15 @@ body { font-family: system-ui, sans-serif; }
   <span>add</span>
 </button>
 <span data-sngl-slot="0" style="display:contents"></span>
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { ticks__inst0: 0, periods__inst0: [20, 500], visible__inst0: true };
+  var state = { ticks: 0, periods: [20, 500], visible: true };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
       let __id = (String(__x) + "ms").replaceAll("#", "##");
@@ -96,7 +96,7 @@ body { font-family: system-ui, sans-serif; }
     for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
       __inst1_live_dv.__destroy();
     }
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst1_live = new Map([]);
   }
   function __cf_timer(props) {
     const __root = document.createElement("div");
@@ -110,12 +110,12 @@ body { font-family: system-ui, sans-serif; }
     let __prop_tick = tick;
     let handle = 0;
     let __effect0_key = 0;
-    let __effect0_live = [];
-    let __effect0_desired = [];
+    let __effect0_live = false;
+    let __effect0_want = false;
+    let __effect0_next = 0;
     let __effects0_settling = false;
     let __effects0_pending = false;
     let __effects0_torn = false;
-    let __effects0_steps = 0;
     function __effect0_mount() {
       handle = setInterval(() => {
         __prop_tick();
@@ -124,60 +124,44 @@ body { font-family: system-ui, sans-serif; }
     function __effect0_unmount() {
       clearInterval(handle);
     }
-    function __effect0_down() {
-      __effect0_desired = [];
-      if (__prop_enabled) {
-        __effect0_desired.push(__prop_interval);
-      }
-      for (const [__effect0_i, _] of __effect0_live.entries()) {
-        let __effect0_j = __effect0_live.length - 1 - __effect0_i;
-        if (__effect0_j >= __effect0_desired.length) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        } else if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        }
-      }
-    }
-    function __effect0_up() {
-      for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-        if (__effect0_i >= __effect0_live.length) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        } else if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        }
-      }
-      __effect0_live = __effect0_desired;
-    }
     function __effect0_teardown() {
-      for (const [__effect0_ti, _] of __effect0_live.entries()) {
-        __effect0_key = __effect0_live[__effect0_live.length - 1 - __effect0_ti];
+      if (__effect0_live) {
+        __effect0_live = false;
         __effect0_unmount();
       }
-      __effect0_live = [];
     }
     function __effects0_settle() {
-      if (!__effects0_torn) {
-        if (__effects0_settling) {
-          __effects0_pending = true;
-        } else {
-          __effects0_settling = true;
-          __effects0_pending = true;
-          __effects0_steps = 0;
-          while (__effects0_pending && __effects0_steps < 512) {
-            __effects0_pending = false;
-            __effects0_steps = __effects0_steps + 1;
-            __effect0_down();
-            __effect0_up();
-          }
-          __effects0_settling = false;
-          if (__effects0_pending) {
-            throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-          }
+      if (__effects0_torn) {
+        return;
+      }
+      if (__effects0_settling) {
+        __effects0_pending = true;
+        return;
+      }
+      __effects0_settling = true;
+      __effects0_pending = true;
+      let __effects0_steps = 0;
+      while (__effects0_pending && __effects0_steps < 512) {
+        __effects0_pending = false;
+        __effects0_steps = __effects0_steps + 1;
+        __effect0_want = false;
+        if (__prop_enabled) {
+          __effect0_want = true;
+          __effect0_next = __prop_interval;
         }
+        if (__effect0_live && (!__effect0_want || __effect0_key !== __effect0_next)) {
+          __effect0_live = false;
+          __effect0_unmount();
+        }
+        if (__effect0_want && !__effect0_live) {
+          __effect0_live = true;
+          __effect0_key = __effect0_next;
+          __effect0_mount();
+        }
+      }
+      __effects0_settling = false;
+      if (__effects0_pending) {
+        throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
       }
     }
     function __snglTeardown2() {
@@ -198,8 +182,8 @@ body { font-family: system-ui, sans-serif; }
     };
   }
   var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
-  var __inst1_was_interval = /* @__PURE__ */ new Map([]);
+  var __inst1_live = new Map([]);
+  var __inst1_was_interval = new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
   function __renderSlot0(parent) {
@@ -214,11 +198,11 @@ body { font-family: system-ui, sans-serif; }
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          let __inst1_now_interval = /* @__PURE__ */ new Map([]);
-          for (const p of __identified0(state.periods__inst0)) {
-            let __n2 = null;
+          let __inst1_next = new Map([]);
+          let __inst1_seen = new Map([]);
+          let __inst1_now_interval = new Map([]);
+          for (const p of __identified0(state.periods)) {
+            let timer1 = null;
             let __key2 = String(p.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
             __inst1_seen.set(__key2, __key2_n + 1);
@@ -226,34 +210,34 @@ body { font-family: system-ui, sans-serif; }
               __key2 = __key2 + "#" + String(__key2_n);
             }
             if (__inst1_live.has(__key2) && __inst1_was_interval.get(__key2) === p.elem) {
-              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n2.__set_tick(() => {
-                state.ticks__inst0 += 1;
-                __n1.textContent = "ticks=" + String(state.ticks__inst0);
+              timer1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+              timer1.__set_tick(() => {
+                state.ticks += 1;
+                text1.textContent = "ticks=" + String(state.ticks);
               });
             } else {
               if (__inst1_live.has(__key2)) {
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
-              let __n2__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
-                state.ticks__inst0 += 1;
-                __n1.textContent = "ticks=" + String(state.ticks__inst0);
+              let timer1__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
+                state.ticks += 1;
+                text1.textContent = "ticks=" + String(state.ticks);
               } });
-              __n2 = __n2__made;
+              timer1 = timer1__made;
             }
-            __inst1_next.set(__key2, __n2);
+            __inst1_next.set(__key2, timer1);
             __inst1_now_interval.set(__key2, p.elem);
-            let __n2__el = __n2.__root;
+            let timer1__el = timer1.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n2__el) {
+            if (__place0_i_ref0 === timer1__el) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
+              parent.insertBefore(timer1__el, __place0_i_ref0);
             }
-            __slot0.push(__n2__el);
+            __slot0.push(timer1__el);
           }
           for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
             if (!__inst1_next.has(__inst1_live_k)) {
@@ -274,15 +258,15 @@ body { font-family: system-ui, sans-serif; }
     }
   }
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
-    state.periods__inst0.push(1e3);
+    state.periods.push(1e3);
     __renderSlot0(__slotAnchor_0);
   });
   function __sngl_init() {
-    __n1.textContent = "ticks=" + String(state.ticks__inst0);
+    text1.textContent = "ticks=" + String(state.ticks);
   }
   __sngl_init();
   window.addEventListener("pagehide", __snglTeardown);
@@ -290,4 +274,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:0c559f43788bf80a2511a2c61406aec1
+pass sha256:ee11b9443ea416c193d93a966824b351

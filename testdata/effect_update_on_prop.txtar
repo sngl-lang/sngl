@@ -59,15 +59,15 @@ type ErrorEvent struct {
 type Model struct {
 	shown          bool
 	n              int
-	visible__inst0 bool
+	visible        bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
 	__inst0_live   []*ChildInstance
 	__rendering0   bool
 	__renderAgain0 bool
 
-	__n1    *fynelayout.Toplevel
-	__n3    *fynelayout.Button
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
 	__built bool
 }
 
@@ -76,7 +76,7 @@ func New() *Model {
 	m := &Model{}
 	m.shown = true
 	m.n = 1
-	m.visible__inst0 = true
+	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
 	m.__inst0_live = []*ChildInstance{}
@@ -103,24 +103,24 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				__inst0_next := []*ChildInstance{}
-				var __inst0_i int = 0
+				__inst0_i := 0
 				if m.shown {
-					var __n2 *ChildInstance
+					var child1 *ChildInstance
 					if len(m.__inst0_live) > __inst0_i {
-						__n2 = m.__inst0_live[__inst0_i]
-						__n2.SetN(m.n)
+						child1 = m.__inst0_live[__inst0_i]
+						child1.SetN(m.n)
 					} else {
-						__n2__made := newChildInstance(m, m.n)
-						__n2 = __n2__made
+						child1__made := newChildInstance(m, m.n)
+						child1 = child1__made
 					}
-					__inst0_next = append(__inst0_next, __n2)
+					__inst0_next = append(__inst0_next, child1)
 					__inst0_i = __inst0_i + 1
-					__n2__el := __n2.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__el)
-					m.__slot0 = append(m.__slot0, __n2__el)
+					child1__el := child1.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, child1__el)
+					m.__slot0 = append(m.__slot0, child1__el)
 				}
 				for __inst0_i_d, _ := range m.__inst0_live {
-					var __inst0_i_j int = len(m.__inst0_live) - 1 - __inst0_i_d
+					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
 					if __inst0_i_j >= __inst0_i {
 						m.__inst0_live[__inst0_i_j].Destroy()
 					}
@@ -133,69 +133,41 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 
 func (m *Model) __snglTeardown() {
 	for __inst0_live_di, _ := range m.__inst0_live {
-		var __inst0_live_dj int = len(m.__inst0_live) - 1 - __inst0_live_di
+		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
 		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
 	m.__inst0_live = []*ChildInstance{}
 }
 
-func (m *Model) __n1_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n1_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n1.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n3_click_handler() {
-	m.n += 1
+func (m *Model) button1_click_handler() {
+	m.n++
 	for __inst0_live_ui, _ := range m.__inst0_live {
 		m.__inst0_live[__inst0_live_ui].SetN(m.n)
 	}
 }
 
-func (m *Model) Shown() bool {
-	return m.shown
-}
-
-func (m *Model) SetShown(v bool) {
-	m.shown = v
-}
-
-func (m *Model) N() int {
-	return m.n
-}
-
-func (m *Model) SetN(v int) {
-	m.n = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n1.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n1 = fynelayout.NewToplevel()
-	m.__n1.SetTitle("t")
-	m.__n1.SetVisible(m.visible__inst0)
-	m.__n1.OnClosed = m.__n1_closed_handler
-	m.__n1.OnVisible = m.__n1_visible_handler
-	m.__renderSlot0(m.__n1.Container)
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("+")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n1.Add(m.__n3)
-	fynelayout.AppAttach(m.__n1)
-	return m.__n1.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("t")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.__renderSlot0(m.app1.Container)
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("+")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 // ChildInstance is one live instance of the child component.
@@ -208,9 +180,7 @@ type ChildInstance struct {
 	__effect0_dirty     bool
 	__effects0_settling bool
 	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__n0                *widget.Label
+	text1               *widget.Label
 }
 
 func newChildInstance(__model *Model, __a_n int) *ChildInstance {
@@ -222,41 +192,37 @@ func newChildInstance(__model *Model, __a_n int) *ChildInstance {
 	c.__effect0_dirty = false
 	c.__effects0_settling = false
 	c.__effects0_pending = false
-	c.__effects0_torn = false
-	c.__effects0_steps = 0
-	c.__n0 = widget.NewLabel("")
-	c.__n0.SetText(fmt.Sprint(c.seen))
-	c.Root = c.__n0
+	c.text1 = widget.NewLabel("")
+	c.text1.SetText(fmt.Sprint(c.seen))
+	c.Root = c.text1
 	return c
 }
 
 func (c *ChildInstance) __effect0_update() {
 	c.seen = c.__effect0_key
-	c.__n0.SetText(fmt.Sprint(c.seen))
+	c.text1.SetText(fmt.Sprint(c.seen))
 }
 
 func (c *ChildInstance) __effects0_settle() {
-	if !c.__effects0_torn {
-		if c.__effects0_settling {
-			c.__effects0_pending = true
-		} else {
-			c.__effects0_settling = true
-			c.__effects0_pending = true
-			c.__effects0_steps = 0
-			for c.__effects0_pending && c.__effects0_steps < 512 {
-				c.__effects0_pending = false
-				c.__effects0_steps = c.__effects0_steps + 1
-				if c.__effect0_dirty {
-					c.__effect0_dirty = false
-					c.__effect0_key = c.__prop_n
-					c.__effect0_update()
-				}
-			}
-			c.__effects0_settling = false
-			if c.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if c.__effects0_settling {
+		c.__effects0_pending = true
+		return
+	}
+	c.__effects0_settling = true
+	c.__effects0_pending = true
+	__effects0_steps := 0
+	for c.__effects0_pending && __effects0_steps < 512 {
+		c.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		if c.__effect0_dirty {
+			c.__effect0_dirty = false
+			c.__effect0_key = c.__prop_n
+			c.__effect0_update()
 		}
+	}
+	c.__effects0_settling = false
+	if c.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -291,7 +257,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -306,8 +271,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -315,19 +278,19 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
+internal class MainScreenState {
     var shown by mutableStateOf(true)
     var n by mutableStateOf(1)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -347,8 +310,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -359,33 +322,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -400,8 +361,8 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
             Button(onClick = {
                 state.n += 1
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "+", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "+")
             }
         }
     }
@@ -414,35 +375,31 @@ fun Child(n: Int = 0) {
     var __effect0_dirty by remember { mutableStateOf(false) }
     var __effects0_settling by remember { mutableStateOf(false) }
     var __effects0_pending by remember { mutableStateOf(false) }
-    var __effects0_torn by remember { mutableStateOf(false) }
-    var __effects0_steps by remember { mutableStateOf(0) }
 
     fun __effect0_update() {
         seen = __effect0_key
     }
 
     fun __effects0_settle() {
-        if (!__effects0_torn) {
-        	if (__effects0_settling) {
-        		__effects0_pending = true
-        	} else {
-        		__effects0_settling = true
-        		__effects0_pending = true
-        		__effects0_steps = 0
-        		while ((__effects0_pending && (__effects0_steps < 512))) {
-        			__effects0_pending = false
-        			__effects0_steps = (__effects0_steps + 1)
-        			if (__effect0_dirty) {
-        				__effect0_dirty = false
-        				__effect0_key = n
-        				__effect0_update()
-        			}
-        		}
-        		__effects0_settling = false
-        		if (__effects0_pending) {
-        			throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
-        		}
-        	}
+        if (__effects0_settling) {
+            __effects0_pending = true
+            return
+        }
+        __effects0_settling = true
+        __effects0_pending = true
+        var __effects0_steps = 0
+        while (__effects0_pending && __effects0_steps < 512) {
+            __effects0_pending = false
+            __effects0_steps = __effects0_steps + 1
+            if (__effect0_dirty) {
+                __effect0_dirty = false
+                __effect0_key = n
+                __effect0_update()
+            }
+        }
+        __effects0_settling = false
+        if (__effects0_pending) {
+            throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
         }
     }
 
@@ -456,7 +413,7 @@ fun Child(n: Int = 0) {
         onDispose {}
     }
 
-    Text(text = seen.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+    Text(text = seen.toString())
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -484,7 +441,7 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { shown: true, n: 1, visible__inst0: true };
+  var state = { shown: true, n: 1, visible: true };
   function __snglTeardown() {
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
@@ -502,34 +459,30 @@ body { font-family: system-ui, sans-serif; }
     let __effect0_dirty = false;
     let __effects0_settling = false;
     let __effects0_pending = false;
-    let __effects0_torn = false;
-    let __effects0_steps = 0;
     function __effect0_update() {
       seen = __effect0_key;
-      __n0.textContent = String(seen);
+      text1.textContent = String(seen);
     }
     function __effects0_settle() {
-      if (!__effects0_torn) {
-        if (__effects0_settling) {
-          __effects0_pending = true;
-        } else {
-          __effects0_settling = true;
-          __effects0_pending = true;
-          __effects0_steps = 0;
-          while (__effects0_pending && __effects0_steps < 512) {
-            __effects0_pending = false;
-            __effects0_steps = __effects0_steps + 1;
-            if (__effect0_dirty) {
-              __effect0_dirty = false;
-              __effect0_key = __prop_n;
-              __effect0_update();
-            }
-          }
-          __effects0_settling = false;
-          if (__effects0_pending) {
-            throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-          }
+      if (__effects0_settling) {
+        __effects0_pending = true;
+        return;
+      }
+      __effects0_settling = true;
+      __effects0_pending = true;
+      let __effects0_steps = 0;
+      while (__effects0_pending && __effects0_steps < 512) {
+        __effects0_pending = false;
+        __effects0_steps = __effects0_steps + 1;
+        if (__effect0_dirty) {
+          __effect0_dirty = false;
+          __effect0_key = __prop_n;
+          __effect0_update();
         }
+      }
+      __effects0_settling = false;
+      if (__effects0_pending) {
+        throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
       }
     }
     function __set_n(__v) {
@@ -540,9 +493,9 @@ body { font-family: system-ui, sans-serif; }
       __prop_n = __v;
       __effects0_settle();
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = String(seen);
-    __root.appendChild(__n0);
+    let text1 = document.createElement("span");
+    text1.textContent = String(seen);
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
@@ -569,27 +522,27 @@ body { font-family: system-ui, sans-serif; }
           let __inst1_next = [];
           let __inst1_i = 0;
           if (state.shown) {
-            let __n2 = null;
+            let child1 = null;
             if (__inst1_live.length > __inst1_i) {
-              __n2 = __inst1_live[__inst1_i];
-              __n2.__set_n(state.n);
+              child1 = __inst1_live[__inst1_i];
+              child1.__set_n(state.n);
             } else {
-              let __n2__made = __cf_child({ n: state.n });
-              __n2 = __n2__made;
+              let child1__made = __cf_child({ n: state.n });
+              child1 = child1__made;
             }
-            __inst1_next.push(__n2);
+            __inst1_next.push(child1);
             __inst1_i = __inst1_i + 1;
-            let __n2__el = __n2.__root;
+            let child1__el = child1.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n2__el) {
+            if (__place0_i_ref0 === child1__el) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
+              parent.insertBefore(child1__el, __place0_i_ref0);
             }
-            __slot0.push(__n2__el);
+            __slot0.push(child1__el);
           }
           for (const [__inst1_i_d, _] of __inst1_live.entries()) {
             let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
@@ -623,8 +576,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:0099ce3da60fc734ab14d22eca15b7b0
+pass sha256:42ce5f0e932906bca2ad26a7b7ce5617
 -- run/kotlin/android --
-pass sha256:c8f33c900a38bf42324f9dd17afa18b7
+pass sha256:0568cd247c1fb4cc5f7bf03db038fc6d
 -- run/none/html --
-pass sha256:89d91f3e0350c708c23fe323e8e54462
+pass sha256:f8ecdee782b9b170a57d5e8e808323d3
