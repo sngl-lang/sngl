@@ -12,7 +12,7 @@ import . "sngl:test"
 // propagates to the switch, and the label sits after the switch.
 component main node {
     var on = false
-    toggle(:checked=on, label="Notifications")
+    toggle(checked=&on, label="Notifications")
 }
 
 func testToggleFlips(t Test, c main) {

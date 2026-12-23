@@ -1,48 +1,43 @@
 package checker
 
 import (
-	"strings"
-
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
 
-// extractBindings processes `:prop=target` args on a VisualNode.
-// For each arg whose Name starts with ":":
-//   - The ":" is stripped from the prop name in-place.
-//   - If the target is an assignable lvalue, a PropBinding is returned.
-//
-// No event handlers are synthesized here. The lowering phase is responsible
-// for translating PropBindings into @event+handler pairs for each platform.
-func (c *checker) extractBindings(comp *ir.Component, props []ir.Arg, handlers []ir.EventHandler) ([]ir.Arg, []ir.EventHandler, []ir.PropBinding) {
-	var bindings []ir.PropBinding
-	for i := range props {
-		p := &props[i]
-		if !strings.HasPrefix(p.Name, ":") {
-			continue
-		}
-		propName := p.Name[1:]
-		p.Name = propName
-
-		if p.Value == nil || !isAssignableTarget(p.Value) {
-			c.error(p.NamePos, "cannot bind :%s: a binding writes the new value back, so its target must be assignable — a variable, a field, or an element", propName)
-			continue
-		}
-		if decl := comp.PropNamed(propName); decl != nil && decl.Wildcard == "" && !decl.Bidirectional {
-			c.error(p.NamePos, "cannot bind :%s: %s declares %s as a one-way prop; write it as `:%s` in the declaration to let a caller bind it", propName, comp.Name, propName, propName)
-			continue
-		}
-		bindings = append(bindings, ir.PropBinding{
-			PropName: propName,
-			NamePos:  p.NamePos,
-			Target:   p.Value,
-		})
+// isTwoWay reports whether comp declares name as a two-way prop, `name
+// ref[T]`.
+func isTwoWay(comp *ir.Component, name string) bool {
+	if comp == nil {
+		return false
 	}
-	return props, handlers, bindings
+	p := comp.PropNamed(name)
+	return p != nil && p.Bidirectional
+}
+
+// bindProp adds the binding of a two-way prop to target, what the reference
+// arg gave it refers to.
+//
+// No event handler is synthesized here. The lowering phase is responsible for
+// translating a PropBinding into an event and handler for each platform.
+func (c *checker) bindProp(bindings []ir.PropBinding, prop string, arg ast.Arg, target ir.Expr) []ir.PropBinding {
+	at := arg.NamePos
+	if !at.IsSet() {
+		at = *arg.Value.ExprPos()
+	}
+	if !isAssignableTarget(target) {
+		if u, ok := arg.Value.(*ast.UnaryExpr); ok && u.Op == ast.UnaryAddr {
+			return bindings // `&` said why
+		}
+		c.error(at, "cannot bind %s: a binding writes the new value back, so it takes a ref to a variable, a field, or an element", prop)
+		return bindings
+	}
+	return append(bindings, ir.PropBinding{PropName: prop, NamePos: at, Target: target})
 }
 
 // isAssignableTarget reports whether e is a valid lvalue for a prop binding:
-// a plain identifier, field access, index access, or deref of a loop ref.
+// a plain identifier, field access, index access, or what a reference refers
+// to.
 func isAssignableTarget(e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Ident:

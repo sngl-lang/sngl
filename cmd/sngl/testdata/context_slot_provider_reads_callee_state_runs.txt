@@ -35,7 +35,7 @@ func shout(s string) => tone == "loud" ? "{s}!" : s
 component chooser(content ...component ui.node) ui.node {
     var picked = "plain"
 
-    ui.select #pick(:value=picked) {
+    ui.select #pick(value=&picked) {
         ui.choice(label="plain", value="plain")
         ui.choice(label="loud", value="loud")
     }

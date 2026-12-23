@@ -43,14 +43,14 @@ func outer[U any](t string) => generic[U](t)
 
 func bound(t string) => outer[Handler](t) // ERROR(check) "json.decode cannot read func(), which has no JSON form, in outer called with U = Handler"
 
-component kept[T any](:value T) ui.node {
+component kept[T any](value ref[T]) ui.node {
     var text = ""
-    effect(on=value, @update(v) { text = json.encode(v) })
+    effect(on=*value, @update(v) { text = json.encode(v) })
 }
 
 component keeper ui.node {
     var h = Handler{run=func() {}}
-    kept(:value=h) // ERROR(check) "json.encode cannot write func(), which has no JSON form, in kept called with T = Handler"
+    kept(value=&h) // ERROR(check) "json.encode cannot write func(), which has no JSON form, in kept called with T = Handler"
 }
 
 func nested() => http.get(url="http://example.com", query=Nested{inner=Clash{a="", b=""}}) // ERROR(check) "http.get cannot send a query of field inner of Nested, a Clash, which has no place in a URL"

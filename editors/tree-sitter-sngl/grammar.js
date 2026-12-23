@@ -37,6 +37,9 @@ module.exports = grammar({
     [$._expression, $.visual_node, $.struct_literal],
     [$.func_name, $.type_identifier],
     [$.func_name],
+    // `func component(` names a mark's func or opens a func type whose result
+    // is a component.
+    [$.func_name, $.component_type],
     // `func(` in a bracket opens a func literal or a func type, and only the
     // body after the list tells them apart.
     [$.func_param, $.type_identifier],
@@ -80,7 +83,13 @@ module.exports = grammar({
     attribute: ($) =>
       seq(
         "#[",
-        field("name", choice($.qualified_name, $.identifier)),
+        // A mark may be named by the keyword: `#[android.component(…)]`.
+        field("name", choice(
+          $.qualified_name,
+          $.identifier,
+          seq($.identifier, ".", alias("component", $.identifier)),
+          alias("component", $.identifier),
+        )),
         optional(seq("(", optional($._arg_list), ")")),
         "]",
       ),
@@ -236,7 +245,7 @@ module.exports = grammar({
         ".",
         field("name", $.identifier),
       ),
-      field("name", $.identifier)
+      field("name", choice($.identifier, alias("component", $.identifier)))
     ),
 
     // A receiver's list restates the receiver's names, `func list[T].map[U
@@ -267,34 +276,21 @@ module.exports = grammar({
 
     // One list for every param-like site: a function's parameters, a lambda's,
     // a handler's, a component's props, and the names a slot population binds.
-    // The `:` and `@` forms are legal only in a component declaration, which
-    // the compiler says rather than the grammar.
     _param_list: ($) =>
       seq($.func_param, repeat(seq(",", $.func_param)), optional(",")),
 
     func_param: ($) =>
       prec.right(seq(repeat($.attribute), choice(
       seq(
-        optional(choice(":", "const")),
         field("name", $.identifier),
+        optional("const"),
         optional(field("type", $.type_identifier)),
         optional(seq("=", field("default", $._expression)))
-      ),
-      // An event declares the parameters its handlers receive as a function
-      // declares its own: `@pick(index int, label string)`. As a function's,
-      // the parens may be left off when there are none.
-      seq(
-        "@",
-        field("name", $.identifier),
-        optional(field("params", $.event_params))
       ),
       // A parameter that is a type and no name: a func type's, written as a
       // func literal with no body.
       field("type", choice($.func_type, $.component_type, $.variadic_type, $.struct_declaration, $.enum_declaration)),
     ))),
-
-    event_params: ($) =>
-      seq("(", optional($._param_list), ")"),
 
     // prec.right resolves the shift/reduce conflict the optional block creates
     // at `component X • {` in favor of the shift; without it
@@ -600,19 +596,10 @@ module.exports = grammar({
 
     _arg: ($) =>
       choice(
-        $.binding_arg,
         $.event_arg,
         $.named_arg,
         $.spread_expression,
         $._expression,
-      ),
-
-    binding_arg: ($) =>
-      seq(
-        ":",
-        field("name", $.identifier),
-        optional(field("type", $.type_identifier)),
-        optional(seq("=", field("default", $._expression))),
       ),
 
     // Same production as var_handler: the block is not optional, and `@click`
@@ -876,7 +863,7 @@ module.exports = grammar({
     // Color literals must take precedence over element_ref when the
     // content is exactly 6 or 8 hex digits (e.g. #ff0000 also matches
     // element_ref since 'ff0000' satisfies [a-zA-Z][a-zA-Z0-9]*).
-    color_literal: (_$) => token(prec(1, /#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?/)),
+    color_literal: (_$) => token(prec(1, /#([0-9][0-9a-fA-F]*|[0-9a-fA-F]{6}([0-9a-fA-F]{2})?)/)),
 
     unit_literal: (_$) => /[0-9][0-9_]*(\.[0-9][0-9_]*)?[a-zA-Z]+/,
 

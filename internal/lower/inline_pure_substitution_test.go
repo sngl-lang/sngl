@@ -12,7 +12,7 @@ import (
 // node — otherwise the handler is silently dropped and platform codegen can't
 // wire activation.
 func TestInlinePure_TransfersUnemittedHandler(t *testing.T) {
-	// component btn(text string, @click) { Styled(content=text) }
+	// component btn(text string, click func() = null) { Styled(content=text) }
 	//   — body never invokes @click; it declares activation as metadata.
 	textParam := &ir.Param{Name: "text", Type: ir.TypString}
 	btn := &ir.Component{
@@ -69,7 +69,7 @@ func TestInlinePure_TransfersUnemittedHandler(t *testing.T) {
 // double-transfer). emittedHandlerNames sees the body's @click() emit and
 // skips "click" in the transfer step.
 func TestInlinePure_EmittedHandlerNotDoubleTransferred(t *testing.T) {
-	// component Button(@click) { button { @click() } }
+	// component Button(click func() = null) { button(@click { click() }) }
 	//   — body forwards the event via an explicit @click() emit.
 	btn := &ir.Component{
 		Name: "Button",

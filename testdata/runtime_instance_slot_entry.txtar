@@ -24,7 +24,7 @@ targets bubbletea fyne gtk4 html android
 import . "sngl:test"
 import . "sngl:ui"
 
-component Card(start int, @report(v string), layout component(n int, content component node) node) node {
+component Card(start int, report func(v string) = null, layout component(n int, content component node) node) node {
     var k = start
 
     vbox {

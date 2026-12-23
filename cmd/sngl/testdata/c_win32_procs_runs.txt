@@ -126,7 +126,7 @@ component main ui.node {
         ui.image {
             ui.file(path="missing.png")
         }
-        ui.tree(:selected=node, @expand { expands += 1 }) {
+        ui.tree(selected=&node, @expand { expands += 1 }) {
             ui.treeItem(label="root") {
                 ui.treeItem(label="leaf")
             }

@@ -10,7 +10,7 @@ import . "sngl:test"
 
 component main node {
     var idx = 0
-    tabs(:selected=idx, placement=bottom) {
+    tabs(selected=&idx, placement=bottom) {
         tab(label="Play") {
             text(value="Play content")
         }

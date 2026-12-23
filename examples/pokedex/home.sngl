@@ -41,7 +41,7 @@ func chooseDex(name string) {
 // nothing. An entry names its species only by PokéAPI's slug, so a card shown
 // asks for its species' names, where no page has yet; the first search of a
 // dex asks for every one, so it matches what the cards say.
-component homePage(@open(name string)) ui.node {
+component homePage(open func(name string) = null) ui.node {
     var loading = false
 
     // Every entry of the dex.
@@ -105,7 +105,7 @@ component homePage(@open(name string)) ui.node {
             }
             lookupsError #namesFailed()
         }
-        ui.input #searchBox(placeholder=$"Search this Pokédex", :value=search)
+        ui.input #searchBox(placeholder=$"Search this Pokédex", value=&search)
         if namesPending() {
             ui.spinner #namesLoading(label=$"Loading names")
         }
@@ -113,8 +113,8 @@ component homePage(@open(name string)) ui.node {
             asked #dexAsk(
                 on = dexName,
                 fetch = func(id string, life async.Lifetime) => poke.pokedexRetrieveCall(id=id, life=life),
-                :value = chosenDex,
-                :pending = loading,
+                value = &chosenDex,
+                pending = &loading,
                 say = couldNotLoadDex,
             )
         }
@@ -134,7 +134,7 @@ component homePage(@open(name string)) ui.node {
 // One Pokémon of a dex: its artwork, its number in this dex and its name,
 // opened by a click anywhere on it. The picture's URL comes from the species
 // id in the entry.
-component card(entry poke.PokemonDexNumber, name string, @open()) ui.node {
+component card(entry poke.PokemonDexNumber, name string, open func() = null) ui.node {
     ui.card(clickable=true, @click { open() }) {
         ui.vbox(style={gap=4px, alignItems=center, flex=1}) {
             ui.image(alt=entry.pokemonSpecies.name, style={width=96px, height=96px}) {

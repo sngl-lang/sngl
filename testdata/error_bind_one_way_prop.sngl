@@ -1,12 +1,6 @@
 // A binding writes the new value back through the prop, so the declaration has
-// to have said the prop may be written: `component X(:count int)`.
-//
-// Binding one declared without the colon used to be dropped without a word —
-// passPropBindings looked for a bidirectional prop, found none, and moved on.
-// The program then ran with a binding that did nothing, which is invisible
-// wherever the child happens to mutate the prop directly (the inliner
-// substitutes the caller's variable and the write lands anyway) and only shows
-// up where the write-back has to come from a platform event.
+// to have said the prop may be written: `component X(count ref[int])`. One
+// declared a plain `int` takes a value, and a reference is not one.
 
 import . "sngl:ui"
 
@@ -17,7 +11,7 @@ component OneWay(count int) node {
 component main node {
     var n = 0
 
-    OneWay(:count=n) // ERROR(check) "one-way prop"
+    OneWay(count=&n) // ERROR(check) "cannot use ref[int] as int for prop \"count\" on component OneWay; leave out the & to give the value"
 }
 
 app {

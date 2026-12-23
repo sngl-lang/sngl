@@ -72,7 +72,7 @@ type navStack struct {
 	node    *ir.NodeInst
 	name    string
 	owner   ir.Owner
-	current ir.Expr // the cell: a var of the owner's or what `:current=` bound
+	current ir.Expr // the cell: a var of the owner's or what `current=&` bound
 	history *ir.Var
 	entry   *ir.StructDef
 	pages   []*navPage

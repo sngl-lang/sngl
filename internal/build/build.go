@@ -218,7 +218,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		// gated pass is compensation for something a backend cannot emit, and
 		// there is no backend -- in particular Declarative, whose absence
 		// dissolves the visual tree the interpreter mounts. What still runs is
-		// the desugaring no target does without, such as turning `:value=x`
+		// the desugaring no target does without, such as turning `value=&x`
 		// into a prop and a handler, plus passEffect, which is what
 		// InterpreterFeatures withholds and says why. No platform, so no
 		// override is inlined: a host is asked for `text`, not `Label`.
@@ -260,6 +260,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		return Result{}, err
 	}
 	lower.SnapshotOffloadedReads(tpkg)
+	if err := lower.DropUnreadLocals(tpkg, feats); err != nil {
+		return Result{}, inDir(o.Dir, err)
+	}
 	slog.Info("optimize2", "dir", o.Dir, "lang", target.Lang, "platform", target.Platform, "duration", time.Since(start))
 
 	var fileAssets []codegen.FileAsset

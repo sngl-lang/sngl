@@ -387,11 +387,10 @@ deleting its text.
 =   +=  -=  *=  /=  %=    assignment
 ++  --                    increment / decrement
 !!                        boolean toggle
-?   :                     ternary
+?   :                     ternary, map entries (`:`)
 &   *                     reference / dereference (unary)
 .   ,   ;                 selector, separators
 (   )   [   ]   {   }     grouping, lists, blocks
-:                         binding parameter / argument (prefix)
 @                         events and handlers
 =>                        expression body, import redirect
 ...                       spread / variadic
@@ -620,7 +619,7 @@ of the option's element type is.
 `ref[T]` is a mutable reference to a value of type `T`: what holds one goes on
 seeing what the referenced cell becomes. `&x` makes one and `*r` reads through
 it. References arise chiefly from reference loop variables (`for var &x = xs`),
-which make writes to the loop variable flow back to the underlying list element
+which refer to the list's own elements
 (see [The for statement](#the-for-statement)). A parameter declared `ref[T]`
 is the caller's cell: `f(&x)` hands it `x`, a field of it is read and written
 as one of the value is (`p.n = 5`), a method of it is called through it, and
@@ -628,6 +627,17 @@ the whole value is written with `*p = v`. What the function writes is `x`'s
 when the call returns. It also accepts a plain `T`, which is then an ordinary
 value — permitted only where the callee does nothing with the parameter but
 read through it.
+
+A component's `ref[T]` parameter is a [two-way parameter](#parameters), which
+takes a plain value too, as where a cell of the instance starts.
+
+`*` is the whole value: written where it is read, assigned, compared or given
+as a `T`. A field, a method and an interpolation go through the reference
+without it. It takes the place written after it, so `*box.checked` is
+`*(box.checked)`, what the reference `box.checked` refers to, and an element of
+a list is `(*xs)[0]`. A reference where a `T` is expected is an error, and so is
+a declaration that would take its type from one, `var m = r`: a reference is
+handed on, not kept.
 
 A call writing back through a parameter is made in a statement of its own or
 an expression the statement always evaluates once; one under `&&`, `||` or a
@@ -1254,23 +1264,27 @@ runs after a write to one is an [effect](#effects) keyed on it.
 ### The const prefix
 
 `const` says *this is known at compile time*, and so takes no part in
-reactivity. Before a name it declares a constant. Before another declaration it
-says the same thing of what that declaration produces:
+reactivity. Before a name it declares a constant. Before another declaration, or
+before the type of a parameter, it says the same thing of what that declaration
+produces or that parameter takes:
 
 | Written                              | Means                                                                  |
 |--------------------------------------|------------------------------------------------------------------------|
 | `const func f(…)`                    | [f is pure](#const-functions): its value depends only on its arguments |
 | `const component c(…)`               | [c's render depends only on its props](#const-components)              |
-| `const name T` (a parameter or prop) | the argument is constant at every call site                            |
-| `const name component(…)` (a slot)   | every population of the slot is a const render                         |
+| `name const T` (a parameter or prop) | the argument is constant at every call site                            |
+| `name const component(…)` (a slot)   | every population of the slot is a const render                         |
 
 A **const parameter** — of a function or a component — requires every call
 site's argument, and the default, to be a constant expression; inside the body
 a read of the parameter is one, so it may flow into `const(…)`, a constant
 initializer, or another const parameter. The build then folds the argument to a
-literal and reports one it cannot fold. `const` is refused on a lambda's, a
+literal and reports one it cannot fold. `const` heads the parameter's type and
+is not part of it: a parameter with no written type is `name const = value`, no
+type nested in another may say it, and `f const func(int) int` says that the
+argument is constant, not that the function is pure. `const` is refused on a lambda's, a
 handler's, or a slot population's parameter, since what supplies those is not a
-call site; on a binding parameter (`:name`); and beside `#[construct]`, which it
+call site; on a `ref` parameter; and beside `#[construct]`, which it
 already implies.
 
 ## Functions and methods
@@ -1296,9 +1310,7 @@ TypeParam = IDENT Type [ "=" Type ]
 
 ParamList = Param { "," Param } [ "," ]
 
-Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
-
-EventParams = "(" [ ParamList ] ")"
+Param = { MacroAttr } ( IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
 
 ```
 
@@ -1536,8 +1548,8 @@ on `bool`), `-` (numeric or unit negation), `&` (reference), `*`
 Operands are literals, identifiers, parenthesized expressions, list literals,
 struct and map literals, function literals, interpolated and translatable
 strings, and color and unit literals. An event name is not an operand: the
-`@` sigil belongs to an event's declaration, its handler and a `var`
-handler, and an event is referred to in an expression by its bare name. An
+`@` sigil belongs to an event's handler and a `var` handler, and an event is
+referred to by its bare name. An
 element reference (`#id`) is not an operand either; it appears only as a
 postfix declaration tag (see [Element references](#element-references-1)).
 A type's name is no value either: it is written only to be called, as a
@@ -1636,8 +1648,7 @@ node and component instantiations (see [Components](#components)).
 ArgList = Arg { ("," | ";") Arg } [ "," | ";" ]
 
 Arg = 
-    ":" IDENT [ Type ] [ "=" Expr ]
-    | "..." Expr
+    "..." Expr
     | EventArg
     | IDENT IdentArgCont
     | "!" UnaryExpr ArgExprCont
@@ -1913,9 +1924,10 @@ does everywhere else a name is introduced. It is also what tells the two forms
 apart: without it, the head is the iterable alone.
 
 The loop variables are scoped to the loop body. Prefixing the element variable
-with `&` (`for var &x = xs`, `for var i, &x = xs`) binds it as a `ref[T]`, so that
-assigning to `x` — or to a field of `x` — writes through to the underlying list
-element by index. The index variable may not be taken by reference.
+with `&` (`for var &x = xs`, `for var i, &x = xs`) binds it as a `ref[T]` to the
+element, used as a [`ref[T]` parameter](#references) is: `*x` is the element,
+read or assigned, a field of it is written as `x.done = true`, and `x` alone hands the reference to a
+function that takes one. A write through it lands in the list. The index variable may not be taken by reference.
 
 Every other loop variable is read-only, of type `readonly[T]`: a plain element
 variable is a copy of the element, and the index, a map's key and value, and an
@@ -2206,36 +2218,40 @@ A component parameter is one of four kinds:
 
 - a **regular parameter** — `name Type = default` — an input supplied by the
   caller, with an optional default, and constant at every call site when
-  written `const name Type` (see [the const prefix](#the-const-prefix)). One
+  written `name const Type` (see [the const prefix](#the-const-prefix)). One
   written `name = default` takes its default's type, and is typed exactly as
   if that type were written: a call site gives an argument the same context,
   so `style={fontWeight=bold}` is a `ui.Style` for `style = ui.Style{}`,
   wherever the component is declared, and an override may restate the type;
-- a **binding parameter** — `:name Type` — a two-way bound property: the caller
-  passes an lvalue with `:name = target`, and an assignment the component makes
-  to `name` is written back to that lvalue, so parent and child stay in sync.
-  Left unbound, it is a cell of the instance. Unlike a regular parameter it may
-  also be written from outside, through the node's `#id` or a parameter holding
-  that handle (`box.checked = true`): the write lands where the component's own
-  does, on the bound lvalue or the instance's cell. Writing a regular parameter
-  that way is an error, since what it shows is the expression the caller wrote;
-- an **event parameter** — `@name(a A, b B)` — an outgoing event the
-  component fires by calling its name (`name(x, y)`) and the caller handles
-  with `@name(a, b) { … }`. The list is a function's, each parameter named
-  and typed, and as with a function the parens may be left off when there is
-  none: `@name` and `@name()` both pass nothing. A control's event reports what
-  the user, or a test's trigger, did: a write the program makes to a binding
+- a **two-way parameter** — `name ref[Type] = default` — a
+  [reference](#references) the caller binds to a place, `name = &target`, or
+  hands on, `name = r` with `r` a reference of its own. A write the component
+  makes to `*name` lands there, so parent and child stay in sync. Given a plain
+  value, or left to its default, which is written as a `Type`, it is a cell of
+  the instance that starts there and follows nothing after. With no default it
+  is required, as any parameter is. Unlike a regular parameter it may also be
+  read as a reference and written from outside, through the node's `#id` or a
+  parameter holding that handle (`*box.checked = true`): the write lands where
+  the component's own does. Writing a regular parameter that way is an error,
+  since what it shows is the expression the caller wrote;
+- an **event parameter** — `name func(a A, b B) = null` — a function with no
+  result, which the component calls (`name(x, y)`) to report something and the
+  caller answers with a handler, `@name(a, b) { … }`. The `= null` lets a caller
+  leave it out, and calling it then does nothing; one with no default is
+  required, as any parameter is. A control's event reports what
+  the user, or a test's trigger, did: a write the program makes to a two-way
   parameter fires none of its events;
 - a **slot** — `name component …` — a region of UI the caller supplies,
   described next.
 
-A caller supplies a handler as an event argument, `@name { … }` or
-`@name(a, b) { … }`. A handler binds the parameters by position and may leave
-trailing ones unbound; binding more than the event passes, or annotating a
-type other than its position's, is an error. A call of the event supplies
-every parameter, or none, which forwards what the handler it is written in
-received. There is no value form of an event reference: `@name` alone is not
-an argument.
+A handler, `@name { … }` or `@name(a, b) { … }`, is a function written for the
+parameter `name`, which is any `func` parameter with no result. It binds what is
+passed by position, with the types the declaration gives, and may leave trailing
+parameters unbound; binding more than are passed, or annotating a type other
+than its position's, is an error. `name = fn` gives a function by name instead,
+one of the component's own events among them (`Entry(input = input)`), and that
+one takes everything the parameter passes. A call of an event is a call: it
+supplies every parameter.
 
 The arguments of a call of an event are values, evaluated where the call is,
 when the component raises it, and the handler's parameters hold them: a
@@ -2250,7 +2266,7 @@ struct entry {
     index int
 }
 
-component row(index int, @play(at int)) ui.node {
+component row(index int, play func(at int) = null) ui.node {
     ui.button(text="▶", @click { play(index) })
 }
 
@@ -2461,8 +2477,8 @@ functions are re-evaluated because of what they read.
 
 ### References in loops
 
-A reference loop variable (`for var &x = xs`) makes assignments to the element — and
-to its fields — write back to the list by index, as described under
+A write through a reference loop variable (`for var &x = xs`), to the element
+(`*x = v`) or to a field of it, lands in the list, as described under
 [The for statement](#the-for-statement). This is the supported way to mutate a
 list's elements in place; structs are otherwise value types and copying them
 would discard the mutation.
@@ -3324,7 +3340,7 @@ ui.app {
 ```
 
 An override's parameter list selects by name the parameters of the declaration it overrides — props,
-slots and `@events` of a component, parameters of a function — so every name
+slots and events of a component, parameters of a function — so every name
 the body reads is written in its header; a body that reads none writes no list,
 or `()`, which is the same. An entry may restate a parameter's
 type only where it matches the declaration's, and takes no default, `const` or
@@ -3352,17 +3368,17 @@ which are never implied:
 import none "sngl:platform/none"
 import ui "sngl:ui"
 
-component dial(:value int, @change(to int)) ui.node
+component dial(value ref[int] = 0, change func(to int) = null) ui.node
 
-component dial[none.platform](value, @change) {
+component dial[none.platform](value, change) {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[none.platform](to) {
-    value = to
+    *value = to
     change(to)
 }
 
@@ -3516,9 +3532,7 @@ TypeParam = IDENT Type [ "=" Type ]
 
 ParamList = Param { "," Param } [ "," ]
 
-Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
-
-EventParams = "(" [ ParamList ] ")"
+Param = { MacroAttr } ( IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
 
 ```
 
@@ -3605,8 +3619,7 @@ StmtPostfixOp =
 ArgList = Arg { ("," | ";") Arg } [ "," | ";" ]
 
 Arg = 
-    ":" IDENT [ Type ] [ "=" Expr ]
-    | "..." Expr
+    "..." Expr
     | EventArg
     | IDENT IdentArgCont
     | "!" UnaryExpr ArgExprCont

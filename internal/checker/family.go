@@ -167,19 +167,16 @@ func (c *checker) checkFamilyDecl(decl *ast.ComponentDecl, comp *ir.Component) {
 	refuse := func(what string) {
 		c.error(decl.Pos, "component %s is a family, which declares the props its members share and nothing else: %s", comp.Name, what)
 	}
-	for _, p := range decl.Props.Props {
-		switch pd := p.(type) {
-		case ast.Param:
-			switch {
-			case func() bool { _, _, isSlot := ast.SlotType(pd.Type); return isSlot }():
-				refuse(pd.Name + " is a slot")
-			case pd.Bidirectional:
-				refuse(fmt.Sprintf("%q is two-way", pd.Name))
-			case pd.Const:
-				refuse(fmt.Sprintf("%q is const", pd.Name))
-			}
-		case ast.EventDecl:
-			refuse("@" + pd.Name + " is an event")
+	for _, pd := range decl.Props.Props {
+		switch {
+		case pd.IsSlot():
+			refuse(pd.Name + " is a slot")
+		case comp.EventNamed(pd.Name) != nil:
+			refuse(pd.Name + " is an event")
+		case isTwoWay(comp, pd.Name):
+			refuse(fmt.Sprintf("%q is two-way", pd.Name))
+		case pd.Const:
+			refuse(fmt.Sprintf("%q is const", pd.Name))
 		}
 	}
 	if !comp.Bodyless {
@@ -452,8 +449,8 @@ func familyPropDefaulted(f *ir.Component, fp *ir.Prop) bool {
 	if f.AST == nil {
 		return false
 	}
-	for _, p := range f.AST.Props.Props {
-		if pd, ok := p.(ast.Param); ok && pd.Name == fp.Name {
+	for _, pd := range f.AST.Props.Props {
+		if pd.Name == fp.Name {
 			return pd.Default != nil
 		}
 	}

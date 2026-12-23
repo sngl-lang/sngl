@@ -32,7 +32,7 @@ component App ui.surface {
         ui.text(value="heard {heard}.")
         ui.button(text="press", @click { heard = heard + "(click)" })
         ui.button(text="stop", focusable=false, @click { stopping = !stopping })
-        ui.input(:value=field)
+        ui.input(value=&field)
         ui.card(clickable=true, @click { heard = heard + "(card)" }) {
             ui.text(value="card")
         }

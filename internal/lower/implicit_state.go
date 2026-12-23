@@ -18,7 +18,7 @@ import (
 //
 //	component __checkbox_state0(__start_checked bool = false, label string) node {
 //	    var checked = __start_checked
-//	    checkbox #box(:checked=checked, label=label)
+//	    checkbox #box(checked=checked, label=label)
 //	}
 //
 // which is the whole of the meaning: the cell starts from what the call gave

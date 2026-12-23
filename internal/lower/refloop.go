@@ -9,10 +9,10 @@ import (
 )
 
 // passRefLoop lowers `for var &t = list` / `for var i, &t = list` element references.
-// The checker types the &-bound element var as ref[T] and wraps its reads in
-// Unary{Deref}. This pass replaces every reference to that element var with
-// indexed list access (`list[idx]`), so reads index the live element and
-// writes update it in place under value semantics. The loop is then desugared
+// The checker types the &-bound element var as ref[T]. This pass replaces what
+// it refers to, `*t`, with indexed list access (`list[idx]`), so reads index the
+// live element and writes update it in place under value semantics, and `t`
+// itself, handed to a function that takes a ref, with `&list[idx]`. The loop is then desugared
 // into an ordinary two-var loop over indices — For.Key is the index (the user's
 // own binding, or a synthesized name) and For.Value is "_" — so no ref-specific
 // path reaches codegen.
@@ -162,8 +162,7 @@ func (r *refLoopRewriter) indexAccess() ir.Expr {
 	}
 }
 
-// matchesElem reports whether e is a reference to the &-bound element var,
-// either bare (`t`) or dereffed (`*t`, as the checker emits for ref reads).
+// matchesElem reports whether e names the &-bound element var.
 func (r *refLoopRewriter) matchesElem(e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok {
@@ -183,9 +182,9 @@ func (r *refLoopRewriter) expr(e ir.Expr) ir.Expr {
 	if u, ok := e.(*ir.Unary); ok && u.Op == ast.UnaryDeref && r.matchesElem(u.Operand) {
 		return r.indexAccess()
 	}
-	// Bare `t` → iter[idx] (defensive; reads normally arrive dereffed).
+	// `t` itself, a ref handed on → &iter[idx].
 	if r.matchesElem(e) {
-		return r.indexAccess()
+		return &ir.Unary{Type: ir.RefOf(r.elemType), Op: ast.UnaryAddr, Operand: r.indexAccess()}
 	}
 	switch x := e.(type) {
 	case *ir.Literal, *ir.Ident, *ir.ContextRead, *ir.SlotEmpty:

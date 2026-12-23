@@ -150,14 +150,14 @@ struct entry {
     n int
 }
 
-component row(n int, @pick(at int)) ui.node {
+component row(n int, pick func(at int) = null) ui.node {
     ui.button #hit(text="{n}", @click { pick(n) })
 }
 
 // Android draws the row with a host widget and no context of its own, as the
 // Cog Feed's queue row does, so nothing keeps the override from being spliced
 // into each copy.
-component row[android.platform](n, @pick) {
+component row[android.platform](n, pick) {
     android.Button #hit(
         onClick = func() { pick(n) },
         modifier = android.modifier,
@@ -211,14 +211,14 @@ var items = [entry{n=10}, entry{n=20}]
 // Each row moves the list before it raises, as a poll refilling it in place
 // does between a draw and a press. Compose draws again at its next frame, so
 // `n` is still what the row was drawn with.
-component row(n int, @pick(at int)) ui.node {
+component row(n int, pick func(at int) = null) ui.node {
     ui.button #hit(text="{n}", @click {
         items[0] = entry{n=items[0].n + 1}
         pick(n)
     })
 }
 
-component row[android.platform](n, @pick) {
+component row[android.platform](n, pick) {
     android.Button #hit(
         onClick = func() {
             items[0] = entry{n=items[0].n + 1}
@@ -233,7 +233,7 @@ component row[android.platform](n, @pick) {
 }
 
 // A kind that folds a branch away is what has the optimizer splice a body.
-component tagged(kind string, n int, @pick(at int)) ui.node {
+component tagged(kind string, n int, pick func(at int) = null) ui.node {
     if kind == "a" {
         ui.button #hit(text="{n}", @click {
             items[0] = entry{n=items[0].n + 1}
@@ -242,7 +242,7 @@ component tagged(kind string, n int, @pick(at int)) ui.node {
     }
 }
 
-component tagged[android.platform](kind, n, @pick) {
+component tagged[android.platform](kind, n, pick) {
     if kind == "a" {
         android.Button #hit(
             onClick = func() {
@@ -298,7 +298,7 @@ struct entry {
 var items = [entry{n=10}, entry{n=20}]
 var got = 0
 
-component row(n int, @pick(at int)) ui.node {
+component row(n int, pick func(at int) = null) ui.node {
     ui.button #hit(text="{n}", @click { pick(n) })
 }
 
@@ -329,7 +329,7 @@ ui.app {
     main
 }
 
-component row[android.platform](n, @pick) {
+component row[android.platform](n, pick) {
     android.Button #hit(
         onClick = func() { pick(n) },
         modifier = android.modifier,
@@ -347,7 +347,7 @@ struct entry {
     n int
 }
 
-component row(n int, @pick(at int)) ui.node {
+component row(n int, pick func(at int) = null) ui.node {
     ui.button #hit(text="{n}", @click { pick(n) })
 }
 
@@ -395,7 +395,7 @@ func bump() int {
     return counter
 }
 
-component row(@pick(at int)) ui.node {
+component row(pick func(at int) = null) ui.node {
     ui.button #hit(text="x", @click { pick(bump()) })
 }
 
@@ -439,7 +439,7 @@ func record(a int, b int) {
     got = b
 }
 
-component row(@pick(at int)) ui.node {
+component row(pick func(at int) = null) ui.node {
     ui.button #hit(text="x", @click { pick(items[0].n) })
 }
 
@@ -474,7 +474,7 @@ struct entry {
 var items = [entry{n=0}]
 var got = 0
 
-component row(@pick(at int)) ui.node {
+component row(pick func(at int) = null) ui.node {
     ui.button #hit(text="x", @click { pick(items[0].n) })
 }
 
@@ -502,7 +502,7 @@ var got = 0
 var got2 = 0
 
 // The raising handler's local is captured by a lambda the handler can reach.
-component row(@pick(at int)) ui.node {
+component row(pick func(at int) = null) ui.node {
     ui.button #hit(text="x", @click {
         var k = 1
         hook = func() { k = 99 }
@@ -512,7 +512,7 @@ component row(@pick(at int)) ui.node {
 
 // The raising handler writes its local after the raise; the handler keeps a
 // lambda reading its parameter.
-component row2(@pick(at int)) ui.node {
+component row2(pick func(at int) = null) ui.node {
     ui.button #hit(text="x", @click {
         var k = 1
         pick(k)
@@ -562,7 +562,7 @@ var got2 = 0
 
 // The Cog Feed's queue: a list whose row raises the queue's event with what
 // the row was drawn from, its item and its index into the list.
-component queue(items list[entry], @play(at int), @pick(at int)) ui.node {
+component queue(items list[entry], play func(at int) = null, pick func(at int) = null) ui.node {
     ui.list #l(items=items) {
         component row(e, i) {
             ui.hbox {
@@ -575,7 +575,7 @@ component queue(items list[entry], @play(at int), @pick(at int)) ui.node {
 
 // A table's cell is the row case again. A test reaches no cell, so this one
 // is here to build on every target.
-component grid(items list[entry], @play(at int)) ui.node {
+component grid(items list[entry], play func(at int) = null) ui.node {
     ui.table(items=items) {
         ui.column(title="n") {
             component cell(e) {
@@ -713,7 +713,7 @@ sha256:c886e0d55dc9229473d08b09cf4987cb
   ]
 }
 -- testrun/bubbletea/go/rows.sngl/page/1 --
-sha256:11cbfd24c52ecbf67790d71770abf4b2
+sha256:a04c53a8cc295640539e6a53bdcec714
 {
   "results": [
     {

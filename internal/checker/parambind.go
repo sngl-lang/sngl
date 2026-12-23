@@ -68,25 +68,23 @@ func (c *checker) rejectBindDefault(pos ast.Pos, what, supplier string) {
 	c.error(pos, "%s takes no default value: %s supplies what the name is bound to", what, supplier)
 }
 
-// eventParams resolves the parameters an event declares, which are a
-// function's: the same list, resolved by the same code, so each is named and
-// typed. A bare `@tick` declares none, as `@tick()` does. What a function's
-// parameter may carry and an event's may not is refused here: an emit
-// supplies every parameter or forwards them all, so none has a default or a
-// `const` to hold the caller to, and a handler binds them by position, so
-// none collects the rest.
-func (c *checker) eventParams(e ast.EventDecl) []*ir.Param {
-	c.refuseParamMarks(e.Params.Params)
-	for _, p := range e.Params.Params {
-		switch {
-		case p.Default != nil:
-			c.error(p.Pos, "parameter %q of event @%s takes no default value: the emit supplies it", p.Name, e.Name)
-		case p.Const:
-			c.error(p.Pos, "parameter %q of event @%s cannot be const: a handler receives what the emit passed", p.Name, e.Name)
-		}
-		if vt, ok := p.Type.(*ast.VariadicType); ok {
-			c.error(vt.Pos, "parameter %q of event @%s cannot collect the rest: a handler binds an event's parameters by position", p.Name, e.Name)
-		}
+// isEventType reports whether pd, whose type resolved to typ, declares an
+// event: a `func` with no result, which `= null` says a caller may leave out.
+func isEventType(typ *ir.Type, pd ast.Param) bool {
+	null, ok := pd.Default.(*ast.IdentExpr)
+	return ok && null.Name == "null" && !pd.Const && answersNothing(typ)
+}
+
+// answersNothing reports whether t is a function with no result.
+func answersNothing(t *ir.Type) bool {
+	return t != nil && t.Kind == ir.TypeFunc && t.Sig != nil && (t.Sig.Return == nil || t.Sig.Return.Kind == ir.TypeVoid)
+}
+
+// eventParams is what a handler of an event of type typ receives.
+func eventParams(typ *ir.Type) []*ir.Param {
+	out := make([]*ir.Param, len(typ.Sig.Params))
+	for i, p := range typ.Sig.Params {
+		out[i] = &ir.Param{Name: p.Name, Type: p.Type}
 	}
-	return c.buildParams(e.Params)
+	return out
 }

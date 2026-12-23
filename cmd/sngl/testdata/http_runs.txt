@@ -229,7 +229,7 @@ component panel node {
             failed { shown = r.message }
         }
     })
-    async.query(on=key, fetch=lookup, :value=answer)
+    async.query(on=key, fetch=lookup, value=&answer)
     text #q(value=answer != null ? answer.query : "")
 }
 
@@ -261,7 +261,7 @@ func echoKeyed(k string, n int) async.Result[Echo] {
 component adapter node {
     var key = "a"
     var answer option[Echo] = null
-    async.query(on={k=key, n=2}, fetch=func(k struct { k string; n int }, life async.Lifetime) => echoKeyed(k.k, k.n), :value=answer)
+    async.query(on={k=key, n=2}, fetch=func(k struct { k string; n int }, life async.Lifetime) => echoKeyed(k.k, k.n), value=&answer)
     text #q(value=answer != null ? answer.query : "")
 }
 

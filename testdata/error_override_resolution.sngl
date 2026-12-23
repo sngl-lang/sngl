@@ -22,7 +22,7 @@ component mybox[ui.text] { // ERROR(check) "ui.text is not a target identity: an
     ui.text(value="a")
 }
 
-component mybox[html.platform](const name) { // ERROR(check) "override \"mybox\" selects \"name\", which takes no `const` here"
+component mybox[html.platform](name const) { // ERROR(check) "override \"mybox\" selects \"name\", which takes no `const` here"
     ui.text(value="a")
 }
 
@@ -78,9 +78,9 @@ func int.nosuch[html.platform]() { // ERROR(check) "override names unknown funct
 func nope[html.platform]() { // ERROR(check) "override names unknown function \"nope\""
 }
 
-component knob(@turn(by int)) ui.node
+component knob(turn func(by int) = null) ui.node
 
-component knob[html.platform](@turn) {
+component knob[html.platform](turn) {
     ui.vbox {}
 }
 

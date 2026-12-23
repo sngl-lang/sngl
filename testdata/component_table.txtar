@@ -13,7 +13,7 @@ import . "sngl:test"
 component main node {
     var idx = 0
     var people list[list[string]] = [["Ada", "Engineer"], ["Grace", "Admiral"]]
-    table(items=people, selectable=true, :selected=idx, style={flex=1.0}) {
+    table(items=people, selectable=true, selected=&idx, style={flex=1.0}) {
         column(title="Name") {
             component cell(p) {
                 text(value=p[0])

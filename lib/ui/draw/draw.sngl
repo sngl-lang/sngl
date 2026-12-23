@@ -71,7 +71,7 @@ component canvas(
     height      ui.measurement,
     scalingMode ScalingMode,
     style       Style,
-    @click(),
+    click       func() = null,
     shapes      ...component shape,
 ) ui.node {}
 

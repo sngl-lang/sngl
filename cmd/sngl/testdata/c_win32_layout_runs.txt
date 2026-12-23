@@ -175,15 +175,15 @@ component controls ui.node {
     ui.vbox #root {
         ui.text(value="text")
         ui.button(text="button")
-        ui.checkbox(label="check", :checked=on)
-        ui.radio(:value=fruit, direction=ui.Orientation.horizontal) {
+        ui.checkbox(label="check", checked=&on)
+        ui.radio(value=&fruit, direction=ui.Orientation.horizontal) {
             ui.choice(label="apple", value=Fruit.apple)
             ui.choice(label="banana", value=Fruit.banana)
         }
         ui.input(value="typed")
-        ui.textarea(rows=4, :value=notes)
-        ui.textarea(:value=notes)
-        ui.select(:value=fruit) {
+        ui.textarea(rows=4, value=&notes)
+        ui.textarea(value=&notes)
+        ui.select(value=&fruit) {
             for var f = Fruit {
                 ui.choice(label="{f} fruit", value=f)
             }
@@ -198,13 +198,13 @@ component controls ui.node {
             ui.text(value="y")
         }
         ui.link(text="link", href="https://example.com")
-        ui.tree(:selected=node, expanded=[0]) {
+        ui.tree(selected=&node, expanded=[0]) {
             ui.treeItem(label="src") {
                 ui.treeItem(label="main.sngl")
             }
             ui.treeItem(label="README")
         }
-        ui.datepicker(:value=day)
+        ui.datepicker(value=&day)
         draw.canvas(width=64px, height=32px) {
             draw.rect(x=0.0, y=0.0, w=10.0, h=10.0)
         }
@@ -232,7 +232,7 @@ component panels ui.node {
     var ends = 0
     var rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     ui.vbox #root {
-        ui.tabs(:selected=idx) {
+        ui.tabs(selected=&idx) {
             ui.tab(label="One") {
                 ui.text(value="first panel")
             }

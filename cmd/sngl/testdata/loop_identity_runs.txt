@@ -79,7 +79,7 @@ component page ui.node {
             counter #tint(label="{s}")
         }
         for var &w = words {
-            counter #word(label=w)
+            counter #word(label=*w)
         }
         for var n = twins {
             counter #twin(label=n)

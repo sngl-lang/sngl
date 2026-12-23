@@ -1,9 +1,9 @@
 # `dump --stage checked` prints an event's parameter list back.
 #
 # The IR carries an event's parameters rather than a single payload type, and
-# ir.Convert has to spell each form so it parses as the same declaration: a
-# function's list, `@name(v T)` for one parameter, and `@name()`, which
-# passes nothing. Dumping twice and comparing is what catches a form that
+# ir.Convert has to spell each form so it parses as the same declaration: a func
+# parameter with no result and a null default, `name func(v T) = null`, whose
+# list is empty where it passes nothing. Dumping twice and comparing is what catches a form that
 # reads back as a different declaration.
 
 sngl dump --stage checked app.sngl
@@ -13,14 +13,14 @@ sngl dump --stage checked first.sngl
 cp stdout second.sngl
 cmp first.sngl second.sngl
 
-grep '@pick\(index int, label string\)' first.sngl
-grep '@change\(v int\)' first.sngl
-grep '@done\(\)' first.sngl
+grep 'pick func\(index int, label string\) = null' first.sngl
+grep 'change func\(v int\) = null' first.sngl
+grep 'done func\(\) = null' first.sngl
 
 -- app.sngl --
 import . "sngl:ui"
 
-component picker(@pick(index int, label string), @change(v int), @done()) node {
+component picker(pick func(index int, label string) = null, change func(v int) = null, done func() = null) node {
     button(text="a", @click {
         pick(0, "a")
         change(1)

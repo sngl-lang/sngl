@@ -7,7 +7,7 @@
 # what fires the signal), the element's `checked` and a dispatched change on
 # html -- and the interpreter runs the checked IR, where the trigger reaches
 # the Control its override renders, whose handler writes `checked` and so the
-# `:checked` binding before it emits the event.
+# `checked` binding before it emits the event.
 #
 # The flips alternate from the state each control is in, because bubbletea's
 # key press and android's click flip the control whatever the test passed.
@@ -61,7 +61,7 @@ component main node {
     var lit = false
     var seen = "none"
     vbox {
-        checkbox #box(:checked=on, label="a", @change(e) { seen = "box {e} {on}" })
+        checkbox #box(checked=&on, label="a", @change(e) { seen = "box {e} {on}" })
         toggle #sw(checked=lit, label="b", @change(e) {
             lit = e
             seen = "sw {e}"

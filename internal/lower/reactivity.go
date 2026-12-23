@@ -2361,8 +2361,7 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 	// on loop variables / non-reactive state) are kept structurally; their
 	// bodies are walked the same way. Nested If/For that DO carry a slot
 	// (nested *reactive* structure on top-level reactive state) still
-	// panic — that case needs the design work in
-	// docs/superpowers/specs/2026-05-12-reactivity-lowering-consolidation-design.md.
+	// panic.
 	var emitStmts func(stmts []ir.Stmt) []ir.Stmt
 	emitStmts = func(stmts []ir.Stmt) []ir.Stmt {
 		var out []ir.Stmt

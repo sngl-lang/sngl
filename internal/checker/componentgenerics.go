@@ -2,7 +2,6 @@ package checker
 
 import (
 	"maps"
-	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -497,9 +496,7 @@ func propArgValue(args ast.ArgList, comp *ir.Component, p *ir.Prop) ast.Expr {
 // expands to named props and takes no position), and a positional argument
 // past the last prop.
 //
-// A binding is the same prop under a different spelling: the leading `:` says
-// the value is written back, not that another name was supplied. And a
-// wildcard prop has no position: it stands for names, and binding one
+// A wildcard prop has no position: it stands for names, and binding one
 // positionally would give it a name nobody wrote.
 func argPropNames(args ast.ArgList, comp *ir.Component) []string {
 	var ordered []*ir.Prop
@@ -518,7 +515,7 @@ func argPropNames(args ast.ArgList, comp *ir.Component) []string {
 			continue
 		}
 		if arg.Name != "" {
-			names[i] = strings.TrimPrefix(arg.Name, ":")
+			names[i] = arg.Name
 			continue
 		}
 		if _, isSpr := arg.Value.(*ast.SpreadExpr); isSpr {

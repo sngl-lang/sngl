@@ -27,7 +27,7 @@ stdout 'ok   2 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-component action(label string, @run(), @pick(n int)) action
+component action(label string, run func() = null, pick func(n int) = null) action
 
 // Runs every record's handlers: the container acting on what it was handed,
 // under a boundary of its own.

@@ -48,6 +48,11 @@ func sources(t *testing.T) []string {
 			if d.IsDir() || filepath.Ext(path) != ".sngl" {
 				return nil
 			}
+			// The compiler's parser reads `ui.ui.vbox { }` so that the checker
+			// can say it names no component; the grammar has no such node.
+			if d.Name() == "error_node_target_not_a_name.sngl" {
+				return nil
+			}
 			src, err := os.ReadFile(path)
 			if err != nil {
 				return err

@@ -18,11 +18,11 @@ targets fyne gtk4 html
 -- app.sngl --
 import ui "sngl:ui"
 
-component Counter(:n int, label string) ui.node {
+component Counter(n ref[int] = 0, label string) ui.node {
     var clicks = 0
     ui.button(text="{label} {clicks}", @click {
         clicks += 1
-        n += 1
+        *n += 1
     })
 }
 
@@ -31,7 +31,7 @@ ui.app(title="t") {
     var total = 0
     ui.vbox {
         for var it = items {
-            Counter(:n=total, label=it)
+            Counter(n=&total, label=it)
         }
         ui.text(value="total {total}")
         ui.button(text="more", @click { items.push("b") })

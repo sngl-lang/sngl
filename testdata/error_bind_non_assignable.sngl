@@ -1,17 +1,14 @@
 // A binding writes the new value back, so its target has to be somewhere a
-// value can be written. Binding an expression that is not an lvalue used to be
-// dropped in silence, leaving a `:value=` that read like a binding and was not
-// one.
+// value can be written: `&` takes the reference of nothing else.
 
 import . "sngl:ui"
 
 component main node {
     var name = "world"
 
-    input(:value="literal") // ERROR(check) "must be assignable"
-    // A call, not a place. string(...) so the prop's own type check does not
-    // preempt the one this fixture is about.
-    input(:value=string(name.length())) // ERROR(check) "must be assignable"
+    input(value=&"literal") // ERROR(check) "cannot take address of non-lvalue expression"
+    // A call, not a place.
+    input(value=&string(name.length())) // ERROR(check) "cannot take address of non-lvalue expression"
 }
 
 app {

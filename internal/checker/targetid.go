@@ -163,54 +163,40 @@ func (c *checker) overrideSelection(decl *ast.ComponentDecl, base *ir.Component)
 	for _, s := range base.Slots {
 		slots[s.Name] = true
 	}
-	events := map[string]bool{}
-	for _, e := range base.Events {
-		events[e.Name] = true
-	}
 	out := make([]string, 0, len(decl.Props.Props))
 	seen := map[string]bool{}
-	for _, p := range decl.Props.Props {
-		switch pd := p.(type) {
-		case ast.Param:
-			var want *ir.Type
-			found := false
-			switch prop := props[pd.Name]; {
-			case prop != nil:
-				want, found = prop.Type, true
-				if pd.Bidirectional && !prop.Bidirectional {
-					c.error(pd.Pos, "override %q selects %q as two-way, but %s declares it one-way", decl.Name, pd.Name, decl.Name)
-				}
-			case slots[pd.Name]:
-				found = true
-				if pd.Type != nil {
-					c.error(pd.Pos, "override %q selects slot %q; a slot's type belongs to the declaration, so write its name alone", decl.Name, pd.Name)
-				}
-				pd.Type = nil
+	for _, pd := range decl.Props.Props {
+		var want *ir.Type
+		found := false
+		switch prop := props[pd.Name]; {
+		case prop != nil:
+			want, found = prop.Type, true
+			if prop.Bidirectional {
+				want = ir.RefOf(want)
 			}
-			// A prop its default types has its type once the declaration's
-			// defaults are checked, ahead of every body (ensurePropDefaults),
-			// and a restated type is held to it then.
-			if prop := props[pd.Name]; prop != nil && pd.Type != nil && prop.Type.Kind == ir.TypeInvalid {
-				restated := pd.Type
-				pd.Type = nil
-				c.afterPropDefaults = append(c.afterPropDefaults, func() {
-					c.bindParamType(restated, prop.Type, bindParamWhat(pd.Name, "override "+strconv.Quote(decl.Name)))
-				})
+		case base.EventNamed(pd.Name) != nil:
+			want, found = ir.EventFuncType(base.EventNamed(pd.Name)), true
+		case slots[pd.Name]:
+			found = true
+			if pd.Type != nil {
+				c.error(pd.Pos, "override %q selects slot %q; a slot's type belongs to the declaration, so write its name alone", decl.Name, pd.Name)
 			}
-			if !c.selectEntry(decl.Name, pd, want, found, seen) {
-				continue
-			}
-			out = append(out, pd.Name)
-		case ast.EventDecl:
-			name := "@" + pd.Name
-			if len(pd.Params.Params) > 0 || pd.HasParens {
-				c.error(pd.Pos, "override %q selects event %q; its parameters belong to the declaration, so write its name alone", decl.Name, name)
-				continue
-			}
-			if c.selectEntry(decl.Name, ast.Param{Pos: pd.Pos, Name: name}, nil, events[pd.Name], seen) {
-				out = append(out, name)
-			}
+			pd.Type = nil
 		}
+		// A prop its default types has its type once the declaration's
+		// defaults are checked, ahead of every body (ensurePropDefaults),
+		// and a restated type is held to it then.
+		if prop := props[pd.Name]; prop != nil && pd.Type != nil && prop.Type.Kind == ir.TypeInvalid {
+			restated := pd.Type
+			pd.Type = nil
+			c.afterPropDefaults = append(c.afterPropDefaults, func() {
+				c.bindParamType(restated, prop.Type, bindParamWhat(pd.Name, "override "+strconv.Quote(decl.Name)))
+			})
+		}
+		if !c.selectEntry(decl.Name, pd, want, found, seen) {
+			continue
+		}
+		out = append(out, pd.Name)
 	}
 	return out
 }

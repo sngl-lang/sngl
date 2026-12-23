@@ -41,12 +41,12 @@ var tally = Tally[int]{counts={}}
 
 // Writes the tally it is handed through a method of the tally's own, at the
 // component's parameter.
-component keeper[V any](key string, value V, :into Tally[V]) ui.node {
+component keeper[V any](key string, value V, into ref[Tally[V]]) ui.node {
     ui.button #keep(text=key, @click { into.keep(key, value) })
 }
 
 component page ui.node {
-    keeper #keeper(key="a", value=1, :into=tally)
+    keeper #keeper(key="a", value=1, into=&tally)
 }
 
 func testAMethodOfAGenericStructWritesThroughTheProp(t test.Test, c page) {

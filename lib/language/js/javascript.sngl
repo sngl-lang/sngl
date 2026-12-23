@@ -96,8 +96,8 @@ const words = [
 component language(
     // Names a program's declaration is renamed away from in generated
     // JavaScript.
-    const reservedWords list[string] = words,
-    const platforms     ...component build.platform,
+    reservedWords const list[string] = words,
+    platforms     const ...component build.platform,
 ) build.language
 
 // Names the JavaScript identifier a declaration *is*, rather than one it

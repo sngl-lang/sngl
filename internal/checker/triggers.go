@@ -160,8 +160,8 @@ func (c *checker) triggersOf(base *ir.Component, kind ir.BuiltinKind, platform s
 		declared := map[string]ast.TypeExpr{}
 		if base.AST != nil {
 			for _, p := range base.AST.Props.Props {
-				if ed, ok := p.(ast.EventDecl); ok && ed.Name == pt.event.Name {
-					for _, ep := range ed.Params.Params {
+				if ft, ok := p.EventType(); ok && p.Name == pt.event.Name {
+					for _, ep := range ft.Params {
 						declared[ep.Name] = ep.Type
 					}
 				}

@@ -76,10 +76,10 @@ component element(
 	if len(c.Props.Props) != 2 {
 		t.Fatalf("props = %d, want 2", len(c.Props.Props))
 	}
-	if p := c.Props.Props[0].(ast.Param); len(p.Attrs) != 0 {
+	if p := c.Props.Props[0]; len(p.Attrs) != 0 {
 		t.Errorf("prop tag attrs = %v, want none", attrNames(p.Attrs))
 	}
-	p := c.Props.Props[1].(ast.Param)
+	p := c.Props.Props[1]
 	if p.Name != "attributes" {
 		t.Fatalf("prop name = %q", p.Name)
 	}
@@ -100,11 +100,11 @@ func TestParseParamAttrForms(t *testing.T) {
 		{"bare", `component c(#[m] a) node {}`, false},
 		{"typed", `component c(#[m] a int) node {}`, false},
 		{"default", `component c(#[m] a = 1) node {}`, false},
-		{"binding", `component c(#[m] :a int) node {}`, false},
+		{"binding", `component c(#[m] a ref[int] = 0) node {}`, false},
 		{"multiple", `component c(#[m] #[n("x")] a int) node {}`, false},
 		{"lambda", `func f() => func(#[m] a int) => a`, false},
-		{"event", `component c(#[m] @click) node {}`, false},
-		{"event typed", `component c(#[m] @click(v E)) node {}`, false},
+		{"event", `component c(#[m] click func() = null) node {}`, false},
+		{"event typed", `component c(#[m] click func(v E) = null) node {}`, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -139,8 +139,8 @@ func TestFormatParamAttrs(t *testing.T) {
 		"component element(\n    #[some.mark(\"^data-\")]\n    attributes map[string, string],\n) {}")
 
 	assertFormat(t,
-		`component c(#[m] #[n(1)] :a int = 2) node {}`,
-		`component c(#[m] #[n(1)] :a int = 2) node {}`)
+		`component c(#[m] #[n(1)] a ref[int] = 2) node {}`,
+		`component c(#[m] #[n(1)] a ref[int] = 2) node {}`)
 
 	assertFormat(t,
 		`func f() => func(#[m] a int) => a`,

@@ -9,7 +9,7 @@ import . "sngl:ui"
 component main node {
     var level = 0.5
 
-    slider(:value=level) // ERROR(check) "one-way prop"
+    slider(value=&level) // ERROR(check) "cannot use ref[float] as float for prop \"value\" on component slider"
 }
 
 app {

@@ -17,7 +17,7 @@ func takesFirst(f func(int)) {
     f(1)
 }
 
-component picker(@pick(index int, label string), @done()) node {
+component picker(pick func(index int, label string) = null, done func() = null) node {
     button(text="too many", @click { pick(0, "a", true) }) // ERROR(check) "event \"pick\" passes 2 parameters, got 3 arguments"
     button(text="too few", @click { pick(0) })             // ERROR(check) "event \"pick\" passes 2 parameters, got 1 argument"
     button(text="swapped", @click { pick("a", 0) })        // ERROR(check) "cannot pass string as int"

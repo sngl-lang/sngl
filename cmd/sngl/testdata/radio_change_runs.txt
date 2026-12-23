@@ -29,7 +29,7 @@ component fitting ui.node {
     var fit = 1
     var heard list[int] = []
 
-    ui.radio #fits(:value=fit, @change(v) { heard.push(v) }) {
+    ui.radio #fits(value=&fit, @change(v) { heard.push(v) }) {
         ui.choice(label="Snug", value=1)
         ui.choice(label="Loose", value=2)
     }

@@ -216,7 +216,7 @@ func int.double(x int) => x + x
 
 func TestComponentDef(t *testing.T) {
 	pkg := parse(t, `
-component Counter(label string, :count int, @click) node {
+component Counter(label string, count ref[int] = 0, click func() = null) node {
 }
 `)
 	if len(pkg.Components) != 1 {

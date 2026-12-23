@@ -358,19 +358,15 @@ func (x *indexer) members(owner any) {
 		if d.AST == nil {
 			return
 		}
-		for _, item := range d.AST.Props.Props {
-			switch a := item.(type) {
-			case ast.Param:
-				for _, p := range d.Props {
-					if p.Name == a.Name {
-						x.site(p, a.Pos, a.Name)
-					}
+		for _, a := range d.AST.Props.Props {
+			for _, p := range d.Props {
+				if p.Name == a.Name {
+					x.site(p, a.Pos, a.Name)
 				}
-			case ast.EventDecl:
-				for _, e := range d.Events {
-					if e.Name == a.Name {
-						x.site(e, a.Pos, a.Name)
-					}
+			}
+			for _, e := range d.Events {
+				if e.Name == a.Name {
+					x.site(e, a.Pos, a.Name)
 				}
 			}
 		}
@@ -635,20 +631,16 @@ func (x *indexer) componentDecl(c *ir.Component) {
 		x.add(s.Pos, lastSegment(c.AST.Name), c, KindComponent, true)
 	}
 	x.typeParams(c.AST.TypeParams)
-	for _, item := range c.AST.Props.Props {
-		switch a := item.(type) {
-		case ast.Param:
-			x.typeRefs(a.Type)
-			for _, p := range c.Props {
-				if p.Name == a.Name {
-					x.add(a.Pos, a.Name, p, KindField, true)
-				}
+	for _, a := range c.AST.Props.Props {
+		x.typeRefs(a.Type)
+		for _, p := range c.Props {
+			if p.Name == a.Name {
+				x.add(a.Pos, a.Name, p, KindField, true)
 			}
-		case ast.EventDecl:
-			for _, e := range c.Events {
-				if e.Name == a.Name {
-					x.add(a.Pos, a.Name, e, KindEvent, true)
-				}
+		}
+		for _, e := range c.Events {
+			if e.Name == a.Name {
+				x.add(a.Pos, a.Name, e, KindEvent, true)
 			}
 		}
 	}

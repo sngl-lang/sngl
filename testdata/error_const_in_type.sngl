@@ -1,0 +1,4 @@
+// `const` heads a parameter's type and is part of no type, so one nested in
+// another cannot say it.
+
+func total(xs list[const int]) => xs.length() // ERROR(parse) "unexpected \"const\""

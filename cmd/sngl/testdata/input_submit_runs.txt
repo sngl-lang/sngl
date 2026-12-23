@@ -33,7 +33,7 @@ component main ui.node {
 
     ui.vbox {
         ui.input #field(
-            :value = text,
+            value = &text,
             @change(v) { order = order + "c" },
             @submit { order = order + "s" },
         )

@@ -227,11 +227,7 @@ func slotSchemas(comp *ir.Component) []SlotSchema {
 		return out
 	}
 	var out []SlotSchema
-	for _, p := range comp.AST.Props.Props {
-		pd, ok := p.(ast.Param)
-		if !ok {
-			continue
-		}
+	for _, pd := range comp.AST.Props.Props {
 		if _, rest, isSlot := ast.SlotType(pd.Type); isSlot {
 			out = append(out, SlotSchema{Name: pd.Name, Type: pd.Type, Rest: rest, Doc: pd.Doc()})
 		}

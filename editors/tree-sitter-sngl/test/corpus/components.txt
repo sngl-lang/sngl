@@ -446,7 +446,7 @@ component gap(w int) node
 Component declaring events with parameter lists
 ================
 
-component picker(@pick(index int, label string), @change(v int), @done(), @tick) {
+component picker(pick func(index int, label string) = null, done func()) {
 }
 
 ---
@@ -456,25 +456,17 @@ component picker(@pick(index int, label string), @change(v int), @done(), @tick)
     name: (identifier)
     (func_param
       name: (identifier)
-      params: (event_params
-        (func_param
+      type: (type_identifier
+        (func_type
           name: (identifier)
-          type: (type_identifier
-            (identifier)))
-        (func_param
+          (type_identifier
+            (identifier))
           name: (identifier)
-          type: (type_identifier
-            (identifier)))))
+          (type_identifier
+            (identifier))))
+      default: (identifier))
     (func_param
       name: (identifier)
-      params: (event_params
-        (func_param
-          name: (identifier)
-          type: (type_identifier
-            (identifier)))))
-    (func_param
-      name: (identifier)
-      params: (event_params))
-    (func_param
-      name: (identifier))
+      type: (type_identifier
+        (func_type)))
     (statement_block)))

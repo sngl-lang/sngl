@@ -238,15 +238,15 @@ component form ui.node {
     var closed = 0
     var leaf = ""
     ui.vbox {
-        ui.checkbox #cb(label="On", :checked=on)
-        ui.toggle #tg(:checked=flip)
-        ui.input #in(:value=name)
+        ui.checkbox #cb(label="On", checked=&on)
+        ui.toggle #tg(checked=&flip)
+        ui.input #in(value=&name)
         ui.textarea(value="multi")
-        ui.select #sel(:value=size) {
+        ui.select #sel(value=&size) {
             ui.choice(label="S", value="S")
             ui.choice(label="M", value="M")
         }
-        ui.radio #rad(:value=pick) {
+        ui.radio #rad(value=&pick) {
             ui.choice(label="One", value=1)
             ui.choice(label="Two", value=2)
         }
@@ -268,7 +268,7 @@ component form ui.node {
         ui.tooltip(text="tip") {
             ui.text(value="hover")
         }
-        ui.table(items=[["1", "2"], ["3", "4"]], selectable=true, :selected=row) {
+        ui.table(items=[["1", "2"], ["3", "4"]], selectable=true, selected=&row) {
             ui.column(title="a") {
                 component cell(r) {
                     ui.text(value=r[0])
@@ -287,7 +287,7 @@ component form ui.node {
             ui.text(value="L")
             ui.text(value="R")
         }
-        ui.tree(:selected=leaf) {
+        ui.tree(selected=&leaf) {
             ui.treeItem(label="root") {
                 ui.treeItem(label="leaf")
             }
@@ -302,7 +302,7 @@ component form ui.node {
 
 component calendar ui.node {
     var day option[time.date] = null
-    ui.datepicker #dp(:value=day)
+    ui.datepicker #dp(value=&day)
 }
 
 ui.app(title="w") {
@@ -408,7 +408,7 @@ func testDrawsTheFirstWindowAlone(t test.Test, c app) {
     c.toggle.click()
     t.assert(c.mounts == 1)
     c.show.click()
-    t.assert(c.log.visible)
+    t.assert(*c.log.visible)
 }
 
 func testATimerTicksWhileItsWindowIsUp(t test.Test, c app) {

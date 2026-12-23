@@ -132,7 +132,7 @@ func testReenteringABranchResetsItsInstance(t Test, c branch) {
     }
 }
 
-component row(label string, @pick(v string)) node {
+component row(label string, pick func(v string) = null) node {
     var seen = 0
     button #btn(text="pick {label}:{seen}", @click {
         seen = seen + 1

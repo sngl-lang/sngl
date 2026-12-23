@@ -352,19 +352,19 @@ func connects(name string) ir.Macro
 // mode.
 #[marks.builtin("genEmit")]
 component emit[T any = struct {}, F any](
-    file    string = "",
-    open    string = "",
-    close   string = "",
+    file     string = "",
+    open     string = "",
+    close    string = "",
     // The defaults are never read: code mode needs a `render`, and the build
     // always supplies `members`. They are typed by T's default because a
     // default is checked against what T stands for in the declaration.
-    render  func(members list[T]) string = func(members list[struct {}]) => "",
-    members func() list[T] = func() list[struct {}] {
+    render   func(members list[T]) string = func(members list[struct {}]) => "",
+    members  func() list[T] = func() list[struct {}] {
         return []
     },
-    @start(members func() list[T]),
-    @change(text string),
-    @generate(out Out, members list[Member[T]]),
+    start    func(members func() list[T]) = null,
+    change   func(text string) = null,
+    generate func(out Out, members list[Member[T]]) = null,
 ) F {
     effect(@mount {
         start(members)
@@ -397,7 +397,7 @@ struct Member[T any] {
 // in scope -- and its events, each a func running the handler the call site
 // wrote for it, or nothing where it wrote none:
 //
-//     component text[go.language](full, @click) {
+//     component text[go.language](full, click) {
 //         gen.node(value=Entry{full=full, click=click})
 //     }
 #[marks.builtin("genNode")]

@@ -75,7 +75,7 @@ component shell ui.surface {
     })
 
     ui.window(title="t") {
-        ui.tabs #strip(:selected=at, @change(i) { changes += 1 }) {
+        ui.tabs #strip(selected=&at, @change(i) { changes += 1 }) {
             ui.tab(label="One") {
                 ui.text(value="one")
             }

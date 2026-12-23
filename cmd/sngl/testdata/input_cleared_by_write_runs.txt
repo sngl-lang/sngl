@@ -17,7 +17,7 @@ component app ui.surface {
     var keys = 0
 
     ui.window #main(title="chat", @key(e, stop) { keys += 1 }) {
-        ui.input(:value=name, autofocus=true, @submit {
+        ui.input(value=&name, autofocus=true, @submit {
             sent.push(name)
             name = ""
         })

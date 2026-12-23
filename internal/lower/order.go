@@ -134,7 +134,7 @@ var orderConstraints = []orderConstraint{
 	{"PlatformExtensionBody", "ImplicitState",
 		"an override body the program wrote is in no body until it is swapped in, so an unbound two-way prop written there would get no cell"},
 	{"ImplicitState", "PropBindings",
-		"the cell reaches the node as a `:prop` binding, which PropBindings is what lowers"},
+		"the cell reaches the node as a `prop` binding, which PropBindings is what lowers"},
 	{"ImplicitState", "NodePropReads",
 		"a read of an unbound two-way prop off its `#id` names the cell; NodePropReads would answer it with the value the call site wrote, which is only where the cell starts"},
 	{"ImplicitState", "NoInlineComponents",

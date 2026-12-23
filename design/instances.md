@@ -95,12 +95,12 @@ names the `__pN` a spliced body's parameter takes where it would shadow a name
 the call site's code reads (`freshenShadowingParams`): an override's
 `func(on) { checked = on; change(on) }` with the call site's `@change { on = !on }` spliced in for the emit was one `on` in every target spelling a local
 bare. A local of the spliced body is renamed the same way, since a call site's
-`:value=got` beside `async.query`'s `match var got = r` wrote `got = got`
+`value=&got` beside `async.query`'s `match var got = r` wrote `got = got`
 once spliced into a component built at run time
 (`cmd/sngl/testdata/spliced_local_shadows_runs.txt`), and a call site's prop
 values count among the names it reads. A method the splice hoists onto its owner has its own
 parameters freshened too (`freshenMethodParams`): android's input override's
-`func commit(v string) { value = v }` bound to `:value=v` became `v = v`
+`func commit(v string) { value = v }` bound to `value=&v` became `v = v`
 (`cmd/sngl/testdata/node_prop_read_runs.txt`). A trigger's parameters are not,
 since they are the event's. `testdata/inst_suffix_one_sequence.txtar` is the fixture.
 
@@ -536,17 +536,17 @@ afresh under its query still running, which then answered stale
 
 **A two-way prop the caller leaves unbound is state of the instance**
 (`ir.UnboundProps`): a cell that starts from what the call site gave the prop,
-or its default, or its type's zero, and that the host's reports write, as if
-the component had declared a `var` for it. A one-way value on a two-way prop
+or its default, and that the host's reports write, as if the component had
+declared a `var` for it. One with no default is required. A plain value on a two-way prop
 is *only* where the cell starts (Jonathan's call): after
 `checkbox(checked=done)`, a later write to `done` does not reach the box, and
-`:checked=done` is the spelling for one that should. So a checkbox nobody binds
+`checked=&done` is the spelling for one that should. So a checkbox nobody binds
 keeps what it is clicked to, which before this reported its clicks into nothing.
 
 `passImplicitState` (`internal/lower/implicit_state.go`, always on) says it in
 the inliner's vocabulary: it wraps each such node in a component written for
 that call site, `__checkbox_state0`, whose `var` is the cell and whose body is
-the node bound to it with `:checked=`. The inliner then does what it does with
+the node bound to it, `checked=&…`. The inliner then does what it does with
 any component with a var -- splices it once where it stands, builds it at run
 time in a reactive position, keeps a cell per copy under a `for` on bubbletea
 -- and no backend is told. One wrapper per call site rather than per
@@ -563,7 +563,7 @@ position: the wrapper there is an instance of its own. Bare children stay at
 the call site and reach the node through the wrapper's own rest slot. A
 two-way prop the call site did bind is the wrapper's own two-way prop, bound to
 what the call site bound and through to the node, as an override binds its
-base's prop through to a primitive -- `async.query(:value=v)` keeps `pending`
+base's prop through to a primitive -- `async.query(value=&v)` keeps `pending`
 and `failure` and hands `value` on. A generic node's wrapper declares
 everything at the types its call site bound (`ir.ComponentBindings`,
 `ir.InstantiateExpr` for a default), and is a member of the family it was
@@ -584,7 +584,7 @@ component reaches: a call site populating a named slot the node does not
 declare.
 
 A `const` component keeps no state, so a two-way prop of one left unbound is a
-checker error at the call site (`refuseUnboundConstProps`); a one-way value is
+checker error at the call site (`refuseUnboundConstProps`); a plain value is
 no answer, since all it says is where the cell starts. A two-way prop cannot
 itself be `const` (`checkConstProp`), so the callee is the only question. The
 interpreter keeps the cell natively, on the prop's symbol in the instance's

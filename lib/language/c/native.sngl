@@ -20,7 +20,7 @@ import macro "sngl:macro"
 // language compiles into the program: a platform's runtime written in C, so
 // that it serves every language that can call C.
 #[marks.builtin("cLink")]
-component link(const include string, const system bool = false, const cflags list[string] = [], const ldflags list[string] = [], const pkgConfig list[string] = [], const library string = "", const sources list[string] = []) root {}
+component link(include const string, system const bool = false, cflags const list[string] = [], ldflags const list[string] = [], pkgConfig const list[string] = [], library const string = "", sources const list[string] = []) root {}
 
 // Names the C identifier a declaration *is*: a function to call, or a type to
 // spell. The declaration itself is emitted by nobody.

@@ -17,7 +17,7 @@ component idVsMethod node {
     text(value=string(n))
 }
 
-component eventVsFunc(@save) node {
+component eventVsFunc(save func() = null) node {
     func save() {} // ERROR(check) "func \"save\" on component eventVsFunc: name is already declared as an event"
     text(value="x")
 }

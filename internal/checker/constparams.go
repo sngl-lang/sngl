@@ -81,7 +81,7 @@ func (c *checker) checkConstProp(pd ast.Param, prop *ir.Prop) {
 		return
 	}
 	if prop.Bidirectional {
-		c.error(pd.Pos, "prop %q cannot be const and a binding: a binding writes back to the caller's value, and a compile-time value has none", pd.Name)
+		c.error(pd.Pos, "prop %q cannot be const and a ref: a ref writes back to the caller's value, and a compile-time value has none", pd.Name)
 	}
 }
 

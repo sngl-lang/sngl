@@ -15,7 +15,7 @@ component main ui.node {
     var count int64 = 0
     var title = "-"
     var found option[list[books.FindRow]] = null
-    books.find(pattern="%a%", :value=found)
+    books.find(pattern="%a%", value=&found)
     ui.button(text="Add", @click {
         match var id = books.addCall(title="Tehanu", pages=252) {
             ok { count = id }

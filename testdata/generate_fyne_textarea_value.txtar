@@ -1,5 +1,5 @@
-Regression test for the textarea value-update path. `textarea(:value=v)` and
-`input(:value=v)` must SetText the value at BuildUI time and re-sync the entry
+Regression test for the textarea value-update path. `textarea(value=&v)` and
+`input(value=&v)` must SetText the value at BuildUI time and re-sync the entry
 whenever the var changes. A one-way `value=expr` is only where the widget's own
 cell starts (testdata/unbound_prop_state.txtar), so the fixture binds.
 
@@ -23,7 +23,7 @@ go.main {
             var content = "initial value"
 
             vbox {
-                textarea(:value=content, rows=4)
+                textarea(value=&content, rows=4)
                 button(text="set", @click { content = "after click" })
             }
         }

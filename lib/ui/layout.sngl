@@ -8,7 +8,7 @@ import lists "sngl:internal/lists"
 component vbox(
     refreshing bool = false,
     style      Style = Style{},
-    @refresh(),
+    refresh    func() = null,
     children   ...component,
 ) node
 
@@ -109,9 +109,9 @@ enum ScrollDirection { vertical, horizontal, both }
 component scroll(
     style     Style = Style{},
     direction ScrollDirection = ScrollDirection.vertical,
-    @scroll(),
-    @scrollEnd(),
-    @reachEnd(),
+    scroll    func() = null,
+    scrollEnd func() = null,
+    reachEnd  func() = null,
     content   ...component option[node],
 ) node
 
@@ -164,14 +164,14 @@ struct _list[T any] = lists.List[T]
 // within half a viewport of being shown, and a handler that adds items is how
 // a list loads its next page.
 component list[T any](
-    style  Style = Style{},
-    items  _list[T],               // a row for each
-    @reachEnd(),                   // the end of the rows came into view
-    header component node,         // before the rows, scrolling with them
-    footer component node,         // after the rows
-    empty  option[component node], // in the rows' place where there are none
+    style    Style = Style{},
+    items    _list[T],               // a row for each
+    reachEnd func() = null,          // the end of the rows came into view
+    header   component node,         // before the rows, scrolling with them
+    footer   component node,         // after the rows
+    empty    option[component node], // in the rows' place where there are none
     // One row: the item, and its index among the items.
-    row    _list[component(item T, index int) node],
+    row      _list[component(item T, index int) node],
 ) node {
     scroll(style=_listScrollStyle(style), @reachEnd { reachEnd() }) {
         vbox(style=_listContentStyle(style)) {
@@ -277,7 +277,7 @@ component splitview(
     minPosition float = 0.0,
     maxPosition float = 0.0,
     resizable   bool = false,
-    @resize(),
+    resize      func() = null,
     panes       ...component,
 ) node
 
@@ -302,7 +302,7 @@ component card(
     style     Style = Style{},
     variant   string = "",
     clickable bool = false,
-    @click(),
+    click     func() = null,
     content   ...component,
 ) node
 
