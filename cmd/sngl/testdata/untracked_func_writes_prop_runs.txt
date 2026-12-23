@@ -80,7 +80,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:9e56c54196536c247487a50811b5b8c5
+sha256:0e3231aa7b8f5a575fe21d3f997fb6be
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:016ef28862b5bdc3b7f8894b05729bb6
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:fe4ecff9d6aebbc7e212807a52e8ebd2
+sha256:23d261161a43d1b0c96855d73cb367f6
 {
   "results": [
     {

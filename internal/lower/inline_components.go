@@ -1756,6 +1756,9 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	for i := funcStart; i < len(*hoist.funcs); i++ {
 		(*hoist.funcs)[i].Block = substituteEventsInFunc(st.pkg, (*hoist.funcs)[i], n)
 	}
+	for _, v := range (*hoist.vars)[varStart:] {
+		substituteEventsInInit(st.pkg, v, n)
+	}
 	body = substituteSlots(st.pkg, body, n)
 	body = calleeReadsInContent(st.pkg, body, calleeProps(comp, bindings), renames, symRenames)
 	// A library body -- a builtin node this target composes, and the

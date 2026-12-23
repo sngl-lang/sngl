@@ -77,7 +77,6 @@ func applyNoContext(pkg *ir.Package, _ Features, _ Options) error {
 	hiddenParams := buildHiddenParamIndex(pkg, reach, extra)
 	lowerProviders(pkg, reach, extra, hiddenParams)
 	rewriteReads(pkg, reach, extra, hiddenParams)
-	bindClosureContexts(pkg, hiddenParams)
 
 	pkg.Contexts = nil
 	return reportSurvivingReads(pkg)
@@ -799,64 +798,8 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		if fn, ok := x.Sym.In(l.pkg).(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && (!fn.IsMethod() || methodOfComponent(l.pkg, fn)) {
 			return funcValueUnder(l.pkg, x, fn, s, l.pc), ir.SkipDir
 		}
-
-	case *ir.Closure:
-		closureUnder(l.pkg, x, s, l.pc)
 	}
 	return n, nil
-}
-
-// closureUnder binds what a lambda NoLambda lifted reads of each context
-// where the closure is made, as funcValueUnder does for a function taken as
-// a value: into the closure's state, beside what it captured. A hidden
-// parameter would be one its thunk, which hands it only the lambda's own
-// arguments, never passes (bindClosureContexts takes it back off).
-func closureUnder(pkg *ir.Package, x *ir.Closure, s ir.DynScope, pc *provLower) {
-	hidden := pc.hidden.funcs[x.Func.In(pkg)]
-	if len(hidden) == 0 || x.State == nil || len(x.Func.In(pkg).Params) == 0 {
-		return
-	}
-	sd, _ := x.Func.In(pkg).Params[0].Type.Decl.In(pkg).(*ir.StructDef)
-	if sd == nil {
-		return
-	}
-	for _, ctx := range pc.order {
-		p := hidden[ctx]
-		if p == nil || slices.ContainsFunc(x.State.Fields, func(f ir.FieldInit) bool { return f.Name == p.Name }) {
-			continue
-		}
-		if !slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == p.Name }) {
-			sd.Fields = append(sd.Fields, &ir.StructField{Name: p.Name, Type: p.Type})
-		}
-		val, _ := s.Value(ctx)
-		x.State.Fields = append(x.State.Fields, ir.FieldInit{Name: p.Name, Value: ir.CloneExprSharingDecls(val)})
-	}
-}
-
-// bindClosureContexts has each lifted lambda read a context from its state,
-// where closureUnder bound it, in place of the hidden parameter
-// addHiddenParams gave it.
-func bindClosureContexts(pkg *ir.Package, hidden hiddenParamIndex) {
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		x, ok := n.(*ir.Closure)
-		if !ok || len(hidden.funcs[x.Func.In(pkg)]) == 0 || len(x.Func.In(pkg).Params) == 0 {
-			return nil
-		}
-		fn := x.Func.In(pkg)
-		state := fn.Params[0]
-		bound := map[ir.Symbol]bool{}
-		for _, p := range hidden.funcs[fn] {
-			bound[p] = true
-		}
-		fn.Params = slices.DeleteFunc(fn.Params, func(p *ir.Param) bool { return bound[p] })
-		return ir.RewriteExprs(fn, func(e ir.Expr) (ir.Expr, error) {
-			id, ok := e.(*ir.Ident)
-			if !ok || !bound[id.Sym.In(pkg)] {
-				return e, nil
-			}
-			return &ir.Select{Operand: &ir.Ident{Name: state.Name, Type: state.Type, Sym: ir.SymRef(state)}, Field: id.Name, Type: id.Type}, nil
-		})
-	})
 }
 
 // spliceProviders replaces each provider under stmts, in whatever block it

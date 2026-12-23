@@ -716,11 +716,11 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 	attach(ref())
 }
 
-// readsRecord reports whether e reads one of a record's vars or calls one of
+// readsRecord reports whether root reads one of a record's vars or calls one of
 // its functions, which read it.
-func readsRecord(pkg *ir.Package, e ir.Expr, vars map[*ir.Var]bool, funcs map[*ir.Func]bool) bool {
+func readsRecord(pkg *ir.Package, root any, vars map[*ir.Var]bool, funcs map[*ir.Func]bool) bool {
 	found := false
-	_ = ir.Walk(e, func(n ir.Node) error {
+	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
 			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && vars[v] {
@@ -729,6 +729,10 @@ func readsRecord(pkg *ir.Package, e ir.Expr, vars map[*ir.Var]bool, funcs map[*i
 		case *ir.Call:
 			if x.Func.In(pkg) != nil && funcs[x.Func.In(pkg)] {
 				found = true
+			}
+		case *ir.Closure:
+			if fn := x.Func.In(pkg); fn != nil {
+				found = readsRecord(pkg, fn.Block, vars, funcs)
 			}
 		}
 		if found {
