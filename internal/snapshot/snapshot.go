@@ -163,6 +163,9 @@ func snapshotTarget(sourceFile, platform, lang string, width, height int, policy
 		if err := optimize.Optimize(pkg, optCfg); err != nil {
 			return nil, fmt.Errorf("optimize2: %w", err)
 		}
+		if err := optimize.Finish(pkg, optCfg, feats, lowerOptions(platform, lang)); err != nil {
+			return nil, fmt.Errorf("finish: %w", err)
+		}
 		return snapshotter.Snapshot(pkg, langT, width, height)
 	}
 
@@ -214,6 +217,9 @@ func textSnapshotTarget(sourceFile, platform, lang string, width, height int, po
 	// nothing has looked at.
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		return nil, fmt.Errorf("optimize2: %w", err)
+	}
+	if err := optimize.Finish(pkg, optCfg, feats, lowerOptions(platform, lang)); err != nil {
+		return nil, fmt.Errorf("finish: %w", err)
 	}
 	return ts.SnapshotText(pkg, langT, width, height)
 }
@@ -480,6 +486,9 @@ func lowered(checked *ir.Package, dir, platform, lang string, policy *trust.Poli
 		if err := optimize.Optimize(pkg, optCfg); err != nil {
 			return nil, fmt.Errorf("optimize2: %w", err)
 		}
+	}
+	if err := optimize.Finish(pkg, optCfg, feats, lowerOptions(platform, lang)); err != nil {
+		return nil, fmt.Errorf("finish: %w", err)
 	}
 	return pkg, nil
 }

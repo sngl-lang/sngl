@@ -587,6 +587,12 @@ function changes is moved only past statements that evaluate nothing.
 Neither file has types. A rewrite that needs one takes it from the function's
 own declarations and otherwise leaves the statement as it is.
 
+What runs between the second optimize and the generator is `optimize.Finish`,
+and every way of generating a program runs it: a build, a test's launch, a
+snapshot, the playground and the docs. A test launch once kept a list of its
+own, short by the pass that drops an empty synthesized func, and its Go called
+one that was never written.
+
 ## Key Internal Packages
 
 - **`ir/`** — typed IR produced by the checker. `ir.Package`, `ir.Component`, `ir.NodeInst`, `ir.Expr`, `ir.Stmt`. Phases after the checker work from IR rather than re-reading the source, but IR is not AST-free: an operator is still an `ast.BinaryOp`/`ast.AssignOp`, and `ir.NodeInst` and `ir.VarDecl` keep the `ast.Stmt` they came from for positions and diagnostics. That is why `internal/lower`, `internal/optimize` and every platform import `ast`.

@@ -264,19 +264,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	if err := refuseBuildOnlyCalls(tpkg, target, codegen.PlatformRendersViewStatically(target.Platform, target.Lang)); err != nil {
 		return Result{}, err
 	}
-	lower.SettleTemps(tpkg)
-	lower.SpliceCalledLambdas(tpkg)
-	if err := lower.DropUnreadLocals(tpkg, feats); err != nil {
-		return Result{}, inDir(o.Dir, err)
-	}
-	lower.DropEmptyFuncs(tpkg)
-	if err := optimize.Shake(tpkg, optCfg); err != nil {
-		return Result{}, inDir(o.Dir, err)
-	}
-	lower.ShareLiterals(tpkg, feats, lowerOpts)
-	lower.SettleNames(tpkg, feats, lowerOpts)
-	lower.SnapshotOffloadedReads(tpkg)
-	if err := lower.DropUnreadLocals(tpkg, feats); err != nil {
+	if err := optimize.Finish(tpkg, optCfg, feats, lowerOpts); err != nil {
 		return Result{}, inDir(o.Dir, err)
 	}
 	slog.Info("optimize2", "dir", o.Dir, "lang", target.Lang, "platform", target.Platform, "duration", time.Since(start))
@@ -286,9 +274,6 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		fileAssets = append(fileAssets, codegen.FileAsset{SrcPath: fa.SrcPath, OutPath: fa.OutPath, Data: fa.Data})
 	}
 
-	// A backend follows references by hand, so every body the build names is
-	// its own before one starts.
-	ir.ResolveLists(tpkg)
 	if target.Lang == "go" {
 		golang.SettleTypeNames(tpkg, target.Output != nil && target.Output.Library)
 	}

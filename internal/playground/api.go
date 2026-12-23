@@ -245,7 +245,8 @@ func Compile(source string) string {
 		result["error"] = err.Error()
 		return jsonStr(result)
 	}
-	if err := lower.Lower(pkg, compileFeats, lower.Options{Platform: "html"}); err != nil {
+	lowerOpts := lower.Options{Platform: "html"}
+	if err := lower.Lower(pkg, compileFeats, lowerOpts); err != nil {
 		result["error"] = err.Error()
 		return jsonStr(result)
 	}
@@ -254,6 +255,10 @@ func Compile(source string) string {
 			result["error"] = err.Error()
 			return jsonStr(result)
 		}
+	}
+	if err := optimize.Finish(pkg, compileOptCfg, compileFeats, lowerOpts); err != nil {
+		result["error"] = err.Error()
+		return jsonStr(result)
 	}
 
 	opts := optionsForTarget(pkg, "html")
@@ -392,7 +397,8 @@ func Generate(source, platform, lang string) string {
 		result["error"] = err.Error()
 		return jsonStr(result)
 	}
-	if err := lower.Lower(pkg, genFeats, lower.Options{Platform: platform}); err != nil {
+	lowerOpts := lower.Options{Platform: platform}
+	if err := lower.Lower(pkg, genFeats, lowerOpts); err != nil {
 		result["error"] = err.Error()
 		return jsonStr(result)
 	}
@@ -401,6 +407,10 @@ func Generate(source, platform, lang string) string {
 			result["error"] = err.Error()
 			return jsonStr(result)
 		}
+	}
+	if err := optimize.Finish(pkg, genOptCfg, genFeats, lowerOpts); err != nil {
+		result["error"] = err.Error()
+		return jsonStr(result)
 	}
 
 	mem := codegen.NewMemSink()

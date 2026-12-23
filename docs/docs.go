@@ -491,7 +491,8 @@ func compilePreview(source string) string {
 	if err != nil {
 		return ""
 	}
-	if err := lower.Lower(pkg, feats, lower.Options{Platform: "html"}); err != nil {
+	lowerOpts := lower.Options{Platform: "html"}
+	if err := lower.Lower(pkg, feats, lowerOpts); err != nil {
 		return ""
 	}
 
@@ -501,6 +502,9 @@ func compilePreview(source string) string {
 	// optimizer has walked every declaration, and the calls inside it are calls
 	// nothing has looked at.
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
+		return ""
+	}
+	if err := optimize.Finish(pkg, optCfg, feats, lowerOpts); err != nil {
 		return ""
 	}
 
