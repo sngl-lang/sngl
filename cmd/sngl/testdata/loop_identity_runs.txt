@@ -130,7 +130,7 @@ component page ui.node {
             counter #tint(label="{s}")
         }
         for var &w = words {
-            counter #word(label=w)
+            counter #word(label=*w)
         }
         for var n = twins {
             counter #twin(label=n)
@@ -195,10 +195,10 @@ struct Item {
     const func key() => code
 }
 
-component editor(:tags list[string]) ui.node {
+component editor(tags ref[list[string]] = []) ui.node {
     var taps = 0
     ui.button #b(text="{tags.length()} {taps}", @click {
-        tags = ["z", "y"]
+        *tags = ["z", "y"]
         taps += 1
     })
 }
@@ -206,7 +206,7 @@ component editor(:tags list[string]) ui.node {
 component page ui.node {
     var rows = [Item{code=1}, Item{code=2}]
     for var &r = rows {
-        editor #e(:tags=r.tags)
+        editor #e(tags=&r.tags)
     }
 }
 
@@ -246,8 +246,8 @@ struct job {
     func key() => id
 }
 
-component board(:rows list[job]) ui.node {
-    for var i, &r = rows {
+component board(rows ref[list[job]] = []) ui.node {
+    for var i, &r = *rows {
         ui.button #q(text="{i}:{r.n}:{r.tags.length() > 0 ? r.tags[0] : "-"}", @click { r.n += 1 })
     }
 }
@@ -257,7 +257,7 @@ component page ui.node {
     for var &x = jobs {
         ui.button #p(text="{x.n}", @click { x.n += 1 })
     }
-    board #b(:rows=jobs)
+    board #b(rows=&jobs)
     ui.text(value="{jobs.length()}")
 }
 

@@ -255,9 +255,9 @@ window #home(title="x") {
 Const func, component and param
 ================
 
-const func area(w float, const h float) => w * h
+const func area(w float, h const float) => w * h
 
-const component badge(const tag string) {
+const component badge(tag const string) {
 }
 
 ---

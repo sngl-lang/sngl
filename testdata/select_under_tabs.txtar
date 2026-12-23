@@ -20,12 +20,12 @@ var shown = true
 component moves() {
     var tab = 0
     var pick = "a"
-    ui.tabs(:selected=tab) {
+    ui.tabs(selected=&tab) {
         ui.tab(label="One") {
             ui.text(value="one")
         }
         ui.tab(label="Two") {
-            ui.select #methodPick(:value=pick) {
+            ui.select #methodPick(value=&pick) {
                 ui.choice(label="A", value="a")
                 ui.choice(label="B", value="b")
             }
@@ -37,7 +37,7 @@ component content ui.node {
     ui.vbox {
         ui.tabs {
             ui.tab(label="Top") {
-                ui.select #topPick(:value=top) {
+                ui.select #topPick(value=&top) {
                     ui.choice(label="A", value="a")
                     ui.choice(label="B", value="b")
                 }

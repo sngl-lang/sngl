@@ -24,7 +24,7 @@ app {`, 1)
 	if !strings.Contains(src, "Gauge2(level int)") {
 		t.Fatal("the second widget was not spliced in; the fixture asserts nothing")
 	}
-	src = strings.Replace(src, "        Gauge(:level=reading", "        Gauge2(level=1)\n        Gauge(:level=reading", 1)
+	src = strings.Replace(src, "        Gauge(level=&reading", "        Gauge2(level=1)\n        Gauge(level=&reading", 1)
 
 	first := generateFyneGo(t, src)
 	for i := range 25 {

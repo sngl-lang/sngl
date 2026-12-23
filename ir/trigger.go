@@ -288,10 +288,10 @@ func stripConversions(e Expr) Expr {
 func EmittedIndex(block []Stmt, event string) *LoopVar {
 	var found *LoopVar
 	_ = Walk(block, func(n Node) error {
-		e, ok := n.(*Emit)
-		if !ok || e.Name != event {
+		if !Raises(n, event) {
 			return nil
 		}
+		_, e := Raised(n)
 		if len(e.Args) == 1 {
 			if id, ok := e.Args[0].Value.(*Ident); ok {
 				if lv, ok := id.Sym.Raw.(*LoopVar); ok {

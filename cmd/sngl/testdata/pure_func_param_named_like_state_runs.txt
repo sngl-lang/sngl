@@ -40,7 +40,7 @@ component var suffix = "!"
 
 // Composed on its own on android, since the provider around it hands it a
 // value of the context.
-component chip(label string, @tap()) ui.node {
+component chip(label string, tap func() = null) ui.node {
     ui.button(text=shout(label) + suffix, @click { tap() })
 }
 

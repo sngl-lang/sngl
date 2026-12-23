@@ -59,7 +59,7 @@ component gauge ui.node {
     effect(on=current(), @mount(n) {
         mounts.push(n)
     })
-    async.query(on=current(), fetch=lookup, :value=answer, @load { asked.push(current()) })
+    async.query(on=current(), fetch=lookup, value=&answer, @load { asked.push(current()) })
     ui.text #shown(value=answer != null ? answer : "-")
 }
 

@@ -70,10 +70,8 @@ func (st *reactivityState) typeSlotsIn(stmts []ir.Stmt, parent func() *ir.Type) 
 			st.typeSlotsIn(n.Else, parent)
 		case *ir.NodeInst:
 			st.typeSlotsIn(ir.WidgetChildren(n), func() *ir.Type { return handleType(st.pkg, n) })
-			for _, h := range n.Handlers {
-				if h.Func != nil {
-					st.typeSlotsIn(h.Func.Block, parent)
-				}
+			for h := range n.Handlers() {
+				st.typeSlotsIn(h.Func().Block, parent)
 			}
 		case *ir.SlotInst:
 			st.typeSlotsIn(n.Children, parent)

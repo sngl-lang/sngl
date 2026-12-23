@@ -339,11 +339,10 @@ func (i *Import) IsDot() bool { return i.Alias == "." }
 
 // Param is a parameter in a function, component, or lambda definition.
 type Param struct {
-	Pos           Pos
-	Name          string
-	Type          TypeExpr
-	Default       Expr
-	Bidirectional bool // :name — component binding param
+	Pos     Pos
+	Name    string
+	Type    TypeExpr
+	Default Expr
 	// Const is the `const` prefix: the argument at every call site, and the
 	// default, is known at compile time.
 	Const bool `json:",omitempty"`
@@ -464,33 +463,19 @@ type ContextDecl struct {
 type PropList struct {
 	Pos         Pos
 	IsMultiline bool
-	Props       []ParamOrEventDecl
+	Props       []Param
 }
 
-// ParamOrEventDecl is a component parameter or event declaration.
-type ParamOrEventDecl interface {
-	paramOrEventDecl()
-}
-
-func (Param) paramOrEventDecl()     {}
-func (EventDecl) paramOrEventDecl() {}
-
-// EventDecl declares an event on a component and the parameters its handlers
-// receive, as a function declares its own: `@pick(index int, label string)`.
-// Params is the function's ParamList. A bare `@tick` declares none, as
-// `@tick()` does; HasParens tells the two apart for the formatter, which
-// prints what the author wrote, and for an override's prop list, where the
-// bare name selects one of the base's events and `@click()` is refused.
-type EventDecl struct {
-	Pos       Pos
-	Name      string
-	Params    ParamList
-	HasParens bool
-	// Attrs are the #[...] macro attributes written before the event, read
-	// the same way a Param's are.
-	Attrs    []MacroAttr `json:",omitempty"`
-	Leading  []*Comment  `json:",omitempty"`
-	Trailing *Comment    `json:",omitempty"`
+// EventType is the function type of a parameter that declares an event: a
+// `func` with no result, which `= null` says a caller may leave out,
+// `pick func(index int, label string) = null`.
+func (p Param) EventType() (*FuncType, bool) {
+	ft, ok := p.Type.(*FuncType)
+	if !ok || ft.Return != nil || p.Const {
+		return nil, false
+	}
+	null, ok := p.Default.(*IdentExpr)
+	return ft, ok && null.Name == "null"
 }
 
 // EventHandler is an event handler: @name[(params)] { body }.

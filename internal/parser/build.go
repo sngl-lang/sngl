@@ -167,7 +167,7 @@ func (b *builder) buildMacroAttr(it nodeIter) ast.MacroAttr {
 
 // buildMarkArgs builds a mark's argument list, which is a call's: positional
 // or by name. A mark is read at check time, so what a call's list holds beyond
-// values -- a binding, a spread, a handler -- has nothing to mean here and is
+// values -- a spread, a handler -- has nothing to mean here and is
 // refused where it is written.
 func (b *builder) buildMarkArgs(it nodeIter, openLine int) []ast.Arg {
 	var args []ast.Arg
@@ -177,8 +177,6 @@ func (b *builder) buildMarkArgs(it nodeIter, openLine int) []ast.Arg {
 			b.errorf(v.Pos, "a mark takes values, not a handler")
 		case ast.Arg:
 			switch {
-			case strings.HasPrefix(v.Name, ":"):
-				b.errorf(v.NamePos, "a mark takes values, not a binding")
 			case isSpread(v.Value):
 				b.errorf(*v.Value.ExprPos(), "a mark's arguments cannot be spread")
 			default:
@@ -1429,55 +1427,40 @@ func (b *builder) buildTypeParam(it nodeIter) ast.TypeParam {
 	return tp
 }
 
-// buildParamList is the ParamList production read where only ordinary
-// parameters are legal — a function, a lambda, a handler. The `:name` and
-// `@name` forms the production also admits are refused here, since neither
-// binds a name the body can read.
+// buildParamList is the ParamList production read as a function's, a lambda's
+// or a handler's.
 func (b *builder) buildParamList(it nodeIter, openLine int) ast.ParamList {
 	var pl ast.ParamList
 	var lines []int
-	for _, entry := range b.buildParamEntries(it, openLine, &pl.IsMultiline, &lines) {
-		p, ok := entry.(ast.Param)
-		if !ok {
-			e := entry.(ast.EventDecl)
-			b.errorf(ast.Pos(e.Pos), "an event is declared on a component, not in this parameter list")
-			continue
-		}
-		if p.Bidirectional {
-			b.errorf(p.Pos, "a prop binding is declared on a component, not in this parameter list")
-			continue
-		}
-		if !pl.Pos.IsSet() {
-			pl.Pos = p.Pos
-		}
-		pl.Params = append(pl.Params, p)
+	pl.Params = b.buildParamEntries(it, openLine, &pl.IsMultiline, &lines)
+	if len(pl.Params) > 0 {
+		pl.Pos = pl.Params[0].Pos
 	}
 	pl.IsMultiline = pl.IsMultiline || spansLines(openLine, lines)
-	b.attachParamComments(openLine, &pl)
+	b.attachParamComments(openLine, pl.IsMultiline, pl.Params)
 	return pl
 }
 
-// buildPropList is the ParamList production read as a component's declaration,
-// where all three forms mean something.
+// buildPropList is the ParamList production read as a component's declaration.
 func (b *builder) buildPropList(it nodeIter, openLine int) ast.PropList {
 	var pl ast.PropList
 	var lines []int
 	pl.Props = b.buildParamEntries(it, openLine, &pl.IsMultiline, &lines)
 	pl.IsMultiline = pl.IsMultiline || spansLines(openLine, lines)
-	b.attachPropComments(openLine, &pl)
+	b.attachParamComments(openLine, pl.IsMultiline, pl.Props)
 	return pl
 }
 
 // buildParamEntries walks one ParamList, reporting each entry's line so a
 // caller can decide whether the list was written across lines.
-func (b *builder) buildParamEntries(it nodeIter, openLine int, multiline *bool, lines *[]int) []ast.ParamOrEventDecl {
+func (b *builder) buildParamEntries(it nodeIter, openLine int, multiline *bool, lines *[]int) []ast.Param {
 	// ParamList = Param { comma Param } [ comma ] .
-	var out []ast.ParamOrEventDecl
+	var out []ast.Param
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == Param {
 			p := b.buildParam(it.enter())
 			out = append(out, p)
-			*lines = append(*lines, propPos(p).Line)
+			*lines = append(*lines, p.Pos.Line)
 			continue
 		}
 		if !it.isNonTerminal() && it.tokenType() == SEMICOLON {
@@ -1488,8 +1471,8 @@ func (b *builder) buildParamEntries(it nodeIter, openLine int, multiline *bool, 
 	return out
 }
 
-func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
-	// Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | kw_const ident [ Type ] | ident [ Type ] ) [ assign Expr ] .
+func (b *builder) buildParam(it nodeIter) ast.Param {
+	// Param = { MacroAttr } ( ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
 	attrs := b.buildParamAttrs(&it)
 	if it.done() {
 		return ast.Param{Attrs: attrs}
@@ -1499,30 +1482,11 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 		t := b.buildType(it.enter())
 		return b.unnamedParam(&it, ast.Param{Pos: *t.ExprPos(), Type: t, Attrs: attrs})
 	}
-	bidi, event, isConst := false, false, false
-	switch it.tokenType() {
-	case COLON:
-		bidi = true
-		it.skip()
-	case AT:
-		event = true
-		it.skip()
-	case KW_CONST:
-		isConst = true
-		it.skip()
-	}
-	// `func f(const)`: recovery leaves the marker with no name after it, and
-	// the parse error already says so.
-	if it.done() {
-		return ast.Param{Attrs: attrs}
-	}
 	nameTok := it.shift()
 	p := ast.Param{
-		Pos:           ast.Pos(b.posFromToken(nameTok)),
-		Name:          nameTok.Literal,
-		Bidirectional: bidi,
-		Const:         isConst,
-		Attrs:         attrs,
+		Pos:   ast.Pos(b.posFromToken(nameTok)),
+		Name:  nameTok.Literal,
+		Attrs: attrs,
 	}
 	// A name-led type with no name: `ui.Style`, `list[int]`.
 	if !it.done() && !it.isNonTerminal() && it.tokenType() == DOT {
@@ -1540,16 +1504,9 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 		nt := &ast.NamedType{Pos: p.Pos, Name: p.Name, TypeArgs: b.buildTypeArgs(it.enter())}
 		return b.unnamedParam(&it, ast.Param{Pos: p.Pos, Type: nt, Attrs: attrs})
 	}
-	var evParams ast.ParamList
-	evParens := false
-	if !it.done() && it.isNonTerminal() && it.symbol() == EventParams {
-		// EventParams = lparen [ ParamList ] rparen .
-		evParens = true
-		inner := it.enter()
-		open := inner.shift() // lparen
-		if !inner.done() && inner.isNonTerminal() && inner.symbol() == ParamList {
-			evParams = b.buildParamList(inner.enter(), open.Line)
-		}
+	if !it.done() && !it.isNonTerminal() && it.tokenType() == KW_CONST {
+		p.Const = true
+		it.skip()
 	}
 	if !it.done() && it.isNonTerminal() && it.symbol() == Type {
 		p.Type = b.buildType(it.enter())
@@ -1560,18 +1517,7 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 			p.Default = b.buildExpr(it.enter())
 		}
 	}
-	if !event {
-		return p
-	}
-	if p.Default != nil {
-		b.errorf(p.Pos, "event %q takes no default value", p.Name)
-	}
-	if p.Type != nil {
-		// The list a declaration used to shorten to its one type, which a
-		// function's parameter list has no form for.
-		b.errorf(p.Pos, "event %q declares its parameters as a function does: @%s(v %s)", p.Name, p.Name, FormatType(p.Type))
-	}
-	return ast.EventDecl{Pos: b.posFromToken(nameTok), Name: p.Name, Params: evParams, HasParens: evParens, Attrs: attrs}
+	return p
 }
 
 // unnamedParam finishes a parameter that is a type and no name, which only a
@@ -1679,49 +1625,21 @@ func (b *builder) claimInlineComment(line int) *ast.Comment {
 	return nil
 }
 
-// attachPropComments hands the props of a list written across lines the
+// attachParamComments hands the parameters of a list written across lines the
 // comments written among them. A list written on one line shares its line with
 // whatever follows it, so a comment there is not the list's to take.
-func (b *builder) attachPropComments(openLine int, pl *ast.PropList) {
-	if !pl.IsMultiline || openLine == 0 {
+func (b *builder) attachParamComments(openLine int, multiline bool, params []ast.Param) {
+	if !multiline || openLine == 0 {
 		return
 	}
 	prev := openLine
-	for i, p := range pl.Props {
-		line := propPos(p).Line
+	for i := range params {
+		line := params[i].Pos.Line
 		if line == 0 {
 			continue
 		}
-		leading := b.claimComments(prev, line)
-		trailing := b.claimInlineComment(line)
-		prev = line
-		if leading == nil && trailing == nil {
-			continue
-		}
-		switch v := p.(type) {
-		case ast.Param:
-			v.Leading, v.Trailing = leading, trailing
-			pl.Props[i] = v
-		case ast.EventDecl:
-			v.Leading, v.Trailing = leading, trailing
-			pl.Props[i] = v
-		}
-	}
-}
-
-// attachParamComments is attachPropComments for a function's parameters.
-func (b *builder) attachParamComments(openLine int, pl *ast.ParamList) {
-	if !pl.IsMultiline || openLine == 0 {
-		return
-	}
-	prev := openLine
-	for i := range pl.Params {
-		line := pl.Params[i].Pos.Line
-		if line == 0 {
-			continue
-		}
-		pl.Params[i].Leading = b.claimComments(prev, line)
-		pl.Params[i].Trailing = b.claimInlineComment(line)
+		params[i].Leading = b.claimComments(prev, line)
+		params[i].Trailing = b.claimInlineComment(line)
 		prev = line
 	}
 }
@@ -1763,17 +1681,6 @@ func (b *builder) attachListComments(le *ast.ListExpr, ends []int, openLine, clo
 	le.Tail = b.claimComments(prev, closeLine)
 }
 
-// propPos is the source position of a component prop, whichever form it takes.
-func propPos(p ast.ParamOrEventDecl) ast.Pos {
-	switch v := p.(type) {
-	case ast.Param:
-		return v.Pos
-	case ast.EventDecl:
-		return v.Pos
-	}
-	return ast.Pos{}
-}
-
 // --- Visual nodes + expression statements ---
 
 func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
@@ -1786,6 +1693,16 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 	}
 	if base == nil {
 		return nil
+	}
+	// A leading `*` takes the whole place written after it, as in an
+	// expression: `*box.checked = true` is a write of `*(box.checked)`.
+	var stars []*ast.UnaryExpr
+	for {
+		u, ok := base.(*ast.UnaryExpr)
+		if !ok || u.Op != ast.UnaryDeref || u.Operand == nil {
+			break
+		}
+		stars, base = append(stars, u), u.Operand
 	}
 
 	// Apply postfix ops
@@ -1807,6 +1724,10 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 		if call, ok := base.(*ast.CallExpr); ok {
 			call.ID = elemID
 		}
+	}
+	for _, star := range slices.Backward(stars) {
+		star.Operand = base
+		base = star
 	}
 
 	// Check for trailing assign or toggle
@@ -3536,8 +3457,7 @@ func argPos(a ast.ArgOrEventHandler) ast.Pos {
 }
 
 func (b *builder) buildArg(it nodeIter) ast.ArgOrEventHandler {
-	// Arg = colon ident [Type] [assign Expr]
-	//     | ellipsis Expr
+	// Arg = ellipsis Expr
 	//     | EventArg
 	//     | ident IdentArgCont
 	//     | bang UnaryExpr ArgExprCont
@@ -3554,25 +3474,6 @@ func (b *builder) buildArg(it nodeIter) ast.ArgOrEventHandler {
 	if !it.isNonTerminal() {
 		tok := it.token()
 		switch tok.Type {
-		case COLON:
-			it.skip() // colon
-			if it.done() {
-				return nil
-			}
-			nameTok := it.shift()
-			pos := ast.Pos(b.posFromToken(nameTok))
-			var value ast.Expr = &ast.IdentExpr{Pos: pos, Name: nameTok.Literal}
-			if !it.done() && it.isNonTerminal() && it.symbol() == Type {
-				t := b.buildType(it.enter())
-				b.errorf(*t.ExprPos(), "binding :%s takes no type: the prop it binds is typed where its component declares it", nameTok.Literal)
-			}
-			if !it.done() && !it.isNonTerminal() && it.tokenType() == ASSIGN {
-				it.skip()
-				if !it.done() && it.isNonTerminal() {
-					value = b.buildExpr(it.enter())
-				}
-			}
-			return ast.Arg{Name: ":" + nameTok.Literal, NamePos: pos, Value: value}
 		case ELLIPSIS:
 			it.skip() // ellipsis
 			var val ast.Expr
@@ -4127,6 +4028,8 @@ func namesStorage(e ast.Expr) bool {
 		return namesStorage(e.Operand)
 	case *ast.UnaryExpr:
 		return namesStorage(e.Operand)
+	case *ast.ParenExpr:
+		return namesStorage(e.Inner)
 	}
 	return false
 }

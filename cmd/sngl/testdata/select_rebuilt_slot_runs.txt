@@ -35,7 +35,7 @@ component page ui.node {
         if shown {
             ui.vbox {
                 ui.text(value="{count}")
-                ui.select #pick(:value=kind) {
+                ui.select #pick(value=&kind) {
                     ui.choice(label="Red", value="Red")
                     ui.choice(label="Green", value="Green")
                     ui.choice(label="Blue", value="Blue")

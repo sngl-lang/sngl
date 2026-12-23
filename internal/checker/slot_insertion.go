@@ -113,8 +113,8 @@ func (c *checker) slotPos(comp *ir.Component, slot *ir.SlotDecl) ast.Pos {
 	if comp.PkgPath() != "" {
 		return comp.AST.Body.Pos
 	}
-	for _, p := range comp.AST.Props.Props {
-		if pd, ok := p.(ast.Param); ok && pd.Name == slot.Name {
+	for _, pd := range comp.AST.Props.Props {
+		if pd.Name == slot.Name {
 			return pd.Pos
 		}
 	}

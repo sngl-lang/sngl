@@ -128,7 +128,7 @@ func InstanceRootIDs(root any) map[string]bool {
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for _, p := range x.Props {
+			for p := range x.ValueProps() {
 				if id, ok := InstanceRootID(p.Name); ok {
 					out[id] = true
 				}

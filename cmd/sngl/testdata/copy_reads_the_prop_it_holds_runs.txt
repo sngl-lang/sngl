@@ -103,7 +103,7 @@ struct person {
     name string
 }
 
-component leaver(name string, @gone()) ui.node {
+component leaver(name string, gone func() = null) ui.node {
     func farewell() string {
         return "bye " + name
     }

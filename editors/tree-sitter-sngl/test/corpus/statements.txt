@@ -90,7 +90,7 @@ component App {
 Emit expression
 ================
 
-component App(@submit) {
+component App(submit func() = null) {
     button(@click { submit() })
 }
 
@@ -100,7 +100,10 @@ component App(@submit) {
   (component_declaration
     name: (identifier)
     (func_param
-      name: (identifier))
+      name: (identifier)
+      type: (type_identifier
+        (func_type))
+      default: (identifier))
     (statement_block
       (visual_node
         component: (identifier)

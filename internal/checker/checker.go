@@ -388,6 +388,10 @@ type checker struct {
 	// refBindable is the plain element variables of loops over an addressable
 	// list, which `&` could have bound to write the element.
 	refBindable map[*ir.LoopVar]bool
+
+	// refLoopList is the symbol rooting the list each `&` loop variable is
+	// bound into (refRoot).
+	refLoopList map[*ir.LoopVar]ir.Symbol
 	// decls is what this check records about the program's declarations; a
 	// library's are on its libCache (tables).
 	decls declTables
@@ -3101,7 +3105,7 @@ func (c *checker) isLibraryNamespace(name string) bool {
 func (c *checker) claimComponentAPI(decl *ast.ComponentDecl, comp *ir.Component) {
 	// Every component is asked and almost none collides, so the names are
 	// sorted to find out before a map of positions is built to report one.
-	names := make([]string, 0, len(comp.Props)+len(comp.Events)+len(comp.Slots)+len(comp.Vars)+len(comp.Funcs))
+	names := make([]string, 0, len(comp.Props)+len(comp.Slots)+len(comp.Vars)+len(comp.Funcs))
 	eachComponentClaim(decl, comp, func(name, _ string, _ ast.Pos) {
 		if name != "" {
 			names = append(names, name)
@@ -3136,21 +3140,17 @@ func (c *checker) claimComponentAPI(decl *ast.ComponentDecl, comp *ir.Component)
 // eachComponentClaim calls claim for each name claimComponentAPI holds to one
 // meaning, in source order.
 func eachComponentClaim(decl *ast.ComponentDecl, comp *ir.Component, claim func(name, kind string, pos ast.Pos)) {
-	for _, p := range decl.Props.Props {
-		switch pd := p.(type) {
-		case ast.Param:
-			// A slot is a Param whose type is a component type, and the
-			// collision message names what the author wrote.
-			kind := "prop"
-			if pd.IsSlot() {
-				kind = "slot"
-			}
-			claim(pd.Name, kind, pd.Pos)
-		case ast.EventDecl:
-			// The `@` is declaration syntax, not part of the name, so an event
-			// competes with everything else on the bare identifier.
-			claim(pd.Name, "event", pd.Pos)
+	for _, pd := range decl.Props.Props {
+		// A slot is a parameter whose type is a component type, and an event
+		// one whose type is a function's; the collision message names what
+		// the author wrote.
+		kind := "prop"
+		if pd.IsSlot() {
+			kind = "slot"
+		} else if comp.EventNamed(pd.Name) != nil {
+			kind = "event"
 		}
+		claim(pd.Name, kind, pd.Pos)
 	}
 	for _, v := range comp.Vars {
 		pos := decl.Pos
@@ -3356,49 +3356,45 @@ func (c *checker) registerComponentDecl(comp *ast.ComponentDecl, bodyLocal bool)
 		}
 	}
 	var restSlot *ast.Param
-	for _, p := range comp.Props.Props {
-		switch pd := p.(type) {
-		case ast.Param:
-			if ct, rest, isSlot := ast.SlotType(pd.Type); isSlot {
-				if rest {
-					if restSlot != nil {
-						c.error(pd.Pos, "component %s declares a second rest slot %q: the children written bare go to one (%q is at %s)",
-							comp.Name, pd.Name, restSlot.Name, restSlot.Pos)
-					} else {
-						first := pd
-						restSlot = &first
-					}
+	for _, pd := range comp.Props.Props {
+		if ct, rest, isSlot := ast.SlotType(pd.Type); isSlot {
+			if rest {
+				if restSlot != nil {
+					c.error(pd.Pos, "component %s declares a second rest slot %q: the children written bare go to one (%q is at %s)",
+						comp.Name, pd.Name, restSlot.Name, restSlot.Pos)
+				} else {
+					first := pd
+					restSlot = &first
 				}
-				irComp.Slots = append(irComp.Slots, c.buildSlotDecl(pd, ct, rest))
-				continue
 			}
-			prop := &ir.Prop{
-				Name:           pd.Name,
-				Type:           c.resolveType(pd.Type),
-				Bidirectional:  pd.Bidirectional,
-				Const:          pd.Const,
-				Doc:            pd.Doc(),
-				DefaultWritten: pd.Default != nil,
-			}
-			c.applyParamMarks(pd, prop)
-			c.checkConstProp(pd, prop)
-			// A prop with neither an annotation nor a default says nothing
-			// about what it takes.
-			if prop.Type.Kind == ir.TypeInvalid && pd.Type == nil && pd.Default == nil {
-				c.error(pd.Pos, "type annotation or default required for parameter %q", pd.Name)
-			}
-			// Default is checked later in checkComponentBody when scope is
-			// ready.
-			irComp.Props = append(irComp.Props, prop)
-		case ast.EventDecl:
-			evt := &ir.EventDecl{
-				Name:   pd.Name,
-				Params: c.eventParams(pd),
-				Doc:    pd.Doc(),
-			}
-			c.applyEventMarks(pd, evt)
-			irComp.Events = append(irComp.Events, evt)
+			irComp.Slots = append(irComp.Slots, c.buildSlotDecl(pd, ct, rest))
+			continue
 		}
+		typ := c.resolveType(pd.Type)
+		if isEventType(typ, pd) {
+			evt := ir.EventOf(pd.Name, typ)
+			evt.Doc = pd.Doc()
+			c.applyParamMarks(pd, evt)
+			irComp.Props = append(irComp.Props, evt)
+			continue
+		}
+		prop := &ir.Prop{
+			Name:           pd.Name,
+			Type:           typ,
+			Const:          pd.Const,
+			Doc:            pd.Doc(),
+			DefaultWritten: pd.Default != nil,
+		}
+		c.applyParamMarks(pd, prop)
+		c.checkConstProp(pd, prop)
+		// A prop with neither an annotation nor a default says nothing
+		// about what it takes.
+		if prop.Type.Kind == ir.TypeInvalid && pd.Type == nil && pd.Default == nil {
+			c.error(pd.Pos, "type annotation or default required for parameter %q", pd.Name)
+		}
+		// Default is checked later in checkComponentBody when scope is
+		// ready.
+		irComp.Props = append(irComp.Props, prop)
 	}
 
 	// After the props, which a component's marks may name (#[wildcard]'s
@@ -3913,7 +3909,7 @@ func (c *checker) buildErrorBoundary(vn *ast.VisualNode, comp *ir.Component) *ir
 		// has one, and it runs at the end of this check. Synthesized later,
 		// the raise had already resolved past the boundary to the platform's
 		// default and the fallback never showed.
-		eb.Handler = &ir.EventHandler{Name: "error", Func: &ir.Func{}}
+		eb.Handler = &ir.Func{}
 	}
 	eb.Children = c.checkBlockIR(&rest)
 	if len(named) > 0 {
@@ -4532,7 +4528,7 @@ func (c *checker) preCheckComponentMethods(comp *ir.Component) {
 	// declarations included. The authoritative check runs again in
 	// checkComponentBody.
 	diagMark, deferred, constMark, slotMark := len(c.diags), len(c.treeChecks), len(c.constArgs), len(c.constSlotNodes)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		c.declare(compDeclPos(comp), propParam(p))
 	}
 	c.declareEnclosingBody(comp)
@@ -4586,11 +4582,17 @@ func propParam(p *ir.Prop) *ir.Param {
 	// Only what changed: an override is checked on a copy of a library
 	// declaration whose props are the library's, which other checks and
 	// builds are reading.
-	if p.Sym.Type != p.Type {
-		p.Sym.Type = p.Type
+	if p.Sym.Type != p.Holds() {
+		p.Sym.Type = p.Holds()
 	}
 	if p.Sym.Const != p.Const {
 		p.Sym.Const = p.Const
+	}
+	if p.Sym.TwoWay != p.TwoWay() {
+		p.Sym.TwoWay = p.TwoWay()
+	}
+	if p.Sym.Event != p.IsEvent() {
+		p.Sym.Event = p.IsEvent()
 	}
 	return p.Sym
 }
@@ -4657,11 +4659,11 @@ func (c *checker) checkPropDefaults(comp *ir.Component, declBindings map[string]
 		// Matched by name: an override's copy holds only the props its list
 		// selected, and a slot is a Param too without being a prop.
 		byName := make(map[string]*ir.Prop, len(comp.Props))
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			byName[p.Name] = p
 		}
-		for _, p := range comp.AST.Props.Props {
-			if pd, ok := p.(ast.Param); ok && !pd.IsSlot() {
+		for _, pd := range comp.AST.Props.Props {
+			if !pd.IsSlot() {
 				// A default is the declaration's, written in its file against
 				// its imports. An override installed on the declaration has
 				// no business reading it again from the override's file, where
@@ -4674,7 +4676,7 @@ func (c *checker) checkPropDefaults(comp *ir.Component, declBindings map[string]
 					// parameter with no default of its own leaves the prop type
 					// standing, and then the declaration says nothing the
 					// default could disagree with.
-					want := prop.Type.Substitute(declBindings)
+					want := prop.Holds().Substitute(declBindings)
 					// `T{}` is the zero of whatever T is bound to, the default
 					// T's own default makes it here included.
 					s := defaultSlot(comp.AST.Pos)
@@ -4725,8 +4727,8 @@ func (c *checker) ensurePropDefaults(comp *ir.Component) {
 // hasUntypedDefault reports whether a component declares a prop whose type
 // only its default gives.
 func hasUntypedDefault(comp *ast.ComponentDecl) bool {
-	for _, p := range comp.Props.Props {
-		if pd, ok := p.(ast.Param); ok && !pd.IsSlot() && pd.Type == nil && pd.Default != nil {
+	for _, pd := range comp.Props.Props {
+		if !pd.IsSlot() && pd.Type == nil && pd.Default != nil {
 			return true
 		}
 	}
@@ -4814,7 +4816,7 @@ func (c *checker) declareEnclosingBody(comp *ir.Component) {
 	}
 	c.declareEnclosingBody(owner)
 	c.declareBodyDecls(owner)
-	for _, p := range owner.Props {
+	for p := range owner.ValueProps() {
 		c.declare(compDeclPos(owner), propParam(p))
 	}
 	for _, v := range owner.Vars {
@@ -4865,7 +4867,7 @@ func (c *checker) checkComponentBody(comp *ir.Component) {
 
 	// Declare props as params now that any default-driven type inference has
 	// finalized prop.Type.
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		c.declare(compDeclPos(comp), propParam(p))
 	}
 
@@ -5433,14 +5435,12 @@ func familiesFirst[T any](pending []T, decl func(T) *ast.ComponentDecl) []int {
 			}
 		}
 		note(d.ChildrenType)
-		for _, p := range d.Props.Props {
-			if pd, ok := p.(ast.Param); ok {
-				if ct, _, isSlot := ast.SlotType(pd.Type); isSlot && ct != nil {
-					note(ct.Tree)
-					if nt, ok := ct.Tree.(*ast.NamedType); ok {
-						for _, arg := range nt.TypeArgs {
-							note(arg)
-						}
+		for _, pd := range d.Props.Props {
+			if ct, _, isSlot := ast.SlotType(pd.Type); isSlot && ct != nil {
+				note(ct.Tree)
+				if nt, ok := ct.Tree.(*ast.NamedType); ok {
+					for _, arg := range nt.TypeArgs {
+						note(arg)
 					}
 				}
 			}

@@ -68,12 +68,12 @@
 // element type -- and are bound from `T` rather than written.
 #[_builtin(effect)]
 component effect[T any = struct {}, I any = int, E any = struct {}, F any](
-    on T,
-    @mount(key T),
-    @unmount(key T),
-    @update(value T),
-    @insert(at I, item E),
-    @set(at I, item E),
-    @remove(at I, item E),
-    @clear(),
+    on      T,
+    mount   func(key T) = null,
+    unmount func(key T) = null,
+    update  func(value T) = null,
+    insert  func(at I, item E) = null,
+    set     func(at I, item E) = null,
+    remove  func(at I, item E) = null,
+    clear   func() = null,
 ) F {}

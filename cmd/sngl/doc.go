@@ -656,17 +656,14 @@ func renderUserComponentDoc(comp *ast.ComponentDecl, doc string) string {
 	}
 
 	var params, slots []ast.Param
-	var events []ast.EventDecl
+	var events []ast.Param
 	for _, p := range comp.Props.Props {
-		switch pd := p.(type) {
-		case ast.Param:
-			if pd.IsSlot() {
-				slots = append(slots, pd)
-			} else {
-				params = append(params, pd)
-			}
-		case ast.EventDecl:
-			events = append(events, pd)
+		if _, isEvent := p.EventType(); isEvent {
+			events = append(events, p)
+		} else if p.IsSlot() {
+			slots = append(slots, p)
+		} else {
+			params = append(params, p)
 		}
 	}
 
@@ -699,8 +696,7 @@ func renderUserComponentDoc(comp *ast.ComponentDecl, doc string) string {
 	if len(events) > 0 {
 		sb.WriteString("## Events\n\n```\n")
 		for _, e := range events {
-			payload := parser.FormatEventSignature(e)
-			sb.WriteString(fmt.Sprintf("@%-15s %s\n", e.Name, payload))
+			sb.WriteString(fmt.Sprintf("%-16s %s\n", e.Name, parser.FormatType(e.Type)))
 			if d := e.Doc(); d != "" {
 				sb.WriteString(fmt.Sprintf("                 %s\n", d))
 			}

@@ -21,7 +21,7 @@ import . "sngl:ui"
 var name string = ""
 app {
     vbox {
-        input(:value=name)
+        input(value=&name)
     }
 }
 `)

@@ -1,6 +1,6 @@
 // A population binds names. Its list is the `ParamList` a component declares
-// its props with, so the default, binding and event forms parse there too, and
-// none of them names a position an insertion supplies.
+// its props with, so the default and event forms parse there too, and
+// neither names a position an insertion supplies.
 
 import . "sngl:ui"
 
@@ -24,12 +24,7 @@ component main node {
             }
         }
         table(rows=[]) {
-            component cell(:row) { // ERROR(check) "a population binds plain names"
-                text(value="x")
-            }
-        }
-        table(rows=[]) {
-            component cell(@row) { // ERROR(check) "a population binds plain names"
+            component cell(row func() = null) { // ERROR(check) "parameter \"row\" takes no default value"
                 text(value="x")
             }
         }

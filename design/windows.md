@@ -47,7 +47,7 @@ A window's `open` and `close` are written outside the declaration's block,
 `func window.open(w window) { w.visible = true }`, since a bodyless
 declaration has no block to hold them; such a method reads the component only
 through the receiver it is passed, and `passHandleParams` inlines a call handing
-it a node's handle, so the write lands on the var `:visible` bound or on the
+it a node's handle, so the write lands on the var `visible` bound or on the
 instance's cell (`internal/lower/handle_params.go`). A window's `@error` is a
 `boundary(@error(e) { error(e) })` around the content in each override, so it
 always catches: a window whose call site handles no `@error` catches a raise
@@ -303,7 +303,7 @@ Every node at the root of a build's body (what its host holds) is `lower.AppendC
 (`ir.AppParent`, written by passDeclarative), and a render slot there is
 handed the application as its parent; what attaching to it means is each
 platform translator's answer. On fyne `ui.window` is overridden by the
-platform's `Toplevel` primitive (`title`, `:visible`, `@closed`, a rest slot
+platform's `Toplevel` primitive (`title`, `visible`, `@closed`, a rest slot
 of `ui.node`), and attaching a Toplevel creates its window: `fynelayout.App`
 is what a slot is handed, and the box calls a slot makes (`InsertBefore`,
 `Remove`, `SlotAnchor`) answer for the application when handed it. A
@@ -347,7 +347,7 @@ html.
 
 **html writes its document from a Window and shows every other as a
 `<dialog>`**. html overrides `ui.window` once,
-with `Window(title, favicon, :visible=visible, @closed { closed() }) { boundary(@error(e) { error(e) }) { content } }`, around its
+with `Window(title, favicon, visible=visible, @closed { closed() }) { boundary(@error(e) { error(e) }) { content } }`, around its
 `#[gen.renders(surface)] #[intrinsic("html:window")] component Window(…) root`.
 The mark is what says the primitive's nodes are surfaces (`ir.IsSurface`,
 `ir.RenderedSurface`), and it is read twice. After inlining,
@@ -379,7 +379,7 @@ and `__onClosed` the attach ops assign, in that order whichever was attached
 first. The document's own `visible` and `@closed` do nothing, since a page
 cannot leave the screen and is told of no close, and its writes through its
 `#id` are dropped (`respellWindowWrites`); its `open` and `close` write the
-var `:visible` bound or its cell as on every target. The lowering knows none of
+var `visible` bound or its cell as on every target. The lowering knows none of
 that: the document's unbound `visible` is a cell like any window's, which the
 page's `state` carries and nothing reads. A page's reset strips a
 dialog's margin and padding, so a page holding one gives them back.
@@ -461,7 +461,7 @@ Nothing survives the condition turning false; hiding without destroying is
 that starts again at zero the second time.
 
 **`visible` is a two-way prop of `ui.window`, and `open`/`close` assign it.**
-They are ordinary methods in the window's body (`func open() { visible = true }`), so `details.open()` writes the caller's var where `:visible=shown`
+They are ordinary methods in the window's body (`func open() { visible = true }`), so `details.open()` writes the caller's var where `visible=&shown`
 bound one and the window's own cell (passImplicitState) where nothing did; a
 read `details.visible` names the same. A method called through a component's
 `#id` is repointed at the clone the inliner made where it spliced the node
@@ -473,7 +473,7 @@ calls emitted nowhere
 (`cmd/sngl/testdata/test_root_sibling_handle_call_runs.txt`) -- and the inliner now
 substitutes a component's events into its hoisted methods too, which is how a
 method's write of a bound prop reaches the caller. The override binds the prop
-through (`Toplevel(:visible=visible)`), which works because passPropBindings
+through (`Toplevel(visible=visible)`), which works because passPropBindings
 also lowers the bindings of every library body the program renders. Every handle a component's body declares, other than the
 one its call site carried onto it and one a component outside reads, is the
 copy's own in each splice (`handlesReadAbroad`), as its state is: shared, a
@@ -763,7 +763,7 @@ artifact and the host from it (`dissolveArtifacts`), leaving the window for a
 backend that knows neither. A command line's pair selects an app's output by
 platform alone (`ResolveTargets`), which is how gtk4 and win32 are built in C.
 The interpreter's override is `none.program` around the window. Each override holds a `var shown` for the window's
-`:visible`: ImplicitState gives an unbound two-way prop a cell only in a
+`visible`: ImplicitState gives an unbound two-way prop a cell only in a
 program's own bodies, and bubbletea's window writes `visible` when it closes
 (`true = false` in the generated Go). `cmd/sngl/testdata/ui_app.txt`.
 
@@ -786,7 +786,7 @@ sets `main` for a written root that is no library, and `executable` only for
 package. `cmd/sngl/testdata/generate_go_library.txt`.
 
 **A window's search field is chrome, and `searchable` is what draws it.**
-`ui.window`'s `searchable`, two-way `:searching` and `:query`, `searchHint`
+`ui.window`'s `searchable`, two-way `searching` and `query`, `searchHint`
 and `@search(text)` are a search button that opens a field among the
 window's chrome. Whether a window searches is a prop rather than whether its
 call site handles `@search`, as android's `@key` is decided: android, html

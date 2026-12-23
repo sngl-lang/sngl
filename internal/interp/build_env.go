@@ -81,13 +81,13 @@ func buildEnv(pkg *ir.Package, compName string, clock Clock, platform string, in
 // the mount set them. Rendered with no call site, so a prop nothing supplies
 // starts from its type's zero, as an unbound two-way prop's cell does.
 func InitComponentState(env *Env, comp *ir.Component, preset map[ir.Symbol]bool) {
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if preset[p.Sym] {
 			continue
 		}
 		init := p.Default
 		if init == nil {
-			init = ir.ZeroExpr(p.Type)
+			init = ir.ZeroExpr(p.Holds())
 		}
 		env.Set(p.Sym, evalInit(env, init))
 	}

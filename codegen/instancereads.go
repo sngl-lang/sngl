@@ -36,7 +36,7 @@ func (r InstanceRead) Type() *ir.Type {
 	case r.Func != nil:
 		return r.Func.Return
 	case r.Prop != nil:
-		return r.Prop.Type
+		return r.Prop.Holds()
 	case r.Var != nil:
 		return r.Var.Type
 	}
@@ -156,7 +156,7 @@ func instanceRead(pkg *ir.Package, n ir.Node, runtime map[string]*ir.Component) 
 		}
 		return InstanceRead{}, false
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Name != member {
 			continue
 		}

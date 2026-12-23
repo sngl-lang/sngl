@@ -1,4 +1,4 @@
-# A call site binds one two-way prop and leaves another unbound: `:a` writes
+# A call site binds one two-way prop and leaves another unbound: `a` writes
 # the caller's `x`, and `b` is a cell of the instance that starts at 5
 # (design/instances.md, *A two-way prop the caller leaves unbound*). A test
 # reads each through the instance: the unbound one is the cell, and the bound
@@ -28,13 +28,13 @@ stdout 'ok   1 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-component pair(:a int, :b int) ui.node {
+component pair(a ref[int] = 0, b ref[int] = 0) ui.node {
     ui.vbox {
         ui.button #incA(text="a {a}", @click {
-            a = a + 1
+            *a = *a + 1
         })
         ui.button #incB(text="b {b}", @click {
-            b = b + 10
+            *b = *b + 10
         })
     }
 }
@@ -42,7 +42,7 @@ component pair(:a int, :b int) ui.node {
 component main ui.node {
     var x = 1
     ui.vbox {
-        pair #p(:a=x, b=5)
+        pair #p(a=&x, b=5)
         ui.text #shown(value="x {x}")
     }
 }
@@ -51,10 +51,10 @@ func testOneBoundOneNot(t test.Test, c main) {
     c.p.incA.click()
     c.p.incB.click()
     t.assert(c.x == 2)
-    t.assert(c.p.a == 2)
-    t.assert(c.p.b == 15)
+    t.assert(*c.p.a == 2)
+    t.assert(*c.p.b == 15)
     c.x = 7
-    t.assert(c.p.a == 7)
+    t.assert(*c.p.a == 7)
 }
 
 ui.app {

@@ -33,11 +33,7 @@ func TestNoWidgetPropIsConstructOnly(t *testing.T) {
 		if !ok {
 			continue
 		}
-		for _, m := range d.Props.Props {
-			p, ok := m.(ast.Param)
-			if !ok {
-				continue
-			}
+		for _, p := range d.Props.Props {
 			for _, a := range p.Attrs {
 				if a.Name == "construct" {
 					t.Errorf("%s.%s carries #[construct]; give it a Setter instead, "+

@@ -20,7 +20,7 @@ func testAddsToTheTop(t test.Test, c shelf) {
     c.authorBox.input("Ursula K. Le Guin")
     c.add.click()
     t.wait(func() => c.count.value == "1 to read, 1 shown", 5000)
-    t.assert(c.titleBox.value == "")
+    t.assert(*c.titleBox.value == "")
     t.assert(shelved("").length() == 1)
 }
 

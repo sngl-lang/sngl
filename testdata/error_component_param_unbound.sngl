@@ -8,9 +8,9 @@ var n = 0
 
 ui.app {
     ui.select {} // ERROR(check) "cannot infer T of select: nothing here binds it"
-    ui.select(:value=n) {}
-    ui.select[int] {}
-    ui.select {
+    ui.select(value=&n) {}
+    ui.select[int](value=2) {}
+    ui.select(value=1) {
         ui.choice("a", value=1)
     }
 }

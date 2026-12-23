@@ -13,8 +13,7 @@ import (
 // passNoInlineComponents inlines every non-recursive, non-native user-defined
 // component other than a harness root into the body that instantiates it.
 // After the pass, codegen sees only the harness root, the components built at
-// run time, and any recursive cycles. See
-// docs/superpowers/specs/2026-05-16-component-inlining-design.md.
+// run time, and any recursive cycles.
 var passNoInlineComponents = pass{
 	name:    "NoInlineComponents",
 	enabled: func(c Features) bool { return !c.InlineComponents },
@@ -810,7 +809,7 @@ func statefulCalleeDecline(pkg *ir.Package, found *ir.NodeInst, c *ir.Component)
 // propReadingFunc is a function c declares that reads one of c's props.
 func propReadingFunc(pkg *ir.Package, c *ir.Component) *ir.Func {
 	props := map[ir.Symbol]bool{}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p != nil && p.Sym != nil {
 			props[p.Sym] = true
 		}
@@ -1136,8 +1135,8 @@ func ownsState(pkg *ir.Package, n *ir.NodeInst) bool {
 			return true
 		}
 		val := v.Init
-		if i := slices.IndexFunc(n.Props, func(a ir.Arg) bool { return a.Name == v.Name }); i >= 0 {
-			val = n.Props[i].Value
+		if a := n.PropArg(v.Name); a != nil {
+			val = a.Value
 		}
 		return !substitutable(pkg, v, val)
 	})
@@ -1198,15 +1197,12 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		st.activity = was
 		chCh = chCh || slotsCh
 		anyHandlerCh := false
-		for _, h := range n.Handlers {
-			if h.Func == nil {
-				continue
-			}
-			hbody, hCh, err := st.inlineStmtsCtx(h.Func.Block, reactiveCtx{})
+		for h := range n.Handlers() {
+			hbody, hCh, err := st.inlineStmtsCtx(h.Func().Block, reactiveCtx{})
 			if err != nil {
 				return nil, false, err
 			}
-			h.Func.Block = hbody
+			h.Func().Block = hbody
 			anyHandlerCh = anyHandlerCh || hCh
 		}
 		// A class component (ir.HostClass) is one instance for the process,
@@ -1233,7 +1229,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 				switch {
 				case hc.Kind == "activity":
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
-				case st.handleRead(st.spliceHandle(n)) || len(n.Bindings) > 0 || n.Ref != nil:
+				case st.handleRead(st.spliceHandle(n)) || n.HasBindings() || n.Ref != nil:
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
 				}
 				return nil, true, nil
@@ -1247,7 +1243,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 				return []ir.Stmt{n}, chCh || anyHandlerCh, nil
 			}
 			if inst := st.classSpliced[comp]; inst != nil {
-				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 || len(n.Handlers) > 0 || len(n.Bindings) > 0 || n.Ref != nil {
+				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 || n.Ref != nil {
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props, content or handlers the one instance would not have: render it once", nodePos(n), comp.Name, comp.HostClass.Name)
 				}
 				if h := st.spliceHandle(n); h != nil {
@@ -1435,16 +1431,16 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		}
 		n.Children = ch
 		hCh := false
-		if n.Handler != nil && n.Handler.Func != nil {
-			body, b, err := st.inlineStmtsCtx(n.Handler.Func.Block, reactiveCtx{})
+		if n.Handler != nil {
+			body, b, err := st.inlineStmtsCtx(n.Handler.Block, reactiveCtx{})
 			if err != nil {
 				return nil, false, err
 			}
-			n.Handler.Func.Block = body
+			n.Handler.Block = body
 			hCh = b
 		}
 		return []ir.Stmt{n}, chCh || hCh, nil
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 		*ir.Break, *ir.Continue:
 		// Leaf/imperative stmts — no NodeInsts to inline.
 		return []ir.Stmt{s}, false, nil
@@ -1552,7 +1548,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 
 	hoist := st.hoist
 	varStart := len(*hoist.vars)
-	provided := providedContextVars(st.pkg, comp, n.Props)
+	provided := providedContextVars(st.pkg, comp, n)
 	typeArgs := spliceTypeArgs(st.pkg, comp, n)
 	for _, v := range comp.Vars {
 		if _, ok := provided[v]; ok {
@@ -1705,7 +1701,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	st.pointSpliceCalls(comp, symRenames, body, (*hoist.funcs)[funcStart:])
 
 	bindings := map[string]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		// A prop left out with no default is bound to its zero, not left
 		// unbound: the parameter's name would stand in the inlined body, and
 		// a platform override reading one -- `style` on a `rect(x, y, w, h)`
@@ -1752,13 +1748,13 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	pressRecords()
 	// Events before slots: an emit in spliced slot content names the caller's
 	// event, and would otherwise be matched against the callee's handlers.
-	body = substituteEvents(st.pkg, body, n.Handlers)
+	body = substituteEvents(st.pkg, body, n)
 	// A method fires the instance's events as the body does -- `open` writing
 	// a bound `visible` is an emit of it by now -- so the call site's handlers
 	// answer there too. Left as it was, the clone emitted an event nothing
 	// declared a handler for.
 	for i := funcStart; i < len(*hoist.funcs); i++ {
-		(*hoist.funcs)[i].Block = substituteEventsInFunc(st.pkg, (*hoist.funcs)[i], n.Handlers)
+		(*hoist.funcs)[i].Block = substituteEventsInFunc(st.pkg, (*hoist.funcs)[i], n)
 	}
 	body = substituteSlots(st.pkg, body, n)
 	body = calleeReadsInContent(st.pkg, body, calleeProps(comp, bindings), renames, symRenames)
@@ -2111,7 +2107,7 @@ func calleeReadsInContent(pkg *ir.Package, body []ir.Stmt, props map[ir.Symbol]i
 // param the prop is read by.
 func calleeProps(comp *ir.Component, bindings map[string]ir.Expr) map[ir.Symbol]ir.Expr {
 	props := map[ir.Symbol]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if v, ok := bindings[p.Name]; ok && p.Sym != nil {
 			props[p.Sym] = v
 		}
@@ -2311,11 +2307,11 @@ func (st *inlineCompState) restartOnEntry(vars []*ir.Var, loops []*ir.For) *ir.N
 	if st.effect == nil {
 		st.effect = effectComponent(st.pkg)
 	}
-	n := &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effect), Enter: true, Handlers: []ir.EventHandler{
-		{Name: ir.EffectMount, Func: &ir.Func{Pkg: st.pkg, Block: block}},
+	n := &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effect), Enter: true, Props: []ir.Arg{
+		ir.Handle(ir.EffectMount, &ir.Func{Pkg: st.pkg, Block: block}),
 	}}
 	if len(loops) > 0 {
-		n.Props = []ir.Arg{{Name: ir.EffectOn, Value: CopyIdentity(loops)}}
+		n.Props = append(n.Props, ir.Arg{Name: ir.EffectOn, Value: CopyIdentity(loops)})
 	}
 	return n
 }

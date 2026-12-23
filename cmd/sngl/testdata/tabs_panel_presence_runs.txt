@@ -38,7 +38,7 @@ component panes ui.node {
     var tab = 0
     var items = ["a", "", "c"]
 
-    ui.tabs #strip(:selected=tab) {
+    ui.tabs #strip(selected=&tab) {
         ui.tab(label="One") {
             ui.text(value="one")
         }

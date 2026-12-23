@@ -108,7 +108,7 @@ func recordAt(pkg *ir.Package, list ir.Expr, ix ir.Expr) *ir.StructLit {
 	if !ok {
 		return nil
 	}
-	at, literal := literalInt(ix)
+	at, literal := foldedInt(ix)
 	for i, e := range lit.Elems {
 		switch x := e.(type) {
 		case *ir.StructLit:

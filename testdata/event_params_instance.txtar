@@ -14,7 +14,7 @@ targets bubbletea fyne gtk4 html
 -- event_params_instance.sngl --
 import . "sngl:ui"
 
-component card(label string, @pick(index int, label string)) node {
+component card(label string, pick func(index int, label string) = null) node {
     var clicks = 0
 
     button(text=label, @click {

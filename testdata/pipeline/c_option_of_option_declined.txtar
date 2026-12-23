@@ -17,21 +17,21 @@ func fetchOne(k int, life async.Lifetime) async.Result[option[int]] {
 
 // The handler's `value` is this component's prop, not the query's.
 component one[F any](
-    n      int,
-    :value option[int] = null,
+    n     int,
+    value ref[option[int]] = null,
 ) F {
     async.query #query(
         on = n,
         fetch = fetchOne,
         @load(got) {
-            value = got
+            *value = got
         },
     )
 }
 
 component main ui.node {
     var got option[int] = null
-    one(n=3, :value=got)
+    one(n=3, value=&got)
     ui.text #shown(value="{got.or(0)}")
 }
 

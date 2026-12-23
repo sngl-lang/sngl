@@ -388,12 +388,11 @@ func (c *checker) unitDeclaring(want *ir.UnitDef, suffix string) *ir.UnitDef {
 // downstream changes: passInlinePure's substituteEvents replaces the emit with
 // the caller's handler block, and where the component survives as an instance
 // passInstanceEvents rewrites it to a call of the event's prop. Both of those
-// look for an ir.Emit, and this produces one.
+// look for an ir.Raise, and this produces one.
 //
 // The parameters have to line up, and what lines up is defined by what an
-// author could write by hand: a callback taking nothing becomes `{ tick() }`,
-// the forwarding emit, and one taking values passes them as the emit's
-// arguments -- so it takes exactly the event's, each assignable to the one at
+// author could write by hand: the callback passes what it is given as the
+// emit's arguments, so it takes exactly the event's, each assignable to the one at
 // its position. Anything else is reported against the event, because by then
 // the name has resolved and "undefined" would be the wrong thing to say.
 func (c *checker) eventAsFunc(x *ast.IdentExpr) ir.Expr {
@@ -402,13 +401,7 @@ func (c *checker) eventAsFunc(x *ast.IdentExpr) ir.Expr {
 	if want == nil || want.Kind != ir.TypeFunc || want.Sig == nil || c.currentComponent == nil {
 		return nil
 	}
-	var evt *ir.EventDecl
-	for _, e := range c.currentComponent.Events {
-		if e.Name == x.Name {
-			evt = e
-			break
-		}
-	}
+	evt := c.currentComponent.EventNamed(x.Name)
 	if evt == nil {
 		return nil
 	}
@@ -426,15 +419,15 @@ func (c *checker) eventAsFunc(x *ast.IdentExpr) ir.Expr {
 	// the expected one exactly: a `func()` written with no return annotation
 	// carries a nil Return, and `func() void` is not assignable to it.
 	fn := &ir.Func{Return: want.Sig.Return, Purity: ir.PurityMutates}
-	if k := len(want.Sig.Params); k > 0 && k != len(evt.Params) {
-		if len(evt.Params) == 0 {
+	if len(want.Sig.Params) != len(evt.Params()) {
+		if len(evt.Params()) == 0 {
 			return fail("it carries no value to pass")
 		}
-		return fail("it passes " + countOf(len(evt.Params), "parameter"))
+		return fail("it passes " + countOf(len(evt.Params()), "parameter"))
 	}
 	var args []ir.CallArg
 	for i, wp := range want.Sig.Params {
-		et := evt.Params[i].Type
+		et := evt.Params()[i].Type
 		if wp.Type == nil || et == nil || !wp.Type.IsAssignableTo(et) {
 			return fail(fmt.Sprintf("%s is %s", eventParamLabel(evt, i), et))
 		}
@@ -442,7 +435,7 @@ func (c *checker) eventAsFunc(x *ast.IdentExpr) ir.Expr {
 		fn.Params = append(fn.Params, p)
 		args = append(args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
 	}
-	fn.Block = []ir.Stmt{&ir.Emit{Name: evt.Name, Args: args}}
+	fn.Block = []ir.Stmt{ir.Raise(propParam(evt), args...)}
 	return &ir.Lambda{Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Func: fn}
 }
 
@@ -565,6 +558,10 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 			c.error(x.Pos, "#%s names the node this argument list declares, so its arguments cannot read it (recursive declaration)", x.Name)
 			return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 		}
+		if c.currentComponent != nil && c.currentComponent.EventNamed(x.Name) != nil {
+			c.error(x.Pos, "%s is an event, which is not a value: call it, compare it with null, or give it where a function is taken", x.Name)
+			return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
+		}
 		c.error(x.Pos, "undefined: %s%s%s%s", x.Name, c.captureHint(x.Name), c.stdlibHint(x.Name), c.staticThisHint(x.Name))
 		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 	}
@@ -623,13 +620,8 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 	}
 	c.reportCountedHandleRead(x, sym, t)
 	ident := &ir.Ident{AST: x, Type: t, Name: x.Name, Sym: ir.RefTo(sym)}
-	// An &-bound loop variable has type ref[T]. Auto-deref it to T (an explicit
-	// Unary{Deref}, mirroring Select-operand deref) so reads type-check as the
-	// element type and assignment targets resolve to the dereferenced element.
-	// Lowering rewrites the ref to indexed list access. Only loop vars are
-	// ref-typed at check time, so this never affects other identifiers.
-	if _, isLoop := sym.(*ir.LoopVar); isLoop && t.Kind == ir.TypeRef && len(t.Elems) > 0 {
-		return &ir.Unary{Type: t.Elems[0], Op: ast.UnaryDeref, Operand: ident}
+	if p, ok := sym.(*ir.Param); ok && p.TwoWay {
+		return refToProp(ident)
 	}
 	return ident
 }
@@ -849,7 +841,41 @@ func bareTypeParam(p *ir.Param) bool {
 	return p.Type != nil && p.Type.Kind == ir.TypeTypeParam
 }
 
+// eventNullTest is `change == null` in the body of the component declaring
+// the event change: whether the call site gave it a function
+// (ir.NullTestedEvent). An event is no value besides, so a comparison with
+// anything else is not one.
+func (c *checker) eventNullTest(x *ast.BinaryExpr) ir.Expr {
+	if x.Op != ast.BinEq && x.Op != ast.BinNeq || c.currentComponent == nil {
+		return nil
+	}
+	named := func(e ast.Expr) *ir.Prop {
+		if id, ok := e.(*ast.IdentExpr); ok && c.bareMember(e) {
+			return c.currentComponent.EventNamed(id.Name)
+		}
+		return nil
+	}
+	name, null := x.Left, x.Right
+	evt := named(name)
+	if evt == nil {
+		name, null = null, name
+		evt = named(name)
+	}
+	if id, ok := null.(*ast.IdentExpr); evt == nil || !ok || id.Name != "null" {
+		return nil
+	}
+	lit := c.checkExpr(null)
+	if t := exprType(lit); t == nil || t.Kind != ir.TypeNull {
+		return nil
+	}
+	event := &ir.Ident{AST: name.(*ast.IdentExpr), Type: evt.Type, Name: evt.Name, Sym: ir.SymRef(propParam(evt))}
+	return &ir.Binary{AST: x, Type: TypBool, Op: x.Op, Left: event, Right: lit}
+}
+
 func (c *checker) inferBinary(x *ast.BinaryExpr) ir.Expr {
+	if test := c.eventNullTest(x); test != nil {
+		return test
+	}
 	if (x.Op == ast.BinEq || x.Op == ast.BinNeq) && c.bareMember(x.Left) && !c.bareMember(x.Right) {
 		rightExpr := c.checkExpr(x.Right)
 		leftExpected := c.expected
@@ -961,6 +987,16 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 		} else if numericWanted(right) != right && isUntypedNumericConst(leftExpr) {
 			leftExpr = c.adaptNumericOperand(leftExpr, right, x.Pos)
 			left = exprType(leftExpr)
+		}
+	}
+
+	for _, side := range []struct {
+		written ast.Expr
+		t       *ir.Type
+	}{{x.Left, left}, {x.Right, right}} {
+		if side.t.Kind == ir.TypeRef && left.Kind != ir.TypeInvalid && right.Kind != ir.TypeInvalid {
+			c.error(x.Pos, "operator %s not defined for %s and %s%s", x.Op, left, right, derefHint(side.written, side.t))
+			return &ir.Binary{AST: x, Type: TypInvalid, Op: x.Op, Left: leftExpr, Right: rightExpr}
 		}
 	}
 
@@ -1153,14 +1189,18 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 			skip = false
 		}
 		if !skip && operand.Kind != ir.TypeBool {
-			c.error(x.Pos, "operator ! not defined for %s", operand)
+			c.error(x.Pos, "operator ! not defined for %s%s", operand, derefHint(x.Operand, operand))
 		}
 		typ = TypBool
 	case ast.UnaryNeg:
 		if !skip && !operand.IsNumeric() {
-			c.error(x.Pos, "operator - not defined for %s", operand)
+			c.error(x.Pos, "operator - not defined for %s%s", operand, derefHint(x.Operand, operand))
+			skip = operand.Kind == ir.TypeRef
 		}
 		typ = operand
+		if skip {
+			typ = TypInvalid
+		}
 	case ast.UnaryAddr:
 		if !skip && !c.isAddressable(operandExpr) {
 			c.error(x.Pos, "cannot take address of non-lvalue expression")
@@ -1173,7 +1213,7 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 			c.error(x.Pos, "cannot dereference non-ref type %s", operand)
 			typ = TypInvalid
 		} else {
-			typ = operand.Elems[0]
+			return derefExpr(operandExpr, operand.Elems[0], x)
 		}
 	default:
 		panic(fmt.Sprintf("sngl: no type rule for unary operator %v", x.Op))
@@ -1183,7 +1223,8 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 
 // isAddressable reports whether e is an lvalue suitable as the operand of `&`.
 // Per the NoLambda spec: Idents resolving to *Var or *Param, Selects bottoming
-// out at one of those, and Index against an addressable list operand.
+// out at one of those or at what a reference refers to, and Index against an
+// addressable list operand.
 func (c *checker) isAddressable(e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Ident:
@@ -1196,6 +1237,8 @@ func (c *checker) isAddressable(e ir.Expr) bool {
 		return c.isAddressable(x.Operand)
 	case *ir.Index:
 		return c.isAddressable(x.Operand)
+	case *ir.Unary:
+		return x.Op == ast.UnaryDeref
 	}
 	return false
 }
@@ -1215,7 +1258,7 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 	// Expecting a bool says what an untyped condition is; it does not refuse
 	// another type, which reached Go as `if n {`.
 	if t := exprType(condExpr); t != nil && t.Kind != ir.TypeInvalid && t.Kind != ir.TypeBool {
-		c.error(x.Pos, "ternary condition must be bool, got %s", t)
+		c.error(x.Pos, "ternary condition must be bool, got %s%s", t, derefHint(x.Cond, t))
 	}
 	// The arms of a ternary are the two branches of an if, so a null test in
 	// the condition narrows them the same way.
@@ -1848,9 +1891,9 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 	receiverExpr, receiver = callComputedOperand(receiverExpr, receiver)
 	// A method of what a reference refers to is called through it, as a
 	// field of it is read: `s.add(7)` with s a `ref[Stack]` is (*s).add(7).
-	if receiver != nil && receiver.Kind == ir.TypeRef && len(receiver.Elems) > 0 {
-		receiver = receiver.Elems[0]
-		receiverExpr = &ir.Unary{Type: receiver, Op: ast.UnaryDeref, Operand: receiverExpr}
+	if _, isRef := refElem(receiver); isRef {
+		receiverExpr = c.derefOf(receiverExpr)
+		receiver = exprType(receiverExpr)
 	}
 
 	typeName := receiver.String()
@@ -2074,6 +2117,21 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 		}
 	}
 
+	// A func prop of an instance: `c.a.done(5)` calls the function its call
+	// site gave, as a call of the struct's field above does.
+	if receiver.Kind == ir.TypeComponent {
+		if comp, ok := receiver.Decl.In(c.pkg).(*ir.Component); ok {
+			if p := comp.PropNamed(sel.Field); p != nil && p.Type != nil && p.Type.Kind == ir.TypeFunc && p.Type.Sig != nil {
+				typ := p.Type
+				if b := componentArgBindings(receiver, comp); b != nil {
+					typ = typ.Substitute(b)
+				}
+				callee := &ir.Select{AST: sel, Type: typ, Operand: receiverExpr, Field: sel.Field}
+				return &ir.Call{AST: call, Type: callRetType(typ.Sig), Callee: callee, Args: c.checkCallArgs(call.Args, typ.Sig)}
+			}
+		}
+	}
+
 	// Element-ref event invocation: `c.<id>.<event>(args)`. When the field
 	// names a declared event on the addressed component, tag the call as an
 	// event trigger and bind its arguments as an emit's are: one per declared
@@ -2085,7 +2143,7 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 		event = evt.Name
 		// A generic component's event takes what its handle's type
 		// arguments bind: `c.pick.change(Method.egg)` for a select of Methods.
-		params := evt.Params
+		params := evt.Params()
 		if t := exprType(receiverExpr); t != nil {
 			if comp, ok := t.Decl.In(c.pkg).(*ir.Component); ok && len(comp.TypeParams) > 0 {
 				params = substituteParams(params, componentArgBindings(t, comp))
@@ -2136,7 +2194,7 @@ func (c *checker) resolveMethod(receiver *ir.Type, field string) (*ir.Func, *ir.
 // reads by `#id` -- `c.inc`, `c.lbl[0]`, or an option of one narrowed to its
 // node -- or nil. This is how a sigil-free `c.inc.click()` is recognized as an
 // event trigger rather than an ordinary method call.
-func (c *checker) elementEvent(recv ir.Expr, event string) *ir.EventDecl {
+func (c *checker) elementEvent(recv ir.Expr, event string) *ir.Prop {
 	if !isElementRefRead(recv) && !c.readsHandleLocal(recv) {
 		return nil
 	}
@@ -2148,12 +2206,7 @@ func (c *checker) elementEvent(recv ir.Expr, event string) *ir.EventDecl {
 	if !ok {
 		return nil
 	}
-	for _, e := range comp.Events {
-		if e.Name == event {
-			return e
-		}
-	}
-	return nil
+	return comp.EventNamed(event)
 }
 
 // noteHandleLocal records that the local sym holds a node read by `#id`,
@@ -2459,14 +2512,9 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 	// Auto-deref through Select: if the operand is `ref[T]`, treat the field
 	// access as if the operand were dereferenced first. The IR carries an
 	// explicit Unary{Deref} so downstream passes never need a special case.
-	if operand != nil && operand.Kind == ir.TypeRef && len(operand.Elems) > 0 {
-		operandExpr = &ir.Unary{
-			AST:     nil, // synthesized — no source position
-			Type:    operand.Elems[0],
-			Op:      ast.UnaryDeref,
-			Operand: operandExpr,
-		}
-		operand = operand.Elems[0]
+	if _, isRef := refElem(operand); isRef {
+		operandExpr = c.derefOf(operandExpr)
+		operand = exprType(operandExpr)
 	}
 
 	// A field read through `option[Struct]` reads off a value that may not be
@@ -2562,14 +2610,12 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 				// A value of a family is a record of the props it declares,
 				// whichever member it holds: nothing a member declares beyond
 				// them is reachable through it.
-				for _, p := range comp.Props {
-					if p.Name == x.Field {
-						typ := p.Type
-						if len(operand.Elems) > 0 && typ != nil {
-							typ = typ.Substitute(familyBindings(comp, operand.Elems))
-						}
-						return &ir.Select{AST: x, Type: typ, Operand: operandExpr, Field: x.Field}
+				if p := comp.PropNamed(x.Field); p != nil {
+					typ := p.Holds()
+					if len(operand.Elems) > 0 && typ != nil {
+						typ = typ.Substitute(familyBindings(comp, operand.Elems))
 					}
+					return &ir.Select{AST: x, Type: typ, Operand: operandExpr, Field: x.Field}
 				}
 				c.error(x.Pos, "%s is a family, and a value of one reaches only the props its members share: it declares no %q", comp.Name, x.Field)
 				return &ir.Select{AST: x, Type: TypInvalid, Operand: operandExpr, Field: x.Field}
@@ -2586,14 +2632,16 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 						return &ir.Select{AST: x, Type: v.Type, Operand: operandExpr, Field: x.Field}
 					}
 				}
-				for _, p := range comp.Props {
-					if p.Name == x.Field {
-						typ := p.Type
-						if bindings != nil {
-							typ = typ.Substitute(bindings)
-						}
-						return &ir.Select{AST: x, Type: typ, Operand: operandExpr, Field: x.Field}
+				if p := comp.PropNamed(x.Field); p != nil {
+					typ := p.Holds()
+					if bindings != nil {
+						typ = typ.Substitute(bindings)
 					}
+					read := &ir.Select{AST: x, Type: typ, Operand: operandExpr, Field: x.Field}
+					if p.TwoWay() {
+						return refToProp(read)
+					}
+					return read
 				}
 				// Nested component methods live in the symtab method table keyed
 				// by component name (not comp.Funcs). A zero-user-arg computed
@@ -3290,7 +3338,7 @@ func (c *checker) interpolateFormat(part ast.Expr) ir.Expr {
 	// What the format's arguments are refused for is said where the field
 	// is: `"{xs}"` has no argument list to point at.
 	args.Pos = pos
-	expr := c.checkExpr(valueAST)
+	expr := c.derefOf(c.checkExpr(valueAST))
 	t := exprType(expr)
 	// Implicit call: `{fn}` where fn returns T becomes `{fn()}`. Re-check via
 	// the ast layer so Func resolution (plain / method / namespace) runs.
@@ -3888,12 +3936,7 @@ func (c *checker) checkArgExpr(value ast.Expr, p *ir.Param) ir.Expr {
 // struct literal here is typed by the declaration, and `change({value = opt})`
 // names no type and needs none. A handler may stop short; an emit may not,
 // because a handler that binds the parameter would read a value nobody sent.
-//
-// The exception is an emit with no arguments at all, which *forwards*: written
-// in a handler, it hands on what that handler received, position for position
-// (bindEventParams). It is how every platform override re-fires its host
-// widget's event -- `@clicked { click() }` -- so it is legal for any event.
-func (c *checker) checkEmitArgs(pos ast.Pos, evt *ir.EventDecl, args ast.ArgList) []ir.CallArg {
+func (c *checker) checkEmitArgs(pos ast.Pos, evt *ir.Prop, args ast.ArgList) []ir.CallArg {
 	var vals []ast.Expr
 	for _, a := range args.Args {
 		arg, ok := a.(ast.Arg)
@@ -3902,10 +3945,10 @@ func (c *checker) checkEmitArgs(pos ast.Pos, evt *ir.EventDecl, args ast.ArgList
 		}
 		vals = append(vals, arg.Value)
 	}
-	if len(vals) != len(evt.Params) && len(vals) > 0 {
+	if len(vals) != len(evt.Params()) {
 		passes := "no parameters"
-		if len(evt.Params) > 0 {
-			passes = countOf(len(evt.Params), "parameter")
+		if len(evt.Params()) > 0 {
+			passes = countOf(len(evt.Params()), "parameter")
 		}
 		c.error(pos, "event %q passes %s, got %s", evt.Name, passes, countOf(len(vals), "argument"))
 		return nil
@@ -3915,8 +3958,8 @@ func (c *checker) checkEmitArgs(pos ast.Pos, evt *ir.EventDecl, args ast.ArgList
 	}
 	// An event's parameter names are documentation, so the arguments bind
 	// positionally: a name, or a spread's fields, has nothing to name.
-	sig := &ir.FuncSig{Params: make([]*ir.Param, len(evt.Params))}
-	for i, p := range evt.Params {
+	sig := &ir.FuncSig{Params: make([]*ir.Param, len(evt.Params()))}
+	for i, p := range evt.Params() {
 		sig.Params[i] = &ir.Param{Type: p.Type}
 	}
 	bound, ok := c.bindArgs(args.Pos, args.Args, sig)
@@ -3935,8 +3978,8 @@ func (c *checker) checkEmitArgs(pos ast.Pos, evt *ir.EventDecl, args ast.ArgList
 
 // eventParamLabel names an event's parameter in a diagnostic: by the name the
 // declaration gave it, or by its ordinal from one when it has none.
-func eventParamLabel(evt *ir.EventDecl, i int) string {
-	if n := evt.Params[i].Name; n != "" {
+func eventParamLabel(evt *ir.Prop, i int) string {
+	if n := evt.Params()[i].Name; n != "" {
 		return "parameter " + strconv.Quote(n)
 	}
 	return fmt.Sprintf("parameter %d", i+1)
@@ -4220,7 +4263,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		c.refuseReadonlyWrite(targetExpr, x.Pos, "assign to")
 		if x.Op == ast.AssignSet {
 			valueExpr = c.coerce(x.Value, valueExpr, targetType, slot{pos: x.Pos, mismatch: func(want, got string) string {
-				return "cannot assign " + got + " to " + want
+				return "cannot assign " + got + " to " + want + derefHint(x.Target, targetType)
 			}})
 		} else if !c.requireValueType(valueType, x.Pos) {
 			// Compound assignment: both sides must be numeric (or string for +=).
@@ -4230,7 +4273,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 				if x.Op == ast.AssignAdd && targetType.Kind == ir.TypeString {
 					// string += string is fine.
 				} else if !targetType.IsNumeric() || !valueType.IsNumeric() {
-					c.error(x.Pos, "cannot assign %s to %s", valueType, targetType)
+					c.error(x.Pos, "cannot assign %s to %s%s", valueType, targetType, derefHint(x.Target, targetType))
 				} else if !valueType.IsAssignableTo(targetType) {
 					c.error(x.Pos, "cannot assign %s to %s", valueType, targetType)
 				} else {
@@ -4248,7 +4291,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		restoreLvalue()
 		t := exprType(targetExpr)
 		if t != nil && t.Kind != ir.TypeBool && t.Kind != ir.TypeInvalid {
-			c.error(x.Pos, "toggle target must be bool, got %s", t)
+			c.error(x.Pos, "toggle target must be bool, got %s%s", t, derefHint(x.Target, t))
 		}
 		c.refuseNodePropAssign(targetExpr, x.Pos, "toggle")
 		c.refuseReadonlyWrite(targetExpr, x.Pos, "toggle")
@@ -4369,11 +4412,11 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		// resolving by name here is unambiguous. A `name #id(...)` element-ref
 		// declaration (ID set) is never an emit.
 		if id, ok := x.Call.Func.(*ast.IdentExpr); ok && x.Call.ID == "" && c.currentComponent != nil {
-			for _, evt := range c.currentComponent.Events {
-				if evt.Name == id.Name {
-					args := c.checkEmitArgs(x.Pos, evt, x.Call.Args)
-					return &ir.Emit{AST: x, Name: id.Name, Args: args}
-				}
+			if evt := c.currentComponent.EventNamed(id.Name); evt != nil {
+				args := c.checkEmitArgs(x.Pos, evt, x.Call.Args)
+				raise := ir.Raise(propParam(evt), args...)
+				raise.AST, raise.Call.AST = x, x.Call
+				return raise
 			}
 		}
 		// Check if the call target is a component — handle directly to avoid
@@ -4468,7 +4511,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 			condType = ret
 		}
 		if condType.Kind != ir.TypeInvalid && condType.Kind != ir.TypeBool {
-			c.error(x.Pos, "if condition must be bool, got %s", condType)
+			c.error(x.Pos, "if condition must be bool, got %s%s", condType, derefHint(x.Cond, condType))
 		}
 		thenFacts := map[narrowKey]narrowFact{}
 		narrowingsFrom(condExpr, true, thenFacts)
@@ -4554,9 +4597,9 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 				elemRef = false
 			}
 		}
-		// elemDeclType wraps the element type in ref[T] when &-bound so reads
-		// auto-deref and field/element writes type-check as lvalues; the
-		// lowering rewrites uses to indexed list access.
+		// elemDeclType wraps the element type in ref[T] when &-bound, so the
+		// variable is used as a ref parameter is; the lowering rewrites uses
+		// to indexed list access.
 		elemDeclType := func(t *ir.Type) *ir.Type {
 			if elemRef {
 				return ir.RefOf(t)
@@ -4636,6 +4679,16 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 			} else {
 				declKey(TypInvalid)
 			}
+		}
+		if elemRef {
+			elem := keySym
+			if x.Value != "" {
+				elem = valueSym
+			}
+			if c.refLoopList == nil {
+				c.refLoopList = map[*ir.LoopVar]ir.Symbol{}
+			}
+			c.refLoopList[elem] = rootSymbolOf(iterExpr)
 		}
 		c.loopDepth++
 		// An element of an addressable list is what `&` can bind instead,
@@ -4988,10 +5041,10 @@ func (c *checker) refuseExprErrorHandler(call *ast.CallExpr) {
 }
 
 // extractCallErrorHandler finds an inline @error handler in a CallExpr's args
-// and returns it as a typed ir.EventHandler (param defaulted to the boundary's
+// and returns it as an ir.Func (param defaulted to the boundary's
 // payload type when no annotation was given). Returns nil if no @error is
 // attached.
-func (c *checker) extractCallErrorHandler(call *ast.CallExpr) *ir.EventHandler {
+func (c *checker) extractCallErrorHandler(call *ast.CallExpr) *ir.Func {
 	for i := range call.Args.Args {
 		eh, ok := call.Args.Args[i].(ast.EventHandler)
 		if !ok || eh.Name != "error" {
@@ -5006,7 +5059,7 @@ func (c *checker) extractCallErrorHandler(call *ast.CallExpr) *ir.EventHandler {
 // defaulted to the boundary's own payload type when no explicit type was
 // given. Reports a diagnostic if the handler has more than one param or if the
 // declared type is not that one.
-func (c *checker) buildErrorHandler(eh *ast.EventHandler) *ir.EventHandler {
+func (c *checker) buildErrorHandler(eh *ast.EventHandler) *ir.Func {
 	errEvtType := c.errorEventType()
 	c.refuseParamMarks(eh.Params.Params)
 	c.refuseConstParams(eh.Params.Params, "a handler's")
@@ -5036,7 +5089,7 @@ func (c *checker) buildErrorHandler(eh *ast.EventHandler) *ir.EventHandler {
 	fn.Block = c.checkBlockIR(&eh.Body)
 	restore()
 	c.popScope()
-	return &ir.EventHandler{AST: eh, Name: eh.Name, Func: fn}
+	return fn
 }
 
 // errorEventType is the payload an @error handler is handed, read off the
@@ -5052,10 +5105,8 @@ func (c *checker) errorEventType() *ir.Type {
 	if c.boundaryComp == nil {
 		return nil
 	}
-	for _, e := range c.boundaryComp.Events {
-		if e.Name == "error" && len(e.Params) == 1 {
-			return e.Params[0].Type
-		}
+	if e := c.boundaryComp.EventNamed("error"); e != nil && len(e.Params()) == 1 {
+		return e.Params()[0].Type
 	}
 	return nil
 }
@@ -5376,21 +5427,19 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	if len(args.Args) == 0 {
 		args.Pos = vn.Pos
 	}
-	props, handlers, bindings := c.checkAndSplitArgs(args, spec)
+	props, handlers := c.checkAndSplitArgs(args, spec)
 	c.ownArgsID = outerArgsID
 
 	emitName := name
 	if qualifiedLocal != "" {
 		emitName = qualifiedLocal
 	}
-	props = bindWildcardName(comp, emitName, props)
+	props = append(bindWildcardName(comp, emitName, props), handlers...)
 	node := &ir.NodeInst{
 		AST:       vn,
 		Name:      emitName,
 		Component: ir.RefTo(comp),
 		Props:     props,
-		Handlers:  handlers,
-		Bindings:  bindings,
 		Children:  children,
 		Slots:     slotContent,
 		ID:        vn.ID,
@@ -5500,7 +5549,7 @@ func structDeclOf(t *ir.Type) (*ir.StructDef, bool) {
 
 func componentPropType(comp *ir.Component, name string) *ir.Type {
 	if p := comp.PropNamed(name); p != nil {
-		return p.Type
+		return p.Holds()
 	}
 	// A name nobody declared still has a type when a wildcard prop covers it,
 	// which is what makes its value checkable. The prop is a map keyed by the
@@ -5517,10 +5566,10 @@ func componentPropType(comp *ir.Component, name string) *ir.Type {
 // against: its map's value type. A wildcard prop that is not a map is a
 // declaration error reported where it was written, and types nothing here.
 func wildcardValueType(p *ir.Prop) *ir.Type {
-	if p == nil || p.Type == nil || p.Type.Kind != ir.TypeMap || len(p.Type.Elems) != 2 {
+	if p == nil || p.Holds() == nil || p.Holds().Kind != ir.TypeMap || len(p.Holds().Elems) != 2 {
 		return nil
 	}
-	return p.Type.Elems[1]
+	return p.Holds().Elems[1]
 }
 
 // wildcardTarget is the wildcard prop a written prop name is collected into,
@@ -5560,15 +5609,38 @@ func componentEventParams(comp *ir.Component, name string) []*ir.Param {
 	if comp == nil {
 		return nil
 	}
-	for _, e := range comp.Events {
-		if e.Name == name {
-			return nonNilParams(e.Params)
-		}
+	if e := comp.EventNamed(name); e != nil {
+		return nonNilParams(e.Params())
+	}
+	if p := handledProp(comp, name); p != nil {
+		return nonNilParams(p.Params())
 	}
 	if e, ok, _ := wildcardEvent(comp, name); ok {
-		return nonNilParams(e.Params)
+		return nonNilParams(e.Params())
 	}
 	return nil
+}
+
+// handledProp is the prop `@name { … }` hands a function literal to: one that
+// takes a function with no result and declares no default, so that it is no
+// event.
+func handledProp(comp *ir.Component, name string) *ir.Prop {
+	if comp == nil {
+		return nil
+	}
+	if p := comp.PropNamed(name); p != nil && answersNothing(p.Holds()) {
+		return p
+	}
+	return nil
+}
+
+// unknownEvent is what is wrong with `@name { … }` where comp has no name a
+// handler can be given to.
+func unknownEvent(comp *ir.Component, name string) string {
+	if p := comp.PropNamed(name); p != nil {
+		return fmt.Sprintf("@%s gives a handler to a function with no result, and prop %q of component %s is %s", name, name, comp.DisplayName(), p.Type)
+	}
+	return fmt.Sprintf("unknown event %q on component %s", name, comp.DisplayName())
 }
 
 // nonNilParams keeps "declares none" distinct from "no signature to read".
@@ -5586,21 +5658,16 @@ func (c *checker) validateVisualNodeProps(vn *ast.VisualNode, comp *ir.Component
 			if arg.Name == "" {
 				continue
 			}
-			// Strip : prefix for bidirectional binding lookup.
-			name := arg.Name
-			if strings.HasPrefix(name, ":") {
-				name = name[1:]
-			}
-			if _, err := componentWildcardProp(comp, name); err != nil {
+			if _, err := componentWildcardProp(comp, arg.Name); err != nil {
 				c.error(vn.Pos, "%s", err)
-			} else if !componentHasProp(comp, name) && !componentDeclaresEventNamed(comp, name) {
+			} else if !componentHasProp(comp, arg.Name) && !componentDeclaresEventNamed(comp, arg.Name) {
 				c.error(vn.Pos, "unknown prop %q on component %s", arg.Name, comp.DisplayName())
 			}
 		case ast.EventHandler:
 			if ok, err := componentWildcardEvent(comp, arg.Name); err != nil {
 				c.error(vn.Pos, "%s", err)
 			} else if !ok && !componentHasEvent(comp, arg.Name) {
-				c.error(vn.Pos, "unknown event %q on component %s", arg.Name, comp.DisplayName())
+				c.error(vn.Pos, "%s", unknownEvent(comp, arg.Name))
 			}
 		}
 	}
@@ -5609,9 +5676,7 @@ func (c *checker) validateVisualNodeProps(vn *ast.VisualNode, comp *ir.Component
 // checkAndSplitArgs checks values and splits a checked ArgList into IR property
 // assignments and event handlers. Unlike splitNodeArgs, this re-checks values
 // to produce ir.Expr rather than using ast.Expr.
-func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.Arg, []ir.EventHandler, []ir.PropBinding) {
-	var props []ir.Arg
-	var handlers []ir.EventHandler
+func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) (props, handlers []ir.Arg) {
 	seen := make(map[string]ast.Pos)
 
 	argNames := argPropNames(args, comp)
@@ -5626,20 +5691,14 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 	var wildcardFirstName map[string]string
 	var wildcardDirect map[string]ast.Pos
 	noteDirect := func(name string, pos ast.Pos) {
-		if comp == nil {
+		if p := comp.PropNamed(name); p == nil || p.Wildcard == "" {
 			return
 		}
-		for _, p := range comp.Props {
-			if p.Name != name || p.Wildcard == "" {
-				continue
-			}
-			if wildcardDirect == nil {
-				wildcardDirect = map[string]ast.Pos{}
-			}
-			if _, dup := wildcardDirect[name]; !dup {
-				wildcardDirect[name] = pos
-			}
-			return
+		if wildcardDirect == nil {
+			wildcardDirect = map[string]ast.Pos{}
+		}
+		if _, dup := wildcardDirect[name]; !dup {
+			wildcardDirect[name] = pos
 		}
 	}
 	collectWildcard := func(wc *ir.Prop, name string, val ir.Expr) {
@@ -5661,14 +5720,14 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 	seenNamed := false
 	for _, a := range args.Args {
 		if arg, ok := a.(ast.Arg); ok {
-			if arg.Name != "" && !strings.HasPrefix(arg.Name, ":") {
+			if arg.Name != "" {
 				seenNamed = true
 			} else if arg.Name == "" && seenNamed && arg.Value != nil {
 				if _, isSpr := arg.Value.(*ast.SpreadExpr); isSpr {
 					continue // spread expands to named props; not a positional arg
 				}
 				c.error(*arg.Value.ExprPos(), "positional argument after named argument")
-				return nil, nil, nil
+				return nil, nil
 			}
 		}
 	}
@@ -5696,6 +5755,20 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 					continue
 				}
 			}
+			if comp != nil && arg.Name != "" && arg.Value != nil && comp.PropNamed(arg.Name) == nil && componentHasEvent(comp, arg.Name) {
+				if prevPos, exists := seen[arg.Name]; exists {
+					c.error(arg.NamePos, "duplicate event handler %q (first at %v)", arg.Name, prevPos)
+					continue
+				}
+				seen[arg.Name] = arg.NamePos
+				if h := c.handlerByName(comp, comp.EventNamed(arg.Name), arg); h != nil {
+					given := ir.Handle(arg.Name, h)
+					_, literal := arg.Value.(*ast.LambdaExpr)
+					given.ByName = !literal
+					handlers = append(handlers, given)
+				}
+				continue
+			}
 			var resolvedName string
 			var expected *ir.Type
 
@@ -5715,54 +5788,53 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 				}
 			} else {
 				resolvedName = arg.Name
-				propName := resolvedName
-				if strings.HasPrefix(propName, ":") {
-					propName = propName[1:]
-				}
 				if comp != nil {
-					expected = componentPropType(comp, propName)
+					expected = componentPropType(comp, resolvedName)
 				}
 			}
 
 			var val ir.Expr
 			if arg.Value != nil {
-				mismatched := false
-				val = c.checkExprAs(arg.Value, expected, slot{later: true, mismatch: func(want, got string) string {
+				mismatched, bound := false, false
+				s := slot{later: true, mismatch: func(want, got string) string {
 					mismatched = true
-					return fmt.Sprintf("cannot use %s as %s for prop %q%s", got, want, strings.TrimPrefix(resolvedName, ":"), onComponent(comp))
-				}})
+					return fmt.Sprintf("cannot use %s as %s for prop %q%s", got, want, resolvedName, onComponent(comp))
+				}}
+				if isTwoWay(comp, resolvedName) {
+					s.bound = &bound
+				}
+				val = c.checkExprAs(arg.Value, expected, s)
 				// A mismatched value binds nothing: wrapped, it reached lowering
 				// as a cast to a struct, which the language does not have. The
 				// prop was written all the same, so it is not also missing.
 				if mismatched {
-					boundProps[strings.TrimPrefix(resolvedName, ":")] = true
+					boundProps[resolvedName] = true
 					continue
+				}
+				if bound {
+					val = c.bindProp(resolvedName, arg, val)
 				}
 			}
 			if comp != nil && resolvedName != "" {
-				propName := resolvedName
-				if strings.HasPrefix(propName, ":") {
-					propName = propName[1:]
-				}
 				pos := args.Pos
 				if arg.Value != nil {
 					pos = *arg.Value.ExprPos()
 				}
-				if boundProps[propName] {
-					c.error(pos, "prop %q already provided on component %s", propName, comp.Name)
+				if boundProps[resolvedName] {
+					c.error(pos, "prop %q already provided on component %s", resolvedName, comp.Name)
 					continue
 				}
-				boundProps[propName] = true
-				noteDirect(propName, pos)
+				boundProps[resolvedName] = true
+				noteDirect(resolvedName, pos)
 			}
 			// A wildcard prop collects the names it matched rather than
 			// being one: the value is an entry keyed by the written name,
 			// and every match on this call site lands in the same map.
 			if arg.Value != nil {
-				c.deferConstProp(*arg.Value.ExprPos(), val, comp, strings.TrimPrefix(resolvedName, ":"))
+				c.deferConstProp(*arg.Value.ExprPos(), val, comp, resolvedName)
 			}
-			if wc := wildcardTarget(comp, strings.TrimPrefix(resolvedName, ":")); wc != nil {
-				collectWildcard(wc, strings.TrimPrefix(resolvedName, ":"), val)
+			if wc := wildcardTarget(comp, resolvedName); wc != nil {
+				collectWildcard(wc, resolvedName, val)
 				continue
 			}
 			props = append(props, ir.Arg{Name: resolvedName, NamePos: arg.NamePos, Value: val})
@@ -5773,6 +5845,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 				continue
 			}
 			seen[arg.Name] = arg.Pos
+			prop := handledProp(comp, arg.Name)
 			want := componentEventParams(comp, arg.Name)
 			fn := &ir.Func{Params: c.bindParams(arg.Params, want, "@"+arg.Name, "the event")}
 			// Check the handler body in a scoped context.
@@ -5788,22 +5861,22 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 			c.ownArgsID = ownArgsID
 			restore()
 			c.popScope()
-			// A primitive's handler is the host callback itself, which hands
-			// a forward what it reports.
-			if comp != nil && !comp.Primitive() {
-				fn.Params = forwardedParams(fn, want, c.eventParamsOf, func(e *ir.Emit, i int, from, to *ir.Type) {
-					pos := arg.Pos
-					if e.AST != nil {
-						pos = e.AST.Pos
-					}
-					c.error(pos, "%s() forwards what @%s was handed, and its parameter %d is %s where %s takes %s", e.Name, arg.Name, i+1, from, e.Name, to)
-				})
+			if prop != nil {
+				if boundProps[arg.Name] {
+					c.error(arg.Pos, "prop %q already provided on component %s", arg.Name, comp.Name)
+					continue
+				}
+				boundProps[arg.Name] = true
+				for i := len(fn.Params); i < len(want); i++ {
+					fn.Params = append(fn.Params, &ir.Param{Name: forwardedName(i), Type: want[i].Type})
+				}
+				fn.Return, fn.Purity = prop.Holds().Sig.Return, ir.PurityMutates
+				props = append(props, ir.Arg{Name: arg.Name, NamePos: arg.Pos, Value: &ir.Lambda{Type: prop.Holds(), Func: fn}})
+				continue
 			}
-			handlers = append(handlers, ir.EventHandler{
-				AST:  &arg,
-				Name: arg.Name,
-				Func: fn,
-			})
+			h := ir.Handle(arg.Name, fn)
+			h.NamePos = arg.Pos
+			handlers = append(handlers, h)
 		}
 	}
 
@@ -5825,7 +5898,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 					p.Name, comp.Name, wildcardFirstName[p.Name])
 				continue
 			}
-			props = append(props, ir.Arg{Name: p.Name, Value: &ir.MapLitIR{Type: p.Type, Entries: entries}})
+			props = append(props, ir.Arg{Name: p.Name, Value: &ir.MapLitIR{Type: p.Holds(), Entries: entries}})
 			boundProps[p.Name] = true
 		}
 	}
@@ -5839,11 +5912,6 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 			// A wildcard prop stands for names rather than being one, so
 			// there is nothing to require: its own name binds nothing.
 			if p.Wildcard != "" {
-				continue
-			}
-			// A two-way prop left unbound is a cell of the instance, which
-			// starts from its default or its type's zero: nothing is missing.
-			if p.Bidirectional {
 				continue
 			}
 			if !boundProps[p.Name] && p.Default == nil && !p.DefaultWritten && !comp.RendersFromDeclaration() {
@@ -5862,31 +5930,30 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 		for _, p := range comp.Props {
 			// A data slot's list is what lower.DataFamilies writes from the
 			// population, which is not written yet.
-			if p.Default == nil || boundProps[p.Name] || comp.DataSlotOf(p) != nil {
+			if p.Default == nil || p.IsEvent() || boundProps[p.Name] || comp.DataSlotOf(p) != nil {
 				continue
 			}
-			if fromDecl && (!holdsTypeParamZero(p.Default) || p.Type.HasTypeParam()) {
+			if fromDecl && (!holdsTypeParamZero(p.Default) || p.Holds().HasTypeParam()) {
 				continue
 			}
-			props = append(props, ir.Arg{Name: p.Name, Value: typeParamZeroFor(p.Default, p.Type)})
+			props = append(props, ir.Arg{Name: p.Name, Value: typeParamZeroFor(p.Default, p.Holds())})
 		}
 	}
 
-	props, handlers, bindings := c.extractBindings(comp, props, handlers)
-	c.refuseUnboundConstProps(args.Pos, comp, bindings)
-	return props, handlers, bindings
+	c.refuseUnboundConstProps(args.Pos, comp, props)
+	return props, handlers
 }
 
 // refuseUnboundConstProps holds a const component's two-way props to a
 // binding. One left unbound is state of the instance (ir.UnboundProps), and a
 // const component keeps none: its render depends only on its props. A
 // one-way value is no answer, since all it says is where the cell starts.
-func (c *checker) refuseUnboundConstProps(pos ast.Pos, comp *ir.Component, bindings []ir.PropBinding) {
+func (c *checker) refuseUnboundConstProps(pos ast.Pos, comp *ir.Component, props []ir.Arg) {
 	if comp == nil || !comp.Const {
 		return
 	}
-	for _, p := range ir.UnboundProps(comp, bindings) {
-		c.error(pos, "%s is const, so it keeps no state of its own: bind :%s", comp.DisplayName(), p.Name)
+	for _, p := range ir.UnboundProps(comp, &ir.NodeInst{Props: props}) {
+		c.error(pos, "%s is const, so it keeps no state of its own: bind it, %s=&…", comp.DisplayName(), p.Name)
 	}
 }
 
@@ -5913,6 +5980,7 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 	}
 
 	boundProps := make(map[string]bool)
+	values := slices.Collect(comp.ValueProps())
 	positional := 0
 	for _, a := range call.Args.Args {
 		switch arg := a.(type) {
@@ -5930,44 +5998,46 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 			var expected *ir.Type
 
 			if arg.Name == "" {
-				if positional >= len(comp.Props) {
+				if positional >= len(values) {
 					if arg.Value != nil {
 						c.error(*arg.Value.ExprPos(), "too many positional arguments")
 					}
 					positional++
 					continue
 				}
-				p := comp.Props[positional]
+				p := values[positional]
 				resolvedName = p.Name
-				expected = p.Type
+				expected = p.Holds()
 				positional++
 			} else {
 				resolvedName = arg.Name
-				propName := resolvedName
-				if strings.HasPrefix(propName, ":") {
-					propName = propName[1:]
-				}
-				if !componentHasProp(comp, propName) && !componentDeclaresEventNamed(comp, propName) {
+				if !componentHasProp(comp, arg.Name) && !componentDeclaresEventNamed(comp, arg.Name) {
 					c.error(*call.Func.ExprPos(), "unknown prop %q on component %s", arg.Name, comp.DisplayName())
 					continue
 				}
-				expected = componentPropType(comp, propName)
+				if evt := comp.EventNamed(arg.Name); evt != nil && comp.PropNamed(arg.Name) == nil {
+					if arg.Value != nil {
+						c.handlerByName(comp, evt, arg)
+					}
+					continue
+				}
+				expected = componentPropType(comp, arg.Name)
 			}
 
 			if arg.Value != nil {
-				boundKey := resolvedName
-				if strings.HasPrefix(boundKey, ":") {
-					boundKey = boundKey[1:]
-				}
-				if boundKey != "" && boundProps[boundKey] {
+				if resolvedName != "" && boundProps[resolvedName] {
 					c.error(arg.NamePos, "prop %q already provided on component %s", resolvedName, comp.Name)
 					continue
 				}
-				argExpr := c.checkExprAs(arg.Value, expected, passSlot())
-				c.deferConstProp(*arg.Value.ExprPos(), argExpr, comp, boundKey)
+				s := passSlot()
+				if isTwoWay(comp, resolvedName) {
+					s.bound = new(bool)
+				}
+				argExpr := c.checkExprAs(arg.Value, expected, s)
+				c.deferConstProp(*arg.Value.ExprPos(), argExpr, comp, resolvedName)
 				result = append(result, ir.CallArg{Name: resolvedName, NamePos: arg.NamePos, Value: argExpr})
-				if boundKey != "" {
-					boundProps[boundKey] = true
+				if resolvedName != "" {
+					boundProps[resolvedName] = true
 				}
 			}
 
@@ -5985,7 +6055,7 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 			c.checkBlock(&arg.Body)
 			c.popScope()
 			if !componentAcceptsEvent(comp, arg.Name) {
-				c.error(*call.Func.ExprPos(), "unknown event %q on component %s", arg.Name, comp.DisplayName())
+				c.error(*call.Func.ExprPos(), "%s", unknownEvent(comp, arg.Name))
 			}
 		}
 	}
@@ -6001,11 +6071,6 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 			// A wildcard prop stands for names rather than being one, so
 			// there is nothing to require: its own name binds nothing.
 			if p.Wildcard != "" {
-				continue
-			}
-			// A two-way prop left unbound is a cell of the instance, which
-			// starts from its default or its type's zero: nothing is missing.
-			if p.Bidirectional {
 				continue
 			}
 			if !boundProps[p.Name] && p.Default == nil && !p.DefaultWritten {
@@ -6026,20 +6091,16 @@ func (c *checker) validateCallStmtComponentArgs(call *ast.CallExpr, comp *ir.Com
 			if arg.Name == "" {
 				continue
 			}
-			propName := arg.Name
-			if strings.HasPrefix(propName, ":") {
-				propName = propName[1:]
-			}
-			if _, err := componentWildcardProp(comp, propName); err != nil {
+			if _, err := componentWildcardProp(comp, arg.Name); err != nil {
 				c.error(*call.Func.ExprPos(), "%s", err)
-			} else if !componentHasProp(comp, propName) && !componentDeclaresEventNamed(comp, propName) {
+			} else if !componentHasProp(comp, arg.Name) && !componentDeclaresEventNamed(comp, arg.Name) {
 				c.error(*call.Func.ExprPos(), "unknown prop %q on component %s", arg.Name, comp.DisplayName())
 			}
 		case ast.EventHandler:
 			if ok, err := componentWildcardEvent(comp, arg.Name); err != nil {
 				c.error(*call.Func.ExprPos(), "%s", err)
 			} else if !ok && !componentHasEvent(comp, arg.Name) {
-				c.error(*call.Func.ExprPos(), "unknown event %q on component %s", arg.Name, comp.DisplayName())
+				c.error(*call.Func.ExprPos(), "%s", unknownEvent(comp, arg.Name))
 			}
 		}
 	}
@@ -6061,12 +6122,7 @@ func componentWildcardProp(comp *ir.Component, name string) (bool, error) {
 }
 
 func componentHasEvent(comp *ir.Component, name string) bool {
-	for _, e := range comp.Events {
-		if e.Name == name {
-			return true
-		}
-	}
-	return false
+	return comp.EventNamed(name) != nil || handledProp(comp, name) != nil
 }
 
 // componentWildcardEvent reports whether a wildcard event covers name when no
@@ -6711,16 +6767,7 @@ func (c *checker) checkSlotContent(cd *ast.ComponentDecl, decl *ir.SlotDecl, own
 	sc := &ir.SlotContent{}
 	var entries map[string]*ir.SlotDecl
 	c.pushScope()
-	for i, entry := range params {
-		a, ok := entry.(ast.Param)
-		if !ok {
-			c.error(cd.Pos, "slot %q: a population binds plain names", cd.Name)
-			continue
-		}
-		if a.Bidirectional {
-			c.error(a.Pos, "slot %q: a population binds plain names", cd.Name)
-			continue
-		}
+	for i, a := range params {
 		c.refuseConstParams([]ast.Param{a}, "a slot population's")
 		if a.Default != nil {
 			c.error(a.Pos, "slot %q: parameter %q takes no default value; the insertion supplies it", cd.Name, a.Name)
@@ -6751,10 +6798,8 @@ func (c *checker) checkSlotContent(cd *ast.ComponentDecl, decl *ir.SlotDecl, own
 	// block, only a node's own `#id` at the top was bound. The names it binds
 	// are its head, which an id gives way to as a loop's variables do.
 	var bound []string
-	for _, entry := range params {
-		if a, ok := entry.(ast.Param); ok {
-			bound = append(bound, a.Name)
-		}
+	for _, a := range params {
+		bound = append(bound, a.Name)
 	}
 	sc.Body = c.checkScopeBlockIR(&cd.Body, bound...)
 	c.entryScopes = c.entryScopes[:len(c.entryScopes)-1]
@@ -7048,13 +7093,7 @@ func (c *checker) refuseNodePropAssign(target ir.Expr, pos ast.Pos, verb string)
 	//
 	// What is not a prop -- a test's `c.count = 1` writes the component's
 	// own var -- is not this rule's.
-	oneWay := false
-	for _, p := range comp.Props {
-		if p.Name == sel.Field {
-			oneWay = !p.Bidirectional
-		}
-	}
-	if !oneWay {
+	if p := comp.PropNamed(sel.Field); p == nil || p.TwoWay() {
 		return
 	}
 	c.error(pos, "cannot %s %s.%s: a node's one-way prop is what the tree says it is, not a cell to write; change the state it reads instead",
@@ -7130,54 +7169,80 @@ func (c *checker) refuseAmbiguousReach(x *ast.SelectExpr, comp *ir.Component, id
 	}
 }
 
-// forwardedParams is fn's parameters, with those of want it left unbound
-// added where its body forwards an event (an emit with no arguments of an
-// event that declares some), and each such emit handed them: the forward
-// hands on what the handler received, every parameter of it, which a splice
-// of the handler elsewhere -- into the body of the component it is a handler
-// of -- no longer has to hand. params is the parameters an event declares.
-func forwardedParams(fn *ir.Func, want []*ir.Param, params func(string) []*ir.Param, mismatch func(e *ir.Emit, i int, from, to *ir.Type)) []*ir.Param {
-	var forwards []*ir.Emit
-	_ = ir.WalkStmts(fn.Block, func(s ir.Stmt) error {
-		if e, ok := s.(*ir.Emit); ok && len(e.Args) == 0 {
-			if n := len(params(e.Name)); n > 0 && n <= len(want) {
-				forwards = append(forwards, e)
-			}
-		}
+// forwardedName names parameter i of a handler that binds none of its own.
+func forwardedName(i int) string { return fmt.Sprintf("__fwd%d", i) }
+
+// handlerByName is the handler `name=fn` gives comp's event evt: one calling
+// fn with everything the event passes. fn takes exactly that; only the
+// `@name { … }` form may leave parameters out. nil where fn is null, or was
+// refused.
+func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *ir.Func {
+	pos := *arg.Value.ExprPos()
+	id, isIdent := arg.Value.(*ast.IdentExpr)
+	if isIdent && id.Name == "null" {
 		return nil
-	})
-	if len(forwards) == 0 {
-		return fn.Params
 	}
-	out := slices.Clone(fn.Params)
-	for i := len(out); i < len(want); i++ {
-		out = append(out, &ir.Param{Name: fmt.Sprintf("__fwd%d", i), Type: want[i].Type})
-	}
-	for _, e := range forwards {
-		to := params(e.Name)
-		n := len(to)
-		e.Args = make([]ir.CallArg, n)
-		for i, p := range out[:n] {
-			if p.Type != nil && to[i].Type != nil && !p.Type.IsAssignableTo(to[i].Type) {
-				mismatch(e, i, p.Type, to[i].Type)
+	if isIdent && c.currentComponent != nil {
+		if own := c.currentComponent.EventNamed(id.Name); own != nil {
+			if !c.sameParams(own.Params(), evt.Params()) {
+				c.error(pos, "cannot use %s as %s for event %q%s; write a handler that passes what it takes, @%s(…) { %s(…) }",
+					own.Type, evt.Type, evt.Name, onComponent(comp), evt.Name, own.Name)
+				return nil
 			}
-			e.Args[i] = ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}}
+			fn, emit := &ir.Func{}, ir.Raise(propParam(own))
+			fn.Block = []ir.Stmt{emit}
+			// A primitive's handler is the host callback itself, which hands
+			// the event what it reports.
+			if !comp.Primitive() {
+				for i, p := range evt.Params() {
+					param := &ir.Param{Name: forwardedName(i), Type: p.Type}
+					fn.Params = append(fn.Params, param)
+					emit.Call.Args = append(emit.Call.Args, ir.CallArg{Value: &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)}})
+				}
+			}
+			return fn
 		}
 	}
-	return out
+	mismatched := false
+	fv := c.checkExprAs(arg.Value, evt.Type, slot{later: true, mismatch: func(want, got string) string {
+		mismatched = true
+		return fmt.Sprintf("cannot use %s as %s for event %q%s", got, want, evt.Name, onComponent(comp))
+	}})
+	if t := exprType(fv); mismatched || t == nil || t.Kind != ir.TypeFunc {
+		return nil
+	}
+	if lam, ok := fv.(*ir.Lambda); ok {
+		return lam.Func
+	}
+	switch arg.Value.(type) {
+	case *ast.IdentExpr, *ast.SelectExpr:
+	default:
+		// The handler evaluates what it names each time it runs.
+		c.error(pos, "event %q takes a function by name or a handler, @%s { … }", evt.Name, evt.Name)
+		return nil
+	}
+	fn := &ir.Func{}
+	call := &ast.CallExpr{Pos: pos, Func: arg.Value}
+	c.pushScope()
+	defer c.popScope()
+	for i, p := range evt.Params() {
+		param := &ir.Param{Name: forwardedName(i), Type: p.Type}
+		fn.Params = append(fn.Params, param)
+		c.declare(pos, param)
+		call.Args.Args = append(call.Args.Args, ast.Arg{Value: &ast.IdentExpr{Pos: pos, Name: param.Name}})
+	}
+	restore := c.enterFuncBody()
+	defer restore()
+	fn.Block = c.checkBlockIR(&ast.StmtBlock{Pos: pos, Stmts: []ast.Stmt{&ast.CallStmt{Pos: pos, Call: call}}})
+	return fn
 }
 
-// eventParamsOf is the parameters the enclosing component's event declares.
-func (c *checker) eventParamsOf(name string) []*ir.Param {
-	if c.currentComponent == nil {
-		return nil
-	}
-	for _, evt := range c.currentComponent.Events {
-		if evt.Name == name {
-			return evt.Params
-		}
-	}
-	return nil
+// sameParams reports whether a function of parameters to may stand where one
+// of parameters from is called.
+func (c *checker) sameParams(to, from []*ir.Param) bool {
+	return slices.EqualFunc(to, from, func(t, f *ir.Param) bool {
+		return t.Type == nil || f.Type == nil || f.Type.IsAssignableTo(t.Type)
+	})
 }
 
 // symbolKind is what a declaration is, as a diagnostic names it.

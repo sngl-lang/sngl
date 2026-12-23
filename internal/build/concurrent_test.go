@@ -136,7 +136,7 @@ var concurrentPackages = map[string]string{
 	"badge/badge.sngl": `import ui "sngl:ui"
 import style "./style"
 
-component count(n int, @bump()) ui.node {
+component count(n int, bump func() = null) ui.node {
     ui.button(text="{style.prefix}{n}", @click { bump() })
 }
 `,

@@ -13,11 +13,11 @@ component sized(n int) build.family
 
 component defaulted(n int = 1) build.family
 
-component bound(:n int) build.family // ERROR(check) "component bound is a family, which declares the props its members share and nothing else: \"n\" is two-way"
+component bound(n ref[int] = 0) build.family // ERROR(check) "component bound is a family, which declares the props its members share and nothing else: \"n\" is two-way"
 
-component fixed(const n int) build.family // ERROR(check) "component fixed is a family, which declares the props its members share and nothing else: \"n\" is const"
+component fixed(n const int) build.family // ERROR(check) "component fixed is a family, which declares the props its members share and nothing else: \"n\" is const"
 
-component evented(@tick(at int)) build.family // ERROR(check) "component evented is a family, which declares the props its members share and nothing else: @tick is an event"
+component evented(tick func(at int) = null) build.family // ERROR(check) "component evented is a family, which declares the props its members share and nothing else: tick is an event"
 
 component slotted(content ...component) build.family // ERROR(check) "component slotted is a family, which declares the props its members share and nothing else: content is a slot"
 

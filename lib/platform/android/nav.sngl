@@ -21,10 +21,10 @@ component Link[P any, Q any](
     modifier Modifier,
     colors   ButtonColors,
     shape    Shape,
-    @click(),
+    click    func() = null,
 ) ui.node
 
-const component nav.link[platform](to, params, text, style, @click) {
+const component nav.link[platform](to, params, text, style, click) {
     Link(
         to = to,
         params = params,

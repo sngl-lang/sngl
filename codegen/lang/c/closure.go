@@ -207,9 +207,9 @@ func (c *Context) Lambda(n *ir.Lambda) string {
 	for _, p := range n.Func.Params {
 		own[p.Name] = true
 	}
-	hears := func(h *ir.EventHandler) {
-		if h != nil && h.Func != nil {
-			for _, p := range h.Func.Params {
+	hears := func(h *ir.Func) {
+		if h != nil {
+			for _, p := range h.Params {
 				own[p.Name] = true
 			}
 		}

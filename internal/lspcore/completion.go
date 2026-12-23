@@ -260,8 +260,8 @@ func eventCompletions(content string, doc *ast.Document, pkg *ir.Package, line, 
 	var items []CompletionItem
 	if decl := userComponent(doc, name); decl != nil {
 		for _, p := range decl.Props.Props {
-			if e, ok := p.(ast.EventDecl); ok {
-				items = append(items, eventItem(e.Name, parser.FormatEventSignature(e)))
+			if ft, ok := p.EventType(); ok {
+				items = append(items, eventItem(p.Name, parser.FormatEventSignature(ft)))
 			}
 		}
 		return items
@@ -286,7 +286,7 @@ func eventItem(name, payload string) CompletionItem {
 		Label:            "@" + name,
 		Kind:             CIKEvent,
 		Detail:           payload,
-		InsertText:       "@" + name + "={ $1 }",
+		InsertText:       "@" + name + " { $1 }",
 		InsertTextFormat: ITFSnippet,
 	}
 }
@@ -407,12 +407,11 @@ func overrideHeaderCompletions(content string, doc *ast.Document, prefix string)
 	}
 	if c, _ := baseDecl(content, doc, kind, name).(*ast.ComponentDecl); c != nil {
 		for _, p := range c.Props.Props {
-			switch pd := p.(type) {
-			case ast.Param:
-				add(pd.Name, typeExprString(pd.Type), CIKProperty)
-			case ast.EventDecl:
-				add("@"+pd.Name, parser.FormatEventSignature(pd), CIKEvent)
+			kind := CIKProperty
+			if _, isEvent := p.EventType(); isEvent {
+				kind = CIKEvent
 			}
+			add(p.Name, typeExprString(p.Type), kind)
 		}
 		return items, true
 	}
@@ -425,7 +424,7 @@ func overrideHeaderCompletions(content string, doc *ast.Document, prefix string)
 			add(sl.Name, "slot", CIKProperty)
 		}
 		for _, n := range slices.Sorted(maps.Keys(schema.Events)) {
-			add("@"+n, schema.Events[n], CIKEvent)
+			add(n, "func"+schema.Events[n], CIKEvent)
 		}
 	}
 	return items, true
@@ -517,14 +516,13 @@ func propListCompletions(content string, doc *ast.Document, pkg *ir.Package, lin
 
 	// A component the document declares itself, whose props are in the AST.
 	var props []ast.Param
-	var events []ast.EventDecl
+	var events []ast.Param
 	if c := userComponent(doc, compName); c != nil {
 		for _, p := range c.Props.Props {
-			switch pd := p.(type) {
-			case ast.Param:
-				props = append(props, pd)
-			case ast.EventDecl:
-				events = append(events, pd)
+			if _, isEvent := p.EventType(); isEvent {
+				events = append(events, p)
+			} else {
+				props = append(props, p)
 			}
 		}
 	}
@@ -587,8 +585,8 @@ func propListCompletions(content string, doc *ast.Document, pkg *ir.Package, lin
 		items = append(items, CompletionItem{
 			Label:            "@" + e.Name,
 			Kind:             CIKEvent,
-			Detail:           parser.FormatEventSignature(e),
-			InsertText:       "@" + e.Name + "={ $1 }",
+			Detail:           typeExprString(e.Type),
+			InsertText:       "@" + e.Name + " { $1 }",
 			InsertTextFormat: ITFSnippet,
 		})
 	}

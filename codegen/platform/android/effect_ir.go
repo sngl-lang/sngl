@@ -25,9 +25,9 @@ import (
 // onDispose is mandatory in the API, so a bracket with only an @mount still
 // emits an empty one.
 func (cc *irComposeContext) renderEffect(n *ir.NodeInst) {
-	mount := codegen.NodeHandler(n, "mount")
-	unmount := codegen.NodeHandler(n, "unmount")
-	if (mount == nil || mount.Func == nil) && (unmount == nil || unmount.Func == nil) {
+	mount := n.Handler("mount")
+	unmount := n.Handler("unmount")
+	if (mount == nil) && (unmount == nil) {
 		return
 	}
 
@@ -37,7 +37,7 @@ func (cc *irComposeContext) renderEffect(n *ir.NodeInst) {
 	}
 
 	leaving := ""
-	if unmount != nil && unmount.Func != nil && readsComposition(cc.kc.Ctx.Pkg, unmount.Func) {
+	if unmount != nil && readsComposition(cc.kc.Ctx.Pkg, unmount) {
 		leaving = cc.holdUnmount(unmount)
 	}
 	cc.line("%s(%s) {", cc.kc.Name(ktDisposableEffect), key)
@@ -70,12 +70,12 @@ func (cc *irComposeContext) renderEffect(n *ir.NodeInst) {
 
 // holdUnmount names the state holding the latest composition's @unmount: a
 // loop's copy may be handed another element while its effect lives.
-func (cc *irComposeContext) holdUnmount(h *ir.EventHandler) string {
+func (cc *irComposeContext) holdUnmount(h *ir.Func) string {
 	cc.unmountSeq++
 	name := fmt.Sprintf("__unmount%d", cc.unmountSeq)
 	head := ""
 	if wantsKey(h) {
-		head = fmt.Sprintf(" %s: %s ->", effectKeyLocal, kotlin.IRTypeToKt(cc.kc.Ctx.Pkg, h.Func.Params[0].Type))
+		head = fmt.Sprintf(" %s: %s ->", effectKeyLocal, kotlin.IRTypeToKt(cc.kc.Ctx.Pkg, h.Params[0].Type))
 	}
 	cc.line("val %s = %s({%s", name, cc.kc.Name(ktRememberUpdated), head)
 	cc.indent++
@@ -101,8 +101,6 @@ func readsComposition(pkg *ir.Package, fn *ir.Func) bool {
 			case *ir.Func:
 				found = found || nested(sym)
 			}
-		case *ir.Emit:
-			found = true
 		case *ir.Call:
 			found = found || nested(x.Func.In(pkg))
 		}
@@ -116,8 +114,8 @@ func readsComposition(pkg *ir.Package, fn *ir.Func) bool {
 const effectKeyLocal = "__snglEffectKey"
 
 // wantsKey reports whether a handler declared a parameter to receive the key.
-func wantsKey(h *ir.EventHandler) bool {
-	return h != nil && h.Func != nil && len(h.Func.Params) > 0
+func wantsKey(h *ir.Func) bool {
+	return h != nil && len(h.Params) > 0
 }
 
 // emitEffectBody writes one side of the bracket, aliasing the captured key to
@@ -127,27 +125,27 @@ func wantsKey(h *ir.EventHandler) bool {
 // parameter the same thing do not shadow one another: onDispose nests inside
 // this scope, and Kotlin warns on every effect that used one name twice, which
 // is the obvious thing to write.
-func (cc *irComposeContext) emitEffectBody(h *ir.EventHandler) {
-	if h == nil || h.Func == nil {
+func (cc *irComposeContext) emitEffectBody(h *ir.Func) {
+	if h == nil {
 		return
 	}
 	block := wantsKey(h)
 	if block {
 		cc.line("run {")
 		cc.indent++
-		cc.line("val %s = %s", h.Func.Params[0].Name, effectKeyLocal)
+		cc.line("val %s = %s", h.Params[0].Name, effectKeyLocal)
 	}
 	// A mount that waits is started, as html starts it without waiting
 	// (ir.Call.Detached): Compose runs the bracket on the thread it draws on,
 	// with nowhere to wait. One that returns leaves its own body.
 	var lines []string
 	switch {
-	case ir.BlockHasAsyncCall(h.Func.Block):
-		lines = cc.kc.Coroutine(h.Func.Block)
-	case ir.BlockReturns(h.Func.Block):
-		lines = cc.kc.Labeled(h.Func.Block)
+	case ir.BlockHasAsyncCall(h.Block):
+		lines = cc.kc.Coroutine(h.Block)
+	case ir.BlockReturns(h.Block):
+		lines = cc.kc.Labeled(h.Block)
 	default:
-		for _, stmt := range h.Func.Block {
+		for _, stmt := range h.Block {
 			lines = append(lines, cc.kc.EvalStmt(stmt)...)
 		}
 	}
@@ -162,7 +160,7 @@ func (cc *irComposeContext) emitEffectBody(h *ir.EventHandler) {
 
 // effectKeyArg is the `on` argument, or nil when the call site wrote none.
 func effectKeyArg(n *ir.NodeInst) ir.Expr {
-	for _, arg := range n.Props {
+	for arg := range n.ValueProps() {
 		if arg.Name == "on" {
 			return arg.Value
 		}
@@ -200,9 +198,9 @@ func rootEffectNodes(ctx *codegen.CodegenCtx, view []ir.Stmt) []*ir.NodeInst {
 // begins the new one -- with no composition to recompose, an observer is what
 // sees the write.
 func (cc *irComposeContext) renderRootEffect(n *ir.NodeInst) {
-	mount := codegen.NodeHandler(n, "mount")
-	unmount := codegen.NodeHandler(n, "unmount")
-	if (mount == nil || mount.Func == nil) && (unmount == nil || unmount.Func == nil) {
+	mount := n.Handler("mount")
+	unmount := n.Handler("unmount")
+	if (mount == nil) && (unmount == nil) {
 		return
 	}
 	on := effectKeyArg(n)

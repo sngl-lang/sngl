@@ -713,21 +713,16 @@ func narrow(tgt *target, info *checker.DeclInfo, ident string) (Result, error) {
 			return Result{}, fmt.Errorf("%w: prop %q on component %s", ErrNotFound, ident, info.Name)
 		}
 		for _, p := range decl.Props.Props {
-			switch pp := p.(type) {
-			case ast.Param:
-				if pp.Name != ident {
-					continue
-				}
-				if pp.IsSlot() {
-					return Result{Kind: KindProp, Prop: &PropDetail{Component: info.Name, Name: ident, Slot: pp.Type}}, nil
-				}
-				return Result{Kind: KindProp, Prop: &PropDetail{Component: info.Name, Name: ident}}, nil
-			case ast.EventDecl:
-				if pp.Name == ident {
-					payload := parser.FormatEventSignature(pp)
-					return Result{Kind: KindProp, Prop: &PropDetail{Component: info.Name, Name: ident, Event: payload}}, nil
-				}
+			if p.Name != ident {
+				continue
 			}
+			detail := &PropDetail{Component: info.Name, Name: ident}
+			if ft, isEvent := p.EventType(); isEvent {
+				detail.Event = parser.FormatEventSignature(ft)
+			} else if p.IsSlot() {
+				detail.Slot = p.Type
+			}
+			return Result{Kind: KindProp, Prop: detail}, nil
 		}
 		return Result{}, fmt.Errorf("%w: prop %q on component %s", ErrNotFound, ident, info.Name)
 	case *ast.StructDef:

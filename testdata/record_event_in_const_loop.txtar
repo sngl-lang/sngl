@@ -14,7 +14,7 @@ targets fyne gtk4 html
 -- app.sngl --
 import ui "sngl:ui"
 
-component action(label string, @run()) action
+component action(label string, run func() = null) action
 
 component bar(items ...component action) ui.node {
     ui.hbox {

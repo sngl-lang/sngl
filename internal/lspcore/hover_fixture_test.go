@@ -63,7 +63,7 @@ func TestHoverFixtures(t *testing.T) {
 					if comp == nil {
 						return "", false
 					}
-					for _, p := range comp.Props {
+					for p := range comp.ValueProps() {
 						if p.Name == propName {
 							t := "unknown"
 							if p.Type != nil {

@@ -15,7 +15,7 @@ component main node {
     }
     // const list is not mutable
     func b() {
-        for var &x = frozen { x = 0 } // ERROR(check) "not an addressable mutable list"
+        for var &x = frozen { *x = 0 } // ERROR(check) "not an addressable mutable list"
     }
     // a map is not a list
     func c() {

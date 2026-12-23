@@ -55,7 +55,7 @@ var t = textStyle{size=2}
 ui.app(title="Names") {
     ui.scroll {
         android.Column(then=[android.modifier.fillMaxSize()]) {
-            ui.checkbox(label="check", :checked=checked)
+            ui.checkbox(label="check", checked=&checked)
             ui.link(text="docs", href="https://example.com")
             ui.text(value="{a.x} {t.size}")
             for var l = ["a", "b"] {

@@ -16,7 +16,7 @@ func TargetReserved(c *Component) []string {
 	if c == nil {
 		return nil
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p.Name == ReservedWordsProp || p.Name == ReservedNamesProp {
 			ss, _ := ConstStrings(p.Default)
 			return ss

@@ -108,7 +108,7 @@ component link[T anyStruct = struct {}, M anyStruct = struct {}](
     params option[T] = null,
     text   string,
     style  ui.Style = ui.Style{},
-    @click(),
+    click  func() = null,
 ) ui.node {
     ui.button(text=text, style=style, @click {
         click()

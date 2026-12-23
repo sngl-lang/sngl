@@ -317,7 +317,7 @@ func (c *checker) checkGenSchemes() {
 			continue
 		}
 		s := &ir.Scheme{Pos: vn.Pos, Pkg: c.pkg}
-		for _, p := range ni.Props {
+		for p := range ni.ValueProps() {
 			if p.Name != "name" {
 				continue
 			}
@@ -328,11 +328,7 @@ func (c *checker) checkGenSchemes() {
 			}
 			s.Name = lit.Value
 		}
-		for i := range ni.Handlers {
-			if ni.Handlers[i].Name == "generate" {
-				s.Handler = &ni.Handlers[i]
-			}
-		}
+		s.Handler = ni.Handler("generate")
 		switch {
 		case s.Name == "":
 			if !c.hasErrorAt(vn.Pos) {
@@ -434,7 +430,7 @@ func (c *checker) checkCLinks() {
 			}
 			return out
 		}
-		for _, p := range ni.Props {
+		for p := range ni.ValueProps() {
 			switch p.Name {
 			case "include":
 				if l, ok := p.Value.(*ir.Literal); ok {

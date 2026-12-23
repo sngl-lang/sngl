@@ -1,0 +1,369 @@
+# A component compares an event of its own with null, whatever gave it the
+# answer, and a test calls the function an instance was given for a required
+# func parameter, on every target. testdata/event_null.sngl is the
+# interpreter's half.
+sngl test --platform=html app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '6 tests, 0 failures'
+
+# An instance built at run time is handed the answer, and hands it on to the
+# recursion below it. bubbletea keeps no state in one.
+sngl test --platform=none rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 rec.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android rec.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component stepper(change func(n int) = null, done func(n int)) ui.node {
+    var asked = ""
+
+    func heard() => change == null ? "quiet" : "heard"
+
+    ui.text #said(value=change == null ? "quiet" : "heard")
+    ui.text #told(value=heard())
+    if change != null {
+        ui.button #up(text="+", @click { change(1) })
+    }
+    ui.button #ask(text="ask", @click {
+        if null != change {
+            asked = "yes"
+        } else {
+            asked = "no"
+        }
+    })
+    ui.text #answer(value=asked)
+    ui.button #end(text="end", @click { done(2) })
+}
+
+component wrapped(change func(n int) = null) ui.node {
+    stepper #inner(change=change, done=func(n int) {})
+}
+
+component twice(change func(n int) = null) ui.node {
+    wrapped #mid(change=change)
+}
+
+component handed(report func(n int)) ui.node {
+    stepper #inner(change=report, done=report)
+}
+
+component main ui.node {
+    var log = ""
+    var rows = ["a", "b"]
+
+    func note(n int) {
+        log = "n{n}"
+    }
+
+    stepper #a(@change(n) { log = "c{n}" }, @done(n) { log = "d{n}" })
+    stepper #b(@done(n) { log = "e{n}" })
+    stepper #c(change=null, done=note)
+    stepper #d(change=note, done=note)
+    twice #through(@change(n) { log = "t{n}" })
+    twice #dropped
+    handed #fn(report=note)
+    handed #nofn(report=null)
+    for var r = rows {
+        stepper #row(@change(n) { log = "{r}{n}" }, @done(n) { log = "{r}d{n}" })
+        wrapped #silent
+    }
+}
+
+func testNull(t test.Test, c main) {
+    t.assert(c.a.said.value == "heard")
+    t.assert(c.a.told.value == "heard")
+    t.assert(c.b.said.value == "quiet")
+    t.assert(c.b.told.value == "quiet")
+    t.assert(c.c.said.value == "quiet")
+    t.assert(c.d.said.value == "heard")
+}
+
+func testNullInAHandler(t test.Test, c main) {
+    c.a.ask.click()
+    c.b.ask.click()
+    t.assert(c.a.answer.value == "yes")
+    t.assert(c.b.answer.value == "no")
+}
+
+func testForwardedNullIsNull(t test.Test, c main) {
+    t.assert(c.through.mid.inner.said.value == "heard")
+    t.assert(c.dropped.mid.inner.said.value == "quiet")
+}
+
+func testFunctionValueNull(t test.Test, c main) {
+    t.assert(c.fn.inner.said.value == "heard")
+    t.assert(c.nofn.inner.said.value == "quiet")
+}
+
+func testInALoop(t test.Test, c main) {
+    t.assert(c.row[1].said.value == "heard")
+    t.assert(c.silent[1].inner.said.value == "quiet")
+    c.row[1].change(3)
+    t.assert(c.log == "b3")
+}
+
+func testCallsARequiredFunction(t test.Test, c main) {
+    c.a.done(5)
+    t.assert(c.log == "d5")
+    c.d.done(6)
+    t.assert(c.log == "n6")
+    c.row[1].done(7)
+    t.assert(c.log == "bd7")
+}
+
+ui.app {
+    main
+}
+-- rec.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component tree(depth int, pick func(n int) = null, done func(n int)) ui.node {
+    var hits = 0
+    ui.text #said(value=pick == null ? "quiet{depth}" : "heard{depth}{hits}")
+    ui.button #go(text="go", @click {
+        hits += 1
+        pick(depth)
+        if pick == null {
+            done(depth)
+        }
+    })
+    if depth > 0 {
+        tree #sub(depth=depth - 1, pick=pick, done=done)
+    }
+}
+
+component main ui.node {
+    var log = ""
+    tree #a(depth=2, @pick(n) { log = "p{n}" }, @done(n) { log = "d{n}" })
+    tree #b(depth=1, @done(n) { log = "d{n}" })
+}
+
+func testRecursion(t test.Test, c main) {
+    t.assert(c.a.said.value == "heard20")
+    t.assert(c.b.said.value == "quiet1")
+    c.b.go.click()
+    t.assert(c.log == "d1")
+    c.a.go.click()
+    t.assert(c.log == "p2")
+    c.a.done(8)
+    t.assert(c.log == "d8")
+}
+
+ui.app {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:25e752c27a335dab610019dc03226f65
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedNullIsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FunctionValueNull",
+      "Passed": true
+    },
+    {
+      "Desc": "InALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "Null",
+      "Passed": true
+    },
+    {
+      "Desc": "NullInAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/rec.sngl/main/1 --
+sha256:317153afdc49827a3cb300ce88319d40
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:a5a1c5319bee02960d027b96bdbb3e34
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedNullIsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FunctionValueNull",
+      "Passed": true
+    },
+    {
+      "Desc": "InALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "Null",
+      "Passed": true
+    },
+    {
+      "Desc": "NullInAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:161e211ad97da0f2e5d4965834f450e5
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedNullIsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FunctionValueNull",
+      "Passed": true
+    },
+    {
+      "Desc": "InALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "Null",
+      "Passed": true
+    },
+    {
+      "Desc": "NullInAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/rec.sngl/main/1 --
+sha256:da916839e4536d00d2e221ceecc588f6
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:580d4af16f7c66b777d3f010f1f414e4
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedNullIsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FunctionValueNull",
+      "Passed": true
+    },
+    {
+      "Desc": "InALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "Null",
+      "Passed": true
+    },
+    {
+      "Desc": "NullInAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/rec.sngl/main/1 --
+sha256:b7e67e2f5cee7602f0d210d617a0ce36
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:e231b31375f178eefc346def6aaba444
+{
+  "results": [
+    {
+      "Desc": "CallsARequiredFunction",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedNullIsNull",
+      "Passed": true
+    },
+    {
+      "Desc": "FunctionValueNull",
+      "Passed": true
+    },
+    {
+      "Desc": "InALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "Null",
+      "Passed": true
+    },
+    {
+      "Desc": "NullInAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/rec.sngl/main/1 --
+sha256:736862dceeb9b805528f6ff4e9040e77
+{
+  "results": [
+    {
+      "Desc": "Recursion",
+      "Passed": true
+    }
+  ]
+}

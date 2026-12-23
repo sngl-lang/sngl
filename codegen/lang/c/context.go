@@ -941,7 +941,7 @@ func (c *Context) CallStmtLines(n *ir.CallStmt) []string {
 	if ir.IsErrorRaiseFunc(call.Func.In(c.Ctx.Pkg)) && len(call.Args) > 0 {
 		return c.raise(call)
 	}
-	if h := ir.CatchingHandler(call); h != nil && h.Func != nil {
+	if h := ir.CatchingHandler(call); h != nil {
 		at := fmt.Sprintf("__catch%d", c.file.next())
 		lines := c.guard(at, []string{c.EvalExpr(call) + ";"})
 		lines = append(lines, "\t\tsngl_catching = "+at+".up;", "\t} else {")
@@ -965,17 +965,17 @@ func (c *Context) raise(call *ir.Call) []string {
 	if len(call.Args) > 1 {
 		kind = c.EvalExpr(call.Args[1].Value)
 	}
-	var h *ir.EventHandler
+	var h *ir.Func
 	switch call.ErrorMode {
 	case ir.ErrorPerCall:
-		if call.ErrorHandler == nil || call.ErrorHandler.Func == nil {
+		if call.ErrorHandler == nil {
 			return []string{"(void)" + msg + ";", "(void)" + kind + ";"}
 		}
 		h = call.ErrorHandler
 	case ir.ErrorInvokeAndTerminate:
 		h = call.ResolvedHandler
 	}
-	if h == nil || h.Func == nil {
+	if h == nil {
 		return []string{"sngl_raise(" + msg + ", " + kind + ");"}
 	}
 	return c.handle(h, msg, kind)
@@ -983,11 +983,11 @@ func (c *Context) raise(call *ir.Call) []string {
 
 // handle is h's body run on the error msg and kind, as a block of its own
 // whose return ends the handler alone: it goes to the end of the block.
-func (c *Context) handle(h *ir.EventHandler, msg, kind string) []string {
+func (c *Context) handle(h *ir.Func, msg, kind string) []string {
 	lines := []string{"{"}
 	r := c
-	if len(h.Func.Params) > 0 {
-		p := h.Func.Params[0]
+	if len(h.Params) > 0 {
+		p := h.Params[0]
 		name := Local(p.Name)
 		lines = append(lines,
 			"\t"+c.typeName(p.Type)+" "+name+" = {."+Local("message")+" = "+msg+", ."+Local("kind")+" = "+kind+"};",
@@ -995,7 +995,7 @@ func (c *Context) handle(h *ir.EventHandler, msg, kind string) []string {
 		r = c.WithLocal(p.Name)
 	}
 	end := ""
-	for _, l := range r.EvalBlock(h.Func.Block) {
+	for _, l := range r.EvalBlock(h.Block) {
 		if t := strings.TrimLeft(l, "\t"); t == "return;" {
 			if end == "" {
 				end = fmt.Sprintf("__handled%d", c.file.next())
@@ -1011,8 +1011,8 @@ func (c *Context) handle(h *ir.EventHandler, msg, kind string) []string {
 	return lines
 }
 
-func (c *Context) EmitText(n *ir.Emit, _ []string) string {
-	c.fail("emitting %s", n.Name)
+func (c *Context) EmitText(event string, _ []string) string {
+	c.fail("emitting %s", event)
 	return ";"
 }
 
@@ -1182,7 +1182,7 @@ func (c *Context) Catch(n *ir.If, body []string) []string {
 	lines := c.guard(at, body)
 	lines = append(lines, "\t\tsngl_catching = "+at+".up;", "\t} else {")
 	lines = append(lines, caught(at)...)
-	if h.Func != nil {
+	if h != nil {
 		lines = append(lines, irwalk.IndentLines("\t\t", c.handle(h, at+".message", at+".kind"))...)
 	}
 	return append(lines, "\t}", "}")

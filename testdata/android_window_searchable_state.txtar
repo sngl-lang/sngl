@@ -16,7 +16,7 @@ import ui "sngl:ui"
 component app ui.surface {
     var home = true
     var open = false
-    ui.window #main(title="Feeds", searchable=home, :searching=open, @search(text) {}) {
+    ui.window #main(title="Feeds", searchable=home, searching=&open, @search(text) {}) {
         ui.button(text="Away", @click { home = !home })
     }
 }

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"time"
 
 	"duckfam.us/sngl/ast"
@@ -472,7 +471,7 @@ func (cv *componentValue) callSite() *interp.Node {
 
 // declaresEvent reports whether the instance's component declares the event.
 func (cv *componentValue) declaresEvent(name string) bool {
-	return cv.comp != nil && slices.ContainsFunc(cv.comp.Events, func(e *ir.EventDecl) bool { return e.Name == name })
+	return cv.comp != nil && cv.comp.EventNamed(name) != nil
 }
 
 // InvokeMethod dispatches `method` on the component. Returns (nil, false, nil)
@@ -740,7 +739,7 @@ func (cv *componentValue) fieldSym(field string) ir.Symbol {
 				return v
 			}
 		}
-		for _, p := range cv.comp.Props {
+		for p := range cv.comp.ValueProps() {
 			if p.Name == field && p.Sym != nil {
 				return p.Sym
 			}

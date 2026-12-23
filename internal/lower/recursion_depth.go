@@ -94,7 +94,7 @@ func seedEntryDepth(pkg *ir.Package, depth map[*ir.Component]*ir.Param) {
 		if !ok || n.Component.In(pkg) == nil || depth[n.Component.In(pkg)] == nil {
 			return node, nil
 		}
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			if p.Name == recursionDepthProp {
 				return node, nil
 			}
@@ -160,7 +160,7 @@ type recursionState struct {
 // walk of their own with the extended scope and the outer walk stops there.
 // That is the only reason this recursion exists; every other body ir.Rewrite
 // reaches for itself.
-func (st *recursionState) guard(root any, scope []*ir.EventHandler) {
+func (st *recursionState) guard(root any, scope []*ir.Func) {
 	_ = ir.Rewrite(root, func(node ir.Node) (ir.Node, error) {
 		switch n := node.(type) {
 		case *ir.ErrorBoundary:
@@ -169,8 +169,8 @@ func (st *recursionState) guard(root any, scope []*ir.EventHandler) {
 				// The boundary's own @error handler keeps the outer scope: a
 				// raise inside it is not something the boundary it belongs to
 				// catches.
-				st.guard(n.Handler.Func, scope)
-				inner = append([]*ir.EventHandler{n.Handler}, scope...)
+				st.guard(n.Handler, scope)
+				inner = append([]*ir.Func{n.Handler}, scope...)
 			}
 			st.guard(n.Children, inner)
 			return node, ir.SkipDir
@@ -188,7 +188,7 @@ func (st *recursionState) guard(root any, scope []*ir.EventHandler) {
 // bound is the if/else one instantiation becomes. The node keeps its place in
 // the else, so a build that never reaches the bound renders exactly the tree it
 // rendered before this pass existed.
-func (st *recursionState) bound(n *ir.NodeInst, scope []*ir.EventHandler) ir.Stmt {
+func (st *recursionState) bound(n *ir.NodeInst, scope []*ir.Func) ir.Stmt {
 	n.Props = append(n.Props, ir.Arg{
 		Name:  recursionDepthProp,
 		Value: &ir.Binary{Type: ir.TypInt, Op: ast.BinAdd, Left: st.here(), Right: intLiteralLit(1)},
@@ -225,7 +225,7 @@ func (st *recursionState) here() ir.Expr {
 // kind is a parameter because two passes report a bound they enforce, and an
 // @error handler that means to catch one of them should not have to catch the
 // other: a recursion bound and a settle bound come from different mistakes.
-func raiseStmt(msg, kind string, scope []*ir.EventHandler) ir.Stmt {
+func raiseStmt(msg, kind string, scope []*ir.Func) ir.Stmt {
 	// sngl:builtin's `error`, where a library registered the declaration.
 	var recv *ir.Type
 	if def := ir.LookupIntrinsic("error.raise"); def != nil {

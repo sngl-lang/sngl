@@ -77,12 +77,6 @@ func stmtHasErrorOp(s ir.Stmt) bool {
 	switch x := s.(type) {
 	case *ir.CallStmt:
 		return exprContainsFallibleCall(x.Call, true)
-	case *ir.Emit:
-		for _, a := range x.Args {
-			if exprContainsFallibleCall(a.Value, false) {
-				return true
-			}
-		}
 	case *ir.Assign:
 		return exprContainsFallibleCall(x.Value, false)
 	case *ir.LocalVar:
@@ -126,7 +120,7 @@ func exprContainsFallibleCall(e ir.Expr, skipPerCallAbsorbed bool) bool {
 			if !skipPerCallAbsorbed || x.ErrorHandler == nil {
 				return true
 			}
-			if x.ErrorHandler.Func != nil && blockHasErrorOp(x.ErrorHandler.Func.Block) {
+			if blockHasErrorOp(x.ErrorHandler.Block) {
 				return true
 			}
 		}
@@ -196,7 +190,7 @@ func callIsFallible(call *ir.Call) bool {
 // maintaining a scope stack of error handlers. For each event handler
 // attached to a NodeInst, walks the handler body resolving fallible calls
 // against the current scope. Nested errorBoundaries push their handler.
-func walkVisualErrors(stmts []ir.Stmt, scope []*ir.EventHandler) {
+func walkVisualErrors(stmts []ir.Stmt, scope []*ir.Func) {
 	for _, s := range stmts {
 		resolveRenderExprs(s, scope)
 		// A boundary is the one transparent statement that is not: it pushes
@@ -208,7 +202,7 @@ func walkVisualErrors(stmts []ir.Stmt, scope []*ir.EventHandler) {
 			inner := scope
 			if b.Handler != nil {
 				resolveHandlerBody(b.Handler, scope)
-				inner = append(append([]*ir.EventHandler{}, b.Handler), scope...)
+				inner = append(append([]*ir.Func{}, b.Handler), scope...)
 			}
 			walkVisualErrors(b.Children, inner)
 			walkVisualErrors(b.Failed, inner)
@@ -226,8 +220,8 @@ func walkVisualErrors(stmts []ir.Stmt, scope []*ir.EventHandler) {
 		}
 		switch x := s.(type) {
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				resolveHandlerBody(&x.Handlers[i], scope)
+			for h := range x.Handlers() {
+				resolveHandlerBody(h.Func(), scope)
 			}
 			walkVisualErrors(x.Children, scope)
 			for _, name := range ir.SlotNames(x.Slots) {
@@ -255,7 +249,7 @@ func walkVisualErrors(stmts []ir.Stmt, scope []*ir.EventHandler) {
 //
 // Unresolved, such a raise was caught by no target: it panicked a Go build,
 // went uncaught on a page, and the interpreter dropped it.
-func resolveRenderExprs(s ir.Stmt, scope []*ir.EventHandler) {
+func resolveRenderExprs(s ir.Stmt, scope []*ir.Func) {
 	ir.RenderCalls(s, func(c *ir.Call) {
 		// A `fails` native's error result is its own story: a view reads one
 		// through the result it declares.
@@ -272,30 +266,23 @@ func resolveRenderExprs(s ir.Stmt, scope []*ir.EventHandler) {
 // resolveHandlerBody resolves the calls in one handler body against the
 // handlers around it. For a boundary's or a window's own @error that is the
 // scope outside it: a raise from the handler is not caught by itself.
-func resolveHandlerBody(h *ir.EventHandler, scope []*ir.EventHandler) {
-	if h == nil || h.Func == nil {
+func resolveHandlerBody(h *ir.Func, scope []*ir.Func) {
+	if h == nil {
 		return
 	}
-	if blockHasErrorOp(h.Func.Block) {
-		h.CanError = true
-	}
-	resolveCallsInBlock(h.Func.Block, scope, false)
+	resolveCallsInBlock(h.Block, scope, false)
 }
 
 // resolveCallsInBlock walks statements inside an event handler body or a
 // function body, resolving each fallible call. bubble=true marks calls
 // inside function bodies (no surrounding handler scope known statically —
 // the enclosing fallible function will propagate the error upward).
-func resolveCallsInBlock(stmts []ir.Stmt, scope []*ir.EventHandler, bubble bool) {
+func resolveCallsInBlock(stmts []ir.Stmt, scope []*ir.Func, bubble bool) {
 	for _, s := range stmts {
 		switch x := s.(type) {
 		case *ir.CallStmt:
 			if x.Call != nil {
 				resolveCallsInExpr(x.Call, scope, bubble)
-			}
-		case *ir.Emit:
-			for _, a := range x.Args {
-				resolveCallsInExpr(a.Value, scope, bubble)
 			}
 		case *ir.Assign:
 			resolveCallsInExpr(x.Value, scope, bubble)
@@ -320,7 +307,7 @@ func resolveCallsInBlock(stmts []ir.Stmt, scope []*ir.EventHandler, bubble bool)
 	}
 }
 
-func resolveCallsInExpr(e ir.Expr, scope []*ir.EventHandler, bubble bool) {
+func resolveCallsInExpr(e ir.Expr, scope []*ir.Func, bubble bool) {
 	if e == nil {
 		return
 	}
@@ -335,8 +322,8 @@ func resolveCallsInExpr(e ir.Expr, scope []*ir.EventHandler, bubble bool) {
 		}
 		// The per-call handler runs where the call is, so a raise from it is
 		// resolved as a raise at the call would be.
-		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-			resolveCallsInBlock(x.ErrorHandler.Func.Block, scope, bubble)
+		if x.ErrorHandler != nil {
+			resolveCallsInBlock(x.ErrorHandler.Block, scope, bubble)
 		}
 	case *ir.Binary:
 		resolveCallsInExpr(x.Left, scope, bubble)
@@ -380,7 +367,7 @@ func resolveCallsInExpr(e ir.Expr, scope []*ir.EventHandler, bubble bool) {
 
 // resolveCall sets the error-mode + resolved handler on a single call.
 // Non-fallible calls keep ErrorNone.
-func resolveCall(call *ir.Call, scope []*ir.EventHandler, bubble bool) {
+func resolveCall(call *ir.Call, scope []*ir.Func, bubble bool) {
 	// A call through a func value has no declaration to say whether it
 	// raises, so the @error written on it is the only answer there is.
 	if call != nil && call.Func.Raw == nil && call.Callee != nil && call.ErrorHandler != nil {

@@ -15,8 +15,8 @@ import (
 func TestBlocksReachSlotContent(t *testing.T) {
 	handler := &ir.Func{Block: []ir.Stmt{&ir.Return{}}}
 	slotBody := []ir.Stmt{&ir.NodeInst{
-		Name:     "button",
-		Handlers: []ir.EventHandler{{Name: "click", Func: handler}},
+		Name:  "button",
+		Props: []ir.Arg{ir.Handle("click", handler)},
 	}}
 	sc := &ir.SlotContent{Body: slotBody}
 	main := &ir.Component{Name: "main", Stmts: []ir.Stmt{&ir.NodeInst{

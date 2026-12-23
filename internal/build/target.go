@@ -308,10 +308,8 @@ func validateUndeclaredTargetOpts(lang, plat string, kv map[string]string) error
 				if !ok || decl.Name != component {
 					continue
 				}
-				for _, p := range decl.Props.Props {
-					if param, ok := p.(ast.Param); ok {
-						known[param.Name] = true
-					}
+				for _, param := range decl.Props.Props {
+					known[param.Name] = true
 				}
 			}
 		}

@@ -31,8 +31,11 @@ func lowerDirectCalls(pkg *ir.Package, _ Features, _ Options) error {
 			return e, nil
 		}
 		// A method named as a value carries its receiver in the value, which
-		// a direct call would have to be handed as an argument.
-		if fn, ok := id.Sym.In(pkg).(*ir.Func); ok && !fn.IsMethod() {
+		// a direct call would have to be handed as an argument. A component's
+		// own, named bare in its body (`pick=note`), is called there with the
+		// instance implicit, which is what a direct call says too: android
+		// spelled the other `state::note(2)`, which Kotlin refuses.
+		if fn, ok := id.Sym.In(pkg).(*ir.Func); ok && (!fn.IsMethod() || fn.OnComponent()) {
 			call.Func = ir.RefTo(fn)
 			call.Callee = nil
 		}

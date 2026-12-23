@@ -61,7 +61,7 @@ c.main #cgtk4 {
     gtk4.app(@run(args, run) {
         start(args, run)
     }) {
-        ui.window(:visible=shown) {
+        ui.window(visible=&shown) {
             probe()
         }
     }
@@ -71,7 +71,7 @@ go.main #gogtk4 {
     gtk4.app(@run(args, run) {
         start(args, run)
     }) {
-        ui.window(:visible=shown) {
+        ui.window(visible=&shown) {
             probe()
         }
     }

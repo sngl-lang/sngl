@@ -69,7 +69,7 @@ component writer(key string) ui.node {
     })
 }
 
-component sign(@retry()) ui.node {
+component sign(retry func() = null) ui.node {
     ui.button #b(text="again", @click { retry() })
 }
 
@@ -133,7 +133,7 @@ func Cache[V].retry(this ref[Cache[V]]) {
     this.round += 1
 }
 
-component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, :cache Cache[V]) F {
+component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, cache ref[Cache[V]]) F {
     if cache.wanted(key) {
         async.query(
             on = key,
@@ -162,10 +162,10 @@ var names = Cache[int]{answers={}, failures={}, round=0}
 component lookup(kind string, slug string) ui.node {
     var key = "{kind}/{slug}"
 
-    cached(key=key, fetch=func(life async.Lifetime) => lookupCall(slug, life), keep=func(got int) => got, :cache=names)
+    cached(key=key, fetch=func(life async.Lifetime) => lookupCall(slug, life), keep=func(got int) => got, cache=&names)
 }
 
-component sign(@retry()) ui.node {
+component sign(retry func() = null) ui.node {
     ui.button #b(text="again", @click { retry() })
 }
 
@@ -210,7 +210,7 @@ sha256:3677ab03f7e42b18616418b83b9412d9
   ]
 }
 -- testrun/android/kotlin/cache.sngl/page/1 --
-sha256:4031f8ce5d2effd4e5da052ce9c6dc31
+sha256:045709a0977b73360a4c24a0c3db68fe
 {
   "results": [
     {
@@ -230,7 +230,7 @@ sha256:edf22ec354a36d1599bc5777d73be081
   ]
 }
 -- testrun/bubbletea/go/cache.sngl/page/1 --
-sha256:6c8109ceaa3c33501dcf7c154eb737ab
+sha256:2d7ea926eec1c6e98a9a2f20e8c19f32
 {
   "results": [
     {
@@ -250,7 +250,7 @@ sha256:ca353da764bc185181291c2db301ce41
   ]
 }
 -- testrun/fyne/go/cache.sngl/page/1 --
-sha256:92aed8a379c5746163d70bfd5cef780f
+sha256:8cff95c929da8789150dc318cebb0dfa
 {
   "results": [
     {
@@ -270,7 +270,7 @@ sha256:74ae5e0fb1cf7daf0b70ce2cd54f0742
   ]
 }
 -- testrun/gtk4/go/cache.sngl/page/1 --
-sha256:6e4744df0f8375d8f60e6337472c5cc4
+sha256:54d97013a239ee2d1c81fb535c30ec84
 {
   "results": [
     {

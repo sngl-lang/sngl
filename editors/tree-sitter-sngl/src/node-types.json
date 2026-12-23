@@ -334,9 +334,13 @@
     "named": true,
     "fields": {
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": ".",
+            "named": false
+          },
           {
             "type": "identifier",
             "named": true
@@ -354,10 +358,6 @@
       "types": [
         {
           "type": "_expression",
-          "named": true
-        },
-        {
-          "type": "binding_arg",
           "named": true
         },
         {
@@ -460,42 +460,6 @@
     }
   },
   {
-    "type": "binding_arg",
-    "named": true,
-    "fields": {
-      "default": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "_expression",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "type_identifier",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "call_expression",
     "named": true,
     "fields": {
@@ -519,10 +483,6 @@
           "named": true
         },
         {
-          "type": "binding_arg",
-          "named": true
-        },
-        {
           "type": "event_arg",
           "named": true
         },
@@ -541,6 +501,30 @@
     "type": "component_declaration",
     "named": true,
     "fields": {
+      "context": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "const",
+            "named": false
+          },
+          {
+            "type": "var",
+            "named": false
+          }
+        ]
+      },
+      "default": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -778,21 +762,6 @@
     }
   },
   {
-    "type": "event_params",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "func_param",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "field_expression",
     "named": true,
     "fields": {
@@ -932,16 +901,6 @@
         "types": [
           {
             "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "params": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "event_params",
             "named": true
           }
         ]
@@ -1410,10 +1369,6 @@
           "named": true
         },
         {
-          "type": "binding_arg",
-          "named": true
-        },
-        {
           "type": "event_arg",
           "named": true
         },
@@ -1598,10 +1553,6 @@
       "types": [
         {
           "type": "_expression",
-          "named": true
-        },
-        {
-          "type": "binding_arg",
           "named": true
         },
         {
@@ -2019,10 +1970,6 @@
           "named": true
         },
         {
-          "type": "binding_arg",
-          "named": true
-        },
-        {
           "type": "event_arg",
           "named": true
         },
@@ -2182,10 +2129,6 @@
       "types": [
         {
           "type": "_expression",
-          "named": true
-        },
-        {
-          "type": "binding_arg",
           "named": true
         },
         {

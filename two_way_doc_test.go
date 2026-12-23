@@ -78,9 +78,8 @@ func TestTwoWayDocsNameTwoWayProps(t *testing.T) {
 			}
 			props := map[string]bool{}
 			for _, p := range comp.Props.Props {
-				if p, ok := p.(ast.Param); ok {
-					props[p.Name] = p.Bidirectional
-				}
+				t, ok := p.Type.(*ast.NamedType)
+				props[p.Name] = ok && t.Name == "ref"
 			}
 			names, ok := twoWayClaims(strings.Join(comment, " "), props)
 			if !ok {
@@ -89,7 +88,7 @@ func TestTwoWayDocsNameTwoWayProps(t *testing.T) {
 			for _, name := range names {
 				claims++
 				if !props[name] {
-					t.Errorf("%s: %s's doc says `%s` is two-way, and it is not declared `:%s`", path, comp.Name, name, name)
+					t.Errorf("%s: %s's doc says `%s` is two-way, and it is not declared a ref", path, comp.Name, name)
 				}
 			}
 			comment = nil

@@ -14,7 +14,7 @@ const widgetPath = "fyne.io:fyne/v2/widget"
 
 const func widget(name string) => fyne.Native{path=widgetPath, name=name}
 
-const component Shown(const spec fyne.Spec, text string) ui.node {
+const component Shown(spec const fyne.Spec, text string) ui.node {
     fyne.Widget(spec=spec, text=text)
 }
 

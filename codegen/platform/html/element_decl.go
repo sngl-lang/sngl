@@ -90,7 +90,7 @@ func elementProp(comp *ir.Component, prop string) *ir.Prop {
 	if comp == nil {
 		return nil
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p != nil && p.Name == prop && p.Name != attrsProp {
 			return p
 		}
@@ -162,12 +162,7 @@ func domEventName(comp *ir.Component, event string) string {
 		// event name, which is the answer the declaration would give.
 		return event
 	}
-	for _, e := range comp.Events {
-		if e != nil && e.Name == event {
-			return event
-		}
-	}
-	if isDOMEventName(event) {
+	if comp.EventNamed(event) != nil || isDOMEventName(event) {
 		return event
 	}
 	return ""

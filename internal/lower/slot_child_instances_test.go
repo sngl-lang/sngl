@@ -18,13 +18,10 @@ func TestSlotChildInstancesReachesSlotContent(t *testing.T) {
 		Type: &ir.Type{Kind: ir.TypeList, Elems: []*ir.Type{ir.TypInt}},
 	}
 	// A handler writing `items` is what makes it reactive.
-	mutate := &ir.NodeInst{Name: "button", Handlers: []ir.EventHandler{{
-		Name: "click",
-		Func: &ir.Func{Block: []ir.Stmt{&ir.Assign{
-			Target: &ir.Ident{Name: "items", Sym: ir.SymRef(items)},
-			Value:  &ir.ListLit{},
-		}}},
-	}}}
+	mutate := &ir.NodeInst{Name: "button", Props: []ir.Arg{ir.Handle("click", &ir.Func{Block: []ir.Stmt{&ir.Assign{
+		Target: &ir.Ident{Name: "items", Sym: ir.SymRef(items)},
+		Value:  &ir.ListLit{},
+	}}})}}
 
 	row := func() *ir.NodeInst { return &ir.NodeInst{Name: "text"} }
 	inSlot, inProvider := row(), row()

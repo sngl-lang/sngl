@@ -321,11 +321,9 @@ func walkOne(pkg *ir.Package, ctx context.Context, s ir.Stmt, t IntrinsicTransla
 		}
 		// A catch block renders its handler in place, so the handler's widget
 		// writes are this body's and need the same translation.
-		if n.Catch != nil && n.Catch.Func != nil {
+		if n.Catch != nil {
 			h := *n.Catch
-			fn := *n.Catch.Func
-			fn.Block = WalkLowered(pkg, ctx, n.Catch.Func.Block, t)
-			h.Func = &fn
+			h.Block = WalkLowered(pkg, ctx, n.Catch.Block, t)
 			cp.Catch = &h
 		}
 		return []ir.Stmt{&cp}
@@ -354,13 +352,11 @@ func walkCatchingHandler(pkg *ir.Package, ctx context.Context, call *ir.Call, t 
 		return call, false
 	}
 	h := ir.CatchingHandler(call)
-	if h == nil || h.Func == nil {
+	if h == nil {
 		return call, false
 	}
-	fn := *h.Func
-	fn.Block = WalkLowered(pkg, ctx, h.Func.Block, t)
 	walked := *h
-	walked.Func = &fn
+	walked.Block = WalkLowered(pkg, ctx, h.Block, t)
 	cp := *call
 	if cp.ErrorHandler == h {
 		cp.ErrorHandler = &walked

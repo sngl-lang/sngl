@@ -16,7 +16,7 @@ import (
 const instanceEventSrc = `
 import . "sngl:ui"
 
-component row(label = "", @pick) node {
+component row(label = "", pick func() = null) node {
     var seen = 0
     button(text=label, @click { seen = seen + 1 pick() })
 }

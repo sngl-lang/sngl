@@ -37,7 +37,7 @@ component surface build.family
 // either: its application is the process, which outlives the window's
 // activity, so the system back sends the app to the background and the window
 // stays open.
-// So `:visible=shown` writes `shown` back, and a window nothing binds keeps the
+// So `visible=&shown` writes `shown` back, and a window nothing binds keeps the
 // value in a cell of its own, which `open` and `close` below write. What the
 // tree says decides what exists: a window under `if details` whose `@closed`
 // writes `details = false` is destroyed, widgets and effects with it, and
@@ -104,17 +104,17 @@ component surface build.family
 // action; elsewhere the field opened, given the text and submitted.
 component window(
     title      string = "",
-    :visible   bool = true,
+    visible    ref[bool] = true,
     canGoBack  bool = false,
     searchable bool = false,
-    :searching bool = false,
-    :query     string = "",
+    searching  ref[bool] = false,
+    query      ref[string] = "",
     searchHint string = "Search",
-    @error(e error),
-    @closed(),
-    @back(),
-    @key(e KeyPress, stop func()),
-    @search(text string),
+    error      func(e error) = null,
+    closed     func() = null,
+    back       func() = null,
+    key        func(e KeyPress, stop func()) = null,
+    search     func(text string) = null,
     content    ...component node,
     favicon    option[component option[imageSource]],
     menu       component menuItem,
@@ -128,7 +128,7 @@ component windowAction(
     icon     Icon,
     label    string,
     disabled bool = false,
-    @click(),
+    click    func() = null,
 ) windowAction
 
 // A key pressed in a window, as its `@key` hears it. `key` is named as a
@@ -153,15 +153,15 @@ struct KeyPress {
 // -- `window #details(…)`, then `details.open()` from a handler -- which is
 // what lets a program started with no window on screen, one whose `@run`
 // never called `run`, bring one up in answer to something. The write lands on
-// whatever `visible` is: the caller's var where `:visible=shown` bound one,
+// whatever `visible` is: the caller's var where `visible=&shown` bound one,
 // the window's own cell where nothing did -- on html's document too, which
 // stays on screen whatever its `visible` says.
 func window.open(w window) {
-    w.visible = true
+    *w.visible = true
 }
 
 // Takes the window off screen without ending the program: `visible = false`.
 // `open` brings it back as it was.
 func window.close(w window) {
-    w.visible = false
+    *w.visible = false
 }

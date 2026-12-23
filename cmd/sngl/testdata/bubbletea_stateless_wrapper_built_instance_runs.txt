@@ -43,8 +43,8 @@ func lookup(name string, life async.Lifetime) async.Result[int] {
     return {ok=name.length()}
 }
 
-component lengthOf(name string, :value option[int] = null, :pending bool = false, :failure option[async.Failure] = null) ui.node {
-    async.query(on=name, fetch=lookup, :value=value, :pending=pending, :failure=failure)
+component lengthOf(name string, value ref[option[int]] = null, pending ref[bool] = false, failure ref[option[async.Failure]] = null) ui.node {
+    async.query(on=name, fetch=lookup, value=value, pending=pending, failure=failure)
 }
 
 component lengths ui.node {
@@ -55,8 +55,8 @@ component lengths ui.node {
     var pending = false
     var failure option[async.Failure] = null
     if shown {
-        lengthOf(name=name, :value=a, :pending=pending, :failure=failure)
-        lengthOf(name="apricot", :value=b)
+        lengthOf(name=name, value=&a, pending=&pending, failure=&failure)
+        lengthOf(name="apricot", value=&b)
     }
     ui.button #grape(text="grape", @click { name = "grape" })
     ui.button #toggle(text="toggle", @click { shown = !shown })

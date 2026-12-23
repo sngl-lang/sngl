@@ -149,13 +149,11 @@ func canvasStateVars(pkg *ir.Package, canvas *ir.NodeInst, stateVars map[*ir.Var
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				for _, p := range n.Props {
+				for p := range n.ValueProps() {
 					gatherStateVarRefs(pkg, p.Value, stateVars, out)
 				}
-				for _, h := range n.Handlers {
-					if h.Func != nil {
-						walk(h.Func.Block)
-					}
+				for h := range n.Handlers() {
+					walk(h.Func().Block)
 				}
 				// Once per declaration: a shape drawn twenty times reads the
 				// same names, and a shape that renders itself would not stop.
@@ -194,9 +192,9 @@ func canvasStateVars(pkg *ir.Package, canvas *ir.NodeInst, stateVars map[*ir.Var
 	}
 	walk(canvas.Children)
 	// A canvas painted through its protocol holds its drawing as a handler.
-	for _, h := range canvas.Handlers {
-		if h.Func != nil && h.Func.Lowered.Paints {
-			walk(h.Func.Block)
+	for h := range canvas.Handlers() {
+		if h.Func().Lowered.Paints {
+			walk(h.Func().Block)
 		}
 	}
 	return out
@@ -342,8 +340,8 @@ func injectIntoNodeHandlers(pkg *ir.Package, stmts []ir.Stmt, stateVars map[*ir.
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			for i := range n.Handlers {
-				inject(n.Handlers[i].Func)
+			for h := range n.Handlers() {
+				inject(h.Func())
 			}
 			// A canvas's own @click writes what it draws as often as a
 			// button does; its children are the drawing, and hold no
@@ -353,7 +351,7 @@ func injectIntoNodeHandlers(pkg *ir.Package, stmts []ir.Stmt, stateVars map[*ir.
 			}
 		case *ir.ErrorBoundary:
 			if n.Handler != nil {
-				inject(n.Handler.Func)
+				inject(n.Handler)
 			}
 		}
 		for _, b := range ir.ViewBlocks(s) {

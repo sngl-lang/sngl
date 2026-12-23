@@ -10,7 +10,7 @@ var changes = 0
 
 ui.app {
     ui.vbox {
-        ui.textarea #notes(:value=text, @change(v) { changes += 1 })
+        ui.textarea #notes(value=&text, @change(v) { changes += 1 })
         ui.input #other()
         ui.button #set(text="set", @click { text = "abc" })
     }

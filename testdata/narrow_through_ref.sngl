@@ -1,0 +1,40 @@
+// A null test on what a ref refers to narrows it as a test on a variable does,
+// for a parameter and an `&` loop's element alike, and a field read through
+// the ref is narrowed too.
+import "sngl:test"
+
+struct Named {
+    name option[string] = null
+}
+
+func size(o ref[option[string]]) int {
+    if *o == null {
+        return 0
+    }
+    var s string = *o
+    return s.length()
+}
+
+func nameSize(n ref[Named]) int {
+    return n.name != null ? n.name.length() : 0
+}
+
+func testNarrowedThroughARef(t test.Test) {
+    var xs list[option[string]] = ["ab", null]
+    var ns = [Named{name="abc"}, Named{}]
+    var n = 0
+    for var &o = xs {
+        if *o != null {
+            var s string = *o
+            n += s.length()
+        }
+        n += size(o)
+    }
+    for var &x = ns {
+        n += nameSize(x)
+        if x.name != null {
+            n += x.name.length()
+        }
+    }
+    t.assert(n == 2 + 2 + 3 + 3)
+}

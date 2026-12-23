@@ -229,7 +229,7 @@ func runtimeProps(pkg *ir.Package, root *ir.Component) map[ir.Symbol]bool {
 		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) {
 			continue
 		}
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			if p != nil && p.Sym != nil {
 				out[p.Sym] = true
 			}

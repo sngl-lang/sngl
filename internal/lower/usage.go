@@ -117,11 +117,8 @@ func stmtsUseErrorHandling(stmts []ir.Stmt) bool {
 				return true
 			}
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				if x.Handlers[i].CanError {
-					return true
-				}
-				if x.Handlers[i].Func != nil && stmtsUseErrorHandling(x.Handlers[i].Func.Block) {
+			for h := range x.Handlers() {
+				if stmtsUseErrorHandling(h.Func().Block) {
 					return true
 				}
 			}
@@ -154,7 +151,7 @@ func stmtsUseErrorHandling(stmts []ir.Stmt) bool {
 			if stmtsUseErrorHandling(x.Children) {
 				return true
 			}
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// No nested error sites.
 		default:

@@ -93,21 +93,21 @@ const salMacros = [
 #[gen.name("win32")]
 component app(
     // Go package name for the generated files.
-    const package string,
+    package  const string,
     // The architecture the program is built for: `amd64`, or `386`.
-    const arch    string = "amd64",
+    arch     const string = "amd64",
     // The process start, wrapped: `run` shows the windows and runs the loop.
-    @run(args list[string], run func()),
-    surfaces      ...component ui.surface,
+    run      func(args list[string], run func()) = null,
+    surfaces ...component ui.surface,
 ) build.program {}
 
 // The generic root on win32: a Go binary running this platform, showing one
 // window. A program built in C writes `c.main` itself.
-component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+component ui.app[platform](name, icon, description, version, title, canGoBack, error, back, key, content) {
     var visible = true
     go.main(name=name, icon=icon, description=description, version=version) {
         app {
-            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
             }
         }
@@ -133,23 +133,23 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 #[gen.native("win32")]
 component platform(
     // Go package name for the generated files.
-    const package       string,
+    package       const string,
     // Emit a standalone main() or a library-style module.
-    const main          bool,
+    main          const bool,
     // The process start, wrapped: what the handler does before calling `run`
     // happens before the message loop, and what it does after, once the loop
     // has exited. `run` shows the windows and runs the loop. `args` is the
     // command line after the program's name.
-    @run(args list[string], run func()),
+    run           func(args list[string], run func()) = null,
     // The architecture the program is built for: `amd64`, or `386` for
     // 32-bit Windows. Off Windows, the build cross-compiles with MinGW's
     // compiler for it, and `sngl run` runs the program under Wine.
-    const arch          string = "amd64",
+    arch          const string = "amd64",
     // What its generated code introduces beside a program's names: the
     // runtime's prefix, the program's entry, the runtime calls a Go program
     // makes as functions of its own (codegen/platform/win32's shimFile), and
     // the annotations windows.h defines as macros.
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         "sngl_win32",
         "snglWin32Hold",
         "snglWin32Present",
@@ -342,7 +342,7 @@ func _sendNotify(to api.HWND, msg api.UINT, w api.WPARAM, #[c.type("LPARAM")] nm
 // it and is reported as `visible = false` followed by `@closed`, and the
 // program ends when the last window it showed is closed.
 #[marks.intrinsic("win32:Window")]
-component Window(title string, :visible bool = true, @closed(), content ...component ui.node) ui.surface
+component Window(title string, visible ref[bool] = true, closed func() = null, content ...component ui.node) ui.surface
 
 #[c.native("sngl_win32_toplevel")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Toplevel")]
@@ -428,7 +428,7 @@ func _rtWindowOnVisible(w Window, fn func(visible bool)) {
     _onVisible(_windowHandle(w), fn)
 }
 
-// The window manager's close hides the window, which reaches `:visible` as
+// The window manager's close hides the window, which reaches `visible` as
 // false before `@closed` is reported.
 #[gen.protocol(on)]
 func _on_Window_visible(w Window, visible func(visible bool)) {
@@ -466,7 +466,7 @@ component Box(
     framed   bool = false,
     visible  bool = true,
     tip      string = "",
-    @click(),
+    click    func() = null,
     children ...component ui.node,
 ) ui.node
 
@@ -615,7 +615,7 @@ func _set_Spacer_look(s Spacer, look Look) {
 // A STATIC control, its text on one line per line it holds, which reports a
 // click on it.
 #[marks.intrinsic("win32:Text")]
-component Text(value string, look Look, @click()) ui.node
+component Text(value string, look Look, click func() = null) ui.node
 
 #[c.native("sngl_win32_text")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Text")]
@@ -654,7 +654,7 @@ func _fire_Text_click(t Text) {
 
 // A push button.
 #[marks.intrinsic("win32:Button")]
-component Button(text string, enabled bool = true, look Look, @click()) ui.node
+component Button(text string, enabled bool = true, look Look, click func() = null) ui.node
 
 #[c.native("sngl_win32_button")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Button")]
@@ -703,7 +703,7 @@ func _fire_Button_click(b Button) {
 // A check box Win32 checks itself as it is pressed, which `@click` reports
 // once it has.
 #[marks.intrinsic("win32:CheckBox")]
-component CheckBox(label string, checked bool, enabled bool = true, look Look, @click()) ui.node
+component CheckBox(label string, checked bool, enabled bool = true, look Look, click func() = null) ui.node
 
 #[c.native("sngl_win32_checkbox")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Checkbox")]
@@ -769,7 +769,7 @@ func _fire_CheckBox_click(b CheckBox, checked bool) {
 // A single-line EDIT control. `@change` is each change to its text the user
 // makes, and `@activate` Enter pressed in it.
 #[marks.intrinsic("win32:Edit")]
-component Edit(look Look, @change(), @activate(), @leave()) ui.node
+component Edit(look Look, change func() = null, activate func() = null, leave func() = null) ui.node
 
 #[c.native("sngl_win32_edit")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Edit")]
@@ -872,7 +872,7 @@ func _set_Divider_look(d Divider, look Look) {
 // A text drawn as a link, which opens `href` as the user clicks it and
 // reports the click.
 #[marks.intrinsic("win32:Link")]
-component Link(text string, href string, enabled bool, look Look, @click()) ui.node
+component Link(text string, href string, enabled bool, look Look, click func() = null) ui.node
 
 #[c.native("sngl_win32_link")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Link")]
@@ -940,7 +940,7 @@ func _fire_Link_click(l Link) {
 // A radio button, which unchecks the others in its box as the user checks
 // it; `@click` reports it once it has.
 #[marks.intrinsic("win32:Radio")]
-component Radio(label string, checked bool, enabled bool, look Look, @click()) ui.node
+component Radio(label string, checked bool, enabled bool, look Look, click func() = null) ui.node
 
 #[c.native("sngl_win32_radio")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Radio")]
@@ -994,7 +994,7 @@ func _on_Radio_click(b Radio, click func()) {
 // its text the user makes, and `@commit` the focus leaving it, Enter being a
 // line of its text.
 #[marks.intrinsic("win32:TextArea")]
-component TextArea(rows int, look Look, @change(), @commit()) ui.node
+component TextArea(rows int, look Look, change func() = null, commit func() = null) ui.node
 
 #[c.native("sngl_win32_textarea")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Textarea")]
@@ -1119,7 +1119,7 @@ func _set_Progress_look(p Progress, look Look) {
 // the drag ended, or the key or the click that moved it released -- after
 // which the value it holds is theirs.
 #[marks.intrinsic("win32:Slider")]
-component Slider(value float, min float, max float, step float, enabled bool, look Look, @change(value float)) ui.node
+component Slider(value float, min float, max float, step float, enabled bool, look Look, change func(value float) = null) ui.node
 
 #[c.native("sngl_win32_slider")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Slider")]
@@ -1326,7 +1326,7 @@ func _on_Slider_change(s Slider, change func(value float)) {
 // A drop-down list. Its choices are offered by label, and `@change` is one
 // the user selects.
 #[marks.intrinsic("win32:Select")]
-component Select(enabled bool, look Look, @change()) ui.node
+component Select(enabled bool, look Look, change func() = null) ui.node
 
 #[c.native("sngl_win32_select")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Select")]
@@ -1411,7 +1411,7 @@ component Tabs(selected int, look Look, pages ...component ui.node) ui.node
 // One page of a tab control, its tab titled `title`. `@change` is the user
 // choosing its tab, which a disabled page's refuses.
 #[marks.intrinsic("win32:TabPage")]
-component TabPage(title string, enabled bool, @change(), content ...component ui.node) ui.node
+component TabPage(title string, enabled bool, change func() = null, content ...component ui.node) ui.node
 
 #[c.native("sngl_win32_tabs")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Tabs")]
@@ -1520,10 +1520,10 @@ func _on_TabPage_change(p TabPage, change func()) {
 // coming within half a page of showing as it arrives there.
 #[marks.intrinsic("win32:Scroll")]
 component Scroll(
-    axes    ui.ScrollDirection,
-    look    Look,
-    @reachEnd(),
-    content ...component option[ui.node],
+    axes     ui.ScrollDirection,
+    look     Look,
+    reachEnd func() = null,
+    content  ...component option[ui.node],
 ) ui.node
 
 #[c.native("sngl_win32_scroll")]
@@ -1595,7 +1595,7 @@ func _fire_Scroll_reachEnd(s Scroll) {
 // disabled meanwhile. A closable one's window has a close button, which
 // reports `@closed` and leaves hiding it to the program.
 #[marks.intrinsic("win32:Modal")]
-component Modal(title string, open bool, closable bool, @closed(), content ...component ui.node) ui.node
+component Modal(title string, open bool, closable bool, closed func() = null, content ...component ui.node) ui.node
 
 #[c.native("sngl_win32_modal")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Modal")]
@@ -1712,7 +1712,7 @@ func _fire_Modal_closed(m Modal) {
 // `@select` is the user choosing it. A `group` is a section of the menu it is
 // in, holding the section's entries.
 #[marks.intrinsic("win32:MenuEntry")]
-component MenuEntry(label string, disabled bool, checked bool, group bool = false, @select(), entries ...component ui.node) ui.node
+component MenuEntry(label string, disabled bool, checked bool, group bool = false, select func() = null, entries ...component ui.node) ui.node
 
 #[c.native("sngl_win32_entry")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Entry")]
@@ -1801,7 +1801,7 @@ func _on_MenuEntry_select(e MenuEntry, select func()) {
 // A list view of rows and columns. `@select` is a row the user selects, and
 // `@sort` a column header they click, where setTable lets them.
 #[marks.intrinsic("win32:Table")]
-component Table(enabled bool, look Look, @select(), @sort()) ui.node
+component Table(enabled bool, look Look, select func() = null, sort func() = null) ui.node
 
 #[c.native("sngl_win32_table")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Table")]
@@ -1912,7 +1912,7 @@ func _on_Table_sort(t Table, sort func()) {
 // A tree view. `@select` is a node the user selects, and `@expand` one they
 // expand or collapse.
 #[marks.intrinsic("win32:Tree")]
-component Tree(look Look, @select(), @expand()) ui.node
+component Tree(look Look, select func() = null, expand func() = null) ui.node
 
 #[c.native("sngl_win32_tree")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Tree")]
@@ -1973,7 +1973,7 @@ func _on_Tree_expand(t Tree, expand func()) {
 // A date picker, whose check box unchecked is no date. `@change` is a date
 // the user picks.
 #[marks.intrinsic("win32:DatePicker")]
-component DatePicker(enabled bool, look Look, @change()) ui.node
+component DatePicker(enabled bool, look Look, change func() = null) ui.node
 
 #[c.native("sngl_win32_date")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Date")]
@@ -2290,7 +2290,7 @@ func _rtPresent()
 // `fit` says and measured at the picture's size. `@load` is its picture
 // shown, and `@failed` its picture failing, why being imageFailure's.
 #[marks.intrinsic("win32:Image")]
-component Image(fit ui.ObjectFit, look Look, @click(), @load(), @failed(), content ...component option[ui.imageSource]) ui.node
+component Image(fit ui.ObjectFit, look Look, click func() = null, load func() = null, failed func() = null, content ...component option[ui.imageSource]) ui.node
 
 // A picture, showing what `url` names: a file the program carries, one
 // fetched for an http or https URL, or a file on disk.
@@ -2651,7 +2651,7 @@ struct DrawEvent {
 // The primitive every shape below paints through: its handler is spliced
 // into the drawing, written against the canvas's context.
 #[marks.intrinsic("win32:draw")]
-component Paint(@draw(e DrawEvent)) draw.shape
+component Paint(draw func(e DrawEvent) = null) draw.shape
 
 // The window a `draw.canvas` is. Its width and height are the space its
 // shapes are placed in, and `scalingMode` how that space is shown in the
@@ -2661,8 +2661,8 @@ component Canvas(
     width       ui.measurement,
     height      ui.measurement,
     scalingMode draw.ScalingMode,
-    @click(),
-    @paint(ctx Gfx),
+    click       func() = null,
+    paint       func(ctx Gfx) = null,
     shapes      ...component draw.shape,
 ) ui.node
 
@@ -2679,9 +2679,9 @@ struct SourceEvent {
 // drawing's.
 #[marks.intrinsic("win32:drawSource")]
 component drawSource(
-    @url(e SourceEvent),
-    @enter(e DrawEvent),
-    @leave(e DrawEvent),
+    url    func(e SourceEvent) = null,
+    enter  func(e DrawEvent) = null,
+    leave  func(e DrawEvent) = null,
     source ...component family.one[ui.imageSource],
 ) draw.shape
 
@@ -2692,7 +2692,7 @@ component drawSource(
 component ImageDrawing(
     width  float,
     height float,
-    @paint(ctx Gfx),
+    paint  func(ctx Gfx) = null,
     shapes ...component draw.shape,
 ) ui.imageSource
 
@@ -3152,30 +3152,30 @@ func _rtCancel(id int)
 // field is `@search`. A window not searchable draws no row, the `if` folding
 // away. A test's search is what the field does: opened, given the text and
 // submitted.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
-    Window(title=title, :visible=visible, @closed { closed() }) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, error, closed, back, key, search, content, favicon, menu, actions) {
+    Window(title=title, visible=visible, @closed { closed() }) {
         if searchable {
             ui.hbox(style={gap=4px}) {
-                if searching {
+                if *searching {
                     Edit #find(
                         look = lookOf(ui.Style{flex=1}),
                         @change {
-                            if editText(find) != query {
-                                query = editText(find)
+                            if editText(find) != *query {
+                                *query = editText(find)
                             }
                         },
                         @activate {
-                            query = editText(find)
-                            search(query)
+                            *query = editText(find)
+                            search(*query)
                         },
                     ) {}
-                    effect(on=query, @mount(v) {
+                    effect(on=*query, @mount(v) {
                         setEditText(find, v)
                     })
-                    ui.button(text="Close", @click { searching = false })
+                    ui.button(text="Close", @click { *searching = false })
                 } else {
                     ui.spacer()
-                    ui.button(text=searchHint, @click { searching = true })
+                    ui.button(text=searchHint, @click { *searching = true })
                 }
             }
         }
@@ -3202,16 +3202,16 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
 }
 
 func ui.window.search[platform](text) {
-    searching = true
-    query = text
+    *searching = true
+    *query = text
     search(text)
 }
 
-const component ui.text[platform](value, style, @click) {
+const component ui.text[platform](value, style, click) {
     Text(value=value, look=lookOf(style), @click { click() }) {}
 }
 
-const component ui.button[platform](text, focusable, style, @click) {
+const component ui.button[platform](text, focusable, style, click) {
     Button(text=text, look=lookOf(style), @click { click() }) {}
 }
 
@@ -3221,7 +3221,7 @@ const component ui.button[platform](text, focusable, style, @click) {
 // look, so `variant` and `focusable` have nothing to reach, as a button's
 // `focusable` has not, and the glyph is what a screen reader reads rather
 // than `label`.
-const component ui.iconButton[platform](icon, disabled, style, @click) {
+const component ui.iconButton[platform](icon, disabled, style, click) {
     Button(text=_iconGlyph(icon), enabled=!disabled, look=lookOf({width=40px, ...style}), @click { click() }) {}
 }
 
@@ -3245,11 +3245,11 @@ const func _iconGlyph(icon ui.Icon) string {
     }
 }
 
-const component ui.checkbox[platform](label, checked, focusable, style, @change) {
-    CheckBox #box(label=label, checked=checked, look=lookOf(style), @click {
-        if isChecked(box) != checked {
-            checked = isChecked(box)
-            change(checked)
+const component ui.checkbox[platform](label, checked, focusable, style, change) {
+    CheckBox #box(label=label, checked=*checked, look=lookOf(style), @click {
+        if isChecked(box) != *checked {
+            *checked = isChecked(box)
+            change(*checked)
         }
     }) {}
 }
@@ -3260,20 +3260,20 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 //
 // Enter and the focus leaving commit only an edit made since the last commit,
 // and Enter then submits, as android's keyboard action does.
-const component ui.input[platform](value, focusable, style, @input, @change, @submit) {
+const component ui.input[platform](value, focusable, style, input, change, submit) {
     var edited = false
     func commit(v string) {
-        value = v
+        *value = v
         edited = false
         change(v)
     }
     Edit #entry(
         look = lookOf(style),
         @change {
-            if editText(entry) != value {
-                value = editText(entry)
+            if editText(entry) != *value {
+                *value = editText(entry)
                 edited = true
-                input(value)
+                input(*value)
             }
         },
         @activate {
@@ -3288,7 +3288,7 @@ const component ui.input[platform](value, focusable, style, @input, @change, @su
             }
         },
     ) {}
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         setEditText(entry, v)
     })
 }
@@ -3309,22 +3309,22 @@ func ui.input.focus[platform]() {
 
 // As ui.input's, but for Enter, which is a line of the text: the text is
 // committed as the focus leaves it.
-const component ui.textarea[platform](value, rows, focusable, style, @input, @change) {
+const component ui.textarea[platform](value, rows, focusable, style, input, change) {
     TextArea #area(
         rows = rows,
         look = lookOf(style),
         @change {
-            if editText(area) != value {
-                value = editText(area)
-                input(value)
+            if editText(area) != *value {
+                *value = editText(area)
+                input(*value)
             }
         },
         @commit {
-            value = editText(area)
-            change(value)
+            *value = editText(area)
+            change(*value)
         },
     ) {}
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         setEditText(area, v)
     })
 }
@@ -3342,18 +3342,18 @@ const component ui.progress[platform](style, value, max, label, showValue) {
 // One drop-down, offered the choices' labels whenever they change and
 // selecting the label of the bound value whenever it does, as gtk4's is.
 // `placeholder`, `focusable` and the focus events have nothing to reach.
-const component ui.select[platform](value, disabled, focusable, style, @change, options) {
+const component ui.select[platform](value, disabled, focusable, style, change, options) {
     Select #drop(enabled=!disabled, look=lookOf(style), @change {
         var at = ui.choiceLabeled(options, selectedLabel(drop))
-        if at >= 0 && options[at].value != value {
-            value = options[at].value
+        if at >= 0 && options[at].value != *value {
+            *value = options[at].value
             change(options[at].value)
         }
     }) {}
     effect(on={labels=options.map(func(o) => o.label).format("\n"), drop=drop}, @mount(k) {
-        offerChoices(drop, k.labels, ui.choiceLabel(options, value))
+        offerChoices(drop, k.labels, ui.choiceLabel(options, *value))
     })
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         offerChoices(drop, options.map(func(o) => o.label).format("\n"), ui.choiceLabel(options, v))
     })
 }
@@ -3366,7 +3366,7 @@ func ui.select[T].change[platform](value) {
 
 // A timer is the runtime's, on the window every node is made in: the effect
 // arms it as its branch mounts and cancels it as it goes, as gtk4's does.
-const component time.timer[platform](interval, enabled, @tick) {
+const component time.timer[platform](interval, enabled, tick) {
     var handle = 0
 
     if enabled {
@@ -3406,7 +3406,7 @@ const component ui.divider[platform](style, direction) {
     Divider(vertical=direction == "vertical", look=lookOf(style)) {}
 }
 
-const component ui.link[platform](text, href, disabled, style, @click) {
+const component ui.link[platform](text, href, disabled, style, click) {
     Link(text=text, href=href, enabled=!disabled, look=lookOf(style), @click { click() }) {}
 }
 
@@ -3415,7 +3415,7 @@ const component ui.link[platform](text, href, disabled, style, @click) {
 // holds rather than the handler reading it off `s`: a handler writing only
 // the call site's state is spliced into the call site, which a slider a loop
 // builds at run time runs where `s` is not in scope.
-const component ui.slider[platform](value, min, max, step, disabled, style, @change) {
+const component ui.slider[platform](value, min, max, step, disabled, style, change) {
     Slider #s(value=value, min=min, max=max, step=step, enabled=!disabled, look=lookOf(style), @change(v) { change(v) }) {}
 }
 
@@ -3425,28 +3425,28 @@ func ui.slider.change[platform](value) {
 }
 
 // A check box, Win32 having no switch.
-const component ui.toggle[platform](label, checked, disabled, style, @change) {
-    CheckBox #box(label=label, checked=checked, enabled=!disabled, look=lookOf(style), @click {
-        if isChecked(box) != checked {
-            checked = isChecked(box)
-            change(checked)
+const component ui.toggle[platform](label, checked, disabled, style, change) {
+    CheckBox #box(label=label, checked=*checked, enabled=!disabled, look=lookOf(style), @click {
+        if isChecked(box) != *checked {
+            *checked = isChecked(box)
+            change(*checked)
         }
     }) {}
 }
 
 // The buttons of a group are a box's, which Win32 unchecks the others of as
 // one is checked.
-const component ui.radio[platform](value, disabled, direction, style, @change, options) {
+const component ui.radio[platform](value, disabled, direction, style, change, options) {
     // A choice of the option holding `v`, a button's or a test's.
     func pickValue(v T) {
-        if v != value {
-            value = v
+        if v != *value {
+            *value = v
             change(v)
         }
     }
     Box(vertical=direction == ui.Orientation.vertical, look=boxLookOf(style, 6)) {
         for var opt = options {
-            Radio #button(label=opt.label, checked=opt.value == value, enabled=!disabled, @click {
+            Radio #button(label=opt.label, checked=opt.value == *value, enabled=!disabled, @click {
                 if isPicked(button) {
                     pickValue(opt.value)
                 }
@@ -3492,7 +3492,7 @@ const component ui.splitview[platform](style, direction, panes) {
 }
 
 // A card is a framed box, and a clickable one is pressed as a button is.
-const component ui.card[platform](style, clickable, @click, content) {
+const component ui.card[platform](style, clickable, click, content) {
     if clickable {
         Box(vertical=true, framed=true, look=boxLookOf(style, 6), @click { click() }) {
             content
@@ -3512,18 +3512,18 @@ const component ui.drawer[platform](style, open, content) {
 }
 
 const component ui.popover[platform](style, open, content) {
-    Box(vertical=true, framed=true, visible=open, look=boxLookOf(style, 6)) {
+    Box(vertical=true, framed=true, visible=*open, look=boxLookOf(style, 6)) {
         content
     }
 }
 
 // A tab is a page of a tab control, which shows a tab for it. `variant` is
 // the control's look, which Win32's theme draws.
-const component ui.tabs[platform](selected, style, @change, items) {
-    Tabs #strip(selected=selected, look=lookOf(style)) {
+const component ui.tabs[platform](selected, style, change, items) {
+    Tabs #strip(selected=*selected, look=lookOf(style)) {
         for var k, t = items {
             TabPage(title=t.label, enabled=!t.disabled, @change {
-                selected = k
+                *selected = k
                 change(k)
             }) {
                 t.content
@@ -3539,7 +3539,7 @@ func ui.tabs.change[platform](index) {
 
 // `@scroll` and `@scrollEnd` have nothing to reach: the runtime reports only
 // the end arriving.
-const component ui.scroll[platform](style, direction, @reachEnd, content) {
+const component ui.scroll[platform](style, direction, reachEnd, content) {
     Scroll(axes=direction, look=lookOf(style), @reachEnd { reachEnd() }) {
         content
     }
@@ -3555,7 +3555,7 @@ const component ui.tooltip[platform](style, text, trigger) {
 
 // A window of its own, owned by the program's and modal over it. Its style
 // and `size` have nothing to reach: the window is sized to what it holds.
-const component ui.modal[platform](open, title, closable, @close, content) {
+const component ui.modal[platform](open, title, closable, close, content) {
     Modal(title=title, open=open, closable=closable, @closed { close() }) {
         content
     }
@@ -3606,22 +3606,22 @@ const func _treeLines(items list[ui.treeItem], indent string) string {
 
 // Its nodes are offered whenever they change, those `expanded` lists
 // expanded, and the bound selection whenever it changes.
-const component ui.tree[platform](style, selected, expanded, @select, @expand, items) {
+const component ui.tree[platform](style, selected, expanded, select, expand, items) {
     Tree #nodes(
         look = lookOf(style),
         @select {
-            if chosenNode(nodes) != selected {
-                selected = chosenNode(nodes)
+            if chosenNode(nodes) != *selected {
+                *selected = chosenNode(nodes)
                 select()
             }
         },
         @expand { expand() },
     ) {}
     effect(on={lines=_treeLines(items, ""), expanded=expanded.format(","), nodes=nodes}, @mount(k) {
-        chooseNode(nodes, selected)
+        chooseNode(nodes, *selected)
         fillTree(nodes, k.lines, k.expanded)
     })
-    effect(on=selected, @mount(s) {
+    effect(on=*selected, @mount(s) {
         chooseNode(nodes, s)
     })
 }
@@ -3630,18 +3630,18 @@ const component ui.tree[platform](style, selected, expanded, @select, @expand, i
 const func _isoOf(d option[time.date]) => d == null ? "" : string(d)
 
 // `placeholder` and the focus events have nothing to reach.
-const component ui.datepicker[platform](value, min, max, disabled, style, @change) {
+const component ui.datepicker[platform](value, min, max, disabled, style, change) {
     DatePicker #picker(enabled=!disabled, look=lookOf(style), @change {
         var picked = time.parseDate(shownDate(picker))
-        if picked != value {
-            value = picked
+        if picked != *value {
+            *value = picked
             change(picked)
         }
     }) {}
     effect(on={min=_isoOf(min), max=_isoOf(max), picker=picker}, @mount(k) {
         boundDates(picker, k.min, k.max)
     })
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         showDate(picker, _isoOf(v))
     })
 }
@@ -3649,7 +3649,7 @@ const component ui.datepicker[platform](value, min, max, disabled, style, @chang
 // An image shows its source's picture, fitted into its frame. `alt` has
 // nothing to reach: a Win32 window carries no description a screen reader
 // reads from a picture.
-const component ui.image[platform](fit, style, @click, @load, @error, src) {
+const component ui.image[platform](fit, style, click, load, error, src) {
     Image #frame(
         fit = fit,
         look = lookOf(style),
@@ -3663,7 +3663,7 @@ const component ui.image[platform](fit, style, @click, @load, @error, src) {
 
 // A canvas's `style` reaches nothing: it is no shape's, and the window's
 // background is its box's.
-const component draw.canvas[platform](width, height, scalingMode, @click, shapes) {
+const component draw.canvas[platform](width, height, scalingMode, click, shapes) {
     Canvas(width=width, height=height, scalingMode=scalingMode, @click { click() }) {
         shapes
     }

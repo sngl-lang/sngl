@@ -256,8 +256,8 @@ func (b *writeBody) read(body []ir.Stmt) {
 				b.inits[id.Sym.Raw] = append(b.inits[id.Sym.Raw], x.Value)
 			}
 		case *ir.Call:
-			if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-				b.params(x.ErrorHandler.Func)
+			if x.ErrorHandler != nil {
+				b.params(x.ErrorHandler)
 			}
 		}
 		return nil
@@ -270,8 +270,6 @@ func (b *writeBody) read(body []ir.Stmt) {
 			b.place(x.Target, b.writeAt(writePos(x.Target, x.AST)), nil)
 		case *ir.Toggle:
 			b.place(x.Target, b.writeAt(writePos(x.Target, x.AST)), nil)
-		case *ir.Emit:
-			b.add(writeEffect{pos: emitPos(x), verb: "emit", object: strconv.Quote(x.Name)})
 		case *ir.Call:
 			b.call(x)
 		}
@@ -404,6 +402,12 @@ func (b *writeBody) call(x *ir.Call) {
 	if x.Event != "" {
 		b.add(writeEffect{pos: pos, verb: "emit", object: strconv.Quote(x.Event)})
 		return
+	}
+	if id, ok := x.Callee.(*ir.Ident); ok {
+		if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Event {
+			b.add(writeEffect{pos: pos, verb: "emit", object: strconv.Quote(p.Name)})
+			return
+		}
 	}
 	f := x.Func.Raw
 	if f == nil {

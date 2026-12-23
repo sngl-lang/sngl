@@ -33,7 +33,7 @@ type RaisedError struct {
 	Event map[string]any
 	// from is the handler whose body let this raise out, so the render-tree
 	// frames it is offered to start outside that handler rather than at it.
-	from *ir.EventHandler
+	from *ir.Func
 }
 
 func (e *RaisedError) Error() string {
@@ -77,8 +77,8 @@ func (env *Env) dispatchRaise(call *ir.Call, raised *RaisedError) error {
 // The body's own `return` ends the body alone. One that stands for a raise the
 // body made and a handler further out caught is passed on, because that raise
 // ends the event handler this one was invoked from too.
-func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) error {
-	if handler == nil || handler.Func == nil {
+func (env *Env) invokeHandler(handler *ir.Func, event map[string]any) error {
+	if handler == nil {
 		return nil
 	}
 	// Before the body, so a handler that raises again leaves the fallback
@@ -87,8 +87,8 @@ func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) er
 	env.markCaught(handler)
 	// A handler with no declared parameter has nothing that can name the
 	// event, so there is nothing to bind.
-	if len(handler.Func.Params) > 0 {
-		p := handler.Func.Params[0]
+	if len(handler.Params) > 0 {
+		p := handler.Params[0]
 		saved, existed := env.vals.get(p)
 		env.Set(p, event)
 		defer func() {
@@ -99,7 +99,7 @@ func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) er
 			}
 		}()
 	}
-	for _, stmt := range handler.Func.Block {
+	for _, stmt := range handler.Block {
 		err := env.Exec(stmt)
 		if ret, ok := err.(*returnSignal); ok && !ret.raised {
 			return nil
@@ -122,14 +122,14 @@ func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) er
 var raiseScope = &ir.Context{Name: "__raise"}
 
 type raiseFrame struct {
-	handler *ir.EventHandler
+	handler *ir.Func
 	// env is the scope that rendered the boundary, where its handler runs.
 	env *Env
 }
 
 // pushRaiseScope makes h the nearest frame for what is mounted until the
 // returned func restores the previous ones.
-func (env *Env) pushRaiseScope(h *ir.EventHandler) func() {
+func (env *Env) pushRaiseScope(h *ir.Func) func() {
 	prev, had := env.ContextVals[raiseScope]
 	frames, _ := prev.([]raiseFrame)
 	env.SetContext(raiseScope, append([]raiseFrame{{handler: h, env: env}}, frames...))
@@ -250,10 +250,11 @@ func (env *Env) exec(s ir.Stmt) error {
 		if n.Call == nil {
 			return nil
 		}
+		if event, raise := ir.Raised(n); event != nil {
+			return env.raise(event.Name, raise.Args)
+		}
 		_, err := env.evalCall(n.Call)
 		return err
-	case *ir.Emit:
-		return env.emit(n)
 	case *ir.LocalVar:
 		if n.Init == nil {
 			env.Set(n.Sym, nil)
@@ -857,7 +858,7 @@ func (env *Env) execCatch(s *ir.If) error {
 func (env *Env) WriteBound(sym ir.Symbol, val any) error { return env.writeBound(sym, val) }
 
 // writeBound carries a write of one of this instance's two-way props out to
-// the var its call site bound it to, `:checked=on`: a component writing its
+// the var its call site bound it to, `checked=&on`: a component writing its
 // own prop -- an override reporting what its control now holds -- writes the
 // caller's state, as every compiled target's lowering makes it do. A prop the
 // call site left unbound is the instance's own cell, which the write already
@@ -869,21 +870,18 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 		return nil
 	}
 	var prop *ir.Prop
-	for _, p := range env.Comp.Props {
-		if p.Bidirectional && p.Sym != nil && ir.Symbol(p.Sym) == sym {
+	for p := range env.Comp.ValueProps() {
+		if p.TwoWay() && p.Sym != nil && ir.Symbol(p.Sym) == sym {
 			prop = p
 		}
 	}
 	if prop == nil {
 		return nil
 	}
-	for _, b := range env.inst.Bindings {
-		if b.PropName != prop.Name {
-			continue
-		}
+	if target := env.inst.Binding(prop.Name); target != nil {
 		tmp := &ir.Param{Name: "__bound"}
 		env.parent.Set(tmp, val)
-		err := env.parent.execAssign(&ir.Assign{Target: b.Target, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
+		err := env.parent.execAssign(&ir.Assign{Target: target, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
 		env.parent.vals.del(tmp)
 		// The scope the node was mounted from may be a loop iteration's copy
 		// of the caller's, which the write landed in. A handler's emit
@@ -908,7 +906,7 @@ func (env *Env) writeBoundList(sym ir.Symbol, list []any, kind writeKind, index 
 		return nil
 	}
 	for _, p := range env.Comp.Props {
-		if !p.Bidirectional || p.Sym == nil || ir.Symbol(p.Sym) != sym {
+		if !p.TwoWay() || p.Sym == nil || ir.Symbol(p.Sym) != sym {
 			continue
 		}
 		target := env.inst.Binding(p.Name)
@@ -963,8 +961,8 @@ func writeThroughHandle(m map[string]any, field string, val any) error {
 		return nil
 	}
 	var prop *ir.Prop
-	for _, p := range inst.Component.Raw.Props {
-		if p.Name == field && p.Bidirectional {
+	for p := range inst.Component.Raw.ValueProps() {
+		if p.Name == field && p.TwoWay() {
 			prop = p
 		}
 	}

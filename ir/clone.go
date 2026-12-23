@@ -252,8 +252,8 @@ const (
 	fieldCopy fieldKind = iota
 	// A copy is a build's own, whatever the original's Frozen says.
 	fieldSkip
-	// A lambda's Func is the expression's own body rather than a declaration
-	// it names, so it is copied even in share mode. One hop only: the
+	// A lambda's Func, or an @error's, is the node's own body rather than a
+	// declaration it names, so it is copied even in share mode. One hop only: the
 	// declarations reached from inside that body are references like any
 	// other.
 	fieldFuncBody
@@ -288,7 +288,7 @@ func fieldKindOf(t reflect.Type, name string) fieldKind {
 	switch {
 	case name == "Frozen", name == "SweptAt", t == packageType && (name == "Build" || name == "Swept"):
 		return fieldSkip
-	case name == "Func" && carriesFuncBody(t):
+	case carriesFuncBody(t, name):
 		return fieldFuncBody
 	case name == "Pkg" && t == declInfoType:
 		return fieldDeclPkg
@@ -328,10 +328,20 @@ var declTypes = map[reflect.Type]bool{
 
 func isDeclType(t reflect.Type) bool { return declTypes[t] }
 
-// carriesFuncBody reports whether a Func reached through t's "Func" field is
-// that expression's body rather than a declaration it calls.
-func carriesFuncBody(t reflect.Type) bool {
-	return t == reflect.TypeFor[Lambda]() || t == reflect.TypeFor[Closure]()
+// carriesFuncBody reports whether a Func reached through t's field name is the
+// node's own body -- a literal's, the @error a call or a boundary was written
+// with -- rather than a declaration it names. A resolved raise and a catch
+// block alias such a handler, and follow its copy where it was copied.
+func carriesFuncBody(t reflect.Type, name string) bool {
+	switch t {
+	case reflect.TypeFor[Lambda](), reflect.TypeFor[Closure]():
+		return name == "Func"
+	case reflect.TypeFor[Call]():
+		return name == "ErrorHandler"
+	case reflect.TypeFor[ErrorBoundary]():
+		return name == "Handler"
+	}
+	return false
 }
 
 // isIRType reports whether t belongs to this package and should be deep-copied.

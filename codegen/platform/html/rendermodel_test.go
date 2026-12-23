@@ -60,15 +60,11 @@ func routeFixture() (*ir.Package, *codegen.ViewCtx) {
 		Op:     ast.AssignSet,
 		Value:  binding,
 	}
-	handler := ir.EventHandler{
-		Name: "click",
-		Func: &ir.Func{Block: []ir.Stmt{logical, domPatch}},
-	}
+	handler := ir.Handle("click", &ir.Func{Block: []ir.Stmt{logical, domPatch}})
 
 	button := &ir.NodeInst{
-		Name:     "button",
-		Props:    []ir.Arg{{Name: "text", Value: &ir.Literal{Type: ir.TypString, Value: `"Save"`}}},
-		Handlers: []ir.EventHandler{handler},
+		Name:  "button",
+		Props: []ir.Arg{{Name: "text", Value: &ir.Literal{Type: ir.TypString, Value: `"Save"`}}, handler},
 	}
 	// `textContent`, not `value`: lowering inlines sngl.text into html's
 	// `<span textContent=...>` before any render sees it, and `value` on an

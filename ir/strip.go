@@ -214,9 +214,6 @@ func (s *stripper) stripComponent(c *Component) {
 	if c.Props == nil {
 		c.Props = []*Prop{}
 	}
-	if c.Events == nil {
-		c.Events = []*EventDecl{}
-	}
 	if c.Vars == nil {
 		c.Vars = []*Var{}
 	}
@@ -230,11 +227,6 @@ func (s *stripper) stripComponent(c *Component) {
 		p.Type = nil
 		p.Sym = nil // cross-reference
 		s.stripExpr(p.Default)
-	}
-	for _, e := range c.Events {
-		for _, p := range e.Params {
-			p.Type = nil
-		}
 	}
 	c.ChildrenType = nil
 	for _, v := range c.Vars {
@@ -265,18 +257,14 @@ func (s *stripper) stripStmt(st Stmt) {
 		if st.Props == nil {
 			st.Props = []Arg{}
 		}
-		if st.Handlers == nil {
-			st.Handlers = []EventHandler{}
-		}
 		if st.Children == nil {
 			st.Children = []Stmt{}
 		}
-		for i := range st.Props {
-			s.stripExpr(st.Props[i].Value)
+		for p := range st.ValueProps() {
+			s.stripExpr(p.Value)
 		}
-		for i := range st.Handlers {
-			st.Handlers[i].AST = nil
-			s.stripFunc(st.Handlers[i].Func)
+		for h := range st.Handlers() {
+			s.stripFunc(h.Func())
 		}
 		s.stripStmts(st.Children)
 		s.stripExpr(st.Ref)
@@ -293,11 +281,6 @@ func (s *stripper) stripStmt(st Stmt) {
 	case *Toggle:
 		st.AST = nil
 		s.stripExpr(st.Target)
-	case *Emit:
-		st.AST = nil
-		for i := range st.Args {
-			s.stripExpr(st.Args[i].Value)
-		}
 	case *LocalVar:
 		st.AST = nil
 		st.Type = nil

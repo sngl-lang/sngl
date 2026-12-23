@@ -11,7 +11,7 @@ component fruit(name string, ripe bool = true) fruit
 component withBody(name string) withBody { // ERROR(check) "component withBody names itself as its family, so it is data, read as a value and never rendered: remove the block"
 }
 
-component clash(run string, @run()) clash // ERROR(check) "component clash: event @run is a field of its record, which a prop of that name already is"
+component clash(run string, run func() = null) clash // ERROR(check) "component clash: event @run is a field of its record, which a prop of that name already is"
 
 component holder(name string, inner component ui.node) holder // ERROR(check) "component holder names itself as its family, so it is data, whose props, events, slots of records and one rest slot of content are all it declares: inner"
 

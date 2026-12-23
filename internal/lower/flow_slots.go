@@ -148,7 +148,7 @@ func (st *slotChildSynth) constructReadsState(n *ir.NodeInst) bool {
 	if isInstanceNode(st.pkg, n) {
 		return false
 	}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name != "" && propIsConstruct(n.Component.In(st.pkg), p.Name) && st.readsCells(p.Value) {
 			return true
 		}

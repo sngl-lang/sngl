@@ -29,7 +29,7 @@ import marks "sngl:internal/marks"
 // It renders nothing and is not part of the program: the check reads it where
 // it is written and takes it out of the package.
 #[marks.builtin("genScheme")]
-component scheme(const name string, @generate(out Out, importPath string)) root {}
+component scheme(name const string, generate func(out Out, importPath string) = null) root {}
 
 // Where a handler writes what it produces: a scheme's the package an import
 // resolves to, a family's `@generate` the files its emitter generates.

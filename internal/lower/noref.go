@@ -367,9 +367,9 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 		}
 		// The call's own @error is its own, where a resolved handler is an
 		// alias of one rewritten where it is declared.
-		if h := x.ErrorHandler; h != nil && h.Func != nil && !r.handlers[h.Func] {
-			r.handlers[h.Func] = true
-			r.rewriteStmts(h.Func.Block)
+		if h := x.ErrorHandler; h != nil && !r.handlers[h] {
+			r.handlers[h] = true
+			r.rewriteStmts(h.Block)
 		}
 		return x
 	case *ir.Conversion:
@@ -483,29 +483,23 @@ func (r *refRewriter) rewriteStmt(s ir.Stmt) {
 		r.rewriteStmts(n.Body)
 		r.rewriteStmts(n.Else)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = r.rewriteExpr(n.Props[i].Value)
+		for p := range n.ValueProps() {
+			p.Value = r.rewriteExpr(p.Value)
 		}
 		n.Key = r.rewriteExpr(n.Key)
 		n.Ref = r.rewriteExpr(n.Ref)
 		r.rewriteStmts(n.Children)
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				rewriteFuncSignature(n.Handlers[i].Func, r)
-				r.rewriteStmts(n.Handlers[i].Func.Block)
-			}
+		for h := range n.Handlers() {
+			rewriteFuncSignature(h.Func(), r)
+			r.rewriteStmts(h.Func().Block)
 		}
 	case *ir.SlotInst:
 		r.rewriteStmts(n.Children)
 	case *ir.ErrorBoundary:
 		r.rewriteStmts(n.Children)
-		if n.Handler != nil && n.Handler.Func != nil {
-			rewriteFuncSignature(n.Handler.Func, r)
-			r.rewriteStmts(n.Handler.Func.Block)
-		}
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = r.rewriteExpr(n.Args[i].Value)
+		if n.Handler != nil {
+			rewriteFuncSignature(n.Handler, r)
+			r.rewriteStmts(n.Handler.Block)
 		}
 	case *ir.CallStmt:
 		if n.Call != nil {
@@ -588,8 +582,8 @@ func seedAddressedVarsInExpr(pkg *ir.Package, e ir.Expr, set map[*ir.Var]bool) {
 		for i := range x.Args {
 			seedAddressedVarsInExpr(pkg, x.Args[i].Value, set)
 		}
-		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-			for _, s := range x.ErrorHandler.Func.Block {
+		if x.ErrorHandler != nil {
+			for _, s := range x.ErrorHandler.Block {
 				seedAddressedVarsInStmt(pkg, s, set)
 			}
 		}
@@ -679,19 +673,17 @@ func seedAddressedVarsInStmt(pkg *ir.Package, s ir.Stmt, set map[*ir.Var]bool) {
 			seedAddressedVarsInStmt(pkg, t, set)
 		}
 	case *ir.NodeInst:
-		for i := range n.Props {
-			seedAddressedVarsInExpr(pkg, n.Props[i].Value, set)
+		for p := range n.ValueProps() {
+			seedAddressedVarsInExpr(pkg, p.Value, set)
 		}
 		seedAddressedVarsInExpr(pkg, n.Key, set)
 		seedAddressedVarsInExpr(pkg, n.Ref, set)
 		for _, t := range n.Children {
 			seedAddressedVarsInStmt(pkg, t, set)
 		}
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				for _, t := range n.Handlers[i].Func.Block {
-					seedAddressedVarsInStmt(pkg, t, set)
-				}
+		for h := range n.Handlers() {
+			for _, t := range h.Func().Block {
+				seedAddressedVarsInStmt(pkg, t, set)
 			}
 		}
 	case *ir.SlotInst:
@@ -702,14 +694,10 @@ func seedAddressedVarsInStmt(pkg *ir.Package, s ir.Stmt, set map[*ir.Var]bool) {
 		for _, t := range n.Children {
 			seedAddressedVarsInStmt(pkg, t, set)
 		}
-		if n.Handler != nil && n.Handler.Func != nil {
-			for _, t := range n.Handler.Func.Block {
+		if n.Handler != nil {
+			for _, t := range n.Handler.Block {
 				seedAddressedVarsInStmt(pkg, t, set)
 			}
-		}
-	case *ir.Emit:
-		for i := range n.Args {
-			seedAddressedVarsInExpr(pkg, n.Args[i].Value, set)
 		}
 	case *ir.CallStmt:
 		if n.Call != nil {

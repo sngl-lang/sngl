@@ -13,16 +13,16 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 #[android.libraryFrom("coord", "sha256", jvm="slow")] // ERROR(check) "the prop \"slow\" is a const bool"
-const component typed(const coord string, const sha256 string = "", const slow string = "") ui.node {}
+const component typed(coord const string, sha256 const string = "", slow const string = "") ui.node {}
 
 #[android.libraryFrom("coord", "sha256", jvm="gone")] // ERROR(check) "declares no prop \"gone\""
-const component missing(const coord string, const sha256 string = "") ui.node {}
+const component missing(coord const string, sha256 const string = "") ui.node {}
 
 #[android.libraryFrom("coord", "sha256", jvm="slow")] // ERROR(check) "the prop \"slow\" is a const bool"
-const component varying(const coord string, const sha256 string = "", slow bool = false) ui.node {}
+const component varying(coord const string, sha256 const string = "", slow bool = false) ui.node {}
 
 #[android.libraryFrom("coord", "sha256", jvm="slow")]
-const component mine(const coord string, const sha256 string = "", const slow bool = true) ui.node {}
+const component mine(coord const string, sha256 const string = "", slow const bool = true) ui.node {}
 
 #[manifest.element("provider")] // ERROR(check) "#[manifest.element] cannot mark a function; only a component has instances"
 func entry() => "x"
@@ -31,7 +31,7 @@ func entry() => "x"
 const component bad(name string) ui.node {}
 
 #[manifest.element("")] // ERROR(check) "#[manifest.element] requires a non-empty tag"
-const component untagged(const name string) ui.node {}
+const component untagged(name const string) ui.node {}
 
 component c ui.node {
     var picked = "a:b:1"

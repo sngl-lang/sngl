@@ -3,14 +3,14 @@
 import . "sngl:ui"
 import . "sngl:test"
 
-component Stepper(:count = 0) node {
-    button(text="+", @click { count += 1 })
-    button(text="-", @click { count -= 1 })
-    text(value=string(count))
+component Stepper(count ref[int] = 0) node {
+    button(text="+", @click { *count += 1 })
+    button(text="-", @click { *count -= 1 })
+    text(value=string(*count))
 }
 
-component NameEditor(:name string) node {
-    input(:value=name)
+component NameEditor(name ref[string] = "") node {
+    input(value=name)
     text(value="editing: {name}")
 }
 
@@ -18,8 +18,8 @@ component main node {
     var steps = 0
     var label = "world"
 
-    Stepper(:count=steps)
-    NameEditor(:name=label)
+    Stepper(count=&steps)
+    NameEditor(name=&label)
     text(value="steps={steps}, label={label}")
 }
 

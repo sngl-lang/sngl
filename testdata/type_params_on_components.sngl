@@ -24,7 +24,7 @@ component box[T any](item T, label string) node {
 
 // The payload of an event follows the parameter, so a handler's argument is
 // typed by the prop the caller passed.
-component job[T any](seed T, @done(v T)) node {
+component job[T any](seed T, done func(v T) = null) node {
     text(value="job")
 }
 

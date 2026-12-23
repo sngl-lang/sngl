@@ -17,7 +17,7 @@ struct row {
     on bool
 }
 
-component line(r row, @gone(id int)) ui.node {
+component line(r row, gone func(id int) = null) ui.node {
     var hits = 0
 
     ui.button(text="{r.id} {hits}", @click {

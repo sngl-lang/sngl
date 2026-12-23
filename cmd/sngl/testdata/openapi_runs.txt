@@ -82,7 +82,7 @@ component pager node {
     var offset = 0
     var page option[pets.PaginatedPetSummaryList] = null
     pets.server(local) {
-        pets.petList(limit=2, offset=offset, :value=page)
+        pets.petList(limit=2, offset=offset, value=&page)
     }
     text #first(value=page != null && page.results.length() > 0 ? page.results[0].name : "-")
     button #more(text="More", @click { offset += 2 })

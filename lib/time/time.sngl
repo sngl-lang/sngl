@@ -114,7 +114,7 @@ unit duration { ms, s = 1000ms, m = 60s, h = 60m }
 component timer[F any](
     #[macro.construct] interval duration,
     #[macro.construct] enabled bool = true,
-    @tick,
+    tick func() = null,
 ) F {}
 
 // The current instant, as the host's clock reports it.

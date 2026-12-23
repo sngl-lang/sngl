@@ -9,10 +9,10 @@ targets bubbletea fyne gtk4 html android
 import test "sngl:test"
 import ui "sngl:ui"
 
-component sign(:msg string = "inner") ui.node {
+component sign(msg ref[string] = "inner") ui.node {
     ui.vbox {
-        ui.text(msg)
-        ui.button(text="again", @click { msg = "again" })
+        ui.text(*msg)
+        ui.button(text="again", @click { *msg = "again" })
     }
 }
 

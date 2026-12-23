@@ -37,30 +37,30 @@ struct job {
     run func()
 }
 
-component row(:n int) ui.node {
+component row(n ref[int] = 0) ui.node {
     func inc() {
-        n += 1
+        *n += 1
     }
     func twice(f func()) {
         f()
         f()
     }
     ui.button #named(text="named", @click {
-        n = 10
+        *n = 10
         twice(inc)
-        n += 1
+        *n += 1
     })
     ui.button #held(text="held", @click {
         var f = inc
-        n = 10
+        *n = 10
         f()
-        n += 1
+        *n += 1
     })
     ui.button #field(text="field", @click {
         var j = job{run=inc}
-        n = 10
+        *n = 10
         j.run()
-        n += 1
+        *n += 1
     })
 }
 
@@ -72,9 +72,9 @@ component page ui.node {
     var v = 0
     var bs = [box{}, box{}]
     ui.text(value="{v}")
-    row #r(:n=v)
+    row #r(n=&v)
     for var &b = bs {
-        row #p(:n=b.n)
+        row #p(n=&b.n)
     }
 }
 
@@ -111,7 +111,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:1448564b99a5c35c7c91d7d0c14351a2
+sha256:5cc298a537e29614c8de7e054b110550
 {
   "results": [
     {
@@ -165,7 +165,7 @@ sha256:5a333c241040ba62f6c335d0622767a5
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:2befd6d7be3937e90707e3c74ad00024
+sha256:0e7a4d74245438759dfa064c0bc4b90a
 {
   "results": [
     {

@@ -19,7 +19,7 @@ import "sngl:platform/html"
 app {
     var n string = ""
 
-    textarea(:value=n, rows=4)
+    textarea(value=&n, rows=4)
     html.img(src="a.png", width="100", height="50") {}
 }
 
@@ -28,7 +28,7 @@ go.main {
         window {
             var n string = ""
 
-            textarea(:value=n, rows=4)
+            textarea(value=&n, rows=4)
             html.img(src="a.png", width="100", height="50") {}
         }
     }

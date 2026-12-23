@@ -352,7 +352,7 @@ ui.app {
     var idx = 0
 
     ui.vbox {
-        ui.tabs(:selected=idx) {
+        ui.tabs(selected=&idx) {
             ui.tab(label="One") {
                 ui.button(text="one", @click { picked = "one" })
             }

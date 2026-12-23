@@ -33,18 +33,18 @@ func readOr[T any](text string, fallback T) => match var got = json.decode[T](te
     failed => fallback
 }
 
-component stored[T any](text string, :value T) ui.node {
+component stored[T any](text string, value ref[T]) ui.node {
     var last = ""
-    effect(@mount { value = readOr(text, value) })
-    effect(on=value, @update(v) { last = json.encode(v) })
+    effect(@mount { *value = readOr(text, *value) })
+    effect(on=*value, @update(v) { last = json.encode(v) })
     ui.text(value=last)
 }
 
 component shelf ui.node {
     var book = Book{id=0, kind=Kind.paperback}
     var count = 0
-    stored(text=`{"id": 7, "kind": "hard-cover"}`, :value=book)
-    stored(text=`3`, :value=count)
+    stored(text=`{"id": 7, "kind": "hard-cover"}`, value=&book)
+    stored(text=`3`, value=&count)
 }
 
 func testFunctions(t test.Test) {
@@ -64,7 +64,7 @@ component toggled ui.node {
     var shown = true
     var n = 0
     if shown {
-        stored(text=`4`, :value=n)
+        stored(text=`4`, value=&n)
     }
 }
 

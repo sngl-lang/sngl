@@ -35,7 +35,7 @@ func next() string {
 component page ui.node {
     var picked = "a"
 
-    ui.select #pick(:value=picked) {
+    ui.select #pick(value=&picked) {
         ui.choice(label="a", value="a")
         ui.choice(label="b", value="b")
     }

@@ -10,16 +10,16 @@ targets android
 -- app.sngl --
 import android "sngl:platform/android"
 import ui "sngl:ui"
-component dial(:value int) ui.node
+component dial(value ref[int] = 0) ui.node
 
 component dial[android.platform](value) {
-    ui.button(text="{value}", @click { value += 1 })
+    ui.button(text="{value}", @click { *value += 1 })
 }
 
 component page ui.node {
     var n = 0
 
-    dial(:value=n)
+    dial(value=&n)
 }
 
 ui.app {

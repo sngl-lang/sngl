@@ -312,7 +312,7 @@ caller crosses the way a slot child does in `passSlotChildInstances` — a
 value becomes a prop the render rewrites per copy, a handler an event whose
 body stays where it was written, handed the host event's payload, any
 population parameter it reads, and any variable the content binds itself -- a
-loop's, a local -- which nothing binds at the site (`EventDecl.Params`, the
+loop's, a local -- which nothing binds at the site (`Prop.Params`, the
 one event a source declaration cannot spell;
 `testdata/slot_content_handler_reads_its_loop.txtar`). A call reading a population parameter stays in the
 copy, since its arguments name nothing at the site.

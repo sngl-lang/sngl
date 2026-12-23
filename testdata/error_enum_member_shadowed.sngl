@@ -9,7 +9,7 @@ func skip() {}
 
 component field ui.node {
     var search = ""
-    ui.input(:value=search, type=search) // ERROR(check) "search names the var declared in scope, which hides InputType.search: write InputType.search for the member"
+    ui.input(value=&search, type=search) // ERROR(check) "search names the var declared in scope, which hides InputType.search: write InputType.search for the member"
 }
 
 component modes(m Mode) ui.node {

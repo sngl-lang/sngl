@@ -22,7 +22,7 @@ var text = ""
 
 ui.app {
     for var i = [1, 2] {
-        ui.input(:value=text)
+        ui.input(value=&text)
     }
 }
 -- out/go/bubbletea/model.go --

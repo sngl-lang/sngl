@@ -145,7 +145,6 @@ type modelState struct {
 	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
-	__pressing    bool
 	width, height int
 }
 
@@ -164,7 +163,6 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["__focusID"] {
 		m.__focusID = 0
 	}
-	m.__focusSettle()
 	return m
 }
 
@@ -471,39 +469,16 @@ func (m *Model) change__trigger__inst0(value float64) {
 	m.seen = ("picked " + fmt.Sprint(value))
 }
 
-func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return true
-	}
-	return true
-}
-
-func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 0
-	}
-}
-
-func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		m.__focusID = 0
-	}
-}
-
 func (m *Model) __focusNext() {
-	m.__focusStepNext()
+	if m.__focusID == 0 {
+		m.__focusID = 0
+	}
 }
 
 func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
+	if m.__focusID == 0 {
+		m.__focusID = 0
 	}
-	return false
 }
 
 func (m Model) Level() float64 {
@@ -566,17 +541,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
-		case msg.Code == tea.KeyRight && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
+		case msg.Code == tea.KeyRight && m.__focusID == 0:
 			var v__l0 float64 = _sliderStep(m.level, 0.0, 2.0, 0.0, 1.0)
 			m.level = v__l0
 			m.seen = ("picked " + fmt.Sprint(v__l0))
-		case msg.Code == tea.KeyLeft && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
+		case msg.Code == tea.KeyLeft && m.__focusID == 0:
 			var v__l1 float64 = _sliderStep(m.level, 0.0, 2.0, 0.0, -1.0)
 			m.level = v__l1
 			m.seen = ("picked " + fmt.Sprint(v__l1))
 		}
 	}
-	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -584,17 +558,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // as a key pressed on the stop Tab reached is. A stop Tab passes over gives
 // focus back once it is pressed.
 func (m Model) __press(s snglStop) tea.Cmd {
-	prev := [...]int{m.__focusID}
 	m.__focusID = s.slot
-	tabbed := m.__focusShown()
 	var cmd tea.Cmd
 	if s.press {
-		m.__pressing = true
 		_, cmd = m.Update(s.key)
-		m.__pressing = false
-	}
-	if !tabbed {
-		m.__focusID = prev[0]
 	}
 	return cmd
 }
@@ -603,10 +570,8 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) sChange() {
 	prev := m.__focusID
 	m.__focusID = 0
-	m.__pressing = true
 	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyRight})
 	*m = nm.(Model)
-	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
 	_ = cmd
@@ -616,10 +581,8 @@ func (m *Model) sChange() {
 func (m *Model) sClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	m.__pressing = true
 	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
 	*m = nm.(Model)
-	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
 	_ = cmd
@@ -631,7 +594,7 @@ func (m Model) View() tea.View {
 	var contentChildren []string
 	__lt0 := "Level "
 	var content_1 string
-	content_1Focused := (m.__focusID == 0) && m.__focusShown()
+	content_1Focused := (m.__focusID == 0)
 	content_1Prefix := " "
 	if content_1Focused {
 		content_1Prefix = ">"
@@ -4197,7 +4160,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:68a07c7e127eb053bfe0e4f1d5c27845
+pass sha256:37d0bb85700c15a7d14e40d979e2a507
 -- run/go/fyne --
 pass sha256:be52bf6f2ec172dddeed7431bd87e3bd
 -- run/go/gtk4 --

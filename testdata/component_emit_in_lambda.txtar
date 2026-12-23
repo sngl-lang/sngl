@@ -15,7 +15,7 @@ func run(f func()) {
     f()
 }
 
-component chooser(@picked) node {
+component chooser(picked func() = null) node {
     button #pick(text="pick", @click {
         run(func() {
             picked()

@@ -175,15 +175,15 @@ component controls ui.node {
     ui.vbox #root {
         ui.text(value="text")
         ui.button(text="button")
-        ui.checkbox(label="check", :checked=on)
-        ui.radio(:value=fruit, direction=ui.Orientation.horizontal) {
+        ui.checkbox(label="check", checked=&on)
+        ui.radio(value=&fruit, direction=ui.Orientation.horizontal) {
             ui.choice(label="apple", value=Fruit.apple)
             ui.choice(label="banana", value=Fruit.banana)
         }
         ui.input(value="typed")
-        ui.textarea(rows=4, :value=notes)
-        ui.textarea(:value=notes)
-        ui.select(:value=fruit) {
+        ui.textarea(rows=4, value=&notes)
+        ui.textarea(value=&notes)
+        ui.select(value=&fruit) {
             for var f = Fruit {
                 ui.choice(label="{f} fruit", value=f)
             }
@@ -198,13 +198,13 @@ component controls ui.node {
             ui.text(value="y")
         }
         ui.link(text="link", href="https://example.com")
-        ui.tree(:selected=node, expanded=[0]) {
+        ui.tree(selected=&node, expanded=[0]) {
             ui.treeItem(label="src") {
                 ui.treeItem(label="main.sngl")
             }
             ui.treeItem(label="README")
         }
-        ui.datepicker(:value=day)
+        ui.datepicker(value=&day)
         draw.canvas(width=64px, height=32px) {
             draw.rect(x=0.0, y=0.0, w=10.0, h=10.0)
         }
@@ -232,7 +232,7 @@ component panels ui.node {
     var ends = 0
     var rows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     ui.vbox #root {
-        ui.tabs(:selected=idx) {
+        ui.tabs(selected=&idx) {
             ui.tab(label="One") {
                 ui.text(value="first panel")
             }
@@ -1048,7 +1048,7 @@ int peek_lbutton(HWND any, const char *text) {
 	return 1;
 }
 -- testrun/win32/c/app.sngl/controls/1 --
-sha256:2ba9fd0c7c933f59f4d2469c8d83be0e
+sha256:38749198c387981fd8c472d61ad76d10
 {
   "results": [
     {
@@ -1058,7 +1058,7 @@ sha256:2ba9fd0c7c933f59f4d2469c8d83be0e
   ]
 }
 -- testrun/win32/c/app.sngl/controls/2 --
-sha256:edd099ef2df2fdda484c97b22ae6e233
+sha256:d4e74923268ac43b0ee1e1a83049c7b1
 {
   "results": [
     {
@@ -1148,7 +1148,7 @@ sha256:e9c0bc2091bca033ae53098ba39dc822
   ]
 }
 -- testrun/win32/go/app.sngl/controls/1 --
-sha256:7c370c8ae395d994cbedf30746f1d759
+sha256:fac9f7639156b24ddbc8fff5783e3553
 {
   "results": [
     {
@@ -1158,7 +1158,7 @@ sha256:7c370c8ae395d994cbedf30746f1d759
   ]
 }
 -- testrun/win32/go/app.sngl/controls/2 --
-sha256:06e7035fea2c6845df7ece7f9cddc78a
+sha256:35247f0f6797fd93a9a915c6c8f4c1e4
 {
   "results": [
     {
@@ -1178,7 +1178,7 @@ sha256:ebb55c77f9f63615735c2ea9f88ca6d7
   ]
 }
 -- testrun/win32/go/app.sngl/grids/2 --
-sha256:9f0d4b4b1663b0fe0a7599bb3d0b0e16
+sha256:e8f2fad4c05f100756bc7854c50d8b90
 {
   "results": [
     {
@@ -1198,7 +1198,7 @@ sha256:fd0fa5b53ca4e4eaeb38a7894642aca8
   ]
 }
 -- testrun/win32/go/app.sngl/lines/2 --
-sha256:cb89fe0a2b4610efe27e0679c1cafc72
+sha256:d586d1704bb984b9c699274a67c6962d
 {
   "results": [
     {
@@ -1208,7 +1208,7 @@ sha256:cb89fe0a2b4610efe27e0679c1cafc72
   ]
 }
 -- testrun/win32/go/app.sngl/panels/1 --
-sha256:420286ec98299e4d8f1f23307b3fbcbe
+sha256:77091cf148a45e890cd916af53528b6f
 {
   "results": [
     {
@@ -1218,7 +1218,7 @@ sha256:420286ec98299e4d8f1f23307b3fbcbe
   ]
 }
 -- testrun/win32/go/app.sngl/panels/2 --
-sha256:6685e98eee52e4e7ba3024440ae1c925
+sha256:3cdb46681bd2f7cdaf0776262b425fb7
 {
   "results": [
     {
@@ -1238,7 +1238,7 @@ sha256:416750e7d39344c844a86bf5e97fd53c
   ]
 }
 -- testrun/win32/go/app.sngl/presses/2 --
-sha256:0f586cfe48d7f4185c704d51541b802b
+sha256:4b3167a7efb4df05a2f1ecc586414ade
 {
   "results": [
     {

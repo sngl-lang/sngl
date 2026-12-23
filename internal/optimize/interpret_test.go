@@ -301,7 +301,7 @@ func textValuesInMain(t *testing.T, pkg *ir.Package) []string {
 		if !ok {
 			continue
 		}
-		for _, p := range ni.Props {
+		for p := range ni.ValueProps() {
 			if p.Name != "value" {
 				continue
 			}

@@ -41,6 +41,9 @@ func (c *checker) typeFromInit(declared *ir.Type, init ir.Expr, at ast.Pos) *ir.
 	if t.Kind == ir.TypeVoid || declared.Kind != ir.TypeInvalid {
 		return declared
 	}
+	if c.refuseHeldRef(init, t, at) {
+		return TypInvalid
+	}
 	return c.inferredType(t, at)
 }
 

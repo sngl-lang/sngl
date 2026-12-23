@@ -8,7 +8,7 @@
 import . "sngl:test"
 import ui "sngl:ui"
 
-component action(label string, @run(), @pick(n int)) action
+component action(label string, run func() = null, pick func(n int) = null) action
 
 component bar(actions ...component action) ui.node {
     for var a = actions {

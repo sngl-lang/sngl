@@ -138,8 +138,8 @@ func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.
 		// whose loops are these: each handler reads the key it was handed
 		// into its local, which routes these cells too.
 		if keyedByCopy(n) {
-			for i := range n.Handlers {
-				fn := n.Handlers[i].Func
+			for h := range n.Handlers() {
+				fn := h.Func()
 				if fn == nil {
 					continue
 				}
@@ -149,7 +149,7 @@ func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.
 					return &ir.Ident{Name: local.Name, Type: local.Type, Sym: ir.SymRef(local), Synthesized: true}
 				}
 				block = keyPartsFrom(rec.pkg, block, loops, keyOf)
-				block = rec.bind(n, n.Handlers[i].Name, block, loops, keyOf)
+				block = rec.bind(n, h.Name, block, loops, keyOf)
 				fn.Block = nil
 				held = append(held, func() { fn.Block = block })
 			}
@@ -157,8 +157,8 @@ func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.
 		}
 		on := effectKeyExpr(n)
 		if on == nil {
-			for _, h := range n.Handlers {
-				if h.Func != nil && len(h.Func.Params) > 0 {
+			for h := range n.Handlers() {
+				if len(h.Func().Params) > 0 {
 					err = fmt.Errorf("%s: an effect in a component built once per copy of a loop reads that component's state, and its @%s takes a parameter with no `on` to fill it; drop the parameter", at, h.Name)
 					return ir.SkipAll
 				}
@@ -176,18 +176,14 @@ func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.
 				{Name: "copy", Value: key},
 				{Name: ir.EffectOn, Value: on},
 			}}
-			n.Props = slices.DeleteFunc(n.Props, func(a ir.Arg) bool { return a.Name == ir.EffectOn })
+			n.Props = slices.DeleteFunc(n.Props, func(a ir.Arg) bool { return !a.Event && a.Name == ir.EffectOn })
 			if len(n.TypeArgs) > 0 {
 				n.TypeArgs = slices.Clone(n.TypeArgs)
 				n.TypeArgs[0] = keyType
 			}
 		}
 		n.Props = append(n.Props, ir.Arg{Name: ir.EffectOn, Value: key})
-		for i := range n.Handlers {
-			h := &n.Handlers[i]
-			if h.Func == nil {
-				continue
-			}
+		for h := range n.Handlers() {
 			param := &ir.Param{Name: "__copy", Type: keyType}
 			// The halves are read into locals where the handler starts: the
 			// key is what the settle hands it now, and a mount that waits
@@ -207,13 +203,13 @@ func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.
 			var was *ir.Param
 			var onOf func() ir.Expr
 			if on != nil {
-				if len(h.Func.Params) > 0 {
-					was = h.Func.Params[0]
+				if len(h.Func().Params) > 0 {
+					was = h.Func().Params[0]
 					onOf = local(was.Name, was.Type, &ir.Select{Type: was.Type, Operand: paramIdent(param), Field: ir.EffectOn})
 				}
 			}
-			h.Func.Params = []*ir.Param{param}
-			block := rewriteCells(rec.pkg, h.Func.Block, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
+			h.Func().Params = []*ir.Param{param}
+			block := rewriteCells(rec.pkg, h.Func().Block, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
 			block = keyPartsFrom(rec.pkg, block, loops, copyOf)
 			block = rec.bind(n, h.Name, block, loops, copyOf)
 			if was != nil {
@@ -225,7 +221,7 @@ func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.
 				}).stmts(block)
 			}
 			block = append(entry, block...)
-			fn := h.Func
+			fn := h.Func()
 			fn.Block = nil
 			held = append(held, func() { fn.Block = block })
 		}
@@ -273,11 +269,8 @@ func dropUnreadCopyKeys(pkg *ir.Package, stmts []ir.Stmt) {
 		if !ok || !isEffectNode(pkg, n) || !keyedByCopy(n) {
 			return nil
 		}
-		for _, h := range n.Handlers {
-			if h.Func == nil {
-				continue
-			}
-			block := h.Func.Block
+		for h := range n.Handlers() {
+			block := h.Func().Block
 			for i := 0; i < len(block); {
 				lv, ok := block[i].(*ir.LocalVar)
 				if !ok || lv.Sym == nil || !lv.Sym.Synthesized {
@@ -289,7 +282,7 @@ func dropUnreadCopyKeys(pkg *ir.Package, stmts []ir.Stmt) {
 				}
 				block = slices.Delete(slices.Clone(block), i, i+1)
 			}
-			h.Func.Block = block
+			h.Func().Block = block
 		}
 		return nil
 	})
@@ -297,8 +290,8 @@ func dropUnreadCopyKeys(pkg *ir.Package, stmts []ir.Stmt) {
 
 // keyedByCopy reports whether a splice already keyed n's handlers by the copy.
 func keyedByCopy(n *ir.NodeInst) bool {
-	for _, h := range n.Handlers {
-		if h.Func != nil && copyKeyLocal(h.Func) != nil {
+	for h := range n.Handlers() {
+		if copyKeyLocal(h.Func()) != nil {
 			return true
 		}
 	}
@@ -424,11 +417,11 @@ func (rec *loopRecorders) record(n *ir.NodeInst, loops []*ir.For) *loopRecord {
 	def := &ir.StructDef{Anon: true, Fields: []*ir.StructField{{Name: "copy", Type: ir.TypString}}}
 	inits := []ir.FieldInit{{Name: "copy", Value: CopyIdentity(loops)}}
 	r := &loopRecord{}
-	for _, h := range n.Handlers {
-		if h.Func == nil || h.Name != ir.EffectUnmount {
+	for h := range n.Handlers() {
+		if h.Name != ir.EffectUnmount {
 			continue
 		}
-		replaceCopyReads(rec.pkg, deepCloneStmts(h.Func.Block), loops, func(k string, e ir.Expr) ir.Expr {
+		replaceCopyReads(rec.pkg, deepCloneStmts(h.Func().Block), loops, func(k string, e ir.Expr) ir.Expr {
 			if !slices.Contains(r.reads, k) {
 				name := fmt.Sprintf("v%d", len(r.reads))
 				r.reads = append(r.reads, k)
@@ -444,13 +437,13 @@ func (rec *loopRecorders) record(n *ir.NodeInst, loops []*ir.For) *loopRecord {
 	param := &ir.Param{Name: "__rendered", Type: r.key}
 	recorder := &ir.NodeInst{Name: n.Name, Component: ir.RefTo(rec.effect), Props: []ir.Arg{
 		{Name: ir.EffectOn, Value: &ir.StructLit{Type: r.key, Def: ir.RefTo(def), Fields: inits}},
-	}, Handlers: []ir.EventHandler{{Name: ir.EffectMount, Func: &ir.Func{Pkg: rec.pkg, Params: []*ir.Param{param}, Block: []ir.Stmt{
-		&ir.Assign{
-			Target: &ir.Index{Type: r.key, Operand: cellIdent(r.cell), Idx: &ir.Select{Type: ir.TypString, Operand: paramIdent(param), Field: "copy"}},
-			Op:     ast.AssignSet,
-			Value:  paramIdent(param),
-		},
-	}}}}}
+		ir.Handle(ir.EffectMount, &ir.Func{Pkg: rec.pkg, Params: []*ir.Param{param}, Block: []ir.Stmt{
+			&ir.Assign{
+				Target: &ir.Index{Type: r.key, Operand: cellIdent(r.cell), Idx: &ir.Select{Type: ir.TypString, Operand: paramIdent(param), Field: "copy"}},
+				Op:     ast.AssignSet,
+				Value:  paramIdent(param),
+			},
+		}})}}
 	if rec.held == nil {
 		rec.held, rec.before = map[*ir.NodeInst]*loopRecord{}, map[*ir.NodeInst]*ir.NodeInst{}
 	}
@@ -698,11 +691,8 @@ func loopVarsFrom(pkg *ir.Package, block []ir.Stmt, loops []*ir.For, key func() 
 // cell, directly or through a func handed the key.
 func handlersTouchCells(pkg *ir.Package, n *ir.NodeInst, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param) bool {
 	touches := false
-	for _, h := range n.Handlers {
-		if h.Func == nil {
-			continue
-		}
-		_ = ir.Walk(h.Func.Block, func(nd ir.Node) error {
+	for h := range n.Handlers() {
+		_ = ir.Walk(h.Func().Block, func(nd ir.Node) error {
 			switch x := nd.(type) {
 			case *ir.Ident:
 				if v, ok := x.Sym.In(pkg).(*ir.Var); ok && cells[v] != nil {
@@ -727,9 +717,12 @@ func handlersTouchCells(pkg *ir.Package, n *ir.NodeInst, cells map[*ir.Var]ir.Ex
 // substituted into the handler as that variable, which the settle running it
 // does not bind.
 func handlersReadLoops(pkg *ir.Package, n *ir.NodeInst, loops []*ir.For) bool {
-	return slices.ContainsFunc(n.Handlers, func(h ir.EventHandler) bool {
-		return h.Func != nil && len(loopVarsRead(pkg, h.Func.Block, loops)) > 0
-	})
+	for h := range n.Handlers() {
+		if len(loopVarsRead(pkg, h.Func().Block, loops)) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // passLoopVars hands each func the loop variables it reads as parameters.

@@ -33,7 +33,7 @@ func run(f func()) {
 
 func applied(f func() int) => f()
 
-component inner(@fired) node {
+component inner(fired func() = null) node {
     var ran = 0
 
     func go() {

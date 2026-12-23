@@ -141,8 +141,8 @@ type Call struct {
 	// either ErrorHandler (per-call), or the nearest enclosing
 	// errorBoundary, or the enclosing window's @error. Mode selects the
 	// callsite lowering form.
-	ErrorHandler    *EventHandler
-	ResolvedHandler *EventHandler
+	ErrorHandler    *Func
+	ResolvedHandler *Func
 	ErrorMode       ErrorMode
 }
 
@@ -222,7 +222,7 @@ const (
 
 // CatchingHandler is the handler a raise leaving this call is caught by at
 // the call site, or nil where it leaves the call site uncaught.
-func CatchingHandler(call *Call) *EventHandler {
+func CatchingHandler(call *Call) *Func {
 	switch call.ErrorMode {
 	case ErrorPerCall:
 		return call.ErrorHandler

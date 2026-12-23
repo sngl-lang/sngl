@@ -8,7 +8,7 @@ close is the host's: ctrl+c on bubbletea, the system back at the root on
 android. It is reported as `visible = false`, then `@closed` runs, and the
 program ends only when the window is still off screen after that -- so the
 handler here keeps it open twice by calling `main.open()`, which writes
-`shown`, the var `:visible` binds. `main.close()` takes it off screen without
+`shown`, the var `visible` binds. `main.close()` takes it off screen without
 ending anything: a hidden window renders nothing.
 
 deny out/go/bubbletea/model.go `case msg\.Code == 'c' && msg\.Mod == tea\.ModCtrl:\n\s*return m, tea\.Quit` -- ctrl+c is the window's close, reported before anything quits
@@ -26,7 +26,7 @@ var (
 )
 
 component shell ui.surface {
-    ui.window #main(title="Main", :visible=shown, @closed {
+    ui.window #main(title="Main", visible=&shown, @closed {
         closes += 1
         if closes < 3 {
             main.open()

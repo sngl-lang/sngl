@@ -68,6 +68,7 @@ func funcValue(fn *ir.Func, env *Env) *LambdaValue {
 // A call snapshots the scope the lambda closed over, which writes that scope
 // (Snapshot): a lambda is called on the goroutine its env belongs to.
 func (lv *LambdaValue) Call(args []any) (any, error) {
+	defer lv.env.enterMountCopy()()
 	ended := lv.env.ended
 	if ended {
 		for o := lv.env.origin; o != nil; o = o.origin {
@@ -504,7 +505,7 @@ type Env struct {
 	// the pair into a flag and a conditional. `sngl test` on the `none`
 	// platform runs the checked IR without lowering, the same reason the
 	// interpreter honors For.Else itself, so it answers the question here.
-	caught map[*ir.EventHandler]bool
+	caught map[*ir.Func]bool
 	viewAt string
 	// inst is the instantiation this component scope was entered through, or
 	// nil at the root and for the children-less call form. It is what an emit
@@ -1470,12 +1471,12 @@ func (env *Env) findVarOwner(sym ir.Symbol) *Env {
 // registerBoundary notes that a boundary with a fallback renders in this
 // scope, so a raise reaching its handler has somewhere to record that it did.
 // Idempotent: a re-render must not forget that the boundary already caught.
-func (env *Env) registerBoundary(h *ir.EventHandler) {
+func (env *Env) registerBoundary(h *ir.Func) {
 	if h == nil {
 		return
 	}
 	if env.caught == nil {
-		env.caught = map[*ir.EventHandler]bool{}
+		env.caught = map[*ir.Func]bool{}
 	}
 	if _, ok := env.caught[h]; !ok {
 		env.caught[h] = false
@@ -1484,7 +1485,7 @@ func (env *Env) registerBoundary(h *ir.EventHandler) {
 
 // markCaught records that h's boundary caught, in the scope that rendered it.
 // The raise runs in that scope or one nested inside it, so the walk is up.
-func (env *Env) markCaught(h *ir.EventHandler) {
+func (env *Env) markCaught(h *ir.Func) {
 	if h == nil {
 		return
 	}
@@ -1498,7 +1499,7 @@ func (env *Env) markCaught(h *ir.EventHandler) {
 }
 
 // hasCaught reports whether h's boundary has caught in this scope.
-func (env *Env) hasCaught(h *ir.EventHandler) bool {
+func (env *Env) hasCaught(h *ir.Func) bool {
 	for e := env; e != nil; e = e.parent {
 		if v, ok := e.caught[h]; ok {
 			return v
@@ -1925,6 +1926,10 @@ func (env *Env) evalBinary(e *ir.Binary) (any, error) {
 	if sel, path, present, ok := ir.NullTestedCopy(e); ok && len(path) > 0 {
 		return env.copyNullTest(sel, path, present)
 	}
+	if event, present, ok := ir.NullTestedEvent(e); ok {
+		given, err := env.eventGiven(event.Name)
+		return given == present, err
+	}
 	left, err := env.Eval(e.Left)
 	if err != nil {
 		return nil, err
@@ -2274,6 +2279,13 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 				return nil, err
 			}
 			return env.callElsewhere(lv, args)
+		}
+		// Calling null does nothing, and gives the result type's zero.
+		if t := call.Callee.ExprType(); v == nil && t != nil && t.Kind == ir.TypeFunc && t.Sig != nil {
+			if _, err := env.evalCallArgs(call.Args); err != nil {
+				return nil, err
+			}
+			return env.zeroOf(t.Sig.Return)
 		}
 	}
 	return nil, fmt.Errorf("cannot call unresolved expression")
@@ -3651,9 +3663,9 @@ func (env *Env) runTrigger(m map[string]any, n *Node, fn *ir.Func, args func() (
 	// The test hands the event's arguments, by position; the override
 	// selected some of the event's parameters, by name.
 	at := map[string]int{}
-	for _, e := range n.Component.Events {
+	for e := range n.Component.Events() {
 		if e.Name == fn.Trigger {
-			for i, p := range e.Params {
+			for i, p := range e.Params() {
 				at[p.Name] = i
 			}
 		}

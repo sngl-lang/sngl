@@ -1,11 +1,10 @@
-// An event declares its parameters as a function declares its own, so a list
-// of one is written as a function's is. `@change T`, the type with no parens
-// and no name, was a shorthand for that list, and is refused naming it.
+// An event is declared as the func parameter it is, `change func(v string) =
+// null`: `@` marks a handler, never a declaration.
 
 import . "sngl:ui"
 
 component picker(
-    @change string, // ERROR(parse) "event \"change\" declares its parameters as a function does: @change(v string)"
+    @change string, // ERROR(parse) "unexpected \"@\""
 ) node {}
 
 app {

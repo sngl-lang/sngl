@@ -29,7 +29,7 @@ component app ui.surface {
             ui.input #address(
                 placeholder = "cog.example.com",
                 type = url,
-                :value = server,
+                value = &server,
                 @change(v) { heard = heard + "[change " + v + "]" },
                 @focus { heard = heard + "[focus]" },
                 @blur { heard = heard + "[blur]" },
@@ -38,7 +38,7 @@ component app ui.surface {
                     submitted += 1
                 },
             )
-            ui.input #pin(:value=code, type=number, maxLength=4)
+            ui.input #pin(value=&code, type=number, maxLength=4)
         }
     }
 }
