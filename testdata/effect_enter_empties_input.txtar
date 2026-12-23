@@ -1,11 +1,9 @@
-An input under an `if` empties its value each time it appears. A test build
-reads that value nowhere, so the write goes, and with it the test of whether
-the position is new: Go refuses a local that is only stored to.
+An input under an `if` empties its value each time it appears. Nothing the
+program wrote reads the value, but the widget is set from it, so the write
+stays and with it the test of whether the position is new.
 
 targets bubbletea
 run bubbletea
-
-deny * `_fresh` -- whether the position is new decides nothing
 
 -- app.sngl --
 import "sngl:test"
@@ -69,6 +67,7 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	shown               bool
+	value               string
 	__effect0_live      []bool
 	__effect0_desired   []bool
 	__effects0_settling bool
@@ -91,6 +90,9 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["shown"] {
 		m.shown = true
 	}
+	if !preset["value"] {
+		m.value = ""
+	}
 	if !preset["__effect0_live"] {
 		m.__effect0_live = []bool{}
 	}
@@ -108,6 +110,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 	}
 	m.widget0 = textinput.New()
 	m.widget0.Placeholder = "type here"
+	m.widget0.SetValue(m.value)
 	m.resizeWidgets()
 	m.__focusSettle()
 	m.__syncFocus()
@@ -130,6 +133,13 @@ func (m *Model) resizeWidgets() {
 func (m *Model) __effect0_enter() {
 	m.__effect0_desired = []bool{}
 	if m.shown {
+		__effect0_fresh := true
+		if len(m.__effect0_desired) < len(m.__effect0_live) {
+			__effect0_fresh = m.__effect0_live[len(m.__effect0_desired)] != true
+		}
+		if __effect0_fresh {
+			m.value = ""
+		}
 		m.__effect0_desired = append(m.__effect0_desired, true)
 	}
 	m.__effect0_live = m.__effect0_desired
@@ -235,6 +245,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.__focusID == 1 {
 		m.widget0, cmd = m.widget0.Update(msg)
 		cmds = append(cmds, cmd)
+		m.value = m.widget0.Value()
 	}
 	if m.__focusSettle() {
 		m.__syncFocus()
@@ -296,11 +307,13 @@ func (m *Model) fieldPresent() bool {
 // fieldInput puts v in the #field widget; for tests.
 func (m *Model) fieldInput(v string) {
 	m.widget0.SetValue(v)
+	m.value = m.widget0.Value()
 }
 
 // fieldChange puts v in the #field widget; for tests.
 func (m *Model) fieldChange(v string) {
 	m.widget0.SetValue(v)
+	m.value = m.widget0.Value()
 }
 
 func (m Model) View() tea.View {
@@ -367,4 +380,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:f188c2f17d7133d2864db02a97257b9c
+pass sha256:937afa1949d9dcce0400af6b850d8416

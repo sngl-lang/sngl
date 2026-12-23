@@ -467,3 +467,8 @@ bubbletea, re-checked against d254ab750.
 - **html's and fyne's `ui.drawer` is always open.** Neither override reads
   `open`, nor `side` and `size`: showcase's drawer covers the left of the page
   from the start, and its Close does nothing. gtk4 and win32 bind `open`.
+- **A test cannot read an unbound two-way prop of a node under an `if`.**
+  With `if shown { ui.input #field }`, `*c.field.value` inside
+  `if c.field != null` runs on the interpreter; bubbletea calls a
+  `fieldReadValue` nothing writes, fyne names a bare `value`, and html reads
+  `value` off undefined. The same read of an input that is always there works.
