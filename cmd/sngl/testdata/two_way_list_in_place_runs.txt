@@ -20,6 +20,10 @@
 # before. A local held the first, and what followed it wrote over the call's
 # or changed the local alone. waits.sngl has another handler write while one
 # waits.
+#
+# deep.sngl and deepmap.sngl push onto a list in an element of a list, and in a
+# map's entry, in a field of the prop: android called `add` on a read-only List,
+# and C handed the push a const entry.
 
 sngl test --platform=none app.sngl
 stdout '^ok +4 tests, 0 failures$'
@@ -121,6 +125,54 @@ sngl test --platform=gtk4 waits.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 sngl test --platform=android waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=win32 deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --target cgtk4 deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=win32 deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --target cgtk4 deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android deepmap.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
@@ -555,6 +607,98 @@ func testAWaitLosesNoWrite(t test.Test, c page) {
 ui.app {
     page()
 }
+-- deep.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct leaf {
+    xs list[int]
+}
+
+struct tree {
+    ks list[leaf]
+}
+
+component row(:t tree) ui.node {
+    var taps = 0
+    ui.button #a(text="{taps}", @click {
+        t.ks[0].xs.push(7)
+        taps += 1
+    })
+}
+
+component page ui.node {
+    var ts = [tree{ks=[leaf{xs=[1]}]}]
+    ui.text(value="{ts.length()}")
+    for var &b = ts {
+        row #r(:t=b)
+    }
+}
+
+func testDeep(t test.Test, c page) {
+    c.r[0].a.click()
+    t.assert(c.ts[0].ks[0].xs == [1, 7])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- deepmap.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct leaf {
+    xs list[int]
+}
+
+struct tree {
+    ks map[string, leaf]
+}
+
+component row(:t tree) ui.node {
+    var taps = 0
+    ui.button #a(text="{taps}", @click {
+        t.ks["a"].xs.push(7)
+        taps += 1
+    })
+}
+
+component page ui.node {
+    var ts = [tree{ks={a=leaf{xs=[1]}}}]
+    ui.text(value="{ts.length()}")
+    for var &b = ts {
+        row #r(:t=b)
+    }
+}
+
+func testDeep(t test.Test, c page) {
+    c.r[0].a.click()
+    t.assert(c.ts[0].ks["a"].xs == [1, 7])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
 -- testrun/android/kotlin/app.sngl/page/1 --
 sha256:572b753f47f45534ac809d7196c3a6b2
 {
@@ -577,6 +721,26 @@ sha256:572b753f47f45534ac809d7196c3a6b2
     }
   ]
 }
+-- testrun/android/kotlin/deep.sngl/page/1 --
+sha256:08180da5b833996941d112a7e25e612c
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/deepmap.sngl/page/1 --
+sha256:c1439aa5062a9ff691c8d2942da06831
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/android/kotlin/heard.sngl/page/1 --
 sha256:642ed831c39f5864bcbd4521d862505f
 {
@@ -588,7 +752,7 @@ sha256:642ed831c39f5864bcbd4521d862505f
   ]
 }
 -- testrun/android/kotlin/order.sngl/page/1 --
-sha256:88874b6e2a4e36cf351c12101545f774
+sha256:04835124347149f8c740945866e508c1
 {
   "results": [
     {
@@ -648,7 +812,7 @@ sha256:8618a238ebc3dc2400df0228fa52b3ca
   ]
 }
 -- testrun/android/kotlin/waits.sngl/page/1 --
-sha256:ee1da38142b12970d6efe86c97fb8bed
+sha256:a3a8b839890152c14d7f82513e9a2f31
 {
   "results": [
     {
@@ -675,6 +839,26 @@ sha256:a3565a578f30dfca2d6039779e2d9bb8
     },
     {
       "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/deep.sngl/page/1 --
+sha256:d4bc707f0649b5d22a45076418556212
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/deepmap.sngl/page/1 --
+sha256:a08778f7a7ac55c156abff6762f2e225
+{
+  "results": [
+    {
+      "Desc": "Deep",
       "Passed": true
     }
   ]
@@ -781,6 +965,26 @@ sha256:392f4fe7bf4bdcde5c57e160db7d282a
     }
   ]
 }
+-- testrun/fyne/go/deep.sngl/page/1 --
+sha256:a4cdf99e462a6e2eae61c7ccb5b2c288
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/deepmap.sngl/page/1 --
+sha256:e6d2f9c234a1eb213ab457bed1ea2d5d
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/heard.sngl/page/1 --
 sha256:9928a63febe6ced10707a7959a4dada1
 {
@@ -862,7 +1066,7 @@ sha256:a0f3e6895568689cf44a0f2ab9cd8ed8
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:8c078181861d3848c9596efcf470d516
+sha256:ea6266003dd90cced0ab8645fdc8829a
 {
   "results": [
     {
@@ -883,8 +1087,28 @@ sha256:8c078181861d3848c9596efcf470d516
     }
   ]
 }
+-- testrun/gtk4/c/deep.sngl/page/1 --
+sha256:346e451118dcdf7292a004c39bee4de8
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/deepmap.sngl/page/1 --
+sha256:825c011c5dd2adff5b22e18b8bb6808d
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/c/order.sngl/page/1 --
-sha256:629ac72718bd961d4629275697ff9754
+sha256:7de019cf62ff20ac4bad365529fad271
 {
   "results": [
     {
@@ -951,6 +1175,26 @@ sha256:57f75ae9808ca99a52db675c8fb6689e
     },
     {
       "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/deep.sngl/page/1 --
+sha256:f180233fb2f32bac7b679aecb85ab96d
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/deepmap.sngl/page/1 --
+sha256:e7e3138b9673a0a2e40cbc86537f2928
+{
+  "results": [
+    {
+      "Desc": "Deep",
       "Passed": true
     }
   ]
@@ -1057,6 +1301,26 @@ sha256:ed11239f0a340e7b893f3fb19ad8cd79
     }
   ]
 }
+-- testrun/html/none/deep.sngl/page/1 --
+sha256:23aece90a1fbf96c20506326c725e1e5
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/deepmap.sngl/page/1 --
+sha256:1b8c2e880ead5ab5191b84b61f01edb7
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/heard.sngl/page/1 --
 sha256:e308bea9f937b2411599753443f02c6d
 {
@@ -1155,6 +1419,26 @@ sha256:97858b22878b4fb07e87586a47321142
     },
     {
       "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/deep.sngl/page/1 --
+sha256:1a3338c8075655687da2cf15d9fd4e2e
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/deepmap.sngl/page/1 --
+sha256:428c58a63bf2c3cac3792940c838d19c
+{
+  "results": [
+    {
+      "Desc": "Deep",
       "Passed": true
     }
   ]

@@ -694,6 +694,10 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 	}
 	var e ir.Expr = sel
 	for {
+		if idx, ok := e.(*ir.Index); ok && innerList(idx) {
+			e = idx.Operand
+			continue
+		}
 		s, ok := e.(*ir.Select)
 		if !ok {
 			break
