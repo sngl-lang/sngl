@@ -1262,13 +1262,13 @@ func jsBuiltinMethodFromArgs(qualName string, argExprs []string) string {
 		// Wrapper params: (key, args, __ctx_locale). The key doubles as the
 		// inlined template.
 		if len(argExprs) >= 3 {
-			return "i18n.translate(" + a(2) + ", " + a(0) + ", " + a(0) + ", " + a(1) + ")"
+			return translateCall(a(2), a(0), a(0), a(1))
 		}
 		return "i18n.getTranslator().tr(" + a(0) + ", " + a(0) + ", " + a(1) + ")"
 	case "i18n.trInline":
 		// Wrapper params: (key, inlinedTemplate, args, __ctx_locale).
 		if len(argExprs) >= 4 {
-			return "i18n.translate(" + a(3) + ", " + a(0) + ", " + a(1) + ", " + a(2) + ")"
+			return translateCall(a(3), a(0), a(1), a(2))
 		}
 		return "i18n.getTranslator().tr(" + a(0) + ", " + a(1) + ", " + a(2) + ")"
 	case "i18n.format":

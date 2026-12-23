@@ -1,6 +1,9 @@
 package golang
 
 import (
+	"cmp"
+	"strings"
+
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/ir"
 )
@@ -55,13 +58,13 @@ func goBuiltinMethodFromArgs(qualName string, argExprs []string) string {
 	case "i18n.tr":
 		// Wrapper params: (key, args, __ctx_locale).
 		if len(argExprs) >= 3 {
-			return "i18n.Translate(" + a(2) + ", " + a(0) + ", \"\", " + a(1) + ")"
+			return translateCall(a(2), a(0), a(0), a(1))
 		}
 		return "i18n.GetTranslator().Tr(" + a(0) + ", " + a(0) + ", " + a(1) + ")"
 	case "i18n.trInline":
 		// Wrapper params: (key, inlinedTemplate, args, __ctx_locale).
 		if len(argExprs) >= 4 {
-			return "i18n.Translate(" + a(3) + ", " + a(0) + ", " + a(1) + ", " + a(2) + ")"
+			return translateCall(a(3), a(0), a(1), a(2))
 		}
 		return "i18n.GetTranslator().Tr(" + a(0) + ", " + a(1) + ", " + a(2) + ")"
 	case "i18n.format":
@@ -117,6 +120,30 @@ func goBuiltinMethodFromArgs(qualName string, argExprs []string) string {
 		return "i18n.DefaultLocale()"
 	}
 	return ""
+}
+
+// translateCall is the runtime's translation of key. The template is left out
+// where it is the key, the locale where it is the process's, and the
+// arguments where there are none.
+func translateCall(locale, key, template, args string) string {
+	if args == "map[string]any{}" {
+		args = ""
+	}
+	given := []string{key}
+	name := "Tr"
+	if template != key {
+		name = "Translate"
+		given = []string{locale, key, template, cmp.Or(args, "nil")}
+	} else {
+		if locale != "i18n.DefaultLocale()" {
+			name = "TrIn"
+			given = []string{locale, key}
+		}
+		if args != "" {
+			given = append(given, args)
+		}
+	}
+	return "i18n." + name + "(" + strings.Join(given, ", ") + ")"
 }
 
 // i18nPluralKeyGoName maps a SNGL plural-category name (zero, one, …, other) to

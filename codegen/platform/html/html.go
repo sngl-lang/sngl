@@ -1497,20 +1497,10 @@ func (g *htmlGen) generate() (string, error) {
 
 	sharedTags, script := g.linkSharedConsts(pruneDecls(scriptBuf.String()))
 
-	// The i18n runtime is prepended as an IIFE so the generated calls resolve
-	// without forcing the main script through a separate esbuild pass.
 	if g.usesI18n && strings.TrimSpace(script) != "" {
-		snippet, err := i18nRuntimeSnippet()
-		if err != nil {
-			return "", fmt.Errorf("i18n runtime bundle: %w", err)
-		}
 		var preamble strings.Builder
-		// Manifest init runs before getTranslator() is first called.
-		if manifestJS := g.i18nManifest(); manifestJS != "" {
-			preamble.WriteString(manifestJS)
-		}
-		preamble.WriteString(snippet)
-		preamble.WriteString("\n")
+		fmt.Fprintf(&preamble, "import * as i18n from %q;\n", i18nModule)
+		preamble.WriteString(g.i18nManifest())
 		// A test module is bundled beside the page, so a test body calling
 		// i18n itself -- an i18n call the optimizer inlined into it -- finds
 		// the runtime on window, as it finds the page's functions.
@@ -1549,6 +1539,11 @@ func (g *htmlGen) generate() (string, error) {
 		bundled, err := g.bundleScript(preludeBuf.String() + script)
 		if err != nil {
 			return "", err
+		}
+		// esbuild marks each `new Map()` it could drop. A script or a module of
+		// the program's may hold the mark as text.
+		if !g.maps && len(g.ctx.NativeImports) == 0 && !strings.Contains(script, pureMark) {
+			bundled = strings.ReplaceAll(bundled, pureMark, "")
 		}
 		script = bundled
 		b.WriteString("\n")

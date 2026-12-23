@@ -1811,7 +1811,9 @@ const component shapes.rect[platform](x, y, w, h, style) {
             // A rectangle has corners, so lineJoin is its to honor. No
             // lineCap: the path closes, so there are no ends for one to shape
             // -- which is also why circle and ellipse set neither.
-            e.ctx.lineJoin = string(style.lineJoin)
+            if style.lineJoin != shapes.LineJoin.miter {
+                e.ctx.lineJoin = string(style.lineJoin)
+            }
             e.ctx.strokeRect(x, y, w, h)
         }
         e.ctx.restore()
@@ -1842,8 +1844,12 @@ const component shapes.line[platform](x1, y1, x2, y2, style) {
         e.ctx.save()
         e.ctx.strokeStyle = cssColor(style.stroke)
         e.ctx.lineWidth = style.strokeWidth
-        e.ctx.lineCap = string(style.lineCap)
-        e.ctx.lineJoin = string(style.lineJoin)
+        if style.lineCap != shapes.LineCap.butt {
+            e.ctx.lineCap = string(style.lineCap)
+        }
+        if style.lineJoin != shapes.LineJoin.miter {
+            e.ctx.lineJoin = string(style.lineJoin)
+        }
         e.ctx.beginPath()
         e.ctx.moveTo(x1, y1)
         e.ctx.lineTo(x2, y2)
@@ -1856,8 +1862,12 @@ const component shapes.path[platform](style, steps) {
     html.draw(@draw(e) {
         e.ctx.save()
         paintStyle(e.ctx, style)
-        e.ctx.lineCap = string(style.lineCap)
-        e.ctx.lineJoin = string(style.lineJoin)
+        if style.lineCap != shapes.LineCap.butt {
+            e.ctx.lineCap = string(style.lineCap)
+        }
+        if style.lineJoin != shapes.LineJoin.miter {
+            e.ctx.lineJoin = string(style.lineJoin)
+        }
         e.ctx.beginPath()
         for var c = steps {
             if c.op == shapes.PathOp.moveTo {

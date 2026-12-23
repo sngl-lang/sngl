@@ -270,11 +270,29 @@ func init() {
 		"i18n._select":        "select",
 		"i18n._selectOrdinal": "selectordinal",
 		"i18n._time":          "time",
-		"i18n._translate":     "translate",
 	} {
 		call := "i18n." + name
 		reg(id, func(a []string) string { return call + "(" + strings.Join(a, ", ") + ")" })
 	}
+	reg("i18n._translate", func(a []string) string { return translateCall(a[0], a[1], a[2], a[3]) })
+}
+
+// translateCall is the runtime's translation of key. The template is left out
+// where it is the key, the locale where it is the process's, and the
+// arguments where there are none.
+func translateCall(locale, key, template, args string) string {
+	given := []string{locale, key, template}
+	name := "translate"
+	if template == key {
+		name, given = "trIn", given[:2]
+		if locale == "i18n.defaultLocale()" {
+			name, given = "tr", given[1:]
+		}
+	}
+	if args != "new Map([])" {
+		given = append(given, args)
+	}
+	return "i18n." + name + "(" + strings.Join(given, ", ") + ")"
 }
 
 // jsPath is an operand that may be written twice: a name, a field path or a

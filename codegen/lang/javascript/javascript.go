@@ -86,12 +86,6 @@ func (t *Translator) NewFileEmitter(sink codegen.Sink, opts codegen.FileOptions)
 	return newFileEmitter(sink, opts)
 }
 
-// SnglI18nImportPath is the JS module specifier the generated bundle uses
-// to import the i18n runtime. The html platform copies pkg/js/i18n/ into
-// the output as a sibling of the entry bundle so this relative path
-// resolves at runtime.
-const SnglI18nImportPath = "./i18n/i18n.js"
-
 func (t *Translator) ExportName(name string) string {
 	return SafeIdent(name)
 }

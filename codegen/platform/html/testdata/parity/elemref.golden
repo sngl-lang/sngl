@@ -9,8 +9,8 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <input id="__n1" data-sngl-id="__n1" placeholder="Type here" type="text"/>
-  <span id="__n2" data-sngl-id="__n2">
+  <input data-sngl-id="__n1" placeholder="Type here" type="text"/>
+  <span data-sngl-id="__n2">
   </span>
   <button id="$1">
     <span>Clear</span>
@@ -43,19 +43,15 @@ body { font-family: system-ui, sans-serif; }
   });
   __n1.addEventListener("change", function(e) {
     if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-      ;
       state.name = e.currentTarget.value;
       __n1.value = state.name;
       __n2.textContent = "Hello, " + state.name + "!";
     }
-    ;
   });
   __n1.addEventListener("keydown", function(e) {
     if (e.key === "Enter") {
-      ;
       _snglCommitEdit(e.currentTarget);
     }
-    ;
   });
   __n1.addEventListener("blur", function(e) {
     _snglCommitEdit(e.currentTarget);

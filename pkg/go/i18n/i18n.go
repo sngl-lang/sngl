@@ -976,6 +976,21 @@ func Translate(locale, key, inlinedTemplate string, args map[string]any) string 
 	return translatorFor(locale).Tr(key, inlinedTemplate, args)
 }
 
+// Tr is the process locale's translation of message, which is its own key and
+// the text where the manifest has none.
+func Tr(message string, args ...map[string]any) string {
+	return TrIn(DefaultLocale(), message, args...)
+}
+
+// TrIn is Tr at a locale other than the process's.
+func TrIn(locale, message string, args ...map[string]any) string {
+	var given map[string]any
+	if len(args) > 0 {
+		given = args[0]
+	}
+	return translatorFor(locale).Tr(message, message, given)
+}
+
 // Format formats an ICU template directly at the given locale.
 func Format(locale, template string, args map[string]any) string {
 	return translatorFor(locale).Format(template, args)

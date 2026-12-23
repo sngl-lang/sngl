@@ -262,7 +262,7 @@ func init() {
 	// Each maps to the same-named entry point in the Go i18n runtime; the
 	// locale is already the leading argument by the time a call gets here.
 	for id, goName := range map[string]string{
-		"i18n._defaultLocale": "DefaultLocale", "i18n._translate": "Translate", "i18n._format": "Format",
+		"i18n._defaultLocale": "DefaultLocale", "i18n._format": "Format",
 		"i18n._numberInt": "NumberInt", "i18n._numberFloat": "NumberFloat", "i18n._date": "Date",
 		"i18n._time": "Time", "i18n._dateTime": "Datetime", "i18n._select": "Select",
 		"i18n._plural": "Plural", "i18n._selectOrdinal": "Selectordinal",
@@ -272,6 +272,9 @@ func init() {
 			return call + "(" + strings.Join(a, ", ") + ")"
 		})
 	}
+	regImp("i18n._translate", []string{SnglI18nImportPath}, func(a []string) string {
+		return translateCall(a[0], a[1], a[2], a[3])
+	})
 
 	// --- i18n entry points ---
 	// Dispatched by id: a package function carries no receiver, so the

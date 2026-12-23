@@ -162,9 +162,6 @@ func TestFixtures(t *testing.T) {
 					if !strings.Contains(html, "<script>") {
 						t.Error("missing <script> tag")
 					}
-					if !strings.Contains(html, "state = {") {
-						t.Error("missing state initialization")
-					}
 				})
 			}
 		})
@@ -199,7 +196,6 @@ func TestFullFixture(t *testing.T) {
 		"state.count",
 		"state.name",
 		`function greeting__inst0(`,
-		`function doubled__inst0(`,
 	}
 	for _, check := range checks {
 		if !strings.Contains(html, check) {

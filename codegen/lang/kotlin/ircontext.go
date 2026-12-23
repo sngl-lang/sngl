@@ -2452,13 +2452,13 @@ func kotlinBuiltinMethodFromArgs(qualName string, argExprs []string) string {
 	case "i18n.tr":
 		// Wrapper params: (key, args, __ctx_locale).
 		if len(argExprs) >= 3 {
-			return "I18n.translate(" + a(2) + ", " + a(0) + ", \"\", " + a(1) + ")"
+			return translateCall(a(2), a(0), a(0), a(1))
 		}
 		return "I18n.getTranslator().tr(" + a(0) + ", " + a(0) + ", " + a(1) + ")"
 	case "i18n.trInline":
 		// Wrapper params: (key, inlinedTemplate, args, __ctx_locale).
 		if len(argExprs) >= 4 {
-			return "I18n.translate(" + a(3) + ", " + a(0) + ", " + a(1) + ", " + a(2) + ")"
+			return translateCall(a(3), a(0), a(1), a(2))
 		}
 		return "I18n.getTranslator().tr(" + a(0) + ", " + a(1) + ", " + a(2) + ")"
 	case "i18n.format":

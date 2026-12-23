@@ -9,7 +9,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="__n1" data-sngl-id="__n1">
+  <span data-sngl-id="__n1">
   </span>
   <button id="$1">
     <span>+a</span>

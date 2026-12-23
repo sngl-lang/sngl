@@ -1255,7 +1255,6 @@ type screenComposable struct {
 // MainScreen's, so only MainScreen calls the teardown.
 func emitScreenComposable(body *strings.Builder, v activityView, sc screenComposable) *codegen.Screen {
 	kc, ctx := sc.kc, sc.ctx
-	fmt.Fprintf(body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
 	fmt.Fprintf(body, "@%s\n", kc.Name(ktComposable))
 	if sc.testMode {
 		fmt.Fprintf(body, "internal fun %s(state: MainScreenState = %s { MainScreenState() }) {\n", v.Screen, kc.Name(ktRemember))

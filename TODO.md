@@ -105,12 +105,12 @@ hello/android.
 - [X] android: write `_snglFloatStr`/`_snglSplit` only when called
   (`codegen/platform/android/compiler_ir.go:955-960`); shake the style runtime the same
   way.
-- [ ] html: stop disabling tree-shaking for compiler helpers (`jsbundle.go:63` keeps
+- [X] html: stop disabling tree-shaking for compiler helpers (`jsbundle.go:63` keeps
   unused SNGL source deliberately; helpers are not that). Split `_snglCanvasWatch` out of
   the const it shares with `_snglCanvasDraw` (`canvas.go:169-190`), and set
   `_snglCSSText`'s flag after folding, not during a translation later folded away
   (`stylewrite.go:161`).
-- [ ] html i18n: keep only the exports used (`html/i18n.go:51` hard-codes all 14;
+- [X] html i18n: keep only the exports used (`html/i18n.go:51` hard-codes all 14;
   hello-i18n uses 2), import through the bundle instead of the
   `globalThis.__SNGL_I18N_MANIFEST__` bridge, and drop the esbuild CommonJS shim.
 - [ ] html: emit a render slot only when something re-renders it. 10 of showcase's 12 are
@@ -216,7 +216,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   `__after_…_commit__inst0() { return }` on fyne and android
   (`internal/lower/effect.go:1951-2005`, `settleHook`).
 - [ ] Empty handlers like `window1_closed_handler` go too, where attaching one means nothing.
-- [ ] Copy-propagate `__held_*` alias chains (`var a2 = got; var a1 = a2; var a = a1`):
+- [X] Copy-propagate `__held_*` alias chains (`var a2 = got; var a1 = a2; var a = a1`):
   158 in android pokedex (`internal/lower/inline_pure.go:1475`).
 - [X] Write a per-copy cell directly instead of read, overwrite and store: 490 sites in
   bubbletea pokedex (`internal/lower/per_copy.go:1003-1018`).
@@ -257,9 +257,9 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   `.copy()` on a call's result that is the caller's alone (`internal/lower/value_copy.go`
   `returnsFresh`). A method returning a local it copied from its receiver is still copied.
 - [X] Go: `[]Todo{{…}}`, not `[]Todo{Todo{…}}`.
-- [ ] i18n: don't pass the key twice; pass no map for a message without arguments; hoist the
+- [X] i18n: don't pass the key twice; pass no map for a message without arguments; hoist the
   locale (`codegen/lang/golang/golang.go:58-64`, `codegen/lang/javascript/ircontext.go:1260`).
-- [ ] JS: target ES2022 so static class fields stay `static named = …`
+- [X] JS: target ES2022 so static class fields stay `static named = …`
   (`jsbundle.go:59`, `i18n.go:64`); drop `/* @__PURE__ */` noise where it isn't needed.
 - [X] Ctrl-C in bubbletea: `if m.visible { m.visible = false }; if !m.visible { return Quit }`
   is just quit.
@@ -289,7 +289,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [ ] html: unrolled loop copies each carry their own handlers and a 170-character style
   (calculator: 20 × click + mousedown, 30 style attributes with 9 distinct values). One
   delegated listener and a class per distinct style.
-- [ ] canvas: don't set `lineCap="butt"`/`lineJoin="miter"`, the defaults.
-- [ ] android: drop `ui-tooling-preview` (no `@Preview`), the per-file
+- [X] canvas: don't set `lineCap="butt"`/`lineJoin="miter"`, the defaults.
+- [X] android: drop `ui-tooling-preview` (no `@Preview`), the per-file
   `@OptIn(ExperimentalMaterial3Api::class)` where nothing needs it, and the second
   `SnglProcess.context` assignment and `SnglProcess.start`.

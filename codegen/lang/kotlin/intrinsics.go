@@ -269,13 +269,33 @@ func init() {
 		"i18n._select":        "selectStr",
 		"i18n._selectOrdinal": "selectordinal",
 		"i18n._time":          "time",
-		"i18n._translate":     "translate",
 	} {
 		call := "I18n." + name
 		regImp(id, []string{SnglI18nKotlinPackage + ".I18n"}, func(a []string) string {
 			return call + "(" + strings.Join(a, ", ") + ")"
 		})
 	}
+	regImp("i18n._translate", []string{SnglI18nKotlinPackage + ".I18n"}, func(a []string) string {
+		return translateCall(a[0], a[1], a[2], a[3])
+	})
+}
+
+// translateCall is the runtime's translation of key. The template is left out
+// where it is the key, the locale where it is the process's, and the
+// arguments where there are none.
+func translateCall(locale, key, template, args string) string {
+	given := []string{locale, key, template}
+	name := "translate"
+	if template == key {
+		name, given = "trIn", given[:2]
+		if locale == "I18n.defaultLocale()" {
+			name, given = "tr", given[1:]
+		}
+	}
+	if args != "mapOf()" {
+		given = append(given, args)
+	}
+	return "I18n." + name + "(" + strings.Join(given, ", ") + ")"
 }
 
 // regVariadicMinMax emits `minOf(a, e1, e2)`, Kotlin's vararg form, when the

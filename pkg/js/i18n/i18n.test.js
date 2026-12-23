@@ -94,7 +94,6 @@ test("plural: fr cardinal (1.5 → many in some locales; en stays one)", () => {
 
 test("getTranslator: returns same instance", () => {
   _resetTranslator();
-  globalThis.__SNGL_I18N_MANIFEST__ = {};
   const a = getTranslator();
   const b = getTranslator();
   assert.strictEqual(a, b);
