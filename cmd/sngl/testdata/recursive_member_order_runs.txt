@@ -5,19 +5,19 @@
 # gave it its argument in place of the instance.
 
 sngl test --platform=none app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +3 tests, 0 failures$'
 
 sngl test --platform=html app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +3 tests, 0 failures$'
 
 sngl test --platform=fyne app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +3 tests, 0 failures$'
 
 sngl test --platform=gtk4 app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +3 tests, 0 failures$'
 
 sngl test --platform=android app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +3 tests, 0 failures$'
 
 -- app.sngl --
 import test "sngl:test"
@@ -75,7 +75,22 @@ component once(depth int) ui.node {
     ui.text #st(value="{a} {b}")
 }
 
+component grid(depth int) ui.node {
+    func at(i int) int {
+        return i + depth - depth
+    }
+
+    var cells list[int] = [1, 2, 3]
+
+    ui.button #go(text="g", @click { cells[at(2)] = 9 })
+    ui.text #st(value="{cells[0]} {cells[1]} {cells[2]}")
+    if depth > 1 {
+        grid(depth=depth - 1)
+    }
+}
+
 component page ui.node {
+    grid #cells(depth=2)
     once #flat(depth=2)
     level #top(depth=2)
 }
@@ -91,13 +106,22 @@ func testNotRecursive(t test.Test, c page) {
     t.assert(c.flat.st.value == "3 4")
 }
 
+func testCalledInAPlaceWritten(t test.Test, c page) {
+    c.cells.go.click()
+    t.assert(c.cells.st.value == "1 2 9")
+}
+
 ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:0c909bca8880d4cb25b4e1a2109cb1c2
+sha256:e5119cb7603f31b4423f7bad7e0be742
 {
   "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
     {
       "Desc": "It",
       "Passed": true
@@ -109,9 +133,13 @@ sha256:0c909bca8880d4cb25b4e1a2109cb1c2
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:e952d21afde4b082c14cb51c5632c749
+sha256:79b0f3d6440b14be935a39e84f3ae845
 {
   "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
     {
       "Desc": "It",
       "Passed": true
@@ -123,9 +151,13 @@ sha256:e952d21afde4b082c14cb51c5632c749
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:5e56d89bc742aef26e1771e7448c9b29
+sha256:de8bdcdcd34ce82c227c19fab3792f5e
 {
   "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
     {
       "Desc": "It",
       "Passed": true
@@ -137,9 +169,13 @@ sha256:5e56d89bc742aef26e1771e7448c9b29
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:245998bf97e8bf80bef411e67bf89381
+sha256:13e5749a77d972515c81c2117ecfa803
 {
   "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
     {
       "Desc": "It",
       "Passed": true
