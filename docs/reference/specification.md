@@ -496,7 +496,9 @@ that yields no value. Function types are values: they may be stored, passed,
 and returned. A `null` is assignable to any function type and stands for a
 function that does nothing: calling it yields the result type's zero value. It is
 a function all the same, so comparing a function with `null` is an error; one
-that may be missing is an `option[func(…)]`.
+that may be missing is an `option[func(…)]`, which does compare with `null`.
+Two functions are never compared, nor are two values holding one: an option, a
+list, a map or a struct with a function in it.
 
 ### Struct, enum, and unit types
 
@@ -1686,8 +1688,9 @@ ArgExprCont =
   `bool`. `&&` and `||` evaluate their right operand only when the left does
   not decide the result.
 - Equality `==` / `!=` applies when the operands have the same kind, when both
-  are numeric, or when one is `null` and the other is no function; it yields
-  `bool`.
+  are numeric, or when one is `null`; it yields `bool`. It does not apply to a
+  function, nor to two values holding one (see
+  [Function types](#function-types)).
 - The relational operators `<`, `<=`, `>`, `>=` apply to two numbers of one type, to two
   values of one single-base unit type, or to two strings.
 - `+` is addition on numbers, concatenation when either operand is a `string`,

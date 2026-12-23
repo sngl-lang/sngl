@@ -772,17 +772,67 @@ func comparableEq(left, right *ir.Type) bool {
 	return false
 }
 
-// funcAgainstNull is the function type of a comparison of a function with
-// null, or nil. A null written for a function is one that does nothing, so no
-// target can tell the two apart.
-func funcAgainstNull(left, right *ir.Type) *ir.Type {
-	switch {
-	case left.Kind == ir.TypeFunc && right.Kind == ir.TypeNull:
-		return left
-	case left.Kind == ir.TypeNull && right.Kind == ir.TypeFunc:
-		return right
+// refuseFuncCompare reports `==` between values holding a function, and
+// whether it did. Two functions have no equality every target agrees on, and a
+// null written for one is a function that does nothing, which no target can
+// tell from another. An option of one against null asks only whether there is
+// one, so it is no such comparison.
+func (c *checker) refuseFuncCompare(x *ast.BinaryExpr, left, right *ir.Type) bool {
+	if left.Kind == ir.TypeNull {
+		left, right = right, left
 	}
-	return nil
+	if right.Kind == ir.TypeNull {
+		if left.Kind != ir.TypeFunc {
+			return false
+		}
+		c.error(x.Pos, "a function is not compared with null, which stands for one that does nothing: declare it option[%s] to ask whether there is one", left)
+		return true
+	}
+	for _, t := range []*ir.Type{left, right} {
+		fn, path := comparedFunc(t, nil)
+		switch {
+		case fn == nil:
+			continue
+		case len(path) == 0:
+			c.error(x.Pos, "functions are not compared: operator %s not defined for %s and %s", x.Op, left, right)
+		default:
+			c.error(x.Pos, "functions are not compared: operator %s on %s would compare a %s (%s)", x.Op, t, fn, strings.Join(path, ", "))
+		}
+		return true
+	}
+	return false
+}
+
+// comparedFunc is the function type comparing two values of t would come to,
+// with the path down to it, outermost last, or nil. seen is the structs already
+// on the walk. A payload enum is refuseIncomparableEnum's.
+func comparedFunc(t *ir.Type, seen []*ir.StructDef) (*ir.Type, []string) {
+	if t == nil {
+		return nil, nil
+	}
+	switch t.Kind {
+	case ir.TypeFunc:
+		return t, nil
+	case ir.TypeOption, ir.TypeList, ir.TypeMap:
+		for _, e := range t.Elems {
+			if fn, path := comparedFunc(e, seen); fn != nil {
+				return fn, append(path, "element of "+t.String())
+			}
+		}
+	case ir.TypeStruct:
+		sd, _ := t.Decl.Raw.(*ir.StructDef)
+		if sd == nil || slices.Contains(seen, sd) {
+			return nil, nil
+		}
+		seen = append(seen, sd)
+		fields, _ := ir.FieldsOf(t)
+		for _, f := range fields {
+			if fn, path := comparedFunc(f.Type, seen); fn != nil {
+				return fn, append(path, fmt.Sprintf("field %s of %s", f.Name, t))
+			}
+		}
+	}
+	return nil, nil
 }
 
 // refuseUnwritableReceiver reports a call handing recv to p, a `ref`
@@ -989,11 +1039,11 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 		}
 		typ = TypBool
 	case ast.BinEq, ast.BinNeq:
-		if fn := funcAgainstNull(left, right); fn != nil {
-			c.error(x.Pos, "a function is not compared with null, which stands for one that does nothing: declare it option[%s] to ask whether there is one", fn)
-		} else if !skip && !comparableEq(left, right) {
+		if skip {
+			// already reported
+		} else if !comparableEq(left, right) {
 			c.error(x.Pos, "operator %s not defined for %s and %s", x.Op, left, right)
-		} else if !skip {
+		} else if !c.refuseFuncCompare(x, left, right) {
 			c.refuseIncomparableEnum(x.Pos, left, right)
 		}
 		typ = TypBool

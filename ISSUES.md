@@ -39,11 +39,12 @@ reports.
 
 ## Compiler and runtime bugs
 
-- **Two functions compare, and no Go target compiles it** (*reproduced*).
-  `a == b` of two `func` values checks, since operands of one kind do
-  (`comparableEq`). Go refuses it, so bubbletea, fyne and gtk4 fail in
-  `go build`; html and android compare identity. A function is no map key
-  either, so the checker should refuse this too.
+- **A generic function's `==` is not judged where its parameter is bound**
+  (*reproduced*). `func same[T any](a T, b T) => a == b` called with two `func`
+  values checks, and bubbletea fails in `go build`. The checker refuses `==`
+  on a function only where the operand types are concrete
+  (`refuseFuncCompare`), as it does for payload enums
+  (`refuseIncomparableEnum`).
 
 ### Break a tutorial program
 

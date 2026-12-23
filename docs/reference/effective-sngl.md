@@ -337,7 +337,7 @@ var transform func(string) string = null
 var callback func(string) int = null
 ```
 
-`null` here is a function that does nothing, so calling one is always safe and comparing one with `null` is an error. Declare `option[func()]` where the program must ask whether there is one.
+`null` here is a function that does nothing, so calling one is always safe and comparing one with `null` is an error. Declare `option[func()]` where the program must ask whether there is one. Two functions are not compared either, nor two structs or lists holding them: compare a name or an id kept beside the function.
 
 ## Type Conversions
 
