@@ -214,6 +214,9 @@ func (rr *Records) AnswerTool(key, genDir string, args []string, run func() (str
 		return "", err
 	}
 	withoutRoot(gen)
+	// go mod download all, which CI runs first, adds lines to the checkout's
+	// go.sum that a script copies.
+	delete(gen, "go.sum")
 	gen["\x00args"] = []byte(strings.Join(args, "\x00"))
 	want := runDigest(gen, nil, false)
 

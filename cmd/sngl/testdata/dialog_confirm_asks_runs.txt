@@ -304,7 +304,7 @@ static inline void press(int ok) {
 #endif
 #endif
 -- testrun/gobuild/.../1 --
-sha256:8710ba06238f390ea8586b1e441d8c03
+sha256:ecc44ecb97a2435ab032d7174337893e
 {}
 -- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
 sha256:74961544d5196b17d5e15a6f4c32f5f8

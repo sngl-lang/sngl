@@ -257,5 +257,5 @@ func TestReal(t *testing.T) {
 	}
 }
 -- testrun/gotest/app/1 --
-sha256:13bed69f207d2f969d886d801027d01f
+sha256:9d329e36ced02893a1f80c379d5b8794
 {}
