@@ -331,6 +331,9 @@ var soleGate = map[string][]string{
 	// so neither turns a pass on.
 	"AsyncSpawn": nil,
 
+	// Turns OffLoopWrites off, which runs only with AsyncCalls withheld.
+	"WorkOnLoop": nil,
+
 	// Nor this: passCMarshal runs for every target and reads it to choose
 	// between converting a C call's arguments and declining the program.
 	"CCalls": nil,

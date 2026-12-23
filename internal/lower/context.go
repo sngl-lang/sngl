@@ -64,8 +64,6 @@ func applyNoContext(pkg *ir.Package, _ Features, _ Options) error {
 		return nil
 	}
 
-	distinctContextNames(pkg)
-
 	// Collect all funcs reachable from user code that have a SNGL body —
 	// includes stdlib wrappers (e.g. i18n.tr, i18n.numberInt) which live
 	// outside pkg.Funcs but are referenced from user code via Call.Func
@@ -83,25 +81,6 @@ func applyNoContext(pkg *ir.Package, _ Features, _ Options) error {
 
 	pkg.Contexts = nil
 	return reportSurvivingReads(pkg)
-}
-
-// distinctContextNames renames each context of the build that shares its name
-// with another, which every `__ctx_<name>` is made from. A library's keeps
-// its own: codegen asks for sngl:i18n's `__ctx_locale` by name.
-func distinctContextNames(pkg *ir.Package) {
-	taken := map[string]bool{}
-	for _, stdlib := range []bool{true, false} {
-		for _, ctx := range pkg.Contexts {
-			if ctx.Stdlib != stdlib {
-				continue
-			}
-			name := ctx.Name
-			for n := 2; taken[ctx.Name]; n++ {
-				ctx.Name = name + "__" + strconv.Itoa(n)
-			}
-			taken[ctx.Name] = true
-		}
-	}
 }
 
 // reportSurvivingReads fails the build if a *ir.ContextRead outlived the pass.
@@ -419,15 +398,30 @@ func callsIn(pkg *ir.Package, root any) []callEdge {
 
 // --- Hidden params ---
 
+// contextNames is what each context's hidden var and params are named: its own
+// name after a prefix, and a number after that where two packages declare one
+// alike, as sngl:http and sngl:dialog do `answer`.
+func contextNames(pkg *ir.Package) map[*ir.Context]string {
+	out, seen := map[*ir.Context]string{}, map[string]int{}
+	for _, ctx := range pkg.Contexts {
+		name := ctx.Name
+		if seen[ctx.Name]++; seen[ctx.Name] > 1 {
+			name += "_" + strconv.Itoa(seen[ctx.Name])
+		}
+		out[ctx] = name
+	}
+	return out
+}
+
 // addHiddenParams adds a synthesized __ctx_<name> Var to every component in
 // Reach(ctx), initialized to ctx.Default, and a __ctx_<name> Param to every
 // func in it. A func takes the value as a parameter rather than reading its
 // owner's var because its caller is what says which provider it runs under:
 // the same func called inside and outside `depth(5) { … }` reads two values.
 func addHiddenParams(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func) {
-	funcs := contextFuncs(pkg, extraFuncs)
+	funcs, names := contextFuncs(pkg, extraFuncs), contextNames(pkg)
 	for _, ctx := range pkg.Contexts {
-		paramName := "__ctx_" + ctx.Name
+		paramName := contextVarPrefix + names[ctx]
 		for _, comp := range pkg.Components {
 			if !reach.Components[ctx][comp] || hasComponentVar(comp, paramName) {
 				continue
@@ -465,6 +459,7 @@ type hiddenParamIndex struct {
 }
 
 func buildHiddenParamIndex(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func) hiddenParamIndex {
+	names := contextNames(pkg)
 	idx := hiddenParamIndex{
 		funcs: map[*ir.Func]map[*ir.Context]*ir.Param{},
 		comps: map[*ir.Component]map[*ir.Context]*ir.Var{},
@@ -475,7 +470,7 @@ func buildHiddenParamIndex(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Fu
 				continue
 			}
 			for _, p := range fn.Params {
-				if p.Name == "__ctx_"+ctx.Name {
+				if p.Name == contextVarPrefix+names[ctx] {
 					if idx.funcs[fn] == nil {
 						idx.funcs[fn] = map[*ir.Context]*ir.Param{}
 					}
@@ -491,7 +486,7 @@ func buildHiddenParamIndex(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Fu
 				continue
 			}
 			for _, v := range comp.Vars {
-				if v.Name == "__ctx_"+ctx.Name {
+				if v.Name == contextVarPrefix+names[ctx] {
 					if idx.comps[comp] == nil {
 						idx.comps[comp] = map[*ir.Context]*ir.Var{}
 					}
@@ -591,6 +586,7 @@ type provLower struct {
 	reach  Reachable
 	hidden hiddenParamIndex
 	order  []*ir.Context
+	names  map[*ir.Context]string
 }
 
 // lowerProviders rewrites ContextProvider nodes to plain children, threading
@@ -603,6 +599,7 @@ func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hid
 		reach:  reach,
 		hidden: hidden,
 		order:  pkg.Contexts,
+		names:  contextNames(pkg),
 	}
 	// Made before the first body is lowered: its slot table is read long after,
 	// and this walk splices every provider out of the body it was written in.
@@ -764,7 +761,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 				if !l.pc.reach.Components[ctx][x.Component.In(l.pkg)] {
 					continue
 				}
-				paramName := "__ctx_" + ctx.Name
+				paramName := contextVarPrefix + l.pc.names[ctx]
 				// A copy per call: passSlotChildInstances repoints a read it
 				// lifts in place, and one node shared by two lifted bodies
 				// left the second reading the first's prop.
@@ -780,7 +777,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		// argument naming the context becomes the name, since a read would
 		// outlive the pass and a test lowering needs only which context it was.
 		if i, ctx := ir.SetContextArg(l.pkg, x.Call); ctx != nil {
-			x.Call.Args[i].Value = &ir.Literal{Type: ir.TypString, Value: ctx.Name}
+			x.Call.Args[i].Value = &ir.Literal{Type: ir.TypString, Value: l.pc.names[ctx]}
 		}
 
 	case *ir.Call:
@@ -947,8 +944,6 @@ func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, p
 	return &ir.Lambda{Type: id.Type, Func: wrapper}
 }
 
-// methodOfComponent reports whether fn is a component's, whose instance a call
-// leaves for passNoImplicitRecv to write.
 func methodOfComponent(pkg *ir.Package, fn *ir.Func) bool {
 	_, ok := fn.RecvDecl(pkg).(*ir.Component)
 	return ok && fn.IsMethod()

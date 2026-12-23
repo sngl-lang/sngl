@@ -97,11 +97,11 @@ func startWork(pkg *ir.Package, s ir.Stmt) *ir.Func {
 	return lam.Func
 }
 
-// postedBack reports whether n is an `async.do`, whose function runs on the
-// drawing thread.
+// postedBack reports whether n is an `async.do` or an `async.run`, whose
+// function runs on the drawing thread.
 func postedBack(pkg *ir.Package, n ir.Node) bool {
 	c, ok := n.(*ir.Call)
-	return ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == AsyncDoIntrinsic
+	return ok && IsPost(c.Func.In(pkg))
 }
 
 // offloadedReads is the shared cells block reads off the drawing thread, in

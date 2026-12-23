@@ -309,37 +309,60 @@ func (env *Env) exec(s ir.Stmt) error {
 	}
 }
 
-// selectTarget is what a field write's operand names: a map's entry, where
-// the map holds none under the key, is the value's zero, which the write
-// makes its entry, as every target makes it (testdata/map_entry_writes_runs).
-// Read like any other operand, it was nil, and the write failed.
-func (env *Env) selectTarget(operand ir.Expr) (any, error) {
-	ix, ok := operand.(*ir.Index)
-	if !ok {
-		return env.Eval(operand)
+// placeHeld is what the place e holds, for a write into it: each map entry on
+// the way that is missing is made, from its value's zero.
+func (env *Env) placeHeld(e ir.Expr) (any, error) {
+	switch x := e.(type) {
+	case *ir.Select:
+		if !throughIndex(x.Operand) {
+			break
+		}
+		obj, err := env.placeHeld(x.Operand)
+		if err != nil {
+			return nil, err
+		}
+		if st, ok := obj.(*Struct); ok {
+			v, _ := st.Get(x.Field)
+			return v, nil
+		}
+	case *ir.Index:
+		obj, err := env.placeHeld(x.Operand)
+		if err != nil {
+			return nil, err
+		}
+		idx, err := env.Eval(x.Idx)
+		if err != nil {
+			return nil, err
+		}
+		m, ok := obj.(map[string]any)
+		if !ok {
+			return env.indexOf(x, obj, idx)
+		}
+		key := fmt.Sprintf("%v", idx)
+		if v, present := m[key]; present {
+			return v, nil
+		}
+		z, err := env.zeroOf(x.Type)
+		if err != nil {
+			return nil, err
+		}
+		m[key] = z
+		return z, nil
 	}
-	obj, err := env.Eval(ix.Operand)
-	if err != nil {
-		return nil, err
+	return env.Eval(e)
+}
+
+func throughIndex(e ir.Expr) bool {
+	for {
+		switch x := e.(type) {
+		case *ir.Select:
+			e = x.Operand
+		case *ir.Index:
+			return true
+		default:
+			return false
+		}
 	}
-	m, ok := obj.(map[string]any)
-	if !ok {
-		return env.Eval(operand)
-	}
-	idx, err := env.Eval(ix.Idx)
-	if err != nil {
-		return nil, err
-	}
-	key := fmt.Sprintf("%v", idx)
-	if v, present := m[key]; present {
-		return v, nil
-	}
-	z, err := env.zeroOf(ix.Type)
-	if err != nil {
-		return nil, err
-	}
-	m[key] = z
-	return z, nil
 }
 
 func (env *Env) execAssign(s *ir.Assign) error {
@@ -363,7 +386,7 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		env.noteWrite(target, writeReplace, 0, nil)
 		return owner.writeBound(target.Sym.Raw, nv)
 	case *ir.Select:
-		obj, err := env.selectTarget(target.Operand)
+		obj, err := env.placeHeld(target.Operand)
 		if err != nil {
 			return err
 		}
@@ -395,7 +418,7 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		}
 		return fmt.Errorf("cannot assign to field %q on %s", target.Field, typeNameOf(target.Operand, obj))
 	case *ir.Index:
-		obj, err := env.Eval(target.Operand)
+		obj, err := env.placeHeld(target.Operand)
 		if err != nil {
 			return err
 		}
@@ -472,7 +495,7 @@ func (env *Env) execToggle(s *ir.Toggle) error {
 		env.noteWrite(target, writeReplace, 0, nil)
 		return owner.writeBound(target.Sym.Raw, !b)
 	case *ir.Select:
-		obj, err := env.selectTarget(target.Operand)
+		obj, err := env.placeHeld(target.Operand)
 		if err != nil {
 			return err
 		}

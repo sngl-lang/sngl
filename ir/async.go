@@ -283,7 +283,6 @@ func CallsAsyncValue(call *Call) bool {
 	return WaitedFor(call.Callee.ExprType())
 }
 
-// WaitedFor reports whether a call through a value of type t waits for it.
 func WaitedFor(t *Type) bool {
 	return t != nil && t.Sig != nil && t.Sig.Color == ColorAsync
 }

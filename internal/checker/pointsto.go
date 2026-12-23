@@ -399,11 +399,11 @@ func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
 
 // colorAsyncSlots stamps ColorAsync on the signature of every parameter --
 // a component's prop among them --, var and struct field an async function
-// may flow into, and on a function written there, whose caller then
-// waits for it. It reports whether it stamped a slot it had not. The color is inferred and
-// never written: what it buys is that it travels with the type, so a call
-// through the slot is still known to wait after a lowering has moved it into
-// a declaration points-to never saw.
+// may flow into, and on a function written there. It reports whether it
+// stamped a slot it had not. The color is inferred and never written: what it
+// buys is that it travels with the type, so a call through the slot is still
+// known to wait after a lowering has moved it into a declaration points-to
+// never saw.
 func colorAsyncSlots(info *ir.PointsToInfo) bool {
 	changed := false
 	for key, fns := range info.Sites {

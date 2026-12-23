@@ -1568,20 +1568,16 @@ A call that both waits for an answer and acts on the user or the world to get
 it, as `Alert.confirm` of `sngl:dialog` does, may not be made while a view is
 drawn: neither a variable's initializer, a property, the head of a view's
 `if`, `match` or `for`, nor the value a context is provided with may make it,
-directly, through a function or through a function value. An event handler that calls one is suspended
+directly, through a function or through a function value. A parameter that is a
+function counts as each function the program hands it anywhere, so a view may
+not call `apply(plain)` where a handler calls `apply(asks)` and `asks` waits for
+an answer. An event handler that calls one is suspended
 until the answer arrives, while the program goes on drawing and handling other
 events, and then runs from the call on. What it calls after a wait, in a
 branch or in a function it calls included, runs on the thread that draws. A
 function that waits has ended when its caller goes on, whether it is called by
-its name, for its value or through a function value.
-
-A target whose language cannot suspend a function refuses to build a program in
-which:
-
-- a loop waits;
-- a function that waits is called through a function value, or by a function so
-  called, and reads state that it wrote earlier in the same call;
-- a function that waits, writes state and answers a value may also raise.
+its name, for its value or through a function value, and what it wrote before a
+wait is what it, and everything else, reads after it.
 
 ## Expressions
 

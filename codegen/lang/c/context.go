@@ -669,8 +669,12 @@ func (c *Context) Call(n *ir.Call) string {
 			return c.fail("a call of nothing")
 		}
 		args := make([]string, len(n.Args))
+		t := n.Callee.ExprType()
 		for i, a := range n.Args {
 			args[i] = c.EvalExpr(a.Value)
+			if t != nil && t.Sig != nil && i < len(t.Sig.Params) {
+				args[i] = c.nullAs(t.Sig.Params[i].Type, a.Value, args[i])
+			}
 		}
 		return c.callValue(c.EvalExpr(n.Callee), args)
 	}

@@ -80,9 +80,10 @@ The tiers, and the split between them is the whole point of the system:
   place and Kotlin's map a read-only `Map`, so for them `passEntryWrites`
   reads the entry into a local, writes the local and stores it back, root
   of the path first (`internal/lower/entry_writes.go`;
-  `map_entry_writes_runs.txtar`). A key the map lacks reads as the host's
-  zero of the value, so a field write makes the entry, but a write into a
-  map or a list held in that zero is each host's own: Go's nil map panics.
+  `map_entry_writes_runs.txtar`). A key the map lacks reads as the value's
+  zero, which the write makes the entry. Go's own zero of a map is nil and
+  takes no write, so where the write is to a map further along the local is
+  first made SNGL's zero (`map_missing_key_deep_writes_runs.txt`).
 - **`lib/ui/` → `sngl:ui`** — the portable components most applications are built from, the `node` family they belong to, the `window` that is a member of `sngl:builtin`'s `root`, and the vocabulary every one of them refers to: `Style`, the style enums and `measurement`. Those sit here rather than in packages of their own precisely because every component in every package under `sngl:ui/` names them. Reaches user code only through `import <alias> "sngl:ui"` (qualifies) or `import . "sngl:ui"` (flattens).
 - **`lib/ui/draw/` → `sngl:ui/draw`** — `canvas`, the `shape` tree it hosts, and the 2D shapes that are members of it. It is the first *specialized surface* under `sngl:ui/`: a program pays for a drawing canvas only by importing it.
 - **`lib/ui/markup/` → `sngl:ui/markup`** — inline rich text: the `span` family, the `richText` node that shows one flow of it, and the bodied block components a document is written in. The second specialized surface; see **Markup and the `md:` scheme** below.
