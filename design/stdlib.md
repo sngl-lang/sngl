@@ -859,7 +859,12 @@ itself, so work off the drawing thread may call it (`codegen.RegisterShimDialogs
   the one it is over, win32's a dialog it owns, so neither outlives it.
 - **A dialog is put over the program's window, never over another dialog**
   (`sngl_window_in_use`, `window_in_use`), which would take it along when it is
-  answered.
+  answered. One whose window is hidden stands for no window: the next goes over
+  another that is up.
+- **A dialog fits the screen, its OK within it**, whatever the message: a word
+  longer than a line breaks, and a message too tall scrolls. win32 asks for the
+  work area; GTK has none to ask for, so gtk4 keeps to two thirds of the
+  monitor.
 - **A toast goes after three seconds**, as fyne's and html's do: a GtkPopover,
   or win32's tooltip control. Each is one of its own above the last. A popover
   that grew once mapped was taken down by GTK, and one left on a hidden window
@@ -870,7 +875,7 @@ itself, so work off the drawing thread may call it (`codegen.RegisterShimDialogs
   shown, if on no display.
 
 `cmd/sngl/testdata/dialog_alert_shows_runs.txt` reads each off the screen in
-both languages.
+both languages, and `dialog_alert_long_runs.txt` the ones that would not fit.
 
 `File.pick` and `File.pickFolder` answered `""` everywhere without asking, so
 they have no emitter and decline the same way
