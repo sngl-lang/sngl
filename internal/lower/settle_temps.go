@@ -1,6 +1,7 @@
 package lower
 
 import (
+	"slices"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -9,7 +10,8 @@ import (
 
 // SettleTemps removes the temps the lowering held values in and the fold
 // after it left without a use: one nothing reads, whose value does nothing to
-// evaluate, and one that only names another local neither is written again.
+// evaluate, one that only names another local neither is written again, and one
+// whose only read is the whole of what the next statement stores or passes.
 //
 // It runs after the build's second optimize, since a temp loses its last read
 // when the lambda it was handed to is folded away.
@@ -27,12 +29,15 @@ func SettleTemps(pkg *ir.Package) {
 				continue
 			}
 			rest := stmts[i+1:]
-			switch src, isLocal := lv.Init.(*ir.Ident); {
+			switch src := localRead(pkg, lv.Init); {
 			case !usedIn(rest, lv.Name) && !ir.HasEffects(lv.Init):
 				rest = withoutBlankReads(rest, lv.Name)
-			case isLocal && fixed[src.Sym.In(pkg)] && !stored[src.Name] && !stored[lv.Name] &&
-				lv.Type.Equal(src.Type) && !rebinds(pkg, rest, src):
-				rest = renameReads(withoutBlankReads(rest, lv.Name), lv.Name, src)
+			case src != nil && fixed[src.Sym.In(pkg)] && !stored[src.Name] && !stored[lv.Name] &&
+				lv.Type.Equal(lv.Init.ExprType()) && !rebinds(pkg, rest, src):
+				rest = renameReads(withoutBlankReads(rest, lv.Name), lv.Name, lv.Init)
+			case !stored[lv.Name] && movesIntoNext(rest, lv):
+				rest = slices.Clone(rest)
+				rest[0] = withRead(rest[0], lv.Name, lv.Init)
 			default:
 				continue
 			}
@@ -41,6 +46,105 @@ func SettleTemps(pkg *ir.Package) {
 		}
 		return stmts
 	})
+}
+
+// movesIntoNext reports whether the first of rest is the only reader of lv and
+// evaluates it before anything else it does, so the value can stand where the
+// read is.
+func movesIntoNext(rest []ir.Stmt, lv *ir.LocalVar) bool {
+	if len(rest) == 0 || usedIn(rest[1:], lv.Name) || slices.ContainsFunc(rest[1:], func(s ir.Stmt) bool { return blankRead(s, lv.Name) }) {
+		return false
+	}
+	isRead := func(e ir.Expr) bool {
+		id, ok := e.(*ir.Ident)
+		return ok && id.Name == lv.Name && lv.Type.Equal(id.Type)
+	}
+	switch next := rest[0].(type) {
+	case *ir.LocalVar:
+		return next.Init != nil && isRead(next.Init) && next.Name != lv.Name
+	case *ir.Assign:
+		return next.Op == ast.AssignSet && isRead(next.Value) && plainPlace(next.Target)
+	case *ir.CallStmt:
+		c := next.Call
+		if ir.HasEffects(lv.Init) || c.Receiver != nil && !plainPlace(c.Receiver) {
+			return false
+		}
+		reads := 0
+		for _, a := range c.Args {
+			switch {
+			case isRead(a.Value):
+				reads++
+			case !ir.ReadsAlike(a.Value):
+				return false
+			}
+		}
+		return reads == 1
+	}
+	return false
+}
+
+// plainPlace reports whether e is a name or a field of one, which evaluates
+// nothing.
+func plainPlace(e ir.Expr) bool {
+	for {
+		switch x := e.(type) {
+		case *ir.Ident:
+			return x.Name != "_"
+		case *ir.Select:
+			e = x.Operand
+		default:
+			return false
+		}
+	}
+}
+
+func withRead(s ir.Stmt, name string, value ir.Expr) ir.Stmt {
+	is := func(e ir.Expr) bool {
+		id, ok := e.(*ir.Ident)
+		return ok && id.Name == name
+	}
+	switch x := s.(type) {
+	case *ir.LocalVar:
+		cp := *x
+		cp.Init = value
+		return &cp
+	case *ir.Assign:
+		cp := *x
+		cp.Value = value
+		return &cp
+	case *ir.CallStmt:
+		cp, call := *x, *x.Call
+		call.Args = slices.Clone(call.Args)
+		for i, a := range call.Args {
+			if is(a.Value) {
+				call.Args[i].Value = value
+			}
+		}
+		cp.Call = &call
+		return &cp
+	}
+	return s
+}
+
+// localRead is the name e reads, or a scalar field of the struct it holds.
+func localRead(pkg *ir.Package, e ir.Expr) *ir.Ident {
+	if id, ok := e.(*ir.Ident); ok {
+		return id
+	}
+	if ir.HoldsValue(e.ExprType()) {
+		return nil
+	}
+	for {
+		sel, ok := e.(*ir.Select)
+		if !ok {
+			id, _ := e.(*ir.Ident)
+			return id
+		}
+		if ir.CopiedStruct(pkg, sel.Operand.ExprType()) == nil {
+			return nil
+		}
+		e = sel.Operand
+	}
 }
 
 func holdsAny(pkg *ir.Package) bool {
@@ -80,6 +184,13 @@ func fixedLocals(pkg *ir.Package) map[ir.Symbol]bool {
 			}
 		}
 		return nil
+	})
+	eachFuncList(pkg, func(fns *[]*ir.Func) {
+		for _, fn := range *fns {
+			for _, p := range fn.Params {
+				out[p] = true
+			}
+		}
 	})
 	delete(out, (*ir.LoopVar)(nil))
 	delete(out, nil)
@@ -185,12 +296,10 @@ func rebinds(pkg *ir.Package, stmts []ir.Stmt, src *ir.Ident) bool {
 	return found
 }
 
-func renameReads(stmts []ir.Stmt, name string, src *ir.Ident) []ir.Stmt {
+func renameReads(stmts []ir.Stmt, name string, src ir.Expr) []ir.Stmt {
 	_ = ir.Rewrite(stmts, func(n ir.Node) (ir.Node, error) {
 		if id, ok := n.(*ir.Ident); ok && id.Name == name {
-			cp := *id
-			cp.Name, cp.Sym = src.Name, src.Sym
-			return &cp, nil
+			return deepCloneExpr(src), nil
 		}
 		return n, nil
 	})
