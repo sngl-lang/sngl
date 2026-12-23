@@ -62,7 +62,7 @@ func bound(s Shape) => match var r = s {
 }
 
 func compare(a Bag, b Bag) bool {
-    return a == b // ERROR(check) "Bag cannot be compared with ==: list[int] (payload of member items of enum Bag) does not compare alike on every target"
+    return a == b // ERROR(check) "Bag is not comparable: list[int] (payload of member items of enum Bag) does not compare alike on every target"
 }
 
 func spelled(s Shape) string {

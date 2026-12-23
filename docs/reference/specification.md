@@ -446,7 +446,7 @@ A value whose width is part of what it means takes a sized numeric instead,
 count past 2^31 -- an id, a timestamp in milliseconds -- is an `int64`,
 which Kotlin holds as a `Long`.
 
-`any`, `anyStruct`, `anyFields`, `fieldsOf`, `methodsOf` and `ordered` are predeclared
+`any`, `anyStruct`, `anyFields`, `fieldsOf`, `methodsOf`, `comparable` and `ordered` are predeclared
 beside them and are no type a value may have: they are the constraints a type
 parameter names (see [Generic type parameters](#generic-type-parameters)).
 
@@ -498,7 +498,7 @@ function that does nothing: calling it yields the result type's zero value. It i
 a function all the same, so comparing a function with `null` is an error; one
 that may be missing is an `option[func(…)]`, which does compare with `null`.
 Two functions are never compared, nor are two values holding one: an option, a
-list, a map or a struct with a function in it.
+list or a struct with a function in it.
 
 ### Struct, enum, and unit types
 
@@ -849,14 +849,15 @@ component. Every type parameter names a **constraint** after its name: what a
 type bound to it must be. A constraint is one `sngl:builtin` declares, or an
 alias of one, and every file has them without an import:
 
-| Constraint     | A type bound to the parameter must                          |
-|----------------|-------------------------------------------------------------|
-| `any`          | be anything                                                 |
-| `anyStruct`    | be a struct, whatever its fields                            |
-| `anyFields`    | have fields: a struct, or a data component's record         |
-| `fieldsOf[S]`  | have each of S's fields, at an equal type                   |
-| `methodsOf[S]` | have a method fitting each function S declares              |
-| `ordered`      | be ordered by `<`: a number, a single-base unit or a string |
+| Constraint     | A type bound to the parameter must                                 |
+|----------------|--------------------------------------------------------------------|
+| `any`          | be anything                                                        |
+| `anyStruct`    | be a struct, whatever its fields                                   |
+| `anyFields`    | have fields: a struct, or a data component's record                |
+| `fieldsOf[S]`  | have each of S's fields, at an equal type                          |
+| `methodsOf[S]` | have a method fitting each function S declares                     |
+| `comparable`   | be compared by `==`: see [Operator semantics](#operator-semantics) |
+| `ordered`      | be ordered by `<`: a number, a single-base unit or a string        |
 
 S is an anonymous struct, of fields for `fieldsOf` and of functions for
 `methodsOf`. A struct is no constraint by itself: `[T struct { name string }]`
@@ -916,6 +917,14 @@ func hex[T methodsOf[struct {
 
 var a = hex(255) // "ff": int.format also takes width and pad, which have defaults
 ```
+
+Two values of a `T comparable` compare with `==` and `!=` as two values of the
+type bound to it do: `func same[T comparable](a T, b T) => a == b`. No other
+type parameter's do, but for a `T ordered`'s, since what `<` orders `==`
+compares too: a type parameter is `comparable` only where its own constraint
+is that or `ordered`. A list of one is searched with `contains()` and
+`indexOf()`. A type parameter is not compared with `null`, which it may have
+no way to be; an `option[T]` is, whatever `T` is.
 
 Two values of a `T ordered` compare with `<`, `<=`, `>` and `>=` as two values
 of the type bound to it do: `func larger[T ordered](a T, b T) => a < b ? b : a`. A list of one sorts with `sort()`. A type parameter is `ordered` only
@@ -1688,9 +1697,12 @@ ArgExprCont =
   `bool`. `&&` and `||` evaluate their right operand only when the left does
   not decide the result.
 - Equality `==` / `!=` applies when the operands have the same kind, when both
-  are numeric, or when one is `null`; it yields `bool`. It does not apply to a
-  function, nor to two values holding one (see
-  [Function types](#function-types)).
+  are numeric, or when one is `null`; it yields `bool`. A struct compares field
+  by field, a list item by item, an option by what it holds and an enum by its
+  member and payload. A function, a map and an iterator do not compare, nor
+  does a type parameter not constrained to, nor a value holding one of these:
+  `==` between two of those is an error. An option of any type compares with
+  `null`.
 - The relational operators `<`, `<=`, `>`, `>=` apply to two numbers of one type, to two
   values of one single-base unit type, or to two strings.
 - `+` is addition on numbers, concatenation when either operand is a `string`,

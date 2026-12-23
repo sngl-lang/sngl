@@ -39,13 +39,6 @@ reports.
 
 ## Compiler and runtime bugs
 
-- **A generic function's `==` is not judged where its parameter is bound**
-  (*reproduced*). `func same[T any](a T, b T) => a == b` called with two `func`
-  values checks, and bubbletea fails in `go build`. The checker refuses `==`
-  on a function only where the operand types are concrete
-  (`refuseFuncCompare`), as it does for payload enums
-  (`refuseIncomparableEnum`).
-
 ### Break a tutorial program
 
 1. **html: a checkbox in a `for` can't be checked** (*reproduced*; a

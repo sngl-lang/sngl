@@ -635,7 +635,7 @@ element type binds from the value they are called on:
 ```sngl
 func list[T].push(this ref[list[T]], item T)
 func list[T].reverse(this list[T]) list[T]
-func list[T].indexOf(this list[T], item T) int
+func list[T comparable].indexOf(this list[T], item T) int
 func list[T].filter(this list[T], pred func(T) bool) list[T]
 func list[T].map[U any](this list[T], fn func(T) U) list[U]
 ```

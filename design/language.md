@@ -227,15 +227,17 @@ Null given for a function is a function that does nothing, which each target
 spells as one (`ir.IsNullToFuncConv`) and the interpreter holds as one
 (`LambdaValue.null`), so a call needs no guard and Kotlin's function types stay
 non-nullable. Nothing can then tell the two apart, and the checker refuses the
-comparison (`refuseFuncCompare`), an event's included, where a target would have
+comparison (`refuseCompare`), an event's included, where a target would have
 answered false and the interpreter true. An `option[func(…)]` is what may be
 missing, and holding a null function it is not null
 (`testdata/func_null_call.sngl`, `testdata/error_func_null_compare.sngl`).
 
 Two functions are refused by the same check, and so are two values that hold
-one (`comparedFunc`): Go compiles no such `==`, JavaScript and Kotlin would
-compare identity, and the interpreter answered false
-(`testdata/error_func_compare.sngl`).
+one (`checker.incomparable`): Go compiles no such `==`, JavaScript and Kotlin
+would compare identity, and the interpreter answered false
+(`testdata/error_func_compare.sngl`). A map is refused with them: Go compiles
+no `==` of two, and JavaScript's was identity. A list does compare, so this
+asks less than `ir.RebuildIncomparable` does of an effect's `on` or a map's key.
 
 A test calls a required `func` prop, `c.a.done(5)`, as a call of the read
 `c.a.done`, which passNodePropReads answers with what the call site gave. A

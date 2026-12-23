@@ -21,6 +21,7 @@ enum _Kind {
     anyFields
     fieldsOf
     methodsOf
+    comparable
     ordered
     int
     int8

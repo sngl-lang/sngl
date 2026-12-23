@@ -144,7 +144,9 @@ func init() {
 	// --- list and map ---
 	// A SNGL map is a JS Map, so these are its methods rather than object keys.
 	reg("list.length", func(a []string) string { return a[0] + ".length" })
-	reg("list.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
+	codegen.RegisterIntrinsic(langJS, "list.indexOf", func(pkg *ir.Package, args []ir.Expr, translate func(ir.Expr) string) (string, []string) {
+		return indexOfJS(pkg, args[0].ExprType().Elems[0], translate(args[0]), translate(args[1])), nil
+	})
 	reg("list.join", func(a []string) string { return a[0] + ".join(" + a[1] + ")" })
 	reg("list.reverse", func(a []string) string { return "[..." + a[0] + "].reverse()" })
 	// Array.prototype.slice reads a negative bound as an offset from the end;
