@@ -39,7 +39,7 @@ c.link(include="look.h", sources=["look.h"])
 #[c.native("fits")]
 func fits(title string) bool
 
-// Whether what the dialog titled title says is in something that scrolls.
+// Whether what the dialog titled title says is in something that scrolls, from its top.
 #[c.native("scrolls")]
 func scrolls(title string) bool
 
@@ -173,7 +173,7 @@ static inline int fits(const char *title) {
 
 static inline int scrolls(const char *title) {
 	HWND w = FindWindowExA(FindWindowA("#32770", title), NULL, "Edit", NULL);
-	return w != NULL && SendMessageW(w, EM_GETLINECOUNT, 0, 0) > 100;
+	return w != NULL && SendMessageW(w, EM_GETLINECOUNT, 0, 0) > 100 && SendMessageW(w, EM_GETFIRSTVISIBLELINE, 0, 0) == 0;
 }
 
 static inline int toasted(void) {
@@ -234,7 +234,7 @@ static inline int scrolls(const char *title) {
 		return 0;
 	}
 	GtkAdjustment *at = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(view));
-	return gtk_adjustment_get_upper(at) > gtk_adjustment_get_page_size(at);
+	return gtk_adjustment_get_upper(at) > gtk_adjustment_get_page_size(at) && gtk_adjustment_get_value(at) == 0;
 }
 
 static inline int toasted(void) {
@@ -269,22 +269,22 @@ static inline void hideOwner(const char *title) {
 #endif
 #endif
 -- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
-sha256:805090bd8e5b6a77963f4692ceff205f
+sha256:dbabb8ab87899885a26ecf1d9f4bf294
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }
 -- testrun/run/gtk4/go/gogtk4/gtk4.sngl/1 --
-sha256:24d3c2b5a5bfb23f9100f662e3556e25
+sha256:348c1e1460eeb859b7bb1b63fa8b7f35
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }
 -- testrun/run/win32/c/cwin32/win32.sngl/1 --
-sha256:fceba999ed32ef6d3cf40f4fdb50c79b
+sha256:c590d249838e1a5ee0b7e8741175771e
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }
 -- testrun/run/win32/go/gowin32/win32.sngl/1 --
-sha256:9b3cbe210a7d1476bafb6ba2bf61bbd1
+sha256:b265877ffb37a6aa416fa1833413efaf
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }

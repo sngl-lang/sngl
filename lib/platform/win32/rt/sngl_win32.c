@@ -2682,6 +2682,11 @@ static void alert_dialog(HWND over, const alert *a, const WCHAR *text) {
 	MessageBeep(sound);
 	ShowWindow(w, SW_SHOW);
 	SetFocus(ok);
+	if (scrolls) {
+		/* Showing the dialog selected the whole text, and scrolled to its end. */
+		SendMessageW(label, EM_SETSEL, 0, 0);
+		SendMessageW(label, EM_SCROLLCARET, 0, 0);
+	}
 }
 
 static void CALLBACK toast_over(HWND w, UINT msg, UINT_PTR id, DWORD now) {
