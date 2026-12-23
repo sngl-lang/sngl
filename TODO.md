@@ -79,7 +79,7 @@ Unexported names can still say what they are.
   `__anon_key_n_a1dba7`, `Cache__list_NamedKeep__list_Named_1`.
 - [X] Name result-struct fields after their outputs, not `Out3`/`Out4` from a global
   counter (`_measureWidget__result`).
-- [ ] c: settle the name of an anonymous struct only a library declares
+- [X] c: settle the name of an anonymous struct only a library declares
   (`s_http____anon_e3b0c4`), which the build's struct list does not hold.
 - [X] html: declare `$N` in numeric order, not string order (`$10` before `$2`).
 

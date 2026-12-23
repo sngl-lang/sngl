@@ -264,8 +264,10 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.StructLit:
-			if x.Def.In(pkg) != nil && x.Def.In(pkg).RecordOf.In(pkg) != nil {
-				want(&ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(x.Def.In(pkg))})
+			// SettleNames names only a struct the package lists, so an
+			// anonymous one a library declares joins them.
+			if def := x.Def.In(pkg); def != nil && (def.RecordOf.In(pkg) != nil || def.Anon && def.Name != "") {
+				want(&ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)})
 			}
 		case *ir.ListLit:
 			record(x.Type)

@@ -10,6 +10,7 @@ the program like any library struct's method a body calls.
 
 deny out/kotlin/android/MainScreen.kt `\nfun lookup\(` -- a function that waits is a suspend function on Kotlin
 deny out/go/fyne/model.go `m\.checked` -- the local `checked` is no Model member, though a method of that name is declared
+deny * `__anon_` -- the anonymous struct sngl:http's own body builds is named after its fields, as a program's is
 
 targets fyne html android
 
@@ -94,12 +95,10 @@ typedef struct sngl_opt_string sngl_opt_string;
 typedef struct sngl_opt_Echo sngl_opt_Echo;
 typedef struct s_RefInt s_RefInt;
 typedef struct s_RefBool s_RefBool;
-typedef struct s_async__Failure s_async__Failure;
-typedef struct sngl_opt_Failure sngl_opt_Failure;
 typedef struct s_async__Lifetime s_async__Lifetime;
 typedef struct sngl_list_GtkWidget_p sngl_list_GtkWidget_p;
 typedef struct s_KeyN s_KeyN;
-typedef struct sngl_list_KeyN sngl_list_KeyN;
+typedef struct s_async__Failure s_async__Failure;
 typedef struct s_async__ResultEcho s_async__ResultEcho;
 typedef struct s_Page s_Page;
 typedef struct sngl_opt_int sngl_opt_int;
@@ -142,15 +141,12 @@ typedef struct s_platform_gtk4___IconsState s_platform_gtk4___IconsState;
 typedef struct sngl_opt__IconsState sngl_opt__IconsState;
 typedef struct s_platform_gtk4___Allocation s_platform_gtk4___Allocation;
 typedef struct sngl_lambda14_env sngl_lambda14_env;
-typedef struct s_platform_gtk4___NamedKey s_platform_gtk4___NamedKey;
-typedef struct sngl_list__NamedKey sngl_list__NamedKey;
-typedef struct sngl_lambda17_env sngl_lambda17_env;
-typedef struct sngl_lambda18_env sngl_lambda18_env;
+typedef struct sngl_lambda15_env sngl_lambda15_env;
 typedef struct s_Lambda0Caps s_Lambda0Caps;
 typedef struct s_Lambda1Caps s_Lambda1Caps;
-typedef struct s_http____anon_e3b0c4 s_http____anon_e3b0c4;
-typedef struct sngl_lambda33_env sngl_lambda33_env;
-typedef struct sngl_lambda35_env sngl_lambda35_env;
+typedef struct s_http__Empty s_http__Empty;
+typedef struct sngl_lambda18_env sngl_lambda18_env;
+typedef struct sngl_lambda20_env sngl_lambda20_env;
 typedef struct s_Lambda0Caps__env s_Lambda0Caps__env;
 typedef struct s_Lambda1Caps__env s_Lambda1Caps__env;
 
@@ -178,17 +174,6 @@ typedef struct s_RefBool {
 	bool value;
 } s_RefBool;
 
-typedef struct s_async__Failure {
-	int64_t kind;
-	sngl_string message;
-	sngl_string code;
-} s_async__Failure;
-
-typedef struct sngl_opt_Failure {
-	bool ok;
-	s_async__Failure value;
-} sngl_opt_Failure;
-
 typedef struct s_async__Lifetime {
 	int64_t _id;
 } s_async__Lifetime;
@@ -204,11 +189,11 @@ typedef struct s_KeyN {
 	int64_t n;
 } s_KeyN;
 
-typedef struct sngl_list_KeyN {
-	s_KeyN *data;
-	int64_t len;
-	int64_t cap;
-} sngl_list_KeyN;
+typedef struct s_async__Failure {
+	int64_t kind;
+	sngl_string message;
+	sngl_string code;
+} s_async__Failure;
 
 typedef struct s_async__ResultEcho {
 	int64_t tag;
@@ -482,33 +467,17 @@ typedef struct s_platform_gtk4___Allocation {
 
 typedef struct sngl_lambda14_env {
 	sngl_env hdr;
-} sngl_lambda14_env;
-
-typedef struct s_platform_gtk4___NamedKey {
-	int64_t keyval;
-	sngl_string name;
-} s_platform_gtk4___NamedKey;
-
-typedef struct sngl_list__NamedKey {
-	s_platform_gtk4___NamedKey *data;
-	int64_t len;
-	int64_t cap;
-} sngl_list__NamedKey;
-
-typedef struct sngl_lambda17_env {
-	sngl_env hdr;
-	sngl_string __async_arg0;
+	s_KeyN __effect0_mount_key;
 	s_async__Lifetime __async_arg1;
 	int64_t mine;
-	s_KeyN __effect0_mount_key;
-} sngl_lambda17_env;
+} sngl_lambda14_env;
 
-typedef struct sngl_lambda18_env {
+typedef struct sngl_lambda15_env {
 	sngl_env hdr;
 	int64_t mine;
 	s_KeyN __effect0_mount_key;
 	s_async__ResultEcho r;
-} sngl_lambda18_env;
+} sngl_lambda15_env;
 
 typedef struct s_Lambda0Caps {
 	s_RefBool * visible__inst0;
@@ -518,23 +487,23 @@ typedef struct s_Lambda1Caps {
 	s_RefInt * sent__inst0;
 } s_Lambda1Caps;
 
-typedef struct s_http____anon_e3b0c4 {
+typedef struct s_http__Empty {
 	char unused;
-} s_http____anon_e3b0c4;
+} s_http__Empty;
 
-typedef struct sngl_lambda33_env {
+typedef struct sngl_lambda18_env {
 	sngl_env hdr;
-	s_http____anon_e3b0c4 __async_arg2;
+	s_http__Empty __async_arg2;
 	sngl_map_string__string __async_arg3;
 	sngl_opt_string __async_arg4;
 	s_Lambda1Caps state;
-} sngl_lambda33_env;
+} sngl_lambda18_env;
 
-typedef struct sngl_lambda35_env {
+typedef struct sngl_lambda20_env {
 	sngl_env hdr;
 	s_async__ResultResponse __match0;
 	s_Lambda1Caps state;
-} sngl_lambda35_env;
+} sngl_lambda20_env;
 
 typedef struct s_Lambda0Caps__env {
 	sngl_env hdr;
@@ -597,11 +566,11 @@ static void s_platform_gtk4___appAttach(GtkWidget * box);
 static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__void build);
 static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l);
 static bool s_platform_gtk4___onSignal(gpointer data);
+static bool s_platform_gtk4___is(GtkWidget * w, int64_t t);
 static bool s_platform_gtk4___movedFrom(GtkWidget * box, GtkWidget * child);
 static void s_platform_gtk4___boxPut(GtkWidget * parent, GtkWidget * child);
 static GtkWidget * s_platform_gtk4___slotHost(GtkWidget * w);
 static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child);
-static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then);
 static bool s_platform_gtk4___windowBack(GtkWidget * box);
 static s_platform_gtk4___LookState s_platform_gtk4___lookOf(GtkWidget * w);
 static void s_platform_gtk4___lookSetCss(GtkWidget * w, sngl_string decls);
@@ -640,6 +609,7 @@ static void s_platform_gtk4___lookEnsure(GtkWidget * w);
 static void s_platform_gtk4___setAlignOn(GtkWidget * w, int64_t axis, int64_t align);
 static int64_t s_platform_gtk4___crossAlign(int64_t cross);
 static bool s_platform_gtk4___weightsUneven(GtkWidget * box);
+static bool s_platform_gtk4___isBoxLayout(GtkLayoutManager * l);
 static void s_platform_gtk4___keepBoxLayout(GtkWidget * box, GtkLayoutManager * own);
 static int64_t s_platform_gtk4___flexMode(GtkWidget * box);
 static s_platform_gtk4__Measured s_platform_gtk4___flexMeasure(GtkWidget * box, int64_t orientation, int64_t forSize);
@@ -678,37 +648,32 @@ static void s_platform_gtk4___place(GtkWidget * w, int64_t x, int64_t y, int64_t
 static sngl_list_int s_platform_gtk4___gridHeights(sngl_list_GtkWidget_p kids, s_platform_gtk4___GridRows rows);
 static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, int64_t room, sngl_list_GtkWidget_p kids);
 static sngl_list_GtkWidget_p s_platform_gtk4___childrenInto(sngl_list_GtkWidget_p kids, GtkWidget * c, bool laidOut);
+static GtkWidgetClass * s_platform_gtk4___labelClass(void);
 static bool s_platform_gtk4___anyOnScreen(void);
-static bool s_platform_gtk4___keysPressed(gpointer c, int64_t keyval, int64_t keycode, int64_t state, gpointer data);
-static void sngl_lambda14(void *env_);
 static bool s_platform_gtk4___keysBack(gpointer c, int64_t keyval, int64_t keycode, int64_t state, gpointer data);
 static sngl_string s_platform_gtk4___iconDir(GObject * display);
 static void s_platform_gtk4___setBarPart(GtkWidget * box, sngl_string key, GtkWidget * w);
 static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int minimums, sngl_list_int naturals);
-static bool s_platform_gtk4___composing(GtkWidget * w);
-static sngl_string s_platform_gtk4___keyName(int64_t keyval, int64_t state);
 static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int minimums, sngl_list_int naturals);
 static void s___effect0_mount(void);
-static sngl_opt_Failure sngl_opt_Failure__keep(sngl_opt_Failure v);
-static s_async__Failure s_async__Failure__keep(s_async__Failure v);
-static void sngl_opt_Failure__drop(sngl_opt_Failure v);
-static void s_async__Failure__drop(s_async__Failure v);
 static s_KeyN s_KeyN__keep(s_KeyN v);
 static void s_KeyN__drop(s_KeyN v);
-static void *sngl_lambda17_env__keep(const void *p);
-static void sngl_lambda17_env__release(void *p);
-static void sngl_lambda17_env__rekeep(void *p);
-static void sngl_lambda17(void *env_);
+static void *sngl_lambda14_env__keep(const void *p);
+static void sngl_lambda14_env__release(void *p);
+static void sngl_lambda14_env__rekeep(void *p);
+static void sngl_lambda14(void *env_);
 static s_async__ResultEcho s_async__ResultEcho__keep(s_async__ResultEcho v);
 static s_Echo s_Echo__keep(s_Echo v);
 static sngl_opt_string sngl_opt_string__keep(sngl_opt_string v);
+static s_async__Failure s_async__Failure__keep(s_async__Failure v);
 static void s_async__ResultEcho__drop(s_async__ResultEcho v);
 static void s_Echo__drop(s_Echo v);
 static void sngl_opt_string__drop(sngl_opt_string v);
-static void *sngl_lambda18_env__keep(const void *p);
-static void sngl_lambda18_env__release(void *p);
-static void sngl_lambda18_env__rekeep(void *p);
-static void sngl_lambda18(void *env_);
+static void s_async__Failure__drop(s_async__Failure v);
+static void *sngl_lambda15_env__keep(const void *p);
+static void sngl_lambda15_env__release(void *p);
+static void sngl_lambda15_env__rekeep(void *p);
+static void sngl_lambda15(void *env_);
 static sngl_opt_Echo sngl_opt_Echo__keep(sngl_opt_Echo v);
 static void sngl_opt_Echo__drop(sngl_opt_Echo v);
 static void sngl_je_Echo(sngl_buf *b, s_Echo v);
@@ -716,11 +681,6 @@ static void sngl_je_string(sngl_buf *b, sngl_string v);
 static void sngl_je_option_string_(sngl_buf *b, sngl_opt_string v);
 static void sngl_je_Kind(sngl_buf *b, int64_t v);
 static void s___effect0_unmount(void);
-static void s___effect0_down(void);
-static sngl_list_KeyN sngl_list_KeyN__keep(sngl_list_KeyN v);
-static void sngl_list_KeyN__drop(sngl_list_KeyN v);
-static void sngl_list_KeyN__unshare(sngl_list_KeyN *l);
-static void s___effect0_up(void);
 static void s___effect0_teardown(void);
 static void s___effects0_settle(void);
 static void s___snglTeardown(void);
@@ -732,21 +692,21 @@ static void sngl_map_string__string__drop(sngl_map_string__string v);
 static s_Lambda1Caps s_Lambda1Caps__keep(s_Lambda1Caps v);
 static void s_Lambda1Caps__drop(s_Lambda1Caps v);
 static void s_Lambda1Caps__visit(s_Lambda1Caps v, sngl_visit fn);
-static void *sngl_lambda33_env__keep(const void *p);
-static void sngl_lambda33_env__release(void *p);
-static void sngl_lambda33_env__rekeep(void *p);
-static void sngl_lambda33_env__visit(void *p, sngl_visit fn);
-static void sngl_lambda33(void *env_);
-static s_async__ResultResponse sngl_request_34(int64_t __snglA0, sngl_string __snglA1, s_http____anon_e3b0c4 __snglA2, sngl_map_string__string __snglA3, sngl_opt_string __snglA4);
+static void *sngl_lambda18_env__keep(const void *p);
+static void sngl_lambda18_env__release(void *p);
+static void sngl_lambda18_env__rekeep(void *p);
+static void sngl_lambda18_env__visit(void *p, sngl_visit fn);
+static void sngl_lambda18(void *env_);
+static s_async__ResultResponse sngl_request_19(int64_t __snglA0, sngl_string __snglA1, s_http__Empty __snglA2, sngl_map_string__string __snglA3, sngl_opt_string __snglA4);
 static s_async__ResultResponse s_async__ResultResponse__keep(s_async__ResultResponse v);
 static s_http__Response s_http__Response__keep(s_http__Response v);
 static void s_async__ResultResponse__drop(s_async__ResultResponse v);
 static void s_http__Response__drop(s_http__Response v);
-static void *sngl_lambda35_env__keep(const void *p);
-static void sngl_lambda35_env__release(void *p);
-static void sngl_lambda35_env__rekeep(void *p);
-static void sngl_lambda35_env__visit(void *p, sngl_visit fn);
-static void sngl_lambda35(void *env_);
+static void *sngl_lambda20_env__keep(const void *p);
+static void sngl_lambda20_env__release(void *p);
+static void sngl_lambda20_env__rekeep(void *p);
+static void sngl_lambda20_env__visit(void *p, sngl_visit fn);
+static void sngl_lambda20(void *env_);
 static void s_RefInt__release(void *p);
 static void s_RefInt__rekeep(void *p);
 static void s_RefBool__release(void *p);
@@ -1500,17 +1460,6 @@ static s_ClassMeasureResult sngl_ccall_GtkWidgetClass_measure__classMeasure(GtkW
 	return r;
 }
 
-static bool s_platform_gtk4___keysPressed__fn(void *env, gpointer a0, int64_t a1, int64_t a2, int64_t a3, gpointer a4) {
-	return s_platform_gtk4___keysPressed(a0, a1, a2, a3, a4);
-}
-
-static int sngl_static_s_platform_gtk4___keysPressed(gpointer a0, int a1, int a2, int a3, gpointer a4) {
-	sngl_mark m = sngl_call_enter();
-	int r = (int)s_platform_gtk4___keysPressed(a0, (int64_t)a1, (int64_t)a2, (int64_t)a3, a4);
-	sngl_call_leave(m);
-	return r;
-}
-
 static bool s_platform_gtk4___keysBack__fn(void *env, gpointer a0, int64_t a1, int64_t a2, int64_t a3, gpointer a4) {
 	return s_platform_gtk4___keysBack(a0, a1, a2, a3, a4);
 }
@@ -1636,79 +1585,6 @@ static void sngl_list_int_insert(sngl_list_int *l, int64_t i, int64_t v) {
 	l->len++;
 }
 
-static sngl_string sngl_freed_g_free(const char *p) {
-	sngl_string s = sngl_string_copy(p);
-	if (p != NULL) {
-		g_free((void *)p);
-	}
-	return s;
-}
-
-static sngl_string sngl_ccall_gtk_im_context_get_preedit_string__preedit(GtkIMContext * a0, sngl_string a1, PangoAttrList ** a2, int * a3) {
-	char *t1 = NULL;
-	(void)a1;
-	gtk_im_context_get_preedit_string(a0, &t1, a2, a3);
-	return sngl_freed_g_free(t1);
-}
-
-static sngl_list__NamedKey sngl_list__NamedKey_of(int64_t n, s_platform_gtk4___NamedKey const *xs) {
-	sngl_list__NamedKey l = {sngl_alloc(sizeof(s_platform_gtk4___NamedKey) * (size_t)n), n, n};
-	memcpy(l.data, xs, sizeof(s_platform_gtk4___NamedKey) * (size_t)n);
-	return l;
-}
-
-static sngl_string sngl_from_code_point(int64_t c) {
-	if (c < 0 || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) {
-		c = 0xFFFD;
-	}
-	char b[4];
-	size_t n;
-	if (c < 0x80) {
-		b[0] = (char)c;
-		n = 1;
-	} else if (c < 0x800) {
-		b[0] = (char)(0xC0 | (c >> 6));
-		b[1] = (char)(0x80 | (c & 0x3F));
-		n = 2;
-	} else if (c < 0x10000) {
-		b[0] = (char)(0xE0 | (c >> 12));
-		b[1] = (char)(0x80 | ((c >> 6) & 0x3F));
-		b[2] = (char)(0x80 | (c & 0x3F));
-		n = 3;
-	} else {
-		b[0] = (char)(0xF0 | (c >> 18));
-		b[1] = (char)(0x80 | ((c >> 12) & 0x3F));
-		b[2] = (char)(0x80 | ((c >> 6) & 0x3F));
-		b[3] = (char)(0x80 | (c & 0x3F));
-		n = 4;
-	}
-	return sngl_string_bytes(b, n);
-}
-
-static s_async__Failure s_async__Failure__keep(s_async__Failure v) {
-	v.message = sngl_string_keep(v.message);
-	v.code = sngl_string_keep(v.code);
-	return v;
-}
-
-static sngl_opt_Failure sngl_opt_Failure__keep(sngl_opt_Failure v) {
-	if (v.ok) {
-	v.value = s_async__Failure__keep(v.value);
-	}
-	return v;
-}
-
-static void s_async__Failure__drop(s_async__Failure v) {
-	sngl_drop((v.message).ptr);
-	sngl_drop((v.code).ptr);
-}
-
-static void sngl_opt_Failure__drop(sngl_opt_Failure v) {
-	if (v.ok) {
-	s_async__Failure__drop(v.value);
-	}
-}
-
 static s_KeyN s_KeyN__keep(s_KeyN v) {
 	v.key = sngl_string_keep(v.key);
 	return v;
@@ -1718,24 +1594,22 @@ static void s_KeyN__drop(s_KeyN v) {
 	sngl_drop((v.key).ptr);
 }
 
-static void sngl_lambda17_env__release(void *p) {
-	sngl_lambda17_env *e = p;
-	sngl_drop((e->__async_arg0).ptr);
+static void sngl_lambda14_env__release(void *p) {
+	sngl_lambda14_env *e = p;
 	s_KeyN__drop(e->__effect0_mount_key);
 	(void)e;
 }
 
-static void sngl_lambda17_env__rekeep(void *p) {
-	sngl_lambda17_env *e = p;
-	e->__async_arg0 = sngl_string_keep(e->__async_arg0);
+static void sngl_lambda14_env__rekeep(void *p) {
+	sngl_lambda14_env *e = p;
 	e->__effect0_mount_key = s_KeyN__keep(e->__effect0_mount_key);
 	(void)e;
 }
 
-static void *sngl_lambda17_env__keep(const void *p) {
-	sngl_lambda17_env *e = sngl_counted_new(p, sizeof(sngl_lambda17_env), sngl_lambda17_env__release, sngl_lambda17_env__rekeep, NULL);
+static void *sngl_lambda14_env__keep(const void *p) {
+	sngl_lambda14_env *e = sngl_counted_new(p, sizeof(sngl_lambda14_env), sngl_lambda14_env__release, sngl_lambda14_env__rekeep, NULL);
 	e->hdr.counted = true;
-	sngl_lambda17_env__rekeep(e);
+	sngl_lambda14_env__rekeep(e);
 	return e;
 }
 
@@ -1749,6 +1623,12 @@ static sngl_opt_string sngl_opt_string__keep(sngl_opt_string v) {
 static s_Echo s_Echo__keep(s_Echo v) {
 	v.method = sngl_string_keep(v.method);
 	v.query = sngl_opt_string__keep(v.query);
+	return v;
+}
+
+static s_async__Failure s_async__Failure__keep(s_async__Failure v) {
+	v.message = sngl_string_keep(v.message);
+	v.code = sngl_string_keep(v.code);
 	return v;
 }
 
@@ -1775,6 +1655,11 @@ static void s_Echo__drop(s_Echo v) {
 	sngl_opt_string__drop(v.query);
 }
 
+static void s_async__Failure__drop(s_async__Failure v) {
+	sngl_drop((v.message).ptr);
+	sngl_drop((v.code).ptr);
+}
+
 static void s_async__ResultEcho__drop(s_async__ResultEcho v) {
 	switch (v.tag) {
 	case 0:
@@ -1786,24 +1671,24 @@ static void s_async__ResultEcho__drop(s_async__ResultEcho v) {
 	}
 }
 
-static void sngl_lambda18_env__release(void *p) {
-	sngl_lambda18_env *e = p;
+static void sngl_lambda15_env__release(void *p) {
+	sngl_lambda15_env *e = p;
 	s_KeyN__drop(e->__effect0_mount_key);
 	s_async__ResultEcho__drop(e->r);
 	(void)e;
 }
 
-static void sngl_lambda18_env__rekeep(void *p) {
-	sngl_lambda18_env *e = p;
+static void sngl_lambda15_env__rekeep(void *p) {
+	sngl_lambda15_env *e = p;
 	e->__effect0_mount_key = s_KeyN__keep(e->__effect0_mount_key);
 	e->r = s_async__ResultEcho__keep(e->r);
 	(void)e;
 }
 
-static void *sngl_lambda18_env__keep(const void *p) {
-	sngl_lambda18_env *e = sngl_counted_new(p, sizeof(sngl_lambda18_env), sngl_lambda18_env__release, sngl_lambda18_env__rekeep, NULL);
+static void *sngl_lambda15_env__keep(const void *p) {
+	sngl_lambda15_env *e = sngl_counted_new(p, sizeof(sngl_lambda15_env), sngl_lambda15_env__release, sngl_lambda15_env__rekeep, NULL);
 	e->hdr.counted = true;
-	sngl_lambda18_env__rekeep(e);
+	sngl_lambda15_env__rekeep(e);
 	return e;
 }
 
@@ -1879,96 +1764,11 @@ static sngl_string sngl_jenc_Echo(s_Echo v) {
 	return sngl_buf_string(&b);
 }
 
-static sngl_opt_Failure sngl_opt_Failure_copy(sngl_opt_Failure o) {
-	if (o.ok) {
-		o.value = o.value;
-	}
-	return o;
-}
-
 static void sngl_dispatch_void__void(void *ctx) {
 	sngl_fn_void__void *f = ctx;
 	sngl_mark m = sngl_call_enter();
 	f->fn(f->env);
 	sngl_call_leave(m);
-}
-
-static sngl_list_KeyN sngl_list_KeyN__keep(sngl_list_KeyN v) {
-	if (!sngl_share(v.data, v.len)) {
-		s_KeyN *data = sngl_keep_alloc(sizeof(s_KeyN) * (size_t)(v.len + 1));
-		if (v.len > 0) {
-			memcpy(data, v.data, sizeof(s_KeyN) * (size_t)v.len);
-		}
-		v.data = data;
-		sngl_kept_len(data, v.len);
-		v.cap = v.len;
-		for (int64_t i = 0; i < v.len; i++) {
-			v.data[i] = s_KeyN__keep(v.data[i]);
-		}
-	}
-	return v;
-}
-
-static void sngl_list_KeyN__drop(sngl_list_KeyN v) {
-	if (!sngl_let_go_shared(v.data)) {
-		for (int64_t i = 0; i < v.len; i++) {
-			s_KeyN__drop(v.data[i]);
-		}
-		sngl_drop(v.data);
-	}
-}
-
-static void sngl_list_KeyN__unshare(sngl_list_KeyN *l) {
-	if (!sngl_shared(l->data)) {
-		return;
-	}
-	sngl_list_KeyN v = *l;
-	sngl_let_go_shared(v.data);
-	s_KeyN *data = sngl_keep_alloc(sizeof(s_KeyN) * (size_t)(v.len + 1));
-	if (v.len > 0) {
-		memcpy(data, v.data, sizeof(s_KeyN) * (size_t)v.len);
-	}
-	v.data = data;
-	sngl_kept_len(data, v.len);
-	v.cap = v.len;
-	for (int64_t i = 0; i < v.len; i++) {
-		v.data[i] = s_KeyN__keep(v.data[i]);
-	}
-	*l = v;
-}
-
-static void sngl_list_KeyN_grow_kept(sngl_list_KeyN *l, int64_t n) {
-	if (l->len + n <= l->cap) {
-		return;
-	}
-	int64_t cap = l->cap * 2;
-	if (cap < l->len + n) {
-		cap = l->len + n;
-	}
-	if (cap < 4) {
-		cap = 4;
-	}
-	s_KeyN *data = sngl_keep_alloc(sizeof(s_KeyN) * (size_t)cap);
-	if (l->len > 0) {
-		memcpy(data, l->data, sizeof(s_KeyN) * (size_t)l->len);
-	}
-	sngl_drop(l->data);
-	l->data = data;
-	l->cap = cap;
-}
-
-static void sngl_list_KeyN_push_kept(sngl_list_KeyN *l, s_KeyN v) {
-	sngl_list_KeyN__unshare(l);
-	sngl_list_KeyN_grow_kept(l, 1);
-	l->data[l->len++] = v;
-	sngl_kept_len(l->data, l->len);
-}
-
-static s_KeyN *sngl_list_KeyN_at(sngl_list_KeyN l, int64_t i) {
-	if (i < 0 || i >= l.len) {
-		sngl_panic("index out of range");
-	}
-	return &l.data[i];
 }
 
 static sngl_map_string__string sngl_map_string__string_of(int64_t n, sngl_string const *ks, sngl_string const *vs) {
@@ -2029,36 +1829,36 @@ static void s_Lambda1Caps__visit(s_Lambda1Caps v, sngl_visit fn) {
 	}
 }
 
-static void sngl_lambda33_env__release(void *p) {
-	sngl_lambda33_env *e = p;
+static void sngl_lambda18_env__release(void *p) {
+	sngl_lambda18_env *e = p;
 	sngl_map_string__string__drop(e->__async_arg3);
 	sngl_opt_string__drop(e->__async_arg4);
 	s_Lambda1Caps__drop(e->state);
 	(void)e;
 }
 
-static void sngl_lambda33_env__rekeep(void *p) {
-	sngl_lambda33_env *e = p;
+static void sngl_lambda18_env__rekeep(void *p) {
+	sngl_lambda18_env *e = p;
 	e->__async_arg3 = sngl_map_string__string__keep(e->__async_arg3);
 	e->__async_arg4 = sngl_opt_string__keep(e->__async_arg4);
 	e->state = s_Lambda1Caps__keep(e->state);
 	(void)e;
 }
 
-static void sngl_lambda33_env__visit(void *p, sngl_visit fn) {
-	sngl_lambda33_env *e = p;
+static void sngl_lambda18_env__visit(void *p, sngl_visit fn) {
+	sngl_lambda18_env *e = p;
 	s_Lambda1Caps__visit(e->state, fn);
 	(void)e;
 }
 
-static void *sngl_lambda33_env__keep(const void *p) {
-	sngl_lambda33_env *e = sngl_counted_new(p, sizeof(sngl_lambda33_env), sngl_lambda33_env__release, sngl_lambda33_env__rekeep, sngl_lambda33_env__visit);
+static void *sngl_lambda18_env__keep(const void *p) {
+	sngl_lambda18_env *e = sngl_counted_new(p, sizeof(sngl_lambda18_env), sngl_lambda18_env__release, sngl_lambda18_env__rekeep, sngl_lambda18_env__visit);
 	e->hdr.counted = true;
-	sngl_lambda33_env__rekeep(e);
+	sngl_lambda18_env__rekeep(e);
 	return e;
 }
 
-static s_async__ResultResponse sngl_request_34(int64_t __snglA0, sngl_string __snglA1, s_http____anon_e3b0c4 __snglA2, sngl_map_string__string __snglA3, sngl_opt_string __snglA4) {
+static s_async__ResultResponse sngl_request_19(int64_t __snglA0, sngl_string __snglA1, s_http__Empty __snglA2, sngl_map_string__string __snglA3, sngl_opt_string __snglA4) {
 	sngl_string __snglURL = __snglA1;
 	(void)__snglA2;
 	sngl_string __snglMethod = SNGL_STR("GET");
@@ -2145,30 +1945,30 @@ static void s_async__ResultResponse__drop(s_async__ResultResponse v) {
 	}
 }
 
-static void sngl_lambda35_env__release(void *p) {
-	sngl_lambda35_env *e = p;
+static void sngl_lambda20_env__release(void *p) {
+	sngl_lambda20_env *e = p;
 	s_async__ResultResponse__drop(e->__match0);
 	s_Lambda1Caps__drop(e->state);
 	(void)e;
 }
 
-static void sngl_lambda35_env__rekeep(void *p) {
-	sngl_lambda35_env *e = p;
+static void sngl_lambda20_env__rekeep(void *p) {
+	sngl_lambda20_env *e = p;
 	e->__match0 = s_async__ResultResponse__keep(e->__match0);
 	e->state = s_Lambda1Caps__keep(e->state);
 	(void)e;
 }
 
-static void sngl_lambda35_env__visit(void *p, sngl_visit fn) {
-	sngl_lambda35_env *e = p;
+static void sngl_lambda20_env__visit(void *p, sngl_visit fn) {
+	sngl_lambda20_env *e = p;
 	s_Lambda1Caps__visit(e->state, fn);
 	(void)e;
 }
 
-static void *sngl_lambda35_env__keep(const void *p) {
-	sngl_lambda35_env *e = sngl_counted_new(p, sizeof(sngl_lambda35_env), sngl_lambda35_env__release, sngl_lambda35_env__rekeep, sngl_lambda35_env__visit);
+static void *sngl_lambda20_env__keep(const void *p) {
+	sngl_lambda20_env *e = sngl_counted_new(p, sizeof(sngl_lambda20_env), sngl_lambda20_env__release, sngl_lambda20_env__rekeep, sngl_lambda20_env__visit);
 	e->hdr.counted = true;
-	sngl_lambda35_env__rekeep(e);
+	sngl_lambda20_env__rekeep(e);
 	return e;
 }
 
@@ -2285,6 +2085,7 @@ static char * s___rel_e57de5fc;
 static char * s___rel_2a9c94b9;
 static char * s___rel_88a3f6b3;
 static char * s___rel_fa493b89;
+static char * s___rel_b45b59f6;
 static char * s___rel_b8ac261c;
 static char * s___rel_97f970ac;
 static char * s___rel_f2b1d597;
@@ -2326,22 +2127,13 @@ static sngl_string s_key;
 static sngl_opt_Echo s_answer;
 static s_RefInt * s_sent;
 static s_RefBool * s_visible;
-static bool s_pending;
-static sngl_opt_Failure s_failure;
 static int64_t s_attempt;
-static int64_t s_refreshes;
-static int64_t s_asked;
 static s_async__Lifetime s_life;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static bool s_platform_gtk4___holding;
 static bool s_platform_gtk4___started;
 static s_KeyN s___effect0_key;
-static sngl_list_KeyN s___effect0_live;
-static sngl_list_KeyN s___effect0_desired;
-static bool s___effects0_settling;
-static bool s___effects0_pending;
-static bool s___effects0_torn;
-static int64_t s___effects0_steps;
+static bool s___effect0_live;
 static GtkWidget * s_window1;
 static GtkWidget * s_text1;
 static GtkWidget * s_button1;
@@ -2465,7 +2257,7 @@ static void s_platform_gtk4___setToplevel(GtkWidget * box, s_platform_gtk4___Top
 }
 
 static void s_platform_gtk4___rtBoxAppend(GtkWidget * box, GtkWidget * child) {
-	bool moved = ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_widget_get_type())) != 0) && s_platform_gtk4___movedFrom(box, child));
+	bool moved = (s_platform_gtk4___is(box, (int64_t)gtk_widget_get_type()) && s_platform_gtk4___movedFrom(box, child));
 	s_platform_gtk4___boxPut(box, child);
 	if (moved) {
 		g_object_unref((gpointer)(child));
@@ -2476,7 +2268,7 @@ static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look loo
 	int64_t width = sngl_float_int((look.width + 0.5));
 	int64_t height = sngl_float_int((look.height + 0.5));
 	if ((((((((((((!(sngl_held__LookState(g_object_get_data((GObject *)(w), s___rel_b8ac261c))).ok && sngl_string_eq(look.css, SNGL_STR(""))) && (width == 0)) && (height == 0)) && (look.grow <= 0.0)) && (look.cross == 0)) && (look.textAlign == 0)) && (look.lines == 0)) && (look.wrap == 0)) && !look.hidden) && sngl_string_eq(look.cursor, SNGL_STR(""))) && (look.justify == 0)) && !look.grid) {
-		if (look.spaced && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_box_get_type())) != 0)) {
+		if (look.spaced && s_platform_gtk4___is(w, (int64_t)gtk_box_get_type())) {
 			gtk_box_set_spacing((GtkBox *)(w), (int)(look.spacing));
 		}
 		return;
@@ -2609,20 +2401,24 @@ static bool s_platform_gtk4___onSignal(gpointer data) {
 	return true;
 }
 
+static bool s_platform_gtk4___is(GtkWidget * w, int64_t t) {
+	return (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)(t)) != 0);
+}
+
 static bool s_platform_gtk4___movedFrom(GtkWidget * box, GtkWidget * child) {
 	GtkWidget * old = gtk_widget_get_parent(child);
-	bool __arm0 = (!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(old)), (GType)((int64_t)gtk_widget_get_type())) != 0) || (old == box));
+	bool __arm0 = (!s_platform_gtk4___is(old, (int64_t)gtk_widget_get_type()) || (old == box));
 	if (!__arm0) {
 		__arm0 = (old == (GtkWidget *)(g_object_get_data((GObject *)(box), s___rel_81ebc54f)));
 	}
 	if (__arm0) {
 		return false;
 	}
-	if (!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(old)), (GType)((int64_t)gtk_box_get_type())) != 0) && (!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(old)), (GType)((int64_t)gtk_stack_get_type())) != 0) || (gtk_widget_get_ancestor(old, (GType)((int64_t)gtk_notebook_get_type())) != NULL))) {
+	if (!s_platform_gtk4___is(old, (int64_t)gtk_box_get_type()) && (!s_platform_gtk4___is(old, (int64_t)gtk_stack_get_type()) || (gtk_widget_get_ancestor(old, (GType)((int64_t)gtk_notebook_get_type())) != NULL))) {
 		return false;
 	}
 	g_object_ref((gpointer)(child));
-	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(old)), (GType)((int64_t)gtk_stack_get_type())) != 0) {
+	if (s_platform_gtk4___is(old, (int64_t)gtk_stack_get_type())) {
 		gtk_stack_remove((GtkStack *)(old), child);
 	} else {
 		gtk_box_remove((GtkBox *)(old), child);
@@ -2632,7 +2428,7 @@ static bool s_platform_gtk4___movedFrom(GtkWidget * box, GtkWidget * child) {
 }
 
 static void s_platform_gtk4___boxPut(GtkWidget * parent, GtkWidget * child) {
-	if (!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(parent)), (GType)((int64_t)gtk_widget_get_type())) != 0)) {
+	if (!s_platform_gtk4___is(parent, (int64_t)gtk_widget_get_type())) {
 		s_platform_gtk4___appAttach(child);
 		return;
 	}
@@ -2655,20 +2451,20 @@ static void s_platform_gtk4___boxPut(GtkWidget * parent, GtkWidget * child) {
 }
 
 static GtkWidget * s_platform_gtk4___slotHost(GtkWidget * w) {
-	if ((!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_widget_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_box_get_type())) != 0)) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_stack_get_type())) != 0)) {
+	if ((!s_platform_gtk4___is(w, (int64_t)gtk_widget_get_type()) || s_platform_gtk4___is(w, (int64_t)gtk_box_get_type())) || s_platform_gtk4___is(w, (int64_t)gtk_stack_get_type())) {
 		return w;
 	}
 	GtkWidget * b = s_platform_gtk4___slotBox(w);
-	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(b))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
+	if (s_platform_gtk4___is(gtk_widget_get_parent(b), (int64_t)gtk_widget_get_type())) {
 		return b;
 	}
-	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_scrolled_window_get_type())) != 0) {
+	if (s_platform_gtk4___is(w, (int64_t)gtk_scrolled_window_get_type())) {
 		gtk_scrolled_window_set_child((GtkScrolledWindow *)(w), b);
-	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_frame_get_type())) != 0) {
+	} else if (s_platform_gtk4___is(w, (int64_t)gtk_frame_get_type())) {
 		gtk_frame_set_child((GtkFrame *)(w), b);
-	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) {
+	} else if (s_platform_gtk4___is(w, (int64_t)gtk_button_get_type())) {
 		gtk_button_set_child((GtkButton *)(w), b);
-	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_window_get_type())) != 0) {
+	} else if (s_platform_gtk4___is(w, (int64_t)gtk_window_get_type())) {
 		gtk_window_set_child((GtkWindow *)(w), b);
 	} else {
 		char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("a slot renders into a "), sngl_string_copy(g_type_name_from_instance((GTypeInstance *)((gpointer)(w))))), SNGL_STR(", which holds no box")));
@@ -2686,10 +2482,6 @@ static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child) {
 			sngl_search_apply(box);
 		}
 	}
-}
-
-static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
-	return false;
 }
 
 static bool s_platform_gtk4___windowBack(GtkWidget * box) {
@@ -2767,7 +2559,7 @@ static void s_platform_gtk4___lookPlace(GtkWidget * w) {
 	int64_t mainAxis = -1;
 	int64_t cross = 0;
 	if (parent != NULL) {
-		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(parent)), (GType)((int64_t)gtk_orientable_get_type())) != 0) {
+		if (s_platform_gtk4___is(parent, (int64_t)gtk_orientable_get_type())) {
 			mainAxis = ((s_platform_gtk4___boxAxis(parent) == 0) ? 0 : 1);
 		}
 		cross = s_platform_gtk4___lookOf(parent).cross;
@@ -2810,7 +2602,7 @@ static void s_platform_gtk4___lookPlace(GtkWidget * w) {
 }
 
 static void s_platform_gtk4___boxUpdate(GtkWidget * box) {
-	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_box_get_type())) != 0) {
+	if (s_platform_gtk4___is(box, (int64_t)gtk_box_get_type())) {
 		s_platform_gtk4___LookState l = s_platform_gtk4___lookOf(box);
 		bool ours = (g_object_get_data((GObject *)(box), s___rel_87897945) != NULL);
 		if (l.grid) {
@@ -2820,7 +2612,7 @@ static void s_platform_gtk4___boxUpdate(GtkWidget * box) {
 			if (need && !ours) {
 				GtkLayoutManager * own = gtk_widget_get_layout_manager(box);
 				if (own != NULL) {
-					if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(own)), (GType)((int64_t)gtk_box_layout_get_type())) != 0) {
+					if (s_platform_gtk4___isBoxLayout(own)) {
 						s_platform_gtk4___lookEnsure(box);
 						s_platform_gtk4___keepBoxLayout(box, own);
 						gtk_widget_set_layout_manager(box, gtk_custom_layout_new((GtkCustomRequestModeFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexMode, (GtkCustomMeasureFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexMeasure, (GtkCustomAllocateFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexAllocate));
@@ -2836,7 +2628,7 @@ static void s_platform_gtk4___boxUpdate(GtkWidget * box) {
 }
 
 static void s_platform_gtk4___lookSetSpacing(GtkWidget * w, bool spaced, int64_t spacing) {
-	if (spaced && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_box_get_type())) != 0)) {
+	if (spaced && s_platform_gtk4___is(w, (int64_t)gtk_box_get_type())) {
 		s_platform_gtk4___LookState l = s_platform_gtk4___lookOf(w);
 		l.spaced = true;
 		l.spacing = spacing;
@@ -2850,7 +2642,7 @@ static void s_platform_gtk4___lookSetSpacing(GtkWidget * w, bool spaced, int64_t
 }
 
 static void s_platform_gtk4___lookSetGrid(GtkWidget * box, bool grid, int64_t columns) {
-	if (grid && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_box_get_type())) != 0)) {
+	if (grid && s_platform_gtk4___is(box, (int64_t)gtk_box_get_type())) {
 		s_platform_gtk4___LookState l = s_platform_gtk4___lookOf(box);
 		bool changed = (l.columns != columns);
 		bool was = l.grid;
@@ -2861,7 +2653,7 @@ static void s_platform_gtk4___lookSetGrid(GtkWidget * box, bool grid, int64_t co
 			if (g_object_get_data((GObject *)(box), s___rel_87897945) == NULL) {
 				GtkLayoutManager * own = gtk_widget_get_layout_manager(box);
 				if (own != NULL) {
-					if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(own)), (GType)((int64_t)gtk_box_layout_get_type())) != 0) {
+					if (s_platform_gtk4___isBoxLayout(own)) {
 						s_platform_gtk4___keepBoxLayout(box, own);
 					}
 				}
@@ -2892,12 +2684,12 @@ static void s_platform_gtk4___lookSetCross(GtkWidget * w, int64_t cross) {
 }
 
 static void s_platform_gtk4___lookSetText(GtkWidget * w, int64_t align, int64_t lines, int64_t wrap) {
-	if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_label_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_editable_get_type())) != 0)) {
+	if (s_platform_gtk4___is(w, (int64_t)gtk_label_get_type()) || s_platform_gtk4___is(w, (int64_t)gtk_editable_get_type())) {
 		s_platform_gtk4___lookText(w, w, align, lines, wrap);
-	} else if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_check_button_get_type())) != 0)) {
+	} else if (s_platform_gtk4___is(w, (int64_t)gtk_button_get_type()) || s_platform_gtk4___is(w, (int64_t)gtk_check_button_get_type())) {
 		bool done = false;
 		for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop6 = {s_platform_gtk4___childrenOf(w, false), 0}; __loop6.i < __loop6.l.len; __loop6.i++) { GtkWidget * c = __loop6.l.data[__loop6.i];
-			if (!done && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(c)), (GType)((int64_t)gtk_label_get_type())) != 0)) {
+			if (!done && s_platform_gtk4___is(c, (int64_t)gtk_label_get_type())) {
 				done = true;
 				s_platform_gtk4___lookText(w, c, align, lines, wrap);
 			}
@@ -2907,7 +2699,7 @@ static void s_platform_gtk4___lookSetText(GtkWidget * w, int64_t align, int64_t 
 
 static void s_platform_gtk4___lookSizeLabel(GtkWidget * w, int64_t wrap) {
 	s_platform_gtk4___LookState l = s_platform_gtk4___lookOf(w);
-	if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_label_get_type())) != 0) && (((l.width != 0) || (l.height != 0)) || l.labelSized)) {
+	if (s_platform_gtk4___is(w, (int64_t)gtk_label_get_type()) && (((l.width != 0) || (l.height != 0)) || l.labelSized)) {
 		if (!l.labelSized) {
 			l.labelSized = true;
 			gtk_widget_set_layout_manager(w, gtk_custom_layout_new((GtkCustomRequestModeFunc)(void (*)(void))sngl_static_s_platform_gtk4___labelMode, (GtkCustomMeasureFunc)(void (*)(void))sngl_static_s_platform_gtk4___labelMeasure, (GtkCustomAllocateFunc)(void (*)(void))sngl_static_s_platform_gtk4___labelAllocate));
@@ -2923,7 +2715,7 @@ static void s_platform_gtk4___lookSizeLabel(GtkWidget * w, int64_t wrap) {
 }
 
 static bool s_platform_gtk4___stackPutLast(GtkWidget * box, GtkWidget * child) {
-	if (!(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_stack_get_type())) != 0)) {
+	if (!s_platform_gtk4___is(box, (int64_t)gtk_stack_get_type())) {
 		return false;
 	}
 	if (!(gtk_widget_get_parent(child) == box)) {
@@ -2956,10 +2748,10 @@ static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
 }
 
 static void s_platform_gtk4___toplevelCreate(GtkWidget * box) {
-	char * __rel4 = sngl_cstring(SNGL_STR("sngl-window"));
-	bool __cond5 = (g_object_get_data((GObject *)(box), __rel4) == NULL);
-	s_language_c__free(__rel4);
-	if (__cond5) {
+	char * __rel5 = sngl_cstring(SNGL_STR("sngl-window"));
+	bool __cond6 = (g_object_get_data((GObject *)(box), __rel5) == NULL);
+	s_language_c__free(__rel5);
+	if (__cond6) {
 		GtkWindow * win = (GtkWindow *)(s_platform_gtk4___windowFor(g_application_get_default()));
 		gtk_window_set_default_size(win, (int)(480), (int)(640));
 		char * __rel1 = sngl_cstring(SNGL_STR("sngl-toplevel"));
@@ -3020,7 +2812,7 @@ static void s_platform_gtk4___appQuit(void) {
 }
 
 static bool s_platform_gtk4___windowAdd(GtkWidget * box, GtkWidget * child) {
-	bool __arm0 = !(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_widget_get_type())) != 0);
+	bool __arm0 = !s_platform_gtk4___is(box, (int64_t)gtk_widget_get_type());
 	if (!__arm0) {
 		__arm0 = (g_object_get_data((GObject *)(child), s___rel_c976b3e4) == NULL);
 	}
@@ -3082,11 +2874,11 @@ static sngl_string s_platform_gtk4___lookRule(GtkWidget * w, sngl_string class, 
 	sngl_string __snglPart7;
 	sngl_string __snglPart8;
 	sngl_string node = (__snglPart7 = sngl_concat(sngl_string_copy(gtk_widget_get_css_name(w)), SNGL_STR(".")), __snglPart8 = class, sngl_concat(__snglPart7, __snglPart8));
-	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_popover_get_type())) != 0) {
+	if (s_platform_gtk4___is(w, (int64_t)gtk_popover_get_type())) {
 		return sngl_concat(sngl_concat(sngl_concat(sngl_concat(sngl_concat(node, SNGL_STR(" > contents, ")), node), SNGL_STR(" > arrow { ")), decls), SNGL_STR(" }"));
 	}
 	sngl_string rule = sngl_concat(sngl_concat(sngl_concat(node, SNGL_STR(" { ")), decls), SNGL_STR(" }"));
-	if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) && (sngl_string_index_of(decls, SNGL_STR("background")) >= 0)) {
+	if (s_platform_gtk4___is(w, (int64_t)gtk_button_get_type()) && (sngl_string_index_of(decls, SNGL_STR("background")) >= 0)) {
 		rule = sngl_concat(rule, sngl_concat(sngl_concat(sngl_concat(sngl_concat(sngl_concat(sngl_concat(SNGL_STR(" "), node), SNGL_STR(":hover { background-image: image(alpha(currentColor, 0.1)); } ")), node), SNGL_STR(":active, ")), node), SNGL_STR(":checked { background-image: image(alpha(currentColor, 0.2)); }")));
 	}
 	return rule;
@@ -3225,6 +3017,10 @@ static bool s_platform_gtk4___weightsUneven(GtkWidget * box) {
 		}
 	}
 	return (uneven || (carried && (first > 0.0)));
+}
+
+static bool s_platform_gtk4___isBoxLayout(GtkLayoutManager * l) {
+	return (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(l)), (GType)((int64_t)gtk_box_layout_get_type())) != 0);
 }
 
 static void s_platform_gtk4___keepBoxLayout(GtkWidget * box, GtkLayoutManager * own) {
@@ -3431,7 +3227,7 @@ static void s_platform_gtk4___lookText(GtkWidget * w, GtkWidget * t, int64_t ali
 	if (((l.textSaved || (align != 0)) || (lines != 0)) || (wrap != 0)) {
 		if (!l.textSaved) {
 			l.textSaved = true;
-			if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(t)), (GType)((int64_t)gtk_label_get_type())) != 0) {
+			if (s_platform_gtk4___is(t, (int64_t)gtk_label_get_type())) {
 				GtkLabel * lb = (GtkLabel *)(t);
 				l.xalign0 = (double)gtk_label_get_xalign(lb);
 				l.justify0 = (int64_t)gtk_label_get_justify(lb);
@@ -3451,7 +3247,7 @@ static void s_platform_gtk4___lookText(GtkWidget * w, GtkWidget * t, int64_t ali
 		} else if ((align == 3) || (align == 4)) {
 			x = 0.0;
 		}
-		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(t)), (GType)((int64_t)gtk_label_get_type())) != 0) {
+		if (s_platform_gtk4___is(t, (int64_t)gtk_label_get_type())) {
 			int64_t justify = l.justify0;
 			if (align == 1) {
 				justify = 2;
@@ -3494,7 +3290,7 @@ static s_platform_gtk4__Measured s_platform_gtk4___labelMeasure(GtkWidget * w, i
 	int64_t natural = 0;
 	int64_t minimumBaseline = -1;
 	int64_t naturalBaseline = -1;
-	s_ClassMeasureResult __ref0 = sngl_ccall_GtkWidgetClass_measure__classMeasure((GtkWidgetClass *)(g_type_class_peek((GType)((int64_t)gtk_label_get_type()))), w, (GtkOrientation)(orientation), (int)(at), minimum, natural, minimumBaseline, naturalBaseline);
+	s_ClassMeasureResult __ref0 = sngl_ccall_GtkWidgetClass_measure__classMeasure(s_platform_gtk4___labelClass(), w, (GtkOrientation)(orientation), (int)(at), minimum, natural, minimumBaseline, naturalBaseline);
 	minimum = __ref0.minimum;
 	natural = __ref0.natural;
 	minimumBaseline = __ref0.minimumBaseline;
@@ -3508,7 +3304,7 @@ static s_platform_gtk4__Measured s_platform_gtk4___labelMeasure(GtkWidget * w, i
 }
 
 static void s_platform_gtk4___labelAllocate(GtkWidget * w, int64_t width, int64_t height, int64_t baseline) {
-	((GtkWidgetClass *)(g_type_class_peek((GType)((int64_t)gtk_label_get_type()))))->size_allocate(w, (int)(width), (int)(height), (int)(baseline));
+	(s_platform_gtk4___labelClass())->size_allocate(w, (int)(width), (int)(height), (int)(baseline));
 }
 
 static GtkWidget * s_platform_gtk4___windowFor(GApplication * app) {
@@ -3533,17 +3329,11 @@ static bool s_platform_gtk4___closeRequest(gpointer win, gpointer box) {
 }
 
 static void s_platform_gtk4___keysWatch(GtkWidget * win) {
-	GtkEventController * c = gtk_event_controller_key_new();
-	gtk_event_controller_set_propagation_phase(c, (GtkPropagationPhase)(1));
-	char * __rel0 = sngl_cstring(SNGL_STR("key-pressed"));
-	(void)(int64_t)g_signal_connect_object((gpointer)(c), __rel0, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___keysPressed, (gpointer)(win), (GConnectFlags)(0));
-	s_language_c__free(__rel0);
-	gtk_widget_add_controller(win, c);
 	GtkEventController * b = gtk_event_controller_key_new();
 	gtk_event_controller_set_propagation_phase(b, (GtkPropagationPhase)(2));
-	char * __rel1 = sngl_cstring(SNGL_STR("key-pressed"));
-	(void)(int64_t)g_signal_connect_object((gpointer)(b), __rel1, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___keysBack, (gpointer)(win), (GConnectFlags)(0));
-	s_language_c__free(__rel1);
+	char * __rel0 = sngl_cstring(SNGL_STR("key-pressed"));
+	(void)(int64_t)g_signal_connect_object((gpointer)(b), __rel0, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___keysBack, (gpointer)(win), (GConnectFlags)(0));
+	s_language_c__free(__rel0);
 	gtk_widget_add_controller(win, b);
 }
 
@@ -3909,6 +3699,10 @@ static sngl_list_GtkWidget_p s_platform_gtk4___childrenInto(sngl_list_GtkWidget_
 	return kids__own;
 }
 
+static GtkWidgetClass * s_platform_gtk4___labelClass(void) {
+	return (GtkWidgetClass *)(g_type_class_peek((GType)((int64_t)gtk_label_get_type())));
+}
+
 static bool s_platform_gtk4___anyOnScreen(void) {
 	int64_t i = 0;
 	while (i < (s_platform_gtk4___attached).len) {
@@ -3921,30 +3715,6 @@ static bool s_platform_gtk4___anyOnScreen(void) {
 		i += 1;
 	}
 	return false;
-}
-
-static bool s_platform_gtk4___keysPressed(gpointer c, int64_t keyval, int64_t keycode, int64_t state, gpointer data) {
-	GtkWidget * win = (GtkWidget *)(data);
-	GtkWidget * box = gtk_window_get_child((GtkWindow *)(win));
-	if (box == NULL) {
-		return false;
-	}
-	bool editing = false;
-	GtkWidget * f = gtk_root_get_focus((GtkRoot *)(win));
-	while ((f != NULL) && !(f == win)) {
-		if (s_platform_gtk4___composing(f)) {
-			return false;
-		}
-		if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(f)), (GType)((int64_t)gtk_editable_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(f)), (GType)((int64_t)gtk_text_view_get_type())) != 0)) {
-			editing = true;
-		}
-		f = gtk_widget_get_parent(f);
-	}
-	sngl_string name = s_platform_gtk4___keyName(keyval, state);
-	if (sngl_string_eq(name, SNGL_STR(""))) {
-		return false;
-	}
-	return s_platform_gtk4___hear(box, name, (sngl_mod(sngl_div(state, 4), 2) != 0), (sngl_mod(sngl_div(state, 8), 2) != 0), (sngl_mod(sngl_div(state, 1), 2) != 0), ((sngl_mod(sngl_div(state, 268435456), 2) != 0) || (sngl_mod(sngl_div(state, 67108864), 2) != 0)), editing, ((sngl_fn_void__void){sngl_lambda14, NULL}));
 }
 
 static bool s_platform_gtk4___keysBack(gpointer c, int64_t keyval, int64_t keycode, int64_t state, gpointer data) {
@@ -4019,44 +3789,6 @@ static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int m
 	return sizes;
 }
 
-static bool s_platform_gtk4___composing(GtkWidget * w) {
-	GListModel * controllers = gtk_widget_observe_controllers(w);
-	int64_t n = (int64_t)g_list_model_get_n_items(controllers);
-	bool composing = false;
-	int64_t i = 0;
-	while ((i < n) && !composing) {
-		gpointer c = g_list_model_get_item(controllers, (guint)(i));
-		if (g_type_check_instance_is_a((GTypeInstance *)(c), (GType)((int64_t)gtk_event_controller_key_get_type())) != 0) {
-			GtkIMContext * im = gtk_event_controller_key_get_im_context((GtkEventControllerKey *)(c));
-			if (im != NULL) {
-				sngl_string text = SNGL_STR("");
-				text = sngl_ccall_gtk_im_context_get_preedit_string__preedit(im, text, NULL, NULL);
-				composing = !sngl_string_eq(text, SNGL_STR(""));
-			}
-		}
-		g_object_unref(c);
-		i += 1;
-	}
-	g_object_unref((gpointer)(controllers));
-	return composing;
-}
-
-static sngl_string s_platform_gtk4___keyName(int64_t keyval, int64_t state) {
-	for (struct { sngl_list__NamedKey l; int64_t i; } __loop15 = {sngl_list__NamedKey_of(40, (s_platform_gtk4___NamedKey[]){(s_platform_gtk4___NamedKey){.keyval = 65293, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65421, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65076, .name = SNGL_STR("Enter")}, (s_platform_gtk4___NamedKey){.keyval = 65289, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65417, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65056, .name = SNGL_STR("Tab")}, (s_platform_gtk4___NamedKey){.keyval = 65307, .name = SNGL_STR("Escape")}, (s_platform_gtk4___NamedKey){.keyval = 65288, .name = SNGL_STR("Backspace")}, (s_platform_gtk4___NamedKey){.keyval = 65535, .name = SNGL_STR("Delete")}, (s_platform_gtk4___NamedKey){.keyval = 65439, .name = SNGL_STR("Delete")}, (s_platform_gtk4___NamedKey){.keyval = 65379, .name = SNGL_STR("Insert")}, (s_platform_gtk4___NamedKey){.keyval = 65438, .name = SNGL_STR("Insert")}, (s_platform_gtk4___NamedKey){.keyval = 65362, .name = SNGL_STR("ArrowUp")}, (s_platform_gtk4___NamedKey){.keyval = 65431, .name = SNGL_STR("ArrowUp")}, (s_platform_gtk4___NamedKey){.keyval = 65364, .name = SNGL_STR("ArrowDown")}, (s_platform_gtk4___NamedKey){.keyval = 65433, .name = SNGL_STR("ArrowDown")}, (s_platform_gtk4___NamedKey){.keyval = 65361, .name = SNGL_STR("ArrowLeft")}, (s_platform_gtk4___NamedKey){.keyval = 65430, .name = SNGL_STR("ArrowLeft")}, (s_platform_gtk4___NamedKey){.keyval = 65363, .name = SNGL_STR("ArrowRight")}, (s_platform_gtk4___NamedKey){.keyval = 65432, .name = SNGL_STR("ArrowRight")}, (s_platform_gtk4___NamedKey){.keyval = 65360, .name = SNGL_STR("Home")}, (s_platform_gtk4___NamedKey){.keyval = 65429, .name = SNGL_STR("Home")}, (s_platform_gtk4___NamedKey){.keyval = 65367, .name = SNGL_STR("End")}, (s_platform_gtk4___NamedKey){.keyval = 65436, .name = SNGL_STR("End")}, (s_platform_gtk4___NamedKey){.keyval = 65365, .name = SNGL_STR("PageUp")}, (s_platform_gtk4___NamedKey){.keyval = 65434, .name = SNGL_STR("PageUp")}, (s_platform_gtk4___NamedKey){.keyval = 65366, .name = SNGL_STR("PageDown")}, (s_platform_gtk4___NamedKey){.keyval = 65435, .name = SNGL_STR("PageDown")}, (s_platform_gtk4___NamedKey){.keyval = 65470, .name = SNGL_STR("F1")}, (s_platform_gtk4___NamedKey){.keyval = 65471, .name = SNGL_STR("F2")}, (s_platform_gtk4___NamedKey){.keyval = 65472, .name = SNGL_STR("F3")}, (s_platform_gtk4___NamedKey){.keyval = 65473, .name = SNGL_STR("F4")}, (s_platform_gtk4___NamedKey){.keyval = 65474, .name = SNGL_STR("F5")}, (s_platform_gtk4___NamedKey){.keyval = 65475, .name = SNGL_STR("F6")}, (s_platform_gtk4___NamedKey){.keyval = 65476, .name = SNGL_STR("F7")}, (s_platform_gtk4___NamedKey){.keyval = 65477, .name = SNGL_STR("F8")}, (s_platform_gtk4___NamedKey){.keyval = 65478, .name = SNGL_STR("F9")}, (s_platform_gtk4___NamedKey){.keyval = 65479, .name = SNGL_STR("F10")}, (s_platform_gtk4___NamedKey){.keyval = 65480, .name = SNGL_STR("F11")}, (s_platform_gtk4___NamedKey){.keyval = 65481, .name = SNGL_STR("F12")}}), 0}; __loop15.i < __loop15.l.len; __loop15.i++) { s_platform_gtk4___NamedKey k = __loop15.l.data[__loop15.i];
-		if (k.keyval == keyval) {
-			return k.name;
-		}
-	}
-	int64_t r = (int64_t)gdk_keyval_to_unicode((guint)(keyval));
-	if ((((r < 32) || (r == 127)) || ((r >= 128) && (r < 160))) || !(g_unichar_validate((gunichar)(r)) != 0)) {
-		return SNGL_STR("");
-	}
-	if (((sngl_mod(sngl_div(state, 4), 2) != 0) || (sngl_mod(sngl_div(state, 8), 2) != 0)) || ((sngl_mod(sngl_div(state, 268435456), 2) != 0) || (sngl_mod(sngl_div(state, 67108864), 2) != 0))) {
-		r = ((sngl_mod(sngl_div(state, 1), 2) != 0) ? (int64_t)g_unichar_toupper((gunichar)(r)) : (int64_t)g_unichar_tolower((gunichar)(r)));
-	}
-	return sngl_from_code_point(r);
-}
-
 static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int minimums, sngl_list_int naturals) {
 	int64_t ga = ((*sngl_list_int_at(naturals, a)) - (*sngl_list_int_at(minimums, a)));
 	int64_t gb = ((*sngl_list_int_at(naturals, b)) - (*sngl_list_int_at(minimums, b)));
@@ -4073,22 +3805,10 @@ static void s___effect0_mount(void) {
 	s_KeyN __effect0_mount_key = s___effect0_key;
 	s_attempt += 1;
 	int64_t mine = s_attempt;
-	if (__effect0_mount_key.n == s_asked) {
-		{
-	sngl_opt_Failure __kept16 = sngl_opt_Failure__keep(((sngl_opt_Failure){0}));
-	sngl_opt_Failure *__slot16 = &(s_failure);
-	sngl_opt_Failure__drop(*__slot16);
-	*__slot16 = __kept16;
-}
-	}
-	s_asked = __effect0_mount_key.n;
-	s_pending = true;
 	s_life = (s_async__Lifetime){._id = sngl_async_begin()};
-	sngl_string __async_arg0 = __effect0_mount_key.key;
-	(void)(__async_arg0);
 	s_async__Lifetime __async_arg1 = s_life;
 	(void)(__async_arg1);
-	sngl_work_start((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda17, sngl_alloc_copy(&(sngl_lambda17_env[]){{.hdr = {sngl_lambda17_env__keep, false}, .__async_arg0 = __async_arg0, .__async_arg1 = __async_arg1, .mine = mine, .__effect0_mount_key = __effect0_mount_key}}, sizeof(sngl_lambda17_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
+	sngl_work_start((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda14, sngl_alloc_copy(&(sngl_lambda14_env[]){{.hdr = {sngl_lambda14_env__keep, false}, .__effect0_mount_key = __effect0_mount_key, .__async_arg1 = __async_arg1, .mine = mine}}, sizeof(sngl_lambda14_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
 }
 
 static void s___effect0_unmount(void) {
@@ -4096,106 +3816,25 @@ static void s___effect0_unmount(void) {
 	s_async__Lifetime_end(s_life);
 }
 
-static void s___effect0_down(void) {
-	{
-	sngl_list_KeyN __kept22 = sngl_list_KeyN__keep(((sngl_list_KeyN){0}));
-	sngl_list_KeyN *__slot22 = &(s___effect0_desired);
-	sngl_list_KeyN__drop(*__slot22);
-	*__slot22 = __kept22;
-}
-	sngl_list_KeyN_push_kept(&(s___effect0_desired), s_KeyN__keep((s_KeyN){.key = s_key, .n = s_refreshes}));
-	for (struct { sngl_list_KeyN l; int64_t i; } __loop23 = {s___effect0_live, 0}; __loop23.i < __loop23.l.len; __loop23.i++) { int64_t __effect0_i = __loop23.i; s_KeyN _ = __loop23.l.data[__loop23.i];
-		int64_t __effect0_j = (((s___effect0_live).len - 1) - __effect0_i);
-		if (__effect0_j >= (s___effect0_desired).len) {
-			{
-	s_KeyN __kept24 = s_KeyN__keep((*sngl_list_KeyN_at(s___effect0_live, __effect0_j)));
-	s_KeyN *__slot24 = &(s___effect0_key);
-	s_KeyN__drop(*__slot24);
-	*__slot24 = __kept24;
-}
-			s___effect0_unmount();
-		} else if (!sngl_string_eq((*sngl_list_KeyN_at(s___effect0_desired, __effect0_j)).key, (*sngl_list_KeyN_at(s___effect0_live, __effect0_j)).key) || ((*sngl_list_KeyN_at(s___effect0_desired, __effect0_j)).n != (*sngl_list_KeyN_at(s___effect0_live, __effect0_j)).n)) {
-			{
-	s_KeyN __kept25 = s_KeyN__keep((*sngl_list_KeyN_at(s___effect0_live, __effect0_j)));
-	s_KeyN *__slot25 = &(s___effect0_key);
-	s_KeyN__drop(*__slot25);
-	*__slot25 = __kept25;
-}
-			s___effect0_unmount();
-		}
-	}
-}
-
-static void s___effect0_up(void) {
-	for (struct { sngl_list_KeyN l; int64_t i; } __loop26 = {s___effect0_desired, 0}; __loop26.i < __loop26.l.len; __loop26.i++) { int64_t __effect0_i = __loop26.i; s_KeyN __effect0_k = __loop26.l.data[__loop26.i];
-		if (__effect0_i >= (s___effect0_live).len) {
-			{
-	s_KeyN __kept27 = s_KeyN__keep(__effect0_k);
-	s_KeyN *__slot27 = &(s___effect0_key);
-	s_KeyN__drop(*__slot27);
-	*__slot27 = __kept27;
-}
-			s___effect0_mount();
-		} else if (!sngl_string_eq((*sngl_list_KeyN_at(s___effect0_live, __effect0_i)).key, __effect0_k.key) || ((*sngl_list_KeyN_at(s___effect0_live, __effect0_i)).n != __effect0_k.n)) {
-			{
-	s_KeyN __kept28 = s_KeyN__keep(__effect0_k);
-	s_KeyN *__slot28 = &(s___effect0_key);
-	s_KeyN__drop(*__slot28);
-	*__slot28 = __kept28;
-}
-			s___effect0_mount();
-		}
-	}
-	{
-	sngl_list_KeyN __kept29 = sngl_list_KeyN__keep(s___effect0_desired);
-	sngl_list_KeyN *__slot29 = &(s___effect0_live);
-	sngl_list_KeyN__drop(*__slot29);
-	*__slot29 = __kept29;
-}
-}
-
 static void s___effect0_teardown(void) {
-	for (struct { sngl_list_KeyN l; int64_t i; } __loop30 = {s___effect0_live, 0}; __loop30.i < __loop30.l.len; __loop30.i++) { int64_t __effect0_ti = __loop30.i; s_KeyN _ = __loop30.l.data[__loop30.i];
-		{
-	s_KeyN __kept31 = s_KeyN__keep((*sngl_list_KeyN_at(s___effect0_live, (((s___effect0_live).len - 1) - __effect0_ti))));
-	s_KeyN *__slot31 = &(s___effect0_key);
-	s_KeyN__drop(*__slot31);
-	*__slot31 = __kept31;
-}
+	if (s___effect0_live) {
+		s___effect0_live = false;
 		s___effect0_unmount();
 	}
-	{
-	sngl_list_KeyN __kept32 = sngl_list_KeyN__keep(((sngl_list_KeyN){0}));
-	sngl_list_KeyN *__slot32 = &(s___effect0_live);
-	sngl_list_KeyN__drop(*__slot32);
-	*__slot32 = __kept32;
-}
 }
 
 static void s___effects0_settle(void) {
-	if (!s___effects0_torn) {
-		if (s___effects0_settling) {
-			s___effects0_pending = true;
-		} else {
-			s___effects0_settling = true;
-			s___effects0_pending = true;
-			s___effects0_steps = 0;
-			while (s___effects0_pending && (s___effects0_steps < 512)) {
-				s___effects0_pending = false;
-				s___effects0_steps = (s___effects0_steps + 1);
-				s___effect0_down();
-				s___effect0_up();
-			}
-			s___effects0_settling = false;
-			if (s___effects0_pending) {
-				sngl_raise(SNGL_STR("effects did not settle in 512 passes; an effect is rekeying itself"), SNGL_STR("effect"));
-			}
-		}
-	}
+	s___effect0_live = true;
+	{
+	s_KeyN __kept17 = s_KeyN__keep((s_KeyN){.key = s_key, .n = 0});
+	s_KeyN *__slot17 = &(s___effect0_key);
+	s_KeyN__drop(*__slot17);
+	*__slot17 = __kept17;
+}
+	s___effect0_mount();
 }
 
 static void s___snglTeardown(void) {
-	s___effects0_torn = true;
 	s___effect0_teardown();
 	s_language_c__free(s___rel_09853527);
 	s_language_c__free(s___rel_c976b3e4);
@@ -4204,6 +3843,7 @@ static void s___snglTeardown(void) {
 	s_language_c__free(s___rel_2a9c94b9);
 	s_language_c__free(s___rel_88a3f6b3);
 	s_language_c__free(s___rel_fa493b89);
+	s_language_c__free(s___rel_b45b59f6);
 	s_language_c__free(s___rel_b8ac261c);
 	s_language_c__free(s___rel_97f970ac);
 	s_language_c__free(s___rel_f2b1d597);
@@ -4253,13 +3893,13 @@ static void s___lambda0(s_Lambda0Caps state, bool __visible) {
 }
 
 static void s___lambda1(s_Lambda1Caps state) {
-	s_http____anon_e3b0c4 __async_arg2 = (s_http____anon_e3b0c4){0};
+	s_http__Empty __async_arg2 = (s_http__Empty){0};
 	(void)(__async_arg2);
 	sngl_map_string__string __async_arg3 = sngl_map_string__string_of(1, (sngl_string[]){SNGL_STR("X-Sngl")}, (sngl_string[]){SNGL_STR("on")});
 	(void)(__async_arg3);
 	sngl_opt_string __async_arg4 = ((sngl_opt_string){true, sngl_jenc_Echo((s_Echo){.method = SNGL_STR("m"), .query = ((sngl_opt_string){0}), .kind = 0})});
 	(void)(__async_arg4);
-	sngl_work_start((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda33, sngl_alloc_copy(&(sngl_lambda33_env[]){{.hdr = {sngl_lambda33_env__keep, false}, .__async_arg2 = __async_arg2, .__async_arg3 = __async_arg3, .__async_arg4 = __async_arg4, .state = state}}, sizeof(sngl_lambda33_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
+	sngl_work_start((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda18, sngl_alloc_copy(&(sngl_lambda18_env[]){{.hdr = {sngl_lambda18_env__keep, false}, .__async_arg2 = __async_arg2, .__async_arg3 = __async_arg3, .__async_arg4 = __async_arg4, .state = state}}, sizeof(sngl_lambda18_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
 }
 
 static void sngl_init(void) {
@@ -4270,6 +3910,7 @@ static void sngl_init(void) {
 	s___rel_2a9c94b9 = sngl_cstring(SNGL_STR("sngl-click"));
 	s___rel_88a3f6b3 = sngl_cstring(SNGL_STR("items-changed"));
 	s___rel_fa493b89 = sngl_cstring(SNGL_STR("sngl-contents-kids"));
+	s___rel_b45b59f6 = sngl_cstring(SNGL_STR("key-pressed"));
 	s___rel_b8ac261c = sngl_cstring(SNGL_STR("sngl-look"));
 	s___rel_97f970ac = sngl_cstring(SNGL_STR("sngl-grow-box"));
 	s___rel_f2b1d597 = sngl_cstring(SNGL_STR("notify::visible"));
@@ -4311,22 +3952,13 @@ static void sngl_init(void) {
 	s_answer = (sngl_opt_Echo){0};
 	s_sent = ((s_RefInt *)sngl_counted_retain(((s_RefInt *)sngl_counted_new(&(s_RefInt[]){(s_RefInt){.value = 0}}, sizeof(s_RefInt), s_RefInt__release, s_RefInt__rekeep, NULL))));
 	s_visible = ((s_RefBool *)sngl_counted_retain(((s_RefBool *)sngl_counted_new(&(s_RefBool[]){(s_RefBool){.value = true}}, sizeof(s_RefBool), s_RefBool__release, s_RefBool__rekeep, NULL))));
-	s_pending = false;
-	s_failure = (sngl_opt_Failure){0};
 	s_attempt = 0;
-	s_refreshes = 0;
-	s_asked = -1;
 	s_life = (s_async__Lifetime){._id = 0};
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
 	s_platform_gtk4___holding = false;
 	s_platform_gtk4___started = false;
 	s___effect0_key = s_KeyN__keep((s_KeyN){.key = SNGL_STR(""), .n = 0});
-	s___effect0_live = sngl_list_KeyN__keep(((sngl_list_KeyN){0}));
-	s___effect0_desired = sngl_list_KeyN__keep(((sngl_list_KeyN){0}));
-	s___effects0_settling = false;
-	s___effects0_pending = false;
-	s___effects0_torn = false;
-	s___effects0_steps = 0;
+	s___effect0_live = false;
 }
 
 static void sngl_build(void) {
@@ -4384,60 +4016,39 @@ static void sngl_lambda5(void *env_, gpointer self) {
 	(fn).fn((fn).env);
 }
 
-static void sngl_lambda14(void *env_) {
-}
-
-static void sngl_lambda18(void *env_) {
-	sngl_lambda18_env *env = env_;
+static void sngl_lambda15(void *env_) {
+	sngl_lambda15_env *env = env_;
 	int64_t mine = env->mine;
 	s_KeyN __effect0_mount_key = env->__effect0_mount_key;
 	s_async__ResultEcho r = env->r;
-	if (((mine != s_attempt) || !sngl_string_eq(__effect0_mount_key.key, s_key)) || (__effect0_mount_key.n != s_refreshes)) {
+	if (((mine != s_attempt) || !sngl_string_eq(__effect0_mount_key.key, s_key)) || (__effect0_mount_key.n != 0)) {
 		return;
 	}
-	s_pending = false;
 	if ((r).tag == 0) {
 		s_Echo got = (r).ok;
-		sngl_opt_Echo __held_value1 = ((sngl_opt_Echo){true, got});
 		{
-	sngl_opt_Echo __kept19 = sngl_opt_Echo__keep(__held_value1);
-	sngl_opt_Echo *__slot19 = &(s_answer);
-	sngl_opt_Echo__drop(*__slot19);
-	*__slot19 = __kept19;
+	sngl_opt_Echo __kept16 = sngl_opt_Echo__keep(((sngl_opt_Echo){true, got}));
+	sngl_opt_Echo *__slot16 = &(s_answer);
+	sngl_opt_Echo__drop(*__slot16);
+	*__slot16 = __kept16;
 }
 		char * __rel0 = sngl_cstring(((s_answer).ok ? sngl_jenc_Echo((s_answer).value) : SNGL_STR("-")));
 		gtk_label_set_label((GtkLabel *)((GtkWidget *)(s_text1)), __rel0);
 		s_language_c__free(__rel0);
-		{
-	sngl_opt_Failure __kept20 = sngl_opt_Failure__keep(((sngl_opt_Failure){0}));
-	sngl_opt_Failure *__slot20 = &(s_failure);
-	sngl_opt_Failure__drop(*__slot20);
-	*__slot20 = __kept20;
-}
-	} else {
-		s_async__Failure got = (r).failed;
-		sngl_opt_Failure __held_failure = sngl_opt_Failure_copy(((sngl_opt_Failure){true, got}));
-		{
-	sngl_opt_Failure __kept21 = sngl_opt_Failure__keep(__held_failure);
-	sngl_opt_Failure *__slot21 = &(s_failure);
-	sngl_opt_Failure__drop(*__slot21);
-	*__slot21 = __kept21;
-}
 	}
 }
 
-static void sngl_lambda17(void *env_) {
-	sngl_lambda17_env *env = env_;
-	sngl_string __async_arg0 = env->__async_arg0;
+static void sngl_lambda14(void *env_) {
+	sngl_lambda14_env *env = env_;
+	s_KeyN __effect0_mount_key = env->__effect0_mount_key;
 	s_async__Lifetime __async_arg1 = env->__async_arg1;
 	int64_t mine = env->mine;
-	s_KeyN __effect0_mount_key = env->__effect0_mount_key;
-	s_async__ResultEcho r = s_lookup(__async_arg0, __async_arg1);
-	sngl_post((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda18, sngl_alloc_copy(&(sngl_lambda18_env[]){{.hdr = {sngl_lambda18_env__keep, false}, .mine = mine, .__effect0_mount_key = __effect0_mount_key, .r = r}}, sizeof(sngl_lambda18_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
+	s_async__ResultEcho r = s_lookup(__effect0_mount_key.key, __async_arg1);
+	sngl_post((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda15, sngl_alloc_copy(&(sngl_lambda15_env[]){{.hdr = {sngl_lambda15_env__keep, false}, .mine = mine, .__effect0_mount_key = __effect0_mount_key, .r = r}}, sizeof(sngl_lambda15_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
 }
 
-static void sngl_lambda35(void *env_) {
-	sngl_lambda35_env *env = env_;
+static void sngl_lambda20(void *env_) {
+	sngl_lambda20_env *env = env_;
 	s_async__ResultResponse __match0 = env->__match0;
 	s_Lambda1Caps state = env->state;
 	if ((__match0).tag == 0) {
@@ -4448,14 +4059,14 @@ static void sngl_lambda35(void *env_) {
 	}
 }
 
-static void sngl_lambda33(void *env_) {
-	sngl_lambda33_env *env = env_;
-	s_http____anon_e3b0c4 __async_arg2 = env->__async_arg2;
+static void sngl_lambda18(void *env_) {
+	sngl_lambda18_env *env = env_;
+	s_http__Empty __async_arg2 = env->__async_arg2;
 	sngl_map_string__string __async_arg3 = env->__async_arg3;
 	sngl_opt_string __async_arg4 = env->__async_arg4;
 	s_Lambda1Caps state = env->state;
-	s_async__ResultResponse __match0 = sngl_request_34(2, SNGL_STR("http://127.0.0.1:47819/echo"), __async_arg2, __async_arg3, __async_arg4);
-	sngl_post((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda35, sngl_alloc_copy(&(sngl_lambda35_env[]){{.hdr = {sngl_lambda35_env__keep, false}, .__match0 = __match0, .state = state}}, sizeof(sngl_lambda35_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
+	s_async__ResultResponse __match0 = sngl_request_19(2, SNGL_STR("http://127.0.0.1:47819/echo"), __async_arg2, __async_arg3, __async_arg4);
+	sngl_post((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda20, sngl_alloc_copy(&(sngl_lambda20_env[]){{.hdr = {sngl_lambda20_env__keep, false}, .__match0 = __match0, .state = state}}, sizeof(sngl_lambda20_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
 }
 -- out/c/gtk4/sngl.build --
 # What this program links, which `sngl build` reads.
@@ -4519,11 +4130,6 @@ func snglResponse(r snglhttp.Response, f *snglhttp.Failure) ResultResponse {
 	return ResultResponse{tag: 1, Failed: Failure{Kind: "transport", Message: f.Message}}
 }
 
-type ErrorEvent struct {
-	Message string
-	Kind    string
-}
-
 type ResultResponse struct {
 	tag    int
 	Ok     Response
@@ -4563,33 +4169,24 @@ type Failure struct {
 	Code    string
 }
 
+type Empty struct {
+}
+
 type KeyN struct {
 	Key string
 	N   int
 }
 
-type Empty struct {
-}
-
 // Model holds the state for this SNGL UI.
 type Model struct {
-	key                 string
-	answer              *Echo
-	sent                int
-	visible             bool
-	pending             bool
-	failure             *Failure
-	attempt             int
-	refreshes           int
-	asked               int
-	life                Lifetime
-	__effect0_key       KeyN
-	__effect0_live      []KeyN
-	__effect0_desired   []KeyN
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	key            string
+	answer         *Echo
+	sent           int
+	visible        bool
+	attempt        int
+	life           Lifetime
+	__effect0_key  KeyN
+	__effect0_live bool
 
 	app1    *fynelayout.Toplevel
 	text1   *widget.Label
@@ -4604,19 +4201,10 @@ func New() *Model {
 	m.answer = nil
 	m.sent = 0
 	m.visible = true
-	m.pending = false
-	m.failure = nil
 	m.attempt = 0
-	m.refreshes = 0
-	m.asked = -1
 	m.life = Lifetime{}
 	m.__effect0_key = KeyN{}
-	m.__effect0_live = []KeyN{}
-	m.__effect0_desired = []KeyN{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
+	m.__effect0_live = false
 	return m
 }
 
@@ -4681,26 +4269,18 @@ func (m *Model) __effect0_mount() {
 	__effect0_mount_key := m.__effect0_key
 	m.attempt++
 	mine := m.attempt
-	if __effect0_mount_key.N == m.asked {
-		m.failure = nil
-	}
-	m.asked = __effect0_mount_key.N
-	m.pending = true
 	m.life = Lifetime{_id: snglasync.Begin()}
-	__async_arg0 := __effect0_mount_key.Key
 	__async_arg1 := m.life
 	go func() {
-		r := lookup(__async_arg0, __async_arg1)
+		r := lookup(__effect0_mount_key.Key, __async_arg1)
 		__snglDo(func() {
-			if mine != m.attempt || __effect0_mount_key.Key != m.key || __effect0_mount_key.N != m.refreshes {
+			if mine != m.attempt || __effect0_mount_key.Key != m.key || __effect0_mount_key.N != 0 {
 				return
 			}
-			m.pending = false
 			switch {
 			case r.tag == 0:
 				got := r.Ok
-				__held_value1 := snglSome(got)
-				m.answer = __held_value1
+				m.answer = snglSome(got)
 				var __lt0 string
 				if m.answer != nil {
 					__lt0 = sngljson.Encode[Echo](*m.answer, snglCodecEcho)
@@ -4708,17 +4288,7 @@ func (m *Model) __effect0_mount() {
 					__lt0 = "-"
 				}
 				m.text1.SetText(__lt0)
-				m.failure = nil
 			default:
-				got := r.Failed
-				__held_failure := func(_p1 *Failure) *Failure {
-					if _p1 == nil {
-						return nil
-					}
-					_v2 := *_p1
-					return &_v2
-				}(snglSome(got))
-				m.failure = __held_failure
 			}
 		})
 	}()
@@ -4729,70 +4299,21 @@ func (m *Model) __effect0_unmount() {
 	lifetimeEnd(m.life)
 }
 
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []KeyN{}
-	m.__effect0_desired = append(m.__effect0_desired, KeyN{Key: m.key, N: m.refreshes})
-	for __effect0_i, _ := range m.__effect0_live {
-		__effect0_j := len(m.__effect0_live) - 1 - __effect0_i
-		if __effect0_j >= len(m.__effect0_desired) {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			m.__effect0_unmount()
-		} else if m.__effect0_desired[__effect0_j].Key != m.__effect0_live[__effect0_j].Key || m.__effect0_desired[__effect0_j].N != m.__effect0_live[__effect0_j].N {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			m.__effect0_unmount()
-		}
-	}
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		} else if m.__effect0_live[__effect0_i].Key != __effect0_k.Key || m.__effect0_live[__effect0_i].N != __effect0_k.N {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func (m *Model) __effect0_teardown() {
-	for __effect0_ti, _ := range m.__effect0_live {
-		m.__effect0_key = m.__effect0_live[len(m.__effect0_live)-1-__effect0_ti]
+	if m.__effect0_live {
+		m.__effect0_live = false
 		m.__effect0_unmount()
 	}
-	m.__effect0_live = []KeyN{}
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_live = true
+	m.__effect0_key = KeyN{Key: m.key}
+	m.__effect0_mount()
 }
 
 func (m *Model) __snglTeardown() {
-	m.__effects0_torn = true
 	m.__effect0_teardown()
-}
-
-func (m *Model) app1_closed_handler() {
 }
 
 func (m *Model) app1_visible_handler(__visible bool) {
@@ -4830,7 +4351,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__built = true
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	var __lt0 string
 	if m.answer != nil {
@@ -4870,7 +4390,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -4913,6 +4432,12 @@ data class Failure(
     var message: String = "",
     var code: String = ""
 )
+
+class Empty {
+    override fun equals(other: Any?) = other is Empty
+    override fun hashCode() = 0
+    override fun toString() = "Empty()"
+}
 
 data class KeyN(
     var key: String = "",
@@ -4965,11 +4490,7 @@ internal class MainScreenState {
     var answer by mutableStateOf<Echo?>(null)
     var sent by mutableStateOf(0)
     var visible by mutableStateOf(true)
-    var pending by mutableStateOf(false)
-    var failure by mutableStateOf<Failure?>(null)
     var attempt by mutableStateOf(0)
-    var refreshes by mutableStateOf(0)
-    var asked by mutableStateOf(-1)
     var life by mutableStateOf(Lifetime())
     var __live_self: ComponentActivity? = null
     val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
@@ -5018,12 +4539,10 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
@@ -5047,35 +4566,24 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            val __snglEffectKey1 = KeyN(key = state.key, n = state.refreshes)
+            val __snglEffectKey1 = KeyN(key = state.key)
             DisposableEffect(__snglEffectKey1) {
                 run {
                     val k = __snglEffectKey1
                     SnglCodec.start {
                         state.attempt += 1
                         val mine = state.attempt
-                        if (k.n == state.asked) {
-                            state.failure = null
-                        }
-                        state.asked = k.n
-                        state.pending = true
                         state.life = Lifetime(_id = SnglCodec.begin())
                         val r: SnglResultEcho = lookup(k.key, state.life)
-                        if (mine != state.attempt || k.key != state.key || k.n != state.refreshes) {
+                        if (mine != state.attempt || k.key != state.key || k.n != 0) {
                             return@start
                         }
-                        state.pending = false
                         when {
                             r is SnglResultEcho.Ok -> {
                                 val got = r.value
-                                val __held_value1: Echo? = got
-                                state.answer = __held_value1
-                                state.failure = null
+                                state.answer = got
                             }
                             else -> {
-                                val got = (r as SnglResultEcho.Failed).value
-                                val __held_failure: Failure? = got
-                                state.failure = __held_failure
                             }
                         }
                     }
@@ -5128,7 +4636,6 @@ suspend fun lookup(name: String, life: Lifetime): SnglResultEcho {
             }
         }
     }
-    return SnglResultEcho.Ok(Echo())
 }
 
 fun Response.checked(): SnglResultResponse {
@@ -5656,8 +5163,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 <button id="$0">
   <span>Send</span>
 </button>
@@ -5665,7 +5171,13 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { key: "a", answer: null, sent: 0, visible: true, pending: false, failure: null, attempt: 0, refreshes: 0, asked: -1, life: null };
+  var state = {
+    key: "a",
+    answer: null,
+    sent: 0,
+    attempt: 0,
+    life: null
+  };
   state.life = { _id: 0 };
   async function lookup(name, life) {
     let __match0 = _snglResponse(await _snglHTTPSend("get", _snglWithQuery("http://127.0.0.1:47819/echo/" + encodeURIComponent(name).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()), { size: 20, tags: ["a"] }, _snglQuery_Page), null, null, life._id));
@@ -5683,7 +5195,6 @@ body { font-family: system-ui, sans-serif; }
         return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(checked.body, _snglCodec_Echo));
       }
     }
-    return { tag: "ok", value: { method: "", query: null, kind: "hardcover" } };
   }
   function Response_checked(r) {
     if (r.status >= 200 && r.status < 300) {
@@ -5706,27 +5217,15 @@ body { font-family: system-ui, sans-serif; }
     let __effect0_mount_key = __effect0_key;
     state.attempt += 1;
     let mine = state.attempt;
-    if (__effect0_mount_key.n === state.asked) {
-      state.failure = null;
-    }
-    state.asked = __effect0_mount_key.n;
-    state.pending = true;
     state.life = { _id: _snglBegin() };
     let r = await lookup(__effect0_mount_key.key, state.life);
-    if (mine !== state.attempt || __effect0_mount_key.key !== state.key || __effect0_mount_key.n !== state.refreshes) {
+    if (mine !== state.attempt || __effect0_mount_key.key !== state.key || __effect0_mount_key.n !== 0) {
       return;
     }
-    state.pending = false;
     if (r.tag === "ok") {
       let got = r.value;
-      let __held_value1 = got;
-      state.answer = __held_value1;
+      state.answer = got;
       text1.textContent = state.answer !== null ? _snglJSONEncode(state.answer, _snglCodec_Echo) : "-";
-      state.failure = null;
-    } else {
-      let got = r.value;
-      let __held_failure = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
-      state.failure = __held_failure;
     }
   }
   function __effect0_unmount() {
@@ -5734,69 +5233,20 @@ body { font-family: system-ui, sans-serif; }
     Lifetime_end(state.life);
   }
   function __snglTeardown() {
-    __effects0_torn = true;
     __effect0_teardown();
   }
   var __effect0_key = { key: "", n: 0 };
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push({ key: state.key, n: state.refreshes });
-    for (const [__effect0_i, _] of __effect0_live.entries()) {
-      let __effect0_j = __effect0_live.length - 1 - __effect0_i;
-      if (__effect0_j >= __effect0_desired.length) {
-        __effect0_key = __effect0_live[__effect0_j];
-        __effect0_unmount();
-      } else if (__effect0_desired[__effect0_j].key !== __effect0_live[__effect0_j].key || __effect0_desired[__effect0_j].n !== __effect0_live[__effect0_j].n) {
-        __effect0_key = __effect0_live[__effect0_j];
-        __effect0_unmount();
-      }
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i].key !== __effect0_k.key || __effect0_live[__effect0_i].n !== __effect0_k.n) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
+  var __effect0_live = false;
   function __effect0_teardown() {
-    for (const [__effect0_ti, _] of __effect0_live.entries()) {
-      __effect0_key = __effect0_live[__effect0_live.length - 1 - __effect0_ti];
+    if (__effect0_live) {
+      __effect0_live = false;
       __effect0_unmount();
     }
-    __effect0_live = [];
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_live = true;
+    __effect0_key = { key: state.key, n: 0 };
+    __effect0_mount();
   }
   function _snglCodecFail(m) {
     const e = new Error(m);
@@ -5830,7 +5280,7 @@ body { font-family: system-ui, sans-serif; }
   var _snglDatetimeRE = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
   function _snglValidDate(s) {
     const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
-    const t = /* @__PURE__ */ new Date(0);
+    const t = new Date(0);
     t.setUTCFullYear(y, m - 1, d);
     return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   }
@@ -5874,7 +5324,7 @@ body { font-family: system-ui, sans-serif; }
         return v.map((x, i) => _snglDec(x, c.e, path + "[" + i + "]"));
       case "m": {
         if (!_snglIsObject(v)) throw want();
-        const out = /* @__PURE__ */ new Map();
+        const out = new Map();
         for (const k of Object.keys(v).sort()) out.set(k, _snglDec(v[k], c.e, path + "." + k));
         return out;
       }
@@ -5968,7 +5418,7 @@ body { font-family: system-ui, sans-serif; }
     if (parts.length === 0) return url;
     return url + (url.includes("?") ? "&" : "?") + parts.join("&");
   }
-  var _snglLives = { n: 0, m: /* @__PURE__ */ new Map() };
+  var _snglLives = { n: 0, m: new Map() };
   function _snglBegin() {
     const id = ++_snglLives.n;
     _snglLives.m.set(id, new AbortController());
@@ -5999,7 +5449,7 @@ body { font-family: system-ui, sans-serif; }
       if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
       return { f: true, t: !!e && e.name === "TimeoutError", m: String(e && e.message || e) };
     }
-    const h = /* @__PURE__ */ new Map();
+    const h = new Map();
     resp.headers.forEach((v, k) => h.set(k.toLowerCase(), v));
     return { s: resp.status, h, b: text };
   }
@@ -6022,7 +5472,7 @@ body { font-family: system-ui, sans-serif; }
   var $0 = document.getElementById("$0");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", async function() {
-    let __match0 = _snglResponse(await _snglHTTPSend("post", "http://127.0.0.1:47819/echo", /* @__PURE__ */ new Map([["X-Sngl", "on"]]), _snglJSONEncode({ method: "m", query: null, kind: "hardcover" }, _snglCodec_Echo), 0));
+    let __match0 = _snglResponse(await _snglHTTPSend("post", "http://127.0.0.1:47819/echo", new Map([["X-Sngl", "on"]]), _snglJSONEncode({ method: "m", query: null, kind: "hardcover" }, _snglCodec_Echo), 0));
     if (__match0.tag === "ok") {
       let r = __match0.value;
       state.sent = r.status;
@@ -6040,10 +5490,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:68d94f0a44c9239a5f0736152384d72e
+pass sha256:3c5b534ccdb297f0b6165be7881c50e3
 -- run/go/fyne --
-pass sha256:cf9924b1fea4a7a01a3c222b107323d0
+pass sha256:62d9903781588e039dfb622e2b490d35
 -- run/kotlin/android --
-pass sha256:2fb7df9ad68d0b93130400624a29938b
+pass sha256:4af93150c70ac456f32bfd8abd8b8de9
 -- run/none/html --
-pass sha256:3634934ee486585748f20f03dea89acf
+pass sha256:9d7b364c071ce33d30eef3d55b9179d3
