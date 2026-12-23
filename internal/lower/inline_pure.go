@@ -1633,7 +1633,7 @@ func freshenHeld(pkg *ir.Package, block []ir.Stmt, site map[string]bool) []ir.St
 	symRenames := map[ir.Symbol]ir.Symbol{}
 	_ = ir.Walk(block, func(n ir.Node) error {
 		lv, ok := n.(*ir.LocalVar)
-		if !ok || lv.Sym == nil || !lv.Sym.Synthesized || !strings.HasPrefix(lv.Name, heldPrefix) || !site[lv.Name] {
+		if !ok || lv.Sym == nil || !lv.Sym.Synthesized || !strings.HasPrefix(lv.Name, heldPrefix) && !strings.HasPrefix(lv.Name, placePrefix) || !site[lv.Name] {
 			return nil
 		}
 		fresh := cloneVarShallow(lv.Sym)

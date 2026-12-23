@@ -200,10 +200,14 @@ func literal(n *ir.Literal) string {
 	case ir.TypeString:
 		return stringLiteral(n.Value)
 	case ir.TypeFloat:
-		if !strings.ContainsAny(n.Value, ".eE") {
-			return n.Value + ".0"
+		v := n.Value
+		if !strings.ContainsAny(v, ".eE") {
+			v += ".0"
 		}
-		return n.Value
+		if n.Type.Bits == 32 {
+			v += "f"
+		}
+		return v
 	case ir.TypeInt:
 		return intLiteral(n.Value)
 	case ir.TypeNull:

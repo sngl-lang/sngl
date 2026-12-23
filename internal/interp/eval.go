@@ -94,6 +94,7 @@ func (lv *LambdaValue) Call(args []any) (any, error) {
 // callElsewhere is lv called from env, whose copies of the state lv writes are
 // another's where lv was made in the scope env was taken from.
 func (env *Env) callElsewhere(lv *LambdaValue, args []any) (any, error) {
+	defer env.rereadBound()
 	if env.origin == nil || !env.takenFrom(lv.env) {
 		return lv.Call(args)
 	}

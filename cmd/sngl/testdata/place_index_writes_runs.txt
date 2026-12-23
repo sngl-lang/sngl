@@ -1,0 +1,247 @@
+# A place whose index writes state, bound to a prop written twice in one handler,
+# binds the index for each write under a name of its own; and an index is read
+# after what is assigned, which may write what the index reads.
+
+sngl test --platform=none f2.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=html f2.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=bubbletea f2.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=fyne f2.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --target cgtk4 f2.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=android f2.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=none f5.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=html f5.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=bubbletea f5.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=fyne f5.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --target cgtk4 f5.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=android f5.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+-- f2.sngl --
+import c "sngl:language/c"
+import macro "sngl:macro"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component field(v ref[int]) ui.node {
+    ui.button #b(text="{v}", @click {
+        *v = 5
+        *v = 7
+    })
+}
+
+component page ui.node {
+    var xs = [1, 2]
+
+    #[macro.untracked]
+    var asked = 0
+
+    #[macro.untracked]
+    func which() int {
+        asked += 1
+        return 1
+    }
+
+    field #f(v=&xs[which()])
+}
+
+func testPlace(t test.Test, c page) {
+    c.f.b.click()
+    t.assert(c.xs == [1, 7])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- f5.sngl --
+import c "sngl:language/c"
+import macro "sngl:macro"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var xs = [10, 20, 30]
+    var n = 0
+
+    #[macro.untracked]
+    func val(k int) int {
+        n += 1
+        return k + n
+    }
+
+    ui.button #set(text="set", @click { xs[n] = val(5) })
+    ui.button #add(text="add", @click { xs[n] += val(5) })
+}
+
+func testSet(t test.Test, c page) {
+    c.set.click()
+    t.assert(c.xs == [10, 6, 30])
+}
+
+func testAdd(t test.Test, c page) {
+    c.add.click()
+    t.assert(c.xs == [10, 26, 30])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/f2.sngl/page/1 --
+sha256:67f1611c2f3e1a80902365afe71ed233
+{
+  "results": [
+    {
+      "Desc": "Place",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/f5.sngl/page/1 --
+sha256:a1842b062e93718685363517138c4719
+{
+  "results": [
+    {
+      "Desc": "Add",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/f2.sngl/page/1 --
+sha256:0c66eab9888bcdb3fd93d0b02ce7a9f8
+{
+  "results": [
+    {
+      "Desc": "Place",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/f5.sngl/page/1 --
+sha256:8e250b96994891ed5ac9a42e8e650874
+{
+  "results": [
+    {
+      "Desc": "Add",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/f2.sngl/page/1 --
+sha256:7389a9e0397e7a86c803fa5609c468bd
+{
+  "results": [
+    {
+      "Desc": "Place",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/f5.sngl/page/1 --
+sha256:8916a2eda0c9bf0aeac438a88bbb765f
+{
+  "results": [
+    {
+      "Desc": "Add",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/f2.sngl/page/1 --
+sha256:fee3659bb046e8f8d8b774a343f6ef6c
+{
+  "results": [
+    {
+      "Desc": "Place",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/f5.sngl/page/1 --
+sha256:78de990e3c6e5af4c7c99ddec5a96375
+{
+  "results": [
+    {
+      "Desc": "Set",
+      "Passed": true
+    },
+    {
+      "Desc": "Add",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/f2.sngl/page/1 --
+sha256:883aad78782ada8779dad258e8d96ac9
+{
+  "results": [
+    {
+      "Desc": "Place",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/f5.sngl/page/1 --
+sha256:efa9a420d2f2fd1533f6f248ae90ffe0
+{
+  "results": [
+    {
+      "Desc": "Add",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 package interp
 
-import "duckfam.us/sngl/ir"
+import (
+	"slices"
+
+	"duckfam.us/sngl/ir"
+)
 
 // raise runs the handler the call site supplied for the event a component
 // raised.
@@ -30,9 +34,41 @@ func (env *Env) raise(event string, args []ir.CallArg) error {
 		if h == nil || e.parent == nil {
 			return nil
 		}
+		defer env.rereadBound()
 		return e.parent.runHandler(h, env, args)
 	}
 	return nil
+}
+
+// rereadBound gives each two-way prop in scope what its place holds now, which
+// a caller's code just run may have written.
+func (env *Env) rereadBound() {
+	var mounted []*Env
+	for e := env; e != nil; e = e.parent {
+		if e.inst != nil && e.Comp != nil && e.parent != nil {
+			mounted = append(mounted, e)
+		}
+	}
+	for _, e := range slices.Backward(mounted) {
+		for p := range e.Comp.ValueProps() {
+			target := e.inst.Binding(p.Name)
+			if !p.TwoWay() || p.Sym == nil || target == nil || !ir.Reevaluable(target) {
+				continue
+			}
+			v, err := e.parent.Eval(target)
+			if err != nil {
+				continue
+			}
+			for s := env; s != nil; s = s.parent {
+				if s.vals.has(p.Sym) {
+					s.Set(p.Sym, v)
+				}
+				if s == e {
+					break
+				}
+			}
+		}
+	}
 }
 
 // runHandler executes a handler body in this scope, binding its declared
