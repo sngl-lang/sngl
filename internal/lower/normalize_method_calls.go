@@ -35,8 +35,8 @@ func lowerNoImplicitRecv(pkg *ir.Package, _ Features, _ Options) error {
 		return nil
 	}
 	// Walk the same selective root set as before: component bodies/funcs/timer
-	// handlers, package funcs, window bodies/funcs, and the function literals in a
-	// component var's initializer. A callback's error (an injection failure)
+	// handlers, package funcs, window bodies/funcs, and component vars'
+	// initializers. A callback's error (an injection failure)
 	// bubbles straight out of Inspect.
 	walk := func(stmts []ir.Stmt) error { return ir.Walk(stmts, func(n ir.Node) error { return recvVisit(pkg, n) }) }
 	for _, comp := range pkg.Components {
@@ -49,15 +49,7 @@ func lowerNoImplicitRecv(pkg *ir.Package, _ Features, _ Options) error {
 			}
 		}
 		for _, v := range comp.Vars {
-			err := ir.Walk(v.Init, func(n ir.Node) error {
-				if l, ok := n.(*ir.Lambda); ok {
-					if err := walk(l.Func.Block); err != nil {
-						return err
-					}
-					return ir.SkipDir
-				}
-				return nil
-			})
+			err := ir.Walk(v.Init, func(n ir.Node) error { return recvVisit(pkg, n) })
 			if err != nil {
 				return err
 			}
