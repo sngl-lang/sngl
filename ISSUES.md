@@ -509,3 +509,18 @@ Found while closing issues there and not fixed. Strings are #343.
 - `sngl fmt` moves trailing comments in struct methods.
 - `docs/lookup.Index` is unused.
 - #309 looks stale, and #129 needs a new scope.
+
+# Left over from units with a typed base (!332)
+
+Found by its review. The first three were reproduced, each on `main` as well.
+
+- **Go:** a `unit Size` of the program and one of a package it imports are both
+  declared in one file, and the build fails with Go's "redeclared". A struct
+  there is declined by name (`promoteForeignStructs`), which units cannot copy
+  as it stands: html declares neither, and builds.
+- **html:** a map keyed by a struct, or by a unit of several bases, never finds
+  its key. A JavaScript `Map` compares an object by identity.
+- **android:** a struct field's non-empty list or map default is dropped:
+  `xs list[int] = [1]` starts as `listOf()`, and `r.xs[0]` crashes.
+- **android:** a struct named `r` does not build, perhaps clashing with
+  Android's `R`. Seen once, on that branch only, and not looked into.
