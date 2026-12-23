@@ -1396,12 +1396,12 @@ func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
 			if len(params) == len(args) {
 				params = params[1:]
 			}
-			rest = kc.namedArgs(params, n.Args[1:], rest)
+			rest = kc.namedArgs(n.Func.In(kc.Ctx.Pkg), params, n.Args[1:], rest)
 		}
 		return args[0] + "." + ktMethodTail(name) + "(" + strings.Join(rest, ", ") + ")", true
 	}
 	if n.Func.In(kc.Ctx.Pkg).NativeNamedArgs {
-		args = kc.namedArgs(n.Func.In(kc.Ctx.Pkg).Params, n.Args, args)
+		args = kc.namedArgs(n.Func.In(kc.Ctx.Pkg), n.Func.In(kc.Ctx.Pkg).Params, n.Args, args)
 	}
 	return name + "(" + strings.Join(args, ", ") + ")", true
 }
@@ -1412,13 +1412,13 @@ func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
 //
 // An argument with no parameter to name -- there should be none -- is left
 // positional rather than dropped.
-func (kc *KtIRContext) namedArgs(params []*ir.Param, args []ir.CallArg, spelled []string) []string {
+func (kc *KtIRContext) namedArgs(fn *ir.Func, params []*ir.Param, args []ir.CallArg, spelled []string) []string {
 	var out []string
 	for i, text := range spelled {
 		switch {
 		case i >= len(params) || params[i].Name == "":
 			out = append(out, text)
-		case len(args) == len(spelled) && HostDefault(kc.Ctx.Pkg, args[i].Value, params[i].Default):
+		case len(args) == len(spelled) && HostDefault(kc.Ctx.Pkg, fn, args[i].Value, params[i].Default):
 		default:
 			out = append(out, SafeIdent(params[i].Name)+" = "+text)
 		}
@@ -1428,7 +1428,13 @@ func (kc *KtIRContext) namedArgs(params []*ir.Param, args []ir.CallArg, spelled 
 
 // HostDefault reports whether v is what a native declaration's default def
 // says: the host value def names, or null.
-func HostDefault(pkg *ir.Package, v, def ir.Expr) bool {
+//
+// Only the library's: a program may write a default the host does not have,
+// Checkbox's onCheckedChange = null, and then passes it.
+func HostDefault(pkg *ir.Package, decl interface{ PkgPath() string }, v, def ir.Expr) bool {
+	if !strings.HasPrefix(decl.PkgPath(), "sngl:") {
+		return false
+	}
 	if ir.IsNullLiteral(v) {
 		return ir.IsNullLiteral(def)
 	}

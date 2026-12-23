@@ -630,7 +630,7 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 			v := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			// An argument that is the declaration's default -- Compose's own,
 			// a Column's Arrangement.Top -- is left to Compose.
-			if v == nil || kotlin.HostDefault(cc.kc.Ctx.Pkg, v, p.Default) {
+			if v == nil || kotlin.HostDefault(cc.kc.Ctx.Pkg, comp, v, p.Default) {
 				continue
 			}
 			if lam, ok := v.(*ir.Lambda); ok {
