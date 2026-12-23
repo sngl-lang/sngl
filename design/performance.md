@@ -158,9 +158,10 @@ targets in parallel) is not a saving.
   value every target's == compares by value -- a scalar, a string, an enum
   without payloads, a single-base unit, and an option or a program's struct
   of those -- is compared first. A map and a function are written whatever
-  they hold, and so is a list: compared, the Pokédex's gtk4 Go tests left its
-  forms unrendered and its evolution rows removed a freed widget, and no
-  smaller program has reproduced either yet. With the derived function's cell
+  they hold, and so is a list, or a struct holding one: the cell holds the
+  caller's own list, so after `xs[0] += 1` the two are one list and compare
+  equal (`testdata/prop_list_written_in_place.txtar`). Comparing one needs the
+  cell to know the list was written, a count beside it say. With the derived function's cell
   above, Mew's Moves tab took 3.5 s of CPU on C rather than 10.6 s; with
   lists compared too it took 1.8 s. A test build's setter still stamps the
   copies of an `#id` its render started afresh before it returns

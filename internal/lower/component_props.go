@@ -413,10 +413,10 @@ func setterGuard(pkg *ir.Package, fn *ir.Func) *ir.If {
 // comparedByValue reports whether every target's == between two values of t
 // is SNGL's: a scalar, a string, an enum without payloads, a single-base unit,
 // and an option or a program's struct of those. A map, a function, a handle
-// and a host's value are left to be written whatever they hold, and so is a
-// list: with lists compared, the Pokédex's gtk4 Go tests left its forms
-// unrendered and its evolution rows removed a freed widget, which no smaller
-// program has yet reproduced.
+// and a host's value are left to be written whatever they hold.
+//
+// So is a list: the cell holds the caller's own, and one written in place is
+// equal to itself.
 func comparedByValue(pkg *ir.Package, t *ir.Type, seen map[*ir.StructDef]bool) bool {
 	if t == nil {
 		return false

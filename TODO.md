@@ -205,8 +205,8 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   discards it (`_ = __lt0`); index it directly (`focus.go:122`, `loopwidget.go:209`).
 - [ ] html: a timer reruns a whole `__renderSlot6` reconcile for one unconditional instance
   instead of calling its setter.
-- [ ] Setters for non-comparable props have no equality check, so each push cascades
-  (fyne `Cache__list_Named`, `__child3__set___p2`).
+- [X] Setters for props compared by value return early. One taking a list or a function
+  can't: the instance holds the caller's own list, which a write in place changes too.
 
 ## 5. Lowering leftovers
 
