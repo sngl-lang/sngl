@@ -149,7 +149,7 @@ func stmtsUseErrorHandling(stmts []ir.Stmt) bool {
 			if stmtsUseErrorHandling(x.Children) {
 				return true
 			}
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// No nested error sites.
 		default:

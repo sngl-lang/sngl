@@ -447,16 +447,17 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		}
 		var params []*ir.Param
 		relay := &ir.Func{Synthesized: true}
-		emit := &ir.Emit{Name: decl.Name}
+		var args []ir.CallArg
 		for j, p := range decl.Params() {
 			pt := p.Type.Substitute(bound)
 			fp := &ir.Param{Name: "__" + decl.Name + strconv.Itoa(j), Type: pt}
 			params = append(params, &ir.Param{Name: p.Name, Type: pt})
 			relay.Params = append(relay.Params, fp)
-			emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: ir.SymRef(fp)}})
+			args = append(args, ir.CallArg{Value: &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: ir.SymRef(fp)}})
 		}
-		relay.Block = []ir.Stmt{emit}
-		w.Props = append(w.Props, ir.NewEvent(decl.Name, params))
+		event := ir.NewEvent(decl.Name, params)
+		relay.Block = []ir.Stmt{ir.Raise(event.Sym, args...)}
+		w.Props = append(w.Props, event)
 		inner.Handlers = append(inner.Handlers, ir.EventHandler{Name: decl.Name, Func: relay})
 	}
 	// Bare children stay at the call site, written in its scope, and the

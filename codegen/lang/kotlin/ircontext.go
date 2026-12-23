@@ -981,8 +981,8 @@ func (kc *KtIRContext) handlerBody(handler *ir.EventHandler) []string {
 	}
 	return out
 }
-func (kc *KtIRContext) EmitText(n *ir.Emit, argStrs []string) string {
-	name := "on" + strings.ToUpper(n.Name[:1]) + n.Name[1:]
+func (kc *KtIRContext) EmitText(event string, argStrs []string) string {
+	name := "on" + strings.ToUpper(event[:1]) + event[1:]
 	if len(argStrs) > 0 {
 		return name + "?.invoke(" + strings.Join(argStrs, ", ") + ")"
 	}

@@ -40,8 +40,12 @@ func ReadsLater(stmts []Stmt) map[string]bool {
 			}
 		case *Lambda:
 			own(x.Func)
-		case *Emit:
-			for _, a := range x.Args {
+		case *CallStmt:
+			p, raise := Raised(x)
+			if p == nil {
+				return nil
+			}
+			for _, a := range raise.Args {
 				_ = Walk(a.Value, func(n Node) error {
 					if id, ok := n.(*Ident); ok {
 						if _, ok := id.Sym.Raw.(*Param); ok {

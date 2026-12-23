@@ -450,13 +450,13 @@ func (r *snglRunner) member(at ast.Pos, m *codeMember) (ir.Stmt, error) {
 func (r *snglRunner) emits(stmts []ir.Stmt, m *codeMember) []ir.Stmt {
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, st := range stmts {
-		emit, ok := st.(*ir.Emit)
-		if !ok {
+		event, raise := ir.Raised(st)
+		if event == nil {
 			out = append(out, st)
 			continue
 		}
-		if ref, ok := m.events[emit.Name]; ok {
-			out = append(out, callHandler(r.table.handlers[ref], emit.Args))
+		if ref, ok := m.events[event.Name]; ok {
+			out = append(out, callHandler(r.table.handlers[ref], raise.Args))
 		}
 	}
 	return out

@@ -1400,7 +1400,7 @@ func emitIRButtonHandlersWalk(pkg *ir.Package, b *strings.Builder, stmts []ir.St
 			}
 		case *ir.SlotInst:
 			// Slot expansion happens elsewhere; no buttons inside the marker.
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// Imperative stmts — no nested visual children to walk.
 		default:

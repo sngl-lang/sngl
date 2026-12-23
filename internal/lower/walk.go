@@ -78,10 +78,6 @@ func rewriteStmtExprs(stmts []ir.Stmt, rewrite func(ir.Expr) ir.Expr) []ir.Stmt 
 			if n.Handler != nil && n.Handler.Func != nil {
 				n.Handler.Func.Block = rewriteStmtExprs(n.Handler.Func.Block, rewrite)
 			}
-		case *ir.Emit:
-			for i := range n.Args {
-				n.Args[i].Value = rewrite(n.Args[i].Value)
-			}
 		case *ir.CallStmt:
 			if n.Call != nil {
 				if n.Call.Callee != nil {

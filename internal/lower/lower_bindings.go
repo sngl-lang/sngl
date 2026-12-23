@@ -99,7 +99,7 @@ func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 // EventHandler pairs. For `count=&steps`:
 //  1. Adds an event `count func(v T)` to the child component (idempotent).
 //  2. Rewrites count+=1 / count=x / count!! in the component body/funcs to
-//     ir.Emit{Name:"count", Args:[newVal]}. A platform override reports what
+//     a raise of it, `count(newVal)`. A platform override reports what
 //     its control holds the same way, by writing the prop in the handler of
 //     the host event that reported it -- `@change(e) { checked =
 //     e.currentTarget.checked }` -- so nothing here guesses which event that
@@ -181,11 +181,10 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
 func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type) {
 	prop := propRef{pkg: pkg, name: propName}
-	for p := range comp.ValueProps() {
-		if p.Name == propName {
-			prop.sym = p.Sym
-		}
+	if p := comp.PropNamed(propName); p != nil {
+		prop.sym = p.Sym
 	}
+	report := comp.EventNamed(propName).Sym
 	n := 0
 	var walk func([]ir.Stmt) []ir.Stmt
 	walk = func(stmts []ir.Stmt) []ir.Stmt {
@@ -202,12 +201,12 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 			if wrote != nil {
 				readWritten(s, prop, wrote)
 			}
-			if tmp, emit, ok := propMutation(s, comp.Name, prop, propType, wrote, &n); ok {
+			if tmp, emit, ok := propMutation(s, comp.Name, prop, propType, report, wrote, &n); ok {
 				if readsProp(stmts[i+1:], prop) {
 					out = append(out, tmp, emit)
 					wrote = tmp.Sym
 				} else {
-					emit.Args[0].Value = tmp.Init
+					emit.Call.Args[0].Value = tmp.Init
 					out = append(out, emit)
 					wrote = nil
 				}
@@ -227,7 +226,7 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 // propMutation is the report an Assign or Toggle of propName becomes: the new
 // value, read from what the block wrote last where it wrote one, held in a
 // local, and the emit of it.
-func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, wrote *ir.Var, n *int) (*ir.LocalVar, *ir.Emit, bool) {
+func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, report *ir.Param, wrote *ir.Var, n *int) (*ir.LocalVar, *ir.CallStmt, bool) {
 	var target ir.Expr
 	var newVal func(cur ir.Expr) ir.Expr
 	switch x := s.(type) {
@@ -256,7 +255,7 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 	tmp := &ir.Var{Name: "__" + compName + "_" + prop.name + wroteMark + strconv.Itoa(*n), Type: propType, Synthesized: true}
 	*n++
 	return &ir.LocalVar{Name: tmp.Name, Type: propType, Init: newVal(cur), Sym: tmp},
-		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}}},
+		ir.Raise(report, ir.CallArg{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}),
 		true
 }
 

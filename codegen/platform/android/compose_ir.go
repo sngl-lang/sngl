@@ -103,7 +103,7 @@ func (cc *irComposeContext) renderStmt(stmt ir.Stmt) {
 				cc.line("%s", l)
 			}
 		}
-	case *ir.CallStmt, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+	case *ir.CallStmt, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		// Imperative stmts have no Compose rendering.
 	default:

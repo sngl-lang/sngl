@@ -41,7 +41,6 @@ func (*SlotInst) irNode()         {}
 func (*ErrorBoundary) irNode()    {}
 func (*Assign) irNode()           {}
 func (*Toggle) irNode()           {}
-func (*Emit) irNode()             {}
 func (*LocalVar) irNode()         {}
 func (*Return) irNode()           {}
 func (*Break) irNode()            {}
@@ -253,7 +252,6 @@ func (n *SlotInst) shared() bool         { return n.Frozen }
 func (n *ErrorBoundary) shared() bool    { return n.Frozen }
 func (n *Assign) shared() bool           { return n.Frozen }
 func (n *Toggle) shared() bool           { return n.Frozen }
-func (n *Emit) shared() bool             { return n.Frozen }
 func (n *LocalVar) shared() bool         { return n.Frozen }
 func (n *Return) shared() bool           { return n.Frozen }
 func (n *Break) shared() bool            { return n.Frozen }

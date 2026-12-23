@@ -4577,6 +4577,9 @@ func propParam(p *ir.Prop) *ir.Param {
 	if p.Sym.TwoWay != p.TwoWay() {
 		p.Sym.TwoWay = p.TwoWay()
 	}
+	if p.Sym.Event != p.IsEvent() {
+		p.Sym.Event = p.IsEvent()
+	}
 	return p.Sym
 }
 

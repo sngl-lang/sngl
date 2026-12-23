@@ -77,7 +77,7 @@ func TestInlinePure_EmittedHandlerNotDoubleTransferred(t *testing.T) {
 			&ir.NodeInst{
 				Name: "button",
 				Children: []ir.Stmt{
-					&ir.Emit{Name: "click"},
+					ir.Raise(ir.NewEvent("click", nil).Sym),
 				},
 			},
 		},

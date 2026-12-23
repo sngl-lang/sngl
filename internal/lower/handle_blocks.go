@@ -343,18 +343,19 @@ func relayed(pkg *ir.Package, place ir.Expr, bound map[ir.Symbol]bool) bool {
 // arguments, as it makes a write.
 func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 	bound := boundIn(fn, local)
-	ours := map[*ir.Emit]bool{}
+	ours := map[*ir.CallStmt]bool{}
 	fn.Block = ir.RewriteBlocks(fn.Block, func(stmts []ir.Stmt) []ir.Stmt {
 		wrote := map[ir.Symbol]*ir.Var{}
 		out := make([]ir.Stmt, 0, len(stmts))
 		for _, s := range stmts {
 			readWrote(pkg, s, wrote)
-			raise := func(params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.Emit {
+			raise := func(params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.CallStmt {
 				name := "__on" + strconv.Itoa(l.events)
 				l.events++
-				l.comp.Props = append(l.comp.Props, ir.NewEvent(name, params))
+				event := ir.NewEvent(name, params)
+				l.comp.Props = append(l.comp.Props, event)
 				l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: &ir.Func{Params: params, Block: site}})
-				e := &ir.Emit{Name: name, Args: args}
+				e := ir.Raise(event.Sym, args...)
 				ours[e] = true
 				return e
 			}
@@ -392,20 +393,22 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				out = append(out, raise(nil, []ir.Stmt{s}, nil))
 				delete(wrote, exprRoot(pkg, x.Target))
 				continue
-			case *ir.Emit:
-				if ours[x] {
-					break
-				}
-				site := &ir.Emit{AST: x.AST, Name: x.Name}
-				var params []*ir.Param
-				for i, a := range x.Args {
-					p, read := param("__on"+strconv.Itoa(l.events)+"_"+strconv.Itoa(i), a.Value.ExprType())
-					params = append(params, p)
-					site.Args = append(site.Args, ir.CallArg{Name: a.Name, Value: read})
-				}
-				out = append(out, raise(params, []ir.Stmt{site}, x.Args))
-				continue
 			case *ir.CallStmt:
+				if event, raised := ir.Raised(x); event != nil {
+					if ours[x] {
+						break
+					}
+					site := ir.Raise(event)
+					site.AST, site.Call.AST = x.AST, raised.AST
+					var params []*ir.Param
+					for i, a := range raised.Args {
+						p, read := param("__on"+strconv.Itoa(l.events)+"_"+strconv.Itoa(i), a.Value.ExprType())
+						params = append(params, p)
+						site.Call.Args = append(site.Call.Args, ir.CallArg{Name: a.Name, Value: read})
+					}
+					out = append(out, raise(params, []ir.Stmt{site}, raised.Args))
+					continue
+				}
 				recv := mutatingCallReceiver(pkg, x.Call)
 				if recv == nil || !relayed(pkg, recv, bound) {
 					break

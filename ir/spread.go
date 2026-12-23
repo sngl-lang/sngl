@@ -61,12 +61,6 @@ func spreadOwnExprs(s Stmt) []Expr {
 			return nil
 		}
 		return []Expr{n.Iter}
-	case *Emit:
-		out := make([]Expr, 0, len(n.Args))
-		for _, a := range n.Args {
-			out = append(out, a.Value)
-		}
-		return out
 	}
 	return nil
 }

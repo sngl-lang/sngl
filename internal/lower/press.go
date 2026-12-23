@@ -143,7 +143,7 @@ func emittingNode(pkg *ir.Package, body []ir.Stmt, event string) *ir.NodeInst {
 func emitsBare(block []ir.Stmt, event string) bool {
 	found := false
 	_ = ir.Walk(block, func(n ir.Node) error {
-		if e, ok := n.(*ir.Emit); ok && e.Name == event && len(e.Args) == 0 {
+		if _, raise := ir.Raised(n); ir.Raises(n, event) && len(raise.Args) == 0 {
 			found = true
 			return ir.SkipAll
 		}

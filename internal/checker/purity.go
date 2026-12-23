@@ -73,7 +73,7 @@ func (w *effectWalker) externalVar(e ir.Expr) *ir.Var {
 
 // visit is the shared-visitor callback for the effect analysis. An Assign/Toggle
 // target is a write (via recordWrite), not a read, so those nodes are pruned
-// (SkipDir) and their read-bearing operands walked explicitly; an Emit is an
+// (SkipDir) and their read-bearing operands walked explicitly; raising an event is an
 // observable side effect; every other expression records a read of an external
 // reactive var. Every other statement is descended into by the walker, which
 // visits its expressions (recording reads) and reaches statements nested inside
@@ -87,10 +87,12 @@ func (w *effectWalker) visit(n ir.Node) error {
 	case *ir.Toggle:
 		w.recordWrite(x.Target)
 		return ir.SkipDir
-	case *ir.Emit:
-		// Emitting an event fires parent handlers — an observable side
+	case *ir.CallStmt:
+		// Raising an event runs the caller's handler — an observable side
 		// effect. Args are read; the walker descends into them.
-		w.mutates = true
+		if event, _ := ir.Raised(x); event != nil {
+			w.mutates = true
+		}
 	case *ir.Call:
 		// `l.push(x)` is a call, and push is the only form push has. The
 		// receiver is named by the intrinsic's own MutatesReceiver, which is

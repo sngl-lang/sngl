@@ -96,10 +96,6 @@ func (w *irLitWalker) stmt(s ir.Stmt) {
 		w.expr(x.Value)
 	case *ir.Toggle:
 		w.expr(x.Target)
-	case *ir.Emit:
-		for _, a := range x.Args {
-			w.expr(a.Value)
-		}
 	case *ir.LocalVar:
 		w.expr(x.Init)
 	case *ir.Return:

@@ -709,8 +709,8 @@ func (gc *GoIRContext) raiseFailure(call *ir.Call) []string {
 	}
 	return []string{head, "\tpanic(ErrorEvent{Message: __err.Error()})", "}"}
 }
-func (gc *GoIRContext) EmitText(n *ir.Emit, argStrs []string) string {
-	return "emit(" + fmt.Sprintf("%q", n.Name) + ", " + strings.Join(argStrs, ", ") + ")"
+func (gc *GoIRContext) EmitText(event string, argStrs []string) string {
+	return "emit(" + fmt.Sprintf("%q", event) + ", " + strings.Join(argStrs, ", ") + ")"
 }
 
 // LocalVarText declares a local. A **numeric** one is declared with its type

@@ -498,14 +498,6 @@ func (v *irValidator) walkStmt(s ir.Stmt) {
 		} else {
 			v.walkExpr(n.Target)
 		}
-	case *ir.Emit:
-		for i, a := range n.Args {
-			v.push(fmt.Sprintf("args[%d]", i))
-			if a.Value != nil {
-				v.walkExpr(a.Value)
-			}
-			v.pop()
-		}
 	case *ir.LocalVar:
 		if n.Name == "" {
 			v.fail("local var has no name")

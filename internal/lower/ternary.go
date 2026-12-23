@@ -161,12 +161,6 @@ func (st *ternState) transformStmt(s ir.Stmt) ([]ir.Stmt, ir.Stmt) {
 		if n.Handler != nil && n.Handler.Func != nil {
 			n.Handler.Func.Block = st.transformBlock(n.Handler.Func.Block)
 		}
-	case *ir.Emit:
-		for i := range n.Args {
-			p, v := st.transformExpr(n.Args[i].Value)
-			pre = append(pre, p...)
-			n.Args[i].Value = v
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			// A record's handler read off a list a branch builds is the

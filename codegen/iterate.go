@@ -153,7 +153,7 @@ func walkVisual(stmts []ir.Stmt, fn func(*ir.NodeInst, int) bool, depth int) {
 					walkVisual(*b, fn, depth+1)
 				}
 			}
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// Not a visual statement; nothing to visit.
 		default:

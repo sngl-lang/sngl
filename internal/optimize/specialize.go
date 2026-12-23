@@ -519,14 +519,6 @@ func bodyHasFoldableParamUse(pkg *ir.Package, stmts []ir.Stmt, propNames map[str
 				visitStmts(n.Children)
 			case *ir.ErrorBoundary:
 				visitStmts(n.Children)
-			case *ir.Emit:
-				for _, a := range n.Args {
-					if isParamIdent(a.Value) {
-						found = true
-						return
-					}
-					visitExpr(a.Value)
-				}
 			case *ir.Toggle:
 				if isParamIdent(n.Target) {
 					found = true
@@ -553,7 +545,7 @@ func findParamSyms(pkg *ir.Package, stmts []ir.Stmt, propNames map[string]bool) 
 	// the splice has removed.
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && propNames[p.Name] {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && !p.Event && propNames[p.Name] {
 				if _, dup := out[p.Name]; !dup {
 					out[p.Name] = p
 				}

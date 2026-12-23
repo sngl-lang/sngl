@@ -1002,8 +1002,8 @@ func (c *Context) handle(h *ir.EventHandler, msg, kind string) []string {
 	return lines
 }
 
-func (c *Context) EmitText(n *ir.Emit, _ []string) string {
-	c.fail("emitting %s", n.Name)
+func (c *Context) EmitText(event string, _ []string) string {
+	c.fail("emitting %s", event)
 	return ";"
 }
 

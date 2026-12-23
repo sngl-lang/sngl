@@ -140,7 +140,7 @@ func hoistInStmt(pkg *ir.Package, h *hoister, s ir.Stmt) {
 		for i := range n.Props {
 			n.Props[i].Value = hoistExpr(pkg, h, n.Props[i].Value)
 		}
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle,
 		*ir.Break, *ir.Continue:
 		// Hoister targets only NodeInst prop expressions; non-visual stmts
 		// don't host hoistable async subtrees.

@@ -168,11 +168,11 @@ func padArgs(args []ir.CallArg, want []*ir.Param) []ir.CallArg {
 // instantiated that component's own.
 func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 	_ = ir.Rewrite(c, func(n ir.Node) (ir.Node, error) {
-		emit, ok := n.(*ir.Emit)
-		if !ok {
+		event, emit := ir.Raised(n)
+		if event == nil {
 			return n, nil
 		}
-		sym := byName[emit.Name]
+		sym := byName[event.Name]
 		if sym == nil {
 			return n, nil
 		}

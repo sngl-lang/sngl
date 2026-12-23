@@ -557,6 +557,11 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 			if x.ValueSym != nil {
 				keep[x.ValueSym] = true
 			}
+		case *ir.CallStmt:
+			// Answered below, by the handler the event was given.
+			if raised, _ := ir.Raised(x); raised != nil {
+				keep[raised] = true
+			}
 		}
 		return nil
 	})
@@ -579,8 +584,8 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 	block = ir.RewriteBlocks(block, func(list []ir.Stmt) []ir.Stmt {
 		var out []ir.Stmt
 		for _, s := range list {
-			em, ok := s.(*ir.Emit)
-			if !ok || bad != nil || !declares(em.Name) {
+			event, raise := ir.Raised(s)
+			if event == nil || bad != nil || !declares(event.Name) {
 				out = append(out, s)
 				continue
 			}
@@ -597,14 +602,14 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 			if psite == nil || len(ploops) != len(pidxs) {
 				continue
 			}
-			if !slices.ContainsFunc(psite.Handlers, func(h ir.EventHandler) bool { return h.Name == em.Name && h.Func != nil }) {
+			if !slices.ContainsFunc(psite.Handlers, func(h ir.EventHandler) bool { return h.Name == event.Name && h.Func != nil }) {
 				continue
 			}
-			eargs := make([]ir.Expr, len(em.Args))
-			for i, a := range em.Args {
+			eargs := make([]ir.Expr, len(raise.Args))
+			for i, a := range raise.Args {
 				eargs[i] = a.Value
 			}
-			sub, err := f.inlineFire(at, parent, psite, em.Name, eargs, loopBindings(f.pkg, ploops, pidxs))
+			sub, err := f.inlineFire(at, parent, psite, event.Name, eargs, loopBindings(f.pkg, ploops, pidxs))
 			if err != nil {
 				bad = err
 				continue

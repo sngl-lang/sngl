@@ -2,8 +2,8 @@ package interp
 
 import "duckfam.us/sngl/ir"
 
-// emit runs the handler the call site supplied for the event a component
-// emitted.
+// raise runs the handler the call site supplied for the event a component
+// raised.
 //
 // This used to be `return nil // no-op in headless tests`, which is invisible
 // while every component a fixture places is a leaf the interpreter renders
@@ -16,10 +16,7 @@ import "duckfam.us/sngl/ir"
 // The handler belongs to the call site, so it runs in the call site's scope:
 // the emitting component's env is where `tick()` is written, and the enclosing
 // env is where `outer += 1` has to land.
-func (env *Env) emit(n *ir.Emit) error {
-	if n == nil {
-		return nil
-	}
+func (env *Env) raise(event string, args []ir.CallArg) error {
 	for e := env; e != nil; e = e.parent {
 		if e.inst == nil {
 			continue
@@ -29,11 +26,11 @@ func (env *Env) emit(n *ir.Emit) error {
 		// further out named a different declaration's. So this loop finds one
 		// frame and then stops, whether or not it subscribed -- an emit with no
 		// subscriber goes nowhere, which is what passInlinePure does with it.
-		h := handlerNamed(e.inst, n.Name)
+		h := handlerNamed(e.inst, event)
 		if h == nil || h.Func == nil || e.parent == nil {
 			return nil
 		}
-		return e.parent.runHandler(h.Func, env, n.Args)
+		return e.parent.runHandler(h.Func, env, args)
 	}
 	return nil
 }

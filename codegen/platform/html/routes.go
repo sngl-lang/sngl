@@ -570,7 +570,7 @@ func walkInstances(stmts []ir.Stmt, fn func(*ir.NodeInst)) {
 			walkInstances(n.Children, fn)
 		case *ir.ErrorBoundary:
 			walkInstances(n.Children, fn)
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// Imperative stmts contain no NodeInst children.
 		default:

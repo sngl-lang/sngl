@@ -65,7 +65,7 @@ func (st *refLoopState) stmts(ss []ir.Stmt) {
 
 func (st *refLoopState) stmt(s ir.Stmt) {
 	switch n := s.(type) {
-	case *ir.Assign, *ir.Toggle, *ir.CallStmt, *ir.Return, *ir.LocalVar, *ir.Emit, *ir.CanvasRedrawStmt,
+	case *ir.Assign, *ir.Toggle, *ir.CallStmt, *ir.Return, *ir.LocalVar, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		// Leaf statements: no nested loops to descend into. The element
 		// rewrite for an enclosing &-loop already visited these via lowerFor.
@@ -267,10 +267,6 @@ func (r *refLoopRewriter) stmt(s ir.Stmt) ir.Stmt {
 	case *ir.CallStmt:
 		if n.Call != nil {
 			n.Call = r.expr(n.Call).(*ir.Call)
-		}
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = r.expr(n.Args[i].Value)
 		}
 	case *ir.If:
 		n.Cond = r.expr(n.Cond)

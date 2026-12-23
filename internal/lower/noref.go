@@ -499,10 +499,6 @@ func (r *refRewriter) rewriteStmt(s ir.Stmt) {
 			rewriteFuncSignature(n.Handler.Func, r)
 			r.rewriteStmts(n.Handler.Func.Block)
 		}
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = r.rewriteExpr(n.Args[i].Value)
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			if rewritten, ok := r.rewriteExpr(n.Call).(*ir.Call); ok {
@@ -702,10 +698,6 @@ func seedAddressedVarsInStmt(pkg *ir.Package, s ir.Stmt, set map[*ir.Var]bool) {
 			for _, t := range n.Handler.Func.Block {
 				seedAddressedVarsInStmt(pkg, t, set)
 			}
-		}
-	case *ir.Emit:
-		for i := range n.Args {
-			seedAddressedVarsInExpr(pkg, n.Args[i].Value, set)
 		}
 	case *ir.CallStmt:
 		if n.Call != nil {

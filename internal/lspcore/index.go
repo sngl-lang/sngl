@@ -161,13 +161,13 @@ func BuildIndex(pkg *ir.Package, files []string, src Sources) *Index {
 	// walk of that component knows.
 	for _, c := range pkg.Components {
 		_ = ir.Walk(c, func(n ir.Node) error {
-			if e, ok := n.(*ir.Emit); ok && e.AST != nil && e.AST.Call != nil {
-				if id, ok := e.AST.Call.Func.(*ast.IdentExpr); ok {
-					for ev := range c.Events() {
-						if ev.Name == e.Name {
-							x.named(id.Pos, id.Name, ev, KindEvent)
-						}
-					}
+			event, raise := ir.Raised(n)
+			if event == nil || raise.AST == nil {
+				return nil
+			}
+			if id, ok := raise.AST.Func.(*ast.IdentExpr); ok {
+				if ev := c.EventNamed(event.Name); ev != nil {
+					x.named(id.Pos, id.Name, ev, KindEvent)
 				}
 			}
 			return nil

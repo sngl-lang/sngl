@@ -447,7 +447,7 @@ func (st *inlinePureState) inlineStmt(s ir.Stmt) ([]ir.Stmt, error) {
 		}
 		n.Children = ch
 		return []ir.Stmt{n}, nil
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 		*ir.Break, *ir.Continue:
 		// Leaf/imperative stmts — no NodeInsts to inline.
 		return []ir.Stmt{s}, nil
@@ -808,7 +808,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 	// component's `style`.
 	body = substituteVars(st.pkg, body, provided)
 
-	// Apply event-invocation substitution: replace any *ir.Emit whose
+	// Apply event-invocation substitution: replace any raise whose event
 	// Name matches a user-provided event handler with the handler body.
 	// Before the slots are spliced, since an emit in the content the call
 	// site supplied is the caller's own and names none of these events.
@@ -897,8 +897,8 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 func emittedHandlerNames(stmts []ir.Stmt) map[string]struct{} {
 	out := map[string]struct{}{}
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if e, ok := n.(*ir.Emit); ok {
-			out[e.Name] = struct{}{}
+		if event, _ := ir.Raised(n); event != nil {
+			out[event.Name] = struct{}{}
 		}
 		return nil
 	})
@@ -924,7 +924,7 @@ func substituteParams(pkg *ir.Package, stmts []ir.Stmt, bindings map[string]ir.E
 	inner := innerParams(stmts)
 	prop := func(id *ir.Ident) bool {
 		p, isParam := id.Sym.In(pkg).(*ir.Param)
-		return isParam && !inner[p]
+		return isParam && !p.Event && !inner[p]
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
 		if sel, ok := e.(*ir.Select); ok {
@@ -1088,7 +1088,7 @@ func substituteSlotsCloning(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeI
 	return sp.Substitute(stmts, callsite)
 }
 
-// substituteEvents replaces every *ir.Emit whose Name matches a
+// substituteEvents replaces every raise of an event with a
 // user-provided event handler with the handler's body.
 func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
 	return substituteEventsIn(pkg, stmts, handlers, nil)
@@ -1132,14 +1132,14 @@ func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.Event
 	}
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
-		if emit, isEmit := s.(*ir.Emit); isEmit {
-			h, ok := byName[emit.Name]
+		if event, emit := ir.Raised(s); event != nil {
+			h, ok := byName[event.Name]
 			// A binding's write-back is emitted ahead of the event it rides on,
 			// and is not an event a test can name. Asked of the handler's own
 			// mark rather than of Synthesized: the implicit-state wrapper's
 			// forwarding @change is synthesized too, and is the event.
-			if under != nil && !slices.Contains(under.ComponentEvents, emit.Name) && !(ok && h != nil && h.WriteBack) {
-				under.ComponentEvents = append(under.ComponentEvents, emit.Name)
+			if under != nil && !slices.Contains(under.ComponentEvents, event.Name) && !(ok && h != nil && h.WriteBack) {
+				under.ComponentEvents = append(under.ComponentEvents, event.Name)
 			}
 			if ok && h != nil && h.Func != nil {
 				site := declaredNames(stmts, out)
@@ -1212,9 +1212,6 @@ func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.Event
 			*ir.Break, *ir.Continue:
 			// No child statement list of their own; the lambda walk below is
 			// what reaches an emit written inside one of their expressions.
-		case *ir.Emit:
-			// Emit already handled at top of loop; reaching here means
-			// no matching handler — pass-through.
 		default:
 			panic(fmt.Sprintf("substituteEvents: unhandled %T", n))
 		}
@@ -1808,13 +1805,6 @@ func deepCloneStmt(s ir.Stmt) ir.Stmt {
 		}
 		clone.Children = deepCloneStmts(n.Children)
 		clone.Slots = deepCloneSlots(n.Slots)
-		return &clone
-	case *ir.Emit:
-		clone := *n
-		clone.Args = append([]ir.CallArg{}, n.Args...)
-		for i := range clone.Args {
-			clone.Args[i].Value = deepCloneExpr(clone.Args[i].Value)
-		}
 		return &clone
 	case *ir.Assign:
 		clone := *n

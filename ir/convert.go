@@ -419,14 +419,6 @@ func (c *converter) convertStmt(s Stmt) ast.Stmt {
 		return &ast.ToggleStmt{
 			Target: c.convertExpr(s.Target).(ast.TargetExpr),
 		}
-	case *Emit:
-		// Emits are surfaced as ordinary calls: `event(args)`.
-		return &ast.CallStmt{
-			Call: &ast.CallExpr{
-				Func: &ast.IdentExpr{Name: s.Name},
-				Args: c.convertCallArgList(s.Args),
-			},
-		}
 	case *LocalVar:
 		vs := &ast.VarStmt{
 			Name: s.Name,
@@ -1037,6 +1029,8 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 	} else if call.AST != nil {
 		// Unresolved call — fall back to AST callee expression.
 		funcExpr = call.AST.Func
+	} else if call.Callee != nil {
+		funcExpr = c.convertExpr(call.Callee)
 	} else {
 		funcExpr = &ast.IdentExpr{Name: "_"}
 	}

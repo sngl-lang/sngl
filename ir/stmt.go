@@ -375,18 +375,39 @@ type Toggle struct {
 
 func (*Toggle) stmtNode() {}
 
-// Emit is a type-checked event emission. It originates from a bare
-// `event(args)` call statement whose name resolves to a declared event.
-type Emit struct {
-	// Frozen says the node is a checked package's, shared by every build
-	// (Freeze): a build copies it before writing it. A copy is not.
-	Frozen bool `json:"-"`
-	AST    *ast.CallStmt
-	Name   string
-	Args   []CallArg
+// Raise is the statement raising event with args: a call of the parameter the
+// event is.
+func Raise(event *Param, args ...CallArg) *CallStmt {
+	return &CallStmt{Call: &Call{
+		Type:   TypVoid,
+		Callee: &Ident{Name: event.Name, Type: event.Type, Sym: SymRef(event)},
+		Args:   args,
+	}}
 }
 
-func (*Emit) stmtNode() {}
+// Raised is the event n raises, as the parameter it is called through, and the
+// call that raises it; nil where n raises none. Only a statement raises: an
+// event gives nothing back for an expression to read.
+func Raised(n any) (*Param, *Call) {
+	cs, ok := n.(*CallStmt)
+	if !ok || cs.Call == nil {
+		return nil, nil
+	}
+	id, ok := cs.Call.Callee.(*Ident)
+	if !ok {
+		return nil, nil
+	}
+	if p, ok := id.Sym.Raw.(*Param); ok && p.Event {
+		return p, cs.Call
+	}
+	return nil, nil
+}
+
+// Raises reports whether n raises the event named name.
+func Raises(n any, name string) bool {
+	p, _ := Raised(n)
+	return p != nil && p.Name == name
+}
 
 // LocalVar is a local variable declaration with its resolved type.
 type LocalVar struct {

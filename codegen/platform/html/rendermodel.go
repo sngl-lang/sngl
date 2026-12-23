@@ -164,7 +164,7 @@ func (rb *renderBuilder) walkStmt(s ir.Stmt) {
 		for _, c := range n.Body {
 			rb.walkStmt(c)
 		}
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle,
 		*ir.Break, *ir.Continue:
 		// No visual output.
 	}

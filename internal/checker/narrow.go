@@ -618,8 +618,10 @@ func (r *componentReach) walk(fn *ir.Func, seen map[*ir.Func]bool) bool {
 			if x.Event != "" || r.walk(x.Func.Raw, seen) {
 				found = true
 			}
-		case *ir.Emit:
-			found = true
+		case *ir.CallStmt:
+			if event, _ := ir.Raised(x); event != nil {
+				found = true
+			}
 		}
 		return nil
 	})

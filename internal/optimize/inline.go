@@ -464,8 +464,6 @@ func callsFuncStmt(pkg *ir.Package, s ir.Stmt, target *ir.Func) bool {
 		}
 	case *ir.LocalVar:
 		return callsFunc(pkg, n.Init, target)
-	case *ir.Emit:
-		return callsFuncInArgs(pkg, n.Args, target)
 	case *ir.Toggle:
 		return callsFunc(pkg, n.Target, target)
 	case *ir.ErrorBoundary:
@@ -1024,13 +1022,6 @@ func (c *stmtCloner) stmt(s ir.Stmt) ir.Stmt {
 	case *ir.Return:
 		cp := *n
 		cp.Value = cloneExpr(n.Value)
-		return &cp
-	case *ir.Emit:
-		cp := *n
-		cp.Args = make([]ir.CallArg, len(n.Args))
-		for i, a := range n.Args {
-			cp.Args[i] = ir.CallArg{Name: a.Name, NamePos: a.NamePos, Value: cloneExpr(a.Value)}
-		}
 		return &cp
 	case *ir.Toggle:
 		cp := *n

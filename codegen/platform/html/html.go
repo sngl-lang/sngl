@@ -1231,7 +1231,7 @@ func prewalkOrder(pkg *ir.Package, out []*ir.NodeInst, stmts []ir.Stmt) []*ir.No
 			visitStmts(n.Children)
 		case *ir.ErrorBoundary:
 			visitStmts(n.Children)
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 		default:
 			panic(fmt.Sprintf("html.prewalkOrder: unhandled ir.Stmt %T", n))
@@ -1689,7 +1689,7 @@ func (g *htmlGen) renderIRStmt(b *strings.Builder, s ir.Stmt, depth int) {
 		for _, child := range n.Body {
 			g.renderIRStmt(b, child, depth)
 		}
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 	default:
 		panic(fmt.Sprintf("html.renderIRStmt: unhandled ir.Stmt %T", n))
@@ -3368,10 +3368,6 @@ func walkStmtExprs(s ir.Stmt, walk func(ir.Expr)) {
 		for _, c := range n.Else {
 			walkStmtExprs(c, walk)
 		}
-	case *ir.Emit:
-		for _, a := range n.Args {
-			walk(a.Value)
-		}
 	case *ir.Toggle:
 		walk(n.Target)
 	}
@@ -3645,10 +3641,6 @@ func (g *htmlGen) collectLoweredRefs(s ir.Stmt) {
 	case *ir.LocalVar:
 		g.loweredLocals[n.Name] = true
 		walkExpr(n.Init)
-	case *ir.Emit:
-		for _, a := range n.Args {
-			walkExpr(a.Value)
-		}
 	case *ir.Toggle:
 		walkExpr(n.Target)
 	case *ir.NodeInst:

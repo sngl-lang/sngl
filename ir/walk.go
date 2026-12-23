@@ -226,10 +226,6 @@ func (w *walker) stmt(s Stmt) {
 		w.expr(n.Value)
 	case *Toggle:
 		w.expr(n.Target)
-	case *Emit:
-		for i := range n.Args {
-			w.expr(n.Args[i].Value)
-		}
 	case *LocalVar:
 		w.expr(n.Init)
 		if n.CanvasNode != nil {

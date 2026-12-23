@@ -537,7 +537,7 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 			n.Children = st.rewriteReactiveStructures(n.Children, parentRef)
 		case *ir.ErrorBoundary:
 			n.Children = st.rewriteReactiveStructures(n.Children, parentRef)
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 			*ir.Break, *ir.Continue:
 			// Leaf/non-structural stmts — no nested reactive If/For to rewrite.
 			// (ContextProvider is gone by reactivity time if NoContext cap is
@@ -779,7 +779,7 @@ func (st *reactivityState) collectFromStmt(s ir.Stmt) {
 		st.collectFromStmts(n.Children)
 	case *ir.ErrorBoundary:
 		st.collectFromStmts(n.Children)
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 		*ir.Break, *ir.Continue:
 		// Non-visual stmts — no reactive props/slots to collect from.
 		// Imperative-handler dataflow is tracked at injection time.
@@ -1391,7 +1391,7 @@ func (st *reactivityState) injectIntoStmts(stmts []ir.Stmt) []ir.Stmt {
 			if n.Handler != nil && n.Handler.Func != nil {
 				n.Handler.Func.Block = st.injectIntoStmts(n.Handler.Func.Block)
 			}
-		case *ir.CallStmt, *ir.LocalVar, *ir.Assign, *ir.Return, *ir.Emit, *ir.Toggle,
+		case *ir.CallStmt, *ir.LocalVar, *ir.Assign, *ir.Return, *ir.Toggle,
 			*ir.ContextProvider, *ir.Break, *ir.Continue:
 			// No child statement list of their own. Any callback they hold --
 			// a statement-level call's inline handler, the props struct a
@@ -2524,7 +2524,7 @@ func (st *reactivityState) buildRenderSlotFor(slotID string, stmts []ir.Stmt) *i
 				walk(n.Children)
 			case *ir.ErrorBoundary:
 				walk(n.Children)
-			case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+			case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 				*ir.Break, *ir.Continue:
 				// Leaf/non-structural stmts cannot host an If/For with a
 				// LoweredSlotID.

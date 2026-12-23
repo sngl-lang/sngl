@@ -164,10 +164,6 @@ func scanStmt(s ir.Stmt, visit func(ir.Expr)) {
 		scanStmts(n.Children, visit)
 	case *ir.ErrorBoundary:
 		scanStmts(n.Children, visit)
-	case *ir.Emit:
-		for _, a := range n.Args {
-			scanExpr(a.Value, visit)
-		}
 	case *ir.Toggle:
 		scanExpr(n.Target, visit)
 	}

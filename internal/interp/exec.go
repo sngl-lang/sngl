@@ -250,10 +250,11 @@ func (env *Env) exec(s ir.Stmt) error {
 		if n.Call == nil {
 			return nil
 		}
+		if event, raise := ir.Raised(n); event != nil {
+			return env.raise(event.Name, raise.Args)
+		}
 		_, err := env.evalCall(n.Call)
 		return err
-	case *ir.Emit:
-		return env.emit(n)
 	case *ir.LocalVar:
 		if n.Init == nil {
 			env.Set(n.Sym, nil)

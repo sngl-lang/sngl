@@ -216,7 +216,7 @@ func (st *declarativeState) scanStmts(stmts []ir.Stmt) {
 			st.scanStmts(n.Children)
 		case *ir.ErrorBoundary:
 			st.scanStmts(n.Children)
-		case *ir.Assign, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+		case *ir.Assign, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 			*ir.Break, *ir.Continue, *ir.CanvasRedrawStmt:
 			// Leaf/non-visual stmts — no NodeInst IDs to observe. A redraw
 			// names a canvas declared elsewhere, so its id is already counted;
@@ -293,7 +293,7 @@ func (st *declarativeState) processStmtsForParent(stmts []ir.Stmt, funcs *[]*ir.
 			// stays until passBoundaryPassthrough, because its handler is
 			// reached through it by every pass that still reads one.
 			out = append(out, n)
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 			*ir.Break, *ir.Continue:
 			// Leaf stmts — no NodeInsts to lower or nested blocks to recurse.
 			out = append(out, s)

@@ -1882,10 +1882,13 @@ func (p *Prop) Holds() *Type {
 
 // NewEvent is an event of that name whose handler receives params.
 func NewEvent(name string, params []*Param) *Prop {
-	return EventOf(name, FuncOf(params, nil))
+	e := EventOf(name, FuncOf(params, nil))
+	e.Sym = &Param{Name: name, Type: e.Type, Event: true}
+	return e
 }
 
-// EventOf is an event of that name and func type.
+// EventOf is an event of that name and func type, its Sym yet to be minted as
+// a declared prop's is.
 func EventOf(name string, typ *Type) *Prop {
 	return &Prop{Name: name, Type: typ, Default: &Literal{Type: TypNull, Value: "null"}, DefaultWritten: true}
 }
@@ -2174,6 +2177,9 @@ type Param struct {
 	// component's body. Type is what the prop refers to, and the source
 	// writes the reference: `*value` is this parameter, `value` is `&value`.
 	TwoWay bool `json:",omitempty"`
+	// Event marks the Param an event is called through in its component's
+	// body (Prop.IsEvent): a call of it is a raise, which Raised finds.
+	Event bool `json:",omitempty"`
 	// Context is the context whose value the parameter carries, where the
 	// context lowering added it (`__ctx_<name>`); nil for one written. A
 	// caller the lowering never sees -- a host calling an override -- hands

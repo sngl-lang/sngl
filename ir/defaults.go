@@ -371,10 +371,6 @@ func normalizeStmt(s Stmt) Stmt {
 		if n.Call != nil {
 			normalizeExpr(n.Call)
 		}
-	case *Emit:
-		for i := range n.Args {
-			normalizeExpr(n.Args[i].Value)
-		}
 	}
 	return s
 }

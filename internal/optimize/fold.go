@@ -452,10 +452,6 @@ func foldStmt(s ir.Stmt, ctx *evalCtx) ir.Stmt {
 		if n.Value != nil {
 			n.Value = foldOwned(n.Value, ctx)
 		}
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = foldOwned(n.Args[i].Value, ctx)
-		}
 	case *ir.SlotInst:
 		n.Children = foldStmts(n.Children, ctx)
 		for _, name := range ir.SlotNames(n.Slots) {

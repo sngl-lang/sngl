@@ -385,10 +385,6 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		n.Value = w.expr(n.Value)
 	case *Toggle:
 		n.Target = w.expr(n.Target)
-	case *Emit:
-		for i := range n.Args {
-			n.Args[i].Value = w.expr(n.Args[i].Value)
-		}
 	case *LocalVar:
 		n.Init = w.expr(n.Init)
 		// See LocalVar.CanvasNode: a flattened canvas keeps the statements that

@@ -355,34 +355,36 @@ func liftHandler(pkg *ir.Package, h *ir.EventHandler, l *lift, bound []*ir.Param
 	name := "__on" + strconv.Itoa(l.events)
 	l.events++
 	reads := paramsRead(pkg, h.Func.Block, bound)
-	emit := &ir.Emit{Name: name}
-	relay := &ir.Func{Block: []ir.Stmt{emit}}
+	var args []ir.CallArg
+	relay := &ir.Func{}
 	// Renamed, so a scoped slot's parameter of the same name is not
 	// what the splice binds in their place.
 	for j, p := range h.Func.Params {
 		fresh := &ir.Param{Name: name + "_" + strconv.Itoa(j), Type: p.Type}
 		relay.Params = append(relay.Params, fresh)
 		l.relayed[fresh] = true
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fresh.Name, Type: fresh.Type, Sym: ir.SymRef(fresh)}})
+		args = append(args, ir.CallArg{Value: &ir.Ident{Name: fresh.Name, Type: fresh.Type, Sym: ir.SymRef(fresh)}})
 	}
 	for _, p := range reads {
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
+		args = append(args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
 	}
 	for _, v := range symsRead(pkg, h.Func.Block, inner) {
 		p := &ir.Param{Name: name + "_" + v.SymName(), Type: v.SymType()}
 		rebind(pkg, h.Func.Block, v, p)
 		reads = append(reads, p)
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: v.SymName(), Type: v.SymType(), Sym: ir.RefTo(v)}})
+		args = append(args, ir.CallArg{Value: &ir.Ident{Name: v.SymName(), Type: v.SymType(), Sym: ir.RefTo(v)}})
 	}
 	var params []*ir.Param
 	lifted := h.Func
-	if len(emit.Args) > 0 {
+	if len(args) > 0 {
 		moved := *h.Func
 		moved.Params = append(slices.Clip(h.Func.Params), reads...)
 		lifted = &moved
 		params = moved.Params
 	}
-	l.comp.Props = append(l.comp.Props, ir.NewEvent(name, params))
+	event := ir.NewEvent(name, params)
+	relay.Block = []ir.Stmt{ir.Raise(event.Sym, args...)}
+	l.comp.Props = append(l.comp.Props, event)
 	l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: lifted})
 	// What is left on the node inside the component is the emit: the
 	// host event still fires, and firing it is what calls out.
@@ -651,13 +653,14 @@ func (st *slotChildSynth) readsCellProps(fn *ir.Func, visited map[*ir.Func]bool)
 
 // liftableSym reports whether a symbol read inside a node is one declared
 // outside it. A func or a component named in an expression is neither state
-// nor a capture, so neither becomes a prop.
+// nor a capture, so neither becomes a prop, and an event is raised by the site
+// that declares it.
 func liftableSym(s ir.Symbol) bool {
 	switch v := s.(type) {
 	case *ir.LoopVar:
 		return true
 	case *ir.Param:
-		return true
+		return !v.Event
 	case *ir.Var:
 		return !v.IsConst
 	}

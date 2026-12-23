@@ -36,7 +36,7 @@ var passTestRootEvents = pass{
 					out = append(out, s)
 					continue
 				}
-				for _, a := range s.(*ir.Emit).Args {
+				for _, a := range s.(*ir.CallStmt).Call.Args {
 					if c, ok := a.Value.(*ir.Call); ok {
 						out = append(out, &ir.CallStmt{Call: c})
 					}
@@ -50,6 +50,6 @@ var passTestRootEvents = pass{
 
 // rootRaise reports whether s raises one of root's events.
 func rootRaise(s ir.Stmt, root *ir.Component) bool {
-	e, ok := s.(*ir.Emit)
-	return ok && root.EventNamed(e.Name) != nil
+	event, _ := ir.Raised(s)
+	return event != nil && root.EventNamed(event.Name) != nil
 }

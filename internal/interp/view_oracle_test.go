@@ -103,7 +103,7 @@ func oracleByStmts(env *Env, stmts []ir.Stmt, id string, out *[]map[string]any) 
 				oracleByStmts(env, n.Children, id, out)
 			}
 			restore()
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt:
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt:
 			// Imperative stmts contain no rendered nodes.
 		default:
 			panic(fmt.Sprintf("testrunner.collectByStmts: unhandled ir.Stmt %T", n))

@@ -194,12 +194,6 @@ func (st *listLambdaState) transformStmt(s ir.Stmt) ([]ir.Stmt, ir.Stmt) {
 		if n.Handler != nil && n.Handler.Func != nil {
 			n.Handler.Func.Block = st.codeBlock(n.Handler.Func.Block)
 		}
-	case *ir.Emit:
-		for i := range n.Args {
-			p, v := st.transformExpr(n.Args[i].Value)
-			pre = append(pre, p...)
-			n.Args[i].Value = v
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			if n.Call.Receiver != nil {

@@ -388,7 +388,7 @@ func (c *checker) unitDeclaring(want *ir.UnitDef, suffix string) *ir.UnitDef {
 // downstream changes: passInlinePure's substituteEvents replaces the emit with
 // the caller's handler block, and where the component survives as an instance
 // passInstanceEvents rewrites it to a call of the event's prop. Both of those
-// look for an ir.Emit, and this produces one.
+// look for an ir.Raise, and this produces one.
 //
 // The parameters have to line up, and what lines up is defined by what an
 // author could write by hand: the callback passes what it is given as the
@@ -435,7 +435,7 @@ func (c *checker) eventAsFunc(x *ast.IdentExpr) ir.Expr {
 		fn.Params = append(fn.Params, p)
 		args = append(args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
 	}
-	fn.Block = []ir.Stmt{&ir.Emit{Name: evt.Name, Args: args}}
+	fn.Block = []ir.Stmt{ir.Raise(propParam(evt), args...)}
 	return &ir.Lambda{Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Func: fn}
 }
 
@@ -4360,7 +4360,9 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		if id, ok := x.Call.Func.(*ast.IdentExpr); ok && x.Call.ID == "" && c.currentComponent != nil {
 			if evt := c.currentComponent.EventNamed(id.Name); evt != nil {
 				args := c.checkEmitArgs(x.Pos, evt, x.Call.Args)
-				return &ir.Emit{AST: x, Name: id.Name, Args: args}
+				raise := ir.Raise(propParam(evt), args...)
+				raise.AST, raise.Call.AST = x, x.Call
+				return raise
 			}
 		}
 		// Check if the call target is a component — handle directly to avoid
@@ -7136,7 +7138,7 @@ func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *
 					own.Type, evt.Type, evt.Name, onComponent(comp), evt.Name, own.Name)
 				return nil
 			}
-			fn, emit := &ir.Func{}, &ir.Emit{Name: own.Name}
+			fn, emit := &ir.Func{}, ir.Raise(propParam(own))
 			fn.Block = []ir.Stmt{emit}
 			// A primitive's handler is the host callback itself, which hands
 			// the event what it reports.
@@ -7144,7 +7146,7 @@ func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *
 				for i, p := range evt.Params() {
 					param := &ir.Param{Name: forwardedName(i), Type: p.Type}
 					fn.Params = append(fn.Params, param)
-					emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)}})
+					emit.Call.Args = append(emit.Call.Args, ir.CallArg{Value: &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)}})
 				}
 			}
 			return &ir.EventHandler{Name: evt.Name, Func: fn}

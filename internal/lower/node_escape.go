@@ -238,10 +238,6 @@ func collectScopeRefsStmt(pkg *ir.Package, s ir.Stmt, info *scopeRefInfo) {
 		collectScopeRefs(pkg, n.Children, info)
 	case *ir.ErrorBoundary:
 		collectScopeRefs(pkg, n.Children, info)
-	case *ir.Emit:
-		for i := range n.Args {
-			collectScopeRefsExpr(pkg, n.Args[i].Value, info)
-		}
 	case *ir.CallStmt:
 		collectScopeRefsExpr(pkg, n.Call, info)
 	case *ir.Toggle:

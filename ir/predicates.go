@@ -170,10 +170,6 @@ func StmtPos(s Stmt) ast.Pos {
 		if n.Call != nil && n.Call.AST != nil {
 			return n.Call.AST.Pos
 		}
-	case *Emit:
-		if n.AST != nil {
-			return n.AST.Pos
-		}
 	case *LocalVar:
 		if n.AST != nil {
 			return n.AST.Pos

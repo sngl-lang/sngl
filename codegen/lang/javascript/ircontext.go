@@ -330,8 +330,8 @@ func (jc *JsIRContext) handlerBody(handler *ir.EventHandler) []string {
 	}
 	return out
 }
-func (jc *JsIRContext) EmitText(n *ir.Emit, argStrs []string) string {
-	return "emit(" + fmt.Sprintf("%q", n.Name) + ", " + strings.Join(argStrs, ", ") + ")"
+func (jc *JsIRContext) EmitText(event string, argStrs []string) string {
+	return "emit(" + fmt.Sprintf("%q", event) + ", " + strings.Join(argStrs, ", ") + ")"
 }
 func (jc *JsIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 	if n.Init != nil {

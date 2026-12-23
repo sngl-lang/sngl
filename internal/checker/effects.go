@@ -77,12 +77,6 @@ func stmtHasErrorOp(s ir.Stmt) bool {
 	switch x := s.(type) {
 	case *ir.CallStmt:
 		return exprContainsFallibleCall(x.Call, true)
-	case *ir.Emit:
-		for _, a := range x.Args {
-			if exprContainsFallibleCall(a.Value, false) {
-				return true
-			}
-		}
 	case *ir.Assign:
 		return exprContainsFallibleCall(x.Value, false)
 	case *ir.LocalVar:
@@ -292,10 +286,6 @@ func resolveCallsInBlock(stmts []ir.Stmt, scope []*ir.EventHandler, bubble bool)
 		case *ir.CallStmt:
 			if x.Call != nil {
 				resolveCallsInExpr(x.Call, scope, bubble)
-			}
-		case *ir.Emit:
-			for _, a := range x.Args {
-				resolveCallsInExpr(a.Value, scope, bubble)
 			}
 		case *ir.Assign:
 			resolveCallsInExpr(x.Value, scope, bubble)

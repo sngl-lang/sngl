@@ -285,11 +285,6 @@ func (s *stripper) stripStmt(st Stmt) {
 	case *Toggle:
 		st.AST = nil
 		s.stripExpr(st.Target)
-	case *Emit:
-		st.AST = nil
-		for i := range st.Args {
-			s.stripExpr(st.Args[i].Value)
-		}
 	case *LocalVar:
 		st.AST = nil
 		st.Type = nil

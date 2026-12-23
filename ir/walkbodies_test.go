@@ -54,7 +54,6 @@ var irNodeTypes = map[string]reflect.Type{
 	"ErrorBoundary":    reflect.TypeFor[ErrorBoundary](),
 	"Assign":           reflect.TypeFor[Assign](),
 	"Toggle":           reflect.TypeFor[Toggle](),
-	"Emit":             reflect.TypeFor[Emit](),
 	"LocalVar":         reflect.TypeFor[LocalVar](),
 	"Return":           reflect.TypeFor[Return](),
 	"Break":            reflect.TypeFor[Break](),

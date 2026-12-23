@@ -227,10 +227,6 @@ func analyzeCaptures(pkg *ir.Package, body []ir.Stmt, params []*ir.Param) []capt
 					walkStmts(n.Handlers[i].Func.Block)
 				}
 			}
-		case *ir.Emit:
-			for i := range n.Args {
-				walkExpr(n.Args[i].Value)
-			}
 		case *ir.CallStmt:
 			if n.Call != nil {
 				walkExpr(n.Call)
@@ -418,10 +414,6 @@ func liftLambdasInStmt(s ir.Stmt, l *lifter) {
 		n.Iter = liftLambdas(n.Iter, l)
 		liftLambdasInStmts(n.Body, l)
 		liftLambdasInStmts(n.Else, l)
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = liftLambdas(n.Args[i].Value, l)
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			n.Call = liftLambdas(n.Call, l).(*ir.Call)
@@ -720,10 +712,6 @@ func (l *lifter) rewriteStmt(s ir.Stmt, captureField map[ir.Symbol]ir.Expr, capt
 		n.Iter = l.rewriteExpr(n.Iter, captureField, captureMutable)
 		l.rewriteStmts(n.Body, captureField, captureMutable)
 		l.rewriteStmts(n.Else, captureField, captureMutable)
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = l.rewriteExpr(n.Args[i].Value, captureField, captureMutable)
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			n.Call = l.rewriteExpr(n.Call, captureField, captureMutable).(*ir.Call)
@@ -897,7 +885,7 @@ func emits(f *ir.Func) bool {
 	found := false
 	for _, s := range f.Block {
 		_ = ir.Walk(s, func(n ir.Node) error {
-			if _, ok := n.(*ir.Emit); ok {
+			if event, _ := ir.Raised(n); event != nil {
 				found = true
 				return ir.SkipAll
 			}

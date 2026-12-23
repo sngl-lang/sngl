@@ -430,10 +430,6 @@ func (w *depExtractor) walkStmt(s ir.Stmt) {
 		for _, c := range n.Else {
 			w.walkStmt(c)
 		}
-	case *ir.Emit:
-		for _, a := range n.Args {
-			w.walkExpr(a.Value)
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			w.walkExpr(n.Call)
