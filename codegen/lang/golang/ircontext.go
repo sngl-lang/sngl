@@ -1179,9 +1179,9 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 		// there they are methods on a per-request State struct. Same split as
 		// MutTargetIdent makes for a state var.
 		//
-		// A func emitted free is named the way a call to it is, exported and
-		// with no receiver: handed as a value to a component's func-typed
-		// prop, `render=encode` came out `m.encode` beside `func Encode`. In
+		// A func emitted free is named the way a call to it is, with no
+		// receiver: handed as a value to a component's func-typed prop,
+		// `render=encode` came out `m.encode` beside a free `encode`. In
 		// a free-function scope every func is one, as every call says.
 		if gc.FreeFuncScope || gc.Ctx != nil && gc.Ctx.FreeFuncs[name] != "" {
 			return gc.FreeFuncName(name)
@@ -1606,7 +1606,7 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// Go allows no methods on int/float/string/bool, so a user-attached method
 	// on one lifts to a free `TypeNameMethodName` function.
 	if isPrimitiveTypeName(receiverName) && resolved {
-		goName := ExportName(receiverName) + ExportName(method)
+		goName := gc.liftedMethodName(receiverName, method)
 		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
 	}
 
@@ -1662,7 +1662,7 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// static-form call like `S.helper(5)` falls through to `args[0].method()`,
 	// where args[0] is the first explicit arg rather than a receiver.
 	if resolved {
-		goName := ExportName(receiverName) + ExportName(method)
+		goName := gc.liftedMethodName(receiverName, method)
 		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
 	}
 
@@ -2908,11 +2908,11 @@ func (gc *GoIRContext) ModelArg() string {
 }
 
 // EmitTypeMethodDef emits a method on a user type as the free function its
-// call sites name: `func GlyphRow(gl Glyph, row int) string`, with the
+// call sites name: `func glyphRow(gl Glyph, row int) string`, with the
 // receiver as the first parameter (passNoImplicitRecv already put it there).
 func (gc *GoIRContext) EmitTypeMethodDef(fn *ir.Func) []string {
 	fnCopy := *fn
-	fnCopy.Name = ExportName(fn.RecvName()) + ExportName(fn.Name)
+	fnCopy.Name = gc.liftedMethodName(fn.RecvName(), fn.Name)
 	fnCopy.Receiver = nil
 	sub := *gc
 	if gc.Ctx != nil && gc.Ctx.ModelParamFuncs[fn] {

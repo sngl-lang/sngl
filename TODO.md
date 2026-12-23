@@ -54,9 +54,10 @@ from early iterations remains.
   pairs in pokedex (`codegen/platform/bubbletea/compiler_ir.go:~1020-1068`). This also
   removes the bug where those setters skip widget refresh, memo invalidation, effect settle
   and focus settle.
-- [ ] Unexport `Commit__inst0`, `Greeting__inst0`, `BoxLookOf`, `LookOf`, `CssOf`, `BoxLook`,
-  `PxOf` and other exported names on gtk4, win32, bubbletea and fyne. `todo` is
-  `package ui`, so these leak into a real import today.
+- [X] Unexport `Commit__inst0`, `Greeting__inst0`, `BoxLookOf`, `LookOf`, `CssOf`, `PxOf`
+  and every other generated function on gtk4, win32, bubbletea and fyne.
+- [ ] Unexport the struct and enum types (`BoxLook`). `todo` is `package ui` and its host
+  uses `ui.Todo` with JSON, so this needs `#[go.export]` on a type first.
 - [ ] Make android's `MainScreenState` members `private`/`internal`: it exposes
   `edited__inst0`, `value__inst3`, `commit__inst0`,
   `__after_sngl_platform_android_commit__inst0`.

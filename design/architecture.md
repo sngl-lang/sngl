@@ -546,6 +546,17 @@ setter's, and gives a marked func the name for its own rather than a wrapper.
 - A name the package declares already declines the build; the checker, which has
   no target, refuses only what no Go package could hold.
 
+A function nothing names begins in lower case, which puts it where Go looks up
+everything else: a func `layout` is shadowed by the package fyne's emitter
+imports, `init` and `len` are Go's own, and a local `total` hides the func a
+line beside it calls. Capitalized names met only types. `freeNames`
+(`codegen/lang/golang/freenames.go`) suffixes a name any of those hold, and
+names a method lifted off its type (`rowShown`) from the same set. What the
+generators themselves write is a list, `emitterNames`, and
+`TestEmitterNamesHoldsWhatTheGeneratorsWrite` reads their string literals to
+keep it whole. `testdata/go_free_func_names.txtar` has one of each. An http
+server and a library keep the exported spelling, having no `FreeFuncs`.
+
 `testdata/go_export.txtar` is the shape, `testdata/error_go_export.sngl` where
 the mark may stand, and `cmd/sngl/testdata/go_export_host_runs.txt` a host
 using both before and after the UI is up.

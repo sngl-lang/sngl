@@ -86,7 +86,7 @@ type ExprCtx struct {
 	NodeVar func(handle *ir.Ident) (string, bool)
 	// FreeFuncs names the user functions a host emits as free package-level
 	// functions rather than as methods on its receiver, so a call to one
-	// renders under its exported name from any scope.
+	// needs no receiver from any scope.
 	//
 	// A top-level function has no component in scope and so can read no
 	// component state; there is nothing for a receiver to carry. Emitting one

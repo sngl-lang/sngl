@@ -261,19 +261,17 @@ func mountsProgram(fn *ir.Func) bool {
 }
 
 // placedFreeFuncs is the name each function of a placed program is declared
-// and called by: exported, and kept off a type's name, which Go declares in
-// the same scope -- a component's `tree()` beside a struct `Tree`.
+// and called by.
 func placedFreeFuncs(pkg *ir.Package) map[string]string {
-	taken := freeNamesTaken(pkg)
-	out := map[string]string{}
+	names := newFreeNames(pkg)
 	for _, fn := range pkg.Funcs {
-		// A method WriteProgram declares on its type is named there.
+		// A method WriteProgram declares on its type is named already.
 		if fn.IsMethod() && LiftsToFreeFunc(pkg, fn) {
 			continue
 		}
-		out[fn.Name] = freeFuncName(pkg, fn, taken)
+		names.add(fn)
 	}
-	return out
+	return names.funcs
 }
 
 // placedAlert is sngl:dialog's Alert on a placed program, whose platform
