@@ -130,9 +130,9 @@ func scaleUnitLiteral(pkg *ir.Package, lit *ir.Literal) (*ir.Literal, bool) {
 		if suf == nil {
 			return nil, false
 		}
-		if suf.Integer {
-			mag, _, ok := ir.UnitMagnitude(lit)
-			return &ir.Literal{Type: ir.TypInt, Value: ir.FormatUnitMagnitude(mag)}, ok
+		if suf.Type != nil {
+			count, _, ok := ir.UnitCountLiteral(lit)
+			return count, ok
 		}
 		factor = suf.Factor
 	}

@@ -30,23 +30,18 @@ func multiBase(pkg *ir.Package, t *ir.Type) bool {
 	return ud != nil && !ud.IsSingleBase()
 }
 
-func baseType(b *ir.UnitSuffix) string {
-	if b.Integer {
-		return "int64_t"
-	}
-	return "double"
-}
+func (c *Context) baseType(b *ir.UnitSuffix) string { return c.typeName(b.CountType()) }
 
 // unitType is t, a unit, as C names it.
 func (c *Context) unitType(ud *ir.UnitDef) string {
 	if ud.IsSingleBase() {
-		return baseType(ud.Bases()[0])
+		return c.baseType(ud.Bases()[0])
 	}
 	name := Decl(&ud.DeclInfo)
 	var b strings.Builder
 	b.WriteString("typedef struct " + name + " {\n")
 	for _, base := range ud.Bases() {
-		b.WriteString("\t" + baseType(base) + " " + Local(base.Name) + ";\n")
+		b.WriteString("\t" + c.baseType(base) + " " + Local(base.Name) + ";\n")
 	}
 	b.WriteString("} " + name + ";\n")
 	c.file.define(name, b.String())
@@ -59,18 +54,15 @@ func (c *Context) unitLiteral(lit *ir.Literal) (string, bool) {
 	if ud == nil {
 		return "", false
 	}
-	mag, base, ok := ir.UnitMagnitude(lit)
+	count, base, ok := ir.UnitCountLiteral(lit)
 	if !ok {
 		return "", false
 	}
-	v := ir.FormatUnitMagnitude(mag)
-	if !ud.SuffixByName(base).Integer && !strings.ContainsAny(v, ".eE") {
-		v += ".0"
-	}
+	v := literal(count)
 	if ud.IsSingleBase() {
 		return v, true
 	}
-	return "((" + c.unitType(ud) + "){." + Local(base) + " = " + v + "})", true
+	return "((" + c.unitType(ud) + "){." + Local(base.Name) + " = " + v + "})", true
 }
 
 // unitBinary is n, an operation on a unit of several bases, through the
@@ -102,39 +94,30 @@ func (c *Context) unitBinary(n *ir.Binary, left, right string) (string, bool) {
 		if ir.IsUnitRatio(n) {
 			return "((double)(" + left + ") / (double)(" + right + "))", true
 		}
-		if ud := unitDef(c.Ctx.Pkg, lt); ud != nil && (n.Op == ast.BinDiv || n.Op == ast.BinMod) {
-			return c.quotient(ud.Bases()[0], n.Op, left, right), true
+		for _, t := range []*ir.Type{lt, rt} {
+			if ud := unitDef(c.Ctx.Pkg, t); ud != nil {
+				return c.Binary(ud.Bases()[0].Counted(n), left, right), true
+			}
 		}
 		return "", false
 	}
 	return c.fail("the %s operator on a %s", n.Op, lt), true
 }
 
-// unitScaled is a call of the function scaling v, a value of ud, by k. A unit
-// with an int base takes only an integer.
+// unitScaled is a call of the function scaling v, a value of ud, by k.
 func (c *Context) unitScaled(ud *ir.UnitDef, op, v, k string) string {
-	return c.unitFunc(ud, op) + "(" + v + ", (" + scalarType(ud) + ")(" + k + "))"
+	return c.unitFunc(ud, op) + "(" + v + ", (" + c.typeName(scalarType(ud)) + ")(" + k + "))"
 }
 
-func scalarType(ud *ir.UnitDef) string {
-	if ud.HasIntBase() {
-		return "int64_t"
+// scalarType is what a value of ud is scaled by in C: the type its int bases
+// share, which the checker holds the number to, or a double.
+func scalarType(ud *ir.UnitDef) *ir.Type {
+	for _, b := range ud.Bases() {
+		if b.Integer() {
+			return b.CountType()
+		}
 	}
-	return "double"
-}
-
-// quotient is a base's magnitude over a number, or what it leaves over one.
-func (c *Context) quotient(b *ir.UnitSuffix, op ast.BinaryOp, left, right string) string {
-	switch {
-	case op == ast.BinDiv && b.Integer:
-		return "sngl_div(" + left + ", " + right + ")"
-	case op == ast.BinDiv:
-		return "(" + left + " / " + right + ")"
-	case b.Integer:
-		return "sngl_mod(" + left + ", " + right + ")"
-	}
-	c.file.include("math.h", true)
-	return "fmod(" + left + ", " + right + ")"
+	return ir.TypFloat
 }
 
 // unitFunc is the function the file defines for op on ud's values: each
@@ -142,6 +125,12 @@ func (c *Context) quotient(b *ir.UnitSuffix, op ast.BinaryOp, left, right string
 func (c *Context) unitFunc(ud *ir.UnitDef, op string) string {
 	t := c.unitType(ud)
 	name := t + "_" + op
+	k := scalarType(ud)
+	scaled := func(b *ir.UnitSuffix, op ast.BinaryOp) string {
+		f := Local(b.Name)
+		n := &ir.Binary{Op: op, Type: b.CountType(), Left: &ir.Ident{Type: b.CountType()}, Right: &ir.Ident{Type: k}}
+		return "." + f + " = " + c.Binary(n, "a."+f, "k")
+	}
 	var each []string
 	for _, base := range ud.Bases() {
 		f := Local(base.Name)
@@ -151,11 +140,11 @@ func (c *Context) unitFunc(ud *ir.UnitDef, op string) string {
 		case "sub":
 			each = append(each, fmt.Sprintf(".%s = a.%s - b.%s", f, f, f))
 		case "scale":
-			each = append(each, fmt.Sprintf(".%s = a.%s * k", f, f))
+			each = append(each, scaled(base, ast.BinMul))
 		case "div":
-			each = append(each, "."+f+" = "+c.quotient(base, ast.BinDiv, "a."+f, "k"))
+			each = append(each, scaled(base, ast.BinDiv))
 		case "mod":
-			each = append(each, "."+f+" = "+c.quotient(base, ast.BinMod, "a."+f, "k"))
+			each = append(each, scaled(base, ast.BinMod))
 		case "eq":
 			each = append(each, fmt.Sprintf("a.%s == b.%s", f, f))
 		}
@@ -165,7 +154,7 @@ func (c *Context) unitFunc(ud *ir.UnitDef, op string) string {
 	case "eq":
 		text = fmt.Sprintf("static bool %s(%s a, %s b) {\n\treturn %s;\n}\n", name, t, t, strings.Join(each, " && "))
 	case "scale", "div", "mod":
-		text = fmt.Sprintf("static %s %s(%s a, %s k) {\n\treturn (%s){%s};\n}\n", t, name, t, scalarType(ud), t, strings.Join(each, ", "))
+		text = fmt.Sprintf("static %s %s(%s a, %s k) {\n\treturn (%s){%s};\n}\n", t, name, t, c.typeName(k), t, strings.Join(each, ", "))
 	default:
 		text = fmt.Sprintf("static %s %s(%s a, %s b) {\n\treturn (%s){%s};\n}\n", t, name, t, t, t, strings.Join(each, ", "))
 	}
@@ -174,8 +163,11 @@ func (c *Context) unitFunc(ud *ir.UnitDef, op string) string {
 }
 
 func unitTerm(b *ir.UnitSuffix, v string) string {
-	if b.Integer {
-		return fmt.Sprintf("sngl_concat(sngl_int_format(%s), SNGL_STR(%q))", v, b.Name)
+	switch t := b.CountType(); {
+	case t.Kind == ir.TypeInt:
+		return fmt.Sprintf("sngl_concat(%s, SNGL_STR(%q))", intText(t, v), b.Name)
+	case t.Bits == 32:
+		return fmt.Sprintf("sngl_concat(sngl_float32_format(%s), SNGL_STR(%q))", v, b.Name)
 	}
 	return fmt.Sprintf("sngl_unit_term(%s, SNGL_STR(%q))", v, b.Name)
 }

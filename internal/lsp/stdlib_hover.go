@@ -189,7 +189,7 @@ func formatStdlibUnit(u *ir.UnitDef) string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "```sngl\nunit %s {\n", u.Name)
 	for _, s := range u.Suffixes {
-		if s.IsBase() && s.Integer {
+		if s.IsBase() && s.Type != nil {
 			fmt.Fprintf(&sb, "    %s %s\n", s.Name, s.CountType())
 			continue
 		}

@@ -53,7 +53,7 @@ func (jc *JsIRContext) Literal(n *ir.Literal) string { return jc.evalLiteral(n) 
 func (jc *JsIRContext) Ident(n *ir.Ident) string     { return jc.evalIdent(n) }
 
 func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := multiBaseUnitBinaryJS(jc.Ctx.Pkg, n, left, right); ok {
+	if out, ok := jc.multiBaseUnitBinary(n, left, right); ok {
 		return out
 	}
 	if out, ok := colorEqualJS(jc.Ctx.Pkg, n, left, right); ok {
@@ -62,13 +62,29 @@ func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
 	if out, ok := enumEqualJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
-	if ud, scalar, unitLeft := scaledSingleBaseJS(jc.Ctx.Pkg, n); ud != nil {
-		if unitLeft {
-			right = scalarJS(scalar, right)
-		} else {
-			left = scalarJS(scalar, left)
+	if ir.IsUnitRatio(n) {
+		number := func(e ir.Expr, v string) string {
+			if jsIsBigInt(ir.NumberType(jc.Ctx.Pkg, e.ExprType())) {
+				return "Number(" + v + ")"
+			}
+			return v
 		}
-		return scaleBaseJS(ud.Bases()[0], n.Op, left, right)
+		return "(" + number(n.Left, left) + " / " + number(n.Right, right) + ")"
+	}
+	if ud, scalar, unitLeft := scaledSingleBaseJS(jc.Ctx.Pkg, n); ud != nil {
+		b := ud.Bases()[0]
+		if unitLeft {
+			right = scalarJS(b, scalar, right)
+		} else {
+			left = scalarJS(b, scalar, left)
+		}
+		if b.CountType().IsSized() {
+			return jc.Binary(b.Counted(n), left, right)
+		}
+		return scaleBaseJS(b, n.Op, left, right)
+	}
+	if t := ir.UnitDeclOf(jc.Ctx.Pkg, n.Type).CountType(); t.IsSized() {
+		return jsWrapArith("("+left+" "+binaryOpStr(n.Op)+" "+right+")", t)
 	}
 	if n.Op == ast.BinDiv && isIntIR(n.Left) && isIntIR(n.Right) {
 		// BigInt division truncates toward zero natively; Number division needs
@@ -1147,7 +1163,7 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 	if n.Type != nil {
 		switch n.Type.Kind {
 		case ir.TypeInt, ir.TypeFloat:
-			return jsConvert(operand, n.Operand.ExprType(), n.Type)
+			return jsConvert(operand, ir.NumberType(jc.Ctx.Pkg, n.Operand.ExprType()), n.Type)
 		case ir.TypeString:
 			// Flag the String() helper for emission, mirroring legacy
 			// translateIRConversion. The plain-call string(x) path flags it

@@ -79,7 +79,7 @@ component page ui.node {
     var c cell = 1wide + 5row + 1.5em
     var l loose = 5mm
     var n = 7
-    var wide int64 = 7
+    var wide = 7
     var one = 1
     var j job = {}
     var big storage = 3gb
@@ -128,7 +128,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:c5a00ba967abe6a6343ae7b176395f8d
+sha256:23be42ba30078191699cc285d66aba89
 {
   "results": [
     {
@@ -150,7 +150,7 @@ sha256:c5a00ba967abe6a6343ae7b176395f8d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:8455c17d43d99d53c24703aae08f64c7
+sha256:7a219000f3c181b6505297fbb948130e
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:8455c17d43d99d53c24703aae08f64c7
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:4de6bce6a0d3f93d95ba51de1722d597
+sha256:73d81bf45e63c7cb284bf0dd48831262
 {
   "results": [
     {
@@ -194,7 +194,7 @@ sha256:4de6bce6a0d3f93d95ba51de1722d597
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:a470f286d095daf02bdefbe18976fdeb
+sha256:c165ffe8ad8e5ad267b9729f6edad038
 {
   "results": [
     {
@@ -216,7 +216,7 @@ sha256:a470f286d095daf02bdefbe18976fdeb
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:5216230ebc27a5c1ebb4d7b16a1e8ebd
+sha256:d90baafd5ca0ffe87a8f42fee7081146
 {
   "results": [
     {

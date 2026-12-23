@@ -271,7 +271,7 @@ func (kc *KtIRContext) Literal(n *ir.Literal) string { return ktLiteral(kc.Ctx.P
 func (kc *KtIRContext) Ident(n *ir.Ident) string     { return kc.evalIdent(n) }
 
 func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := multiBaseUnitBinaryKt(kc.Ctx.Pkg, n, left, right); ok {
+	if out, ok := kc.multiBaseUnitBinary(n, left, right); ok {
 		return out
 	}
 	// unit / unit is the dimensionless float the two magnitudes divide to, and
@@ -279,9 +279,14 @@ func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
 	if ir.IsUnitRatio(n) {
 		return "(" + left + ".toDouble() / " + right + ".toDouble())"
 	}
-	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.ExprType()); ud != nil && n.Op != ast.BinAdd && n.Op != ast.BinSub {
-		left = scalarKt(ud.Bases()[0], n.Left, left)
-		right = scalarKt(ud.Bases()[0], n.Right, right)
+	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.ExprType()); ud != nil {
+		b := ud.Bases()[0]
+		if n.Op != ast.BinAdd && n.Op != ast.BinSub {
+			left, right = scalarKt(b, n.Left, left), scalarKt(b, n.Right, right)
+		}
+		if b.CountType().IsSized() {
+			n = b.Counted(n)
+		}
 	}
 	if n.Op == ast.BinEq || n.Op == ast.BinNeq {
 		left, right = comparableList(n.Left, left), comparableList(n.Right, right)
@@ -383,7 +388,7 @@ func (kc *KtIRContext) Select(n *ir.Select, operand string) string {
 		return "(" + operand + " as? " + enumVariant(kc.Ctx.Pkg, t, n.Field) + ")?.value"
 	}
 	read := operand + "." + selectField(n)
-	if isMultiBaseUnitKt(kc.Ctx.Pkg, n.Operand.ExprType()) && n.Type != nil && n.Type.Kind == ir.TypeInt {
+	if isMultiBaseUnitKt(kc.Ctx.Pkg, n.Operand.ExprType()) && n.Type.Equal(ir.TypInt) {
 		return read + ".toInt()"
 	}
 	return read
@@ -1878,7 +1883,7 @@ func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.Type); ud != nil {
 		if src := n.Operand.ExprType(); src != nil && src.Kind == ir.TypeInt {
 			if ud.IsSingleBase() {
-				return zeroKt(UnitKtType(ud))
+				return zeroKt(ud.Bases()[0])
 			}
 			return exportName(ud.Name) + "()"
 		}

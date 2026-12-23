@@ -420,8 +420,8 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		if !rightIsStruct {
 			rhs = baseScalarGo(base, n.Right, right)
 		}
-		if n.Op == ast.BinMod && !base.Integer {
-			parts = append(parts, fmt.Sprintf("%s: math.Mod(%s, %s)", field, lhs, rhs))
+		if n.Op == ast.BinMod && !base.Integer() {
+			parts = append(parts, fmt.Sprintf("%s: %s(math.Mod(float64(%s), float64(%s)))", field, baseGoType(base), lhs, rhs))
 			continue
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s %s %s", field, lhs, op, rhs))
@@ -430,11 +430,10 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 }
 
 // baseScalarGo is v, a number a unit is scaled by, in the type base is held
-// in, since Go scales neither a float64 by an int nor the reverse. An int
-// literal is an untyped constant and needs nothing.
+// in, since Go scales neither a float64 by an int nor the reverse. A literal
+// is an untyped constant and needs nothing.
 func baseScalarGo(base *ir.UnitSuffix, e ir.Expr, v string) string {
-	t := e.ExprType()
-	if _, lit := e.(*ir.Literal); lit || t == nil || t.Kind != ir.TypeInt || base.Integer && t.Bits == 0 {
+	if _, lit := e.(*ir.Literal); lit || e.ExprType().Equal(base.CountType()) {
 		return v
 	}
 	return baseGoType(base) + "(" + v + ")"

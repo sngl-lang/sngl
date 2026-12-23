@@ -48,7 +48,7 @@ func (env *Env) runClockIntrinsic(fn *ir.Func, args []any) (any, bool, error) {
 		if err != nil {
 			return nil, true, err
 		}
-		return env.duration(fn.Return, float64(end.Sub(start).Milliseconds())), true, nil
+		return env.duration(fn.Return, int(end.Sub(start).Milliseconds())), true, nil
 	}
 	return nil, false, nil
 }
@@ -90,7 +90,7 @@ func parseSnglDateTime(v any) (time.Time, error) {
 // the `* time.Millisecond` below says.
 func durationOf(v any) time.Duration {
 	if u, ok := v.(unitValue); ok {
-		return time.Duration(u.amountIn(u.firstBase()) * float64(time.Millisecond))
+		return time.Duration(toFloat(u.amountIn(u.firstBase())) * float64(time.Millisecond))
 	}
 	return time.Duration(toFloat(v) * float64(time.Millisecond))
 }
@@ -100,7 +100,7 @@ func durationOf(v any) time.Duration {
 // is reached through one of the declaration's own -- which is also what makes
 // the pointer the one a literal carries, and unitValue.Equal compares tables
 // by identity.
-func (env *Env) duration(t *ir.Type, ms float64) any {
+func (env *Env) duration(t *ir.Type, ms int) any {
 	def := ir.UnitDeclOf(nil, t)
 	if def == nil || env == nil {
 		return ms
@@ -110,5 +110,5 @@ func (env *Env) duration(t *ir.Type, ms float64) any {
 		return ms
 	}
 	base := bases[0].Name
-	return newUnitValue(env.Units[base], base, map[string]float64{base: ms})
+	return newUnitValue(env.Units[base], base, map[string]any{base: ms})
 }

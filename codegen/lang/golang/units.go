@@ -20,11 +20,11 @@ const (
 	// lowered to time.Duration rather than its own type.
 	UnitDuration UnitGoTypeKind = iota
 	// UnitScalar is a unit with a single base suffix; lowered as
-	// `type Name float64`, or int where its base counts in one.
+	// `type Name float64`, or the type its base counts in.
 	UnitScalar
 	// UnitMultiBase is a unit with two or more base suffixes; lowered as
-	// `type Name struct { Base1, Base2, ... float64 }`, a base counting in
-	// int an int.
+	// `type Name struct { Base1, Base2, ... float64 }`, each of the type it
+	// counts in.
 	UnitMultiBase
 )
 
@@ -69,10 +69,7 @@ func isMultiBaseUnitType(pkg *ir.Package, t *ir.Type) bool {
 }
 
 func baseGoType(b *ir.UnitSuffix) string {
-	if b.Integer {
-		return "int"
-	}
-	return "float64"
+	return IRTypeToGo(nil, b.CountType())
 }
 
 // EmitUnitTypeDecls renders Go `type` declarations for every UnitDef in
@@ -110,7 +107,8 @@ func LowerUnitLiteralGo(pkg *ir.Package, lit *ir.Literal) (string, bool) {
 		return "", false
 	}
 	ud := ir.UnitDeclOf(pkg, lit.Type)
-	val := ir.FormatUnitMagnitude(mag)
+	count, _, _ := ir.UnitCountLiteral(lit)
+	val := count.Value
 	switch ClassifyUnit(ud) {
 	case UnitDuration:
 		return durationLiteralGo(lit, mag), true
@@ -238,7 +236,7 @@ func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) s
 		if out, ok := LowerTypedLiteralGo(lit, v.Type); ok {
 			return out
 		}
-		if out, ok := LowerUnitLiteralGo(pkg, lit); ok {
+		if out, ok := LowerUnitLiteralGo(pkg, lit); ok && v.Init == initExpr {
 			return out
 		}
 	}
@@ -284,7 +282,7 @@ func goScalarUnitScale(pkg *ir.Package, n *ir.Binary, left, right string) (strin
 	if n.Op == ast.BinMod && !ud.HasIntBase() {
 		return goT + "(math.Mod(float64(" + left + "), float64(" + right + ")))", true
 	}
-	if _, lit := scalar.(*ir.Literal); !lit {
+	if lit, ok := scalar.(*ir.Literal); !ok || lit.Type.IsSized() {
 		if unitLeft {
 			right = goT + "(" + right + ")"
 		} else {

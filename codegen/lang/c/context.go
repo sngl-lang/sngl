@@ -2,6 +2,7 @@ package c
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -221,6 +222,12 @@ func literal(n *ir.Literal) string {
 // spelled through INT64_C so that no compiler warns.
 func intLiteral(v string) string {
 	n, err := strconv.ParseInt(v, 10, 64)
+	if err != nil && !strings.HasPrefix(v, "-") {
+		return "UINT64_C(" + v + ")"
+	}
+	if n == math.MinInt64 {
+		return "INT64_MIN"
+	}
 	if err != nil || n > 1<<31-1 || n < -(1<<31) {
 		if strings.HasPrefix(v, "-") {
 			return "(-INT64_C(" + v[1:] + "))"
@@ -384,10 +391,14 @@ func (c *Context) Binary(n *ir.Binary, left, right string) string {
 	}
 	if lt != nil && lt.Kind == ir.TypeInt {
 		switch n.Op {
-		case ast.BinDiv:
-			return "sngl_div(" + left + ", " + right + ")"
-		case ast.BinMod:
-			return "sngl_mod(" + left + ", " + right + ")"
+		case ast.BinAdd, ast.BinSub, ast.BinMul:
+			return narrowed(n.Type, "("+left+" "+n.Op.String()+" "+right+")")
+		case ast.BinDiv, ast.BinMod:
+			fn := map[bool]string{true: "div(", false: "mod("}[n.Op == ast.BinDiv]
+			if lt.Unsigned && lt.Bits == 64 {
+				return "sngl_u" + fn + left + ", " + right + ")"
+			}
+			return narrowed(n.Type, "sngl_"+fn+left+", "+right+")")
 		}
 	}
 	if lt != nil && lt.Kind == ir.TypeFloat && n.Op == ast.BinMod {
@@ -428,6 +439,10 @@ func (c *Context) equal(t *ir.Type, a, b string) string {
 			}
 			return "\treturn " + strings.Join(parts, " && ") + ";\n"
 		})
+	case ir.TypeUnit:
+		if multiBase(c.Ctx.Pkg, t) {
+			return c.unitFunc(unitDef(c.Ctx.Pkg, t), "eq") + "(" + a + ", " + b + ")"
+		}
 	case ir.TypeList:
 		return c.eqHelper(t, a, b, func() string {
 			return "\tif (a.len != b.len) {\n\t\treturn false;\n\t}\n\tfor (int64_t i = 0; i < a.len; i++) {\n\t\tif (!" +
@@ -468,9 +483,18 @@ func (c *Context) Unary(n *ir.Unary, operand string) string {
 	case ast.UnaryNot:
 		return "!" + operand
 	case ast.UnaryNeg:
-		return "(-" + operand + ")"
+		return narrowed(n.Type, "(-"+operand+")")
 	}
 	return c.fail("the %s operator", n.Op)
+}
+
+// narrowed is v, arithmetic on ints of t, wrapped at t's width: C promotes an
+// 8- or 16-bit operand to an int, and the runtime divides 64-bit ones.
+func narrowed(t *ir.Type, v string) string {
+	if t == nil || t.Kind != ir.TypeInt || t.Bits != 8 && t.Bits != 16 {
+		return v
+	}
+	return "((" + intType(t) + ")" + v + ")"
 }
 
 func (c *Context) Ternary(_ *ir.Ternary, cond, then, els string) string {
@@ -825,7 +849,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		case ir.TypeString:
 			return operand
 		case ir.TypeInt:
-			return "sngl_int_format((int64_t)(" + operand + "))"
+			return intText(from, operand)
 		case ir.TypeFloat:
 			return floatFormat(from) + "(" + operand + ")"
 		case ir.TypeBool:
@@ -858,7 +882,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 			return "(" + c.typeName(to) + ")(" + operand + ")"
 		case ir.TypeUnit:
 			// The magnitude of a single-base unit, which is its number.
-			if ud := unitDef(c.Ctx.Pkg, from); ud.IsIntUnit() {
+			if ud := unitDef(c.Ctx.Pkg, from); ud.CountType() != nil && ud.CountType().Kind == ir.TypeInt {
 				return "(" + c.typeName(to) + ")(" + operand + ")"
 			} else if ud.IsSingleBase() {
 				return fromDouble(operand)
@@ -1044,10 +1068,8 @@ func zero(t *ir.Type, c *Context) string {
 	case ir.TypeFloat:
 		return "0.0"
 	case ir.TypeUnit:
-		if ud := unitDef(c.Ctx.Pkg, t); ud.IsIntUnit() {
-			return "0"
-		} else if ud == nil || ud.IsSingleBase() {
-			return "0.0"
+		if n := ir.NumberType(c.Ctx.Pkg, t); n != t {
+			return zero(n, c)
 		}
 	}
 	if strings.HasSuffix(c.typeName(t), "*") {
@@ -1946,6 +1968,13 @@ func (c *Context) isLocalVar(v *ir.Var) bool {
 		}
 	}
 	return c.file.localVars[v]
+}
+
+func intText(t *ir.Type, v string) string {
+	if t.Unsigned && t.Bits == 64 {
+		return "sngl_uint_format(" + v + ")"
+	}
+	return "sngl_int_format((int64_t)(" + v + "))"
 }
 
 func floatFormat(t *ir.Type) string {

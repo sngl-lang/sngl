@@ -266,8 +266,8 @@ restatement waits for them (`afterPropDefaults`)
 
 ## What a base counts in
 
-**Whether a base is an integer is what its declaration says** (`ms int`,
-`ir.UnitSuffix.Integer`), never which unit it is: `time.duration` is a unit
+**What a base counts in is what its declaration says** (`ms int`,
+`ir.UnitSuffix.CountType`), never which unit it is: `time.duration` is a unit
 like a program's own to the checker, the folder and the interpreter. Only a
 generator holding one in a type of its host asks for `ir.BuiltinDuration`, as
 Go does for `time.Duration`. A duration was a float of milliseconds, so a var
@@ -275,10 +275,28 @@ holding `1.5ms` printed so on html and did not build on Go.
 
 - The checker asks exactly whether a literal converts (`ir.UnitCount`, a
   `big.Rat`), since 0.57 of 1000 is not 570 in a float. Every phase after it
-  reads the literal by `ir.UnitMagnitude`, which rounds.
-- A literal past 2^53 is refused, which is what JavaScript and the
-  interpreter's magnitudes hold exactly. Kotlin's `int` is 32 bits and an int
-  base is a `Long` there, read as an `Int` by its member.
+  reads the literal by `ir.UnitAmount`, or `ir.UnitCountLiteral` for one of the
+  base's type; `ir.UnitMagnitude` is a float64, which does not hold every
+  `int64`, and is for a unit known to count in one.
+- A literal of an `int` base past 2^53 is refused, which is what JavaScript
+  holds exactly; a sized base is held to its type's range. Kotlin's `int` is 32
+  bits and an int base is a `Long` there, read as an `Int` by its member.
+- **No target has arithmetic of its own for a unit.** The interpreter and the
+  folder hand each base to `opeval.Arith` at its type, and a generator hands
+  `ir.UnitSuffix.Counted`, the operation with each unit's type replaced by the
+  number's, back to the code it writes any number with. Wraparound, `BigInt` and
+  `Math.fround` are then the ones a number of that type has.
+- A number scaling a unit has the base's own type. `duration * int64` was let
+  through while every integer scaled an int base, and Kotlin and JavaScript had
+  each to convert it.
+- `-x` is written `0 - x` by the checker and `x += y` as the assignment of
+  `x + y`, so no generator has either to write.
+- A box a reference is held through is named for what it holds, its width or
+  unit included (`canonicalTypeName`): `ref[storage]` and `ref[cell]` were one
+  struct, and `ref[int8]` and `ref[int64]` another.
+- **A unit written in place** has a name of the compiler's (`ir.UnitDef.Anon`),
+  as a struct does, since Go declares a type for it. Each is its own type; a
+  diagnostic and a dump print what was written.
 - The folder holds a single-base unit as its bare magnitude and the interpreter
   as a unit, so an argument is converted on the way into an interpreted call
   and its result on the way out (`bindUnits`). It was not, and a call folded
@@ -289,13 +307,16 @@ holding `1.5ms` printed so on html and did not build on Go.
   function answers is not.
 
 Pinned by `testdata/unit_int_base.sngl`, `error_unit_int_base.sngl`,
-`error_unit_base_type.sngl`, and on every target by
-`cmd/sngl/testdata/unit_int_base_runs.txt` and `go_duration_whole_ms_runs.txt`.
+`error_unit_base_type.sngl`, `unit_sized_base.sngl`,
+`error_unit_sized_base.sngl`, `error_unit_compound_assign.sngl`, and on every
+target by `cmd/sngl/testdata/unit_int_base_runs.txt`,
+`unit_sized_base_runs.txt`, `unit_places_runs.txt` and
+`go_duration_whole_ms_runs.txt`.
 
 ## Units on C
 
-A single-base unit is a `double` of its base, or an `int64_t` where the base
-counts in int. A unit of several bases is a struct of one per base, which C
+A single-base unit is the C type of what its base counts in, an `int64_t` for
+an `int` and a `double` for a `float`. A unit of several bases is a struct of one per base, which C
 adds, subtracts, scales and compares through functions the file
 defines (`codegen/lang/c/units.go`). Its text is the sum the interpreter
 prints (`unitValue.String`): each base it holds a magnitude in, joined by
@@ -305,7 +326,10 @@ runtime's `sngl_unit_term` as `ir.FormatUnitTerm` writes one.
 ## Sized numerics on each target
 
 **A sized integer holds its width on every target, the interpreter's answer
-included.** Go and C have the types. JavaScript holds an int as a double and
+included.** Go has the types. C has them and promotes an 8- or 16-bit operand
+to an `int`, so each result of one is cast back (`narrowed` in
+`codegen/lang/c/context.go`), and a `uint64` is divided and printed by runtime
+functions of its own: `int8` 100 + 100 printed 200, and the largest `uint64` -1. JavaScript holds an int as a double and
 narrows each result (`jsWrapArith`: a shift pair, `>>> 0`, or
 `BigInt.asIntN` for 64 bits). Kotlin has the types but widens `Byte` and
 `Short` arithmetic to `Int` and `UByte` and `UShort` to `UInt`, and has no

@@ -254,7 +254,7 @@ func assertMessage(ctx *Context, e ir.Expr, written ast.Expr, name string) strin
 		case ir.TypeString:
 			text += "\""
 		case ir.TypeInt:
-			value = "sngl_int_format(" + value + ")"
+			value = intText(p.Value.ExprType(), value)
 		case ir.TypeFloat:
 			value = floatFormat(p.Value.ExprType()) + "(" + value + ")"
 		case ir.TypeBool:

@@ -667,26 +667,38 @@ unit duration { ms int, s = 1000ms, m = 60s, h = 60m }
 unit measurement { px, em, rem = 16em, vw, vh, pct }
 ```
 
-A base counts in `int` or `float`, and in `float` where it names neither.
+A base counts in any number type -- `int`, `float`, or a sized one such as
+`int8`, `uint64` or `float32` -- and in `float` where it names none. An `int`'s
+size is the target's, so a literal of an `int` base is held to 2^53 either side
+of zero, which every target holds; one of a sized base is held to its type's
+range.
 Between commas, bases sharing a type write it once, after the last, as a
 struct's fields do (`{ col, row int }`), and either every base of a list has a
 type or none does; one that differs goes on its own line or after a semicolon.
-A suffix reducing to an `int` base is a whole number of it.
+A suffix reducing to an integer base is a whole number of it.
 
 A value of a unit type is a magnitude per base. `duration` has one base, so a
 value is one integer counted in `ms`; `measurement` has five, so
 `3px + 2em` is a single value holding 3 in `px` and 2 in `em`, and `2rem` is
 32 in `em`. Unit literals (`5ms`, `2s`) have the unit type the position
-expects (see [Unit literals](#unit-literals)). A literal of an `int` base may
+expects (see [Unit literals](#unit-literals)). A literal of an integer base may
 be written with a decimal where it converts to a whole number of the base:
 `1.5s` is 1500 in `ms`, and `1.5ms` is an error.
 
 - **Arithmetic** is per base: `+` and `-` combine two values of one unit type
   base by base, `*`, `/` and `%` by a number scale every base, and dividing two
   values of a single-base unit yields a dimensionless `float`.
-- **Integer bases** divide as `int` does, truncating toward zero: `1s / 7` is
-  `142ms`. A unit with one is scaled by an integer only; `d * 1.5` is an error,
-  since nothing says which way to round it.
+  `-x` negates every base, and `x += y` is `x = x + y`, as each compound
+  assignment is of its operator.
+- **At the base's type.** Arithmetic on a base is that of the type it counts in:
+  an integer divides truncating toward zero, so `1s / 7` is `142ms`, a sized one
+  wraps at its width, and a `float32` rounds to one.
+- **Scaling** takes a number of the type the base counts in, as two operands of
+  any operator have one type: a duration is scaled by an `int`, not an `int64`
+  or a `float`, and `d * 1.5` is an error, since nothing says which way to round
+  it. A number literal takes the base's type. A base counting in a float is
+  scaled by any integer also, and one of plain `float` by any number. A unit
+  whose bases count in different integer types is scaled by none.
 - **Equality** compares every base.
 - **Ordering** (`<`, `<=`, `>`, `>=`) is defined only for a single-base unit;
   two values of a multi-base unit may each be the larger on a different base,
@@ -694,8 +706,8 @@ be written with a decimal where it converts to a whole number of the base:
 - **Members.** A multi-base unit has one member per base — `m.px`,
   `m.em` — reading that base's magnitude, in the type the base counts in. A
   single-base unit has no members.
-- **Conversion.** `int(x)` and `float(x)` read the magnitude of a single-base
-  unit, counted in its base; on a multi-base unit they are an error, since
+- **Conversion.** `int(x)`, `float(x)` and a sized type's own, `int64(x)`, read
+  the magnitude of a single-base unit, counted in its base; on a multi-base unit they are an error, since
   there is no single number to produce. `string(x)` and interpolation print
   the magnitude per base, joined by plus signs (`3px + 2em`), with an all-zero
   value printed in the first declared base (`0px`).

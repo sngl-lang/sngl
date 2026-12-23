@@ -26,7 +26,7 @@ func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet
 	}
 	for _, sd := range structs {
 		name := exportName(sd.Name)
-		fmt.Fprintf(&b, "fun __merge_%s(base: %s, ov: %s): %s =\n", name, name, name, name)
+		fmt.Fprintf(&b, "fun __merge_%s(base: %s, ov: %s): %s =\n", sd.Name, name, name, name)
 		b.WriteString("    base.copy(\n")
 		for _, f := range sd.Fields {
 			if f.Type != nil && f.Type.Kind == ir.TypeOption {
@@ -70,10 +70,14 @@ func KtFieldZero(pkg *ir.Package, t *ir.Type) string {
 				return sd.Foreign.Name + "()"
 			}
 		case ir.TypeUnit:
-			if u := ir.UnitDeclOf(pkg, t); u != nil && !u.IsSingleBase() {
+			switch u := ir.UnitDeclOf(pkg, t); {
+			case u == nil:
+				return "0.0"
+			case !u.IsSingleBase():
 				return exportName(u.Name) + "()"
+			default:
+				return zeroKt(u.Bases()[0])
 			}
-			return zeroKt(UnitKtType(ir.UnitDeclOf(pkg, t)))
 		case ir.TypeMap:
 			return "mapOf()"
 		}

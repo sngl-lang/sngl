@@ -1,0 +1,388 @@
+# A unit whose base counts in a sized type, on every target: it wraps, rounds
+# and prints as that type does, past 2^53 included, and holds it where it is
+# referenced, listed, sorted, keyed on and defaulted.
+
+sngl test --platform=none sized.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=html sized.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=bubbletea sized.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=gtk4 sized.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --target cgtk4 sized.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=android sized.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=none held.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=html held.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=bubbletea held.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 held.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --target cgtk4 held.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android held.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+-- sized.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+unit tiny { a int8, da = 10a }
+unit octet { o uint8 }
+unit short { q int16 }
+unit wide { w uint64, kw = 1000w }
+unit id { i int64 }
+unit word { x uint32 }
+unit narrow { f float32, df = 10f }
+unit exact { e float64 }
+unit mixed {
+    l int8
+    r float32
+    v float
+}
+
+const (
+    k_tiny tiny = 100a + 100a
+    k_wide wide = 18446744073709551615w / 3
+    k_narrow narrow = 0.1f * 3.0
+    k_mixed mixed = 100l * 2 + 0.1r
+)
+
+component page ui.node {
+    var t tiny = 10da
+    var neg tiny = -128a
+    var o octet = 200o
+    var s short = -30000q
+    var w wide = 18446744073709551615w
+    var i id = 9007199254740993i
+    var x word = 4000000000x
+    var f narrow = 0.1f
+    var e exact = 1.5e
+    var m mixed = 100l + 0.1r + 2v
+    var n8 int8 = 2
+    var n64 int64 = 2
+    var f32 float32 = 3.0
+    var n = 2
+
+    ui.text #ints(value="{t + t} {neg} {-neg} {o + o} {s * 2} {w} {w / 3} {w % 10} {i} {i + 1i} {i * n64} {x * 2} {x / 7} {t * n8} {t / n8}")
+    ui.text #floats(value="{f} {f + f} {f * f32} {f * 3.0} {f * n} {e * n} {e / 2} {f % 0.03 < 0.02f}")
+    ui.text #mixes(value="{m} {m + m} {m.l + m.l} {m.r} {m * 2} {-m} {m == m + 0l}")
+    ui.text #casts(value="{int(t)} {uint64(w)} {float(f32)} {int64(i)} {w > 5w} {t / 10a} {uint8(t)}")
+    ui.text #consts(value="{k_tiny} {k_wide} {k_narrow} {k_mixed} {k_mixed.l}")
+}
+
+func testInts(t test.Test, p page) {
+    t.assert(p.ints.value == "-56a -128a -128a 144o 5536q 18446744073709551615w 6148914691236517205w 5w 9007199254740993i 9007199254740994i 18014398509481986i 3705032704x 571428571x -56a 50a")
+}
+func testFloats(t test.Test, p page) { t.assert(p.floats.value == "0.1f 0.2f 0.3f 0.3f 0.2f 3e 0.75e true") }
+func testMixes(t test.Test, p page) { t.assert(p.mixes.value == "100l + 0.1r + 2v -56l + 0.2r + 4v -56 0.1 -56l + 0.2r + 4v -100l + -0.1r + -2v true") }
+func testCasts(t test.Test, p page) { t.assert(p.casts.value == "100 18446744073709551615 3 9007199254740993 true 10 100") }
+func testConsts(t test.Test, p page) { t.assert(p.consts.value == "-56a 6148914691236517205w 0.3f -56l + 0.1r -56") }
+ui.app { page }
+c.main #cgtk4 { gtk4.app { ui.window { page } } }
+-- held.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+unit octet { o uint8, dozen = 12o }
+unit id { i int64 }
+unit wide { w uint64 }
+unit narrow { f float32 }
+unit span { l int8, r float32, w uint64 }
+
+struct row {
+    a octet = 3o
+    b id = 9007199254740993i
+    c narrow = 0.1f
+    s span = 1l + 0.1r
+    n int64 = 9007199254740993
+}
+
+func bump(x ref[octet], y ref[id], k ref[int8], z ref[int64]) {
+    *x += 100o
+    *y += 1i
+    *k += 100
+    *z += 1
+}
+
+func label(v octet) string {
+    if v == 3o {
+        return "three"
+    }
+    return "other"
+}
+
+component tag(at octet = 1dozen, by id = 2i, near narrow = 0.1f) ui.node { ui.text(value="{at} {by} {near}") }
+
+component page ui.node {
+    var x octet = 200o
+    var y id = 9007199254740993i
+    var k int8 = 100
+    var z int64 = 9007199254740993
+    var xs list[octet] = [30o, 4o, 200o]
+    var ws list[wide] = [18446744073709551615w, 4w]
+    var m map[id, string] = {9007199254740993i="big", 1i="one"}
+    var mo map[octet, int] = {1dozen=1}
+    var r row = {}
+    var q = r == row{}
+    var o option[id] = 5i
+    var u wide = 0
+    var ss list[span] = [2l, 1w]
+    var cc octet = 0
+    effect(@mount {
+        bump(&x, &y, &k, &z)
+        xs.sort()
+        ws.sort()
+        cc -= 1o
+        o = null
+        u = 1w - 2w
+    })
+    ui.text #a(value="{x} {y} {k} {z} {xs[0]} {xs[2]} {ws[1]} {cc} {u} {o.or(7i)} {o == null}")
+    ui.text #b(value="{m.get(9007199254740993i, "none")} {m.get(9007199254740992i, "none")} {mo.get(12o, 0)} {xs.contains(4o)} {ss.contains(1w)} {q}")
+    ui.text #d(value="{label(3o)} {label(xs[0])} {r.b} {r.s} {r.c + 0.1f} {r.s + r.s == 2l + 0.2r}")
+    tag(at=x, by=y)
+}
+func testA(t test.Test, p page) { t.assert(p.a.value == "44o 9007199254740994i -56 9007199254740994 4o 200o 18446744073709551615w 255o 18446744073709551615w 7i true") }
+func testB(t test.Test, p page) { t.assert(p.b.value == "big none 1 true true true") }
+func testD(t test.Test, p page) { t.assert(p.d.value == "three other 9007199254740993i 1l + 0.1r 0.2f true") }
+ui.app { page }
+c.main #cgtk4 { gtk4.app { ui.window { page } } }
+-- testrun/android/kotlin/held.sngl/page/1 --
+sha256:fa5af0c22cc30c5abd815cb3f104854d
+{
+  "results": [
+    {
+      "Desc": "A",
+      "Passed": true
+    },
+    {
+      "Desc": "B",
+      "Passed": true
+    },
+    {
+      "Desc": "D",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/sized.sngl/page/1 --
+sha256:28a671e50bf176b9fe7e4535b12b0a60
+{
+  "results": [
+    {
+      "Desc": "Casts",
+      "Passed": true
+    },
+    {
+      "Desc": "Consts",
+      "Passed": true
+    },
+    {
+      "Desc": "Floats",
+      "Passed": true
+    },
+    {
+      "Desc": "Ints",
+      "Passed": true
+    },
+    {
+      "Desc": "Mixes",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/held.sngl/page/1 --
+sha256:bbe92b13fbcdc1e70f3ff253cea1b12b
+{
+  "results": [
+    {
+      "Desc": "A",
+      "Passed": true
+    },
+    {
+      "Desc": "B",
+      "Passed": true
+    },
+    {
+      "Desc": "D",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/sized.sngl/page/1 --
+sha256:12faf33b10ca143effa1cb574a9706f9
+{
+  "results": [
+    {
+      "Desc": "Casts",
+      "Passed": true
+    },
+    {
+      "Desc": "Consts",
+      "Passed": true
+    },
+    {
+      "Desc": "Floats",
+      "Passed": true
+    },
+    {
+      "Desc": "Ints",
+      "Passed": true
+    },
+    {
+      "Desc": "Mixes",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/held.sngl/page/1 --
+sha256:7f93bd1d3e10fbcd324d2b010f62f3e4
+{
+  "results": [
+    {
+      "Desc": "A",
+      "Passed": true
+    },
+    {
+      "Desc": "B",
+      "Passed": true
+    },
+    {
+      "Desc": "D",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/sized.sngl/page/1 --
+sha256:c1b6b9ec389037a9c4f44181f6a3e746
+{
+  "results": [
+    {
+      "Desc": "Ints",
+      "Passed": true
+    },
+    {
+      "Desc": "Floats",
+      "Passed": true
+    },
+    {
+      "Desc": "Mixes",
+      "Passed": true
+    },
+    {
+      "Desc": "Casts",
+      "Passed": true
+    },
+    {
+      "Desc": "Consts",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/held.sngl/page/1 --
+sha256:1c75712828ee024583dfaff15449a661
+{
+  "results": [
+    {
+      "Desc": "A",
+      "Passed": true
+    },
+    {
+      "Desc": "B",
+      "Passed": true
+    },
+    {
+      "Desc": "D",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/sized.sngl/page/1 --
+sha256:e877da6d60e13475e09c9b54c9ea2858
+{
+  "results": [
+    {
+      "Desc": "Casts",
+      "Passed": true
+    },
+    {
+      "Desc": "Consts",
+      "Passed": true
+    },
+    {
+      "Desc": "Floats",
+      "Passed": true
+    },
+    {
+      "Desc": "Ints",
+      "Passed": true
+    },
+    {
+      "Desc": "Mixes",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/held.sngl/page/1 --
+sha256:3185f91612991558e5c5f0ecc5590f32
+{
+  "results": [
+    {
+      "Desc": "A",
+      "Passed": true
+    },
+    {
+      "Desc": "B",
+      "Passed": true
+    },
+    {
+      "Desc": "D",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/sized.sngl/page/1 --
+sha256:abed3e0c96898837d4d78543378fedfe
+{
+  "results": [
+    {
+      "Desc": "Casts",
+      "Passed": true
+    },
+    {
+      "Desc": "Consts",
+      "Passed": true
+    },
+    {
+      "Desc": "Floats",
+      "Passed": true
+    },
+    {
+      "Desc": "Ints",
+      "Passed": true
+    },
+    {
+      "Desc": "Mixes",
+      "Passed": true
+    }
+  ]
+}

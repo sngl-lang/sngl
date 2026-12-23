@@ -255,11 +255,9 @@ func bindUnits(ctx *evalCtx, v any, t *ir.Type) (any, bool) {
 		if ud == nil || !ud.IsSingleBase() {
 			return v, true
 		}
-		switch n := v.(type) {
-		case int:
-			return interp.UnitOf(ud, float64(n), &ctx.evalCache().units), true
-		case float64:
-			return interp.UnitOf(ud, n, &ctx.evalCache().units), true
+		switch v.(type) {
+		case int, uint64, float64:
+			return interp.UnitOf(ud, v, &ctx.evalCache().units), true
 		}
 	case ir.TypeOption:
 		return bindUnits(ctx, v, t.Elems[0])
@@ -647,7 +645,7 @@ func (ctx *evalCtx) interpEnv() *interp.Env {
 // unitValueExpr spells a unit value back as the sum of a literal per base it
 // carries, in the order the unit declares them: `3px + 2em`. A value carrying
 // none is the zero in the first base. Nil when typ is no unit to spell it in.
-func unitValueExpr(pkg *ir.Package, amounts map[string]float64, typ *ir.Type) ir.Expr {
+func unitValueExpr(pkg *ir.Package, amounts map[string]any, typ *ir.Type) ir.Expr {
 	ud := ir.UnitDeclOf(pkg, typ)
 	if ud == nil {
 		return nil
@@ -655,10 +653,10 @@ func unitValueExpr(pkg *ir.Package, amounts map[string]float64, typ *ir.Type) ir
 	var sum ir.Expr
 	for _, b := range ud.Bases() {
 		m, ok := amounts[b.Name]
-		if !ok || m == 0 {
+		if !ok {
 			continue
 		}
-		lit := &ir.Literal{Type: typ, Value: ir.FormatUnitMagnitude(m), Suffix: b.Name}
+		lit := &ir.Literal{Type: typ, Value: ir.FormatUnitAmount(m, b.CountType()), Suffix: b.Name}
 		if sum == nil {
 			sum = lit
 		} else {
