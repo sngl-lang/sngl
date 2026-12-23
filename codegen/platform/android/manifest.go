@@ -375,7 +375,7 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		return nil, err
 	}
 	if pkg.Reached.UnreadManifest {
-		return nil, ir.Decline("android", "a manifest declaration's props are constants the build reads where the node is written; write them out, or name a const that does")
+		return nil, ir.Decline("android", "a manifest declaration's props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does")
 	}
 	var els []ir.ManifestElement
 	for _, p := range append(permissions(pkg), extraPermissions...) {

@@ -711,7 +711,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   neither handler sees both: each records what it said in the checker
   (`selfMarks`, `componentMarks`) once its target is right, and
   `checkHostClass`, at the end of `checkComponentBody`, pairs them, checks the
-  base is a host type and that a service's body holds no node, and sets
+  base is a host type, and sets
   `Component.HostClass` (the name defaults to the component's with its first
   letter raised; a service's `Class` is `"." + Name`). The host type is checked
   there rather than in the mark because a struct's `#[kt.native]` may be
@@ -1172,8 +1172,15 @@ declaration itself. Two things about the name that are easy to get wrong:
   its node binds, and stops at a declaration, whose children are its own. So
   a component handing a prop to a declaration declares an entry for each of
   its nodes (`handed.sngl`), and what a caller writes in its slot is read
-  under the caller's props. `reaches` skips a component holding no
-  declaration, so the walk costs what declares and no more. It was one walk
+  under the caller's props. A `for` over a constant list is read once an
+  iteration, inside a declaration and outside one, its variables bound in a
+  scope of their own that falls through to what is around the loop
+  (`manifestScope.iterations`, `looped.sngl`). One over a list the build cannot
+  read is declined inside a declaration, whose children it leaves uncounted,
+  and is read once outside one, as an `if` is. `reaches` skips a component holding no
+  declaration, so the walk costs what declares and no more; it remembers a
+  component as holding none only from a walk that found none, since one cut
+  short in a cycle has not seen all of it (`mutual.sngl`). It was one walk
   of each component, once, with its props unbound: a prop handed down was
   declined, and which of a wrapper's two renders was walked hung on
   bookkeeping of the nodes inside declarations. An intent filter a

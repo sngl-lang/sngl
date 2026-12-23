@@ -24,7 +24,7 @@ enum ComponentKind { activity, service, application }
 // Says which Android app component the class a component is (`#[kt.self]`)
 // is, which is how it is built and what the manifest says of it. An
 // `activity`'s body is its content. A `service` draws nothing, so its body
-// holds no node; its manifest entry is written from the other arguments, as
+// holds only nodes that declare; its manifest entry is written from the other arguments, as
 // `#[service]`'s is, which an activity does not take. An `application` is the
 // app's `Application`: it draws nothing and holds no state but its self, and
 // its funcs run before the process's state is made, so one reads and writes no

@@ -34,9 +34,24 @@ stderr 'loose.sngl:\d+:\d+: an <intent-filter> is written in the provider, recei
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=h handed.sngl
 cmp h/app/src/main/AndroidManifest.xml want_handed.xml
 
+# A loop over a constant list is read an iteration at a time, in a
+# declaration and outside one, so its variable feeds a const prop.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=l looped.sngl
+cmp l/app/src/main/AndroidManifest.xml want_looped.xml
+
+# One over a list the build cannot read holds an unknown number of children.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c uncounted.sngl
+stderr 'a manifest declaration''s props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does'
+
+# Components that render each other each declare what the other does,
+# whichever is rendered first.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=m mutual.sngl
+grep 'android:name="x.Tree"' m/app/src/main/AndroidManifest.xml
+grep 'android:name="x.Branch"' m/app/src/main/AndroidManifest.xml
+
 # What the build cannot read where the node is written is declined.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c computed.sngl
-stderr 'a manifest declaration''s props are constants the build reads where the node is written; write them out, or name a const that does'
+stderr 'a manifest declaration''s props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does'
 
 # What a declaration holds is other declarations, and nothing that is shown:
 # not a component with no body of its own (ui.text), not a component whose
@@ -177,6 +192,87 @@ ui.app {
     brings(who="x.S", guard="x.P")
     both(who="x.Caller")
     ui.text(value="x")
+}
+-- looped.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+struct entry {
+    name string
+    guard string
+}
+
+const (
+    hosts = ["a.example", "b.example"]
+    guarded = [entry{name="x.One", guard="p.One"}, entry{name="x.Two", guard="p.Two"}]
+)
+
+const component links[F any](schemes const list[string]) F {
+    manifest.intentFilter {
+        manifest.action(name="android.intent.action.VIEW")
+        for var scheme = schemes {
+            for var host = [...hosts, "c.example"] {
+                manifest.data(scheme=scheme, host="www.{host}")
+            }
+        }
+    }
+}
+
+const component receives(name const string, guard const string) ui.node {
+    manifest.receiver(name=name, permission=guard)
+}
+
+ui.app {
+    manifest.receiver(name="x.Links") {
+        links(schemes=["http", "https"])
+    }
+    for var e = guarded {
+        receives(name=e.name, guard=e.guard)
+    }
+    for var i, name = ["x.First", "x.Second"] {
+        manifest.permission(name=name, maxSdk=i)
+    }
+    ui.text(value="x")
+}
+-- uncounted.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const func actions(n int) list[string] {
+    return n > 1 ? ["a"] : ["b"]
+}
+
+ui.app {
+    manifest.receiver(name="x.R") {
+        manifest.intentFilter {
+            for var a = actions(2) {
+                manifest.action(name=a)
+            }
+        }
+    }
+    ui.text(value="x")
+}
+-- mutual.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+component tree(who const string, depth int) ui.node {
+    if depth > 0 {
+        branch(who=who, depth=depth - 1)
+    }
+    manifest.receiver(name=who)
+}
+
+component branch(who const string, depth int) ui.node {
+    if depth > 0 {
+        tree(who=who, depth=depth - 1)
+    }
+    ui.text(value="b")
+}
+
+ui.app {
+    tree(who="x.Tree", depth=2)
+    branch(who="x.Branch", depth=2)
 }
 -- computed.sngl --
 import manifest "sngl:platform/android/manifest"
@@ -693,5 +789,51 @@ ui.app {
             android:name="x.S"
             android:exported="false"
             android:permission="x.P" />
+    </application>
+</manifest>
+-- want_looped.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="x.First" />
+    <uses-permission android:name="x.Second" android:maxSdkVersion="1" />
+    <application
+        android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="x.Links"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="http" android:host="www.a.example" />
+                <data android:scheme="http" android:host="www.b.example" />
+                <data android:scheme="http" android:host="www.c.example" />
+                <data android:scheme="https" android:host="www.a.example" />
+                <data android:scheme="https" android:host="www.b.example" />
+                <data android:scheme="https" android:host="www.c.example" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="x.One"
+            android:exported="false"
+            android:permission="p.One" />
+        <receiver
+            android:name="x.Two"
+            android:exported="false"
+            android:permission="p.Two" />
     </application>
 </manifest>

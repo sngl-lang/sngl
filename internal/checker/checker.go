@@ -834,6 +834,10 @@ type checker struct {
 	// Arguments bound to a const parameter or prop, judged with the
 	// assertions above. See constparams.go.
 	constArgs []constArg
+
+	// loopIter is what each loop variable's loop iterates over, for the const
+	// props that may read one (loopConst).
+	loopIter map[*ir.LoopVar]ir.Expr
 	// defaultMatches are the defaults a type's method was measured against a
 	// constraint's by, judged once every body's defaults are checked.
 	defaultMatches []func()

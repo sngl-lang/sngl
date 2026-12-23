@@ -1,0 +1,24 @@
+// A loop variable is a constant only to a component that declares and draws
+// nothing: any other is generated once for every iteration.
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const component shows(name const string) ui.node {
+    ui.text(value=name)
+}
+
+const component receives(name const string) ui.node {
+    manifest.receiver(name=name)
+}
+
+ui.app {
+    var names = ["x.A"]
+    for var n = ["x.B", "x.C"] {
+        shows(name=n) // ERROR(check) "prop \"name\" of shows is const: \"n\" is a loop variable"
+        receives(name=n)
+        receives(name="{n}{names[0]}") // ERROR(check) "prop \"name\" of receives is const: \"names\" is a var"
+    }
+    for var n = names {
+        receives(name=n) // ERROR(check) "prop \"name\" of receives is const: \"n\" is a loop variable"
+    }
+}

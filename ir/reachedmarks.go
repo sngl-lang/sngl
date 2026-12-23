@@ -291,8 +291,7 @@ func NoteReachedMarks(pkg *Package) {
 // entries.
 type manifestReach struct {
 	pkg *Package
-	// holds memoizes reaches; a component being asked about is there as
-	// false, which ends a cycle.
+	// holds memoizes reaches.
 	holds map[*Component]bool
 	// called are the funcs walked: a call binds nothing a declaration reads.
 	called map[*Func]bool
@@ -316,6 +315,21 @@ func (mr *manifestReach) visit(in *manifestScope, class *HostClass) func(Node) e
 				mr.called[fn] = true
 				return Walk(fn.Block, mr.visit(nil, class))
 			}
+		case *For:
+			scopes, ok := in.iterations(pkg, x)
+			if !ok {
+				// Its body is read once, its variables unbound: a declaration
+				// reading one is declined, and any other is what it says.
+				return nil
+			}
+			_ = Walk(x.Iter, visit)
+			for _, each := range scopes {
+				_ = Walk(x.Body, mr.visit(each, class))
+			}
+			if len(scopes) == 0 {
+				_ = Walk(x.Else, visit)
+			}
+			return SkipDir
 		case *NodeInst:
 			c := x.Component.In(pkg)
 			switch {
@@ -432,13 +446,19 @@ func (mr *manifestReach) slotClasses(c *Component) map[string]*HostClass {
 
 // DeclaresOnly reports whether each of stmts is a node that draws nothing and
 // only says what the app is built with or declares: a library, a manifest
-// declaration, or a component holding only those.
+// declaration, or a component or a loop holding only those.
 func DeclaresOnly(pkg *Package, stmts []Stmt) bool {
 	return declaresOnly(pkg, stmts, map[*Component]bool{})
 }
 
 func declaresOnly(pkg *Package, stmts []Stmt, within map[*Component]bool) bool {
 	for _, s := range stmts {
+		if loop, ok := s.(*For); ok {
+			if !declaresOnly(pkg, loop.Body, within) || !declaresOnly(pkg, loop.Else, within) {
+				return false
+			}
+			continue
+		}
 		x, ok := s.(*NodeInst)
 		if !ok {
 			return false
@@ -467,26 +487,46 @@ func (mr *manifestReach) reaches(c *Component) bool {
 	if held, ok := mr.holds[c]; ok {
 		return held
 	}
-	mr.holds[c] = false
-	called := map[*Func]bool{}
+	// A component met again on the way answers nothing of itself: what the
+	// walk found is c's alone, and only a walk that found nothing says as much
+	// of every component it went through.
+	walked := map[Symbol]bool{c: true}
+	found := false
 	var visit func(n Node) error
 	visit = func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
-			if fn := x.Func.In(mr.pkg); fn != nil && !called[fn] {
-				called[fn] = true
+			if fn := x.Func.In(mr.pkg); fn != nil && !walked[fn] {
+				walked[fn] = true
 				return Walk(fn.Block, visit)
 			}
 		case *NodeInst:
-			if cc := x.Component.In(mr.pkg); cc != nil && (cc.ManifestTag != "" || mr.reaches(cc)) {
-				mr.holds[c] = true
+			cc := x.Component.In(mr.pkg)
+			if cc == nil {
+				break
+			}
+			held, known := mr.holds[cc]
+			if cc.ManifestTag != "" || held {
+				found = true
 				return SkipAll
+			}
+			if !known && !walked[cc] {
+				walked[cc] = true
+				return Walk(cc.Stmts, visit)
 			}
 		}
 		return nil
 	}
 	_ = Walk(c.Stmts, visit)
-	return mr.holds[c]
+	mr.holds[c] = found
+	if !found {
+		for sym := range walked {
+			if cc, ok := sym.(*Component); ok {
+				mr.holds[cc] = false
+			}
+		}
+	}
+	return found
 }
 
 // held appends to e the declarations of the nodes in stmts, read under in:
@@ -494,6 +534,22 @@ func (mr *manifestReach) reaches(c *Component) bool {
 func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScope) {
 	pkg := mr.pkg
 	for _, s := range stmts {
+		if loop, ok := s.(*For); ok {
+			scopes, ok := in.iterations(pkg, loop)
+			if !ok {
+				// How many children the declaration has is not known here.
+				pkg.Reached.UnreadManifest = true
+				mr.held(e, loop.Body, in)
+				continue
+			}
+			for _, each := range scopes {
+				mr.held(e, loop.Body, each)
+			}
+			if len(scopes) == 0 {
+				mr.held(e, loop.Else, in)
+			}
+			continue
+		}
 		child, ok := s.(*NodeInst)
 		var cc *Component
 		if ok {
@@ -591,27 +647,96 @@ func propWritten(x *NodeInst, name string) bool {
 	return false
 }
 
-// manifestScope binds the props of a component a manifest declaration is
-// written in, a wrapper of one or any other, to what the component's node
-// gives them, within the components that node is itself written in (outer).
-// nil is outside any.
+// manifestScope binds what a manifest declaration may read of where it is
+// written: the props of a component it is in, a wrapper of one or any other,
+// to what the component's node gives them, or the variables of a loop it is in
+// to one iteration's. nil is outside any.
 type manifestScope struct {
-	// wrapper is the component whose props are bound.
+	// wrapper is the component whose props are bound, nil for a loop's scope.
 	wrapper *Component
-	bound   map[*Param]boundProp
-	outer   *manifestScope
+	bound   map[Symbol]boundValue
+	// outer is what the component's node is itself written in, or what is
+	// around the loop.
+	outer *manifestScope
+}
+
+// boundValue is what a prop or a loop variable is bound to: the value, a
+// prop's default where the node leaves it out, the scope the value is read in,
+// and whether the node wrote it.
+type boundValue struct {
+	value   Expr
+	in      *manifestScope
+	written bool
 }
 
 // bind is the scope c's body is read in where x, a node of c read under in,
 // renders it.
 func (in *manifestScope) bind(pkg *Package, x *NodeInst, c *Component) *manifestScope {
-	bound := make(map[*Param]boundProp, len(c.Props))
+	bound := make(map[Symbol]boundValue, len(c.Props))
 	for p := range c.ValueProps() {
 		if p.Sym != nil {
-			bound[p.Sym] = boundProp{value: x.PropValue(p), written: propWritten(x, p.Name)}
+			bound[p.Sym] = boundValue{value: x.PropValue(p), in: in, written: propWritten(x, p.Name)}
 		}
 	}
 	return &manifestScope{wrapper: c, bound: bound, outer: in}
+}
+
+// iterations are the scopes x's body is read in, one for each iteration, where
+// x, read under in, is over a list written out or a const one stands behind; ok
+// is false for any other loop.
+func (in *manifestScope) iterations(pkg *Package, x *For) (scopes []*manifestScope, ok bool) {
+	if x.Iter == nil || x.RefElem {
+		return nil, false
+	}
+	iter, from := in.resolve(pkg, x.Iter)
+	list, ok := iter.(*ListLit)
+	if !ok {
+		return nil, false
+	}
+	elems, ok := from.elements(pkg, list)
+	if !ok {
+		return nil, false
+	}
+	for i, el := range elems {
+		el.written = true
+		bound := map[Symbol]boundValue{}
+		elem := x.KeySym
+		if x.ValueSym != nil {
+			elem = x.ValueSym
+			if x.KeySym != nil {
+				at := &Literal{Type: &Type{Kind: TypeInt}, Value: strconv.Itoa(i)}
+				bound[Of(pkg, x.KeySym)] = boundValue{value: at, written: true}
+			}
+		}
+		if elem != nil {
+			bound[Of(pkg, elem)] = el
+		}
+		scopes = append(scopes, &manifestScope{bound: bound, outer: in})
+	}
+	return scopes, true
+}
+
+// elements are the elements of list, read under in, those of a list spread in
+// it among them; ok is false where one spread is not written out.
+func (in *manifestScope) elements(pkg *Package, list *ListLit) (elems []boundValue, ok bool) {
+	for _, el := range list.Elems {
+		sp, spread := el.(*Spread)
+		if !spread {
+			elems = append(elems, boundValue{value: el, in: in})
+			continue
+		}
+		inner, from := in.resolve(pkg, sp.Operand)
+		il, ok := inner.(*ListLit)
+		if !ok {
+			return nil, false
+		}
+		more, ok := from.elements(pkg, il)
+		if !ok {
+			return nil, false
+		}
+		elems = append(elems, more...)
+	}
+	return elems, true
 }
 
 // expanding reports whether c is a wrapper being read, in or around in: a
@@ -632,45 +757,68 @@ type wrapperPath struct {
 	up *wrapperPath
 }
 
-// boundProp is what a wrapper's node gives one prop: the value, its default
-// where the node leaves it out, and whether the node wrote it.
-type boundProp struct {
-	value   Expr
-	written bool
+// lookup is what e, a read of a wrapper's prop or of a loop's variable, is
+// bound to. A loop's body reads what is around the loop too; a component's
+// reads only its own props.
+func (in *manifestScope) lookup(pkg *Package, e Expr) (boundValue, bool) {
+	x, ok := e.(*Ident)
+	if !ok || in == nil {
+		return boundValue{}, false
+	}
+	sym := x.Sym.In(pkg)
+	if sym == nil {
+		return boundValue{}, false
+	}
+	for ; in != nil; in = in.outer {
+		if b, ok := in.bound[sym]; ok {
+			return b, true
+		}
+		if in.wrapper != nil {
+			break
+		}
+	}
+	return boundValue{}, false
 }
 
-// lookup is what e, a read of a wrapper's prop, is bound to, and the scope
-// that value is read in.
-func (in *manifestScope) lookup(pkg *Package, e Expr) (boundProp, *manifestScope, bool) {
-	if in == nil {
-		return boundProp{}, nil, false
+// resolve is the expression e stands for, and the scope that is read in: what
+// a prop or a loop variable is bound to, what a const holds, and the field of
+// a struct literal any of those is. An expression that stands for nothing else
+// is itself.
+func (in *manifestScope) resolve(pkg *Package, e Expr) (Expr, *manifestScope) {
+	if b, ok := in.lookup(pkg, e); ok {
+		return b.in.resolve(pkg, b.value)
 	}
-	x, ok := e.(*Ident)
-	if !ok {
-		return boundProp{}, nil, false
+	switch x := e.(type) {
+	case *Ident:
+		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
+			return (*manifestScope)(nil).resolve(pkg, v.Init)
+		}
+	case *Select:
+		of, from := in.resolve(pkg, x.Operand)
+		if lit, ok := of.(*StructLit); ok {
+			if f := lit.Field(x.Field); f != nil {
+				return from.resolve(pkg, f)
+			}
+		}
 	}
-	p, ok := x.Sym.In(pkg).(*Param)
-	if !ok {
-		return boundProp{}, nil, false
-	}
-	b, ok := in.bound[p]
-	return b, in.outer, ok
+	return e, in
 }
 
 // written reports whether e says something: false only where it reads a
 // wrapper's prop the wrapper's node left out, through every wrapper between.
 func (in *manifestScope) written(pkg *Package, e Expr) bool {
-	b, outer, ok := in.lookup(pkg, e)
+	b, ok := in.lookup(pkg, e)
 	if !ok {
 		return true
 	}
-	return b.written && outer.written(pkg, b.value)
+	return b.written && b.in.written(pkg, b.value)
 }
 
 // manifestWrapper reports whether c stands in a manifest declaration as what
 // it holds: a component whose body is one node or more, each of a
-// declaration or of another such wrapper. path is the wrappers asked about
-// around c: one that holds itself, through any others, is none.
+// declaration or of another such wrapper, or a loop over those. path is the
+// wrappers asked about around c: one that holds itself, through any others, is
+// none.
 func manifestWrapper(pkg *Package, c *Component, path *wrapperPath) bool {
 	if len(c.Stmts) == 0 {
 		return false
@@ -680,36 +828,37 @@ func manifestWrapper(pkg *Package, c *Component, path *wrapperPath) bool {
 			return false
 		}
 	}
-	here := wrapperPath{c: c, up: path}
-	for _, s := range c.Stmts {
-		x, ok := s.(*NodeInst)
-		if !ok {
-			return false
-		}
-		cc := x.Component.In(pkg)
-		if cc == nil || cc.ManifestTag == "" && !manifestWrapper(pkg, cc, &here) {
+	return manifestWraps(pkg, c.Stmts, &wrapperPath{c: c, up: path})
+}
+
+func manifestWraps(pkg *Package, stmts []Stmt, path *wrapperPath) bool {
+	for _, s := range stmts {
+		switch x := s.(type) {
+		case *For:
+			if !manifestWraps(pkg, x.Body, path) || !manifestWraps(pkg, x.Else, path) {
+				return false
+			}
+		case *NodeInst:
+			cc := x.Component.In(pkg)
+			if cc == nil || cc.ManifestTag == "" && !manifestWrapper(pkg, cc, path) {
+				return false
+			}
+		default:
 			return false
 		}
 	}
 	return true
 }
 
-// constBool is the bool e is where it is a literal or a const one stands
-// behind, `true` and `false` among them: each is declared as a comparison of
-// two literals, and nothing has folded it yet. A read of a wrapper's prop is
-// what in binds it to.
+// constBool is the bool e, read under in, stands for (resolve) where that is a
+// literal, `true` and `false` among them: each is declared as a comparison of
+// two literals, and nothing has folded it yet.
 func constBool(pkg *Package, e Expr, in *manifestScope) (value, ok bool) {
-	if b, outer, ok := in.lookup(pkg, e); ok {
-		return constBool(pkg, b.value, outer)
-	}
+	e, _ = in.resolve(pkg, e)
 	switch x := e.(type) {
 	case *Literal:
 		if x.Type != nil && x.Type.Kind == TypeBool {
 			return x.Value == "true", true
-		}
-	case *Ident:
-		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
-			return constBool(pkg, v.Init, nil)
 		}
 	case *Binary:
 		l, lok := x.Left.(*Literal)
@@ -727,35 +876,21 @@ func constBool(pkg *Package, e Expr, in *manifestScope) (value, ok bool) {
 	return false, false
 }
 
-// constIntOf is the int e is where it is a literal (constInt) or a const
-// one stands behind, or a wrapper's prop in binds to one.
+// constIntOf is the int e, read under in, stands for (resolve) where that is a
+// literal (constInt).
 func constIntOf(pkg *Package, e Expr, in *manifestScope) (int, bool) {
-	if b, outer, ok := in.lookup(pkg, e); ok {
-		return constIntOf(pkg, b.value, outer)
-	}
-	if x, ok := e.(*Ident); ok {
-		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
-			return constIntOf(pkg, v.Init, nil)
-		}
-		return 0, false
-	}
+	e, _ = in.resolve(pkg, e)
 	return constInt(e)
 }
 
-// constString is the string e is where it is a literal or a const one
-// stands behind, or a wrapper's prop in binds to one.
+// constString is the string e, read under in, stands for (resolve) where that
+// is a literal, or several added together.
 func constString(pkg *Package, e Expr, in *manifestScope) (string, bool) {
-	if b, outer, ok := in.lookup(pkg, e); ok {
-		return constString(pkg, b.value, outer)
-	}
+	e, in = in.resolve(pkg, e)
 	switch x := e.(type) {
 	case *Literal:
 		if x.Type != nil && x.Type.Kind == TypeString {
 			return x.Value, true
-		}
-	case *Ident:
-		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
-			return constString(pkg, v.Init, nil)
 		}
 	case *Binary:
 		// What an interpolation is, and a concatenation written out.
