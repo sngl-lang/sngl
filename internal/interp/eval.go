@@ -32,6 +32,9 @@ type LambdaValue struct {
 	// a host call in it of: the function a lambda was written in, or a named
 	// function taken as a value. Nil is the root's code.
 	site *ir.Func
+	// null is the function type null was given for, and nil for every other
+	// function: a call does nothing, and gives the result type's zero.
+	null *ir.Type
 }
 
 // newLambda is a lambda written where env is running.
@@ -68,6 +71,9 @@ func funcValue(fn *ir.Func, env *Env) *LambdaValue {
 // A call snapshots the scope the lambda closed over, which writes that scope
 // (Snapshot): a lambda is called on the goroutine its env belongs to.
 func (lv *LambdaValue) Call(args []any) (any, error) {
+	if lv.null != nil {
+		return lv.nullResult(lv.env)
+	}
 	defer lv.env.enterMountCopy()()
 	ended := lv.env.ended
 	if ended {
@@ -116,6 +122,9 @@ func (env *Env) takenFrom(scope *Env) bool {
 
 // callWithEnv is like call but uses the provided env directly (no snapshot).
 func (lv *LambdaValue) CallWithEnv(env *Env, args []any) (any, error) {
+	if lv.null != nil {
+		return lv.nullResult(env)
+	}
 	for i, p := range lv.params(args) {
 		if i < len(args) {
 			env.Set(p, bindArg(args[i], p))
@@ -123,6 +132,14 @@ func (lv *LambdaValue) CallWithEnv(env *Env, args []any) (any, error) {
 	}
 	defer env.enterFrame(lv.site)()
 	return env.underContext(lv.ctx, func() (any, error) { return env.execBlockForResult(lv.fn.Block) })
+}
+
+// nullResult is what calling null gives: the zero of its result type.
+func (lv *LambdaValue) nullResult(env *Env) (any, error) {
+	if lv.null.Sig == nil || lv.null.Sig.Return == nil {
+		return nil, nil
+	}
+	return env.zeroOf(lv.null.Sig.Return)
 }
 
 // params is what args bind to: a method taken as a value is handed its
@@ -1726,6 +1743,9 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 			v = i
 		}
 	}
+	if v == nil && e.Type.Kind == ir.TypeFunc {
+		return &LambdaValue{env: env, null: e.Type}, nil
+	}
 	switch e.Type.Kind {
 	case ir.TypeInt:
 		if r, ok := opeval.ConvertInt(v, e.Type.Bits, e.Type.Unsigned); ok {
@@ -1926,10 +1946,6 @@ func (env *Env) evalMapLitIR(e *ir.MapLitIR) (any, error) {
 func (env *Env) evalBinary(e *ir.Binary) (any, error) {
 	if sel, path, present, ok := ir.NullTestedCopy(e); ok && len(path) > 0 {
 		return env.copyNullTest(sel, path, present)
-	}
-	if event, present, ok := ir.NullTestedEvent(e); ok {
-		given, err := env.eventGiven(event.Name)
-		return given == present, err
 	}
 	left, err := env.Eval(e.Left)
 	if err != nil {

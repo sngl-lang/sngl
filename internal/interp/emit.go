@@ -126,33 +126,6 @@ func (env *Env) enterMountCopy() func() {
 	return env.writeBackMountCopies
 }
 
-// eventGiven reports whether the call site of the instance this runs in gave
-// its event name a function: a handler it wrote, or one by name that is not
-// null (ir.Arg.Named). The instance is the one raise would answer to.
-func (env *Env) eventGiven(name string) (bool, error) {
-	for e := env; e != nil; e = e.parent {
-		if e.inst == nil {
-			continue
-		}
-		h := e.inst.HandlerArg(name)
-		if h == nil || e.parent == nil {
-			return false, nil
-		}
-		fn := h.Named()
-		if fn == nil {
-			return true, nil
-		}
-		if id, ok := fn.(*ir.Ident); ok {
-			if own, ok := id.Sym.Raw.(*ir.Param); ok && own.Event {
-				return e.parent.eventGiven(own.Name)
-			}
-		}
-		v, err := e.parent.Eval(fn)
-		return v != nil, err
-	}
-	return false, nil
-}
-
 // writeBackMountCopies carries what env wrote to each scope it is a mount copy
 // of, and no further.
 func (env *Env) writeBackMountCopies() {

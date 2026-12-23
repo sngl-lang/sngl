@@ -1,0 +1,23 @@
+// A function is not compared with null, which stands for one that does nothing,
+// nor is an event. An option of one is.
+import ui "sngl:ui"
+
+struct hooks {
+    done func()
+}
+
+component stepper(change func(n int) = null, show func(n int) string = null) ui.node {
+    var tell func(n int) = null
+    var held option[func(n int)] = null
+    var made = hooks{}
+
+    ui.text(value=change == null ? "a" : "b")    // ERROR(check) "change is an event, which is not a value"
+    ui.text(value=show == null ? "a" : show(1))  // ERROR(check) "a function is not compared with null"
+    ui.text(value=null != tell ? "a" : "b")      // ERROR(check) "declare it option[func(int)] to ask whether there is one"
+    ui.text(value=made.done == null ? "a" : "b") // ERROR(check) "a function is not compared with null"
+    ui.text(value=held == null ? "a" : "b")
+}
+
+ui.app {
+    stepper
+}
