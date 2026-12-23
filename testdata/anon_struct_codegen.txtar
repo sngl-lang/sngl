@@ -32,7 +32,7 @@ paragraph above then pins nothing, while the archive still reads as though it
 does -- and the Kotlin defect below reads as fixed. An effect's key is read on
 every settle and cannot be folded away.
 
-deny out/go/bubbletea/model.go `(?s)type __anon_a_b_\w+ struct.*type __anon_a_b_` -- four spellings of one signature are one declaration, not two that happen to look alike
+deny out/go/bubbletea/model.go `(?s)type AB\d* struct.*type AB` -- four spellings of one signature are one declaration, not two that happen to look alike
 deny out/go/bubbletea/model.go `struct\{\}\{` -- a literal names its declared type; `struct{}{A: 1, B: 2}` is what a decl-less anonymous struct emitted, and it does not compile
 
 targets bubbletea html android
@@ -88,12 +88,12 @@ import (
 	"os"
 )
 
-type __anon_a_b_8dc8a4 struct {
+type AB struct {
 	A int
 	B int
 }
 
-type __anon_e3b0c4 struct {
+type Empty struct {
 }
 
 type ErrorEvent struct {
@@ -108,17 +108,17 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	empty__inst0        __anon_e3b0c4
-	pair__inst0         __anon_a_b_8dc8a4
-	swapped__inst0      __anon_a_b_8dc8a4
-	shorthand__inst0    __anon_a_b_8dc8a4
-	written__inst0      __anon_a_b_8dc8a4
-	total__inst0        int
-	mounts__inst0       int
-	visible__inst0      bool
-	__effect0_key       __anon_e3b0c4
-	__effect0_live      []__anon_e3b0c4
-	__effect0_desired   []__anon_e3b0c4
+	empty               Empty
+	pair                AB
+	swapped             AB
+	shorthand           AB
+	written             AB
+	total               int
+	mounts              int
+	visible             bool
+	__effect0_key       Empty
+	__effect0_live      []Empty
+	__effect0_desired   []Empty
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
@@ -130,17 +130,17 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.empty__inst0 = __anon_e3b0c4{}
-	m.pair__inst0 = __anon_a_b_8dc8a4{A: 1, B: 2}
-	m.swapped__inst0 = __anon_a_b_8dc8a4{A: 3, B: 4}
-	m.shorthand__inst0 = __anon_a_b_8dc8a4{A: 1, B: 2}
-	m.written__inst0 = __anon_a_b_8dc8a4{A: 5, B: 6}
-	m.total__inst0 = m.pair__inst0.A + m.pair__inst0.B + (m.swapped__inst0.A + m.swapped__inst0.B) + (m.shorthand__inst0.A + m.shorthand__inst0.B) + (m.written__inst0.A + m.written__inst0.B)
-	m.mounts__inst0 = 0
-	m.visible__inst0 = true
-	m.__effect0_key = __anon_e3b0c4{}
-	m.__effect0_live = []__anon_e3b0c4{}
-	m.__effect0_desired = []__anon_e3b0c4{}
+	m.empty = Empty{}
+	m.pair = AB{A: 1, B: 2}
+	m.swapped = AB{A: 3, B: 4}
+	m.shorthand = AB{A: 1, B: 2}
+	m.written = AB{A: 5, B: 6}
+	m.total = m.pair.A + m.pair.B + (m.swapped.A + m.swapped.B) + (m.shorthand.A + m.shorthand.B) + (m.written.A + m.written.B)
+	m.mounts = 0
+	m.visible = true
+	m.__effect0_key = Empty{}
+	m.__effect0_live = []Empty{}
+	m.__effect0_desired = []Empty{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
@@ -156,12 +156,12 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) __effect0_mount() {
-	m.mounts__inst0 = m.mounts__inst0 + 1
+	m.mounts = m.mounts + 1
 }
 
 func (m *Model) __effect0_down() {
-	m.__effect0_desired = []__anon_e3b0c4{}
-	m.__effect0_desired = append(m.__effect0_desired, m.empty__inst0)
+	m.__effect0_desired = []Empty{}
+	m.__effect0_desired = append(m.__effect0_desired, m.empty)
 }
 
 func (m *Model) __effect0_up() {
@@ -196,126 +196,6 @@ func (m *Model) __effects0_settle() {
 	}
 }
 
-func (m Model) Empty__inst0() __anon_e3b0c4 {
-	return m.empty__inst0
-}
-
-func (m Model) SetEmpty__inst0(v __anon_e3b0c4) Model {
-	m.empty__inst0 = v
-	return m
-}
-
-type setEmpty__inst0Msg struct{ value __anon_e3b0c4 }
-
-func SetEmpty__inst0Cmd(v __anon_e3b0c4) tea.Cmd {
-	return func() tea.Msg { return setEmpty__inst0Msg{value: v} }
-}
-
-func (m Model) Pair__inst0() __anon_a_b_8dc8a4 {
-	return m.pair__inst0
-}
-
-func (m Model) SetPair__inst0(v __anon_a_b_8dc8a4) Model {
-	m.pair__inst0 = v
-	return m
-}
-
-type setPair__inst0Msg struct{ value __anon_a_b_8dc8a4 }
-
-func SetPair__inst0Cmd(v __anon_a_b_8dc8a4) tea.Cmd {
-	return func() tea.Msg { return setPair__inst0Msg{value: v} }
-}
-
-func (m Model) Swapped__inst0() __anon_a_b_8dc8a4 {
-	return m.swapped__inst0
-}
-
-func (m Model) SetSwapped__inst0(v __anon_a_b_8dc8a4) Model {
-	m.swapped__inst0 = v
-	return m
-}
-
-type setSwapped__inst0Msg struct{ value __anon_a_b_8dc8a4 }
-
-func SetSwapped__inst0Cmd(v __anon_a_b_8dc8a4) tea.Cmd {
-	return func() tea.Msg { return setSwapped__inst0Msg{value: v} }
-}
-
-func (m Model) Shorthand__inst0() __anon_a_b_8dc8a4 {
-	return m.shorthand__inst0
-}
-
-func (m Model) SetShorthand__inst0(v __anon_a_b_8dc8a4) Model {
-	m.shorthand__inst0 = v
-	return m
-}
-
-type setShorthand__inst0Msg struct{ value __anon_a_b_8dc8a4 }
-
-func SetShorthand__inst0Cmd(v __anon_a_b_8dc8a4) tea.Cmd {
-	return func() tea.Msg { return setShorthand__inst0Msg{value: v} }
-}
-
-func (m Model) Written__inst0() __anon_a_b_8dc8a4 {
-	return m.written__inst0
-}
-
-func (m Model) SetWritten__inst0(v __anon_a_b_8dc8a4) Model {
-	m.written__inst0 = v
-	return m
-}
-
-type setWritten__inst0Msg struct{ value __anon_a_b_8dc8a4 }
-
-func SetWritten__inst0Cmd(v __anon_a_b_8dc8a4) tea.Cmd {
-	return func() tea.Msg { return setWritten__inst0Msg{value: v} }
-}
-
-func (m Model) Total__inst0() int {
-	return m.total__inst0
-}
-
-func (m Model) SetTotal__inst0(v int) Model {
-	m.total__inst0 = v
-	return m
-}
-
-type setTotal__inst0Msg struct{ value int }
-
-func SetTotal__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setTotal__inst0Msg{value: v} }
-}
-
-func (m Model) Mounts__inst0() int {
-	return m.mounts__inst0
-}
-
-func (m Model) SetMounts__inst0(v int) Model {
-	m.mounts__inst0 = v
-	return m
-}
-
-type setMounts__inst0Msg struct{ value int }
-
-func SetMounts__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setMounts__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -325,32 +205,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setEmpty__inst0Msg:
-		m = m.SetEmpty__inst0(msg.value)
-	case setPair__inst0Msg:
-		m = m.SetPair__inst0(msg.value)
-	case setSwapped__inst0Msg:
-		m = m.SetSwapped__inst0(msg.value)
-	case setShorthand__inst0Msg:
-		m = m.SetShorthand__inst0(msg.value)
-	case setWritten__inst0Msg:
-		m = m.SetWritten__inst0(msg.value)
-	case setTotal__inst0Msg:
-		m = m.SetTotal__inst0(msg.value)
-	case setMounts__inst0Msg:
-		m = m.SetMounts__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -362,22 +226,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) View() tea.View {
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		var part0Parts []string
 		var part0Part_0 string
-		part0Part_0Text := fmt.Sprint(m.total__inst0)
+		part0Part_0Text := fmt.Sprint(m.total)
 		part0Part_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_0Text).Render(part0Part_0Text)
 		part0Parts = append(part0Parts, part0Part_0)
 		var part0Part_1 string
-		part0Part_1Text := fmt.Sprint(m.pair__inst0.A)
+		part0Part_1Text := fmt.Sprint(m.pair.A)
 		part0Part_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_1Text).Render(part0Part_1Text)
 		part0Parts = append(part0Parts, part0Part_1)
 		var part0Part_2 string
-		part0Part_2Text := fmt.Sprint(m.pair__inst0.A + m.pair__inst0.B + 0)
+		part0Part_2Text := fmt.Sprint(m.pair.A + m.pair.B + 0)
 		part0Part_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_2Text).Render(part0Part_2Text)
 		part0Parts = append(part0Parts, part0Part_2)
 		var part0Part_3 string
-		part0Part_3Text := fmt.Sprint(m.mounts__inst0)
+		part0Part_3Text := fmt.Sprint(m.mounts)
 		part0Part_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_3Text).Render(part0Part_3Text)
 		part0Parts = append(part0Parts, part0Part_3)
 		part0 = tui.Spaced(false, lipgloss.Left, 0, part0Parts...)
@@ -426,35 +290,35 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class __anon_a_b_8dc8a4(
+data class AB(
     var a: Int = 0,
     var b: Int = 0
 )
 
-class __anon_e3b0c4 {
-    override fun equals(other: Any?) = other is __anon_e3b0c4
+class Empty {
+    override fun equals(other: Any?) = other is Empty
     override fun hashCode() = 0
-    override fun toString() = "__anon_e3b0c4()"
+    override fun toString() = "Empty()"
 }
 
-class MainScreenState {
-    var empty__inst0 by mutableStateOf(__anon_e3b0c4())
-    var pair__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 1, b = 2))
-    var swapped__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 3, b = 4))
-    var shorthand__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 1, b = 2))
-    var written__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 5, b = 6))
-    var total__inst0 by mutableStateOf(((((pair__inst0.a + pair__inst0.b) + (swapped__inst0.a + swapped__inst0.b)) + (shorthand__inst0.a + shorthand__inst0.b)) + (written__inst0.a + written__inst0.b)))
-    var mounts__inst0 by mutableStateOf(0)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var empty by mutableStateOf(Empty())
+    var pair by mutableStateOf(AB(a = 1, b = 2))
+    var swapped by mutableStateOf(AB(a = 3, b = 4))
+    var shorthand by mutableStateOf(AB(a = 1, b = 2))
+    var written by mutableStateOf(AB(a = 5, b = 6))
+    var total by mutableStateOf(((((pair.a + pair.b) + (swapped.a + swapped.b)) + (shorthand.a + shorthand.b)) + (written.a + written.b)))
+    var mounts by mutableStateOf(0)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -474,8 +338,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -486,7 +350,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -500,19 +364,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -522,19 +386,19 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            val __snglEffectKey1 = state.empty__inst0
+            val __snglEffectKey1 = state.empty
             DisposableEffect(__snglEffectKey1) {
                 run {
                     val v = __snglEffectKey1
-                    state.mounts__inst0 = (state.mounts__inst0 + 1)
+                    state.mounts = (state.mounts + 1)
                 }
                 onDispose {
                 }
             }
-            Text(text = state.total__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.pair__inst0.a.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((state.pair__inst0.a + state.pair__inst0.b) + 0).toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.mounts__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.total.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.pair.a.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((state.pair.a + state.pair.b) + 0).toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.mounts.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -555,28 +419,28 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
-<span id="__n2" data-sngl-id="__n2">
+<span data-sngl-id="text2">
 </span>
-<span id="__n3" data-sngl-id="__n3">
+<span data-sngl-id="text3">
 </span>
-<span id="__n4" data-sngl-id="__n4">
+<span data-sngl-id="text4">
 </span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { empty__inst0: null, pair__inst0: null, swapped__inst0: null, shorthand__inst0: null, written__inst0: null, total__inst0: null, mounts__inst0: 0, visible__inst0: true };
-  state.empty__inst0 = {};
-  state.pair__inst0 = { a: 1, b: 2 };
-  state.swapped__inst0 = { a: 3, b: 4 };
-  state.shorthand__inst0 = { a: 1, b: 2 };
-  state.written__inst0 = { a: 5, b: 6 };
-  state.total__inst0 = state.pair__inst0.a + state.pair__inst0.b + (state.swapped__inst0.a + state.swapped__inst0.b) + (state.shorthand__inst0.a + state.shorthand__inst0.b) + (state.written__inst0.a + state.written__inst0.b);
+  var state = { empty: null, pair: null, swapped: null, shorthand: null, written: null, total: null, mounts: 0, visible: true };
+  state.empty = {};
+  state.pair = { a: 1, b: 2 };
+  state.swapped = { a: 3, b: 4 };
+  state.shorthand = { a: 1, b: 2 };
+  state.written = { a: 5, b: 6 };
+  state.total = state.pair.a + state.pair.b + (state.swapped.a + state.swapped.b) + (state.shorthand.a + state.shorthand.b) + (state.written.a + state.written.b);
   function __effect0_mount() {
-    state.mounts__inst0 = state.mounts__inst0 + 1;
-    __n4.textContent = String(state.mounts__inst0);
+    state.mounts = state.mounts + 1;
+    text4.textContent = String(state.mounts);
   }
   var __effect0_key = {};
   var __effect0_live = [];
@@ -587,7 +451,7 @@ body { font-family: system-ui, sans-serif; }
   var __effects0_steps = 0;
   function __effect0_down() {
     __effect0_desired = [];
-    __effect0_desired.push(state.empty__inst0);
+    __effect0_desired.push(state.empty);
   }
   function __effect0_up() {
     for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
@@ -619,15 +483,15 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
+  var text3 = document.querySelector('[data-sngl-id="text3"]');
+  var text4 = document.querySelector('[data-sngl-id="text4"]');
   function __sngl_init() {
-    __n1.textContent = String(state.total__inst0);
-    __n2.textContent = String(state.pair__inst0.a);
-    __n3.textContent = String(state.pair__inst0.a + state.pair__inst0.b + 0);
-    __n4.textContent = String(state.mounts__inst0);
+    text1.textContent = String(state.total);
+    text2.textContent = String(state.pair.a);
+    text3.textContent = String(state.pair.a + state.pair.b + 0);
+    text4.textContent = String(state.mounts);
   }
   __sngl_init();
   __effects0_settle();
@@ -635,8 +499,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:91b9a2a2f5b3c70f261f2bc0b0b2b80b
+pass sha256:803e379145f24a3abe371c48a50e3696
 -- run/kotlin/android --
-pass sha256:445d246ec2dbf5087c9bf33a19109cd6
+pass sha256:24ecc91bcdb50feda6409de1e2f4b46b
 -- run/none/html --
-pass sha256:0b8f2111e7e4a05b18b902a4386a4935
+pass sha256:2aa86e70afb8d6457a768e47c5eca66f

@@ -73,10 +73,12 @@ Unexported names can still say what they are.
   `passNoInlineComponents`).
 - [X] Name lifted slot children after their component and node (`detailPageTabs`) and their
   props after the variable each captures (`__p5` is `names`).
-- [ ] Replace hash-suffixed names: `__anon_id_elem_c6a818` (173 uses in fyne pokedex),
+- [X] Replace hash-suffixed names: `__anon_id_elem_c6a818` (173 uses in fyne pokedex),
   `__anon_key_n_a1dba7`, `Cache__list_NamedKeep__list_Named_1`.
-- [ ] Name result-struct fields after their outputs, not `Out3`/`Out4` from a global
+- [X] Name result-struct fields after their outputs, not `Out3`/`Out4` from a global
   counter (`_measureWidget__result`).
+- [ ] c: settle the name of an anonymous struct only a library declares
+  (`s_http____anon_e3b0c4`), which the build's struct list does not hold.
 - [X] html: declare `$N` in numeric order, not string order (`$10` before `$2`).
 
 ## 2. Shake the SNGL standard library harder

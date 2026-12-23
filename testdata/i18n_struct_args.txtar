@@ -11,7 +11,7 @@ interned is declared by no target.
 deny out/go/bubbletea/model.go `next\(\)\.` -- the operand is bound once, not read per field
 deny out/none/html/index.html `next\(\)\.` -- the same on JavaScript
 deny out/kotlin/android/MainScreen.kt `next\(\)\.` -- the same on Kotlin
-deny * `__anon` -- the record's struct is converted away before anything declares it
+deny * `(?m)^(type|data class) (Name|Empty)\b` -- the record's struct is converted away before anything declares it
 
 targets bubbletea html android
 
@@ -76,10 +76,10 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	__ctx_locale__inst0 string
-	who__inst0          Who
-	calls__inst0        int
-	inline__inst0       string
-	visible__inst0      bool
+	who                 Who
+	calls               int
+	inline              string
+	visible             bool
 
 	width, height int
 }
@@ -88,10 +88,10 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.__ctx_locale__inst0 = i18n.DefaultLocale()
-	m.who__inst0 = Who{Name: "Ada", Count: 3}
-	m.calls__inst0 = 0
-	m.inline__inst0 = i18n.Translate(m.__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", map[string]any{"arg0": m.who__inst0.Name})
-	m.visible__inst0 = true
+	m.who = Who{Name: "Ada", Count: 3}
+	m.calls = 0
+	m.inline = i18n.Translate(m.__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", map[string]any{"arg0": m.who.Name})
+	m.visible = true
 	return m
 }
 
@@ -101,82 +101,22 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) next__inst0() Who {
-	m.calls__inst0 = m.calls__inst0 + 1
-	return m.who__inst0
+func (m *Model) next() Who {
+	m.calls = m.calls + 1
+	return m.who
 }
 
-func (m *Model) literal__inst0(__ctx_locale string) string {
-	return i18n.Format(__ctx_locale, "Hello, {name}!", map[string]any{"name": m.who__inst0.Name})
+func (m *Model) literal(__ctx_locale string) string {
+	return i18n.Format(__ctx_locale, "Hello, {name}!", map[string]any{"name": m.who.Name})
 }
 
-func (m *Model) named__inst0(__ctx_locale string) string {
-	return i18n.Format(__ctx_locale, "{name}:{count}", map[string]any{"name": m.who__inst0.Name, "count": m.who__inst0.Count})
+func (m *Model) named(__ctx_locale string) string {
+	return i18n.Format(__ctx_locale, "{name}:{count}", map[string]any{"name": m.who.Name, "count": m.who.Count})
 }
 
-func (m *Model) computed__inst0(__ctx_locale string) string {
-	__spread0 := m.next__inst0()
+func (m *Model) computed(__ctx_locale string) string {
+	__spread0 := m.next()
 	return i18n.Format(__ctx_locale, "{name}:{count}", map[string]any{"name": __spread0.Name, "count": __spread0.Count})
-}
-
-func (m Model) Who__inst0() Who {
-	return m.who__inst0
-}
-
-func (m Model) SetWho__inst0(v Who) Model {
-	m.who__inst0 = v
-	return m
-}
-
-type setWho__inst0Msg struct{ value Who }
-
-func SetWho__inst0Cmd(v Who) tea.Cmd {
-	return func() tea.Msg { return setWho__inst0Msg{value: v} }
-}
-
-func (m Model) Calls__inst0() int {
-	return m.calls__inst0
-}
-
-func (m Model) SetCalls__inst0(v int) Model {
-	m.calls__inst0 = v
-	return m
-}
-
-type setCalls__inst0Msg struct{ value int }
-
-func SetCalls__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCalls__inst0Msg{value: v} }
-}
-
-func (m Model) Inline__inst0() string {
-	return m.inline__inst0
-}
-
-func (m Model) SetInline__inst0(v string) Model {
-	m.inline__inst0 = v
-	return m
-}
-
-type setInline__inst0Msg struct{ value string }
-
-func SetInline__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setInline__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -188,24 +128,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setWho__inst0Msg:
-		m = m.SetWho__inst0(msg.value)
-	case setCalls__inst0Msg:
-		m = m.SetCalls__inst0(msg.value)
-	case setInline__inst0Msg:
-		m = m.SetInline__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -216,18 +148,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := m.literal__inst0(m.__ctx_locale__inst0)
+		contentPart_0Text := m.literal(m.__ctx_locale__inst0)
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := m.named__inst0(m.__ctx_locale__inst0)
+		contentPart_1Text := m.named(m.__ctx_locale__inst0)
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Text := m.computed__inst0(m.__ctx_locale__inst0)
+		contentPart_2Text := m.computed(m.__ctx_locale__inst0)
 		contentPart_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
@@ -235,7 +167,7 @@ func (m Model) View() tea.View {
 		contentPart_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
 		contentParts = append(contentParts, contentPart_3)
 		var contentPart_4 string
-		contentPart_4Text := m.inline__inst0
+		contentPart_4Text := m.inline
 		contentPart_4 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentParts = append(contentParts, contentPart_4)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -772,31 +704,31 @@ data class Who(
     var count: Int = 0
 )
 
-class MainScreenState {
+internal class MainScreenState {
     var __ctx_locale__inst0 by mutableStateOf(I18n.defaultLocale())
-    var who__inst0 by mutableStateOf(Who(name = "Ada", count = 3))
-    var calls__inst0 by mutableStateOf(0)
-    var inline__inst0 by mutableStateOf(I18n.translate(__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", mapOf("arg0" to who__inst0.name)))
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun next__inst0(): Who {
-        calls__inst0 = (calls__inst0 + 1)
-        return who__inst0
+    var who by mutableStateOf(Who(name = "Ada", count = 3))
+    var calls by mutableStateOf(0)
+    var inline by mutableStateOf(I18n.translate(__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", mapOf("arg0" to who.name)))
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun next(): Who {
+        calls = (calls + 1)
+        return who
     }
-    fun literal__inst0(__ctx_locale: String): String = I18n.format(__ctx_locale, "Hello, {name}!", mapOf("name" to who__inst0.name))
-    fun named__inst0(__ctx_locale: String): String = I18n.format(__ctx_locale, "{name}:{count}", mapOf("name" to who__inst0.name, "count" to who__inst0.count))
-    fun computed__inst0(__ctx_locale: String): String {
-        var __spread0 = next__inst0()
+    fun literal(__ctx_locale: String): String = I18n.format(__ctx_locale, "Hello, {name}!", mapOf("name" to who.name))
+    fun named(__ctx_locale: String): String = I18n.format(__ctx_locale, "{name}:{count}", mapOf("name" to who.name, "count" to who.count))
+    fun computed(__ctx_locale: String): String {
+        var __spread0 = next()
         return I18n.format(__ctx_locale, "{name}:{count}", mapOf("name" to __spread0.name, "count" to __spread0.count))
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -817,8 +749,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -829,7 +761,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -843,19 +775,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -865,11 +797,11 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = state.literal__inst0(state.__ctx_locale__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.named__inst0(state.__ctx_locale__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.computed__inst0(state.__ctx_locale__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.literal(state.__ctx_locale__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.named(state.__ctx_locale__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.computed(state.__ctx_locale__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = I18n.translate(state.__ctx_locale__inst0, "Hi {name}", "", mapOf("name" to "Bo")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.inline__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.inline, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -890,15 +822,15 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
-<span id="__n2" data-sngl-id="__n2">
+<span data-sngl-id="text2">
 </span>
-<span id="__n3" data-sngl-id="__n3">
+<span data-sngl-id="text3">
 </span>
-<span id="__n4" data-sngl-id="__n4">
+<span data-sngl-id="text4">
 </span>
-<span id="__n5" data-sngl-id="__n5">
+<span data-sngl-id="text5">
 </span>
 
 <script>
@@ -1090,8 +1022,8 @@ body { font-family: system-ui, sans-serif; }
             i += 2;
             continue;
           }
-          const next = tmpl[i + 1];
-          if (next === "{" || next === "}" || next === "#" || next === "|") {
+          const next2 = tmpl[i + 1];
+          if (next2 === "{" || next2 === "}" || next2 === "#" || next2 === "|") {
             i++;
             while (i < tmpl.length) {
               if (tmpl[i] === "'") {
@@ -1147,8 +1079,8 @@ body { font-family: system-ui, sans-serif; }
             i++;
             continue;
           }
-          const next = tmpl[i + 1];
-          if (next === "{" || next === "}" || next === "#" || next === "|") {
+          const next2 = tmpl[i + 1];
+          if (next2 === "{" || next2 === "}" || next2 === "#" || next2 === "|") {
             i++;
             while (i < tmpl.length) {
               if (tmpl[i] === "'") {
@@ -1422,44 +1354,44 @@ body { font-family: system-ui, sans-serif; }
     }
     return __toCommonJS(i18n_entry_exports);
   })();
-  var state = { who__inst0: null, calls__inst0: 0, inline__inst0: null, visible__inst0: true };
-  state.who__inst0 = { name: "Ada", count: 3 };
-  state.inline__inst0 = i18n.translate(__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", /* @__PURE__ */ new Map([["arg0", state.who__inst0.name]]));
-  function next__inst0() {
-    state.calls__inst0 = state.calls__inst0 + 1;
-    __n3.textContent = computed__inst0(__ctx_locale__inst0);
-    return state.who__inst0;
+  var state = { who: null, calls: 0, inline: null, visible: true };
+  state.who = { name: "Ada", count: 3 };
+  state.inline = i18n.translate(__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", /* @__PURE__ */ new Map([["arg0", state.who.name]]));
+  function next() {
+    state.calls = state.calls + 1;
+    text3.textContent = computed(__ctx_locale__inst0);
+    return state.who;
   }
-  function literal__inst0(__ctx_locale) {
-    return i18n.format(__ctx_locale, "Hello, {name}!", /* @__PURE__ */ new Map([["name", state.who__inst0.name]]));
+  function literal(__ctx_locale) {
+    return i18n.format(__ctx_locale, "Hello, {name}!", /* @__PURE__ */ new Map([["name", state.who.name]]));
   }
-  function named__inst0(__ctx_locale) {
-    return i18n.format(__ctx_locale, "{name}:{count}", /* @__PURE__ */ new Map([["name", state.who__inst0.name], ["count", state.who__inst0.count]]));
+  function named(__ctx_locale) {
+    return i18n.format(__ctx_locale, "{name}:{count}", /* @__PURE__ */ new Map([["name", state.who.name], ["count", state.who.count]]));
   }
-  function computed__inst0(__ctx_locale) {
-    let __spread0 = next__inst0();
+  function computed(__ctx_locale) {
+    let __spread0 = next();
     return i18n.format(__ctx_locale, "{name}:{count}", /* @__PURE__ */ new Map([["name", __spread0.name], ["count", __spread0.count]]));
   }
   var __ctx_locale__inst0 = i18n.defaultLocale();
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
-  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
+  var text3 = document.querySelector('[data-sngl-id="text3"]');
+  var text4 = document.querySelector('[data-sngl-id="text4"]');
+  var text5 = document.querySelector('[data-sngl-id="text5"]');
   function __sngl_init() {
-    __n1.textContent = literal__inst0(__ctx_locale__inst0);
-    __n2.textContent = named__inst0(__ctx_locale__inst0);
-    __n3.textContent = computed__inst0(__ctx_locale__inst0);
-    __n4.textContent = i18n.translate(__ctx_locale__inst0, "Hi {name}", "Hi {name}", /* @__PURE__ */ new Map([["name", "Bo"]]));
-    __n5.textContent = state.inline__inst0;
+    text1.textContent = literal(__ctx_locale__inst0);
+    text2.textContent = named(__ctx_locale__inst0);
+    text3.textContent = computed(__ctx_locale__inst0);
+    text4.textContent = i18n.translate(__ctx_locale__inst0, "Hi {name}", "Hi {name}", /* @__PURE__ */ new Map([["name", "Bo"]]));
+    text5.textContent = state.inline;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:fd0759618920d4db96c1a1dd9a9270e9
+pass sha256:16e3b348b28fb6340efc612bb8aaa9fb
 -- run/kotlin/android --
-pass sha256:f908a851c18ade9b49f9e65287e09723
+pass sha256:ce04f70502faf40b56ac27e4dd49073c
 -- run/none/html --
-pass sha256:44b5c773501ee79cc37b753ad0bc6178
+pass sha256:123a16bea9a3a6956fc5bcd4afb8a0b0

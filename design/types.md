@@ -12,6 +12,23 @@ same fields at equal types, whichever package spelled them (`Type.Equal`):
 program declaring the prop writes the program's. Compared by declaration
 instead, the two never matched.
 
+**A type the lowering declares is named last** (`lower.settleTypes`, the end
+of `SettleNames`). The checker and several passes each make such a name and
+have to agree without asking one another, so it carries a hash
+(`__anon_id_elem_c6a818`) or its arguments (`Box__int`) until nothing more
+will be made. An anonymous struct is then `IdElem`, after its first three
+fields; the only copy of a generic takes the generic's name; anything else is
+its parts joined, `PairString`; and what is taken is numbered. A copied func is
+settled the same way, by `FuncLowering.InstanceOf`. A name the program wrote is
+never changed. The `__merge_` and `__set_` helpers are spelled from the struct
+at emission and called by name, so the calls are renamed with it.
+`testdata/type_names.txtar`.
+
+The record a func hands its `ref` parameters back in has a field per
+parameter, under the parameter's name (`ir.HandedBackName`). `sngl tool
+cgogen` declares the C wrappers' records by the same rule, since Go converts
+one to the other only where the fields match name for name.
+
 **An anonymous struct may name a type parameter**, wherever a type is written:
 `func unwrap[T any](w struct { v T }) T`. Such a struct is declared and
 interned nowhere (`anonStructType`, `ir.IsUninternedAnon`, which is an

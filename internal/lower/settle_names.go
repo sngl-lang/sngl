@@ -32,26 +32,37 @@ func SettleNames(pkg *ir.Package, f Features, opts Options) {
 		names.taken[n] = true
 	}
 	var used bool
-	settle := func(s ir.Symbol, name string, owner *ir.Component, set func(string)) {
-		plain := copySuffix.ReplaceAllString(name, "")
+	settle := func(s ir.Symbol, name, plain string, owner *ir.Component, set func(string)) bool {
 		if plain == name || plain == "" || strings.HasPrefix(plain, "__") ||
 			names.taken[plain] || names.unbound[name] || names.hidden(s, plain) ||
 			names.used[s] != used {
-			return
+			return false
 		}
 		names.taken[plain] = true
 		r.syms[s] = plain
 		r.member(owner, name, plain)
 		set(plain)
+		return true
 	}
 	variable := func(v *ir.Var, owner *ir.Component) {
 		if v.Builtin == "" && v.Foreign.Name == "" {
-			settle(v, v.Name, owner, func(n string) { v.Name = n })
+			settle(v, v.Name, copySuffix.ReplaceAllString(v.Name, ""), owner, func(n string) { v.Name = n })
 		}
 	}
+	expand := settleTypes(pkg, names)
+	generic := genericCopies(pkg)
 	function := func(fn *ir.Func, owner *ir.Component) {
-		if !hostOwned(fn) && !fn.IsTest && (owner != nil || !fn.IsMethod()) {
-			settle(fn, fn.Name, owner, func(n string) { fn.Name = n })
+		if hostOwned(fn) || fn.IsTest || owner == nil && fn.IsMethod() || r.syms[fn] != "" {
+			return
+		}
+		set := func(n string) { fn.Name = n }
+		plain := copySuffix.ReplaceAllString(fn.Name, "")
+		orig := fn.Lowered.InstanceOf
+		switch {
+		case orig == nil:
+			settle(fn, fn.Name, plain, owner, set)
+		case generic[orig] != 1 || !settle(fn, fn.Name, orig.Name, owner, set):
+			settle(fn, fn.Name, oneWordFunc(expand(plain)), owner, set)
 		}
 	}
 	// A copy nothing names is one a target may leave out, so it is given what
@@ -79,6 +90,25 @@ func SettleNames(pkg *ir.Package, f Features, opts Options) {
 		r.rewrite(pkg)
 	}
 	settleNodeIDs(pkg, names)
+}
+
+// genericCopies counts what the build holds of each generic func: its copies,
+// and itself.
+func genericCopies(pkg *ir.Package) map[*ir.Func]int {
+	out := map[*ir.Func]int{}
+	count := func(fns []*ir.Func) {
+		for _, fn := range fns {
+			out[fn]++
+			if orig := fn.Lowered.InstanceOf; orig != nil {
+				out[orig]++
+			}
+		}
+	}
+	count(pkg.Funcs)
+	for _, comp := range pkg.Components {
+		count(comp.Funcs)
+	}
+	return out
 }
 
 var loweredName = regexp.MustCompile(`^(__(?:set)?)n(\d+)(_.*)?$`)

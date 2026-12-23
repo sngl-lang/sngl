@@ -9,8 +9,8 @@ entry's `checked` is that entry as its call site wrote it
 (lower.answerTestRecordRead), not the menu rebuilt in the test.
 testdata/window_menu.sngl is the same program on the interpreter.
 
-deny out/go/fyne/model_test.go `MenuItem__record` -- a read is the entry's own field and a pick a press, so the test rebuilds no entry
-deny out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt `MenuItem__record` -- a read is the entry's own field and a pick a press, so the test rebuilds no entry
+deny out/go/fyne/model_test.go `MenuItemRecord` -- a read is the entry's own field and a pick a press, so the test rebuilds no entry
+deny out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt `MenuItemRecord` -- a read is the entry's own field and a pick a press, so the test rebuilds no entry
 deny out/go/bubbletea/model_test.go `\]\.Checked` -- a pick runs the rebuilt record's handler, but a read of `checked` is the entry's own
 
 -- app.sngl --
@@ -104,12 +104,12 @@ import (
 type Test struct {
 }
 
-type MenuItem__record struct {
+type MenuItemRecord struct {
 	Label    string
 	Disabled bool
 	Checked  bool
 	Group    bool
-	Children []MenuItem__record
+	Children []MenuItemRecord
 	Select   func()
 }
 
@@ -122,10 +122,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	sizes          []string
-	size           string
-	saved          int
-	visible__inst0 bool
+	sizes   []string
+	size    string
+	saved   int
+	visible bool
 
 	width, height int
 }
@@ -145,8 +145,8 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["saved"] {
 		m.saved = 0
 	}
-	if !preset["visible__inst0"] {
-		m.visible__inst0 = true
+	if !preset["visible"] {
+		m.visible = true
 	}
 	return m
 }
@@ -155,51 +155,6 @@ func (m Model) __mount(preset map[string]bool) Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Size() string {
-	return m.size
-}
-
-func (m Model) SetSize(v string) Model {
-	m.size = v
-	return m
-}
-
-type setSizeMsg struct{ value string }
-
-func SetSizeCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSizeMsg{value: v} }
-}
-
-func (m Model) Saved() int {
-	return m.saved
-}
-
-func (m Model) SetSaved(v int) Model {
-	m.saved = v
-	return m
-}
-
-type setSavedMsg struct{ value int }
-
-func SetSavedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setSavedMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -211,22 +166,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSizeMsg:
-		m = m.SetSize(msg.value)
-	case setSavedMsg:
-		m = m.SetSaved(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -237,7 +186,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		contentText := m.size
 		content = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentText).Render(contentText)
 	}
@@ -267,15 +216,15 @@ func TestPickingAnEntryChecksIt(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if !(("Medium" == c.size)) { t.Errorf("assert failed: %s", "(\"Medium\" == c.size)") }
-	[]MenuItem__record{MenuItem__record{Label: "File", Children: []MenuItem__record{MenuItem__record{Label: "Save", Children: []MenuItem__record{}, Select: func() {
+	[]MenuItemRecord{MenuItemRecord{Label: "File", Children: []MenuItemRecord{MenuItemRecord{Label: "Save", Children: []MenuItemRecord{}, Select: func() {
 		c.saved += 1
-	}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
+	}}, MenuItemRecord{Label: "Close", Disabled: true, Children: []MenuItemRecord{}, Select: func() {
 	}}}, Select: func() {
-	}}, MenuItem__record{Label: "Size", Children: slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __src := c.sizes; __out := make([]MenuItem__record, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
+	}}, MenuItemRecord{Label: "Size", Children: slices.Concat(func(_s1 []MenuItemRecord) []MenuItemRecord { if _s1 == nil { return nil }; _out2 := make([]MenuItemRecord, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItemRecord { var _copy5 func(MenuItemRecord) MenuItemRecord; _copy5 = func(_s6 MenuItemRecord) MenuItemRecord { _s6.Children = func(_s7 []MenuItemRecord) []MenuItemRecord { if _s7 == nil { return nil }; _out8 := make([]MenuItemRecord, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItemRecord { __src := c.sizes; __out := make([]MenuItemRecord, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItemRecord { return MenuItemRecord{Label: s, Checked: (s == c.size), Children: []MenuItemRecord{}, Select: func() {
 		c.size = s
 	}} }(__item) }; return __out }())), Select: func() {
 	}}}[1].Select()
-	slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __src := c.sizes; __out := make([]MenuItem__record, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
+	slices.Concat(func(_s1 []MenuItemRecord) []MenuItemRecord { if _s1 == nil { return nil }; _out2 := make([]MenuItemRecord, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItemRecord { var _copy5 func(MenuItemRecord) MenuItemRecord; _copy5 = func(_s6 MenuItemRecord) MenuItemRecord { _s6.Children = func(_s7 []MenuItemRecord) []MenuItemRecord { if _s7 == nil { return nil }; _out8 := make([]MenuItemRecord, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItemRecord { __src := c.sizes; __out := make([]MenuItemRecord, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItemRecord { return MenuItemRecord{Label: s, Checked: (s == c.size), Children: []MenuItemRecord{}, Select: func() {
 		c.size = s
 	}} }(__item) }; return __out }()))[2].Select()
 	if !((c.size == "Large")) { t.Errorf("assert failed: %s", "(c.size == \"Large\")") }
@@ -286,17 +235,17 @@ func TestAnEntryRunsItsHandler(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	[]MenuItem__record{MenuItem__record{Label: "File", Children: []MenuItem__record{MenuItem__record{Label: "Save", Children: []MenuItem__record{}, Select: func() {
+	[]MenuItemRecord{MenuItemRecord{Label: "File", Children: []MenuItemRecord{MenuItemRecord{Label: "Save", Children: []MenuItemRecord{}, Select: func() {
 		c.saved += 1
-	}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
+	}}, MenuItemRecord{Label: "Close", Disabled: true, Children: []MenuItemRecord{}, Select: func() {
 	}}}, Select: func() {
-	}}, MenuItem__record{Label: "Size", Children: slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __src := c.sizes; __out := make([]MenuItem__record, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
+	}}, MenuItemRecord{Label: "Size", Children: slices.Concat(func(_s1 []MenuItemRecord) []MenuItemRecord { if _s1 == nil { return nil }; _out2 := make([]MenuItemRecord, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItemRecord { var _copy5 func(MenuItemRecord) MenuItemRecord; _copy5 = func(_s6 MenuItemRecord) MenuItemRecord { _s6.Children = func(_s7 []MenuItemRecord) []MenuItemRecord { if _s7 == nil { return nil }; _out8 := make([]MenuItemRecord, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItemRecord { __src := c.sizes; __out := make([]MenuItemRecord, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItemRecord { return MenuItemRecord{Label: s, Checked: (s == c.size), Children: []MenuItemRecord{}, Select: func() {
 		c.size = s
 	}} }(__item) }; return __out }())), Select: func() {
 	}}}[0].Select()
-	[]MenuItem__record{MenuItem__record{Label: "Save", Children: []MenuItem__record{}, Select: func() {
+	[]MenuItemRecord{MenuItemRecord{Label: "Save", Children: []MenuItemRecord{}, Select: func() {
 		c.saved += 1
-	}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
+	}}, MenuItemRecord{Label: "Close", Disabled: true, Children: []MenuItemRecord{}, Select: func() {
 	}}}[0].Select()
 	if !((c.saved == 1)) { t.Errorf("assert failed: %s", "(c.saved == 1)") }
 }
@@ -335,12 +284,12 @@ var sizes []string = []string{"Small", "Medium", "Large"}
 type Test struct {
 }
 
-type MenuItem__record struct {
+type MenuItemRecord struct {
 	Label    string
 	Disabled bool
 	Checked  bool
 	Group    bool
-	Children []MenuItem__record
+	Children []MenuItemRecord
 	Select   func()
 }
 
@@ -349,7 +298,7 @@ type Model struct {
 	sizes          []string
 	size           string
 	saved          int
-	visible__inst0 bool
+	visible        bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
 	__rendering0   bool
@@ -380,8 +329,8 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["saved"] {
 		m.saved = 0
 	}
-	if !preset["visible__inst0"] {
-		m.visible__inst0 = true
+	if !preset["visible"] {
+		m.visible = true
 	}
 	if !preset["__slot0"] {
 		m.__slot0 = nil
@@ -397,13 +346,13 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func MenuEntries(items []MenuItem__record) []MenuItem__record {
-	out := []MenuItem__record{}
+func menuEntries(items []MenuItemRecord) []MenuItemRecord {
+	out := []MenuItemRecord{}
 	for _, it := range items {
 		if it.Group {
-			out = slices.Concat(out, MenuEntries(it.Children))
+			out = slices.Concat(out, menuEntries(it.Children))
 		} else {
-			out = slices.Concat(out, []MenuItem__record{it})
+			out = slices.Concat(out, []MenuItemRecord{it})
 		}
 	}
 	return out
@@ -428,16 +377,16 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				m.__copies_main__menu = nil
 				m.__copies_main__menu__children = nil
-				for i, it := range []MenuItem__record{{Label: "File", Children: []MenuItem__record{{Label: "Save", Children: []MenuItem__record{}, Select: func() {
+				for i, it := range []MenuItemRecord{{Label: "File", Children: []MenuItemRecord{{Label: "Save", Children: []MenuItemRecord{}, Select: func() {
 					m.saved += 1
-				}}, {Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
+				}}, {Label: "Close", Disabled: true, Children: []MenuItemRecord{}, Select: func() {
 				}}}, Select: func() {
-				}}, {Label: "Size", Children: slices.Concat(func() []MenuItem__record {
+				}}, {Label: "Size", Children: slices.Concat(func() []MenuItemRecord {
 					__src := m.sizes
-					__out := make([]MenuItem__record, len(__src))
+					__out := make([]MenuItemRecord, len(__src))
 					for __i, __item := range __src {
-						__out[__i] = func(s string) MenuItem__record {
-							return MenuItem__record{Label: s, Checked: s == m.size, Children: []MenuItem__record{}, Select: func() {
+						__out[__i] = func(s string) MenuItemRecord {
+							return MenuItemRecord{Label: s, Checked: s == m.size, Children: []MenuItemRecord{}, Select: func() {
 								m.size = s
 								m.shown.SetText(m.size)
 								m.__renderSlot0(m.main.Container)
@@ -466,15 +415,15 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						m.main__menu__children.OnSelect = func() {
 							sub.Select()
 						}
-						for _, g := range MenuEntries(sub.Children) {
-							__n0 := fynelayout.NewMenuEntry()
-							__n0.SetLabel(g.Label)
-							__n0.SetDisabled(g.Disabled)
-							__n0.SetChecked(g.Checked)
-							__n0.OnSelect = func() {
+						for _, g := range menuEntries(sub.Children) {
+							menuEntry1 := fynelayout.NewMenuEntry()
+							menuEntry1.SetLabel(g.Label)
+							menuEntry1.SetDisabled(g.Disabled)
+							menuEntry1.SetChecked(g.Checked)
+							menuEntry1.OnSelect = func() {
 								g.Select()
 							}
-							m.main__menu__children.Add(__n0)
+							m.main__menu__children.Add(menuEntry1)
 						}
 						m.main__menu.Add(m.main__menu__children)
 					}
@@ -490,8 +439,8 @@ func (m *Model) main_closed_handler() {
 }
 
 func (m *Model) main_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.main.SetVisible(m.visible__inst0)
+	m.visible = __visible
+	m.main.SetVisible(m.visible)
 }
 
 // mainClosed invokes the OnClosed callback on the #main widget; for tests.
@@ -568,35 +517,11 @@ func (m *Model) __list_main__menu__children(key string, w *fynelayout.MenuEntry)
 	m.__copies_main__menu__children[key] = w
 }
 
-func (m *Model) Size() string {
-	return m.size
-}
-
-func (m *Model) SetSize(v string) {
-	m.size = v
-}
-
-func (m *Model) Saved() int {
-	return m.saved
-}
-
-func (m *Model) SetSaved(v int) {
-	m.saved = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.main = fynelayout.NewToplevel()
 	m.main.SetTitle("Sizes")
-	m.main.SetVisible(m.visible__inst0)
+	m.main.SetVisible(m.visible)
 	m.main.OnClosed = m.main_closed_handler
 	m.main.OnVisible = m.main_visible_handler
 	m.shown = widget.NewLabel("")
@@ -689,35 +614,35 @@ func snglOptEq[T comparable](p *T, v T) bool {
 type Test struct {
 }
 
-type MenuItem__record struct {
+type MenuItemRecord struct {
 	Label    string
 	Disabled bool
 	Checked  bool
 	Group    bool
-	Children []MenuItem__record
+	Children []MenuItemRecord
 	Select   func()
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _storeFind__result struct {
+type StoreFindResult struct {
 	Result bool
-	Out2   int
+	At     int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 type _NamedKey struct {
@@ -884,7 +809,7 @@ type snglState struct {
 	_started       bool
 	size           string
 	saved          int
-	visible__inst0 bool
+	visible        bool
 	__slot0        []cgo.Widget
 	__anchor0      cgo.Widget
 	__rendering0   bool
@@ -1227,13 +1152,13 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GtkWindowPresent(win)
 }
 
-func MenuEntries(items []MenuItem__record) []MenuItem__record {
-	out := []MenuItem__record{}
+func menuEntries(items []MenuItemRecord) []MenuItemRecord {
+	out := []MenuItemRecord{}
 	for _, it := range items {
 		if it.Group {
-			out = slices.Concat(out, MenuEntries(it.Children))
+			out = slices.Concat(out, menuEntries(it.Children))
 		} else {
-			out = slices.Concat(out, []MenuItem__record{it})
+			out = slices.Concat(out, []MenuItemRecord{it})
 		}
 	}
 	return out
@@ -1307,9 +1232,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -1621,8 +1546,8 @@ func _windowRemove(box cgo.Widget, child cgo.Widget) bool {
 	ws := cgo.DataStore(cgo.Object(unsafe.Pointer(box)), "sngl-windows")
 	if ws != nil {
 		var at int = 0
-		__ref0 := _storeFind__result(cgo.GListStoreFind(*ws, cgo.Pointer(child), at))
-		at = __ref0.Out2
+		__ref0 := StoreFindResult(cgo.GListStoreFind(*ws, cgo.Pointer(child), at))
+		at = __ref0.At
 		if __ref0.Result {
 			_appDetach(child)
 			cgo.GListStoreRemove(*ws, at)
@@ -2927,9 +2852,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -3145,11 +3070,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -3430,9 +3355,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -3456,9 +3381,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -3489,9 +3414,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -3567,9 +3492,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -3616,9 +3541,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -3757,16 +3682,16 @@ func __renderSlot0(parent cgo.Widget) {
 				__place0_prev := m.__slot0
 				var __place0_i int = 0
 				m.__slot0 = []cgo.Widget{}
-				for _, it := range []MenuItem__record{{Label: "File", Children: []MenuItem__record{{Label: "Save", Children: []MenuItem__record{}, Select: func() {
+				for _, it := range []MenuItemRecord{{Label: "File", Children: []MenuItemRecord{{Label: "Save", Children: []MenuItemRecord{}, Select: func() {
 					m.saved += 1
-				}}, {Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
+				}}, {Label: "Close", Disabled: true, Children: []MenuItemRecord{}, Select: func() {
 				}}}, Select: func() {
-				}}, {Label: "Size", Children: slices.Concat(func() []MenuItem__record {
+				}}, {Label: "Size", Children: slices.Concat(func() []MenuItemRecord {
 					__src := sizes
-					__out := make([]MenuItem__record, len(__src))
+					__out := make([]MenuItemRecord, len(__src))
 					for __i, __item := range __src {
-						__out[__i] = func(s string) MenuItem__record {
-							return MenuItem__record{Label: s, Checked: s == m.size, Children: []MenuItem__record{}, Select: func() {
+						__out[__i] = func(s string) MenuItemRecord {
+							return MenuItemRecord{Label: s, Checked: s == m.size, Children: []MenuItemRecord{}, Select: func() {
 								m.size = s
 								cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.shown)), m.size)
 								__renderSlot0(m.main__r0)
@@ -3776,47 +3701,47 @@ func __renderSlot0(parent cgo.Widget) {
 					return __out
 				}()), Select: func() {
 				}}} {
-					__n0 := _rtMenuEntryNew()
-					_rtMenuEntrySetLabel(__n0, it.Label)
-					_rtMenuEntrySetDisabled(__n0, it.Disabled)
-					_rtMenuEntrySetChecked(__n0, it.Checked)
-					_rtMenuEntrySetGroup(__n0, it.Group)
-					_rtMenuEntryOnSelect(__n0, func() {
+					menuEntry1 := _rtMenuEntryNew()
+					_rtMenuEntrySetLabel(menuEntry1, it.Label)
+					_rtMenuEntrySetDisabled(menuEntry1, it.Disabled)
+					_rtMenuEntrySetChecked(menuEntry1, it.Checked)
+					_rtMenuEntrySetGroup(menuEntry1, it.Group)
+					_rtMenuEntryOnSelect(menuEntry1, func() {
 						it.Select()
 					})
 					for _, sub := range it.Children {
-						__n1 := _rtMenuEntryNew()
-						_rtMenuEntrySetLabel(__n1, sub.Label)
-						_rtMenuEntrySetDisabled(__n1, sub.Disabled)
-						_rtMenuEntrySetChecked(__n1, sub.Checked)
-						_rtMenuEntrySetGroup(__n1, sub.Group)
-						_rtMenuEntryOnSelect(__n1, func() {
+						menuEntry2 := _rtMenuEntryNew()
+						_rtMenuEntrySetLabel(menuEntry2, sub.Label)
+						_rtMenuEntrySetDisabled(menuEntry2, sub.Disabled)
+						_rtMenuEntrySetChecked(menuEntry2, sub.Checked)
+						_rtMenuEntrySetGroup(menuEntry2, sub.Group)
+						_rtMenuEntryOnSelect(menuEntry2, func() {
 							sub.Select()
 						})
-						for _, g := range MenuEntries(sub.Children) {
-							__n2 := _rtMenuEntryNew()
-							_rtMenuEntrySetLabel(__n2, g.Label)
-							_rtMenuEntrySetDisabled(__n2, g.Disabled)
-							_rtMenuEntrySetChecked(__n2, g.Checked)
-							_rtMenuEntryOnSelect(__n2, func() {
+						for _, g := range menuEntries(sub.Children) {
+							menuEntry3 := _rtMenuEntryNew()
+							_rtMenuEntrySetLabel(menuEntry3, g.Label)
+							_rtMenuEntrySetDisabled(menuEntry3, g.Disabled)
+							_rtMenuEntrySetChecked(menuEntry3, g.Checked)
+							_rtMenuEntryOnSelect(menuEntry3, func() {
 								g.Select()
 							})
-							_rtBoxAppend(__n1, __n2)
+							_rtBoxAppend(menuEntry2, menuEntry3)
 						}
-						_rtBoxAppend(__n0, __n1)
+						_rtBoxAppend(menuEntry1, menuEntry2)
 					}
 					__place0_i_ref0 := snglSome(m.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n0) {
+					if snglOptEq(__place0_i_ref0, menuEntry1) {
 						__place0_i = __place0_i + 1
 					} else if __place0_i_ref0 == nil {
-						_rtBoxAppend(parent, __n0)
+						_rtBoxAppend(parent, menuEntry1)
 					} else {
-						_rtBoxInsertBefore(parent, *__place0_i_ref0, __n0)
+						_rtBoxInsertBefore(parent, *__place0_i_ref0, menuEntry1)
 					}
-					m.__slot0 = append(m.__slot0, __n0)
+					m.__slot0 = append(m.__slot0, menuEntry1)
 				}
 				for _, __place0_prev_e := range __place0_prev {
 					if slices.Index(m.__slot0, __place0_prev_e) < 0 {
@@ -3833,9 +3758,9 @@ func __wrote_size() {
 	__renderSlot0(m.main__r0)
 }
 
-func Main__r0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
+func main__r0_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.main__r0, m.visible)
 }
 
 func snglInit() {
@@ -3847,7 +3772,7 @@ func snglInit() {
 	m._started = false
 	m.size = "Medium"
 	m.saved = 0
-	m.visible__inst0 = true
+	m.visible = true
 	m.__slot0 = []cgo.Widget{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
@@ -3856,8 +3781,8 @@ func snglInit() {
 func snglBuild() {
 	m.main__r0 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.main__r0, "Sizes")
-	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
-	_rtToplevelOnVisible(m.main__r0, Main__r0_visible_handler)
+	_rtToplevelSetVisible(m.main__r0, m.visible)
+	_rtToplevelOnVisible(m.main__r0, main__r0_visible_handler)
 	m.shown = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.shown)), m.size)
 	_applyLook(m.shown, Look{})
@@ -3957,18 +3882,18 @@ class Test {
     override fun toString() = "Test()"
 }
 
-data class MenuItem__record(
+data class MenuItemRecord(
     var label: String = "",
     var disabled: Boolean = false,
     var checked: Boolean = false,
     var group: Boolean = false,
-    var children: List<MenuItem__record> = listOf(),
+    var children: List<MenuItemRecord> = listOf(),
     var select: () -> Unit = {  -> }
 )
 
 data class MenuSection(
     var label: String = "",
-    var entries: List<MenuItem__record> = listOf()
+    var entries: List<MenuItemRecord> = listOf()
 )
 
 val sizes: List<String> = listOf("Small", "Medium", "Large")
@@ -3979,13 +3904,13 @@ val SnglCopy = SemanticsPropertyKey<String>("SnglCopy")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var size by mutableStateOf(__snglPre(__pre, "size") { "Medium" })
     var saved by mutableStateOf(__snglPre(__pre, "saved") { 0 })
-    var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
+    var visible by mutableStateOf(__snglPre(__pre, "visible") { true })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -4003,8 +3928,8 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-    if (state.visible__inst0) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -4015,11 +3940,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
         SnglAppBar(title = "Sizes", canGoBack = false, upTag = "main__back", onUp = {
         }, icon = null, actions = {
-            for ((i, it) in listOf(MenuItem__record(label = "File", children = listOf(MenuItem__record(label = "Save", children = listOf<MenuItem__record>(), select = {  ->
+            for ((i, it) in listOf(MenuItemRecord(label = "File", children = listOf(MenuItemRecord(label = "Save", children = listOf<MenuItemRecord>(), select = {  ->
     state.saved += 1
-}), MenuItem__record(label = "Close", disabled = true, children = listOf<MenuItem__record>(), select = {  ->
+}), MenuItemRecord(label = "Close", disabled = true, children = listOf<MenuItemRecord>(), select = {  ->
 })), select = {  ->
-}), MenuItem__record(label = "Size", children = listOf(*sizes.map({ s: String -> MenuItem__record(label = s, checked = (s == state.size), children = listOf<MenuItem__record>(), select = {  ->
+}), MenuItemRecord(label = "Size", children = listOf(*sizes.map({ s: String -> MenuItemRecord(label = s, checked = (s == state.size), children = listOf<MenuItemRecord>(), select = {  ->
     state.size = s
 }) }).toTypedArray()), select = {  ->
 })).withIndex()) {
@@ -4077,8 +4002,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     }
 }
 
-fun menuEntries(items: List<MenuItem__record>): List<MenuItem__record> {
-    var out = mutableListOf<MenuItem__record>()
+fun menuEntries(items: List<MenuItemRecord>): List<MenuItemRecord> {
+    var out = mutableListOf<MenuItemRecord>()
     for (it in items) {
     	if (it.group) {
     		out = (listOf(*out.toTypedArray(), *menuEntries(it.children).toTypedArray())).toMutableList()
@@ -4089,14 +4014,14 @@ fun menuEntries(items: List<MenuItem__record>): List<MenuItem__record> {
     return out
 }
 
-fun menuSections(items: List<MenuItem__record>): List<MenuSection> {
+fun menuSections(items: List<MenuItemRecord>): List<MenuSection> {
     var out = mutableListOf<MenuSection>()
-    var run = mutableListOf<MenuItem__record>()
+    var run = mutableListOf<MenuItemRecord>()
     for (it in items) {
     	if (it.group) {
     		if ((run.size > 0)) {
     			out = (listOf(*out.toTypedArray(), MenuSection(entries = run))).toMutableList()
-    			run = (listOf<MenuItem__record>()).toMutableList()
+    			run = (listOf<MenuItemRecord>()).toMutableList()
     		}
     		var entries = menuEntries(it.children)
     		if ((entries.size > 0)) {
@@ -4112,7 +4037,7 @@ fun menuSections(items: List<MenuItem__record>): List<MenuSection> {
     return out
 }
 
-fun menuDividerBefore(items: List<MenuItem__record>, k: Int): Boolean {
+fun menuDividerBefore(items: List<MenuItemRecord>, k: Int): Boolean {
     if (!_drawsEntries(items[k])) {
     	return false
     }
@@ -4125,7 +4050,7 @@ fun menuDividerBefore(items: List<MenuItem__record>, k: Int): Boolean {
     return ((last >= 0) && (items[k].group || items[last].group))
 }
 
-fun _drawsEntries(it: MenuItem__record): Boolean = (!it.group || (menuEntries(it.children).size > 0))
+fun _drawsEntries(it: MenuItemRecord): Boolean = (!it.group || (menuEntries(it.children).size > 0))
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 
@@ -4469,7 +4394,7 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { sizes });
   }
-  var state = { size: "Medium", saved: 0, visible__inst0: true };
+  var state = { size: "Medium", saved: 0, visible: true };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.main__menu__itemsClick = () => document.querySelector('[data-sngl-id="main__menu__items"]').click();
@@ -4557,63 +4482,63 @@ window.__sngl_boot = () => {
           } }].entries()) {
             if (it.group) {
               for (const top of menuEntries(it.children)) {
-                let __n0 = document.createElement("details");
-                __n0.setAttribute("style", "position:relative");
-                let __n1 = document.createElement("summary");
-                __n1.textContent = top.label;
-                __n1.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
-                __n1.setAttribute("role", "menuitem");
-                __n1.addEventListener("click", () => {
+                let menubarEntry1 = document.createElement("details");
+                menubarEntry1.setAttribute("style", "position:relative");
+                let summary1 = document.createElement("summary");
+                summary1.textContent = top.label;
+                summary1.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+                summary1.setAttribute("role", "menuitem");
+                summary1.addEventListener("click", () => {
                   top.select();
                 });
-                __n0.appendChild(__n1);
+                menubarEntry1.appendChild(summary1);
                 if (menuEntries(top.children).length > 0) {
-                  let __n2 = document.createElement("div");
-                  __n2.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
-                  __n2.setAttribute("role", "menu");
+                  let div1 = document.createElement("div");
+                  div1.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                  div1.setAttribute("role", "menu");
                   for (const [k, t] of menuSections(top.children).entries()) {
                     if (k > 0) {
-                      let __n3 = document.createElement("hr");
-                      __n3.setAttribute("role", "separator");
-                      __n3.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
-                      __n2.appendChild(__n3);
+                      let menuSectionHead1 = document.createElement("hr");
+                      menuSectionHead1.setAttribute("role", "separator");
+                      menuSectionHead1.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                      div1.appendChild(menuSectionHead1);
                     }
                     if (t.label !== "") {
-                      let __n4 = document.createElement("div");
-                      __n4.setAttribute("role", "presentation");
-                      __n4.textContent = t.label;
-                      __n4.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
-                      __n2.appendChild(__n4);
+                      let div2 = document.createElement("div");
+                      div2.setAttribute("role", "presentation");
+                      div2.textContent = t.label;
+                      div2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                      div1.appendChild(div2);
                     }
                     for (const sub of t.entries) {
-                      let __n5 = document.createElement("button");
-                      __n5.setAttribute("role", "menuitemcheckbox");
-                      __n5.setAttribute("aria-checked", sub.checked ? "true" : "false");
-                      __n5.disabled = sub.disabled;
-                      __n5.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
-                      __n5.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                      __n5.addEventListener("click", () => {
+                      let button1 = document.createElement("button");
+                      button1.setAttribute("role", "menuitemcheckbox");
+                      button1.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                      button1.disabled = sub.disabled;
+                      button1.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                      button1.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                      button1.addEventListener("click", () => {
                         sub.select();
                       });
-                      __n2.appendChild(__n5);
+                      div1.appendChild(button1);
                     }
                   }
-                  __n0.appendChild(__n2);
+                  menubarEntry1.appendChild(div1);
                 }
                 let __place0_i_ref0 = null;
                 if (__place0_i < __place0_prev.length) {
                   __place0_i_ref0 = __place0_prev[__place0_i];
                 }
-                if (__place0_i_ref0 === __n0) {
+                if (__place0_i_ref0 === menubarEntry1) {
                   __place0_i = __place0_i + 1;
                 } else {
-                  parent.insertBefore(__n0, __place0_i_ref0);
+                  parent.insertBefore(menubarEntry1, __place0_i_ref0);
                 }
-                __slot0.push(__n0);
+                __slot0.push(menubarEntry1);
               }
             } else {
-              let __n6 = document.createElement("details");
-              __n6.setAttribute("style", "position:relative");
+              let details1 = document.createElement("details");
+              details1.setAttribute("style", "position:relative");
               let main__menu__items = document.createElement("summary");
               main__menu__items.setAttribute("data-sngl-id", "main__menu__items");
               main__menu__items.textContent = it.label;
@@ -4623,51 +4548,51 @@ window.__sngl_boot = () => {
               main__menu__items.addEventListener("click", () => {
                 it.select();
               });
-              __n6.appendChild(main__menu__items);
+              details1.appendChild(main__menu__items);
               if (menuEntries(it.children).length > 0) {
-                let __n7 = document.createElement("div");
-                __n7.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
-                __n7.setAttribute("role", "menu");
+                let div3 = document.createElement("div");
+                div3.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                div3.setAttribute("role", "menu");
                 for (const [j, sub] of it.children.entries()) {
                   if (menuDividerBefore(it.children, j)) {
-                    let __n8 = document.createElement("hr");
-                    __n8.setAttribute("role", "separator");
-                    __n8.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
-                    __n7.appendChild(__n8);
+                    let menuSectionHead2 = document.createElement("hr");
+                    menuSectionHead2.setAttribute("role", "separator");
+                    menuSectionHead2.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                    div3.appendChild(menuSectionHead2);
                   }
                   if ((sub.group && menuEntries(sub.children).length > 0 ? sub.label : "") !== "") {
-                    let __n9 = document.createElement("div");
-                    __n9.setAttribute("role", "presentation");
-                    __n9.textContent = sub.group && menuEntries(sub.children).length > 0 ? sub.label : "";
-                    __n9.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
-                    __n7.appendChild(__n9);
+                    let div4 = document.createElement("div");
+                    div4.setAttribute("role", "presentation");
+                    div4.textContent = sub.group && menuEntries(sub.children).length > 0 ? sub.label : "";
+                    div4.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                    div3.appendChild(div4);
                   }
                   if (sub.group) {
                     for (const [m, g] of sub.children.entries()) {
                       if (g.group) {
                         for (const h of menuEntries(g.children)) {
-                          let __n10 = document.createElement("button");
-                          __n10.setAttribute("role", "menuitemcheckbox");
-                          __n10.setAttribute("aria-checked", h.checked ? "true" : "false");
-                          __n10.disabled = h.disabled;
-                          __n10.textContent = h.checked ? "\u2713 " + h.label : h.label;
-                          __n10.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                          __n10.addEventListener("click", () => {
+                          let button2 = document.createElement("button");
+                          button2.setAttribute("role", "menuitemcheckbox");
+                          button2.setAttribute("aria-checked", h.checked ? "true" : "false");
+                          button2.disabled = h.disabled;
+                          button2.textContent = h.checked ? "\u2713 " + h.label : h.label;
+                          button2.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                          button2.addEventListener("click", () => {
                             h.select();
                           });
-                          __n7.appendChild(__n10);
+                          div3.appendChild(button2);
                         }
                       } else {
-                        let __n11 = document.createElement("button");
-                        __n11.setAttribute("role", "menuitemcheckbox");
-                        __n11.setAttribute("aria-checked", g.checked ? "true" : "false");
-                        __n11.disabled = g.disabled;
-                        __n11.textContent = g.checked ? "\u2713 " + g.label : g.label;
-                        __n11.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                        __n11.addEventListener("click", () => {
+                        let button3 = document.createElement("button");
+                        button3.setAttribute("role", "menuitemcheckbox");
+                        button3.setAttribute("aria-checked", g.checked ? "true" : "false");
+                        button3.disabled = g.disabled;
+                        button3.textContent = g.checked ? "\u2713 " + g.label : g.label;
+                        button3.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                        button3.addEventListener("click", () => {
                           g.select();
                         });
-                        __n7.appendChild(__n11);
+                        div3.appendChild(button3);
                       }
                     }
                   } else {
@@ -4682,21 +4607,21 @@ window.__sngl_boot = () => {
                     main__menu__items__children.addEventListener("click", () => {
                       sub.select();
                     });
-                    __n7.appendChild(main__menu__items__children);
+                    div3.appendChild(main__menu__items__children);
                   }
                 }
-                __n6.appendChild(__n7);
+                details1.appendChild(div3);
               }
               let __place0_i_ref1 = null;
               if (__place0_i < __place0_prev.length) {
                 __place0_i_ref1 = __place0_prev[__place0_i];
               }
-              if (__place0_i_ref1 === __n6) {
+              if (__place0_i_ref1 === details1) {
                 __place0_i = __place0_i + 1;
               } else {
-                parent.insertBefore(__n6, __place0_i_ref1);
+                parent.insertBefore(details1, __place0_i_ref1);
               }
-              __slot0.push(__n6);
+              __slot0.push(details1);
             }
           }
           for (const __place0_prev_e of __place0_prev) {
@@ -4722,12 +4647,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:62692c7c443cb05394e8903ea266e263
+pass sha256:49bb7c6d632db72995ec40b15b21b78c
 -- run/go/fyne --
-pass sha256:d83d04bab7fac41f92b88160550930b0
+pass sha256:f559b494594b880ce727b8facc68e6b2
 -- run/go/gtk4 --
-pass sha256:dc29f5a3e685ffb4c5b6698348ea012b
+pass sha256:75d91b4b25388f5cf7f45599729e3c52
 -- run/kotlin/android --
-pass sha256:c978f95d36ee3abde1a6c5b8266903c2
+pass sha256:6becffdc547707689965ff32331dbb07
 -- run/none/html --
-pass sha256:a8e3be7dec7c9dbee397aa4d5a278280
+pass sha256:b11aa2b8ec83bbe6062a83d32b734bd1

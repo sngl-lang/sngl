@@ -6,7 +6,7 @@ last unreachable.
 
 deny out/go/bubbletea/model.go `Editing: m\.__focusID == 0 \|\| m\.__focusID == 0` -- each stop is asked once
 deny out/go/bubbletea/model.go `\(true && m\.on\) && m\.on` -- the gate is anded once
-deny out/go/bubbletea/model.go `return Result__list_string\{tag: 0, Ok: \[\]string\{\}\}` -- nothing follows the switch every arm of which returns
+deny out/go/bubbletea/model.go `return ResultListString\{tag: 0, Ok: \[\]string\{\}\}` -- nothing follows the switch every arm of which returns
 
 targets bubbletea
 
@@ -54,13 +54,13 @@ import (
 	"time"
 )
 
-type Result__string struct {
+type ResultString struct {
 	tag    int
 	Ok     string
 	Failed Failure
 }
 
-type Result__list_string struct {
+type ResultListString struct {
 	tag    int
 	Ok     []string
 	Failed Failure
@@ -81,15 +81,15 @@ type KeyPress struct {
 	Editing bool
 }
 
-type __anon_e3b0c4 struct {
+type Empty struct {
 }
 
-type __anon_sep__item_831fa3 struct {
+type SepItem struct {
 	Sep   string
-	_item __anon_e3b0c4
+	_item Empty
 }
 
-type __anon_id_elem_c6a818 struct {
+type IdElem struct {
 	Id   string
 	Elem string
 }
@@ -122,8 +122,8 @@ type modelState struct {
 	on                  bool
 	names               []string
 	n                   int
-	value__inst0        map[string]string
-	visible__inst0      bool
+	value               map[string]string
+	visible             bool
 	__effect0_live      []string
 	__effect0_desired   []string
 	__effect0_paths     []string
@@ -156,8 +156,8 @@ func New() Model {
 	m.on = true
 	m.names = []string{"a", "b"}
 	m.n = 0
-	m.value__inst0 = map[string]string{}
-	m.visible__inst0 = true
+	m.value = map[string]string{}
+	m.visible = true
 	m.__effect0_live = []string{}
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
@@ -199,18 +199,18 @@ func (m *Model) resizeWidgets() {
 	}
 }
 
-func Pick(r Result__string) Result__list_string {
+func pick(r ResultString) ResultListString {
 	switch {
 	case r.tag == 1:
 		got := r.Failed
-		return Result__list_string{tag: 1, Failed: got}
+		return ResultListString{tag: 1, Failed: got}
 	default:
 		got := r.Ok
-		return Result__list_string{tag: 0, Ok: []string{got}}
+		return ResultListString{tag: 0, Ok: []string{got}}
 	}
 }
 
-func __option_format__option_list_string(this *[]string, none string, _item __anon_sep__item_831fa3) string {
+func __option_format__option_list_string(this *[]string, none string, _item SepItem) string {
 	var __lt0 string
 	if this == nil {
 		__lt0 = none
@@ -220,7 +220,7 @@ func __option_format__option_list_string(this *[]string, none string, _item __an
 	return __lt0
 }
 
-func __list_format__list_string(this []string, sep string, _item __anon_e3b0c4) string {
+func __list_format__list_string(this []string, sep string, _item Empty) string {
 	__list0 := []string{}
 	for _, __item0 := range this {
 		__list0 = append(__list0, __item0)
@@ -228,9 +228,9 @@ func __list_format__list_string(this []string, sep string, _item __anon_e3b0c4) 
 	return strings.Join(__list0, sep)
 }
 
-func __identified0(__xs []string) []__anon_id_elem_c6a818 {
+func __identified0(__xs []string) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_c6a818{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
 		var __n int = __seen[__id]
@@ -238,7 +238,7 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
@@ -261,7 +261,7 @@ func (m *Model) __effect0_enter() {
 		m.__effect0_pathAt[name.Id] = len(m.__effect0_paths)
 		m.__effect0_paths = append(m.__effect0_paths, name.Id)
 		if __effect0_fresh {
-			m.value__inst0[name.Id] = name.Elem
+			m.value[name.Id] = name.Elem
 		}
 		m.__effect0_desired = append(m.__effect0_desired, name.Id)
 	}
@@ -357,81 +357,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) On() bool {
-	return m.on
-}
-
-func (m Model) SetOn(v bool) Model {
-	m.on = v
-	return m
-}
-
-type setOnMsg struct{ value bool }
-
-func SetOnCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOnMsg{value: v} }
-}
-
-func (m Model) Names() []string {
-	return m.names
-}
-
-func (m Model) SetNames(v []string) Model {
-	m.names = v
-	return m
-}
-
-type setNamesMsg struct{ value []string }
-
-func SetNamesCmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setNamesMsg{value: v} }
-}
-
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) Value__inst0() map[string]string {
-	return m.value__inst0
-}
-
-func (m Model) SetValue__inst0(v map[string]string) Model {
-	m.value__inst0 = v
-	return m
-}
-
-type setValue__inst0Msg struct{ value map[string]string }
-
-func SetValue__inst0Cmd(v map[string]string) tea.Cmd {
-	return func() tea.Msg { return setValue__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	var cmds []tea.Cmd
 	cmds = append(cmds, m.__timer0Sync()...)
@@ -454,16 +379,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	}
 	switch msg := msg.(type) {
-	case setOnMsg:
-		m = m.SetOn(msg.value)
-	case setNamesMsg:
-		m = m.SetNames(msg.value)
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setValue__inst0Msg:
-		m = m.SetValue__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case timerTickMsg0:
 		if m.__timer0[msg.key] == msg.gen && (true && m.on) {
 			m.n = m.n + 1
@@ -482,10 +397,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -532,7 +447,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				__focusPos0++
 				if m.__focusLoop0_cursor == __focusPos0 {
 					__key := name.Id
-					w := m.widget1Copy(name.Id, m.value__inst0[name.Id])
+					w := m.widget1Copy(name.Id, m.value[name.Id])
 					w.Focus()
 					__prev := w.Value()
 					w, cmd = w.Update(msg)
@@ -540,7 +455,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.widget1[__key] = w
 					if __v := w.Value(); __v != __prev {
 						__value := __v
-						m.value__inst0[name.Id] = __value
+						m.value[name.Id] = __value
 					}
 					return
 				}
@@ -722,7 +637,7 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		var part0Parts []string
 		var part0Part_0 string
 		__focusPos0 := 0
@@ -734,7 +649,7 @@ func (m Model) View() tea.View {
 			__focusPos0++
 			part0Part_0Items = append(part0Part_0Items, part0Part_0Item_0)
 			var part0Part_0Item_1 string
-			part0Part_0Item_1 = m.widget1Copy(name.Id, m.value__inst0[name.Id]).View()
+			part0Part_0Item_1 = m.widget1Copy(name.Id, m.value[name.Id]).View()
 			part0Part_0Item_1 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: false, key: tea.KeyPressMsg{}}, part0Part_0Item_1)
 			__focusPos0++
 			part0Part_0Items = append(part0Part_0Items, part0Part_0Item_1)
@@ -762,12 +677,12 @@ func (m Model) View() tea.View {
 		part0Part_2 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0Part_2)
 		part0Parts = append(part0Parts, part0Part_2)
 		var part0Part_3 string
-		part0Part_3Text := fmt.Sprint(m.n) + " " + __option_format__option_list_string(func(e Result__list_string) *[]string {
+		part0Part_3Text := fmt.Sprint(m.n) + " " + __option_format__option_list_string(func(e ResultListString) *[]string {
 			if e.tag == 0 {
 				return &e.Ok
 			}
 			return nil
-		}(Pick(Result__string{tag: 0, Ok: "a"})), "", __anon_sep__item_831fa3{Sep: ", "})
+		}(pick(ResultString{tag: 0, Ok: "a"})), "", SepItem{Sep: ", "})
 		part0Part_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_3Text).Render(part0Part_3Text)
 		part0Parts = append(part0Parts, part0Part_3)
 		part0 = tui.Spaced(false, lipgloss.Left, 0, part0Parts...)
@@ -790,4 +705,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:914713566b5cbd7544985127b1bd79f4
+pass sha256:e2a472eb973d15dfb88146f3d4f69022

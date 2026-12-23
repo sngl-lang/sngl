@@ -1323,6 +1323,8 @@ type FuncLowering struct {
 	// landed in: a test's call of the trigger follows the copies down to the
 	// one the build keeps, through splices that recorded none.
 	CopyOf *Func
+	// InstanceOf is the generic func this one is a copy of at bound types.
+	InstanceOf *Func
 	// SlotRender says this is a reactive slot's __renderSlot<N>: a body of
 	// node operations that renders into the `parent` its one parameter names.
 	// Synthesized does not answer that -- an effect's settle halves and the

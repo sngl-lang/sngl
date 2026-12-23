@@ -416,22 +416,22 @@ type FlexLayoutMeasure struct {
 
 // GFileGetContentsResult is what GFileGetContents hands back.
 type GFileGetContentsResult struct {
-	Result bool
-	Out1   *Contents
-	Out2   int
-	Out3   *Error
+	Result   bool
+	Contents *Contents
+	Length   int
+	Err      *Error
 }
 
 // GFilenameFromUriResult is what GFilenameFromUri hands back.
 type GFilenameFromUriResult struct {
 	Result *string
-	Out2   *Error
+	Err    *Error
 }
 
 // GListStoreFindResult is what GListStoreFind hands back.
 type GListStoreFindResult struct {
 	Result bool
-	Out2   int
+	At     int
 }
 
 // GridLayoutMeasure is what a callback answers where C reads the answer through pointers, field for field the program's record.
@@ -452,22 +452,22 @@ type GtkCustomLayoutNewMeasure struct {
 
 // GtkWidgetClassMeasureResult is what GtkWidgetClassMeasure hands back.
 type GtkWidgetClassMeasureResult struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 // GtkWidgetGetSizeRequestResult is what GtkWidgetGetSizeRequest hands back.
 type GtkWidgetGetSizeRequestResult struct {
-	Out1 int
-	Out2 int
+	Width  int
+	Height int
 }
 
 // GtkWidgetMeasureResult is what GtkWidgetMeasure hands back.
 type GtkWidgetMeasureResult struct {
-	Out3 int
-	Out4 int
+	Minimum int
+	Natural int
 }
 
 // BoxNew calls gtk_box_new.
@@ -1116,13 +1116,13 @@ func GFileGetContents(name string, contents *Contents, length int, err *Error) G
 		__snglOut2 := C.gsize(length)
 		__snglOut3 := (*C.GError)(nil)
 		__snglResult := (C.g_file_get_contents(__rel0, &__snglOut1, &__snglOut2, &__snglOut3) != 0)
-		return GFileGetContentsResult{Result: __snglResult, Out1: func(p *C.gchar) **C.gchar {
+		return GFileGetContentsResult{Result: __snglResult, Contents: func(p *C.gchar) **C.gchar {
 			if p == nil {
 				return nil
 			}
 			v := p
 			return &v
-		}(__snglOut1), Out2: int(__snglOut2), Out3: func(p *C.GError) **C.GError {
+		}(__snglOut1), Length: int(__snglOut2), Err: func(p *C.GError) **C.GError {
 			if p == nil {
 				return nil
 			}
@@ -1148,7 +1148,7 @@ func GFilenameFromUri(uri string, hostname *HostOut, err *Error) GFilenameFromUr
 				s := C.GoString(p)
 				return &s
 			}(C.g_filename_from_uri(__rel0, nil, &__snglOut2))
-			return GFilenameFromUriResult{Result: __snglResult, Out2: func(p *C.GError) **C.GError {
+			return GFilenameFromUriResult{Result: __snglResult, Err: func(p *C.GError) **C.GError {
 				if p == nil {
 					return nil
 				}
@@ -1170,7 +1170,7 @@ func GFilenameFromUri(uri string, hostname *HostOut, err *Error) GFilenameFromUr
 				s := C.GoString(p)
 				return &s
 			}(C.g_filename_from_uri(__rel2, (*(hostname)), &__snglOut2))
-			return GFilenameFromUriResult{Result: __snglResult, Out2: func(p *C.GError) **C.GError {
+			return GFilenameFromUriResult{Result: __snglResult, Err: func(p *C.GError) **C.GError {
 				if p == nil {
 					return nil
 				}
@@ -1307,7 +1307,7 @@ func GListStoreFind(s Store, item Pointer, at int) GListStoreFindResult {
 	return func() GListStoreFindResult {
 		__snglOut2 := C.guint(at)
 		__snglResult := (C.g_list_store_find(s, item, &__snglOut2) != 0)
-		return GListStoreFindResult{Result: __snglResult, Out2: int(__snglOut2)}
+		return GListStoreFindResult{Result: __snglResult, At: int(__snglOut2)}
 	}()
 }
 
@@ -2837,7 +2837,7 @@ func GtkWidgetClassMeasure(k WidgetClass, w Widget, orientation int, forSize int
 		__snglOut6 := C.int(minimumBaseline)
 		__snglOut7 := C.int(naturalBaseline)
 		C.snglF__classMeasure(k, w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut4, &__snglOut5, &__snglOut6, &__snglOut7)
-		return GtkWidgetClassMeasureResult{Out4: int(__snglOut4), Out5: int(__snglOut5), Out6: int(__snglOut6), Out7: int(__snglOut7)}
+		return GtkWidgetClassMeasureResult{Minimum: int(__snglOut4), Natural: int(__snglOut5), MinimumBaseline: int(__snglOut6), NaturalBaseline: int(__snglOut7)}
 	}()
 }
 
@@ -2946,7 +2946,7 @@ func GtkWidgetGetSizeRequest(w Widget, width int, height int) GtkWidgetGetSizeRe
 		__snglOut1 := C.int(width)
 		__snglOut2 := C.int(height)
 		C.gtk_widget_get_size_request(w, &__snglOut1, &__snglOut2)
-		return GtkWidgetGetSizeRequestResult{Out1: int(__snglOut1), Out2: int(__snglOut2)}
+		return GtkWidgetGetSizeRequestResult{Width: int(__snglOut1), Height: int(__snglOut2)}
 	}()
 }
 
@@ -3000,14 +3000,14 @@ func GtkWidgetMeasure(w Widget, orientation int, forSize int, minimum int, natur
 				__snglOut3 := C.int(minimum)
 				__snglOut4 := C.int(natural)
 				C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, nil, nil)
-				return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+				return GtkWidgetMeasureResult{Minimum: int(__snglOut3), Natural: int(__snglOut4)}
 			}()
 		} else {
 			return func() GtkWidgetMeasureResult {
 				__snglOut3 := C.int(minimum)
 				__snglOut4 := C.int(natural)
 				C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, nil, (*(naturalBaseline)))
-				return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+				return GtkWidgetMeasureResult{Minimum: int(__snglOut3), Natural: int(__snglOut4)}
 			}()
 		}
 	} else if naturalBaseline == nil {
@@ -3015,14 +3015,14 @@ func GtkWidgetMeasure(w Widget, orientation int, forSize int, minimum int, natur
 			__snglOut3 := C.int(minimum)
 			__snglOut4 := C.int(natural)
 			C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, (*(minimumBaseline)), nil)
-			return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+			return GtkWidgetMeasureResult{Minimum: int(__snglOut3), Natural: int(__snglOut4)}
 		}()
 	} else {
 		return func() GtkWidgetMeasureResult {
 			__snglOut3 := C.int(minimum)
 			__snglOut4 := C.int(natural)
 			C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, (*(minimumBaseline)), (*(naturalBaseline)))
-			return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+			return GtkWidgetMeasureResult{Minimum: int(__snglOut3), Natural: int(__snglOut4)}
 		}()
 	}
 }

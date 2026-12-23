@@ -12,8 +12,8 @@ deny out/go/bubbletea/model.go `(?m)^\t[A-Z]\w*\s+(\*|\[\])?(any|T)$` -- every c
 deny out/go/bubbletea/model.go `struct\{ [A-Z]\w* (\*|\[\])?(any|T)\b` -- no struct is spelled inline with T erased
 deny out/kotlin/android/MainScreen.kt `\bAny\b` -- every copy's struct is concrete
 deny out/kotlin/android/MainScreen.kt `: T\b` -- no struct field names a type parameter
-deny out/none/html/index.html `unwrap__` -- JavaScript keeps the one generic function
-deny out/go/bubbletea/model.go `__anon_o_\w+_2` -- a struct holding a substituted one is the package's one declaration
+deny out/none/html/index.html `unwrap(__|[A-Z])` -- JavaScript keeps the one generic function
+deny out/go/bubbletea/model.go `\bO2\b` -- a struct holding a substituted one is the package's one declaration
 
 targets bubbletea html android
 
@@ -129,35 +129,35 @@ func snglOptEq[T comparable](p *T, v T) bool {
 	return p != nil && *p == v
 }
 
-func __merge___anon_v_853006(base, ov __anon_v_853006) __anon_v_853006 {
+func __merge_V2(base, ov V2) V2 {
 	if ov.V != 0 {
 		base.V = ov.V
 	}
 	return base
 }
 
-type Box__int struct {
-	Inner __anon_v_853006
-	All   []__anon_v_853006
+type Box struct {
+	Inner V2
+	All   []V2
 }
 
-type __anon_v_10e6ee struct {
+type V struct {
 	V *int
 }
 
-type __anon_o_0931c3 struct {
-	O __anon_v_853006
+type O struct {
+	O V2
 }
 
-type __anon_v_853006 struct {
+type V2 struct {
 	V int
 }
 
-type __anon_v_142b07 struct {
+type V3 struct {
 	V []int
 }
 
-type __anon_v_ba918a struct {
+type V4 struct {
 	V string
 }
 
@@ -176,17 +176,17 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	n              int
-	box            Box__int
-	outer          __anon_o_0931c3
-	opt            __anon_v_10e6ee
-	absent         __anon_v_10e6ee
-	nums           __anon_v_142b07
-	plain          __anon_o_0931c3
-	got            int
-	held__inst0    __anon_v_853006
-	visible__inst0 bool
-	__focusID      int
+	n         int
+	box       Box
+	outer     O
+	opt       V
+	absent    V
+	nums      V3
+	plain     O
+	got       int
+	held      V2
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -196,15 +196,15 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.n = 1
-	m.box = Box__int{Inner: __anon_v_853006{V: 5}, All: []__anon_v_853006{{V: 6}}}
-	m.outer = __anon_o_0931c3{O: __anon_v_853006{V: 1}}
-	m.opt = __anon_v_10e6ee{V: snglSome(3)}
-	m.absent = __anon_v_10e6ee{}
-	m.nums = __anon_v_142b07{V: []int{1, 2}}
-	m.plain = __anon_o_0931c3{O: __anon_v_853006{V: 1}}
+	m.box = Box{Inner: V2{V: 5}, All: []V2{{V: 6}}}
+	m.outer = O{O: V2{V: 1}}
+	m.opt = V{V: snglSome(3)}
+	m.absent = V{}
+	m.nums = V3{V: []int{1, 2}}
+	m.plain = O{O: V2{V: 1}}
 	m.got = 0
-	m.held__inst0 = __anon_v_853006{V: 1}
-	m.visible__inst0 = true
+	m.held = V2{V: 1}
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -215,35 +215,35 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) unwrap__int(w __anon_v_853006) int {
+func (m *Model) unwrapInt(w V2) int {
 	if m.n < 0 {
 		return w.V
 	}
 	return w.V
 }
 
-func (m *Model) unwrap__string(w __anon_v_ba918a) string {
+func (m *Model) unwrapString(w V4) string {
 	if m.n < 0 {
 		return w.V
 	}
 	return w.V
 }
 
-func (m *Model) wrap__string(x string) __anon_v_ba918a {
+func (m *Model) wrapString(x string) V4 {
 	if m.n < 0 {
-		return __anon_v_ba918a{V: x}
+		return V4{V: x}
 	}
-	return __anon_v_ba918a{V: x}
+	return V4{V: x}
 }
 
-func (m *Model) wrap__int(x int) __anon_v_853006 {
+func (m *Model) wrapInt(x int) V2 {
 	if m.n < 0 {
-		return __anon_v_853006{V: x}
+		return V2{V: x}
 	}
-	return __anon_v_853006{V: x}
+	return V2{V: x}
 }
 
-func Box__intGet__int(this Box__int, m *Model) int {
+func boxGet__int(this Box, m *Model) int {
 	if m.n < 0 {
 		return this.Inner.V
 	}
@@ -266,156 +266,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) Box() Box__int {
-	return m.box
-}
-
-func (m Model) SetBox(v Box__int) Model {
-	m.box = v
-	return m
-}
-
-type setBoxMsg struct{ value Box__int }
-
-func SetBoxCmd(v Box__int) tea.Cmd {
-	return func() tea.Msg { return setBoxMsg{value: v} }
-}
-
-func (m Model) Outer() __anon_o_0931c3 {
-	return m.outer
-}
-
-func (m Model) SetOuter(v __anon_o_0931c3) Model {
-	m.outer = v
-	return m
-}
-
-type setOuterMsg struct{ value __anon_o_0931c3 }
-
-func SetOuterCmd(v __anon_o_0931c3) tea.Cmd {
-	return func() tea.Msg { return setOuterMsg{value: v} }
-}
-
-func (m Model) Opt() __anon_v_10e6ee {
-	return m.opt
-}
-
-func (m Model) SetOpt(v __anon_v_10e6ee) Model {
-	m.opt = v
-	return m
-}
-
-type setOptMsg struct{ value __anon_v_10e6ee }
-
-func SetOptCmd(v __anon_v_10e6ee) tea.Cmd {
-	return func() tea.Msg { return setOptMsg{value: v} }
-}
-
-func (m Model) Absent() __anon_v_10e6ee {
-	return m.absent
-}
-
-func (m Model) SetAbsent(v __anon_v_10e6ee) Model {
-	m.absent = v
-	return m
-}
-
-type setAbsentMsg struct{ value __anon_v_10e6ee }
-
-func SetAbsentCmd(v __anon_v_10e6ee) tea.Cmd {
-	return func() tea.Msg { return setAbsentMsg{value: v} }
-}
-
-func (m Model) Nums() __anon_v_142b07 {
-	return m.nums
-}
-
-func (m Model) SetNums(v __anon_v_142b07) Model {
-	m.nums = v
-	return m
-}
-
-type setNumsMsg struct{ value __anon_v_142b07 }
-
-func SetNumsCmd(v __anon_v_142b07) tea.Cmd {
-	return func() tea.Msg { return setNumsMsg{value: v} }
-}
-
-func (m Model) Plain() __anon_o_0931c3 {
-	return m.plain
-}
-
-func (m Model) SetPlain(v __anon_o_0931c3) Model {
-	m.plain = v
-	return m
-}
-
-type setPlainMsg struct{ value __anon_o_0931c3 }
-
-func SetPlainCmd(v __anon_o_0931c3) tea.Cmd {
-	return func() tea.Msg { return setPlainMsg{value: v} }
-}
-
-func (m Model) Got() int {
-	return m.got
-}
-
-func (m Model) SetGot(v int) Model {
-	m.got = v
-	return m
-}
-
-type setGotMsg struct{ value int }
-
-func SetGotCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setGotMsg{value: v} }
-}
-
-func (m Model) Held__inst0() __anon_v_853006 {
-	return m.held__inst0
-}
-
-func (m Model) SetHeld__inst0(v __anon_v_853006) Model {
-	m.held__inst0 = v
-	return m
-}
-
-type setHeld__inst0Msg struct{ value __anon_v_853006 }
-
-func SetHeld__inst0Cmd(v __anon_v_853006) tea.Cmd {
-	return func() tea.Msg { return setHeld__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -425,26 +275,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setBoxMsg:
-		m = m.SetBox(msg.value)
-	case setOuterMsg:
-		m = m.SetOuter(msg.value)
-	case setOptMsg:
-		m = m.SetOpt(msg.value)
-	case setAbsentMsg:
-		m = m.SetAbsent(msg.value)
-	case setNumsMsg:
-		m = m.SetNums(msg.value)
-	case setPlainMsg:
-		m = m.SetPlain(msg.value)
-	case setGotMsg:
-		m = m.SetGot(msg.value)
-	case setHeld__inst0Msg:
-		m = m.SetHeld__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -457,10 +287,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -469,12 +299,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			__held_p := __anon_v_853006{V: m.held__inst0.V}
+			__held_p := V2{V: m.held.V}
 			m.got = __held_p.V
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.box = Box__int{Inner: __merge___anon_v_853006(__anon_v_853006{}, m.wrap__int(m.n)), All: []__anon_v_853006{}}
+			m.box = Box{Inner: __merge_V2(V2{}, m.wrapInt(m.n)), All: []V2{}}
 			m.outer = m.plain
-			m.absent = __anon_v_10e6ee{V: snglSome(m.n)}
+			m.absent = V{V: snglSome(m.n)}
 			m.nums.V = append(m.nums.V, m.n)
 			m.n = m.n + 1
 		}
@@ -497,10 +327,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := fmt.Sprint(m.unwrap__int(__anon_v_853006{V: 1})+1) + " " + m.unwrap__string(m.wrap__string("w")) + " " + fmt.Sprint(Box__intGet__int(m.box, &m)) + " " + fmt.Sprint(m.box.All[0].V) + " " + fmt.Sprint(m.outer.O.V) + " " + fmt.Sprint(snglOptEq(m.opt.V, 3)) + " " + fmt.Sprint(m.absent.V == nil) + " " + fmt.Sprint(len(m.nums.V))
+		contentPart_0Text := fmt.Sprint(m.unwrapInt(V2{V: 1})+1) + " " + m.unwrapString(m.wrapString("w")) + " " + fmt.Sprint(boxGet__int(m.box, &m)) + " " + fmt.Sprint(m.box.All[0].V) + " " + fmt.Sprint(m.outer.O.V) + " " + fmt.Sprint(snglOptEq(m.opt.V, 3)) + " " + fmt.Sprint(m.absent.V == nil) + " " + fmt.Sprint(len(m.nums.V))
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -571,86 +401,86 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class Box__int(
-    var inner: __anon_v_853006 = __anon_v_853006(),
-    var all: List<__anon_v_853006> = listOf()
+data class Box(
+    var inner: V2 = V2(),
+    var all: List<V2> = listOf()
 )
 
-data class __anon_v_10e6ee(
+data class V(
     var v: Int? = null
 )
 
-data class __anon_o_0931c3(
-    var o: __anon_v_853006 = __anon_v_853006()
+data class O(
+    var o: V2 = V2()
 )
 
-data class __anon_v_853006(
+data class V2(
     var v: Int = 0
 )
 
-data class __anon_v_142b07(
+data class V3(
     var v: List<Int> = listOf()
 )
 
-data class __anon_v_ba918a(
+data class V4(
     var v: String = ""
 )
 
-fun __merge___anon_v_853006(base: __anon_v_853006, ov: __anon_v_853006): __anon_v_853006 =
+fun __merge_V2(base: V2, ov: V2): V2 =
     base.copy(
         v = if (ov.v != 0) ov.v else base.v,
     )
 
-class MainScreenState {
+internal class MainScreenState {
     var n by mutableStateOf(1)
-    var box by mutableStateOf(Box__int(inner = __anon_v_853006(v = 5), all = listOf(__anon_v_853006(v = 6))))
-    var outer by mutableStateOf(__anon_o_0931c3(o = __anon_v_853006(v = 1)))
-    var opt by mutableStateOf(__anon_v_10e6ee(v = 3))
-    var absent by mutableStateOf(__anon_v_10e6ee())
-    var nums by mutableStateOf(__anon_v_142b07(v = listOf(1, 2)))
-    var plain by mutableStateOf(__anon_o_0931c3(o = __anon_v_853006(v = 1)))
+    var box by mutableStateOf(Box(inner = V2(v = 5), all = listOf(V2(v = 6))))
+    var outer by mutableStateOf(O(o = V2(v = 1)))
+    var opt by mutableStateOf(V(v = 3))
+    var absent by mutableStateOf(V())
+    var nums by mutableStateOf(V3(v = listOf(1, 2)))
+    var plain by mutableStateOf(O(o = V2(v = 1)))
     var got by mutableStateOf(0)
-    var held__inst0 by mutableStateOf(__anon_v_853006(v = 1))
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun unwrap__int(w: __anon_v_853006): Int {
+    var held by mutableStateOf(V2(v = 1))
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun unwrapInt(w: V2): Int {
         if ((n < 0)) {
         	return w.v
         }
         return w.v
     }
-    fun unwrap__string(w: __anon_v_ba918a): String {
+    fun unwrapString(w: V4): String {
         if ((n < 0)) {
         	return w.v
         }
         return w.v
     }
-    fun wrap__string(x: String): __anon_v_ba918a {
+    fun wrapString(x: String): V4 {
         if ((n < 0)) {
-        	return __anon_v_ba918a(v = x)
+        	return V4(v = x)
         }
-        return __anon_v_ba918a(v = x)
+        return V4(v = x)
     }
-    fun wrap__int(x: Int): __anon_v_853006 {
+    fun wrapInt(x: Int): V2 {
         if ((n < 0)) {
-        	return __anon_v_853006(v = x)
+        	return V2(v = x)
         }
-        return __anon_v_853006(v = x)
+        return V2(v = x)
     }
-    fun Box__int_get__int(this__l0: Box__int): Int {
+    fun Box_get__int(this__l0: Box): Int {
         if ((n < 0)) {
         	return this__l0.inner.v
         }
         return this__l0.inner.v
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -670,8 +500,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -682,7 +512,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -696,19 +526,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -718,17 +548,17 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = (((((((((((((((state.unwrap__int(__anon_v_853006(v = 1)) + 1).toString() + " ") + state.unwrap__string(state.wrap__string("w"))) + " ") + state.Box__int_get__int(state.box).toString()) + " ") + state.box.all[0].v.toString()) + " ") + state.outer.o.v.toString()) + " ") + (state.opt.v == 3).toString()) + " ") + (state.absent.v == null).toString()) + " ") + state.nums.v.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (((((((((((((((state.unwrapInt(V2(v = 1)) + 1).toString() + " ") + state.unwrapString(state.wrapString("w"))) + " ") + state.Box_get__int(state.box).toString()) + " ") + state.box.all[0].v.toString()) + " ") + state.outer.o.v.toString()) + " ") + (state.opt.v == 3).toString()) + " ") + (state.absent.v == null).toString()) + " ") + state.nums.v.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                var __held_p = __anon_v_853006(v = state.held__inst0.v)
+                var __held_p = V2(v = state.held.v)
                 state.got = __held_p.v
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "pick", modifier = Modifier)
             }
             Button(onClick = {
-                state.box = Box__int(inner = __merge___anon_v_853006(__anon_v_853006(), (state.wrap__int(state.n)).copy()), all = listOf<__anon_v_853006>())
+                state.box = Box(inner = __merge_V2(V2(), (state.wrapInt(state.n)).copy()), all = listOf<V2>())
                 state.outer = state.plain.let { _s1 -> _s1.copy(o = _s1.o.copy()) }
-                state.absent = (__anon_v_10e6ee(v = state.n)).copy()
+                state.absent = (V(v = state.n)).copy()
                 state.nums = state.nums.copy(v = state.nums.v.toMutableList().also { it.add(state.n) })
                 state.n = (state.n + 1)
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
@@ -755,7 +585,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
 <button id="$0">
   <span>pick</span>
@@ -767,7 +597,7 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n: 1, box: null, outer: null, opt: null, absent: null, nums: null, plain: null, got: 0, held__inst0: null, visible__inst0: true };
+  var state = { n: 1, box: null, outer: null, opt: null, absent: null, nums: null, plain: null, got: 0, held__inst0: null, visible: true };
   state.box = { inner: { v: 5 }, all: [{ v: 6 }] };
   state.outer = { o: { v: 1 } };
   state.opt = { v: 3 };
@@ -775,7 +605,7 @@ body { font-family: system-ui, sans-serif; }
   state.nums = { v: [1, 2] };
   state.plain = { o: { v: 1 } };
   state.held__inst0 = { v: 1 };
-  function __merge___anon_v_853006(base, ov) {
+  function __merge_V2(base, ov) {
     const r = { ...base };
     if (ov.v != null && !(ov.v === 0)) r.v = ov.v;
     return r;
@@ -803,33 +633,33 @@ body { font-family: system-ui, sans-serif; }
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     let __held_p = { v: state.held__inst0.v };
     state.got = __held_p.v;
   });
   $1.addEventListener("click", function() {
-    state.box = { inner: __merge___anon_v_853006({ v: 0 }, { ...wrap(state.n) }), all: [] };
-    __n1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
+    state.box = { inner: __merge_V2({ v: 0 }, { ...wrap(state.n) }), all: [] };
+    text1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
     state.outer = ((_s1) => ({ ..._s1, o: { ..._s1.o } }))(state.plain);
-    __n1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
+    text1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
     state.absent = { ...held(state.n) };
-    __n1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
+    text1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
     state.nums.v.push(state.n);
-    __n1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
+    text1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
     state.n = state.n + 1;
-    __n1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
+    text1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
   });
   function __sngl_init() {
-    __n1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
+    text1.textContent = String(unwrap({ v: 1 }) + 1) + " " + unwrap(wrap("w")) + " " + String(Box_get(state.box)) + " " + String(state.box.all[0].v) + " " + String(state.outer.o.v) + " " + String(state.opt.v === 3) + " " + String(state.absent.v === null) + " " + String(state.nums.v.length);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ea34bae19496b386b23b849339b6c2e6
+pass sha256:9cf5cbf8e80e272f2aba2c16e6d4aa1f
 -- run/kotlin/android --
-pass sha256:9c95da43c7e5864f1fc2c2d5a8fe87d6
+pass sha256:f128b3a808b9a21cf8fb4c101163370b
 -- run/none/html --
-pass sha256:bbf8af0186458d1aad4de12b146a24eb
+pass sha256:0da9a44f2137ebe3ae56f941af9617d2

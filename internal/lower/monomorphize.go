@@ -307,6 +307,7 @@ func (m *monomorph) instance(fn *ir.Func, b map[string]*ir.Type) *ir.Func {
 	}
 	inst := ir.InstantiateFunc(fn, b)
 	inst.Name = m.fresh(fn.Name + "__" + strings.Join(key, "_"))
+	inst.Lowered.InstanceOf = fn
 	// A method of a generic type is a method of the type at the receiver's
 	// bindings, which a static one has no receiver parameter to say:
 	// `box[T].from` at T=int is box[int]'s, and the struct pass makes that

@@ -1702,7 +1702,7 @@ func (nv *navigation) adoptAnon(t *ir.Type) {
 	if t == nil {
 		return
 	}
-	if sd, ok := t.Decl.In(nv.pkg).(*ir.StructDef); ok && strings.HasPrefix(sd.Name, "__anon_") && !slices.Contains(nv.pkg.Structs, sd) {
+	if sd, ok := t.Decl.In(nv.pkg).(*ir.StructDef); ok && sd.Anon && !slices.Contains(nv.pkg.Structs, sd) {
 		nv.pkg.Structs = append(nv.pkg.Structs, sd)
 		for _, f := range sd.Fields {
 			nv.adoptAnon(f.Type)

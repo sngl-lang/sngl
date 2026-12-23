@@ -56,12 +56,12 @@ import (
 	"strings"
 )
 
-type __anon_id_elem_c6a818 struct {
+type IdElem struct {
 	Id   string
 	Elem string
 }
 
-type __anon_id_elem_cdfd47 struct {
+type IdElem2 struct {
 	Id   string
 	Elem int
 }
@@ -109,9 +109,9 @@ func New() *Model {
 	return m
 }
 
-func __identified0(__xs []string) []__anon_id_elem_c6a818 {
+func __identified0(__xs []string) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_c6a818{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
 		var __n int = __seen[__id]
@@ -119,14 +119,14 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func __identified1(__xs []string) []__anon_id_elem_c6a818 {
+func __identified1(__xs []string) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_c6a818{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
 		var __n int = __seen[__id]
@@ -134,7 +134,7 @@ func __identified1(__xs []string) []__anon_id_elem_c6a818 {
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
@@ -311,7 +311,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 type AppLineInstance struct {
 	Root               fyne.CanvasObject
 	__model            *Model
-	__prop_row         __anon_id_elem_c6a818
+	__prop_row         IdElem
 	__prop_picked      string
 	__prop_seats       []int
 	__prop_widgetClick func()
@@ -319,7 +319,7 @@ type AppLineInstance struct {
 	text1              *widget.Label
 }
 
-func newAppLineInstance(__model *Model, __a_row __anon_id_elem_c6a818, __a_picked string, __a_seats []int, __a_widgetClick func()) *AppLineInstance {
+func newAppLineInstance(__model *Model, __a_row IdElem, __a_picked string, __a_seats []int, __a_widgetClick func()) *AppLineInstance {
 	c := &AppLineInstance{}
 	c.__model = __model
 	c.__prop_row = __a_row
@@ -340,7 +340,7 @@ func newAppLineInstance(__model *Model, __a_row __anon_id_elem_c6a818, __a_picke
 	return c
 }
 
-func (c *AppLineInstance) SetRow(__v __anon_id_elem_c6a818) {
+func (c *AppLineInstance) SetRow(__v IdElem) {
 	if c.__prop_row == __v {
 		return
 	}
@@ -372,11 +372,11 @@ type AppContainerInstance struct {
 	Root          fyne.CanvasObject
 	__model       *Model
 	__prop_seats2 []int
-	__prop_row    __anon_id_elem_c6a818
+	__prop_row    IdElem
 	text2         *widget.Label
 }
 
-func newAppContainerInstance(__model *Model, __a_seats2 []int, __a_row __anon_id_elem_c6a818) *AppContainerInstance {
+func newAppContainerInstance(__model *Model, __a_seats2 []int, __a_row IdElem) *AppContainerInstance {
 	c := &AppContainerInstance{}
 	c.__model = __model
 	c.__prop_seats2 = __a_seats2
@@ -385,7 +385,7 @@ func newAppContainerInstance(__model *Model, __a_seats2 []int, __a_row __anon_id
 	c.text2 = widget.NewLabel("")
 	c.text2.SetText(fmt.Sprint(len(c.__prop_seats2)) + c.__prop_row.Elem)
 	vbox2.Add(c.text2)
-	for _, seats := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+	for _, seats := range []IdElem2{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
 		text3 := widget.NewLabel("")
 		text3.SetText(fmt.Sprint(seats.Elem))
 		vbox2.Add(text3)
@@ -399,7 +399,7 @@ func (c *AppContainerInstance) SetSeats2(__v []int) {
 	c.text2.SetText(fmt.Sprint(len(c.__prop_seats2)) + c.__prop_row.Elem)
 }
 
-func (c *AppContainerInstance) SetRow(__v __anon_id_elem_c6a818) {
+func (c *AppContainerInstance) SetRow(__v IdElem) {
 	if c.__prop_row == __v {
 		return
 	}
@@ -440,35 +440,35 @@ func snglOptEq[T comparable](p *T, v T) bool {
 	return p != nil && *p == v
 }
 
-type __anon_id_elem_c6a818 struct {
+type IdElem struct {
 	Id   string
 	Elem string
 }
 
-type __anon_id_elem_cdfd47 struct {
+type IdElem2 struct {
 	Id   string
 	Elem int
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
-type AppLine__inst struct {
-	__prop_row              __anon_id_elem_c6a818
+type AppLineInst struct {
+	__prop_row              IdElem
 	__prop_picked           string
 	__prop_seats            []int
 	__prop_gtkButtonClicked func()
@@ -478,9 +478,9 @@ type AppLine__inst struct {
 	__root                  cgo.Widget
 }
 
-type AppGtkBox__inst struct {
+type AppGtkBoxInst struct {
 	__prop_seats2 []int
-	__prop_row    __anon_id_elem_c6a818
+	__prop_row    IdElem
 	Vbox2         cgo.Widget
 	Text2         cgo.Widget
 	__root        cgo.Widget
@@ -656,12 +656,12 @@ type snglState struct {
 	_started       bool
 	__slot0        []cgo.Widget
 	__anchor0      cgo.Widget
-	__inst1_live   map[string]*AppLine__inst
+	__inst1_live   map[string]*AppLineInst
 	__rendering0   bool
 	__renderAgain0 bool
 	__slot1        []cgo.Widget
 	__anchor1      cgo.Widget
-	__inst3_live   map[string]*AppGtkBox__inst
+	__inst3_live   map[string]*AppGtkBoxInst
 	__rendering1   bool
 	__renderAgain1 bool
 	app1           cgo.Widget
@@ -671,9 +671,9 @@ type snglState struct {
 
 var m = &snglState{}
 
-func __identified0(__xs []string) []__anon_id_elem_c6a818 {
+func __identified0(__xs []string) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_c6a818{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
 		var __n int = __seen[__id]
@@ -681,14 +681,14 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func __identified1(__xs []string) []__anon_id_elem_c6a818 {
+func __identified1(__xs []string) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_c6a818{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
 		var __n int = __seen[__id]
@@ -696,7 +696,7 @@ func __identified1(__xs []string) []__anon_id_elem_c6a818 {
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
@@ -1040,9 +1040,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -2573,9 +2573,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -2791,11 +2791,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -3094,9 +3094,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -3120,9 +3120,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -3153,9 +3153,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -3231,9 +3231,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -3280,9 +3280,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -3421,10 +3421,10 @@ func __renderSlot0(parent cgo.Widget) {
 				__place0_prev := m.__slot0
 				var __place0_i int = 0
 				m.__slot0 = []cgo.Widget{}
-				__inst1_next := map[string]*AppLine__inst{}
+				__inst1_next := map[string]*AppLineInst{}
 				__inst1_seen := map[string]int{}
 				for _, row := range __identified0(m.rows) {
-					var node1 *AppLine__inst
+					var node1 *AppLineInst
 					__key2 := fmt.Sprint(row.Id)
 					var __key2_n int = __inst1_seen[__key2]
 					__inst1_seen[__key2] = __key2_n + 1
@@ -3498,10 +3498,10 @@ func __renderSlot1(parent cgo.Widget) {
 				__place2_prev := m.__slot1
 				var __place2_i int = 0
 				m.__slot1 = []cgo.Widget{}
-				__inst3_next := map[string]*AppGtkBox__inst{}
+				__inst3_next := map[string]*AppGtkBoxInst{}
 				__inst3_seen := map[string]int{}
 				for _, row := range __identified1(m.rows) {
-					var node2 *AppGtkBox__inst
+					var node2 *AppGtkBoxInst
 					__key4 := fmt.Sprint(row.Id)
 					var __key4_n int = __inst3_seen[__key4]
 					__inst3_seen[__key4] = __key4_n + 1
@@ -3551,11 +3551,11 @@ func __snglTeardown() {
 	for _, __inst3_live_dv := range m.__inst3_live {
 		appGtkBox__destroy(__inst3_live_dv)
 	}
-	m.__inst3_live = map[string]*AppGtkBox__inst{}
+	m.__inst3_live = map[string]*AppGtkBoxInst{}
 	for _, __inst1_live_dv := range m.__inst1_live {
 		appLine__destroy(__inst1_live_dv)
 	}
-	m.__inst1_live = map[string]*AppLine__inst{}
+	m.__inst1_live = map[string]*AppLineInst{}
 }
 
 func app1_key_handler() {
@@ -3585,8 +3585,8 @@ func button2_clicked_handler() {
 	}
 }
 
-func appLine__new(row __anon_id_elem_c6a818, picked string, seats []int, gtkButtonClicked func()) *AppLine__inst {
-	__self := &AppLine__inst{__prop_row: row, __prop_picked: picked, __prop_seats: seats, __prop_gtkButtonClicked: gtkButtonClicked}
+func appLine__new(row IdElem, picked string, seats []int, gtkButtonClicked func()) *AppLineInst {
+	__self := &AppLineInst{__prop_row: row, __prop_picked: picked, __prop_seats: seats, __prop_gtkButtonClicked: gtkButtonClicked}
 	__self.Line = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.Line)), cgo.CGtkOrientation(0))
 	_applyLook(__self.Line, Look{Spaced: true, Spacing: 6})
@@ -3608,7 +3608,7 @@ func appLine__new(row __anon_id_elem_c6a818, picked string, seats []int, gtkButt
 	return __self
 }
 
-func appLine__set_row(__self *AppLine__inst, __v __anon_id_elem_c6a818) {
+func appLine__set_row(__self *AppLineInst, __v IdElem) {
 	if __self.__prop_row == __v {
 		return
 	}
@@ -3616,7 +3616,7 @@ func appLine__set_row(__self *AppLine__inst, __v __anon_id_elem_c6a818) {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), __self.__prop_row.Elem+"!"+__self.__prop_picked+fmt.Sprint(len(__self.__prop_seats)))
 }
 
-func appLine__set_picked(__self *AppLine__inst, __v string) {
+func appLine__set_picked(__self *AppLineInst, __v string) {
 	if __self.__prop_picked == __v {
 		return
 	}
@@ -3624,21 +3624,21 @@ func appLine__set_picked(__self *AppLine__inst, __v string) {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), __self.__prop_row.Elem+"!"+__self.__prop_picked+fmt.Sprint(len(__self.__prop_seats)))
 }
 
-func appLine__set_seats(__self *AppLine__inst, __v []int) {
+func appLine__set_seats(__self *AppLineInst, __v []int) {
 	__self.__prop_seats = __v
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), __self.__prop_row.Elem+"!"+__self.__prop_picked+fmt.Sprint(len(__self.__prop_seats)))
 }
 
-func appLine__set_gtkButtonClicked(__self *AppLine__inst, __v func()) {
+func appLine__set_gtkButtonClicked(__self *AppLineInst, __v func()) {
 	__self.__prop_gtkButtonClicked = __v
 }
 
-func appLine__destroy(__self *AppLine__inst) {
+func appLine__destroy(__self *AppLineInst) {
 	return
 }
 
-func appGtkBox__new(seats2 []int, row __anon_id_elem_c6a818) *AppGtkBox__inst {
-	__self := &AppGtkBox__inst{__prop_seats2: seats2, __prop_row: row}
+func appGtkBox__new(seats2 []int, row IdElem) *AppGtkBoxInst {
+	__self := &AppGtkBoxInst{__prop_seats2: seats2, __prop_row: row}
 	__self.Vbox2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.Vbox2)), cgo.CGtkOrientation(1))
 	_applyLook(__self.Vbox2, Look{Spaced: true, Spacing: 6})
@@ -3648,7 +3648,7 @@ func appGtkBox__new(seats2 []int, row __anon_id_elem_c6a818) *AppGtkBox__inst {
 	_rtOnClick(__self.Text2, func() {
 	})
 	_rtBoxAppend(__self.Vbox2, __self.Text2)
-	for _, seats := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+	for _, seats := range []IdElem2{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
 		text3 := _rtTextNew()
 		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(text3)), fmt.Sprint(seats.Elem))
 		_applyLook(text3, Look{})
@@ -3660,12 +3660,12 @@ func appGtkBox__new(seats2 []int, row __anon_id_elem_c6a818) *AppGtkBox__inst {
 	return __self
 }
 
-func appGtkBox__set_seats2(__self *AppGtkBox__inst, __v []int) {
+func appGtkBox__set_seats2(__self *AppGtkBoxInst, __v []int) {
 	__self.__prop_seats2 = __v
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text2)), fmt.Sprint(len(__self.__prop_seats2))+__self.__prop_row.Elem)
 }
 
-func appGtkBox__set_row(__self *AppGtkBox__inst, __v __anon_id_elem_c6a818) {
+func appGtkBox__set_row(__self *AppGtkBoxInst, __v IdElem) {
 	if __self.__prop_row == __v {
 		return
 	}
@@ -3673,7 +3673,7 @@ func appGtkBox__set_row(__self *AppGtkBox__inst, __v __anon_id_elem_c6a818) {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text2)), fmt.Sprint(len(__self.__prop_seats2))+__self.__prop_row.Elem)
 }
 
-func appGtkBox__destroy(__self *AppGtkBox__inst) {
+func appGtkBox__destroy(__self *AppGtkBoxInst) {
 	return
 }
 
@@ -3689,11 +3689,11 @@ func snglInit() {
 	m._holding = false
 	m._started = false
 	m.__slot0 = []cgo.Widget{}
-	m.__inst1_live = map[string]*AppLine__inst{}
+	m.__inst1_live = map[string]*AppLineInst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	m.__slot1 = []cgo.Widget{}
-	m.__inst3_live = map[string]*AppGtkBox__inst{}
+	m.__inst3_live = map[string]*AppGtkBoxInst{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
 }
@@ -4104,8 +4104,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:92e9bd1d3b71fb74931d671a50b606c0
+pass sha256:ef82b94961869b2ee4d2f24c75f38653
 -- run/go/gtk4 --
-pass sha256:65cf0e95c54e8313415091679efe0ab3
+pass sha256:354f0a8ad1e325f47164b5d96df36eae
 -- run/none/html --
 pass sha256:5f34d1ea23621b56ef289f13dd643191
