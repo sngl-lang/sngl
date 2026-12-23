@@ -6,28 +6,28 @@
 # the component's own copy.
 
 sngl test --platform=none app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=html app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=bubbletea app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=fyne app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=gtk4 app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=win32 app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --target cgtk4 app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 sngl test --platform=android app.sngl
-stdout '^ok +4 tests, 0 failures$'
+stdout '^ok +5 tests, 0 failures$'
 
 -- app.sngl --
 import c "sngl:language/c"
@@ -62,6 +62,20 @@ component through(a ref[int] = 0, done func(x int) = null) ui.node {
     ui.button #tap(text="{taps}", @click { taps += 1 })
 }
 
+component field(b ref[box], n ref[int]) ui.node {
+    var seen = 0
+    ui.button #whole(text="whole", @click {
+        *n = 4
+        b.n += 1
+        seen = *n
+    })
+    ui.button #part(text="part", @click {
+        b.n = 7
+        *n += 1
+        seen = b.n
+    })
+}
+
 component asks(a ref[int], ask func() int) ui.node {
     var seen = 0
     var kept = 0
@@ -93,6 +107,7 @@ component page ui.node {
     ui.text(value="{v}")
     row #r(a=&v, @done(x) { v = x * 2 })
     pair #q(a=&v, b=&v)
+    field #f(b=&bs[0], n=&bs[0].n)
     asks #s(a=&v, ask=bump)
     for var &b = bs {
         row #p(a=&b.n, @done(x) { b.n = x * 2 })
@@ -134,6 +149,14 @@ func testAValueFuncBetween(t test.Test, c page) {
     t.assert(c.s.kept == 101)
 }
 
+func testAFieldOfAnother(t test.Test, c page) {
+    c.f.whole.click()
+    t.assert(c.f.seen == 5)
+    c.f.part.click()
+    t.assert(c.f.seen == 8)
+    t.assert(c.bs[0].n == 8)
+}
+
 ui.app {
     page()
 }
@@ -146,9 +169,13 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:1e19e926eb00f321597d0c0c36d9c2be
+sha256:fb25cac1905ecfd6142b65cddde98b44
 {
   "results": [
+    {
+      "Desc": "AFieldOfAnother",
+      "Passed": true
+    },
     {
       "Desc": "AValueFuncBetween",
       "Passed": true
@@ -168,9 +195,13 @@ sha256:1e19e926eb00f321597d0c0c36d9c2be
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:7c39c1b23255f38527482703e6e7ff49
+sha256:e40be3cbae0e701bb8d2fca0a1decb6b
 {
   "results": [
+    {
+      "Desc": "AFieldOfAnother",
+      "Passed": true
+    },
     {
       "Desc": "AValueFuncBetween",
       "Passed": true
@@ -190,9 +221,13 @@ sha256:7c39c1b23255f38527482703e6e7ff49
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:5c69b83d4a9b6ed33ddefbec62fc97e2
+sha256:9182508d0de533721abfac6c69222f6a
 {
   "results": [
+    {
+      "Desc": "AFieldOfAnother",
+      "Passed": true
+    },
     {
       "Desc": "AValueFuncBetween",
       "Passed": true
@@ -212,7 +247,7 @@ sha256:5c69b83d4a9b6ed33ddefbec62fc97e2
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:38226d207dcc8eb77aa489b014732e4b
+sha256:5a04e57af926e617956c8e37e999798a
 {
   "results": [
     {
@@ -230,13 +265,21 @@ sha256:38226d207dcc8eb77aa489b014732e4b
     {
       "Desc": "AValueFuncBetween",
       "Passed": true
+    },
+    {
+      "Desc": "AFieldOfAnother",
+      "Passed": true
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:f1ce030ba95b2df2a1f4f6713e0c3eb4
+sha256:27005aacc0124a0f0264f69e609eb630
 {
   "results": [
+    {
+      "Desc": "AFieldOfAnother",
+      "Passed": true
+    },
     {
       "Desc": "AValueFuncBetween",
       "Passed": true
@@ -256,9 +299,13 @@ sha256:f1ce030ba95b2df2a1f4f6713e0c3eb4
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:fb2a4e8afde26de5890896020dc6595f
+sha256:88bcac8815144a2495a19b2c7959d3b8
 {
   "results": [
+    {
+      "Desc": "AFieldOfAnother",
+      "Passed": true
+    },
     {
       "Desc": "AValueFuncBetween",
       "Passed": true
@@ -278,9 +325,13 @@ sha256:fb2a4e8afde26de5890896020dc6595f
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:26fd380830898e69ba02e5dbe9d245ed
+sha256:d703c04994ec0d0652fec218de5c594e
 {
   "results": [
+    {
+      "Desc": "AFieldOfAnother",
+      "Passed": true
+    },
     {
       "Desc": "AValueFuncBetween",
       "Passed": true

@@ -110,6 +110,11 @@ func (env *Env) canonical() *Env {
 // noteWrite records a write to target, if anything is watching.
 func (env *Env) noteWrite(target ir.Expr, kind writeKind, index int, item any) {
 	env.wroteState(target)
+	if root, ok := rootOf(target).(*ir.Ident); ok && root != target {
+		if owner := env.findVarOwner(root.Sym.Raw); owner != nil {
+			_ = env.rereadSiblings(owner, nil)
+		}
+	}
 	l := env.writes()
 	if l.watching == 0 {
 		return
@@ -262,4 +267,17 @@ func relate(w, c []any) (below, at, above, ok bool) {
 		return false, true, false, true
 	}
 	return false, false, true, true
+}
+
+func rootOf(place ir.Expr) ir.Expr {
+	for {
+		switch x := place.(type) {
+		case *ir.Select:
+			place = x.Operand
+		case *ir.Index:
+			place = x.Operand
+		default:
+			return place
+		}
+	}
 }
