@@ -447,6 +447,12 @@ bubbletea, re-checked against d254ab750.
 - **Only android honours `ui.input`'s `autofocus`.** html's `autofocus`
   attribute is not reliably honoured on a field inserted after load, so it
   wants a `focus()` once the element mounts; the desktop targets ignore it.
+- **gtk4's and win32's `ui.input` read few of its props.** `placeholder`,
+  `readonly`, `disabled`, `type` and `maxLength` are declared and dropped with
+  no word: a password shows as typed. GtkEntry has a setter for each
+  (`gtk_entry_set_placeholder_text`, `gtk_editable_set_editable`,
+  `gtk_entry_set_visibility`), and an Edit a message (`EM_SETCUEBANNER`,
+  `EM_SETREADONLY`, `EM_SETPASSWORDCHAR`).
 - **A test can't fire a chip's events off android.** `c.x.remove()`
   reaches nothing on the interpreter and html (sngl:ui's chip body has no
   node that handles `remove`, only a button whose click emits it), and

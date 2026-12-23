@@ -1238,10 +1238,10 @@ const func passwordMask() VisualTransformation
 #[kt.native("snglFocusReport", "", method)]
 const func Modifier.snglFocusReport(onFocus func(), onBlur func()) Modifier
 
-// Takes the focus when the control first shows with `on` set
+// Takes the focus as the control is first given it
 // (codegen/platform/android/autofocus.kt).
 #[kt.native("snglAutofocus", "", method)]
-const func Modifier.snglAutofocus(on bool) Modifier
+const func Modifier.snglAutofocus() Modifier
 
 // sngl:ui's input and textarea: an OutlinedTextField reporting each edit to
 // `onValueChange` and committing to `onCommit` as the focus leaves it or, if

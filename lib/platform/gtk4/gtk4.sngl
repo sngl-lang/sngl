@@ -4746,8 +4746,9 @@ const component ui.input[platform](value, focusable, style, input, change, submi
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
-            if entryText(e) != *value {
-                *value = entryText(e)
+            var text = entryText(e)
+            if text != *value {
+                *value = text
                 edited = true
                 input(*value)
             }
@@ -4799,8 +4800,9 @@ const component ui.textarea[platform](value, focusable, style, input, change) {
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
-            if entryText(e) != *value {
-                *value = entryText(e)
+            var text = entryText(e)
+            if text != *value {
+                *value = text
                 input(*value)
             }
         },

@@ -8,8 +8,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 
 @Composable
-fun Modifier.snglAutofocus(on: Boolean): Modifier {
+fun Modifier.snglAutofocus(): Modifier {
     val r = remember { FocusRequester() }
-    LaunchedEffect(on) { if (on) r.requestFocus() }
+    LaunchedEffect(Unit) { r.requestFocus() }
     return focusRequester(r)
 }

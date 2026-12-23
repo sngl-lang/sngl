@@ -270,20 +270,22 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   keypress and discards them, in a program with no `@key` (`gtk4.sngl:3418-3420`,
   forwarded from `ui.app` at `:95`). Bind `@key` only when the caller does, or mark
   `_rtKeyHeard`/`_rtKeyHeld` pure so an unbound event's arguments drop.
-- [ ] Don't write an input's value back into the widget that just produced it. On html this
-  drives most of the four listeners per input and the mark/commit helpers
-  (`lib/platform/html/html.sngl:613`). On gtk4 it is about 50 lines of effect machinery per
+- [ ] Don't write an input's value back into the widget that just produced it. On gtk4 it is about 50 lines of effect machinery per
   `:value` (`gtk4.sngl:4747`).
 - [X] An effect no loop repeats is a flag and its key rather than lists of them, and a scope
   nothing settles again settles without a guard or a loop.
-- [ ] gtk4/win32: read the entry's text once per keystroke, not twice
-  (`gtk4.sngl:4734`); `Commit__inst0` re-sets what the changed handler just set.
+- [X] gtk4/win32: read the entry's text once per keystroke, not twice. A commit still
+  reads it, since a handler may have put the value back while the field shows the edit.
 - [ ] A derived expression (`"Hello, " + name + "!"`) is written at every write site; emit
   it once as an update function called from each.
-- [ ] android: no `FocusRequester` and `LaunchedEffect` for `snglAutofocus(false)`; no
-  `snglFocusReport` when nothing binds `@focus`/`@blur`; drop the override's second
-  `edited` (`lib/platform/android/widgets.sngl:295-320`), which `SnglCommit` already
-  tracks.
+- [X] android: no `FocusRequester` and `LaunchedEffect` for `snglAutofocus(false)`. The
+  override's own `edited` stays: a test's `change` commits past the field, and clears it.
+- [ ] **Needs a decision.** A listener for an event the program left unbound: html's
+  `change`, `keydown` and `blur` on every input with their mark and commit helpers,
+  android's `snglFocusReport`, gtk4's `_rtOnLeave`. Dropping one needs the override to
+  know the event is unbound, and the specification says a body cannot ask. Either a mark
+  saying a call handed only empty functions does nothing, which the build drops, or a
+  library-only question.
 - [ ] html: render a static text node in the markup, not empty and then filled by
   `__sngl_init`; set `id` or `data-sngl-id`, not both, and look up by `getElementById`;
   no unused `visible__inst0` in `state`.

@@ -207,6 +207,8 @@ const component ui.text[platform](value, selectable, style) {
 // window instead.
 const func focusOf(m Modifier, focusable bool) => focusable ? m : m.snglUnfocusable()
 
+const func autofocusOf(m Modifier, autofocus bool) => autofocus ? m.snglAutofocus() : m
+
 const component ui.button[platform](text, disabled, focusable, style, click) {
     Button(
         onClick = func() { click() },
@@ -307,7 +309,7 @@ const component ui.input[platform](placeholder, readonly, value, disabled, type,
         commitsOnDone = true,
         keyboardOptions = keyboardOptionsOf(keyboardType=keyboardOf(type), imeAction=imeActionOf(type)),
         visualTransformation = type == ui.InputType.password ? passwordMask() : showsText,
-        modifier = focusOf(modifierOf(style, flexShare), focusable).snglAutofocus(autofocus).snglFocusReport(onFocus=func() { focus() }, onBlur=func() { blur() }),
+        modifier = autofocusOf(focusOf(modifierOf(style, flexShare), focusable), autofocus).snglFocusReport(onFocus=func() { focus() }, onBlur=func() { blur() }),
         onValueChange = func(v) {
             var t = maxLength > 0 && v.length() > maxLength ? v.substring(0, maxLength) : v
             *value = t

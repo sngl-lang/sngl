@@ -3246,8 +3246,9 @@ const component ui.input[platform](value, focusable, style, input, change, submi
     Edit #entry(
         look = lookOf(style),
         @change {
-            if editText(entry) != *value {
-                *value = editText(entry)
+            var text = editText(entry)
+            if text != *value {
+                *value = text
                 edited = true
                 input(*value)
             }
@@ -3290,8 +3291,9 @@ const component ui.textarea[platform](value, rows, focusable, style, input, chan
         rows = rows,
         look = lookOf(style),
         @change {
-            if editText(area) != *value {
-                *value = editText(area)
+            var text = editText(area)
+            if text != *value {
+                *value = text
                 input(*value)
             }
         },
