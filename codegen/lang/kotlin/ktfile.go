@@ -288,6 +288,10 @@ func redundantKtParens(toks []ktToken, opening, closing int) bool {
 	if next, _ := neighbour(toks, closing, 1); inner == precAs && next >= 0 && toks[next].text == "<" {
 		return false
 	}
+	// Kotlin reads `f(a < b, c > (d))` as a call with type arguments.
+	if next, _ := neighbour(toks, closing, 1); inner == precCompare && next >= 0 && toks[next].text == "," {
+		return false
+	}
 	leftmost := after < inner
 	switch after {
 	case precOr, precAnd, precAdd, precMul, precPostfix:

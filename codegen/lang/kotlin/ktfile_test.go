@@ -31,6 +31,7 @@ func TestFormat(t *testing.T) {
 		{"negative receiver", "x = (-a).b()\n", "x = (-a).b()\n"},
 		{"minus a negative", "x = -(-a)\n", "x = -(-a)\n"},
 		{"type arguments", "x = f<A?>(null)\n", "x = f<A?>(null)\n"},
+		{"compared arguments", "f((a < b), (c > (d + e)))\n", "f((a < b), c > d + e)\n"},
 		{"cast then less", "x = (a as B) < c\n", "x = (a as B) < c\n"},
 		{"function type", "val f: ((A) -> B)? = null\n", "val f: ((A) -> B)? = null\n"},
 		{"lambda parameters", "f { (a, b) -> a }\n", "f { (a, b) -> a }\n"},

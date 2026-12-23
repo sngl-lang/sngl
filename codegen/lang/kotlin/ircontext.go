@@ -283,7 +283,22 @@ func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
 		left, right = comparableList(n.Left, left), comparableList(n.Right, right)
 	}
 	left, right = literalAs(kc.Ctx.Pkg, n.Left, n.Right, left), literalAs(kc.Ctx.Pkg, n.Right, n.Left, right)
+	if n.Op == ast.BinLt && strings.HasPrefix(right, "(") && strings.Contains(right, ">") {
+		return lessThan(n, left, right)
+	}
 	return arith(n, "("+left+" "+n.Op.String()+" "+right+")")
+}
+
+// lessThan is left < right where Kotlin would read `<(…>` as the type
+// arguments of a call to left.
+func lessThan(n *ir.Binary, left, right string) string {
+	if !ir.HasEffects(n.Left) && !ir.HasEffects(n.Right) {
+		return "(" + right + " > " + left + ")"
+	}
+	if t := n.Left.ExprType(); t != nil && t.Kind == ir.TypeFloat {
+		return "((" + left + " - " + right + ") < 0)"
+	}
+	return "((" + left + ").compareTo(" + right + ") < 0)"
 }
 
 // narrowInt is a width Kotlin's arithmetic widens: Byte + Byte is an Int and
