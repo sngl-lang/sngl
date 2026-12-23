@@ -8,8 +8,6 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// AsyncRunIntrinsic is AsyncDoIntrinsic with the caller waiting until its
-// argument has run.
 const AsyncRunIntrinsic = "async.run"
 
 // IsPost reports whether a call of fn runs what it is handed on the drawing
@@ -62,11 +60,11 @@ func (st *offloadState) settle(s ir.Stmt) ([]ir.Stmt, bool) {
 		pre, v := l.lift(*e)
 		*e = v
 		return pre
+	}
+	with := func(pre []ir.Stmt) ([]ir.Stmt, bool) { return append(pre, s), len(pre) > 0 }
 	if heard := st.hearAfter(s); heard != nil {
 		return heard, true
 	}
-	}
-	with := func(pre []ir.Stmt) ([]ir.Stmt, bool) { return append(pre, s), len(pre) > 0 }
 	switch n := s.(type) {
 	case *ir.LocalVar:
 		c, ok := n.Init.(*ir.Call)
@@ -124,7 +122,6 @@ func patterns(m *ir.Match) int {
 	return n
 }
 
-// settleCall binds what c, which waits, is handed and called through.
 func (st *offloadState) settleCall(l *waitLifter, c *ir.Call) []ir.Stmt {
 	slots := []*ir.Expr{&c.Receiver, &c.Callee}
 	for i := range c.Args {
@@ -143,7 +140,6 @@ func (st *offloadState) settleCall(l *waitLifter, c *ir.Call) []ir.Stmt {
 	return pre
 }
 
-// testedInside is a loop over a condition as one that tests it in its body.
 func (st *offloadState) testedInside(n *ir.For) []ir.Stmt {
 	loop := *n
 	loop.Iter, loop.IterKind, loop.Else = nil, ir.IterForever, nil
@@ -201,7 +197,6 @@ func (st *offloadState) onLoopHeard(c *ir.Call) {
 	}
 }
 
-// touches reports whether n is for the drawing thread to evaluate.
 func (st *offloadState) touches(n any) bool {
 	found := false
 	_ = ir.Walk(n, func(n ir.Node) error {
@@ -274,8 +269,6 @@ func (st *offloadState) runHeld(stmts, rest []ir.Stmt) []ir.Stmt {
 	return out
 }
 
-// endsHere reports whether nothing runs after block, which the host has to see
-// of a function that answers.
 func endsHere(pkg *ir.Package, block []ir.Stmt) bool {
 	if len(block) == 0 {
 		return false

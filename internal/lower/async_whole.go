@@ -214,8 +214,6 @@ func (st *offloadState) offCopy(fn *ir.Func) *ir.Func {
 	return cp
 }
 
-// runWhole is block, run whole on a goroutine or on the stack C gives it,
-// calling the copy of each function that is waited for which runs whole too.
 func (st *offloadState) runWhole(block []ir.Stmt) {
 	_ = ir.Walk(block, func(n ir.Node) error {
 		switch x := n.(type) {
@@ -229,6 +227,8 @@ func (st *offloadState) runWhole(block []ir.Stmt) {
 		}
 		return nil
 	})
+}
+
 func (st *offloadState) runBody(fn *ir.Func) {
 	st.runWhole(fn.Block)
 	st.runOnLoop(fn)
@@ -270,8 +270,6 @@ func (st *offloadState) runLiterals(e ir.Expr) {
 		}
 		return nil
 	})
-}
-
 }
 
 func (st *offloadState) needsOff(fn *ir.Func) bool {

@@ -1666,7 +1666,6 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 	return env.indexOf(e, obj, idx)
 }
 
-// indexOf is what obj, which e's operand evaluated to, holds at idx.
 func (env *Env) indexOf(e *ir.Index, obj, idx any) (any, error) {
 	if list, ok := obj.([]any); ok {
 		i := ToInt(idx)
@@ -2308,6 +2307,18 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	// The receiver alone first: a test or component receiver evaluates the
 	// rest itself, and evaluating them here too ran each twice.
 	var evalArgs []any
+	if def := ir.LookupIntrinsic(call.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver && len(call.Args) > 0 {
+		place, err := env.settledPlace(call.Args[0].Value)
+		if err != nil {
+			return nil, err
+		}
+		if place != call.Args[0].Value {
+			cp := *call
+			cp.Args = slices.Clone(call.Args)
+			cp.Args[0].Value = place
+			call = &cp
+		}
+	}
 	if len(call.Args) > 0 {
 		recv, err := env.Eval(call.Args[0].Value)
 		if err != nil {
@@ -2329,18 +2340,6 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 		// handle names, where its props and the cells of its unbound two-way
 		// props are: `details.open()` writes the window's own `visible`.
 		if m, ok := recv.(map[string]any); ok {
-	if def := ir.LookupIntrinsic(call.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver && len(call.Args) > 0 {
-		place, err := env.settledPlace(call.Args[0].Value)
-		if err != nil {
-			return nil, err
-		}
-		if place != call.Args[0].Value {
-			cp := *call
-			cp.Args = slices.Clone(call.Args)
-			cp.Args[0].Value = place
-			call = &cp
-		}
-	}
 			inst, _ := m["__inst"].(*ir.NodeInst)
 			if ce, ok := m["__compEnv"].(*Env); ok && ce != nil && inst != nil && inst.Component.Raw != nil && slices.Contains(inst.Component.Raw.Funcs, call.Func.Raw) {
 				return ce.callUserFuncArgValues(call.Func.Raw, call.Args[1:], rest)

@@ -20,8 +20,6 @@ func init() {
 	})
 }
 
-// RegisterRun answers async.run on platform with post, what its async.do
-// calls.
 func RegisterRun(platform, post string) {
 	codegen.RegisterPlatformLangIntrinsic(platform, langGo, lower.AsyncRunIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return runPosted(post, tr(args[0])), []string{asyncRuntime}

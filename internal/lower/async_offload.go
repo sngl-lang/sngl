@@ -705,18 +705,16 @@ type offloadState struct {
 	conds    int
 	conts    int
 
-	owners  map[*ir.Func]ir.Owner
-	answers map[*ir.Func]bool
-	bodies  map[*ir.Func][]ir.Stmt
-	copies  []*ir.Func
-	thens   map[*ir.Func]*ir.Func
-	waits   map[*ir.Func]*ir.Func
-	offs    map[*ir.Func]*ir.Func
-	// onlyOff is each function every caller runs on a goroutine.
+	owners    map[*ir.Func]ir.Owner
+	answers   map[*ir.Func]bool
+	bodies    map[*ir.Func][]ir.Stmt
+	copies    []*ir.Func
+	thens     map[*ir.Func]*ir.Func
+	waits     map[*ir.Func]*ir.Func
+	offs      map[*ir.Func]*ir.Func
 	onlyOff   map[*ir.Func]bool
 	ranOnLoop map[*ir.Func]bool
-	// returns is what the function onLoop is in answers.
-	returns *ir.Type
+	returns   *ir.Type
 
 	workOnLoop bool
 	props      map[*ir.Param]bool
@@ -758,10 +756,10 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	rest := block[i+1:]
 	again := func(stmts ...ir.Stmt) ([]ir.Stmt, error) {
 		tail, err := st.transform(append(stmts, rest...), then)
+		return append(out, tail...), err
+	}
 	if heard := st.hearAfter(block[i]); heard != nil {
 		return again(heard...)
-	}
-		return append(out, tail...), err
 	}
 	switch n := block[i].(type) {
 	case *ir.If:
@@ -1102,17 +1100,17 @@ func neverEnds(block []ir.Stmt) bool {
 func (st *offloadState) split(s ir.Stmt) (bg, post []ir.Stmt, err error) {
 	switch n := s.(type) {
 	case *ir.CallStmt:
-		st.runLiterals(n.Call)
 		// Nothing is bound, so nothing crosses.
 		st.onLoopHeard(n.Call)
+		st.runLiterals(n.Call)
 		return []ir.Stmt{n}, nil, nil
 	case *ir.LocalVar:
-		st.runLiterals(n.Init)
 		// A local declared here is read only by what follows, and what
 		// follows is nested inside this closure. Lexical capture carries it.
-		st.runLiterals(n.Value)
+		st.runLiterals(n.Init)
 		return []ir.Stmt{n}, nil, nil
 	case *ir.Assign:
+		st.runLiterals(n.Value)
 		name := st.fresh()
 		t := n.Value.ExprType()
 		sym := &ir.Var{Name: name, Type: t, Synthesized: true}

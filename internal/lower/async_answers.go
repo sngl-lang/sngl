@@ -36,8 +36,6 @@ func answerOf(s ir.Stmt) *ir.Expr {
 	return nil
 }
 
-// waitLifter binds each call is names to a local, and what an expression
-// evaluates before one.
 type waitLifter struct {
 	st  *offloadState
 	is  func(ir.Expr) bool
@@ -69,6 +67,8 @@ func (l *waitLifter) within(f func(*waitLifter)) []ir.Stmt {
 	in := &waitLifter{st: l.st, is: l.is}
 	f(in)
 	return in.pre
+}
+
 // call leaves the place c writes where it is: bound, the write would land in
 // a copy.
 func (l *waitLifter) call(c *ir.Call) {
@@ -83,8 +83,6 @@ func (l *waitLifter) call(c *ir.Call) {
 		}
 	}
 	l.inOrder(slots...)
-}
-
 }
 
 func (l *waitLifter) bind(e ir.Expr) ir.Expr {
@@ -112,7 +110,6 @@ func (l *waitLifter) inOrder(slots ...*ir.Expr) {
 	}
 }
 
-// choose is got, which one of the two then holds.
 func (l *waitLifter) choose(got, cond, yes, no ir.Expr) ir.Expr {
 	arm := func(e ir.Expr) []ir.Stmt {
 		if e == nil {
