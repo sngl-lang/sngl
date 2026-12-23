@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"fmt"
 	"slices"
 
 	"duckfam.us/sngl/ast"
@@ -16,6 +17,22 @@ type heldFuncs struct {
 	decls  []heldDecl
 	exprs  []heldExpr
 	of     map[ir.Expr]any
+	// applied are the calls through a value that pass or answer functions, and
+	// values the functions one may be of. What a call reaches is points-to's
+	// answer, so link joins them once that is known.
+	applied []*ir.Call
+	values  []heldValue
+	linked  map[heldLink]bool
+}
+
+type heldValue struct {
+	fn *ir.Func
+	t  *ir.Type
+}
+
+type heldLink struct {
+	call *ir.Call
+	fn   *ir.Func
 }
 
 type heldDecl struct {
@@ -31,9 +48,16 @@ type heldExpr struct {
 type (
 	heldEvent  string
 	heldReturn struct{ fn *ir.Func }
-	// heldApplied stands for every function called through a value.
-	heldApplied struct{}
 )
+
+func eventClass(comp *ir.Component, name string) any {
+	if comp != nil {
+		if e := comp.EventNamed(name); e != nil && e.Sym != nil {
+			return e.Sym
+		}
+	}
+	return heldEvent(name)
+}
 
 func (h *heldFuncs) find(k any) any {
 	for h.parent[k] != nil {
@@ -83,8 +107,13 @@ func (w *pointsToWalker) flowsHeld(pkg *ir.Package) {
 	}
 	for _, sd := range pkg.Structs {
 		for _, f := range sd.Fields {
-			h.declares(sd, &f.Type)
-			w.gives(sd, f.Type, f.Default)
+			h.declares(f, &f.Type)
+			w.gives(f, f.Type, f.Default)
+		}
+	}
+	for _, ed := range pkg.Enums {
+		for _, m := range ed.Members {
+			h.declares(m, &m.Payload)
 		}
 	}
 	for _, ctx := range pkg.Contexts {
@@ -164,34 +193,43 @@ func (w *pointsToWalker) flowHeld(n ir.Node, called map[ir.Expr]bool) {
 		if c, ok := x.(*ir.Call); ok {
 			w.callHeld(c)
 		} else if fn := funcValued(x); fn != nil && !called[x] {
-			for _, p := range fn.Params {
-				w.takes(p, heldApplied{})
-			}
-			w.answers(fn, heldApplied{})
+			h.values = append(h.values, heldValue{fn, x.ExprType()})
 		}
 	}
 }
 
 func (w *pointsToWalker) fieldsHeld(lit *ir.StructLit) {
-	switch d := lit.Type.Decl.Raw.(type) {
-	case *ir.StructDef:
-		for _, f := range lit.Fields {
-			if at := slices.IndexFunc(d.Fields, func(df *ir.StructField) bool { return df.Name == f.Name }); at >= 0 {
-				w.gives(d, d.Fields[at].Type, f.Value)
+	for _, f := range lit.Fields {
+		switch d := lit.Type.Decl.Raw.(type) {
+		case *ir.StructDef:
+			if at := fieldNamed(d, f.Name); at != nil && carriesFuncs(at.Type) {
+				w.gives(at, at.Type, f.Value)
+				continue
+			}
+		case *ir.EnumDef:
+			if m := d.Member(f.Name); m != nil && carriesFuncs(m.Payload) {
+				w.gives(m, nil, f.Value)
+				continue
 			}
 		}
-	case *ir.EnumDef:
-		for _, f := range lit.Fields {
-			w.gives(d, nil, f.Value)
+		if carriesFuncs(lit.Type) {
+			w.gives(w.classOf(lit), nil, f.Value)
 		}
 	}
+}
+
+func fieldNamed(d *ir.StructDef, name string) *ir.StructField {
+	if at := slices.IndexFunc(d.Fields, func(f *ir.StructField) bool { return f.Name == name }); at >= 0 {
+		return d.Fields[at]
+	}
+	return nil
 }
 
 func (w *pointsToWalker) nodeHeld(x *ir.NodeInst) {
 	comp := x.Component.Raw
 	for a := range x.Handlers() {
 		for _, p := range a.Func().Params {
-			w.takes(p, heldEvent(a.Name))
+			w.takes(p, eventClass(comp, a.Name))
 		}
 	}
 	if comp == nil {
@@ -244,20 +282,31 @@ func (w *pointsToWalker) callHeld(c *ir.Call) {
 	h, fn := w.held, c.Func.Raw
 	switch {
 	case fn == nil:
-		var to any = heldApplied{}
 		if id, ok := c.Callee.(*ir.Ident); ok {
 			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Event {
-				to = heldEvent(p.Name)
+				for _, a := range c.Args {
+					w.gives(p, nil, a.Value)
+				}
+				return
 			}
 		}
-		for _, a := range c.Args {
-			w.gives(to, nil, a.Value)
+		if c.Callee != nil && (carriesFuncs(c.Type) || slices.ContainsFunc(c.Args, func(a ir.CallArg) bool { return carriesFuncs(a.Value.ExprType()) })) {
+			h.applied = append(h.applied, c)
 		}
 	case !fn.Frozen:
 		for i, a := range c.Args {
-			if p := c.ParamFor(nil, i); p != nil {
-				w.gives(p, p.Type, a.Value)
+			p := c.ParamFor(nil, i)
+			if p == nil {
+				continue
 			}
+			if carriesFuncs(p.Type) {
+				w.gives(p, p.Type, a.Value)
+			} else {
+				w.gives(c, nil, a.Value)
+			}
+		}
+		if c.Receiver != nil {
+			h.join(c, w.classOf(c.Receiver))
 		}
 	default:
 		for i, a := range c.Args {
@@ -405,16 +454,18 @@ func (w *pointsToWalker) classOf(e ir.Expr) any {
 			among(ent.Value)
 		}
 	case *ir.StructLit:
-		if d := x.Type.Decl.Raw; d != nil {
-			h.join(e, d)
-		}
+		return e
 	case *ir.Call:
 		switch fn := x.Func.Raw; {
 		case fn == nil:
-			h.join(e, heldApplied{})
-		case !fn.Frozen && isFuncType(fn.Return):
+		case fn.Intrinsic == ir.EnumPayloadIntrinsic:
+			if m := payloadRead(x); m != nil && carriesFuncs(m.Payload) {
+				h.join(e, m)
+			}
+		case fn.Frozen:
+		case isFuncType(fn.Return):
 			w.flow(ir.PointsToKey{Kind: ir.SlotHeld, Held: e}, ir.SlotReturnKey(fn))
-		case !fn.Frozen:
+		case holdsFuncs(fn.Return):
 			h.join(e, heldReturn{fn})
 		}
 	}
@@ -428,14 +479,11 @@ func (w *pointsToWalker) memberClass(x *ir.Select) any {
 	}
 	switch d := t.Decl.Raw.(type) {
 	case *ir.StructDef:
-		for _, f := range d.Fields {
-			if f.Name == x.Field && isFuncType(f.Type) {
-				return nil
-			}
+		if f := fieldNamed(d, x.Field); f != nil && isFuncType(f.Type) {
+			return nil
+		} else if f != nil && holdsFuncs(f.Type) {
+			return f
 		}
-		return d
-	case *ir.EnumDef:
-		return d
 	case *ir.Component:
 		for _, v := range d.Vars {
 			if v.Name == x.Field && !isFuncType(v.Type) {
@@ -453,10 +501,85 @@ func (w *pointsToWalker) memberClass(x *ir.Select) any {
 }
 
 func (h *heldFuncs) declares(class any, t **ir.Type) {
-	_, element := class.(*ir.LoopVar)
-	if class != nil && (holdsFuncs(*t) || element && isFuncType(*t)) {
+	held := false
+	switch class.(type) {
+	case *ir.LoopVar, *ir.EnumMember:
+		held = isFuncType(*t)
+	}
+	if class != nil && (held || holdsFuncs(*t)) {
 		h.decls = append(h.decls, heldDecl{class, t})
 	}
+}
+
+// link joins what a call through a value passes and answers with the functions
+// points-to says it may reach, or, where it can say none, with every function
+// used as a value of that type. It reports whether it joined one it had not.
+func (w *pointsToWalker) link(info *ir.PointsToInfo) bool {
+	linked := w.linkReached(info, false)
+	return linked || w.linkReached(info, true)
+}
+
+func (w *pointsToWalker) linkReached(info *ir.PointsToInfo, unknown bool) bool {
+	h, linked := w.held, false
+	for _, c := range h.applied {
+		fns := h.reached(info, c.Callee)
+		if (len(fns) == 0) != unknown {
+			continue
+		}
+		if unknown {
+			for _, v := range h.values {
+				if v.t.Equal(c.Callee.ExprType()) {
+					fns = append(fns, v.fn)
+				}
+			}
+		}
+		for _, fn := range fns {
+			if at := (heldLink{c, fn}); fn.Frozen || h.linked[at] {
+				continue
+			} else {
+				h.linked[at], linked = true, true
+			}
+			params := takenParams(fn, len(c.Args))
+			for i, a := range c.Args {
+				if i < len(params) {
+					w.gives(params[i], params[i].Type, a.Value)
+					if isFuncType(params[i].Type) {
+						w.bindRHS(ir.SlotParamKey(params[i]), a.Value)
+					}
+				}
+			}
+			w.answers(fn, c)
+		}
+	}
+	return linked
+}
+
+func (h *heldFuncs) reached(info *ir.PointsToInfo, callee ir.Expr) []*ir.Func {
+	if l, ok := callee.(*ir.Lambda); ok {
+		return []*ir.Func{l.Func}
+	}
+	if k, ok := ir.CalleeSlotKey(callee); ok && len(info.Candidates(k)) > 0 {
+		return info.Candidates(k)
+	}
+	return h.calls(info, callee)
+}
+
+func payloadRead(c *ir.Call) *ir.EnumMember {
+	if len(c.Args) != 2 {
+		return nil
+	}
+	name, ok := c.Args[1].Value.(*ir.Literal)
+	if !ok {
+		return nil
+	}
+	t := c.Args[0].Value.ExprType()
+	if t == nil {
+		return nil
+	}
+	if d, ok := t.Decl.Raw.(*ir.EnumDef); ok {
+		return d.Member(fmt.Sprint(name.Value))
+	}
+	return nil
 }
 
 func (h *heldFuncs) color(info *ir.PointsToInfo) bool {

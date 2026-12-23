@@ -47,7 +47,7 @@ func TestCollectConstraints_DirectAssign(t *testing.T) {
 	}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{syncFn}}
 
-	cs, _ := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotVarKey(v), funcs: []*ir.Func{syncFn}}
 	if len(cs) != 1 || !equalConstraint(cs[0], want) {
 		t.Fatalf("got %+v, want [%+v]", cs, want)
@@ -79,7 +79,7 @@ func TestCollectConstraints_FuncvarParamPassthrough(t *testing.T) {
 	}
 	pkg := &ir.Package{Funcs: []*ir.Func{syncFn, g, caller}}
 
-	cs, _ := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotParamKey(p), funcs: []*ir.Func{syncFn}}
 	for _, c := range cs {
 		if equalConstraint(c, want) {
@@ -97,7 +97,7 @@ func TestCollectConstraints_AssignFuncvar(t *testing.T) {
 	w := &ir.Var{Name: "w", Type: funcType(), Init: identTo(v)}
 	pkg := &ir.Package{Vars: []*ir.Var{v, w}, Funcs: []*ir.Func{syncFn}}
 
-	cs, _ := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	wantV := constraint{dst: ir.SlotVarKey(v), funcs: []*ir.Func{syncFn}}
 	wantW := constraint{dst: ir.SlotVarKey(w), srcs: []ir.PointsToKey{ir.SlotVarKey(v)}}
 
@@ -144,7 +144,7 @@ func TestCollectConstraints_StructField(t *testing.T) {
 		Funcs: []*ir.Func{syncFn, fn},
 	}
 
-	cs, _ := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotFieldKey(structType, "onClick"), funcs: []*ir.Func{syncFn}}
 	for _, c := range cs {
 		if equalConstraint(c, want) {
@@ -170,7 +170,7 @@ func TestCollectConstraints_ListElem(t *testing.T) {
 	}
 	pkg := &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{syncFn, asyncFn}}
 
-	cs, _ := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	wantSync := constraint{dst: ir.SlotListElemKey(listType), funcs: []*ir.Func{syncFn}}
 	wantAsync := constraint{dst: ir.SlotListElemKey(listType), funcs: []*ir.Func{asyncFn}}
 	foundSync, foundAsync := false, false
@@ -200,7 +200,7 @@ func TestCollectConstraints_ReturnFuncvar(t *testing.T) {
 	}
 	pkg := &ir.Package{Funcs: []*ir.Func{asyncFn, pick}}
 
-	cs, _ := collectConstraints(pkg)
+	cs := collectConstraints(pkg).settled()
 	want := constraint{dst: ir.SlotReturnKey(pick), funcs: []*ir.Func{asyncFn}}
 	for _, c := range cs {
 		if equalConstraint(c, want) {

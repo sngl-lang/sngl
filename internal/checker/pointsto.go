@@ -17,24 +17,30 @@ type constraint struct {
 // collectConstraints walks the IR and emits subset constraints capturing
 // every funcvar flow site. The resulting list is consumed by the fixpoint
 // solver.
-func collectConstraints(pkg *ir.Package) ([]constraint, *heldFuncs) {
-	var out []constraint
-	h := &heldFuncs{parent: map[any]any{}, made: map[ir.Expr]bool{}, of: map[ir.Expr]any{}}
-	w := &pointsToWalker{out: &out, held: h}
+func collectConstraints(pkg *ir.Package) *pointsToWalker {
+	w := &pointsToWalker{out: &[]constraint{}, held: &heldFuncs{
+		parent: map[any]any{}, made: map[ir.Expr]bool{}, of: map[ir.Expr]any{}, linked: map[heldLink]bool{},
+	}}
 	w.walkPackage(pkg)
 	w.flowsHeld(pkg)
-	settled := func(k *ir.PointsToKey) {
+	return w
+}
+
+// settled are the constraints, each class named by what it was last joined to.
+func (w *pointsToWalker) settled() []constraint {
+	settle := func(k *ir.PointsToKey) {
 		if k.Kind == ir.SlotHeld {
-			*k = h.slot(k.Held)
+			*k = w.held.slot(k.Held)
 		}
 	}
+	out := *w.out
 	for i := range out {
-		settled(&out[i].dst)
+		settle(&out[i].dst)
 		for j := range out[i].srcs {
-			settled(&out[i].srcs[j])
+			settle(&out[i].srcs[j])
 		}
 	}
-	return out, h
+	return out
 }
 
 type pointsToWalker struct {
@@ -232,11 +238,7 @@ func (w *pointsToWalker) walkCall(c *ir.Call) {
 	// async function is refused where it matters (checkAsyncRules), and its
 	// body is never the program's to emit.
 	if c.Func.Raw != nil && !c.Func.Raw.Frozen {
-		params := c.Func.Raw.Params
-		// A component's method is called without the instance it takes first.
-		if len(params) > 0 && params[0].Type != nil && params[0].Type.Kind == ir.TypeComponent && len(c.Args) < len(params) {
-			params = params[1:]
-		}
+		params := takenParams(c.Func.Raw, len(c.Args))
 		for i, a := range c.Args {
 			if at := slices.IndexFunc(params, func(p *ir.Param) bool { return a.Name != "" && p.Name == a.Name }); at >= 0 {
 				i = at
@@ -257,6 +259,15 @@ func (w *pointsToWalker) walkCall(c *ir.Call) {
 	for _, a := range c.Args {
 		w.walkExpr(a.Value)
 	}
+}
+
+// takenParams leaves out the instance a component's method takes first, which
+// a call of it does not write.
+func takenParams(fn *ir.Func, args int) []*ir.Param {
+	if len(fn.Params) > args && fn.Params[0].Type != nil && fn.Params[0].Type.Kind == ir.TypeComponent {
+		return fn.Params[1:]
+	}
+	return fn.Params
 }
 
 // bindRHS emits a constraint binding pts(dst) ⊇ candidates(rhs).
@@ -363,31 +374,14 @@ func analyzePointsTo(pkg *ir.Package) (*ir.PointsToInfo, *heldFuncs) {
 	info := ir.NewPointsToInfo()
 	pkg.PointsTo = info
 
-	cs, held := collectConstraints(pkg)
-	for _, c := range cs {
+	w := collectConstraints(pkg)
+	solve(info, w.settled())
+	for w.link(info) {
+		solve(info, w.settled())
+	}
+	for _, c := range *w.out {
 		if c.value != nil {
 			info.Values = append(info.Values, ir.SlotValue{Slot: c.dst, Value: c.value})
-		}
-	}
-
-	for {
-		changed := false
-		for _, c := range cs {
-			for _, fn := range c.funcs {
-				if info.AddCandidate(c.dst, fn) {
-					changed = true
-				}
-			}
-			for _, src := range c.srcs {
-				for _, fn := range info.Candidates(src) {
-					if info.AddCandidate(c.dst, fn) {
-						changed = true
-					}
-				}
-			}
-		}
-		if !changed {
-			break
 		}
 	}
 
@@ -408,7 +402,27 @@ func analyzePointsTo(pkg *ir.Package) (*ir.PointsToInfo, *heldFuncs) {
 		}
 	}
 
-	return info, held
+	return info, w.held
+}
+
+func solve(info *ir.PointsToInfo, cs []constraint) {
+	for changed := true; changed; {
+		changed = false
+		for _, c := range cs {
+			for _, fn := range c.funcs {
+				if info.AddCandidate(c.dst, fn) {
+					changed = true
+				}
+			}
+			for _, src := range c.srcs {
+				for _, fn := range info.Candidates(src) {
+					if info.AddCandidate(c.dst, fn) {
+						changed = true
+					}
+				}
+			}
+		}
+	}
 }
 
 func slotWaits(info *ir.PointsToInfo, k ir.PointsToKey) bool {

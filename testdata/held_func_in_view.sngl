@@ -1,8 +1,29 @@
 // A list of functions one of which asks says nothing of another list of the
-// same type, which a view may call from.
+// same type, which a view may call from: nor of another field of its struct,
+// another value of its generic struct, what another component's event of the
+// same name carries, or what another function called through a value is given.
 
 import dialog "sngl:dialog"
 import ui "sngl:ui"
+
+struct registry {
+    formats map[string, func() string]
+    jobs    list[func() string]
+}
+
+struct box[T any] {
+    all list[T]
+}
+
+component shows(add func(f func() string) = null) ui.node {
+    ui.button(text="shows", @click { add(func() => "x") })
+}
+
+component asker(add func(f func() string) = null) ui.node {
+    ui.button(text="asks", @click {
+        add(func() => dialog.Alert.confirm("ok?") ? "y" : "n")
+    })
+}
 
 component page ui.node {
     func one() string {
@@ -17,6 +38,43 @@ component page ui.node {
     var labels list[func() string] = [one]
     var answers list[func() string] = [one, ask]
 
+    var reg = registry{formats={one=one}, jobs=[ask]}
+    var shown = box[func() string]{all=[one]}
+    var asked = box[func() string]{all=[ask]}
+    var added list[func() string] = []
+    var later list[func() string] = []
+
+    func count(fs list[func() string]) int {
+        return fs.length
+    }
+
+    func size(fs list[func() string]) int {
+        return fs.length + 1
+    }
+
+    var counter func(fs list[func() string]) int = count
+    var sizer func(fs list[func() string]) int = size
+
+    shows(@add(f) { added.push(f) })
+    asker(@add(f) { later.push(f) })
+    ui.button(text=reg.formats["one"](), @click {
+        log += "{counter(labels)}{sizer(answers)}"
+        for var f = reg.jobs {
+            log += f()
+        }
+        for var f = asked.all {
+            log += f()
+        }
+        for var f = later {
+            log += f()
+        }
+    })
+    for var f = shown.all {
+        ui.text(value=f())
+    }
+    for var f = added {
+        ui.text(value=f())
+    }
     ui.button(text=labels[0](), @click {
         for var f = answers {
             log += f()

@@ -1093,9 +1093,12 @@ The general things it needed, each of its own:
   `stored` was given, and `f()` read as a call that does not wait: a Go program
   froze on its drawing thread, or went on before the answer, and html showed a
   promise. Everything that holds a function without being a func-typed slot --
-  a list, map, option, generic struct, event, context -- is joined by
-  union-find with whatever it is given to or taken from, and one waiting
-  function colors every function type of its class. Joining is coarser than
+  a list, map, option, struct field, payload, generic struct's value, event,
+  context -- is joined by union-find with whatever it is given to or taken
+  from, and one waiting function colors every function type of its class. What
+  a call through a value passes is joined to the functions points-to says it
+  may reach, solved again until that adds none, and to every function value of
+  its type only where points-to can say nothing. Joining is coarser than
   points-to and never crosses to an unrelated list of the same type, so nothing
   changes for a program that keeps no waiting function, and a view may still
   call from the others (`testdata/held_func_in_view.sngl`). A function of the

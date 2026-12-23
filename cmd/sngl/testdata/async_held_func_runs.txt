@@ -1,35 +1,36 @@
 # A function that waits is waited for wherever the program kept it: in a list,
 # a map, a struct in a list, an option, a generic struct, a list of lists, a
-# list grown by push, handed on or returned, or behind a two-way prop. Its caller read a function's type
-# off a list that does not say one of them waits, so html answered a promise,
-# android did not compile and a Go program called it on its drawing thread.
+# list grown by push, handed on or returned, an enum's payload, or behind a
+# two-way prop. Its caller read a function's type off a list that does not say
+# one of them waits, so html answered a promise, android did not compile and a
+# Go program called it on its drawing thread.
 
 sngl test --platform=none app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --platform=html app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --platform=bubbletea app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --platform=fyne app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --platform=gtk4 app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --platform=win32 app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --platform=android app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --target cgtk4 app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 sngl test --target cwin32 app.sngl
-stdout '10 tests, 0 failures'
+stdout '12 tests, 0 failures'
 
 -- app.sngl --
 import dialog "sngl:dialog"
@@ -50,6 +51,16 @@ struct holder[T any] {
 
 struct menu {
     acts list[func()]
+}
+
+enum task {
+    idle
+    once func(n int) string
+    many list[func()]
+}
+
+func holder[T].with(h holder[T], x T) holder[T] {
+    return holder[T]{item=x}
 }
 
 func each(fs list[func()]) {
@@ -197,7 +208,48 @@ component page ui.node {
         log += "."
         done = true
     })
+    ui.button #b10(text="b", @click {
+        var t = task{once=func(n int) => yes("c") + "{n}"}
+        var u = task{many=[plain, asks]}
+        match var v = t {
+            once { log += v(1) }
+            else { log += "none" }
+        }
+        match var v = u {
+            many {
+                for var f = v {
+                    f()
+                }
+            }
+            else { log += "none" }
+        }
+        done = true
+    })
+    ui.button #b11(text="b", @click {
+        held = held.with(asks)
+        var g = held.item
+        g()
+        var maker func(f func()) list[func()] = func(f func()) => [f, plain]
+        for var f = maker(asks) {
+            f()
+        }
+        done = true
+    })
     ui.text(value=log)
+}
+
+func testPayload(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b10.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yes1pyes")
+}
+
+func testThroughAValue(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b11.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesyesp")
 }
 
 func testAssigned(t test.Test, c page) {
@@ -291,7 +343,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:5e5b0015a029f4cb8801caa05a2e0b9f
+sha256:704790309877e4c6222c6d24a2314849
 {
   "results": [
     {
@@ -323,11 +375,19 @@ sha256:5e5b0015a029f4cb8801caa05a2e0b9f
       "Passed": true
     },
     {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
       "Desc": "Pushed",
       "Passed": true
     },
     {
       "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
       "Passed": true
     },
     {
@@ -337,7 +397,7 @@ sha256:5e5b0015a029f4cb8801caa05a2e0b9f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:5f2944a21b3fb17b52c1b5a549741897
+sha256:7d8f8e6d290c0d190ab4e47370cfd09f
 {
   "results": [
     {
@@ -369,11 +429,19 @@ sha256:5f2944a21b3fb17b52c1b5a549741897
       "Passed": true
     },
     {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
       "Desc": "Pushed",
       "Passed": true
     },
     {
       "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
       "Passed": true
     },
     {
@@ -383,7 +451,7 @@ sha256:5f2944a21b3fb17b52c1b5a549741897
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:b03e8dadc8717dd016abb12bc189eff8
+sha256:081fb9f130df63e98ea2408c196f3330
 {
   "results": [
     {
@@ -415,11 +483,19 @@ sha256:b03e8dadc8717dd016abb12bc189eff8
       "Passed": true
     },
     {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
       "Desc": "Pushed",
       "Passed": true
     },
     {
       "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
       "Passed": true
     },
     {
@@ -429,9 +505,17 @@ sha256:b03e8dadc8717dd016abb12bc189eff8
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:27c7e16284baa5c24ac721e3c8037513
+sha256:9247d731c24229280d8c766328d62dd1
 {
   "results": [
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
     {
       "Desc": "Assigned",
       "Passed": true
@@ -475,7 +559,7 @@ sha256:27c7e16284baa5c24ac721e3c8037513
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:5db84fc57a401f6b0ef9d1f01a33f953
+sha256:f3cd1a0843c510a9428e86c79403bb80
 {
   "results": [
     {
@@ -507,11 +591,19 @@ sha256:5db84fc57a401f6b0ef9d1f01a33f953
       "Passed": true
     },
     {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
       "Desc": "Pushed",
       "Passed": true
     },
     {
       "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
       "Passed": true
     },
     {
@@ -521,7 +613,7 @@ sha256:5db84fc57a401f6b0ef9d1f01a33f953
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:ab13a62693c5aa800e765b539c973e8d
+sha256:0527b4233c4f3ef83e962ef8150197e0
 {
   "results": [
     {
@@ -553,11 +645,19 @@ sha256:ab13a62693c5aa800e765b539c973e8d
       "Passed": true
     },
     {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
       "Desc": "Pushed",
       "Passed": true
     },
     {
       "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
       "Passed": true
     },
     {
@@ -567,9 +667,17 @@ sha256:ab13a62693c5aa800e765b539c973e8d
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:f28c90aca4391ea48bdf1b84e4d6d5d8
+sha256:ed4ce2fab278d606ce1f869f69a8e151
 {
   "results": [
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
     {
       "Desc": "Assigned",
       "Passed": true
@@ -613,7 +721,7 @@ sha256:f28c90aca4391ea48bdf1b84e4d6d5d8
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:09858e33191afdb08d4b37773a969acf
+sha256:244d370bea500e895e577460a31784aa
 {
   "results": [
     {
@@ -645,11 +753,19 @@ sha256:09858e33191afdb08d4b37773a969acf
       "Passed": true
     },
     {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
       "Desc": "Pushed",
       "Passed": true
     },
     {
       "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
       "Passed": true
     },
     {
