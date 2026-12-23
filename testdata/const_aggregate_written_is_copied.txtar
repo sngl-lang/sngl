@@ -74,11 +74,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	a              []int
-	n              int
-	visible__inst0 bool
-	__focusID      int
-	xs             []int
+	a         []int
+	n         int
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -89,9 +88,8 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.a = []int{1, 2}
 	m.n = 0
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
-	m.xs = []int{1, 2}
 	return m
 }
 
@@ -101,62 +99,17 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Grow(ys []int) {
+func grow(ys []int) {
 	ys__own := slices.Clone(ys)
 	ys__own = append(ys__own, 3)
 }
 
-func SumFrom(ys []int, start int) int {
-	var s int = start
+func sumFrom(ys []int, start int) int {
+	s := start
 	for _, y := range ys {
 		s = s + y
 	}
 	return s
-}
-
-func (m Model) A() []int {
-	return m.a
-}
-
-func (m Model) SetA(v []int) Model {
-	m.a = v
-	return m
-}
-
-type setAMsg struct{ value []int }
-
-func SetACmd(v []int) tea.Cmd {
-	return func() tea.Msg { return setAMsg{value: v} }
-}
-
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -168,12 +121,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setAMsg:
-		m = m.SetA(msg.value)
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -186,16 +133,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.a = append(m.a, 5)
-			Grow([]int{1, 2})
+			grow([]int{1, 2})
 			m.n = m.n + 1
 		}
 	}
@@ -217,10 +159,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := fmt.Sprint(SumFrom(m.xs, m.n)) + " " + fmt.Sprint(len(m.a))
+		contentPart_0Text := fmt.Sprint(sumFrom(xs, m.n)) + " " + fmt.Sprint(len(m.a))
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -263,7 +205,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
 <button id="$0">
   <span>go</span>
@@ -273,7 +215,7 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var xs = [1, 2];
-  var state = { a: [1, 2], n: 0, visible__inst0: true };
+  var state = { a: [1, 2], n: 0, visible: true };
   function grow(ys) {
     let ys__own = [...ys];
     ys__own.push(3);
@@ -286,22 +228,22 @@ body { font-family: system-ui, sans-serif; }
     return s;
   }
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     state.a.push(5);
-    __n1.textContent = String(sumFrom(xs, state.n)) + " " + String(state.a.length);
+    text1.textContent = String(sumFrom(xs, state.n)) + " " + String(state.a.length);
     grow([1, 2]);
     state.n = state.n + 1;
-    __n1.textContent = String(sumFrom(xs, state.n)) + " " + String(state.a.length);
+    text1.textContent = String(sumFrom(xs, state.n)) + " " + String(state.a.length);
   });
   function __sngl_init() {
-    __n1.textContent = String(sumFrom(xs, state.n)) + " " + String(state.a.length);
+    text1.textContent = String(sumFrom(xs, state.n)) + " " + String(state.a.length);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:311e8f19645861cd3f6a50c03c4811d9
+pass sha256:d39e894f568a7d8daea7b2ed9775fc61
 -- run/none/html --
-pass sha256:d2f964728a9255595ea98ab964008669
+pass sha256:919fba46744667573fa9be97714c5a61

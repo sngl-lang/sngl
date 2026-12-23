@@ -116,14 +116,14 @@ func (o OwnedVar) IsConst() bool     { v := o.Var(); return v != nil && v.IsCons
 func (o OwnedVar) Synthesized() bool { v := o.Var(); return v != nil && v.Synthesized }
 
 // ModelState returns every var a single-Model target puts in its Model, in
-// emission order: the package's vars and consts, then the harness root's.
+// emission order: the package's vars, then the harness root's. A const of the
+// package is no state: every target declares it beside the Model.
 //
 // This is one answer to "which declarations own state", and it used to be four
 // -- one per target, each spelling the same literal `pkg.Vars` plus
 // `RootDecl().Vars`. Nothing made them agree, and #133 is what that cost:
 // a window was an owner none of them named, so a window-level `var` reached
-// no target at all. A target that does not want consts in its Model filters them
-// out; what it must not do is decide for itself who owns state.
+// no target at all. A target must not decide for itself who owns state.
 func (ctx *CodegenCtx) ModelState() []OwnedVar {
 	if ctx.Pkg == nil {
 		return nil
@@ -153,9 +153,6 @@ func (ctx *CodegenCtx) ModelState() []OwnedVar {
 		}
 		for _, v := range o.Vars {
 			add(v, o)
-		}
-		for _, c := range o.Consts {
-			add(c, o)
 		}
 	}
 	return out

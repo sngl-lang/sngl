@@ -163,7 +163,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [X] android: 40 of 60 `__merge_Style` calls merge two literals, 20 with an empty
   `Style()`. Rerun `internal/lower/flatten_struct_spread.go` after inlining, and drop a
   merge with `Style()`.
-- [ ] A pure, argument-less function returning a constant becomes one package-level value,
+- [X] A pure, argument-less function returning a constant becomes one package-level value,
   not a literal spliced in at each call: calculator's `rows()` (20 `Key`s) appears 5 times
   on bubbletea and twice on android, rebuilt in `View` and in handlers.
 - [ ] JSON codecs are rebuilt per request: 21 `&sngljson.Codec{}` per call in Go

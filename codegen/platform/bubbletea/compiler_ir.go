@@ -346,9 +346,6 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	// body instantiating it, so there are no remaining child-component vars to
 	// collect.
 	for _, ov := range ctx.ModelState() {
-		// A const is a Model field as well, so `c.<name>` and `m.<name>`
-		// reach it; a top-level one also gets a file-scope `var` for the
-		// free functions, which are not Model methods.
 		goType := golang.BindGoType(pkg, ov.Type(), ov.Init())
 		initVal := golang.LowerBindInit(pkg, ov.Type(), ov.Init(), gc)
 		if strings.HasPrefix(goType, "time.") {

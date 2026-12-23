@@ -1186,14 +1186,10 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 	case codegen.NameStateVar:
 		return gc.recvFor(sym) + "." + gc.StateFieldName(name)
 	case codegen.NameConst:
-		// A const is a file-scope name in a free function and a field of the
-		// receiver inside a method the Model dispatches through -- the
-		// package body's as much as a component's. Asking about the component
-		// alone left a package const read as a bare name against the `m.blank`
-		// field the same build declared, once the package body was the scope.
-		// A free function is written from that scope too, and has no `m`; and
+		// A component's const is a field of the receiver inside a method the
+		// Model dispatches through; a free function has no receiver, and
 		// route mode's State holds vars alone.
-		if !gc.Ctx.FreeBody && !gc.Ctx.StateFieldsExported && (gc.Ctx.Component != nil || gc.Ctx.Surface != nil || gc.Ctx.App) {
+		if !gc.Ctx.FreeBody && !gc.Ctx.StateFieldsExported && !slices.Contains(gc.Ctx.Pkg.Consts, sym.(*ir.Var)) && (gc.Ctx.Component != nil || gc.Ctx.Surface != nil || gc.Ctx.App) {
 			return gc.recvFor(sym) + "." + name
 		}
 		return name

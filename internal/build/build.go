@@ -272,6 +272,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	if err := optimize.Shake(tpkg, optCfg); err != nil {
 		return Result{}, inDir(o.Dir, err)
 	}
+	lower.ShareLiterals(tpkg, feats, lowerOpts)
 	lower.SettleNames(tpkg, feats, lowerOpts)
 	lower.SnapshotOffloadedReads(tpkg)
 	if err := lower.DropUnreadLocals(tpkg, feats); err != nil {

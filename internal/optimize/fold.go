@@ -28,6 +28,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 	if _, lambda := e.(*ir.Lambda); !lambda {
 		if val, ok := evalExpr(e, ctx); ok && !ctx.keepsReference(e, val) {
 			if expr := irFromValue(ctx.pkg, val, e.ExprType()); expr != nil {
+				if list, ok := expr.(*ir.ListLit); ok {
+					list.From = answeredBy(ctx.pkg, e)
+				}
 				return expr
 			}
 		}
@@ -912,4 +915,18 @@ func unfoldedDefaults(x *ir.StructLit, ctx *evalCtx) []ir.FieldInit {
 		out = append(out, ir.FieldInit{Name: d.Name, Value: foldExpr(ir.CloneExprSharingDecls(d.Default), ctx)})
 	}
 	return out
+}
+
+// answeredBy names the function whose answer e is, a call saying nothing but
+// which function it calls.
+func answeredBy(pkg *ir.Package, e ir.Expr) string {
+	switch x := e.(type) {
+	case *ir.ListLit:
+		return x.From
+	case *ir.Call:
+		if fn := x.Func.In(pkg); fn != nil && len(x.Args) == 0 && x.Receiver == nil {
+			return fn.Name
+		}
+	}
+	return ""
 }

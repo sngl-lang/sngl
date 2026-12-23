@@ -535,6 +535,8 @@ type ListLit struct {
 	AST    *ast.ListExpr
 	Type   *Type
 	Elems  []Expr
+	// From is the function a fold took the list from the answer of.
+	From string `json:"-"`
 }
 
 // MapEntry is one key-value pair in a MapLitIR.
