@@ -211,7 +211,7 @@ type evalCtx struct {
 	// copiedHandlers and copiedCanvases are what this fold's region has
 	// copied that a loop body it shares may name (ownCopy); redraws is
 	// whether the package redraws a canvas at all, which a Fold sets.
-	copiedHandlers map[*ir.EventHandler]*ir.EventHandler
+	copiedHandlers map[*ir.Func]*ir.Func
 	copiedCanvases map[*ir.NodeInst]*ir.NodeInst
 	redraws        bool
 	// answers is what a call of an intrinsic folds to in this fold, by id:
@@ -329,6 +329,11 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	if err := lower.DataFamilies(pkg, reach, func(owner *ir.Component, fn *ir.Func) {
 		checker.AnalyzeSynthesizedFunc(pkg, owner, fn)
 	}); err != nil {
+		return err
+	}
+	// Whether an event was given is a prop from here on, before anything
+	// inlines the body that asks.
+	if err := lower.EventNulls(pkg, reach); err != nil {
 		return err
 	}
 	// A record an intrinsic reads by field name is the map its runtime takes,
@@ -757,7 +762,7 @@ func (r *optimizerRun) foldPkg(pkg *ir.Package) *evalCtx {
 			// One a call folded before this was inlined from is folded
 			// already (inlinedBody).
 			r.refolded[f] = true
-			f.Block = foldStmts(f.Block, ctx)
+			foldBody(f, ctx)
 		}
 	}
 	for _, e := range pkg.Enums {
@@ -894,7 +899,7 @@ func (r *optimizerRun) foldFunc(f *ir.Func, ctx *evalCtx) {
 			r.cfg.pristine[f] = body
 		}
 	}
-	f.Block = foldStmts(f.Block, ctx)
+	foldBody(f, ctx)
 }
 
 // inlinedBody is the expression a call of f is inlined as, before its
@@ -917,7 +922,7 @@ func (ctx *evalCtx) inlinedBody(f *ir.Func) (ir.Expr, bool) {
 			}
 		} else if base := r.ctxs[r.root]; base != nil && !f.Frozen && r.rootFuncs[f] && !r.refolded[f] {
 			r.refolded[f] = true
-			f.Block = foldStmts(f.Block, base.child())
+			foldBody(f, base.child())
 		}
 	}
 	if len(f.Block) != 1 {
@@ -1040,7 +1045,7 @@ func foldVar(v *ir.Var, ctx *evalCtx) {
 }
 
 func foldComponent(comp *ir.Component, ctx *evalCtx) {
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Default != nil {
 			p.Default = foldOwned(p.Default, ctx)
 		}
@@ -1049,7 +1054,7 @@ func foldComponent(comp *ir.Component, ctx *evalCtx) {
 		foldVar(v, ctx)
 	}
 	for _, f := range comp.Funcs {
-		f.Block = foldStmts(f.Block, ctx)
+		foldBody(f, ctx)
 	}
 	comp.Stmts = foldStmts(comp.Stmts, ctx)
 }
@@ -1156,9 +1161,9 @@ func isPrimitiveDecl(c *ir.Component) bool {
 // one is a cell the host writes, which the expression its call site gave
 // only starts.
 func oneWayProp(c *ir.Component, field string) bool {
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p.Name == field {
-			return !p.Bidirectional
+			return !p.TwoWay() && c.Reports(field) == nil
 		}
 	}
 	return false

@@ -1,5 +1,5 @@
 # A test picks a typed select by the value it holds where the select is no
-# simple node of the component. Without `:value`, passImplicitState wraps the
+# simple node of the component. With a plain `value`, passImplicitState wraps the
 # select, and the wrapper's splice copied its trigger with a fresh handle, so
 # test reach did not find the copy, restored the event, and handed fyne's
 # invoker an int where it takes a label: the test did not compile
@@ -70,7 +70,7 @@ import ui "sngl:ui"
 
 component main ui.node {
     var log = ""
-    ui.select #pick(@change(v) { log = "{v}" }) {
+    ui.select #pick(value=0, @change(v) { log = "{v}" }) {
         ui.choice(label="One", value=1)
         ui.choice(label="Two", value=2)
     }
@@ -93,7 +93,7 @@ component main ui.node {
     var log = ""
     ui.vbox {
         for var it = items {
-            ui.select #pick(@change(v) { log = "{it}={v}" }) {
+            ui.select #pick(value=0, @change(v) { log = "{it}={v}" }) {
                 ui.choice(label="One", value=1)
                 ui.choice(label="Two", value=2)
             }
@@ -121,7 +121,7 @@ component branch(label string) ui.node {
     ui.vbox {
         ui.text(value=label)
         if on {
-            ui.select #size(:value=pick) {
+            ui.select #size(value=&pick) {
                 ui.choice(label="Small", value=1)
                 ui.choice(label="Large", value=2)
             }
@@ -155,7 +155,7 @@ ui.app {
     main()
 }
 -- testrun/android/kotlin/loop.sngl/main/1 --
-sha256:ddb0a9faed339e25548b493aa6b8cb80
+sha256:e61aa49063201a45ef6b0da33e840215
 {
   "results": [
     {
@@ -185,7 +185,7 @@ sha256:30fd6793aebdb46966e283f8c5aa8bd9
   ]
 }
 -- testrun/fyne/go/loop.sngl/main/1 --
-sha256:f253f7c11fb94249939fad89cc119c13
+sha256:ac07a8ff92198b8283e77a2fb0feef5b
 {
   "results": [
     {
@@ -215,7 +215,7 @@ sha256:cde7a72ca4cb5ff741dc3684714b0ce4
   ]
 }
 -- testrun/html/none/loop.sngl/main/1 --
-sha256:3379570dc15f3757b678c79ae6cf9f30
+sha256:eeba10360d293525870009601c560687
 {
   "results": [
     {

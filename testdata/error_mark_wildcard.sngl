@@ -49,15 +49,15 @@ component scalar(
 // cover is still unknown. `into` is a component's to say: a handler already
 // carries the name it was written under.
 component evts(
-    #[wildcard("on[A-Z][A-Za-z]*")] @event,
-    #[wildcard("go.*", "somewhere")] @other, // ERROR(check) "already carries the name"
+    #[wildcard("on[A-Z][A-Za-z]*")] event func() = null,
+    #[wildcard("go.*", "somewhere")] other func() = null, // ERROR(check) "already carries the name"
 ) node {
     text(value="x")
 }
 
 component twoEvts(
-    #[wildcard("ax+")] @a,
-    #[wildcard("a+x")] @b,
+    #[wildcard("ax+")] a func() = null,
+    #[wildcard("a+x")] b func() = null,
 ) node {
     text(value="x")
 }

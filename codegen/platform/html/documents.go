@@ -577,13 +577,13 @@ func (out *documentPage) take(stack *ir.NodeInst, pc pageCopy, fold codegen.Fold
 // foldSurface folds what a surface carries: its props, its handlers and what
 // it renders.
 func foldSurface(n *ir.NodeInst, fold codegen.Fold) {
-	for i := range n.Props {
-		if n.Props[i].Value != nil {
-			n.Props[i].Value = fold.Expr(n.Props[i].Value)
+	for p := range n.ValueProps() {
+		if p.Value != nil {
+			p.Value = fold.Expr(p.Value)
 		}
 	}
-	for i := range n.Handlers {
-		if f := n.Handlers[i].Func; f != nil {
+	for h := range n.Handlers() {
+		if f := h.Func(); f != nil {
 			f.Block = fold.Stmts(f.Block)
 		}
 	}

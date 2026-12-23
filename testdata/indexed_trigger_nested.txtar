@@ -706,9 +706,7 @@ func (m *Model) __focusLoop3_len() int {
 
 func (m *Model) __focusLoop4_len() int {
 	var __focusCount int = 0
-	var __iterIdx0 int = -1
 	for range m.evens {
-		__iterIdx0 += 1
 		__focusCount = (__focusCount + 1)
 	}
 	return __focusCount
@@ -7582,7 +7580,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a7bdeb8ee3d430eb4aa3b26e2a786440
+pass sha256:8a7714fa61096c3f122458359b0d7ba3
 -- run/go/fyne --
 pass sha256:5377422dc1fa781c93a8a0edcb5243cf
 -- run/go/gtk4 --

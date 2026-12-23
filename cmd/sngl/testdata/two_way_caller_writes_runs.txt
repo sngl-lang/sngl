@@ -34,29 +34,29 @@ import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component row(:a int, @done(x int)) ui.node {
+component row(a ref[int] = 0, done func(x int) = null) ui.node {
     ui.button #after(text="after", @click {
-        a = 5
-        done(a)
-        a += 1
+        *a = 5
+        done(*a)
+        *a += 1
     })
     ui.button #bare(text="bare", @click {
-        done(a)
-        a += 1
+        done(*a)
+        *a += 1
     })
 }
 
-component pair(:a int, :b int) ui.node {
+component pair(a ref[int] = 0, b ref[int] = 0) ui.node {
     ui.button #both(text="both", @click {
-        a = 1
-        b += 1
-        a += 1
+        *a = 1
+        *b += 1
+        *a += 1
     })
 }
 
-component through(:a int, @done(x int)) ui.node {
+component through(a ref[int] = 0, done func(x int) = null) ui.node {
     var taps = 0
-    row #in(:a=a, @done(x) { done(x) })
+    row #in(a=a, @done(x) { done(x) })
     ui.button #tap(text="{taps}", @click { taps += 1 })
 }
 
@@ -68,12 +68,12 @@ component page ui.node {
     var v = 3
     var bs = [box{n=3}, box{n=3}]
     ui.text(value="{v}")
-    row #r(:a=v, @done(x) { v = x * 2 })
-    pair #q(:a=v, :b=v)
+    row #r(a=&v, @done(x) { v = x * 2 })
+    pair #q(a=&v, b=&v)
     for var &b = bs {
-        row #p(:a=b.n, @done(x) { b.n = x * 2 })
-        pair #o(:a=b.n, :b=b.n)
-        through #h(:a=b.n, @done(x) { b.n = x * 2 })
+        row #p(a=&b.n, @done(x) { b.n = x * 2 })
+        pair #o(a=&b.n, b=&b.n)
+        through #h(a=&b.n, @done(x) { b.n = x * 2 })
     }
 }
 
@@ -114,7 +114,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:0cf5b97fcc1a60bc0807abc2f53a233a
+sha256:ce44662741595f8ddb8aa34161e73471
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:0cf5b97fcc1a60bc0807abc2f53a233a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:f55f22b17c64bd4ed465bfb47cf4c06b
+sha256:3d70fabb627736ee618d507177199145
 {
   "results": [
     {
@@ -150,7 +150,7 @@ sha256:f55f22b17c64bd4ed465bfb47cf4c06b
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:adc17d0abea06168942d0f1a6b0b6c7a
+sha256:85f44956dd3fad104cf12587cfb56116
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:adc17d0abea06168942d0f1a6b0b6c7a
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:981aad2df97d7e20b6587c9964ff0345
+sha256:202fc426a5da70dd05f8ef7f5ce20401
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:981aad2df97d7e20b6587c9964ff0345
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:8c1b14f0efaa47860ea24d6ff5c7e349
+sha256:340e24efe9b9ac109018a3d18e37f3ae
 {
   "results": [
     {
@@ -204,7 +204,7 @@ sha256:8c1b14f0efaa47860ea24d6ff5c7e349
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:3944f79d9850e1ebe52b79ced4223ce3
+sha256:13f93a563828a43bdabe9c4bb43a1a9c
 {
   "results": [
     {
@@ -222,7 +222,7 @@ sha256:3944f79d9850e1ebe52b79ced4223ce3
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:63a0229fa4ffe87bbd15bbcca938d6aa
+sha256:a3f7866ee4e0ced3332bf2e6508fcc8b
 {
   "results": [
     {

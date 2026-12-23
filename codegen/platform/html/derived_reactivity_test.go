@@ -21,7 +21,7 @@ app {
     var name = "world"
     func isLong() => name.length > 3
     vbox {
-        input(:value=name, placeholder="Name")
+        input(value=&name, placeholder="Name")
         if isLong { text(value="That's a long name.") }
     }
 }
@@ -59,7 +59,7 @@ app {
     func longish() => name.length > 3
     func isLong() => longish()
     vbox {
-        input(:value=name, placeholder="Name")
+        input(value=&name, placeholder="Name")
         if isLong { text(value="long") }
     }
 }

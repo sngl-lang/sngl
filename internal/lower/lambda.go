@@ -216,20 +216,14 @@ func analyzeCaptures(pkg *ir.Package, body []ir.Stmt, params []*ir.Param) []capt
 			walkStmts(n.Body)
 			walkStmts(n.Else)
 		case *ir.NodeInst:
-			for i := range n.Props {
-				walkExpr(n.Props[i].Value)
+			for p := range n.ValueProps() {
+				walkExpr(p.Value)
 			}
 			walkExpr(n.Key)
 			walkExpr(n.Ref)
 			walkStmts(n.Children)
-			for i := range n.Handlers {
-				if n.Handlers[i].Func != nil {
-					walkStmts(n.Handlers[i].Func.Block)
-				}
-			}
-		case *ir.Emit:
-			for i := range n.Args {
-				walkExpr(n.Args[i].Value)
+			for h := range n.Handlers() {
+				walkStmts(h.Func().Block)
 			}
 		case *ir.CallStmt:
 			if n.Call != nil {
@@ -418,10 +412,6 @@ func liftLambdasInStmt(s ir.Stmt, l *lifter) {
 		n.Iter = liftLambdas(n.Iter, l)
 		liftLambdasInStmts(n.Body, l)
 		liftLambdasInStmts(n.Else, l)
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = liftLambdas(n.Args[i].Value, l)
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			n.Call = liftLambdas(n.Call, l).(*ir.Call)
@@ -429,23 +419,21 @@ func liftLambdasInStmt(s ir.Stmt, l *lifter) {
 	case *ir.Toggle:
 		n.Target = liftLambdas(n.Target, l)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = liftLambdas(n.Props[i].Value, l)
+		for p := range n.ValueProps() {
+			p.Value = liftLambdas(p.Value, l)
 		}
 		n.Key = liftLambdas(n.Key, l)
 		n.Ref = liftLambdas(n.Ref, l)
 		liftLambdasInStmts(n.Children, l)
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				liftLambdasInStmts(n.Handlers[i].Func.Block, l)
-			}
+		for h := range n.Handlers() {
+			liftLambdasInStmts(h.Func().Block, l)
 		}
 	case *ir.SlotInst:
 		liftLambdasInStmts(n.Children, l)
 	case *ir.ErrorBoundary:
 		liftLambdasInStmts(n.Children, l)
-		if n.Handler != nil && n.Handler.Func != nil {
-			liftLambdasInStmts(n.Handler.Func.Block, l)
+		if n.Handler != nil {
+			liftLambdasInStmts(n.Handler.Block, l)
 		}
 	case *ir.ContextProvider:
 		n.Value = liftLambdas(n.Value, l)
@@ -728,10 +716,6 @@ func (l *lifter) rewriteStmt(s ir.Stmt, captureField map[ir.Symbol]ir.Expr, capt
 		n.Iter = l.rewriteExpr(n.Iter, captureField, captureMutable)
 		l.rewriteStmts(n.Body, captureField, captureMutable)
 		l.rewriteStmts(n.Else, captureField, captureMutable)
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = l.rewriteExpr(n.Args[i].Value, captureField, captureMutable)
-		}
 	case *ir.CallStmt:
 		if n.Call != nil {
 			n.Call = l.rewriteExpr(n.Call, captureField, captureMutable).(*ir.Call)
@@ -739,16 +723,14 @@ func (l *lifter) rewriteStmt(s ir.Stmt, captureField map[ir.Symbol]ir.Expr, capt
 	case *ir.Toggle:
 		n.Target = l.rewriteExpr(n.Target, captureField, captureMutable)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = l.rewriteExpr(n.Props[i].Value, captureField, captureMutable)
+		for p := range n.ValueProps() {
+			p.Value = l.rewriteExpr(p.Value, captureField, captureMutable)
 		}
 		n.Key = l.rewriteExpr(n.Key, captureField, captureMutable)
 		n.Ref = l.rewriteExpr(n.Ref, captureField, captureMutable)
 		l.rewriteStmts(n.Children, captureField, captureMutable)
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				l.rewriteStmts(n.Handlers[i].Func.Block, captureField, captureMutable)
-			}
+		for h := range n.Handlers() {
+			l.rewriteStmts(h.Func().Block, captureField, captureMutable)
 		}
 	case *ir.ContextProvider:
 		n.Value = l.rewriteExpr(n.Value, captureField, captureMutable)
@@ -905,7 +887,7 @@ func emits(f *ir.Func) bool {
 	found := false
 	for _, s := range f.Block {
 		_ = ir.Walk(s, func(n ir.Node) error {
-			if _, ok := n.(*ir.Emit); ok {
+			if event, _ := ir.Raised(n); event != nil {
 				found = true
 				return ir.SkipAll
 			}

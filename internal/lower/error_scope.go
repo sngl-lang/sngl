@@ -42,7 +42,7 @@ type errorScopeState struct {
 	err     error
 }
 
-func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.EventHandler) {
+func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.Func) {
 	for _, s := range stmts {
 		resolveRenderEscapes(s, scope)
 		switch n := s.(type) {
@@ -50,15 +50,15 @@ func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.EventHandler) {
 			inner := scope
 			if n.Handler != nil {
 				resolveHandlerEscapes(n.Handler, scope)
-				inner = append([]*ir.EventHandler{n.Handler}, scope...)
+				inner = append([]*ir.Func{n.Handler}, scope...)
 			}
 			st.stmts(n.Children, inner)
 			st.stmts(n.Failed, inner)
 		case *ir.NodeInst:
-			for i := range n.Handlers {
-				resolveHandlerEscapes(&n.Handlers[i], scope)
+			for h := range n.Handlers() {
+				resolveHandlerEscapes(h.Func(), scope)
 			}
-			for _, p := range n.Props {
+			for p := range n.ValueProps() {
 				resolveEscapes(p.Value, scope)
 			}
 			inner := scope
@@ -87,15 +87,15 @@ func (st *errorScopeState) stmts(stmts []ir.Stmt, scope []*ir.EventHandler) {
 	}
 }
 
-func resolveHandlerEscapes(h *ir.EventHandler, scope []*ir.EventHandler) {
-	if h != nil && h.Func != nil {
-		resolveEscapes(h.Func, scope)
+func resolveHandlerEscapes(h *ir.Func, scope []*ir.Func) {
+	if h != nil {
+		resolveEscapes(h, scope)
 	}
 }
 
 // resolveEscapes points every raise under root that the checker left native
 // at the nearest handler in scope.
-func resolveEscapes(root any, scope []*ir.EventHandler) {
+func resolveEscapes(root any, scope []*ir.Func) {
 	if len(scope) == 0 || root == nil {
 		return
 	}
@@ -114,7 +114,7 @@ func resolveEscapes(root any, scope []*ir.EventHandler) {
 // them is a handler, which resolveEscapes answers. One a component built at
 // run time renders answers nothing here, its body being shared; it is left
 // native rather than refused, as it was before render raises were caught.
-func resolveRenderEscapes(s ir.Stmt, scope []*ir.EventHandler) {
+func resolveRenderEscapes(s ir.Stmt, scope []*ir.Func) {
 	if len(scope) == 0 {
 		return
 	}

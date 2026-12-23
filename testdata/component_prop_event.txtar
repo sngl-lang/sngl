@@ -7,7 +7,7 @@ targets bubbletea fyne gtk4 html android
 -- component_prop_event.sngl --
 import . "sngl:ui"
 
-component Button(variant = "primary", @click(v int)) node {
+component Button(variant = "primary", click func(v int) = null) node {
     button(text="Click me", @click { click(1) })
 }
 

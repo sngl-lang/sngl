@@ -8,48 +8,48 @@ func element(tag string) ir.Macro
 // A `<provider>`: a content provider by its class and its authority.
 #[element("provider")]
 const component provider[F any](
-    const name         string,
-    const authority    string,
-    const exported     bool = false,
+    name         const string,
+    authority    const string,
+    exported     const bool = false,
     // `android:enabled`, where it is not the default: "false", or a
     // resource ("@bool/…").
-    const enabled      string = "",
-    const multiprocess bool = false,
-    const from         string = "",
-    children           ...component F,
+    enabled      const string = "",
+    multiprocess const bool = false,
+    from         const string = "",
+    children     ...component F,
 ) F {}
 
 // A `<receiver>`: a broadcast receiver by its class.
 #[element("receiver")]
 const component receiver[F any](
-    const name            string,
-    const exported        bool = false,
-    const enabled         string = "",
-    const permission      string = "",
-    const directBootAware bool = false,
-    const from            string = "",
-    children              ...component F,
+    name            const string,
+    exported        const bool = false,
+    enabled         const string = "",
+    permission      const string = "",
+    directBootAware const bool = false,
+    from            const string = "",
+    children        ...component F,
 ) F {}
 
 // A `<service>` by its class, as `#[android.service]` declares one where a
 // declaration is reached.
 #[element("service")]
 const component service[F any](
-    const name                  string,
-    const exported              bool = false,
-    const enabled               string = "",
-    const permission            string = "",
-    const foregroundServiceType string = "",
-    const directBootAware       bool = false,
-    const from                  string = "",
-    children                    ...component F,
+    name                  const string,
+    exported              const bool = false,
+    enabled               const string = "",
+    permission            const string = "",
+    foregroundServiceType const string = "",
+    directBootAware       const bool = false,
+    from                  const string = "",
+    children              ...component F,
 ) F {}
 
 // A `<meta-data>` by its name, holding a `value` or a `resource`: the
 // application's where it is written beside the others, and a provider's, a
 // receiver's or a service's where it is written in one.
 #[element("meta-data")]
-const component metaData[F any](const name string, const value string = "", const resource string = "", const from string = "") F {}
+const component metaData[F any](name const string, value const string = "", resource const string = "", from const string = "") F {}
 
 // An `<intent-filter>` of the provider, receiver or service it is written
 // in: one `action` or more, and any `category` and `data`.
@@ -57,32 +57,32 @@ const component metaData[F any](const name string, const value string = "", cons
 const component intentFilter[F any](children ...component F) F {}
 
 #[element("action")]
-const component action[F any](const name string) F {}
+const component action[F any](name const string) F {}
 
 #[element("category")]
-const component category[F any](const name string) F {}
+const component category[F any](name const string) F {}
 
 // One `<data>`: what the filter matches of an intent's data, each attribute
 // where it is set. The platform joins every `<data>` of a filter.
 #[element("data")]
 const component data[F any](
-    const scheme     string = "",
-    const host       string = "",
-    const path       string = "",
-    const pathPrefix string = "",
-    const mimeType   string = "",
+    scheme     const string = "",
+    host       const string = "",
+    path       const string = "",
+    pathPrefix const string = "",
+    mimeType   const string = "",
 ) F {}
 
 // A `<uses-permission>`: a permission the app asks for, up to `maxSdk` where
 // that is not 0.
 #[element("uses-permission")]
-const component permission[F any](const name string, const maxSdk int = 0, const from string = "") F {}
+const component permission[F any](name const string, maxSdk const int = 0, from const string = "") F {}
 
 // A `<permission>`: one the app defines, by its name and its protection
 // level.
 #[element("permission")]
-const component definesPermission[F any](const name string, const protectionLevel string, const from string = "") F {}
+const component definesPermission[F any](name const string, protectionLevel const string, from const string = "") F {}
 
 // The application's `android:appComponentFactory`, by its class.
 #[element("application")]
-const component appComponentFactory[F any](const name string, const from string = "") F {}
+const component appComponentFactory[F any](name const string, from const string = "") F {}

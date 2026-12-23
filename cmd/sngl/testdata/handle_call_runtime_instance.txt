@@ -38,7 +38,7 @@ component page(name string) ui.node {
     var on = true
 
     if on {
-        async.query #ask(on=name, fetch=look, :value=got)
+        async.query #ask(on=name, fetch=look, value=&got)
         ui.button #again(text="Again", @click { ask.refresh() })
     }
 }
@@ -65,7 +65,7 @@ component page(name string) ui.node {
     var on = true
 
     if on {
-        async.query #ask(on=name, fetch=look, :value=got)
+        async.query #ask(on=name, fetch=look, value=&got)
         ui.button #again(text="Again", @click {
             got = null
             ask.refresh()
@@ -87,8 +87,8 @@ func look(k string, life async.Lifetime) async.Result[int] {
     return {ok=k.length()}
 }
 
-component asked(on string, :value option[int] = null) ui.node {
-    async.query #ask(on=on, fetch=look, :value=value)
+component asked(on string, value ref[option[int]] = null) ui.node {
+    async.query #ask(on=on, fetch=look, value=value)
     ui.button #again(text="Again {on}", @click { ask.refresh() })
 }
 
@@ -96,8 +96,8 @@ component both ui.node {
     var n option[int] = null
     var m option[int] = null
 
-    asked(on="a", :value=n)
-    asked(on="bb", :value=m)
+    asked(on="a", value=&n)
+    asked(on="bb", value=&m)
 }
 
 ui.app {
@@ -120,8 +120,8 @@ func look(k string, life async.Lifetime) async.Result[int] {
     return {ok=k.length()}
 }
 
-component asked(on string, :value option[int] = null) ui.node {
-    async.query #ask(on=on, fetch=look, :value=value)
+component asked(on string, value ref[option[int]] = null) ui.node {
+    async.query #ask(on=on, fetch=look, value=value)
     ui.button #again(text="Again {on}", @click { ask.refresh() })
 }
 
@@ -129,8 +129,8 @@ component both ui.node {
     var n option[int] = null
     var m option[int] = null
 
-    asked #first(on="a", :value=n)
-    asked #second(on="bb", :value=m)
+    asked #first(on="a", value=&n)
+    asked #second(on="bb", value=&m)
 }
 
 ui.app {

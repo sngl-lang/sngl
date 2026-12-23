@@ -53,7 +53,7 @@
 // it holds: its props are what its node gives them, so a filter written once
 // serves several receivers.
 //
-//     const component bootFilter[F any](const action string) F {
+//     const component bootFilter[F any](action const string) F {
 //         manifest.intentFilter {
 //             manifest.action(name=action)
 //         }

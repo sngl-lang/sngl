@@ -189,7 +189,7 @@ struct ComposeRect {}
 const func degrees(radians float) => radians * 180.0 / math.pi
 
 #[intrinsic("android:draw")]
-component draw(@draw(e DrawEvent)) shapes.shape
+component draw(draw func(e DrawEvent) = null) shapes.shape
 
 struct DrawEvent {
     width  int
@@ -311,9 +311,9 @@ struct SourceEvent {
 // and clips to it, and `@leave`. The size in their payload is the drawing's.
 #[intrinsic("android:drawSource")]
 component drawSource(
-    @url(e SourceEvent),
-    @enter(e DrawEvent),
-    @leave(e DrawEvent),
+    url    func(e SourceEvent) = null,
+    enter  func(e DrawEvent) = null,
+    leave  func(e DrawEvent) = null,
     source ...component family.one[ui.imageSource],
 ) shapes.shape
 

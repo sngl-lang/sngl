@@ -120,7 +120,7 @@ func (w *walker) expr(e Expr) {
 			w.expr(x.Args[i].Value)
 		}
 		if x.ErrorHandler != nil {
-			w.fn(x.ErrorHandler.Func)
+			w.fn(x.ErrorHandler)
 		}
 	case *Conversion:
 		w.expr(x.Operand)
@@ -189,18 +189,13 @@ func (w *walker) stmt(s Stmt) {
 	}
 	switch n := s.(type) {
 	case *NodeInst:
-		for i := range n.Props {
-			w.expr(n.Props[i].Value)
-		}
-		for i := range n.Bindings {
-			w.expr(n.Bindings[i].Target)
+		for p := range n.ValueProps() {
+			w.expr(p.Value)
 		}
 		outer := w.scope
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				w.fn(h.Func)
-				w.scope = outer
-			}
+		for h := range n.Handlers() {
+			w.fn(h.Func())
+			w.scope = outer
 		}
 		w.expr(n.Key)
 		w.expr(n.Ref)
@@ -229,10 +224,6 @@ func (w *walker) stmt(s Stmt) {
 		w.expr(n.Value)
 	case *Toggle:
 		w.expr(n.Target)
-	case *Emit:
-		for i := range n.Args {
-			w.expr(n.Args[i].Value)
-		}
 	case *LocalVar:
 		w.expr(n.Init)
 		if n.CanvasNode != nil {
@@ -266,7 +257,7 @@ func (w *walker) stmt(s Stmt) {
 		w.slots(n.Slots)
 	case *ErrorBoundary:
 		if n.Handler != nil {
-			w.fn(n.Handler.Func)
+			w.fn(n.Handler)
 		}
 		w.stmts(n.Children)
 		w.stmts(n.Failed)
@@ -359,6 +350,9 @@ func (w *walker) component(c *Component) {
 	base := w.scope
 	defer func() { w.scope = base }()
 	for _, p := range c.Props {
+		if p.IsEvent() {
+			continue
+		}
 		w.expr(p.Default)
 	}
 	for _, v := range c.Vars {

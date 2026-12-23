@@ -7,7 +7,7 @@
 // interpreted (audit bugs.md #8/#10). Defining the semantics once here makes
 // that class of divergence impossible.
 //
-// It is a leaf package (only ast + ir + math) so both callers can import it;
+// It is a leaf package (only ast + ir) so both callers can import it;
 // internal/optimize already depends on internal/interp, so the shared code
 // cannot live in either.
 package opeval
@@ -17,7 +17,6 @@ import (
 	"math"
 
 	"duckfam.us/sngl/ast"
-	"duckfam.us/sngl/ir"
 )
 
 // NumKind describes the numeric type an arithmetic op produces, so the shared
@@ -184,15 +183,6 @@ func ConvertFloat(v any, bits uint8) (any, bool) {
 		return float64(float32(f)), true
 	}
 	return f, true
-}
-
-// Text is v, a number, a bool or a string of type t, as an interpolation
-// writes it: a float32 in the fewest digits that read back as one.
-func Text(v any, t *ir.Type) string {
-	if f, ok := v.(float64); ok && t != nil && t.Kind == ir.TypeFloat && t.Bits == 32 {
-		return fmt.Sprint(float32(f))
-	}
-	return fmt.Sprint(v)
 }
 
 // asFloat converts int/uint64/float64 to float64.

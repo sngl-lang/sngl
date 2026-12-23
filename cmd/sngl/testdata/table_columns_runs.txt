@@ -52,7 +52,7 @@ component page ui.node {
     var extra = ["power", "accuracy"]
     var chosen = 0
 
-    ui.table #t(items=moves, style={flex=1.0}, selectable=true, :selected=chosen, sortable=true, sortColumn="Name", sortDirection=asc, @sort(col) { sorts.push(col) }, @reachEnd { ends += 1 }) {
+    ui.table #t(items=moves, style={flex=1.0}, selectable=true, selected=&chosen, sortable=true, sortColumn="Name", sortDirection=asc, @sort(col) { sorts.push(col) }, @reachEnd { ends += 1 }) {
         ui.column(title="Name", flex=2.0) {
             component cell(m) {
                 ui.text(value=m.name)

@@ -28,7 +28,7 @@ func kinds() list[api.ThingKind] {
 
 component page ui.node {
     var got option[list[api.Thing]] = null
-    api.listThings2(value2="x", :value=got)
+    api.listThings2(value2="x", value=&got)
 }
 
 ui.app(title="t") {

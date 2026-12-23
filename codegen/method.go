@@ -93,12 +93,12 @@ func PackageStateFuncs(pkg *ir.Package) map[*ir.Func]bool {
 				}
 				// A boundary's or window's handler is inlined at the call it
 				// catches, and ir.Walk does not follow ResolvedHandler there.
-				if h := ir.CatchingHandler(e); h != nil && h != e.ErrorHandler && h.Func != nil {
-					_ = ir.Walk(h.Func.Block, visit)
+				if h := ir.CatchingHandler(e); h != nil && h != e.ErrorHandler {
+					_ = ir.Walk(h.Block, visit)
 				}
 			case *ir.If:
-				if e.Catch != nil && e.Catch.Func != nil {
-					_ = ir.Walk(e.Catch.Func.Block, visit)
+				if e.Catch != nil {
+					_ = ir.Walk(e.Catch.Block, visit)
 				}
 			}
 			return nil

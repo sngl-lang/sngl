@@ -7,7 +7,7 @@ struct Todo {
 
 const func plural(n int) => n == 1 ? "item" : "items"
 
-component row(item Todo, @toggle) {
+component row(item Todo, toggle func() = null) {
     ui.hbox(style={gap=8px, alignItems=center}) {
         ui.checkbox(checked=item.done, label=item.text, @change { toggle() })
         if item.done {
@@ -42,7 +42,7 @@ ui.app(title="Todo") {
         ui.text(value="Todo List", style={fontWeight=bold, fontSize=24px})
         ui.text(value=status)
         ui.hbox(style={alignItems=center, gap=8px}) {
-            ui.input(placeholder="Buy eggs", :value=newTodo)
+            ui.input(placeholder="Buy eggs", value=&newTodo)
             ui.button(text="Add", @click {
                 todos.push(Todo{text=newTodo})
                 newTodo = ""

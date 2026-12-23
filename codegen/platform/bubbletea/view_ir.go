@@ -393,7 +393,7 @@ func rendersPart(pkg *ir.Package, s ir.Stmt) bool {
 		return !ir.ComputesValue(n)
 	case *ir.For:
 		return !computesOnly(pkg, n)
-	case *ir.Assign, *ir.CallStmt, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+	case *ir.Assign, *ir.CallStmt, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		return false
 	}
@@ -537,7 +537,7 @@ func (vc *irViewContext) renderStmt(stmt ir.Stmt, resultVar string) {
 				vc.emitIRStmt(s)
 			}
 		}
-	case *ir.CallStmt, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+	case *ir.CallStmt, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		// Imperative stmts have no visual rendering — skipped.
 	default:
@@ -1591,7 +1591,7 @@ func (vc *irViewContext) renderUserComponent(n *ir.NodeInst, resultVar string) {
 
 	var args []string
 	if n.Component.In(vc.gc.Ctx.Pkg) != nil {
-		for _, p := range n.Component.In(vc.gc.Ctx.Pkg).Props {
+		for p := range n.Component.In(vc.gc.Ctx.Pkg).ValueProps() {
 			propVal := codegen.NodeProp(vc.gc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, vc.gc.EvalExpr(propVal))

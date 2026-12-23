@@ -228,8 +228,8 @@ func collectScopeRefsStmt(pkg *ir.Package, s ir.Stmt, info *scopeRefInfo) {
 		// A surviving NodeInst — its props/children may reference refs.
 		// Children are still tree-shaped here only in pre-declarative passes;
 		// after passDeclarative they are flattened. Walk defensively.
-		for i := range n.Props {
-			collectScopeRefsExpr(pkg, n.Props[i].Value, info)
+		for p := range n.ValueProps() {
+			collectScopeRefsExpr(pkg, p.Value, info)
 		}
 		collectScopeRefsExpr(pkg, n.Key, info)
 		collectScopeRefsExpr(pkg, n.Ref, info)
@@ -238,10 +238,6 @@ func collectScopeRefsStmt(pkg *ir.Package, s ir.Stmt, info *scopeRefInfo) {
 		collectScopeRefs(pkg, n.Children, info)
 	case *ir.ErrorBoundary:
 		collectScopeRefs(pkg, n.Children, info)
-	case *ir.Emit:
-		for i := range n.Args {
-			collectScopeRefsExpr(pkg, n.Args[i].Value, info)
-		}
 	case *ir.CallStmt:
 		collectScopeRefsExpr(pkg, n.Call, info)
 	case *ir.Toggle:

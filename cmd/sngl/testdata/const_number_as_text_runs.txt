@@ -1,0 +1,237 @@
+# A number a constant folds to text is written as the same number read at run
+# time is, whatever that is on the target: html folded a million to `1e+06`,
+# as Go writes it, and wrote `1000000` for a var.
+
+sngl test --platform=none app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+unit span {
+    mm
+}
+
+const (
+    c_million float = 1000000.0
+    c_fraction float = 123456789.5
+    c_e20 float = 100000000000000000000.0
+    c_e21 float = 1000000000000000000000.0
+    c_thousandth float = 0.001
+    c_small float = 0.00012
+    c_tiny float = 0.0000001
+    c_tenth float = 0.1
+    c_whole float = 3.0
+    c_sum float = 0.1 + 0.2
+    c_minus float = -2500000.25
+    c_zero float = 0.0
+    c_narrow float32 = float32(16777216)
+    c_narrowSmall float32 = float32(0.00012)
+    c_narrowTenth float32 = float32(0.1)
+    c_narrowBig float32 = float32(20000001000)
+    c_wait time.duration = 1500000ms
+    c_half time.duration = 0.5s
+    c_far span = 2500000mm
+    c_near span = 0.00012mm
+)
+
+component page ui.node {
+    var million float = 1000000.0
+    var fraction float = 123456789.5
+    var e20 float = 100000000000000000000.0
+    var e21 float = 1000000000000000000000.0
+    var thousandth float = 0.001
+    var small float = 0.00012
+    var tiny float = 0.0000001
+    var tenth float = 0.1
+    var whole float = 3.0
+    var sum float = 0.1 + 0.2
+    var minus float = -2500000.25
+    var zero float = 0.0
+    var narrow float32 = float32(16777216)
+    var narrowSmall float32 = float32(0.00012)
+    var narrowTenth float32 = float32(0.1)
+    var narrowBig float32 = float32(20000001000)
+    var wait time.duration = 1500000ms
+    var half time.duration = 0.5s
+    var far span = 2500000mm
+    var near span = 0.00012mm
+
+    func touch() {
+        million = million
+        fraction = fraction
+        e20 = e20
+        e21 = e21
+        thousandth = thousandth
+        small = small
+        tiny = tiny
+        tenth = tenth
+        whole = whole
+        sum = sum
+        minus = minus
+        zero = zero
+        narrow = narrow
+        narrowSmall = narrowSmall
+        narrowTenth = narrowTenth
+        narrowBig = narrowBig
+        wait = wait
+        half = half
+        far = far
+        near = near
+    }
+
+    ui.text(value="{million}")
+}
+
+func testFloat(t test.Test, p page) {
+    p.touch()
+    t.assert("{c_million}!" == "{p.million}!")
+    t.assert("{c_fraction}!" == "{p.fraction}!")
+    t.assert("{c_e20}!" == "{p.e20}!")
+    t.assert("{c_e21}!" == "{p.e21}!")
+    t.assert("{c_thousandth}!" == "{p.thousandth}!")
+    t.assert("{c_small}!" == "{p.small}!")
+    t.assert("{c_tiny}!" == "{p.tiny}!")
+    t.assert("{c_tenth}!" == "{p.tenth}!")
+    t.assert("{c_whole}!" == "{p.whole}!")
+    t.assert("{c_sum}!" == "{p.sum}!")
+    t.assert("{c_minus}!" == "{p.minus}!")
+    t.assert("{c_zero}!" == "{p.zero}!")
+}
+
+func testFloat32(t test.Test, p page) {
+    p.touch()
+    t.assert("{c_narrow}!" == "{p.narrow}!")
+    t.assert("{c_narrowSmall}!" == "{p.narrowSmall}!")
+    t.assert("{c_narrowTenth}!" == "{p.narrowTenth}!")
+    t.assert("{c_narrowBig}!" == "{p.narrowBig}!")
+}
+
+func testUnit(t test.Test, p page) {
+    p.touch()
+    t.assert("{c_wait}!" == "{p.wait}!")
+    t.assert("{c_half}!" == "{p.half}!")
+    t.assert("{c_far}!" == "{p.far}!")
+    t.assert("{c_near}!" == "{p.near}!")
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:e2efa861f9639e64c9eb5c0c8b76ad9e
+{
+  "results": [
+    {
+      "Desc": "Float",
+      "Passed": true
+    },
+    {
+      "Desc": "Float32",
+      "Passed": true
+    },
+    {
+      "Desc": "Unit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:b98b74b6a510feab9a8869af30799bd8
+{
+  "results": [
+    {
+      "Desc": "Float",
+      "Passed": true
+    },
+    {
+      "Desc": "Float32",
+      "Passed": true
+    },
+    {
+      "Desc": "Unit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:1851dfde5aa6afb0bd4150974b97eeae
+{
+  "results": [
+    {
+      "Desc": "Float",
+      "Passed": true
+    },
+    {
+      "Desc": "Float32",
+      "Passed": true
+    },
+    {
+      "Desc": "Unit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:d05e5a985d5dc0718f0f69c7b083de58
+{
+  "results": [
+    {
+      "Desc": "Float",
+      "Passed": true
+    },
+    {
+      "Desc": "Float32",
+      "Passed": true
+    },
+    {
+      "Desc": "Unit",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:6b6d64020180626dcacef9e0e58d7a23
+{
+  "results": [
+    {
+      "Desc": "Float",
+      "Passed": true
+    },
+    {
+      "Desc": "Float32",
+      "Passed": true
+    },
+    {
+      "Desc": "Unit",
+      "Passed": true
+    }
+  ]
+}

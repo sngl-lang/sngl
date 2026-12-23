@@ -33,9 +33,9 @@ func (c *checker) checkEffectChanges(pkg *ir.Package) {
 }
 
 func (c *checker) checkEffectChangeHandlers(inst *ir.NodeInst) {
-	var deltas []ir.EventHandler
+	var deltas []*ir.Arg
 	hasUpdate := false
-	for _, h := range inst.Handlers {
+	for h := range inst.Handlers() {
 		switch {
 		case h.Name == ir.EffectUpdate:
 			hasUpdate = true
@@ -60,7 +60,7 @@ func (c *checker) checkEffectChangeHandlers(inst *ir.NodeInst) {
 // effectBrackets reports whether an effect handles either side of its
 // lifetime, which is what a key that does not compare cannot identify.
 func effectBrackets(inst *ir.NodeInst) bool {
-	for _, h := range inst.Handlers {
+	for h := range inst.Handlers() {
 		if h.Name == ir.EffectMount || h.Name == ir.EffectUnmount {
 			return true
 		}
@@ -68,9 +68,9 @@ func effectBrackets(inst *ir.NodeInst) bool {
 	return false
 }
 
-func handlerPos(inst *ir.NodeInst, h ir.EventHandler) ast.Pos {
-	if h.AST != nil {
-		return h.AST.Pos
+func handlerPos(inst *ir.NodeInst, h *ir.Arg) ast.Pos {
+	if h.NamePos.IsSet() {
+		return h.NamePos
 	}
 	return ir.StmtPos(inst)
 }

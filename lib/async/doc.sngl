@@ -49,7 +49,7 @@
 //	var book option[Book] = null
 //	var loading = false
 //	var failure option[async.Failure] = null
-//	async.query(on=title, fetch=fetchBook, :value=book, :pending=loading, :failure=failure)
+//	async.query(on=title, fetch=fetchBook, value=&book, pending=&loading, failure=failure)
 //
 // It is ordinary SNGL over `effect`, and what it keeps are three independent
 // facts, each a two-way prop the call site binds or leaves to the instance:

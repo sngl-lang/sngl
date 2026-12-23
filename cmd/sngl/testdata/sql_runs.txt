@@ -197,7 +197,7 @@ component shelf ui.node {
     var ready = false
     books.source(":memory:shelf") {
         if ready {
-            books.findBooks(pattern=pattern, :value=found)
+            books.findBooks(pattern=pattern, value=&found)
         }
     }
     ui.text #title(value=found != null && found.length() > 0 ? found[0].title : "-")

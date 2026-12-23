@@ -26,7 +26,7 @@ component app ui.surface {
     var typed = ""
     var asked = ""
 
-    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @search(text) {
+    ui.window #main(title="Feeds", searchable=true, searching=&open, query=&typed, searchHint="Find a feed", @search(text) {
         asked = text
     }) {
         ui.text(value=open ? "searching for {typed}" : "browsing")

@@ -54,7 +54,7 @@ type errorCatchState struct {
 	temps *declCounter
 }
 
-func catchBlock(body []ir.Stmt, h *ir.EventHandler) *ir.If {
+func catchBlock(body []ir.Stmt, h *ir.Func) *ir.If {
 	return &ir.If{Cond: &ir.Literal{Type: ir.TypBool, Value: "true"}, Body: body, Catch: h}
 }
 
@@ -124,8 +124,8 @@ func exprMayRaise(e ir.Expr) bool {
 // terminateTarget is the handler every raise the block resolved to a boundary
 // or window answers to, reading through ifs and loops and into per-call
 // handlers, whose raises are the statement's. Nil when there is none.
-func terminateTarget(block []ir.Stmt) (*ir.EventHandler, error) {
-	var target *ir.EventHandler
+func terminateTarget(block []ir.Stmt) (*ir.Func, error) {
+	var target *ir.Func
 	var err error
 	visitCoveredCalls(block, func(c *ir.Call) {
 		if c.ErrorMode != ir.ErrorInvokeAndTerminate || c.ResolvedHandler == nil || err != nil {
@@ -191,13 +191,8 @@ func spawnedBlocks(pkg *ir.Package) map[*[]ir.Stmt]bool {
 
 // postedHandler is h run back on the drawing thread: a catch in the spawned
 // half recovers there, and the handler writes the model and its widgets.
-func postedHandler(h *ir.EventHandler) *ir.EventHandler {
-	if h.Func == nil {
-		return h
-	}
-	fn := *h.Func
-	fn.Block = []ir.Stmt{callStmt(AsyncDoIntrinsic, closure(h.Func.Block))}
+func postedHandler(h *ir.Func) *ir.Func {
 	posted := *h
-	posted.Func = &fn
+	posted.Block = []ir.Stmt{callStmt(AsyncDoIntrinsic, closure(h.Block))}
 	return &posted
 }

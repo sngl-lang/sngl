@@ -105,7 +105,7 @@ func asyncProps(pkg *ir.Package, c *ir.Component) map[string]bool {
 		if !ok || ni.Component.In(pkg) != c {
 			return nil
 		}
-		for _, a := range ni.Props {
+		for a := range ni.ValueProps() {
 			if a.Name != "" && handsAsync(pkg, a.Value) {
 				waits[a.Name] = true
 			}
@@ -149,7 +149,7 @@ func colorAsyncProps(pkg *ir.Package, c *ir.Component, waits map[string]bool) {
 		return
 	}
 	colored := map[ir.Symbol]*ir.Type{}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p == nil || p.Sym == nil || !waits[p.Name] || p.Type == nil || p.Type.Sig == nil {
 			continue
 		}
@@ -301,7 +301,7 @@ func contextProps(pkg *ir.Package, c *ir.Component) {
 // promoteProps turns each of c's props into a var initialized from the
 // parameter, rewrites the body to read the var, and gives each one a setter.
 func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
-	if c == nil || len(c.Props) == 0 {
+	if c == nil || !c.HasValueProps() {
 		return nil
 	}
 	symRenames := make(map[ir.Symbol]ir.Symbol, len(c.Props))
@@ -309,16 +309,16 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 	vars := make([]*ir.Var, 0, len(c.Props))
 	setters := make([]*ir.Func, 0, len(c.Props))
 
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p == nil || p.Sym == nil {
 			continue
 		}
 		v := &ir.Var{
 			Name: PropCell(p.Name),
-			Type: p.Type,
+			Type: p.Holds(),
 			// The parameter still carries the value in: promoting the prop
 			// gives it somewhere writable to live, not a second way to arrive.
-			Init:        &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p.Sym)},
+			Init:        &ir.Ident{Name: p.Name, Type: p.Holds(), Sym: ir.SymRef(p.Sym)},
 			Synthesized: true,
 		}
 		vars = append(vars, v)
@@ -364,11 +364,11 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 // and the Pokédex's 237 move rows each re-rendered for every move's answer
 // that arrived, though one row at most had changed.
 func propSetter(pkg *ir.Package, p *ir.Prop, v *ir.Var) *ir.Func {
-	param := &ir.Param{Name: "__v", Type: p.Type}
+	param := &ir.Param{Name: "__v", Type: p.Holds()}
 	cell := func() *ir.Ident { return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true} }
 	arg := func() *ir.Ident { return &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)} }
 	var block []ir.Stmt
-	if comparedByValue(pkg, p.Type, map[*ir.StructDef]bool{}) {
+	if comparedByValue(pkg, p.Holds(), map[*ir.StructDef]bool{}) {
 		block = append(block, &ir.If{
 			Cond: &ir.Binary{Op: ast.BinEq, Left: cell(), Right: arg(), Type: ir.TypBool},
 			Body: []ir.Stmt{&ir.Return{}},

@@ -1,6 +1,7 @@
 package lower
 
 import (
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
@@ -9,8 +10,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// passPropBindings transforms NodeInst.Bindings into @event+handler pairs
-// so downstream codegen sees normal EventHandler IR.
+// passPropBindings transforms each `prop=&x` of a node into @event+handler pairs
+// so downstream codegen sees an ordinary handler.
 //
 // Always enabled; runs after PlatformExtensionBody so stdlib component bodies
 // are already populated, and before NoToggle so Toggle stmts in component
@@ -29,10 +30,7 @@ var passInstancePlaces = pass{
 			return nil
 		}
 		for _, c := range pkg.Components {
-			for _, p := range c.Props {
-				if !p.Bidirectional || !hasBindingEvent(c, p.Name) {
-					continue
-				}
+			for p := range reported(c) {
 				at := reportPlaces
 				// Kotlin's generator reports a write of a bridge record's field
 				// (rebuildStructPath).
@@ -53,6 +51,18 @@ var passInstancePlaces = pass{
 	},
 }
 
+// reported ranges over c's props a call site binds, once each is the plain
+// prop of what it holds.
+func reported(c *ir.Component) iter.Seq[*ir.Prop] {
+	return func(yield func(*ir.Prop) bool) {
+		for p := range c.ValueProps() {
+			if c.Reports(p.Name) != nil && !yield(p) {
+				return
+			}
+		}
+	}
+}
+
 // holdForwarded holds each two-way prop a call site binds to a held one, whose
 // live value is read through it.
 func holdForwarded(pkg *ir.Package) {
@@ -64,13 +74,13 @@ func holdForwarded(pkg *ir.Package) {
 				if !ok || inst.Component.In(pkg) == nil {
 					return nil
 				}
-				for _, a := range inst.Props {
-					p := findBidiProp(inst.Component.In(pkg), a.Name)
+				for a := range inst.ValueProps() {
+					p := inst.Component.In(pkg).PropNamed(a.Name)
 					if p == nil || !pkg.HeldProps[p.Sym] {
 						continue
 					}
-					for _, own := range c.Props {
-						if own.Bidirectional && !pkg.HeldProps[own.Sym] && (propRef{pkg: pkg, name: own.Name, sym: own.Sym}).is(placeRoot(a.Value)) {
+					for own := range reported(c) {
+						if !pkg.HeldProps[own.Sym] && (propRef{pkg: pkg, name: own.Name, sym: own.Sym}).is(placeRoot(a.Value)) {
 							pkg.HeldProps[own.Sym], grown = true, true
 						}
 					}
@@ -98,7 +108,7 @@ func lowerAllPropBindings(pkg *ir.Package, caps Features, _ Options) error {
 	})
 	// A library component's body is no body of the package's, and a binding
 	// written there -- an override handing its own two-way prop on to the
-	// primitive it renders, `Toplevel(:visible=visible)` -- is spliced into
+	// primitive it renders, `Toplevel(visible=visible)` -- is spliced into
 	// the program with the rest of that body, after this pass. So each one
 	// the program renders is lowered here too, and the bodies those render.
 	// Idempotent, as it has to be for a declaration every build shares:
@@ -126,28 +136,46 @@ func lowerAllPropBindings(pkg *ir.Package, caps Features, _ Options) error {
 		})
 	}
 	visit(pkg)
+	// Every binding is a handler now, so what each prop is from here on is the
+	// value it holds, whether or not a call site bound it.
+	for c := range seen {
+		holdValues(c)
+	}
+	for _, c := range pkg.Components {
+		holdValues(c)
+	}
 	if caps.Lambda {
 		return nil
 	}
 	// passLambda lifts a lambda out of the component before
 	// passInstancePlaces looks for the places it writes.
 	for _, c := range pkg.Components {
-		for _, p := range c.Props {
-			if p.Bidirectional && hasBindingEvent(c, p.Name) {
-				rewritePropMutationsToEmit(pkg, c, p.Name, p.Type, reportLambdaPlaces)
-			}
+		for p := range reported(c) {
+			rewritePropMutationsToEmit(pkg, c, p.Name, p.Type, reportLambdaPlaces)
 		}
 	}
 	return nil
 }
 
-// rewritePropBindingStmts lowers every node in a view that carries Bindings,
+// holdValues makes each two-way prop of c the plain prop of what it holds.
+func holdValues(c *ir.Component) {
+	for p := range c.ValueProps() {
+		if p.TwoWay() {
+			p.Type = p.Holds()
+			if p.Sym != nil {
+				p.Sym.TwoWay = false
+			}
+		}
+	}
+}
+
+// rewritePropBindingStmts lowers every node in a view that binds a prop,
 // wherever it stands in the view: a slot's population and a boundary's
 // fallback are content the program wrote as much as a node's children are.
 // Handlers are walked by walkPackage.
 func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
-		if n, ok := s.(*ir.NodeInst); ok && len(n.Bindings) > 0 {
+		if n, ok := s.(*ir.NodeInst); ok && n.HasBindings() {
 			lowerPropBindings(pkg, n)
 		}
 		return true
@@ -155,80 +183,94 @@ func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	return stmts
 }
 
-// lowerPropBindings transforms all PropBindings on inst into EventDecl +
-// EventHandler pairs. For each PropBinding{PropName:"count", Target:steps}:
-//  1. Adds EventDecl{Name:"count", Params:[prop.Type]} to the child component (idempotent).
+// lowerPropBindings transforms every binding on inst into an event +
+// handler pairs. For `count=&steps`:
+//  1. Adds an event `count func(v T)` to the child component (idempotent).
 //  2. Rewrites count+=1 / count=x / count!! in the component body/funcs to
-//     ir.Emit{Name:"count", Args:[newVal]}. A platform override reports what
+//     a raise of it, `count(newVal)`. A platform override reports what
 //     its control holds the same way, by writing the prop in the handler of
 //     the host event that reported it -- `@change(e) { checked =
 //     e.currentTarget.checked }` -- so nothing here guesses which event that
 //     is. A primitive's own two-way prop is its platform's to write back.
-//  3. Synthesizes an EventHandler{Name:"count"} on inst that writes the
+//  3. Synthesizes a handler of `count` on inst that writes the
 //     event arg back to the binding target.
-//  4. Clears inst.Bindings.
+//  4. Leaves the argument the plain read of the place.
 func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 	comp := inst.Component.In(pkg)
-	if comp == nil {
-		inst.Bindings = nil
-		return
-	}
-
-	for _, b := range inst.Bindings {
-		prop := findBidiProp(comp, b.PropName)
+	// Each stays a binding until its handler is written: lowering comp's body
+	// in step 2 reaches this node again where it is a recursion of comp, and
+	// has to write the handler there, for the write in it to become an emit.
+	for i, a := range slices.Clone(inst.Props) {
+		target, name := a.Bound(), a.Name
+		if target == nil {
+			continue
+		}
+		read := func() { inst.Props[i].Value = target }
+		if comp == nil {
+			read()
+			continue
+		}
+		prop := findBidiProp(comp, name)
 		if prop == nil {
+			read()
 			continue
 		}
 
-		// 1. Add synthetic EventDecl to component (idempotent).
-		if !hasBindingEvent(comp, b.PropName) {
-			comp.Events = append(comp.Events, &ir.EventDecl{
-				Name:   b.PropName,
-				Params: []*ir.Param{{Name: b.PropName, Type: prop.Type}},
-			})
+		// 1. Add the reporting event to the component (idempotent).
+		if !hasBindingEvent(comp, name) {
+			report := ir.NewEvent(name, []*ir.Param{{Name: name, Type: prop.Holds()}})
+			report.Report = true
+			comp.Props = append(comp.Props, report)
 			// 2. Rewrite prop assignments/toggles → emit in component. A body
 			// handing the prop on to what it renders -- an override's
-			// `Toplevel(:visible=visible)` -- writes it through that binding,
+			// `Toplevel(visible=visible)` -- writes it through that binding,
 			// which is lowered first so the write it becomes is one of these:
 			// left for later, it was a second report of the prop beside the
 			// emit, and the node carried the handler twice.
 			comp.Stmts = rewritePropBindingStmts(pkg, comp.Stmts)
-			rewritePropMutationsToEmit(pkg, comp, b.PropName, prop.Type, leavePlaces)
+			rewritePropMutationsToEmit(pkg, comp, name, prop.Holds(), leavePlaces)
 		}
 
 		// 3. Synthesize handler on this NodeInst -- unless step 2 already
 		// did: a component binding its own two-way prop to a recursion of
 		// itself lowers this node from inside its own body, and the handler
 		// that lowering wrote has since become the emit that reports it.
-		if slices.ContainsFunc(inst.Handlers, func(h ir.EventHandler) bool { return h.WriteBack && h.Name == b.PropName }) {
+		read()
+		if writesBack(inst, name) {
 			continue
 		}
-		paramName := "__" + b.PropName
+		paramName := "__" + name
 		// The handler is the call site's, so its parameter has the type the
 		// site binds: `T` erased to `any` on a copy built at run time.
-		pt := prop.Type
+		pt := prop.Holds()
 		if tb := ir.ComponentBindings(inst); tb != nil {
 			pt = pt.Substitute(tb)
 		}
 		param := &ir.Param{Name: paramName, Type: pt}
-		inst.Handlers = append(inst.Handlers, ir.EventHandler{
-			Name:      b.PropName,
-			WriteBack: true,
-			Func: &ir.Func{
-				Params: []*ir.Param{param},
-				Block: []ir.Stmt{&ir.Assign{
-					Target: b.Target,
-					Op:     ast.AssignSet,
-					// Sym must point to param so passInlinePure's
-					// bindEventParams can substitute the call-site arg.
-					Value: &ir.Ident{Name: paramName, Type: pt, Sym: ir.SymRef(param)},
-				}},
-				Synthesized: true,
-			},
-		})
+		inst.Props = append(inst.Props, ir.Handle(name, &ir.Func{
+			Params: []*ir.Param{param},
+			Block: []ir.Stmt{&ir.Assign{
+				Target: deepCloneExpr(target),
+				Op:     ast.AssignSet,
+				// Sym must point to param so passInlinePure's
+				// bindEventParams can substitute the call-site arg.
+				Value: &ir.Ident{Name: paramName, Type: pt, Sym: ir.SymRef(param)},
+			}},
+			Synthesized: true,
+			Lowered:     ir.FuncLowering{WriteBack: true},
+		}))
 	}
+}
 
-	inst.Bindings = nil
+// writesBack reports whether inst already handles the report of its prop name
+// with the write-back lowerPropBindings gives it.
+func writesBack(inst *ir.NodeInst, name string) bool {
+	for h := range inst.Handlers() {
+		if h.Name == name && h.Func().Lowered.WriteBack {
+			return true
+		}
+	}
+	return false
 }
 
 type placeWrites int
@@ -244,11 +286,10 @@ const (
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
 func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type, at placeWrites) propRef {
 	prop := propRef{pkg: pkg, name: propName}
-	for _, p := range comp.Props {
-		if p.Name == propName {
-			prop.sym = p.Sym
-		}
+	if p := comp.PropNamed(propName); p != nil {
+		prop.sym = p.Sym
 	}
+	report := comp.EventNamed(propName).Sym
 	prop.callees(comp)
 	n := 0
 	_ = ir.Walk(comp, func(nd ir.Node) error {
@@ -270,20 +311,20 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 			if wrote != nil {
 				readWritten(s, prop, wrote)
 			}
-			if tmp, emit, ok := propMutation(s, comp.Name, prop, propType, wrote, &n); ok {
+			if tmp, emit, ok := propMutation(s, comp.Name, prop, propType, report, wrote, &n); ok {
 				if readsProp(stmts[i+1:], prop) {
 					out = append(out, tmp, emit)
 					wrote = tmp.Sym
 				} else {
-					emit.Args[0].Value = tmp.Init
+					emit.Call.Args[0].Value = tmp.Init
 					out = append(out, emit)
 					wrote = nil
 				}
 				continue
 			}
 			if at == reportPlaces || wrote != nil || at == reportPlacesReadAfter && readsProp(stmts[i+1:], prop) {
-				if tmp, report, ok := propPlaceMutation(s, comp.Name, prop, propType, wrote, &n); ok {
-					out = append(out, report...)
+				if tmp, stmts, ok := propPlaceMutation(s, comp.Name, prop, propType, report, wrote, &n); ok {
+					out = append(out, stmts...)
 					wrote = tmp
 					continue
 				}
@@ -313,7 +354,7 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 // propMutation is the report an Assign or Toggle of propName becomes: the new
 // value, read from what the block wrote last where it wrote one, held in a
 // local, and the emit of it.
-func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, wrote *ir.Var, n *int) (*ir.LocalVar, *ir.Emit, bool) {
+func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, report *ir.Param, wrote *ir.Var, n *int) (*ir.LocalVar, *ir.CallStmt, bool) {
 	var target ir.Expr
 	var newVal func(cur ir.Expr) ir.Expr
 	switch x := s.(type) {
@@ -337,16 +378,16 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 		cur = &ir.Ident{Name: wrote.Name, Type: propType, Sym: ir.SymRef(wrote), Synthesized: true}
 	}
 	// Named for the component as well as the prop: a component forwarding
-	// its own `:pending` to a query reports it from the handler the query's
+	// its own `pending` to a query reports it from the handler the query's
 	// report is spliced into, and two `__pending_wrote0`s met in one scope.
 	tmp := &ir.Var{Name: "__" + compName + "_" + prop.name + wroteMark + strconv.Itoa(*n), Type: propType, Synthesized: true}
 	*n++
 	return &ir.LocalVar{Name: tmp.Name, Type: propType, Init: newVal(cur), Sym: tmp},
-		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}}},
+		ir.Raise(report, ir.CallArg{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}),
 		true
 }
 
-func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, wrote *ir.Var, n *int) (*ir.Var, []ir.Stmt, bool) {
+func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, report *ir.Param, wrote *ir.Var, n *int) (*ir.Var, []ir.Stmt, bool) {
 	place := placeWritten(s)
 	if cs, ok := s.(*ir.CallStmt); ok {
 		place = mutatingCallReceiver(prop.pkg, cs.Call)
@@ -370,7 +411,7 @@ func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Ty
 	return tmp, []ir.Stmt{
 		&ir.LocalVar{Name: tmp.Name, Type: propType, Init: ir.ValueCopy(cur), Sym: tmp},
 		s,
-		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: varRef(tmp)}}},
+		ir.Raise(report, ir.CallArg{Value: varRef(tmp)}),
 	}, true
 }
 
@@ -457,8 +498,8 @@ func (p propRef) is(e ir.Expr) bool {
 
 func (p *propRef) callees(comp *ir.Component) {
 	p.writers, p.readers = map[*ir.Func]bool{}, map[*ir.Func]bool{}
-	for _, o := range comp.Props {
-		if o.Bidirectional && o.Name != p.name {
+	for o := range comp.ValueProps() {
+		if (o.TwoWay() || comp.Reports(o.Name) != nil) && o.Name != p.name {
 			p.siblings = append(p.siblings, propRef{pkg: p.pkg, name: o.Name, sym: o.Sym})
 		}
 	}
@@ -507,19 +548,38 @@ func (p propRef) does(root any) (writes, reads bool) {
 
 func (p propRef) written(n ir.Node) bool {
 	place := placeWritten(n)
-	switch x := n.(type) {
-	case *ir.Emit:
-		return x.Name == p.name
-	case *ir.Call:
+	if e := eventCalled(p.pkg, n); e != nil {
+		return e.Name == p.name
+	}
+	if x, ok := n.(*ir.Call); ok {
 		place = mutatingCallReceiver(p.pkg, x)
 	}
 	return place != nil && p.is(placeRoot(place))
 }
 
+// eventCalled is the event n raises, as a statement or the call it holds.
+func eventCalled(pkg *ir.Package, n ir.Node) *ir.Param {
+	if cs, ok := n.(*ir.CallStmt); ok {
+		n = cs.Call
+	}
+	c, ok := n.(*ir.Call)
+	if !ok || c == nil {
+		return nil
+	}
+	id, ok := c.Callee.(*ir.Ident)
+	if !ok {
+		return nil
+	}
+	if e, ok := id.Sym.In(pkg).(*ir.Param); ok && e.Event {
+		return e
+	}
+	return nil
+}
+
 // writtenByCaller reports whether n hands control to the caller, or writes a
 // place the caller may have bound the prop to as well.
 func (p propRef) writtenByCaller(n ir.Node) bool {
-	if e, ok := n.(*ir.Emit); ok {
+	if e := eventCalled(p.pkg, n); e != nil {
 		return e.Name != p.name
 	}
 	if cs, ok := n.(*ir.CallStmt); ok {
@@ -531,6 +591,9 @@ func (p propRef) writtenByCaller(n ir.Node) bool {
 func (p propRef) writes(n ir.Node) bool {
 	switch x := n.(type) {
 	case *ir.Call:
+		if eventCalled(p.pkg, x) != nil {
+			break
+		}
 		if fn := x.Func.In(p.pkg); fn != nil {
 			if p.writers[fn] || fn.Intrinsic == "" && fn.Purity == ir.PurityMutates && !fn.OnComponent() {
 				return true
@@ -549,7 +612,7 @@ func (p propRef) writes(n ir.Node) bool {
 func (p propRef) reads(n ir.Node) bool {
 	switch x := n.(type) {
 	case *ir.Call:
-		return p.readers[x.Func.In(p.pkg)] || x.Callee != nil && p.valueReads
+		return p.readers[x.Func.In(p.pkg)] || x.Callee != nil && p.valueReads && eventCalled(p.pkg, x) == nil
 	case *ir.Ident:
 		fn, ok := x.Sym.In(p.pkg).(*ir.Func)
 		return p.is(x) || ok && p.readers[fn]
@@ -565,7 +628,7 @@ func (p propRef) writtenUnder(s ir.Stmt) bool {
 	own, _ := s.(*ir.CallStmt)
 	found := false
 	_ = ir.Walk(s, func(n ir.Node) error {
-		if n == ir.Node(s) || own != nil && n == ir.Node(own.Call) && p.written(n) {
+		if n == ir.Node(s) || own != nil && n == ir.Node(own.Call) && (p.written(n) || eventCalled(p.pkg, n) != nil) {
 			return nil
 		}
 		if p.writes(n) {
@@ -611,14 +674,12 @@ func (p propRef) readAfterWrite(comp *ir.Component) bool {
 	_ = ir.Walk(comp.Stmts, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					body(h.Func.Block)
-				}
+			for h := range x.Handlers() {
+				body(h.Func().Block)
 			}
 		case *ir.ErrorBoundary:
-			if x.Handler != nil && x.Handler.Func != nil {
-				body(x.Handler.Func.Block)
+			if x.Handler != nil {
+				body(x.Handler.Block)
 			}
 		case *ir.Lambda:
 			if x.Func != nil {
@@ -644,14 +705,12 @@ func rewriteStmtPropMutation(s ir.Stmt, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt 
 	switch x := s.(type) {
 	case *ir.NodeInst:
 		// A nested node's handlers, which are no block of the view.
-		for j := range x.Handlers {
-			if x.Handlers[j].Func != nil {
-				x.Handlers[j].Func.Block = walk(x.Handlers[j].Func.Block)
-			}
+		for h := range x.Handlers() {
+			h.Func().Block = walk(h.Func().Block)
 		}
 	case *ir.ErrorBoundary:
-		if x.Handler != nil && x.Handler.Func != nil {
-			x.Handler.Func.Block = walk(x.Handler.Func.Block)
+		if x.Handler != nil {
+			x.Handler.Block = walk(x.Handler.Block)
 		}
 	}
 	return s
@@ -673,7 +732,7 @@ func computeAssignNewVal(target ir.Expr, op ast.AssignOp, value ir.Expr, typ *ir
 
 // findBidiProp finds a bidirectional prop by name on comp.
 func findBidiProp(comp *ir.Component, name string) *ir.Prop {
-	if p := comp.PropNamed(name); p != nil && p.Bidirectional {
+	if p := comp.PropNamed(name); p.TwoWay() {
 		return p
 	}
 	return nil
@@ -683,12 +742,7 @@ func findBidiProp(comp *ir.Component, name string) *ir.Prop {
 // (to keep the operation idempotent when a component is used at multiple
 // binding sites).
 func hasBindingEvent(comp *ir.Component, name string) bool {
-	for _, e := range comp.Events {
-		if e.Name == name {
-			return true
-		}
-	}
-	return false
+	return comp.EventNamed(name) != nil
 }
 
 // wroteMark is in the name of every local propMutation and relayWrites hold

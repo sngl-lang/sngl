@@ -44,7 +44,7 @@ ui.app(title=goui.Title()) {
         top = pinned{todo=todos[0]}
     })
     for var &item = todos {
-        ui.checkbox(:checked=item.done, label=item.text)
+        ui.checkbox(checked=&item.done, label=item.text)
     }
 }
 -- out/kotlin/android/MainScreen.kt --

@@ -24,9 +24,9 @@ func BuildEnv(pkg *ir.Package, compName string, clock Clock) (*Env, error) {
 // run of tail calls held to n turns (SetMaxIterations) -- set before the
 // package's initializers run, since one of them may be the loop that never
 // ends, which ran ten million turns while the optimizer built an env to fold
-// with.
-func BuildBoundedEnv(pkg *ir.Package, n int) *Env {
-	env := newPackageEnv(pkg)
+// with. A number becomes text as language's runtime writes it (opeval.Text).
+func BuildBoundedEnv(pkg *ir.Package, n int, language string) *Env {
+	env := newPackageEnv(pkg, language)
 	env.maxIterations = n
 	seedPackageState(env, pkg)
 	return env
@@ -49,7 +49,7 @@ func BuildTestEnv(pkg *ir.Package, compName string, clock Clock, platform string
 }
 
 func buildEnv(pkg *ir.Package, compName string, clock Clock, platform string, initState bool) (*Env, error) {
-	env := newPackageEnv(pkg)
+	env := newPackageEnv(pkg, "")
 	env.Clock = clock
 	env.owned().simulated = platform
 	if compName == "" {
@@ -81,13 +81,13 @@ func buildEnv(pkg *ir.Package, compName string, clock Clock, platform string, in
 // the mount set them. Rendered with no call site, so a prop nothing supplies
 // starts from its type's zero, as an unbound two-way prop's cell does.
 func InitComponentState(env *Env, comp *ir.Component, preset map[ir.Symbol]bool) {
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if preset[p.Sym] {
 			continue
 		}
 		init := p.Default
 		if init == nil {
-			init = ir.ZeroExpr(p.Type)
+			init = ir.ZeroExpr(p.Holds())
 		}
 		env.Set(p.Sym, evalInit(env, init))
 	}
@@ -103,7 +103,7 @@ func InitComponentState(env *Env, comp *ir.Component, preset map[ir.Symbol]bool)
 // state seeded, and its package body as what mounts.
 func BuildProgramEnv(pkg *ir.Package, clock Clock) *Env {
 	ir.InstallOverlay(pkg)
-	env := newPackageEnv(pkg)
+	env := newPackageEnv(pkg, "")
 	env.Clock = clock
 	seedPackageState(env, pkg)
 	env.BodyStmts = pkg.Body
@@ -140,8 +140,9 @@ func seedOwnState(env *Env, pkg *ir.Package) {
 	}
 }
 
-func newPackageEnv(pkg *ir.Package) *Env {
+func newPackageEnv(pkg *ir.Package, language string) *Env {
 	env := NewEnv()
+	env.language = language
 	env.Pkg = pkg
 	env.Units = buildUnitTables(pkg)
 

@@ -32,7 +32,7 @@
 // Events:
 //   Likewise: `@click`, `@change` and `@input` are the declared events, and
 //   `Handler` binds one to a Go callback field, its Go func signature, and the
-//   name of the parameter carrying the value (so a two-way `:value` bind can
+//   name of the parameter carrying the value (so a two-way `value` bind can
 //   read it straight off the callback rather than off an event struct Fyne
 //   never passes).
 //

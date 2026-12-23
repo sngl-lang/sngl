@@ -278,7 +278,7 @@ component main node {
 	}
 }
 
-// TestTwoWayBindingWritesBack is the hello example: `input(:value=name)` binds
+// TestTwoWayBindingWritesBack is the hello example: `input(value=&name)` binds
 // both ways, so typing must reach the var and the text that interpolates it.
 //
 // It exercises the whole chain -- the binding desugars to a handler that
@@ -295,7 +295,7 @@ component main node {
 
     vbox {
         text #greeting(value="Hello, {name}!")
-        input #field(:value=name, placeholder="Enter your name")
+        input #field(value=&name, placeholder="Enter your name")
     }
 }
 `

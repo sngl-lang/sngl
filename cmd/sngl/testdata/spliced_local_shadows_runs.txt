@@ -1,6 +1,6 @@
 # A component with state of its own under a `for`, built at run time, whose
 # var is named like a local of a component spliced into it: async.query's
-# `match var got = r` beside the call site's `:value=got`. Spliced as it
+# `match var got = r` beside the call site's `value=&got`. Spliced as it
 # stood, the two `got`s were one name wherever a target spells a local bare,
 # so html, fyne and gtk4 wrote `got = got` -- the answer never reached the
 # var, or Go refused the program. A local of the spliced body whose name the
@@ -40,7 +40,7 @@ func lookup(name string, life async.Lifetime) async.Result[int] {
 // caches per argument.
 component card(name string) ui.node {
     var got option[int] = null
-    async.query(on=name, fetch=lookup, :value=got)
+    async.query(on=name, fetch=lookup, value=&got)
     ui.text #len(value=got != null ? "{name} {got}" : name)
 }
 

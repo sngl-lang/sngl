@@ -65,7 +65,7 @@ func (m *mounter) navStack(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		Inst:      inst,
 		Component: inst.Component.Raw,
 	}
-	node.Props, node.PropOrder = evalProps(env, inst.Props)
+	node.Props, node.PropOrder = evalProps(env, inst)
 	node.Handlers = handlersOf(inst)
 	m.add(node)
 	m.bindHandle(env, inst, node)

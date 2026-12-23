@@ -232,32 +232,79 @@ override reads the declaration's defaults itself. `Prop.DefaultWritten` is what
 makes a prop optional, because `Default` is only checked with its component's
 body and a call checked first would see none.
 
+## Two-way props
+
+A component parameter list has no form of its own: a two-way prop is
+`value ref[T]`, and an event a `func` (below). `:name T` and `@name(…)` said
+the same things a second way, and the prefix changed what a call meant when it
+was left out: `checkbox(checked=item.done)` seeded a cell nothing else saw.
+
+A two-way prop's `Type` is that `ref[T]` (`ir.Prop.TwoWay`, `Prop.Holds` for
+the `T`), and a call site's binding is an argument whose value is `&x`
+(`ir.Arg.Bound`; `Arg.Read` is the value either way). `passPropBindings` is
+where both end: the binding becomes a handler writing the place, the prop the
+plain `T` it holds, and the component's writes an event of the prop's name,
+marked `Prop.Report`, so no later pass or backend meets a reference. The
+handler writes a **copy** of the place: sharing the node's own identifier, a
+recursion handing its prop down had the inner handler's target renamed with
+the outer level's (`cmd/sngl/testdata/recursion_two_way_runs.txt`).
+
+A body reads the prop as the `T` (`Param.TwoWay`,
+`internal/checker/refcoerce.go`): naming it is `&` of what it holds
+(`refToProp`), and `*` takes that `&` away again (`derefExpr`), so `*value`
+reaches the IR as the plain read and `value` as what a binding or a `ref`
+parameter is handed. A null test narrows `*value`, whose key is the prop's
+(`narrowSpelling` prints the `*`), and `ir.Convert` writes the `*` back. The
+variable of `for var &x = xs` is a `ref[T]` the same way
+(`testdata/ref_props.sngl`, `testdata/error_ref_prop.sngl`).
+
+`const` heads a parameter's type without being part of it: `ast.Param` holds it
+beside the type, so a `T` inferred from a `const int` parameter is `int`, and
+the grammar has no place for it inside one.
+
 ## Event syntax
 
-An event declares the parameters its handlers receive **as a function
-declares its own**: `@pick(index int, label string)`, `@change(checked bool)`.
-It is the same list read by the same code -- `EventParams` is `lparen [ ParamList ] rparen` in the grammar, the builder reads it with
-`buildParamList`, and the checker resolves it with `buildParams` -- so each
-parameter is named and typed, and `ir.EventDecl.Params` is that list. The
-names are documentation rather than contract, since a handler binds by
-position. As a function may, an event leaves its parens off when there are
-none: `@tick` and `@done()` both pass nothing, and `ir.Convert` prints the
-second. What a function's parameter may carry and an event's may not -- a
-default, `const`, `...` -- is refused in `eventParams`
-(`testdata/error_event_param_forms.sngl`).
+An event is a `func` parameter with no result that a caller may leave out,
+`pick func(index int, label string) = null`. That form, which `null` alone
+says since no func type holds it, is an `ir.Prop` like any other, told apart by
+`Prop.IsEvent`: `Component.Events` is those, `Component.ValueProps` the rest, and
+`EventNamed` and `PropNamed` look a name up in each. A no-result `func` prop
+**with no default** is required and is no event, as android's `onClick func()`
+is. `@name { … }` is an `ir.Arg` holding a func literal for either, and an
+event's is marked `Arg.Event` (`ir.Handle`): `NodeInst.Handlers` is those,
+`NodeInst.ValueProps` the rest, and `Handler` and `PropArg` look a name up in
+each, since a two-way prop's binding and the handler of its report share one
+name in `NodeInst.Props`. A boundary's and a call's `@error` is the `ir.Func`
+itself, whose address is what a resolved raise and a catch block name. Calling an event is a call: the statement
+`ir.Raise` builds, an `ir.CallStmt` whose callee is the event's own
+`ir.Param` (`Param.Event`), which `ir.Raised` finds. A pass that treats a
+parameter as a value the body reads -- substitution by name, a lift's captures --
+leaves that one alone, since the site declaring the event answers it, and a
+two-way prop's report shares the prop's name.
 
-There used to be a func *type's* list here, names optional, and a shorthand
-for a list of one, `@change T`. The shorthand is refused naming the list
-(`testdata/error_event_type_shorthand.sngl`): the grammar still admits it so
-that the builder can say `@change(v T)` rather than "unexpected identifier".
-Most bare events meant none -- a timer's tick, a DOM event SNGL cannot name a
-payload for -- which is what took the `func(any)` and the `nil` every tick
-handed it out of a timer instance's generated code. In an **override's** prop
-list a bare `@click` selects one of the base's events rather than declaring
-one, and `ast.EventDecl.HasParens` is what tells it from `@click()`, which the
-selection refuses. An event a lowering pass synthesizes names its parameter
-too -- a two-way prop's write-back is `@count(count int)` -- and `ir.Convert`
-names one that arrives unnamed `v<i>`, since the list it prints must parse.
+An event left out is null, which a body asks with `change == null`: a
+comparison of the event's own `ir.Param` (`ir.NullTestedEvent`), the one read of
+one that is no raise. The answer is the call site's, so `lower.EventNulls` makes
+it a bool prop, `__null_change`, before anything inlines: false where a handler
+is written, and `note == null` for the function a handler given by name calls
+(`Arg.ByName`, `Arg.Named`), which asks the caller's own callers where that is
+an event of the caller's. So an event forwarded through any number of
+components is null at the bottom where it is null at the top, spliced or built
+at run time (`testdata/event_null.sngl`,
+`cmd/sngl/testdata/event_null_runs.txt`). The interpreter keeps no such prop and
+walks the call sites (`eventGiven`).
+
+A test calls a required `func` prop, `c.a.done(5)`, as a call of the read
+`c.a.done`, which passNodePropReads answers with what the call site gave. A
+method given by name has no spelling as a value read off an instance, so that
+call becomes the method's (`callGivenMethod`).
+
+`ast.Param.EventType` answers the same question of the
+source, for the tools that read no IR. `ir.Convert` names a parameter a pass
+left unnamed `v<i>`.
+
+`@` marks a handler and nothing else: `@click` in a declaration's list, or an
+override's, is a parse error (`testdata/error_event_type_shorthand.sngl`).
 
 A handler binds **by position**, the way a func literal does, and its
 parameters take their types from the declaration it implements, as a
@@ -266,11 +313,13 @@ alone or annotate them. It may leave trailing
 parameters unbound; binding more than the event passes, or annotating
 one with a type other than its position's, is a positioned error
 (`bindParams`). An emit supplies every declared parameter
-(`checkEmitArgs`) — or **none at all, which forwards**: written in a handler,
-`click()` hands on what that handler received, position for position
-(`bindEventParams`), and it is how every platform override re-fires its host
-widget's event. An event used as a callback (`eventAsFunc`) takes the event's
-parameters exactly, or none.
+(`checkEmitArgs`). `name=fn` is a handler that calls `fn` with everything the
+event passes (`handlerByName`), and is how a platform override re-fires its
+host widget's event, `Entry(input=input)`. On a primitive that handler binds
+nothing and its emit carries no arguments, which each backend reads as "what
+the host reported" (`testdata/event_func_props.sngl`,
+`cmd/sngl/testdata/event_func_props_runs.txt`). An event used as a callback (`eventAsFunc`) takes the event's
+parameters exactly.
 
 **An event's parameters are what it carries; there are no payload structs.**
 `sngl:ui` declares each event as a function declares its parameters:
@@ -455,7 +504,7 @@ for `passForElse`, shared with `passCSE`, and `viewBlocks` — its complement �
 for `passViewForElse`. The first is the declared imperative
 roots *and every lambda body in the package*, the latter from `ir.Walk`. The
 lambdas are what reach a handler on android, where a handler body is a lambda
-in `NodeInst.Props` by then rather than an `ir.EventHandler` — a hand-written
+given as a prop's value by then rather than an event's handler — a hand-written
 descent through the view finds nothing there, which is why a pure call made
 twice in an android click handler went unshared until both passes were put on
 the one walk.
@@ -472,7 +521,7 @@ wants every expression -- props, handlers, lambdas, slot arguments -- is
 statement kinds is how each of these walks went wrong, one member at a time,
 and the members missed were always the same few: a slot entry's population, a
 boundary's fallback and own handler, a provider, a for's else. Each was a
-silent loss reachable from a program -- a for-else's else, a `:value=`
+silent loss reachable from a program -- a for-else's else, a `value=&`
 binding's write-back, a `var`'s hoist, a function the fallback calls, a prop
 the fallback reads (`view_for_else_slot_entry`, `prop_binding_in_slot_population`,
 `view_block_state_slot_entry`, `boundary_fallback_keeps_what_it_names`,

@@ -33,16 +33,16 @@ import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component row(:v int) ui.node {
+component row(v ref[int] = 0) ui.node {
     var got = 0
 
     #[macro.untracked]
     func setAndGet() int {
-        v += 1
-        return v
+        *v += 1
+        return *v
     }
 
-    ui.button #b(text="{got} {v}", @click { got = setAndGet() + setAndGet() + v })
+    ui.button #b(text="{got} {v}", @click { got = setAndGet() + setAndGet() + *v })
 }
 
 struct box {
@@ -53,9 +53,9 @@ component page ui.node {
     var v = 1
     var bs = [box{n=1}, box{n=1}]
     ui.text(value="{v}")
-    row #r(:v=v)
+    row #r(v=&v)
     for var &b = bs {
-        row #p(:v=b.n)
+        row #p(v=&b.n)
     }
 }
 

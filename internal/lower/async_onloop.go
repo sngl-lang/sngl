@@ -167,8 +167,8 @@ func (st *offloadState) runOnLoop(fn *ir.Func) {
 func (st *offloadState) onLoopWithin(s ir.Stmt) ir.Stmt {
 	switch n := s.(type) {
 	case *ir.If:
-		if n.Catch != nil && n.Catch.Func != nil {
-			n.Catch.Func.Block = st.onLoop(n.Catch.Func.Block)
+		if n.Catch != nil {
+			n.Catch.Block = st.onLoop(n.Catch.Block)
 		}
 		n.Finally = st.onLoop(n.Finally)
 	case *ir.CallStmt:
@@ -193,7 +193,7 @@ func (st *offloadState) onLoopInCall(c *ir.Call) {
 
 func (st *offloadState) onLoopHeard(c *ir.Call) {
 	if c.ErrorMode == ir.ErrorPerCall && c.ErrorHandler != nil {
-		st.runOnLoop(c.ErrorHandler.Func)
+		st.runOnLoop(c.ErrorHandler)
 	}
 }
 
@@ -208,7 +208,7 @@ func (st *offloadState) touches(n any) bool {
 			found = found || fn == nil || fn.Purity != ir.PurityPure
 		case *ir.Assign:
 			found = found || writesNodeProp(x)
-		case *ir.Toggle, *ir.Emit, *ir.CanvasRedrawStmt:
+		case *ir.Toggle, *ir.CanvasRedrawStmt:
 			found = true
 		case *ir.Ident:
 			switch sym := x.Sym.In(st.pkg).(type) {

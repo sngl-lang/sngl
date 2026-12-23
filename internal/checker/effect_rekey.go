@@ -68,7 +68,7 @@ func (c *checker) checkEffectSelfRekey(pkg *ir.Package) {
 // program with three of them has one thing to change per bracket.
 func (c *checker) reportSelfRekey(pkg *ir.Package, inst *ir.NodeInst, scope map[*ir.Var]struct{}, analyzed map[*ir.Func]bool) {
 	var key ir.Expr
-	for _, p := range inst.Props {
+	for p := range inst.ValueProps() {
 		if p.Name == "on" {
 			key = p.Value
 		}
@@ -83,12 +83,9 @@ func (c *checker) reportSelfRekey(pkg *ir.Package, inst *ir.NodeInst, scope map[
 	if len(reads) == 0 {
 		return
 	}
-	for _, h := range inst.Handlers {
-		if h.Func == nil {
-			continue
-		}
+	for h := range inst.Handlers() {
 		writes := map[*ir.Var]bool{}
-		c.varsWritten(h.Func, scope, analyzed, writes, map[*ir.Func]bool{})
+		c.varsWritten(h.Func(), scope, analyzed, writes, map[*ir.Func]bool{})
 		for _, v := range pkg.Vars {
 			if reads[v] && writes[v] {
 				c.reportRekey(inst, h, v.Name)
@@ -106,11 +103,8 @@ func (c *checker) reportSelfRekey(pkg *ir.Package, inst *ir.NodeInst, scope map[
 	}
 }
 
-func (c *checker) reportRekey(inst *ir.NodeInst, h ir.EventHandler, name string) {
-	pos := ir.StmtPos(inst)
-	if h.AST != nil {
-		pos = h.AST.Pos
-	}
+func (c *checker) reportRekey(inst *ir.NodeInst, h *ir.Arg, name string) {
+	pos := handlerPos(inst, h)
 	if h.Name != ir.EffectMount && h.Name != ir.EffectUnmount {
 		c.error(pos, "an effect's @%s writes %q, which the same effect's `on` reads, so it would report its own write; write it from a click handler, a timer, or any other code the effect does not run", h.Name, name)
 		return

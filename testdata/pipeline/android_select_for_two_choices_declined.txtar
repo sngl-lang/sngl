@@ -14,7 +14,7 @@ var fruits = ["a"]
 var chosen = "a"
 
 ui.app {
-    ui.select(:value=chosen) {
+    ui.select(value=&chosen) {
         for var f = fruits {
             ui.choice(label=f, value=f)
             ui.choice(label="x", value="x")

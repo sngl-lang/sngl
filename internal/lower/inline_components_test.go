@@ -112,16 +112,13 @@ func TestInlineComponents_SkipsReactiveForBody(t *testing.T) {
 
 	// Handler that mutates `items` — makes items "reactive".
 	mutatingHandler := &ir.NodeInst{
-		Handlers: []ir.EventHandler{
-			{
-				Name: "click",
-				Func: &ir.Func{Block: []ir.Stmt{
-					&ir.Assign{
-						Target: &ir.Ident{Name: "items", Sym: ir.SymRef(items)},
-						Value:  &ir.ListLit{},
-					},
-				}},
-			},
+		Props: []ir.Arg{
+			ir.Handle("click", &ir.Func{Block: []ir.Stmt{
+				&ir.Assign{
+					Target: &ir.Ident{Name: "items", Sym: ir.SymRef(items)},
+					Value:  &ir.ListLit{},
+				},
+			}}),
 		},
 	}
 

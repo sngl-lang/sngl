@@ -66,7 +66,7 @@ func TestElementDeclarationMatchesWhatHTMLAssumes(t *testing.T) {
 	// attrs is the collector, and the only prop that is one: elementProp
 	// excludes it by name rather than by asking which props collect.
 	var collectors []string
-	for _, p := range decl.Props {
+	for p := range decl.ValueProps() {
 		if p != nil && p.Wildcard != "" {
 			collectors = append(collectors, p.Name)
 		}
@@ -76,7 +76,7 @@ func TestElementDeclarationMatchesWhatHTMLAssumes(t *testing.T) {
 	}
 
 	// isDOMEventName stands in for the event wildcard's pattern.
-	for _, e := range decl.Events {
+	for e := range decl.Events() {
 		if e == nil || e.Wildcard == "" {
 			continue
 		}

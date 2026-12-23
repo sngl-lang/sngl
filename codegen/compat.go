@@ -10,8 +10,8 @@ import (
 func CompParams(comp *ast.ComponentDecl) []ast.Param {
 	var out []ast.Param
 	for _, p := range comp.Props.Props {
-		if param, ok := p.(ast.Param); ok && !param.IsSlot() {
-			out = append(out, param)
+		if _, isEvent := p.EventType(); !isEvent && !p.IsSlot() {
+			out = append(out, p)
 		}
 	}
 	return out

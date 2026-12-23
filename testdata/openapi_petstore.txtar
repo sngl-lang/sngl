@@ -26,7 +26,7 @@ import pets "openapi:./petstore.yml"
 component names ui.node {
     var offset = 0
     var page option[pets.PaginatedPetSummaryList] = null
-    pets.petList(limit=20, offset=offset, :value=page)
+    pets.petList(limit=20, offset=offset, value=&page)
     if page != null {
         for var p = page.results {
             ui.text(value=p.name)
@@ -40,7 +40,7 @@ component detail(name string) ui.node {
     var pet option[pets.PetDetail] = null
     var loading = false
     var failure option[async.Failure] = null
-    pets.petRetrieve(id=name, :value=pet, :pending=loading, :failure=failure)
+    pets.petRetrieve(id=name, value=&pet, pending=&loading, failure=&failure)
     if loading {
         ui.spinner()
     }
@@ -7741,13 +7741,13 @@ func petBreedRetrieveCall(id string, life async.Lifetime = async.forever) async.
 //
 // List pets
 component petList[F any](
-    limit    option[int] = null,
-    offset   option[int] = null,
-    :value   option[PaginatedPetSummaryList] = null,
-    :pending bool = false,
-    :failure option[async.Failure] = null,
-    @load(value PaginatedPetSummaryList),
-    @fail(f async.Failure),
+    limit   option[int] = null,
+    offset  option[int] = null,
+    value   ref[option[PaginatedPetSummaryList]] = null,
+    pending ref[bool] = false,
+    failure ref[option[async.Failure]] = null,
+    load    func(value PaginatedPetSummaryList) = null,
+    fail    func(f async.Failure) = null,
 ) F {
     // Asks again without a change of key: a retry.
     func refresh() {
@@ -7760,11 +7760,11 @@ component petList[F any](
             limit  option[int]
             offset option[int]
         }, life async.Lifetime) => petListCall(limit=k.limit, offset=k.offset, life=life),
-        :value = value,
-        :pending = pending,
-        :failure = failure,
-        @load { load() },
-        @fail { fail() },
+        value = value,
+        pending = pending,
+        failure = failure,
+        load = load,
+        fail = fail,
     )
 }
 
@@ -7772,12 +7772,12 @@ component petList[F any](
 //
 // Get pet
 component petRetrieve[F any](
-    id       string,
-    :value   option[PetDetail] = null,
-    :pending bool = false,
-    :failure option[async.Failure] = null,
-    @load(value PetDetail),
-    @fail(f async.Failure),
+    id      string,
+    value   ref[option[PetDetail]] = null,
+    pending ref[bool] = false,
+    failure ref[option[async.Failure]] = null,
+    load    func(value PetDetail) = null,
+    fail    func(f async.Failure) = null,
 ) F {
     // Asks again without a change of key: a retry.
     func refresh() {
@@ -7787,11 +7787,11 @@ component petRetrieve[F any](
     async.query #query(
         on = id,
         fetch = petRetrieveCall,
-        :value = value,
-        :pending = pending,
-        :failure = failure,
-        @load { load() },
-        @fail { fail() },
+        value = value,
+        pending = pending,
+        failure = failure,
+        load = load,
+        fail = fail,
     )
 }
 
@@ -7799,12 +7799,12 @@ component petRetrieve[F any](
 //
 // Get pet breed
 component petBreedRetrieve[F any](
-    id       string,
-    :value   option[PetBreedDetail] = null,
-    :pending bool = false,
-    :failure option[async.Failure] = null,
-    @load(value PetBreedDetail),
-    @fail(f async.Failure),
+    id      string,
+    value   ref[option[PetBreedDetail]] = null,
+    pending ref[bool] = false,
+    failure ref[option[async.Failure]] = null,
+    load    func(value PetBreedDetail) = null,
+    fail    func(f async.Failure) = null,
 ) F {
     // Asks again without a change of key: a retry.
     func refresh() {
@@ -7814,11 +7814,11 @@ component petBreedRetrieve[F any](
     async.query #query(
         on = id,
         fetch = petBreedRetrieveCall,
-        :value = value,
-        :pending = pending,
-        :failure = failure,
-        @load { load() },
-        @fail { fail() },
+        value = value,
+        pending = pending,
+        failure = failure,
+        load = load,
+        fail = fail,
     )
 }
 -- run/go/fyne --

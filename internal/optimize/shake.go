@@ -221,9 +221,9 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// constructor spells each one's type as a signature does.
 	for _, c := range pkg.Components {
 		if c != nil && ir.RuntimeInstance(pkg, c) {
-			for _, p := range c.Props {
-				if !namesBuiltinStruct(pkg, p.Type) {
-					want(p.Type)
+			for p := range c.ValueProps() {
+				if !namesBuiltinStruct(pkg, p.Holds()) {
+					want(p.Holds())
 				}
 			}
 		}
@@ -478,15 +478,15 @@ func handlerPayloadTypes(pkg *ir.Package) []*ir.Type {
 			// declares, whether or not the program subscribes. The emitters
 			// prune what nothing reads.
 			if v.Component.In(pkg) != nil && v.Handle != nil {
-				for _, e := range v.Component.In(pkg).Events {
-					for _, p := range e.Params {
+				for e := range v.Component.In(pkg).Events() {
+					for _, p := range e.Params() {
 						out = append(out, p.Type)
 					}
 				}
 			}
-			for _, h := range v.Handlers {
-				if h.Func != nil && !h.Func.Synthesized {
-					for _, p := range h.Func.Params {
+			for h := range v.Handlers() {
+				if !h.Func().Synthesized {
+					for _, p := range h.Func().Params {
 						out = append(out, p.Type)
 					}
 				}
@@ -528,8 +528,8 @@ func handlerPayloadTypes(pkg *ir.Package) []*ir.Type {
 		if c == nil {
 			continue
 		}
-		for _, e := range c.Events {
-			for _, p := range e.Params {
+		for e := range c.Events() {
+			for _, p := range e.Params() {
 				out = append(out, p.Type)
 			}
 		}
@@ -707,7 +707,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 				walkType(pkg, p.Type, used, walk)
 			}
 		case *ir.Component:
-			for _, p := range s.Props {
+			for p := range s.ValueProps() {
 				walkType(pkg, p.Type, used, walk)
 				if p.Default != nil {
 					walkExpr(pkg, p.Default, used, walk)
@@ -855,8 +855,8 @@ func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 		case *ir.If:
 			// A catch block renders its handler where it stands, so what the
 			// handler names is used here whether or not its owner survived.
-			if x.Catch != nil && x.Catch.Func != nil {
-				walkStmts(pkg, x.Catch.Func.Block, nil, walk)
+			if x.Catch != nil {
+				walkStmts(pkg, x.Catch.Block, nil, walk)
 			}
 		case *ir.NodeInst:
 			walkNodeRefs(pkg, x, walk)
@@ -930,7 +930,7 @@ func walkViewStmts(pkg *ir.Package, stmts []ir.Stmt, walk, buildWalk func(ir.Sym
 			walkViewStmts(pkg, n.Children, walk, buildWalk)
 		case *ir.ErrorBoundary:
 			if n.Handler != nil {
-				walkFunc(pkg, n.Handler.Func, nil, walk)
+				walkFunc(pkg, n.Handler, nil, walk)
 			}
 			walkViewStmts(pkg, n.Children, walk, buildWalk)
 			walkViewStmts(pkg, n.Failed, walk, buildWalk)
@@ -951,11 +951,11 @@ func walkSlots(pkg *ir.Package, slots map[string]*ir.SlotContent, used map[ir.Sy
 // and walkNodeRefs.
 func walkNode(pkg *ir.Package, n *ir.NodeInst, used map[ir.Symbol]bool, walk func(ir.Symbol)) {
 	walkNodeRefs(pkg, n, walk)
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		walkExpr(pkg, p.Value, used, walk)
 	}
-	for _, h := range n.Handlers {
-		walkFunc(pkg, h.Func, used, walk)
+	for h := range n.Handlers() {
+		walkFunc(pkg, h.Func(), used, walk)
 	}
 	walkExpr(pkg, n.Key, used, walk)
 	walkExpr(pkg, n.Ref, used, walk)

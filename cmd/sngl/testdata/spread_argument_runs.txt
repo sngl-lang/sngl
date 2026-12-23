@@ -38,7 +38,7 @@ struct Change {
     value string
 }
 
-component emitter(@fired(e Change)) node {
+component emitter(fired func(e Change) = null) node {
     var ev = Change{value="v"}
     button #go(text="go", @click { fired(ev) })
 }

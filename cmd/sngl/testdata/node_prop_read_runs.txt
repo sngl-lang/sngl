@@ -127,7 +127,7 @@ import test "sngl:test"
 component form ui.node {
     var v = "x"
     ui.vbox {
-        ui.input #box(:value=v)
+        ui.input #box(value=&v)
         ui.text #out(value="{box.value}")
         ui.button #set(text="s", @click { v = "y" })
     }

@@ -182,8 +182,8 @@ func backendHandlerWindow(pkg *ir.Package) (string, bool) {
 	if pkg == nil {
 		return "", false
 	}
-	backend := func(h *ir.EventHandler) bool {
-		return h != nil && h.Func != nil && handlerPlacement(pkg, h.Func) == Backend
+	backend := func(h *ir.Func) bool {
+		return h != nil && handlerPlacement(pkg, h) == Backend
 	}
 	name, found := "", false
 	var walk func(stmts []ir.Stmt, win string)
@@ -198,8 +198,8 @@ func backendHandlerWindow(pkg *ir.Package) (string, bool) {
 				if n.Component.In(pkg) != nil && ir.IsSurface(n.Component.In(pkg)) {
 					in = n.ID
 				}
-				for i := range n.Handlers {
-					if backend(&n.Handlers[i]) {
+				for h := range n.Handlers() {
+					if backend(h.Func()) {
 						name, found = in, true
 						return
 					}
@@ -514,38 +514,38 @@ func buildNativeFuncMap(pkg *ir.Package, langID string) map[*ir.Func]bool {
 // backend (per handlerPlacement: a transitive non-js: import). Each such
 // handler becomes a server-state form action.
 //
-// It also returns an index map keyed by each backend *ir.EventHandler to its
+// It also returns an index map keyed by each backend handler to its
 // position in the returned slice. This is the SINGLE source of truth for action
 // indexing: the slice index is both the action's identity and the POST switch
 // case, and buildRenderModel consumes the same map to mint a form's hidden
 // _action value — so a form and the switch case that handles it can never
 // disagree (even with multiple backend handlers per node, or backend var
 // handlers that emit no form).
-func collectActions(pkg *ir.Package, win *codegen.ViewCtx, targets map[*ir.Func]bool) ([]codegen.HTTPAction, map[*ir.EventHandler]int) {
+func collectActions(pkg *ir.Package, win *codegen.ViewCtx, targets map[*ir.Func]bool) ([]codegen.HTTPAction, map[*ir.Func]int) {
 	if len(targets) == 0 {
 		return nil, nil
 	}
 	var actions []codegen.HTTPAction
-	idx := map[*ir.EventHandler]int{}
-	add := func(h *ir.EventHandler) {
-		if h == nil || h.Func == nil {
+	idx := map[*ir.Func]int{}
+	add := func(h *ir.Func) {
+		if h == nil {
 			return
 		}
-		if handlerPlacement(pkg, h.Func) != Backend {
+		if handlerPlacement(pkg, h) != Backend {
 			return
 		}
 		idx[h] = len(actions)
 		actions = append(actions, codegen.HTTPAction{
 			Name:             fmt.Sprintf("action%d", len(actions)),
-			LogicalMutations: codegen.LogicalMutations(h.Func.Block),
+			LogicalMutations: codegen.LogicalMutations(h.Block),
 		})
 	}
 	// The order is the contract: an action's index is the POST switch case
 	// that runs it, so moving a handler in this walk moves the case a form's
 	// hidden `_action` has to name.
 	walkInstances(win.Body, func(n *ir.NodeInst) {
-		for i := range n.Handlers {
-			add(&n.Handlers[i])
+		for h := range n.Handlers() {
+			add(h.Func())
 		}
 	})
 	return actions, idx
@@ -565,7 +565,7 @@ func walkInstances(stmts []ir.Stmt, fn func(*ir.NodeInst)) {
 			walkInstances(n.Children, fn)
 		case *ir.ErrorBoundary:
 			walkInstances(n.Children, fn)
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// Imperative stmts contain no NodeInst children.
 		default:

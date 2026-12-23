@@ -88,11 +88,6 @@ type Style struct {
 	ListStyleType  string
 }
 
-type ErrorEvent struct {
-	Message string
-	Kind    string
-}
-
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
 // and the key that presses it there, where press says it has one.
 type snglStop struct {
@@ -110,18 +105,7 @@ type Model struct {
 type modelState struct {
 	newTodo             string
 	todos               []Todo
-	checked__inst0      map[string]bool
 	visible__inst0      bool
-	__effect0_live      []string
-	__effect0_desired   []string
-	__effect0_paths     []string
-	__effect0_livePaths []string
-	__effect0_pathAt    map[string]int
-	__effect0_liveAt    map[string]int
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
 	__focusID           int
 	__focusLoop2_cursor int
 
@@ -137,18 +121,7 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.newTodo = ""
 	m.todos = []Todo{Todo{Text: "Buy groceries"}, Todo{Text: "Walk the dog", Done: true}, Todo{Text: "Write SNGL docs"}}
-	m.checked__inst0 = map[string]bool{}
 	m.visible__inst0 = true
-	m.__effect0_live = []string{}
-	m.__effect0_desired = []string{}
-	m.__effect0_paths = []string{}
-	m.__effect0_livePaths = []string{}
-	m.__effect0_pathAt = map[string]int{}
-	m.__effect0_liveAt = map[string]int{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__focusID = 0
 	m.__focusLoop2_cursor = 0
 	m.widget0 = textinput.New()
@@ -161,7 +134,6 @@ func New() Model {
 	} else {
 		m.widget0.Blur()
 	}
-	m.__effects0_settle()
 	return m
 }
 
@@ -433,61 +405,6 @@ func LineCap(height__l0 int, lines int) int {
 	return __lt1
 }
 
-func (m *Model) __effect0_enter() {
-	m.__effect0_desired = []string{}
-	m.__effect0_paths = []string{}
-	m.__effect0_pathAt = map[string]int{}
-	for index, item := range m.todos {
-		__effect0_fresh := true
-		var __effect0_at int = func() int {
-			if __v, __ok := m.__effect0_liveAt[fmt.Sprint(index)]; __ok {
-				return __v
-			}
-			return -1
-		}()
-		if __effect0_at >= 0 {
-			__effect0_fresh = (m.__effect0_live[__effect0_at] != fmt.Sprint(index))
-		}
-		m.__effect0_pathAt[fmt.Sprint(index)] = len(m.__effect0_paths)
-		m.__effect0_paths = append(m.__effect0_paths, fmt.Sprint(index))
-		if __effect0_fresh {
-			__cell1_checked__inst0 := func() bool {
-				if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
-					return __v
-				}
-				return false
-			}()
-			__cell1_checked__inst0 = item.Done
-			m.checked__inst0[fmt.Sprint(index)] = __cell1_checked__inst0
-		}
-		m.__effect0_desired = append(m.__effect0_desired, fmt.Sprint(index))
-	}
-	m.__effect0_live = m.__effect0_desired
-	m.__effect0_livePaths = m.__effect0_paths
-	m.__effect0_liveAt = m.__effect0_pathAt
-}
-
-func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
-				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
-				m.__effect0_enter()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
-}
-
 func (m *Model) __focusLoop2_len() int {
 	var __focusCount int = 0
 	for range m.todos {
@@ -616,21 +533,6 @@ func SetTodosCmd(v []Todo) tea.Cmd {
 	return func() tea.Msg { return setTodosMsg{value: v} }
 }
 
-func (m Model) Checked__inst0() map[string]bool {
-	return m.checked__inst0
-}
-
-func (m Model) SetChecked__inst0(v map[string]bool) Model {
-	m.checked__inst0 = v
-	return m
-}
-
-type setChecked__inst0Msg struct{ value map[string]bool }
-
-func SetChecked__inst0Cmd(v map[string]bool) tea.Cmd {
-	return func() tea.Msg { return setChecked__inst0Msg{value: v} }
-}
-
 func (m Model) Visible__inst0() bool {
 	return m.visible__inst0
 }
@@ -659,8 +561,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m = m.SetNewTodo(msg.value)
 	case setTodosMsg:
 		m = m.SetTodos(msg.value)
-	case setChecked__inst0Msg:
-		m = m.SetChecked__inst0(msg.value)
 	case setVisible__inst0Msg:
 		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
@@ -700,50 +600,28 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			m.todos = append(m.todos, Todo{Text: m.newTodo})
 			m.newTodo = ""
-			m.__effects0_settle()
 			m.widget0.SetValue(m.newTodo)
 		case msg.Code == tea.KeySpace && m.__focusID == 2 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos2 := 0
-				for index, item := range m.todos {
-					_ = index
-					_ = item
+				for __forIdx0, _ := range m.todos {
+					_ = __forIdx0
 					var __lt0 string
 					_ = __lt0
-					if func() bool {
-						if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
-							return __v
-						}
-						return false
-					}() {
+					if m.todos[__forIdx0].Done {
 						__lt0 = "[x]"
 					} else {
 						__lt0 = "[ ]"
 					}
 					var __lt1 string
 					_ = __lt1
-					if item.Text == "" {
+					if m.todos[__forIdx0].Text == "" {
 						__lt1 = ""
 					} else {
-						__lt1 = (" " + item.Text)
+						__lt1 = (" " + m.todos[__forIdx0].Text)
 					}
 					if m.__focusLoop2_cursor == __focusPos2 {
-						__checkbox_checked_wrote0 := !func() bool {
-							if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
-								return __v
-							}
-							return false
-						}()
-						__cell2_checked__inst0 := func() bool {
-							if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
-								return __v
-							}
-							return false
-						}()
-						__cell2_checked__inst0 = __checkbox_checked_wrote0
-						m.checked__inst0[fmt.Sprint(index)] = __cell2_checked__inst0
-						m.todos[index].Done = !m.todos[index].Done
-						m.__effects0_settle()
+						m.todos[__forIdx0].Done = !m.todos[__forIdx0].Done
 						return
 					}
 					__focusPos2++
@@ -753,7 +631,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if __i := (len(m.todos) - 1); __i >= 0 && __i < len(m.todos) {
 				m.todos = append(m.todos[:__i], m.todos[__i+1:]...)
 			}
-			m.__effects0_settle()
 		}
 	}
 	if m.__focusID == 0 {
@@ -807,94 +684,85 @@ func (m Model) __press(s snglStop) tea.Cmd {
 
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
-	var parts []string
-	var part0 string
+	var content string
 	if m.visible__inst0 {
-		part0Look := BoxLook(Style{Padding: snglSome(Measurement{Px: 16}), Gap: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)
-		part0W, _ := tui.Inner(part0Look, tui.Avail(m.width), m.height)
-		var part0Children []string
-		var part0_0 string
-		part0_0Text := fmt.Sprint(m.status())
-		part0_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(Measurement{Px: 24}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0W, part0_0Text).Render(part0_0Text)
-		part0Children = append(part0Children, part0_0)
-		var part0_1 string
-		var part0_1Children []string
-		var part0_1_0 string
-		part0_1_0 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0.View())
-		part0_1_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, part0_1_0)
-		part0_1Children = append(part0_1Children, part0_1_0)
-		var part0_1_1 string
-		part0_1_1Focused := (m.__focusID == 1) && m.__focusShown()
-		part0_1_1Prefix := " "
-		if part0_1_1Focused {
-			part0_1_1Prefix = ">"
+		contentLook := BoxLook(Style{Padding: snglSome(Measurement{Px: 16}), Gap: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)
+		contentW, _ := tui.Inner(contentLook, tui.Avail(m.width), m.height)
+		var contentChildren []string
+		var content_0 string
+		content_0Text := fmt.Sprint(m.status())
+		content_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(Measurement{Px: 24}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_0Text).Render(content_0Text)
+		contentChildren = append(contentChildren, content_0)
+		var content_1 string
+		var content_1Children []string
+		var content_1_0 string
+		content_1_0 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0.View())
+		content_1_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_1_0)
+		content_1Children = append(content_1Children, content_1_0)
+		var content_1_1 string
+		content_1_1Focused := (m.__focusID == 1) && m.__focusShown()
+		content_1_1Prefix := " "
+		if content_1_1Focused {
+			content_1_1Prefix = ">"
 		}
-		part0_1_1Text := part0_1_1Prefix + " " + fmt.Sprint("Add")
-		part0_1_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_1_1Focused), part0W, part0_1_1Text).Render(part0_1_1Text)
-		part0_1_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_1_1)
-		part0_1Children = append(part0_1Children, part0_1_1)
-		part0_1 = tui.Spaced(true, lipgloss.Center, 1, part0_1Children...)
-		part0_1 = tui.Paint(tui.Stretch(BoxLook(Style{Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0W).AlignVertical(lipgloss.Center), part0_1)
-		part0Children = append(part0Children, part0_1)
-		var part0_2 string
-		var part0_2Children []string
-		var part0_2_0 string
+		content_1_1Text := content_1_1Prefix + " " + fmt.Sprint("Add")
+		content_1_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_1_1Focused), contentW, content_1_1Text).Render(content_1_1Text)
+		content_1_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_1_1)
+		content_1Children = append(content_1Children, content_1_1)
+		content_1 = tui.Spaced(true, lipgloss.Center, 1, content_1Children...)
+		content_1 = tui.Paint(tui.Stretch(BoxLook(Style{Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW).AlignVertical(lipgloss.Center), content_1)
+		contentChildren = append(contentChildren, content_1)
+		var content_2 string
+		var content_2Children []string
+		var content_2_0 string
 		__focusPos2 := 0
 		_ = __focusPos2
-		var part0_2_0Items []string
-		for index, item := range m.todos {
-			_ = index
-			_ = item
-			var part0_2_0Item string
+		var content_2_0Items []string
+		for __forIdx0, _ := range m.todos {
+			_ = __forIdx0
+			var content_2_0Item string
 			var __lt0 string
-			if func() bool {
-				if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
-					return __v
-				}
-				return false
-			}() {
+			if m.todos[__forIdx0].Done {
 				__lt0 = "[x]"
 			} else {
 				__lt0 = "[ ]"
 			}
 			var __lt1 string
-			if item.Text == "" {
+			if m.todos[__forIdx0].Text == "" {
 				__lt1 = ""
 			} else {
-				__lt1 = (" " + item.Text)
+				__lt1 = (" " + m.todos[__forIdx0].Text)
 			}
-			part0_2_0ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
-			part0_2_0ItemPrefix := " "
-			if part0_2_0ItemFocused {
-				part0_2_0ItemPrefix = ">"
+			content_2_0ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
+			content_2_0ItemPrefix := " "
+			if content_2_0ItemFocused {
+				content_2_0ItemPrefix = ">"
 			}
-			part0_2_0ItemText := part0_2_0ItemPrefix + " " + fmt.Sprint((__lt0 + __lt1))
-			part0_2_0Item = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_2_0ItemFocused), part0W, part0_2_0ItemText).Render(part0_2_0ItemText)
-			part0_2_0Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_2_0Item)
+			content_2_0ItemText := content_2_0ItemPrefix + " " + fmt.Sprint((__lt0 + __lt1))
+			content_2_0Item = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_2_0ItemFocused), contentW, content_2_0ItemText).Render(content_2_0ItemText)
+			content_2_0Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_2_0Item)
 			__focusPos2++
-			part0_2_0Items = append(part0_2_0Items, part0_2_0Item)
+			content_2_0Items = append(content_2_0Items, content_2_0Item)
 		}
-		part0_2_0 = tui.Spaced(false, lipgloss.Left, 0, part0_2_0Items...)
-		if part0_2_0 != "" {
-			part0_2Children = append(part0_2Children, part0_2_0)
+		content_2_0 = tui.Spaced(false, lipgloss.Left, 0, content_2_0Items...)
+		if content_2_0 != "" {
+			content_2Children = append(content_2Children, content_2_0)
 		}
-		part0_2 = lipgloss.JoinVertical(lipgloss.Left, part0_2Children...)
-		part0Children = append(part0Children, part0_2)
-		var part0_3 string
-		part0_3Focused := (m.__focusID == 3) && m.__focusShown()
-		part0_3Prefix := " "
-		if part0_3Focused {
-			part0_3Prefix = ">"
+		content_2 = lipgloss.JoinVertical(lipgloss.Left, content_2Children...)
+		contentChildren = append(contentChildren, content_2)
+		var content_3 string
+		content_3Focused := (m.__focusID == 3) && m.__focusShown()
+		content_3Prefix := " "
+		if content_3Focused {
+			content_3Prefix = ">"
 		}
-		part0_3Text := part0_3Prefix + " " + fmt.Sprint("Remove")
-		part0_3 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_3Focused), part0W, part0_3Text).Render(part0_3Text)
-		part0_3 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_3)
-		part0Children = append(part0Children, part0_3)
-		part0 = tui.Spaced(false, lipgloss.Left, 1, part0Children...)
-		part0 = tui.Paint(part0Look, part0)
+		content_3Text := content_3Prefix + " " + fmt.Sprint("Remove")
+		content_3 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_3Focused), contentW, content_3Text).Render(content_3Text)
+		content_3 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_3)
+		contentChildren = append(contentChildren, content_3)
+		content = tui.Spaced(false, lipgloss.Left, 1, contentChildren...)
+		content = tui.Paint(contentLook, content)
 	}
-	parts = append(parts, part0)
-	content := lipgloss.JoinVertical(lipgloss.Left, parts...)
 	content = m.__clicks.Scan(content, 0, 0)
 	v := tea.NewView(content)
 	v.AltScreen = true

@@ -1,6 +1,6 @@
 # An async.query in a generic component, its answer's type the component's
 # own parameter: a hook-like wrapper a program composes a cache from. The
-# query leaves :pending and :failure unbound, so ImplicitState wraps it in a
+# query leaves pending and failure unbound, so ImplicitState wraps it in a
 # component of its own, which declared the cells at the types the call site
 # bound -- here `asked`'s T and F, which no splice of `asked` then reached.
 # bubbletea's cell was `*any`, and html's wrapper had no family. The wrapper
@@ -47,15 +47,15 @@ func lookup(name string, life async.Lifetime) async.Result[int] {
 }
 
 // A query its caller hands the fetch, keeping the answer in `got`.
-component asked[T any, F any](key string, fetch func(string, async.Lifetime) async.Result[T], :got option[T]) F {
-    async.query(on=key, fetch=fetch, @load(v) { got = v })
+component asked[T any, F any](key string, fetch func(string, async.Lifetime) async.Result[T], got ref[option[T]] = null) F {
+    async.query(on=key, fetch=fetch, @load(v) { *got = v })
 }
 
 component one ui.node {
     var length option[int] = null
 
     ui.vbox {
-        asked(key="fig", fetch=lookup, :got=length)
+        asked(key="fig", fetch=lookup, got=&length)
         ui.text(value="{length}")
     }
 }
@@ -74,7 +74,7 @@ struct Store[V any] {
 
 // Asks for `key` once the store has no answer for it, keeping what `keep`
 // makes of the answer.
-component cached[T any, V any, F any](key string, fetch func(string, async.Lifetime) async.Result[T], keep func(T) V, :store Store[V]) F {
+component cached[T any, V any, F any](key string, fetch func(string, async.Lifetime) async.Result[T], keep func(T) V, store ref[Store[V]]) F {
     if !store.answers.contains(key) {
         async.query(on=key, fetch=fetch, @load(got) { store.answers[key] = keep(got) }, @fail(f) { store.failures[key] = f.message })
     }
@@ -85,7 +85,7 @@ component many ui.node {
 
     ui.vbox {
         for var w = ["one", "three", "bad", "one"] {
-            cached(key=w, fetch=lookup, keep=func(n int) => n * 10, :store=lengths)
+            cached(key=w, fetch=lookup, keep=func(n int) => n * 10, store=&lengths)
         }
         ui.text(value="{lengths.answers.length()}")
     }

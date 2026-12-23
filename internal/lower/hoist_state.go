@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
 
@@ -121,7 +122,7 @@ func (st *blockState) componentOwner(c *ir.Component) *stateOwner {
 	for _, v := range c.Vars {
 		o.names[v.Name] = true
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		o.names[p.Name] = true
 	}
 	for _, f := range c.Funcs {
@@ -276,11 +277,14 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 		propNames[pn] = true
 		p := &ir.Param{Name: pn, Type: t}
 		params[sym] = p
-		w.Props = append(w.Props, &ir.Prop{Name: pn, Type: t, Bidirectional: twoWay, Sym: p})
+		prop := &ir.Prop{Name: pn, Type: t, Sym: p}
+		w.Props = append(w.Props, prop)
 		arg := &ir.Ident{Name: name, Type: t, Sym: ir.RefTo(sym)}
-		site.Props = append(site.Props, ir.Arg{Name: pn, Value: arg})
 		if twoWay {
-			site.Bindings = append(site.Bindings, ir.PropBinding{PropName: pn, Target: &ir.Ident{Name: name, Type: t, Sym: ir.RefTo(sym)}})
+			prop.Type = ir.RefOf(t)
+			site.Props = append(site.Props, ir.Bind(pn, ast.Pos{}, arg))
+		} else {
+			site.Props = append(site.Props, ir.Arg{Name: pn, Value: arg})
 		}
 		return p
 	}

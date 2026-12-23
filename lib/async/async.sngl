@@ -28,7 +28,7 @@ func do(f func())
 // handler is the one each request was handed:
 //
 //	var search = async.forever
-//	ui.input(:value=text, @change(v) {
+//	ui.input(value=&text, @change(v) {
 //	    search.end()
 //	    search = async.begin()
 //	    var r = find(v, search)

@@ -105,9 +105,9 @@ go.library #tui(package="docbrowser") {
             // resolves to. No sidebar.
             vbox(style={padding=1px}) {
                 hbox(style={gap=1px}) {
-                    input(:value=path, placeholder="import path")
-                    input(:value=ident1, placeholder="decl")
-                    input(:value=ident2, placeholder="field/prop")
+                    input(value=&path, placeholder="import path")
+                    input(value=&ident1, placeholder="decl")
+                    input(value=&ident2, placeholder="field/prop")
                 }
 
                 if !entry().found && entry().error != "" {

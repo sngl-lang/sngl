@@ -6,7 +6,7 @@ ui.app {
     ui.vbox(style={gap=12px, padding=16px}) {
         ui.text(value="Hello, {name}!", style={fontSize=24px, fontWeight=bold})
         ui.hbox(style={gap=8px, alignItems=center}) {
-            ui.input(:value=name, placeholder="Enter your name")
+            ui.input(value=&name, placeholder="Enter your name")
         }
     }
 }

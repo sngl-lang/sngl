@@ -34,6 +34,10 @@ type slot struct {
 	// accept admits a value no general rule does, and says so by returning
 	// true; the value then stands as it is.
 	accept func(val ir.Expr, got *ir.Type) bool
+	// bound is set for a two-way prop's position, which takes a reference as
+	// well as a value: a reference is held to the type it refers to, comes
+	// back as what it refers to, and sets it.
+	bound *bool
 }
 
 // checkExprAs checks e where a value of type want is written. want may be
@@ -110,6 +114,10 @@ func (c *checker) coerce(written ast.Expr, val ir.Expr, want *ir.Type, s slot) i
 		pos = *written.ExprPos()
 	}
 	got := exprType(val)
+	if elem, isRef := refElem(got); isRef && s.bound != nil {
+		*s.bound = true
+		val, got = derefExpr(val, elem, nil), elem
+	}
 	if c.requireValueType(got, pos) || want == nil {
 		return val
 	}
@@ -147,7 +155,7 @@ func (c *checker) coerce(written ast.Expr, val ir.Expr, want *ir.Type, s slot) i
 			return val
 		}
 		w, g := ir.Contrast(want, got)
-		c.error(pos, "%s", s.mismatch(w, g))
+		c.error(pos, "%s%s", s.mismatch(w, g), derefHint(written, got))
 		return val
 	}
 	c.validateStringDomainLiteral(pos, want, val)

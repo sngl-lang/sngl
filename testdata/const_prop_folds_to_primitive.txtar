@@ -26,7 +26,7 @@ const labelArgs = [fyne.Arg{raw=`"…"`}]
 
 const func widget(name string) => fyne.Native{path=widgetPath, name=name}
 
-const component Shown(const spec fyne.Spec, text string) node {
+const component Shown(spec const fyne.Spec, text string) node {
     fyne.Widget(spec=spec, text=text)
 }
 

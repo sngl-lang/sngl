@@ -7,7 +7,7 @@
 // package from what it says of them -- a struct per table, a function per
 // query, and a component per read over `async.query` -- so the shelf is
 //
-//	books.shelf #listed(search=search, :value=found, :failure=failure)
+//	books.shelf #listed(search=search, value=&found, failure=failure)
 //
 // asked when it mounts and again whenever `search` changes, and
 // `listed.refresh()` after each change the shelf makes.

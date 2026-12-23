@@ -27,7 +27,7 @@ import "sngl:platform/fyne"
 
 var reading int = 42
 
-component Gauge(:level int, @change(level int)) node {
+component Gauge(level ref[int] = 0, change func(level int) = null) node {
     fyne.Widget(
         spec=fyne.Spec{
             new=fyne.Native{path="github.com/example/fyne-gauge/fynegauge", name="NewGauge"},
@@ -36,9 +36,9 @@ component Gauge(:level int, @change(level int)) node {
             setters=[fyne.Setter{prop="number", call="SetValue"}],
             handlers=[fyne.Handler{on="adjust", field="OnValueChanged", signature="func(v int)"}],
         },
-        number=level,
+        number=*level,
         @adjust(v) {
-            level = v
+            *level = v
             change(v)
         },
     ) {}
@@ -46,7 +46,7 @@ component Gauge(:level int, @change(level int)) node {
 
 app {
     vbox {
-        Gauge(:level=reading)
+        Gauge(level=&reading)
     }
 }
 `
@@ -83,7 +83,7 @@ func TestThirdPartyWidgetIsWrappedInSNGLAlone(t *testing.T) {
 		// stays standing and is numbered with the rest.
 		{"callback signature", "func (m *Model) __n2_adjust_handler(v int)"},
 		// The handler's parameter is the callback's: the body's write of
-		// `level` is a `:level` binding's write-back, so a widget the
+		// `level` is a `level` binding's write-back, so a widget the
 		// compiler has never heard of takes part in two-way binding on the
 		// strength of its declaration alone. Matched with its following line
 		// so it cannot be satisfied by the generated SetReading accessor,
@@ -167,7 +167,7 @@ import "sngl:platform/fyne"
 
 var reading int = 42
 
-component Gauge(:level int, @change(level int)) node {
+component Gauge(level ref[int] = 0, change func(level int) = null) node {
     fyne.Widget(
         spec=fyne.Spec{
             new=fyne.Native{path="github.com/example/fyne-charts/v2", name="NewGauge"},
@@ -176,9 +176,9 @@ component Gauge(:level int, @change(level int)) node {
             setters=[fyne.Setter{prop="number", call="SetValue"}],
             handlers=[fyne.Handler{on="adjust", field="OnValueChanged", signature="func(v int)"}],
         },
-        number=level,
+        number=*level,
         @adjust(v) {
-            level = v
+            *level = v
             change(v)
         },
     ) {}
@@ -186,7 +186,7 @@ component Gauge(:level int, @change(level int)) node {
 
 app {
     vbox {
-        Gauge(:level=reading, @change {})
+        Gauge(level=&reading, @change {})
     }
 }
 `

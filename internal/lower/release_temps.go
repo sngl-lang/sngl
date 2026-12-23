@@ -702,7 +702,7 @@ func (st *releaseTemps) teardown() *ir.Func {
 // resolved handler at the call, so without the turn it would never reach here.
 func (st *releaseTemps) catchReleasing(body []ir.Stmt, temps []temp, raising []*ir.Call) ir.Stmt {
 	mode := ir.ErrorBubble
-	var resolved *ir.EventHandler
+	var resolved *ir.Func
 	for _, c := range raising {
 		if c.ErrorMode == ir.ErrorInvokeAndTerminate && c.ResolvedHandler != nil {
 			mode, resolved = ir.ErrorInvokeAndTerminate, c.ResolvedHandler
@@ -719,12 +719,12 @@ func (st *releaseTemps) catchReleasing(body []ir.Stmt, temps []temp, raising []*
 	again.Call.Args[1].Value = read("kind")
 	again.Call.ErrorMode = mode
 	again.Call.ResolvedHandler = resolved
-	h := &ir.EventHandler{Name: "error", Func: &ir.Func{
+	h := &ir.Func{
 		Name:   "__relCatch",
 		Params: []*ir.Param{param},
 		Return: ir.TypVoid,
 		Block:  append(st.releases(temps), again),
-	}}
+	}
 	return catchBlock(body, h)
 }
 
@@ -745,9 +745,9 @@ func (st *releaseTemps) eventType() *ir.Type {
 			if c.Builtin != ir.BuiltinErrorBoundary {
 				continue
 			}
-			for _, e := range c.Events {
-				if e.Name == "error" && len(e.Params) == 1 {
-					st.event = e.Params[0].Type
+			for e := range c.Events() {
+				if e.Name == "error" && len(e.Params()) == 1 {
+					st.event = e.Params()[0].Type
 					return
 				}
 			}
@@ -780,8 +780,8 @@ func raisingCalls(body []ir.Stmt) []*ir.Call {
 				case *ir.Lambda:
 					return ir.SkipDir
 				case *ir.If:
-					if x.Catch != nil && x.Catch.Func != nil {
-						visit(x.Catch.Func.Block)
+					if x.Catch != nil {
+						visit(x.Catch.Block)
 					}
 				case *ir.Call:
 					if x.ErrorMode != ir.ErrorNone && x.ErrorMode != ir.ErrorPerCall {

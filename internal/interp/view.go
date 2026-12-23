@@ -409,7 +409,7 @@ func instanceBody(m map[string]any, n *Node) *Node {
 func emitsEvent(stmts []ir.Stmt, event string) bool {
 	found := false
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if e, ok := n.(*ir.Emit); ok && e.Name == event {
+		if ir.Raises(n, event) {
 			found = true
 			return ir.SkipDir
 		}
@@ -701,7 +701,7 @@ func (m *mounter) stmts(env *Env, stmts []ir.Stmt, prefix string) ([]*Node, erro
 			}
 			out = append(out, nodes...)
 
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// Imperative statements render nothing.
 
@@ -749,7 +749,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 			Component: inst.Component.Raw,
 			Expanded:  len(inst.Component.Raw.Stmts) > 0,
 		}
-		node.Props, node.PropOrder = evalProps(env, inst.Props)
+		node.Props, node.PropOrder = evalProps(env, inst)
 		node.Handlers = handlersOf(inst)
 		m.add(node)
 
@@ -767,7 +767,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		m.byEnv[child] = node
 		// An unbound two-way prop shows the instance's cell rather than the
 		// argument, which only says where the cell started.
-		for _, p := range ir.UnboundProps(inst.Component.Raw, inst.Bindings) {
+		for _, p := range ir.UnboundProps(inst.Component.Raw, inst) {
 			if p.Sym == nil {
 				continue
 			}
@@ -820,7 +820,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		Env:  env,
 		Inst: inst,
 	}
-	node.Props, node.PropOrder = evalProps(env, inst.Props)
+	node.Props, node.PropOrder = evalProps(env, inst)
 	node.Handlers = handlersOf(inst)
 	m.add(node)
 	m.bindHandle(env, inst, node)
@@ -1119,12 +1119,9 @@ func iterationID(base string, seen map[string]int) string {
 
 // handlersOf collects a node's declared events in declaration order.
 func handlersOf(inst *ir.NodeInst) []Handler {
-	if len(inst.Handlers) == 0 {
-		return nil
-	}
-	out := make([]Handler, 0, len(inst.Handlers))
-	for _, h := range inst.Handlers {
-		out = append(out, Handler{Name: h.Name, Body: h.Func})
+	var out []Handler
+	for h := range inst.Handlers() {
+		out = append(out, Handler{Name: h.Name, Body: h.Func()})
 	}
 	return out
 }
@@ -1138,28 +1135,28 @@ func handlersOf(inst *ir.NodeInst) []Handler {
 // body declares, `title=pages.current.title`, which are bound only once the
 // body is mounted.
 func latePropsOf(env *Env, inst *ir.NodeInst, node *Node) {
-	for _, p := range inst.Props {
+	for p := range inst.ValueProps() {
 		if p.Name == "" {
 			continue
 		}
 		if _, ok := node.Props[p.Name]; ok {
 			continue
 		}
-		if v, err := env.view(p.Value); err == nil {
+		if v, err := env.view(p.Read()); err == nil {
 			node.Props[p.Name] = v
 			node.PropOrder = append(node.PropOrder, p.Name)
 		}
 	}
 }
 
-func evalProps(env *Env, props []ir.Arg) (map[string]any, []string) {
-	out := make(map[string]any, len(props))
+func evalProps(env *Env, inst *ir.NodeInst) (map[string]any, []string) {
+	out := make(map[string]any, len(inst.Props))
 	var order []string
-	for _, p := range props {
+	for p := range inst.ValueProps() {
 		if p.Name == "" {
 			continue
 		}
-		v, err := env.view(p.Value)
+		v, err := env.view(p.Read())
 		if err != nil {
 			continue
 		}

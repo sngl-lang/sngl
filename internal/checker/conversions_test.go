@@ -486,7 +486,7 @@ component main node {
 	}
 	for _, stmt := range pkg.Components[0].Stmts {
 		if node, ok := stmt.(*ir.NodeInst); ok {
-			for _, p := range node.Props {
+			for p := range node.ValueProps() {
 				if p.Name == "value" {
 					walk(p.Value)
 				}

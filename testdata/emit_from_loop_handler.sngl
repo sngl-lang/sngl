@@ -6,11 +6,11 @@
 import ui "sngl:ui"
 import "sngl:test"
 
-component inner(@done()) ui.node {
+component inner(done func() = null) ui.node {
     effect(@mount { done() })
 }
 
-component outer(@done(count int)) ui.node {
+component outer(done func(count int) = null) ui.node {
     var count = 0
     ui.vbox {
         for var j = [1, 2] {

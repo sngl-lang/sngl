@@ -361,7 +361,7 @@ func writeEvent(b *strings.Builder, n, signal, cType string) {
 	if signal != n {
 		fmt.Fprintf(b, "    #[gen.connects(%q)]\n", signal)
 	}
-	fmt.Fprintf(b, "    @%s(self %s),\n", n, cType)
+	fmt.Fprintf(b, "    %s func(self %s) = null,\n", n, cType)
 }
 
 // writeCreate declares how a class is made: the #[gen.protocol(create)]

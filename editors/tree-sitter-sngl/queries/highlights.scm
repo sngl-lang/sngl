@@ -76,7 +76,6 @@
 
 ; Arguments and fields
 (named_arg name: (identifier) @property)
-(binding_arg name: (identifier) @property)
 (anon_struct_field name: (identifier) @property)
 (field_expression field: (identifier) @property)
 

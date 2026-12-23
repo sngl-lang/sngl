@@ -50,16 +50,16 @@ func plain() int {
 }
 
 component field(
-    #[macro.untracked] label string,  // ERROR(check) "#[untracked] cannot mark prop \"label\""
-    #[macro.untracked] :value string, // ERROR(check) "#[untracked] cannot mark prop \"value\""
+    #[macro.untracked] label string,           // ERROR(check) "#[untracked] cannot mark prop \"label\""
+    #[macro.untracked] value ref[string] = "", // ERROR(check) "#[untracked] cannot mark prop \"value\""
 ) ui.node {
-    ui.input(:value=value)
+    ui.input(value=value)
 }
 
 component page ui.node {
     effect(on=kept, @mount { tracked = 1 })      // ERROR(check) "an effect's `on` reads \"kept\", which is #[macro.untracked]"
     effect(on=current(), @mount { tracked = 1 }) // ERROR(check) "an effect's `on` reads \"kept\", which is #[macro.untracked]"
-    ui.input(:value=draft)                       // ERROR(check) "cannot bind :value to \"draft\""
+    ui.input(value=&draft)                       // ERROR(check) "cannot bind value to \"draft\""
     for var &row = rows {                        // ERROR(check) "cannot bind its element with & over \"rows\""
         #[macro.untracked]
         var clicks = 0

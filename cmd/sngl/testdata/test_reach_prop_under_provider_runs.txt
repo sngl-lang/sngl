@@ -47,7 +47,7 @@ component pair ui.node {
 component probe ui.node {
     var picked = "loud"
 
-    ui.select #pick(:value=picked) {
+    ui.select #pick(value=&picked) {
         ui.choice(label="loud", value="loud")
         ui.choice(label="quiet", value="quiet")
     }

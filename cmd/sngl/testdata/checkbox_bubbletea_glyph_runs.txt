@@ -19,9 +19,9 @@ component boxes ui.node {
     var bare = false
 
     ui.vbox {
-        ui.checkbox(label="on", :checked=on)
-        ui.checkbox(label="off", :checked=off)
-        ui.checkbox(:checked=bare)
+        ui.checkbox(label="on", checked=&on)
+        ui.checkbox(label="off", checked=&off)
+        ui.checkbox(checked=&bare)
     }
 }
 

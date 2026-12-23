@@ -27,7 +27,7 @@ stdout 'ok   2 tests, 0 failures'
 import ui "sngl:ui"
 import . "sngl:test"
 
-component pick(items list[string], @chose(s string)) ui.node {
+component pick(items list[string], chose func(s string) = null) ui.node {
     for var x = items {
         ui.button #opt(text=x, @click {
             chose(x)
@@ -52,7 +52,7 @@ func testTheCallSitesHandlerRuns(t Test, c app) {
 // declares none.
 component plain ui.node {
     var idx = 0
-    ui.tabs(:selected=idx) {
+    ui.tabs(selected=&idx) {
         ui.tab(label="one")
     }
 }

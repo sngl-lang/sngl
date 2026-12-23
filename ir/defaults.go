@@ -293,9 +293,9 @@ func normalizeComponent(c *Component) {
 	if c == nil {
 		return
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p.Default == nil {
-			p.Default = ZeroExpr(p.Type)
+			p.Default = ZeroExpr(p.Holds())
 		} else {
 			normalizeExpr(p.Default)
 		}
@@ -350,13 +350,11 @@ func normalizeStmt(s Stmt) Stmt {
 			arm.Body = normalizeStmts(arm.Body)
 		}
 	case *NodeInst:
-		for i := range n.Props {
-			normalizeExpr(n.Props[i].Value)
+		for p := range n.ValueProps() {
+			normalizeExpr(p.Value)
 		}
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				normalizeFunc(n.Handlers[i].Func)
-			}
+		for h := range n.Handlers() {
+			normalizeFunc(h.Func())
 		}
 		n.Children = normalizeStmts(n.Children)
 		if n.Key != nil {
@@ -370,10 +368,6 @@ func normalizeStmt(s Stmt) Stmt {
 	case *CallStmt:
 		if n.Call != nil {
 			normalizeExpr(n.Call)
-		}
-	case *Emit:
-		for i := range n.Args {
-			normalizeExpr(n.Args[i].Value)
 		}
 	}
 	return s

@@ -31,9 +31,6 @@ func CommentDoc(leading []*Comment, trailing *Comment) string {
 // Doc is the parameter's documentation (see CommentDoc).
 func (p Param) Doc() string { return CommentDoc(p.Leading, p.Trailing) }
 
-// Doc is the event's documentation (see CommentDoc).
-func (e EventDecl) Doc() string { return CommentDoc(e.Leading, e.Trailing) }
-
 func commentText(c *Comment) string {
 	text := strings.TrimPrefix(c.Text, "//")
 	return strings.TrimSpace(text)

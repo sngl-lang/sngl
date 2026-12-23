@@ -238,15 +238,15 @@ component form ui.node {
     var closed = 0
     var leaf = ""
     ui.vbox {
-        ui.checkbox #cb(label="On", :checked=on)
-        ui.toggle #tg(:checked=flip)
-        ui.input #in(:value=name)
+        ui.checkbox #cb(label="On", checked=&on)
+        ui.toggle #tg(checked=&flip)
+        ui.input #in(value=&name)
         ui.textarea(value="multi")
-        ui.select #sel(:value=size) {
+        ui.select #sel(value=&size) {
             ui.choice(label="S", value="S")
             ui.choice(label="M", value="M")
         }
-        ui.radio #rad(:value=pick) {
+        ui.radio #rad(value=&pick) {
             ui.choice(label="One", value=1)
             ui.choice(label="Two", value=2)
         }
@@ -268,7 +268,7 @@ component form ui.node {
         ui.tooltip(text="tip") {
             ui.text(value="hover")
         }
-        ui.table(items=[["1", "2"], ["3", "4"]], selectable=true, :selected=row) {
+        ui.table(items=[["1", "2"], ["3", "4"]], selectable=true, selected=&row) {
             ui.column(title="a") {
                 component cell(r) {
                     ui.text(value=r[0])
@@ -287,7 +287,7 @@ component form ui.node {
             ui.text(value="L")
             ui.text(value="R")
         }
-        ui.tree(:selected=leaf) {
+        ui.tree(selected=&leaf) {
             ui.treeItem(label="root") {
                 ui.treeItem(label="leaf")
             }
@@ -302,7 +302,7 @@ component form ui.node {
 
 component calendar ui.node {
     var day option[time.date] = null
-    ui.datepicker #dp(:value=day)
+    ui.datepicker #dp(value=&day)
 }
 
 ui.app(title="w") {
@@ -408,7 +408,7 @@ func testDrawsTheFirstWindowAlone(t test.Test, c app) {
     c.toggle.click()
     t.assert(c.mounts == 1)
     c.show.click()
-    t.assert(c.log.visible)
+    t.assert(*c.log.visible)
 }
 
 func testATimerTicksWhileItsWindowIsUp(t test.Test, c app) {
@@ -830,7 +830,7 @@ sha256:a118effe485387488a600bcb49debacf
   }
 }
 -- testrun/gtk4/c/widgets.sngl/form/1 --
-sha256:7fb845ab96bda95868797c262c2a22f6
+sha256:aa6f8c1d26fbb717fa2616650383e616
 {
   "results": [
     {
@@ -1000,7 +1000,7 @@ sha256:d32efaf668a614277d061d01af56991e
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/calendar/2 --
-sha256:e42ef898d15011a820cc720361ca05b4
+sha256:780fbd87ce148bd46fb007f55e5563b9
 {
   "results": [
     {
@@ -1010,7 +1010,7 @@ sha256:e42ef898d15011a820cc720361ca05b4
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/form/1 --
-sha256:d967f989d7a2f6b6d5a1b012225ae56b
+sha256:7f7d6a0503dc6d5bff6401821ccd4c10
 {
   "results": [
     {
@@ -1048,7 +1048,7 @@ sha256:d967f989d7a2f6b6d5a1b012225ae56b
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/form/2 --
-sha256:e41e3aff751ea7de5b6ba5dfaffe87cb
+sha256:7d0b53a638b97bf8d9fbac9589abdb63
 {
   "results": [
     {

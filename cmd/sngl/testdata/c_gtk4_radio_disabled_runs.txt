@@ -19,7 +19,7 @@ component main ui.node {
     var size = 1
     var off = true
     ui.vbox {
-        ui.radio #sizes(:value=size, disabled=off) {
+        ui.radio #sizes(value=&size, disabled=off) {
             ui.choice(label="small", value=1)
             ui.choice(label="large", value=2)
         }
@@ -48,7 +48,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/gtk4/c/radio.sngl/main/1 --
-sha256:c2ed8cde48a1720af168c26c36a486e9
+sha256:8273301835315d48cb50f020b1648c5a
 {
   "results": [
     {

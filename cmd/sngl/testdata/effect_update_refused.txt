@@ -35,7 +35,7 @@ component rows ui.node {
     var n = 0
     ui.vbox {
         for var &x = xs {
-            effect(on = x, @update { n += 1 })
+            effect(on = *x, @update { n += 1 })
         }
     }
 }

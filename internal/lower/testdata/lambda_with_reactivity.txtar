@@ -14,7 +14,7 @@ struct __lambda0_caps {
 }
 func __lambda0(state __lambda0_caps) {
     *state.count = *state.count + 1
-    __n0.value = "Count: " + (*state.count).format(base=10, width=0, pad=" ")
+    __n0.value = "Count: " + state.count.format(base=10, width=0, pad=" ")
 }
 component counter node {
     var count int = 0

@@ -245,7 +245,7 @@ type snglState struct {
 	_started       bool
 	__n0           cgo.Widget
 	__n1           cgo.Widget
-	__n3           cgo.Widget
+	__n2           cgo.Widget
 }
 
 var m = &snglState{}
@@ -2938,12 +2938,12 @@ func snglBuild() {
 	cgo.GtkProgressBarSetShowText((cgo.PGtkProgressBar)(unsafe.Pointer(m.__n1)), cgo.CGboolean(0))
 	_applyLook(m.__n1, Look{})
 	_rtBoxAppend(m.__n0, m.__n1)
-	m.__n3 = cgo.GtkProgressBarNew()
-	cgo.GtkProgressBarSetFraction((cgo.PGtkProgressBar)(unsafe.Pointer(m.__n3)), 0.5)
-	cgo.GtkProgressBarSetText((cgo.PGtkProgressBar)(unsafe.Pointer(m.__n3)), "")
-	cgo.GtkProgressBarSetShowText((cgo.PGtkProgressBar)(unsafe.Pointer(m.__n3)), cgo.CGboolean(0))
-	_applyLook(m.__n3, Look{})
-	_rtBoxAppend(m.__n0, m.__n3)
+	m.__n2 = cgo.GtkProgressBarNew()
+	cgo.GtkProgressBarSetFraction((cgo.PGtkProgressBar)(unsafe.Pointer(m.__n2)), 0.5)
+	cgo.GtkProgressBarSetText((cgo.PGtkProgressBar)(unsafe.Pointer(m.__n2)), "")
+	cgo.GtkProgressBarSetShowText((cgo.PGtkProgressBar)(unsafe.Pointer(m.__n2)), cgo.CGboolean(0))
+	_applyLook(m.__n2, Look{})
+	_rtBoxAppend(m.__n0, m.__n2)
 	_appAttach(m.__n0)
 }
 
@@ -3158,7 +3158,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/gtk4 --
-pass sha256:572c9c9079d55f5f30a957864de93445
+pass sha256:8ddc698bfa6a59a5f824a2dadf6d1876
 -- run/kotlin/android --
 pass sha256:33aab0c181580ed3bce4799d1e077ba2
 -- run/none/html --

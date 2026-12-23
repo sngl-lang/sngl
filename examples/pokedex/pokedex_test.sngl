@@ -18,7 +18,7 @@ var opened = ""
 
 // Home under the dex the window keeps, as the app shows it.
 component home ui.node {
-    settings.kept(name="dexName", default="national", :value=dexName)
+    settings.kept(name="dexName", default="national", value=&dexName)
     poke.server(local) {
         artwork(dot) {
             homePage #page(@open(n) { opened = n })
@@ -82,7 +82,7 @@ component spark ui.node {
 
 // Home beside a species' page, which reads the dex home chose.
 component trip ui.node {
-    settings.kept(name="dexName", default="national", :value=dexName)
+    settings.kept(name="dexName", default="national", value=&dexName)
     poke.server(local) {
         artwork(dot) {
             homePage #page
@@ -98,7 +98,7 @@ component back ui.node {
     var away = false
 
     ui.button #leave(text="Leave", @click { away = !away })
-    settings.kept(name="dexName", default="national", :value=dexName)
+    settings.kept(name="dexName", default="national", value=&dexName)
     poke.server(local) {
         artwork(dot) {
             if !away {
@@ -124,7 +124,7 @@ component dexes ui.node {
     var list option[poke.PaginatedPokedexSummaryList] = null
 
     poke.server(local) {
-        poke.pokedexList(limit=dexLimit, offset=0, :value=list)
+        poke.pokedexList(limit=dexLimit, offset=0, value=&list)
         dex #national(name="national")
         dex #kanto(name="kanto")
         dex #johto(name="original-johto")
@@ -134,7 +134,7 @@ component dexes ui.node {
 component dex(name string) ui.node {
     var got option[poke.PokedexDetail] = null
 
-    poke.pokedexRetrieve(id=name, :value=got)
+    poke.pokedexRetrieve(id=name, value=&got)
 }
 
 component mons ui.node {
@@ -158,7 +158,7 @@ component mons ui.node {
 component mon(name string) ui.node {
     var got option[poke.PokemonDetail] = null
 
-    poke.pokemonRetrieve(id=name, :value=got)
+    poke.pokemonRetrieve(id=name, value=&got)
 }
 
 component species ui.node {
@@ -179,7 +179,7 @@ component species ui.node {
 component kind(name string) ui.node {
     var got option[poke.PokemonSpeciesDetail] = null
 
-    poke.pokemonSpeciesRetrieve(id=name, :value=got)
+    poke.pokemonSpeciesRetrieve(id=name, value=&got)
 }
 
 component shapes ui.node {
@@ -198,7 +198,7 @@ component shapes ui.node {
 component variant(name string) ui.node {
     var got option[poke.PokemonFormDetail] = null
 
-    poke.pokemonFormRetrieve(id=name, :value=got)
+    poke.pokemonFormRetrieve(id=name, value=&got)
 }
 
 component chains ui.node {
@@ -214,7 +214,7 @@ component chains ui.node {
 component line(id string) ui.node {
     var got option[poke.EvolutionChainDetail] = null
 
-    poke.evolutionChainRetrieve(id=id, :value=got)
+    poke.evolutionChainRetrieve(id=id, value=&got)
 }
 
 // One of each resource a page asks a name of, each its own query.
@@ -228,13 +228,13 @@ component named ui.node {
     var doubleEdge option[poke.MoveDetail] = null
 
     poke.server(local) {
-        poke.typeRetrieve(id="grass", :value=grass)
-        poke.abilityRetrieve(id="overgrow", :value=overgrow)
-        poke.statRetrieve(id="special-attack", :value=attack)
-        poke.eggGroupRetrieve(id="plant", :value=plant)
-        poke.pokemonHabitatRetrieve(id="grassland", :value=grassland)
-        poke.itemRetrieve(id="thunder-stone", :value=stone)
-        poke.moveRetrieve(id="double-edge", :value=doubleEdge)
+        poke.typeRetrieve(id="grass", value=&grass)
+        poke.abilityRetrieve(id="overgrow", value=&overgrow)
+        poke.statRetrieve(id="special-attack", value=&attack)
+        poke.eggGroupRetrieve(id="plant", value=&plant)
+        poke.pokemonHabitatRetrieve(id="grassland", value=&grassland)
+        poke.itemRetrieve(id="thunder-stone", value=&stone)
+        poke.moveRetrieve(id="double-edge", value=&doubleEdge)
     }
 }
 

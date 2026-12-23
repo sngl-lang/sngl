@@ -1,0 +1,28 @@
+// A write to the list an `&` loop walks may be a write to the element, so it
+// ends what a null test on the element established, as a write through the ref
+// does, or handing it on.
+import "sngl:test"
+
+func clear(o ref[option[string]]) {
+    *o = null
+}
+
+func take(s string) => s
+
+func testWrites(t test.Test) {
+    var xs list[option[string]] = ["ab", null]
+    for var &o = xs {
+        if *o != null {
+            xs[0] = null // ERROR(check) "*o is assigned in this branch, so the null test on it no longer holds"
+            take(*o)
+        }
+        if *o != null {
+            *o = null // ERROR(check) "*o is assigned in this branch, so the null test on it no longer holds"
+            take(*o)
+        }
+        if *o != null {
+            clear(o) // ERROR(check) "*o is taken by reference in this branch, so the null test on it no longer holds"
+            take(*o)
+        }
+    }
+}

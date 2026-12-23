@@ -519,7 +519,7 @@ members by name, so the lowering says the rest in those terms, first in
 moves a node out of the body that wrote it:
 
 - **A one-way prop is the expression its call site gave**, and a two-way prop
-  the call site bound what it bound (`c.p.a` is `c.x` after `pair #p(:a=x)`;
+  the call site bound what it bound (`c.p.a` is `c.x` after `pair #p(a=&x)`;
   one left unbound is the instance's cell, answered by passImplicitState;
   `cmd/sngl/testdata/two_way_one_bound_runs.txt`), read through the
   instance (`rewriteTestPropRead`), under the providers around the node on the
@@ -742,7 +742,7 @@ invoker was handed the value where it takes a label, and an int did not
 compile (`cmd/sngl/testdata/typed_select_in_built_block_runs.txt`). Each copy
 names the trigger it was copied from (`FuncLowering.CopyOf`), so a test's
 call reaches the root's copy through splices that recorded none by the handle
-it reads: the wrapper around a select with no `:value` is spliced with a
+it reads: the wrapper around a select with no `value` is spliced with a
 fresh handle (`keptCopies`). A trigger still unreached -- a copy bubbletea
 spliced into each element of a loop, taking the loop's variables, or a node
 inside an instance a loop builds -- is refused, naming #318

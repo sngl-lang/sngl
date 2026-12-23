@@ -170,7 +170,7 @@ load and a fetch arrived, a post run and a timer's tick, a flow's link
 under a point, the hand cursor, whether the runtime is writing a control
 (its `quiet`), and the conversions a declaration cannot make: an LPARAM's
 window, a WPARAM's DC, a brush as an LRESULT, a rectangle filled through
-its `const RECT *`. A toplevel's `:visible` an `@run` handler holds back is
+its `const RECT *`. A toplevel's `visible` an `@run` handler holds back is
 told by a message of the runtime's (`SNGL_WM_VISIBLE`), so the loop's own
 C reaches no handler. Pin: `cmd/sngl/testdata/c_win32_procs_runs.txt`, what
 each procedure answers read off Win32 by its own `peek.c`, in C and Go,

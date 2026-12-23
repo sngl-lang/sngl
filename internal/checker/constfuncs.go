@@ -60,8 +60,10 @@ func (c *checker) checkConstFuncBody(fn *ir.Func) {
 			if v := constFuncWriteRoot(x.Target); v != nil && !v.IsConst && !locals[v] {
 				report(exprIdentPos(x.Target), "writes var %q", v.Name)
 			}
-		case *ir.Emit:
-			report(emitPos(x), "emits %q: a const func has no events to fire", x.Name)
+		case *ir.CallStmt:
+			if event, _ := ir.Raised(x); event != nil {
+				report(ir.StmtPos(x), "emits %q: a const func has no events to fire", event.Name)
+			}
 		case *ir.Ident:
 			pos := identPos(x)
 			switch s := x.Sym.In(c.pkg).(type) {
@@ -97,15 +99,6 @@ func identPos(x *ir.Ident) ast.Pos {
 func callExprPos(x *ir.Call) ast.Pos {
 	if x.AST != nil {
 		return x.AST.Pos
-	}
-	return ast.Pos{}
-}
-
-func emitPos(x *ir.Emit) ast.Pos {
-	if x.AST != nil {
-		if p := stmtPos(x.AST); p != nil {
-			return *p
-		}
 	}
 	return ast.Pos{}
 }

@@ -71,7 +71,7 @@ func (g *cycleGraph) collect(pkg *ir.Package) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if ni, ok := n.(*ir.NodeInst); ok && ni.Handle != nil {
 			nodes = append(nodes, ni)
-			for _, p := range ni.Props {
+			for p := range ni.ValueProps() {
 				if p.Name != "" {
 					g.props[ni.Handle] = append(g.props[ni.Handle], p.Name)
 				}
@@ -124,7 +124,7 @@ func (g *cycleGraph) collect(pkg *ir.Package) {
 		}
 	}
 	for _, n := range nodes {
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			if p.Name == "" || p.Value == nil {
 				continue
 			}

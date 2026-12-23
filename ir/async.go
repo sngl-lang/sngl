@@ -13,8 +13,6 @@ func StmtWaits(s Stmt, waits func(*Call) bool) bool {
 		return ExprWaits(x.Target, waits) || ExprWaits(x.Value, waits)
 	case *Toggle:
 		return ExprWaits(x.Target, waits)
-	case *Emit:
-		return slices.ContainsFunc(x.Args, func(a CallArg) bool { return ExprWaits(a.Value, waits) })
 	case *LocalVar:
 		return ExprWaits(x.Init, waits)
 	case *Return:
@@ -37,8 +35,8 @@ func BlockWaits(stmts []Stmt, waits func(*Call) bool) bool {
 	return slices.ContainsFunc(stmts, func(s Stmt) bool { return StmtWaits(s, waits) })
 }
 
-func handlerWaits(h *EventHandler, waits func(*Call) bool) bool {
-	return h != nil && h.Func != nil && BlockWaits(h.Func.Block, waits)
+func handlerWaits(h *Func, waits func(*Call) bool) bool {
+	return h != nil && BlockWaits(h.Block, waits)
 }
 
 // ExprWaits is StmtWaits of an expression.

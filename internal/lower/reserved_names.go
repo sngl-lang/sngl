@@ -408,8 +408,8 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 				}
 			}
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				r.fn(x.Handlers[i].Func, nil)
+			for h := range x.Handlers() {
+				r.fn(h.Func(), nil)
 			}
 			for _, sc := range x.Slots {
 				if sc != nil {
@@ -423,11 +423,11 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 		case *ir.Call:
 			r.callArgNames(x)
 			if x.ErrorHandler != nil {
-				r.fn(x.ErrorHandler.Func, nil)
+				r.fn(x.ErrorHandler, nil)
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				r.fn(x.Handler.Func, nil)
+				r.fn(x.Handler, nil)
 			}
 		}
 		return nil
@@ -600,7 +600,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		case *ir.Call:
 			if x.ErrorHandler != nil {
-				r.funcStrings(x.ErrorHandler.Func, renameLocalRefs)
+				r.funcStrings(x.ErrorHandler, renameLocalRefs)
 			}
 		case *ir.Lambda:
 			r.funcStrings(x.Func, renameLocalRefs)
@@ -634,8 +634,8 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			if nn, ok := r.comps[x.Component.In(pkg)]; ok && x.Component.In(pkg) != nil {
 				x.Name = nn
 			}
-			for i := range x.Handlers {
-				r.funcStrings(x.Handlers[i].Func, renameLocalRefs)
+			for h := range x.Handlers() {
+				r.funcStrings(h.Func(), renameLocalRefs)
 			}
 		}
 		return n, nil

@@ -1,0 +1,37 @@
+// A function given to an event by name takes everything the event passes, and
+// a call of an event is a call: only the `@name { … }` form leaves a parameter
+// out. An event with no default is required.
+import ui "sngl:ui"
+
+component inner(change func(n int) = null) ui.node {
+    ui.button(text="x", @click { change(1) })
+}
+
+component outer(change func(n int) = null, named func(s string) = null) ui.node {
+    inner(@change { change() }) // ERROR(check) "event \"change\" passes 1 parameter, got 0 arguments"
+    inner(change=named)         // ERROR(check) "cannot use func(string) as func(int) for event \"change\" on component inner"
+}
+
+component picker(pick func(n int)) ui.node {
+    ui.button(text="x", @click { pick(1) })
+}
+
+component labeled(name func(n int) string) ui.node {
+    ui.text(value=name(1))
+}
+
+func none() {}
+
+func maker() func(int) {
+    return func(n int) {}
+}
+
+ui.app {
+    outer()
+    inner(change=none)     // ERROR(check) "cannot use func() as func(int) for event \"change\" on component inner"
+    inner(change=3)        // ERROR(check) "cannot use int as func(int) for event \"change\" on component inner"
+    inner(change=maker())  // ERROR(check) "event \"change\" takes a function by name or a handler, @change { … }"
+    picker()               // ERROR(check) "missing required prop \"pick\" on component picker"
+    labeled(@name(n) {})   // ERROR(check) "@name gives a handler to a function with no result, and prop \"name\" of component labeled is func(int) string"
+    picker(@pick(n, m) {}) // ERROR(check) "@pick binds 2 parameters, but the event passes 1"
+}

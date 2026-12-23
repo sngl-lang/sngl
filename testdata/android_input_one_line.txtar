@@ -35,13 +35,13 @@ ui.app #home(title="sign in") {
     var note = ""
     var submitted = 0
     ui.vbox {
-        ui.input(placeholder="cog.example.com", type=url, :value=server, @submit { submitted += 1 })
-        ui.input(placeholder="Password", type=password, :value=secret)
-        ui.input(placeholder="Search", type=search, :value=query)
-        ui.input(type=email, :value=mail)
-        ui.input(type=number, maxLength=4, :value=pin)
-        ui.input(type=tel, disabled=true, :value=phone)
-        ui.input(focusable=false, :value=note)
+        ui.input(placeholder="cog.example.com", type=url, value=&server, @submit { submitted += 1 })
+        ui.input(placeholder="Password", type=password, value=&secret)
+        ui.input(placeholder="Search", type=search, value=&query)
+        ui.input(type=email, value=&mail)
+        ui.input(type=number, maxLength=4, value=&pin)
+        ui.input(type=tel, disabled=true, value=&phone)
+        ui.input(focusable=false, value=&note)
     }
 }
 -- out/kotlin/android/MainScreen.kt --
