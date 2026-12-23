@@ -397,11 +397,11 @@ bubbletea, re-checked against d254ab750.
   `c.mine[0].checked`: fyne names a field the Model has not, gtk4 selects `Checked` on a `Widget`, and html throws. The interpreter
   answers it, bubbletea does too, and outside a loop html does.
 - **A sibling cannot read a looped instance's state through its `#id` where the
-  copy is built at run time.** `for var w = words { counter #q() \n ui.text(value="{w} {q.n}") }`: the text is a component of its own, handed
-  only `w`, so html throws `q is not defined`, fyne selects `q` on the Model
-  and gtk4 does not compile. The handler beside it, `q.n = q.n * 2`, writes
-  the instance without telling the text. The instance has to be handed to the
-  text, and tell it when `n` changes. bubbletea, which splices, answers it
+  copy is built at run time.** `for var w = words { counter #q() \n ui.text(value="{w} {q.n}") }`: the build declines it
+  (`refuseBuiltInstanceReads`), since nothing redraws the text when the
+  instance writes `n`, and the text, lifted into a component of its own, has no
+  name for `q`. The instance has to be handed to the text, and tell it when `n`
+  changes. bubbletea, which splices, answers it
   (`testdata/bubbletea_handle_read_by_copy.txtar`).
 - **html: a test's read answered with a spliced library node's bound
   prop is left standing.** `two_way_prop_read_through_id_runs.txt` expects

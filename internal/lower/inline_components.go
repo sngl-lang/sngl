@@ -60,6 +60,9 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	if err := st.resolveHandleVarReads(); err != nil {
 		return err
 	}
+	if err := refuseBuiltInstanceReads(pkg, st.platform); err != nil {
+		return err
+	}
 	if err := refuseAmbiguousHandleCalls(pkg, ambiguous); err != nil {
 		return err
 	}
@@ -2431,6 +2434,68 @@ func (st *inlineCompState) spliceHandle(n *ir.NodeInst) *ir.Var {
 	return n.Handle
 }
 
+// refuseBuiltInstanceReads declines a view that shows a var of an instance
+// built at run time beside it: nothing redraws the view when the instance
+// writes the var, and a view lifted into a component of its own has no name
+// for the instance. A handler runs when it is asked to, so it may read one.
+func refuseBuiltInstanceReads(pkg *ir.Package, platform string) error {
+	built := map[ir.Symbol]*ir.Component{}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if inst, ok := n.(*ir.NodeInst); ok && inst.Handle != nil {
+			if c := inst.Component.In(pkg); c != nil && len(c.Stmts) > 0 {
+				built[inst.Handle] = c
+			}
+		}
+		return nil
+	})
+	if len(built) == 0 {
+		return nil
+	}
+	var bad error
+	check := func(e ir.Expr) {
+		_ = ir.Walk(e, func(n ir.Node) error {
+			sel, ok := n.(*ir.Select)
+			if _, lambda := n.(*ir.Lambda); lambda {
+				return ir.SkipDir
+			}
+			if !ok || bad != nil {
+				return nil
+			}
+			id, ok := sel.Operand.(*ir.Ident)
+			if !ok {
+				return nil
+			}
+			h := id.Sym.In(pkg)
+			c := built[h]
+			if c == nil || !slices.ContainsFunc(c.Vars, func(v *ir.Var) bool { return v.Name == sel.Field && !v.IsConst }) {
+				return nil
+			}
+			name := h.(*ir.Var).WrittenName()
+			bad = ir.Decline(platform, "%s: `#%s` is built at run time here, so a view beside it cannot follow its `%s`; hold `%s` where both can read it and pass it to `#%s`", exprPos(sel), name, sel.Field, sel.Field, name)
+			return nil
+		})
+	}
+	view := func(body []ir.Stmt) {
+		ir.WalkView(body, func(s ir.Stmt) bool {
+			if n, ok := s.(*ir.NodeInst); ok {
+				for _, p := range n.Props {
+					check(p.Value)
+				}
+			} else {
+				for _, e := range stmtOwnExprs(s) {
+					check(e)
+				}
+			}
+			return bad == nil
+		})
+	}
+	for _, c := range pkg.Components {
+		view(c.Stmts)
+	}
+	view(pkg.Body)
+	return bad
+}
+
 // resolveHandleVarReads answers each read of an instance's var through the
 // handle of the node that renders it -- `k.count`, or `box.value` for an
 // unbound two-way prop's cell -- with the copy the splice of that node made.
@@ -2467,7 +2532,7 @@ func (st *inlineCompState) resolveHandleVarReads() error {
 			return &ir.Ident{Name: c.Name, Type: sel.Type, Sym: ir.SymRef(c), AST: identAt(sel)}, ir.SkipDir
 		}
 		if st.handleCells[st.origin(h)][sel.Field] != nil && bad == nil {
-			bad = fmt.Errorf("%s: `#%s` is built at run time here, so a read of its unbound :%s cannot reach it; bind :%s to a var and read that", exprPos(sel), h.WrittenName(), sel.Field, sel.Field)
+			bad = ir.Decline(st.platform, "%s: `#%s` is built at run time here, so a read of its unbound :%s cannot reach it; bind :%s to a var and read that", exprPos(sel), h.WrittenName(), sel.Field, sel.Field)
 		}
 		return n, nil
 	})

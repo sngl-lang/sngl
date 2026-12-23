@@ -1,0 +1,36 @@
+# A view beside an instance built at run time is not redrawn when the instance
+# writes its state, and one lifted into a component of its own has no name for
+# the instance: html threw `q is not defined` and the Go targets did not
+# compile. Each such target says so; bubbletea splices the copy and answers.
+
+! sngl generate --platform=html -o html app.sngl
+stderr 'app.sngl:16:34: `#q` is built at run time here, so a view beside it cannot follow its `n`'
+! sngl generate --platform=fyne -o fyne app.sngl
+stderr 'cannot follow its `n`'
+! sngl generate --platform=android -o android app.sngl
+stderr 'cannot follow its `n`'
+sngl generate --platform=bubbletea -o tea app.sngl
+
+-- app.sngl --
+import ui "sngl:ui"
+
+component counter() ui.node {
+    var n = 3
+
+    ui.text(value="{n}")
+    ui.button(text="+", @click { n += 1 })
+}
+
+component main ui.node {
+    var words = ["ant", "bee"]
+
+    ui.vbox {
+        for var w = words {
+            counter #q()
+            ui.text(value="{w} {q.n}")
+            ui.button(text="z", @click { q.n = q.n * 2 })
+        }
+    }
+}
+
+ui.app(title="words") { main }
