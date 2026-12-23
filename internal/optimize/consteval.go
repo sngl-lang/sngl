@@ -1351,9 +1351,8 @@ func floatToStr(v float64) string {
 	return fmt.Sprintf("%v", v)
 }
 
-// An html page is JavaScript whatever language serves it.
 func (ctx *evalCtx) textLanguage() string {
-	if ctx.platform == "html" {
+	if ctx.platform == "html" && ctx.language != "go" {
 		return "js"
 	}
 	return ctx.language

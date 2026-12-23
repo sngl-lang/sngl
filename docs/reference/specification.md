@@ -2519,8 +2519,7 @@ A component parameter is one of four kinds:
   [reference](#references) the caller binds to a place, `name = &target`, or
   hands on, `name = r` with `r` a reference of its own. A write the component
   makes to `*name`, or inside it (`name.push(x)`, `(*name)[0] = x`), lands
-  there,
-  so parent and child stay in sync. Given a plain
+  there, so parent and child stay in sync. Given a plain
   value, or left to its default, which is written as a `Type`, it is a cell of
   the instance that starts there and follows nothing after. With no default it
   is required, as any parameter is. Unlike a regular parameter it may also be

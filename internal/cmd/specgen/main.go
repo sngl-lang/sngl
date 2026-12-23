@@ -188,7 +188,7 @@ var sections = []section{
 	{"functions", []string{
 		"FuncDecl", "FuncTail", "FuncBodyTail", "FuncName", "FuncNameBracket",
 		"TypeParamRest", "TypeParamList", "TypeParam", "TargetIndex",
-		"ParamList", "Param", "KeywordType", "EventParams",
+		"ParamList", "Param", "KeywordType",
 	}},
 	{"components", []string{"ComponentDecl", "NameBracket"}},
 	{"expressions", []string{
