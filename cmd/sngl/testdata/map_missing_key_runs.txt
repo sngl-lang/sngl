@@ -161,7 +161,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:6a341a96309a044ee3ff73ee965771f1
+sha256:4ae2688f1c1ed0e678140255121f60ab
 {
   "results": [
     {
@@ -215,7 +215,7 @@ sha256:6a341a96309a044ee3ff73ee965771f1
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:b610dd8dc34f61ecc060fa6c11057bbe
+sha256:d8df7cd2ab68e608267bc76bbf22f3b4
 {
   "results": [
     {
@@ -269,7 +269,7 @@ sha256:b610dd8dc34f61ecc060fa6c11057bbe
   ]
 }
 -- testrun/html/none/write.sngl/main/1 --
-sha256:93e3923385464e28edd56ea3a6008ecf
+sha256:ba3d312003e782b47183a2b25648b80d
 {
   "results": [
     {

@@ -1,0 +1,120 @@
+# A float32 as text, in a view and in a failed assertion. Kotlin's helper took
+# only a Double.
+
+sngl test --platform=none app.sngl
+stdout '1 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout '1 tests, 0 failures'
+sngl test --platform=fyne app.sngl
+stdout '1 tests, 0 failures'
+
+! sngl test --platform=html bad.sngl
+stdout 'wanted 2, got 1.5 \(c.half\)'
+
+sngl test --platform=android app.sngl
+stdout '1 tests, 0 failures'
+! sngl test --platform=android bad.sngl
+stdout 'wanted 2, got 1.5 \(c.half\)'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var half float32 = float32(1.5)
+    var whole float32 = float32(3)
+
+    ui.text #all(value="{half} {whole}")
+}
+
+func testText(t test.Test, c page) {
+    t.assert(c.all.value == "1.5 3")
+    t.assert(c.half == float32(1.5))
+}
+
+ui.app {
+    page
+}
+-- bad.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var half float32 = float32(1.5)
+
+    ui.text(value="{half}")
+}
+
+func testHalf(t test.Test, c page) {
+    t.assert(c.half == float32(2))
+}
+
+ui.app {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:a2c6fdff99d71bc44635724b4ce86d82
+{
+  "results": [
+    {
+      "Desc": "Text",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/bad.sngl/page/1 --
+sha256:a646503df42a763b15d89784818228da
+{
+  "results": [
+    {
+      "Desc": "Half",
+      "Error": "assert failed: wanted 2, got 1.5 (c.half)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 2, got 1.5 (c.half)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 2, got 1.5 (c.half)"
+      ]
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:34920e771400c63567f7e91a44557631
+{
+  "results": [
+    {
+      "Desc": "Text",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:489268746c3a30f2cfdb026d4f9f34be
+{
+  "results": [
+    {
+      "Desc": "Text",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/bad.sngl/page/1 --
+sha256:ff78e6c80ff6c4b367824e0c164f5753
+{
+  "results": [
+    {
+      "Desc": "Half",
+      "Error": "assert failed: wanted 2, got 1.5 (c.half)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 2, got 1.5 (c.half)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 2, got 1.5 (c.half)"
+      ]
+    }
+  ]
+}

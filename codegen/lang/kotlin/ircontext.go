@@ -2548,8 +2548,10 @@ const SplitDecl = `fun ` + SplitFn + `(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 `
 
-const FloatStringDecl = `fun ` + FloatStringFn + `(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+const FloatStringDecl = `fun ` + FloatStringFn + `(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+}
 `
 
 const colorKtType = "Color"

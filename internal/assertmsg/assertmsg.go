@@ -108,6 +108,13 @@ func (s side) literal() bool {
 		return ok
 	}
 	src := s.src
+	if call, ok := src.(*ast.CallExpr); ok && len(call.Args.Args) == 1 {
+		fn, named := call.Func.(*ast.IdentExpr)
+		arg, plain := call.Args.Args[0].(ast.Arg)
+		if named && plain && fn.Name == s.value.ExprType().String() {
+			src = arg.Value
+		}
+	}
 	if u, ok := src.(*ast.UnaryExpr); ok && u.Op == ast.UnaryNeg {
 		src = u.Operand
 	}
