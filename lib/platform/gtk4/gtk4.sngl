@@ -2518,6 +2518,11 @@ func _toplevelCreate(box Widget) {
         _setDataTo(_object(box), "sngl-window", _windowPointer(win))
         _connectCloseRequest(_windowPointer(win), "close-request", _closeRequest, _pointer(box), _ConnectFlags(0))
         _keysWatch(_windowWidget(win))
+        var k = _heldKey(_object(box), "sngl-key")
+        if k != null {
+            var watch = k.watch
+            watch(_windowWidget(win))
+        }
         _menuApply(box)
         _iconRefresh(box)
     }
@@ -2581,9 +2586,11 @@ func _anyOnScreen() bool {
 }
 
 // What a window's `@key` runs, held on its toplevel's box, which a second
-// replaces.
+// replaces, and what has a window hear its keys for it: held beside it, so a
+// program with no `@key` has none of it.
 struct _KeyState {
-    run func() = func() {}
+    run   func() = func() {}
+    watch func(win Widget) = func(win Widget) {}
 }
 
 #[c.native("g_object_set_data_full")]
@@ -2595,7 +2602,7 @@ func _holdKey(o _Object, key string, #[c.type("gpointer")] s c.held[_KeyState], 
 func _heldKey(o _Object, key string) option[c.held[_KeyState]]
 
 func _rtToplevelOnKey(w Toplevel, fn func()) {
-    _holdKey(_object(_toplevelWidget(w)), "sngl-key", _KeyState{run=fn})
+    _holdKey(_object(_toplevelWidget(w)), "sngl-key", _KeyState{run=fn, watch=_keysHear})
 }
 
 // The key a window's `@key` handler is hearing, while it runs: its name,
@@ -2978,14 +2985,17 @@ func _connectKeyPressed(instance _Pointer, signal string, #[c.type("GCallback")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.ConnectKeyBack")]
 func _connectKeyBack(instance _Pointer, signal string, #[c.type("GCallback")] #[c.static] handler func(c _Pointer, keyval int, keycode int, state int, data _Pointer) bool, gobject _Pointer, flags _ConnectFlags) _Handler
 
-// The window's two controllers. One is in the capture phase (1), which is
-// where `@key` hears a key; the other in the bubble phase (2), which is
-// where Escape goes back.
-func _keysWatch(win Widget) {
+// The window's controller in the capture phase (1), which is where `@key`
+// hears a key.
+func _keysHear(win Widget) {
     var c = _keyControllerNew()
     _setPhase(c, 1)
     _connectKeyPressed(_controllerPointer(c), "key-pressed", _keysPressed, _pointer(win), _ConnectFlags(0))
     _addController(win, c)
+}
+
+// The one in the bubble phase (2), which is where Escape goes back.
+func _keysWatch(win Widget) {
     var b = _keyControllerNew()
     _setPhase(b, 2)
     _connectKeyBack(_controllerPointer(b), "key-pressed", _keysBack, _pointer(win), _ConnectFlags(0))

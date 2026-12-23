@@ -1441,9 +1441,9 @@ func sealedScalars(pkg *ir.Package, enclosing *ir.Func) map[ir.Symbol]bool {
 // something is still evaluated, once, and a parameter the handler only writes
 // still needs the temp it writes: a bare call is a statement of its own, and
 // anything else is declared and read back into itself, since Go refuses a
-// local nothing reads. A pure one is dropped.
+// local nothing reads. One that only reads is dropped.
 func unreadHeld(decl *ir.LocalVar, written bool) []ir.Stmt {
-	if !written && !ir.HasEffects(decl.Init) {
+	if !written && ir.Discardable(decl.Init) {
 		return nil
 	}
 	if c, ok := decl.Init.(*ir.Call); ok && !written {

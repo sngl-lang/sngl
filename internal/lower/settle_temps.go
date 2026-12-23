@@ -32,7 +32,7 @@ func SettleTemps(pkg *ir.Package) {
 			}
 			rest := stmts[i+1:]
 			switch src := localRead(pkg, lv.Init); {
-			case !usedIn(rest, lv.Name) && !ir.HasEffects(lv.Init):
+			case !usedIn(rest, lv.Name) && ir.Discardable(lv.Init):
 				rest = withoutBlankReads(rest, lv.Name)
 			case src != nil && fixed[src.Sym.In(pkg)] && !stored[src.Name] && !stored[lv.Name] &&
 				lv.Type.Equal(lv.Init.ExprType()) && !rebinds(pkg, rest, src):

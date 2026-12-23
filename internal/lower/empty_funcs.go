@@ -11,9 +11,11 @@ import (
 // DropEmptyFuncs removes each void function the lowering wrote that came to
 // say nothing, and the calls to it. A settle hook is called in every program,
 // and most programs give it no body (settlesByHook); one whose body is a
-// single settle is called as that settle.
+// single settle is called as that settle. A handler its node's own protocol
+// attaches is not attached where it came to say nothing.
 func DropEmptyFuncs(pkg *ir.Package) {
 	unwrapHooks(pkg)
+	detachEmpty(pkg)
 	for {
 		empty := map[*ir.Func]bool{}
 		eachFuncList(pkg, func(fns *[]*ir.Func) {
@@ -40,6 +42,33 @@ func DropEmptyFuncs(pkg *ir.Package) {
 			return
 		}
 	}
+}
+
+func detachEmpty(pkg *ir.Package) {
+	var empty []*ir.Func
+	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
+		return slices.DeleteFunc(slices.Clone(stmts), func(s ir.Stmt) bool {
+			call, ok := s.(*ir.CallStmt)
+			if !ok || len(call.Call.Args) != 4 {
+				return false
+			}
+			op := call.Call.Func.In(pkg)
+			if op == nil || op.Intrinsic != ir.NodeOpAttachHandler {
+				return false
+			}
+			id, ok := call.Call.Args[2].Value.(*ir.Ident)
+			if !ok {
+				return false
+			}
+			fn, ok := id.Sym.In(pkg).(*ir.Func)
+			if !ok || !emptyBody(fn) {
+				return false
+			}
+			empty = append(empty, fn)
+			return true
+		})
+	})
+	dropUncalled(pkg, empty)
 }
 
 func unwrapHooks(pkg *ir.Package) {
@@ -114,11 +143,14 @@ func eachFuncList(pkg *ir.Package, visit func(*[]*ir.Func)) {
 }
 
 func saysNothing(f *ir.Func) bool {
-	return f.Synthesized && !f.IsTest && f.Receiver == nil && f.Intrinsic == "" && f.Foreign.Name == "" && !ir.IsRelease(f) && f.Return.Equal(ir.TypVoid) &&
-		!slices.ContainsFunc(f.Block, func(s ir.Stmt) bool {
-			r, ok := s.(*ir.Return)
-			return !ok || r.Value != nil
-		})
+	return f.Synthesized && !f.IsTest && f.Receiver == nil && f.Intrinsic == "" && f.Foreign.Name == "" && !ir.IsRelease(f) && f.Return.Equal(ir.TypVoid) && emptyBody(f)
+}
+
+func emptyBody(f *ir.Func) bool {
+	return !slices.ContainsFunc(f.Block, func(s ir.Stmt) bool {
+		r, ok := s.(*ir.Return)
+		return !ok || r.Value != nil
+	})
 }
 
 func callsNothing(pkg *ir.Package, call *ir.Call, empty map[*ir.Func]bool) bool {

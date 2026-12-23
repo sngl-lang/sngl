@@ -232,7 +232,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [ ] An unset enum is the string `"unset"`, so every `Style` literal spells out 11 of them
   (1611 in showcase on bubbletea). Make unset the target's zero value. Spell out no
   zero-valued field (`Fill: color.NRGBA{}`), and drop zero assignments after `&T{}`.
-- [ ] Use `!drawsBox(s)` instead of bubbletea's 50-field `s == blank` closure
+- [X] Use `!drawsBox(s)` instead of bubbletea's 50-field `s == blank` closure
   (`lib/platform/bubbletea/style.sngl:146`).
 - [X] JS: no empty `;` statements. Callers append `;` to every line `EvalStmt` returns,
   including `if (…) {` and `}`: 14% of calculator's lines (`html.go:3503,3810`,
@@ -266,7 +266,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 
 ## 6. Bind nothing the program does not use
 
-- [ ] gtk4: every window installs a key controller whose handler makes six cgo calls per
+- [X] gtk4: every window installs a key controller whose handler makes six cgo calls per
   keypress and discards them, in a program with no `@key` (`gtk4.sngl:3418-3420`,
   forwarded from `ui.app` at `:95`). Bind `@key` only when the caller does, or mark
   `_rtKeyHeard`/`_rtKeyHeld` pure so an unbound event's arguments drop.
