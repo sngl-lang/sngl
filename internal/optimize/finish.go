@@ -18,6 +18,7 @@ func Finish(pkg *ir.Package, cfg *Config, feats lower.Features, opts lower.Optio
 	if err := Shake(pkg, cfg); err != nil {
 		return err
 	}
+	lower.ShareCopyKeys(pkg)
 	lower.ShareLiterals(pkg, feats, opts)
 	lower.SettleNames(pkg, feats, opts)
 	lower.SnapshotOffloadedReads(pkg)
