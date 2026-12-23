@@ -17,7 +17,7 @@ grep 'HELLO WORLD' out/index.html
 # build would fail rather than fold. What the page shows is the number
 # formatted for display again, which is not what is being asserted.
 grep '>1e\+30<' out/index.html
-grep '>1e-07<' out/index.html
+grep '>1e-7<' out/index.html
 
 -- app.sngl --
 import . "sngl:ui"
