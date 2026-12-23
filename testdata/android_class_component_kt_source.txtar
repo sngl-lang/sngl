@@ -48,7 +48,6 @@ component play ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 #[kt.source("native/main.kt")]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
@@ -61,6 +60,7 @@ component main(surfaces ...component ui.surface) ui.surface {
         mainCreated(self)
     }
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 

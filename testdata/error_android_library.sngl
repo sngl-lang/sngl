@@ -27,7 +27,7 @@ const component mine(coord const string, sha256 const string = "", slow const bo
 #[manifest.element("provider")] // ERROR(check) "#[manifest.element] cannot mark a function; only a component has instances"
 func entry() => "x"
 
-#[manifest.element("provider")] // ERROR(check) "#[manifest.element]: the prop \"name\" is a const string, bool or int, which a build reads where the node is written"
+#[manifest.element("provider")] // ERROR(check) "#[manifest.element]: the prop \"name\" is a const string, bool, int or map of strings, which a build reads where the node is written"
 const component bad(name string) ui.node {}
 
 #[manifest.element("")] // ERROR(check) "#[manifest.element] requires a non-empty tag"
@@ -39,7 +39,9 @@ component c ui.node {
     android.library(coord=picked)            // ERROR(check) "const"
     android.library(coord="a:b:1", jvm=slow) // ERROR(check) "const"
     mine(coord="a:b:1", slow=slow)           // ERROR(check) "const"
-    manifest.receiver(name=picked)           // ERROR(check) "const"
+    manifest.application {
+        manifest.receiver(name=picked) // ERROR(check) "const"
+    }
     ui.text(value="x")
 }
 

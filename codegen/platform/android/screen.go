@@ -27,14 +27,14 @@ type activityView struct {
 // into one view per activity (activityViews) -- or, for a harness that
 // isolated a component, that component's body, one view with nothing around
 // it.
-func buildViews(ctx *codegen.CodegenCtx, activities []*ir.HostClass) (views []activityView, beside []ir.Stmt, err error) {
+func buildViews(ctx *codegen.CodegenCtx, activities []*ir.HostClass, launches func(*ir.HostClass) bool) (views []activityView, beside []ir.Stmt, err error) {
 	if h := ctx.Harness(); h != nil {
 		return []activityView{{Screen: mainScreen, View: h.Body}}, nil, nil
 	}
 	if ctx.Pkg == nil {
 		return []activityView{{Screen: mainScreen}}, nil, nil
 	}
-	return activityViews(ctx.Pkg, ctx.Pkg.Body, activities, func(s ir.Stmt) bool {
+	return activityViews(ctx.Pkg, ctx.Pkg.Body, activities, launches, func(s ir.Stmt) bool {
 		n, ok := s.(*ir.NodeInst)
 		return ok && isEffectNode(ctx.Pkg, n)
 	})
@@ -46,11 +46,11 @@ func buildViews(ctx *codegen.CodegenCtx, activities []*ir.HostClass) (views []ac
 // beside where it is a root effect and declined otherwise, nothing dropped.
 // (A component with no view, as one holding only a #[kt.override] func,
 // leaves no statement behind at all.) The launcher's view (the first activity
-// where none is one) is MainScreen, which a test composes; every other is
+// where none is one, as launches says) is MainScreen, which a test composes; every other is
 // <Class>Screen. A launcher starts one activity, so two are declined, and two
 // activities making one composable -- `main` beside a launcher `home` -- are
 // declined, naming both.
-func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, rootEffect func(ir.Stmt) bool) (views []activityView, beside []ir.Stmt, err error) {
+func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, launches func(*ir.HostClass) bool, rootEffect func(ir.Stmt) bool) (views []activityView, beside []ir.Stmt, err error) {
 	if len(activities) < 2 {
 		view, around, err := activityContent(pkg, body)
 		if err != nil {
@@ -60,11 +60,11 @@ func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, 
 	}
 	launcher := -1
 	for i, hc := range activities {
-		if !isLauncher(hc.Filters) {
+		if !launches(hc) {
 			continue
 		}
 		if launcher >= 0 {
-			return nil, nil, ir.Decline("android", "components %s and %s both carry the MAIN/LAUNCHER intent filter; a launcher starts one activity", activities[launcher].Component, hc.Component)
+			return nil, nil, ir.Decline("android", "components %s and %s both hold android.launcher (the MAIN/LAUNCHER intent filter); a launcher starts one activity", activities[launcher].Component, hc.Component)
 		}
 		launcher = i
 	}

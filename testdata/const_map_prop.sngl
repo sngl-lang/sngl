@@ -1,0 +1,14 @@
+// A map literal whose keys and values are constants is one, so it is written
+// for a const prop, named by a const, or asserted.
+import ui "sngl:ui"
+
+const labels map[string, string] = {"a"="Ay", "b"="Bee"}
+
+const component named(names const map[string, string], key const string) ui.node {
+    ui.text(value=names[key])
+}
+
+ui.app {
+    named(names=labels, key="a")
+    named(names={"c"="Sea"}, key="c")
+}

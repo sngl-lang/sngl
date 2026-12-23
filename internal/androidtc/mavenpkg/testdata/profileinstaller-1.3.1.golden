@@ -3,21 +3,23 @@
 import manifest "sngl:platform/android/manifest"
 
 const component library[F any] F {
-    manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.profileinstaller:profileinstaller:1.3.1") {
-        manifest.metaData(name="androidx.profileinstaller.ProfileInstallerInitializer", value="androidx.startup")
-    }
-    manifest.receiver(name="androidx.profileinstaller.ProfileInstallReceiver", exported=true, enabled="true", permission="android.permission.DUMP", directBootAware=false, from="androidx.profileinstaller:profileinstaller:1.3.1") {
-        manifest.intentFilter {
-            manifest.action(name="androidx.profileinstaller.action.BENCHMARK_OPERATION")
+    manifest.application {
+        manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.profileinstaller:profileinstaller:1.3.1") {
+            manifest.metaData(name="androidx.profileinstaller.ProfileInstallerInitializer", value="androidx.startup")
         }
-        manifest.intentFilter {
-            manifest.action(name="androidx.profileinstaller.action.INSTALL_PROFILE")
-        }
-        manifest.intentFilter {
-            manifest.action(name="androidx.profileinstaller.action.SAVE_PROFILE")
-        }
-        manifest.intentFilter {
-            manifest.action(name="androidx.profileinstaller.action.SKIP_FILE")
+        manifest.receiver(name="androidx.profileinstaller.ProfileInstallReceiver", exported=true, enabled="true", permission="android.permission.DUMP", directBootAware=false, from="androidx.profileinstaller:profileinstaller:1.3.1") {
+            manifest.intentFilter {
+                manifest.action(name="androidx.profileinstaller.action.BENCHMARK_OPERATION")
+            }
+            manifest.intentFilter {
+                manifest.action(name="androidx.profileinstaller.action.INSTALL_PROFILE")
+            }
+            manifest.intentFilter {
+                manifest.action(name="androidx.profileinstaller.action.SAVE_PROFILE")
+            }
+            manifest.intentFilter {
+                manifest.action(name="androidx.profileinstaller.action.SKIP_FILE")
+            }
         }
     }
 }

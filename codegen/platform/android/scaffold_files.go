@@ -3,6 +3,7 @@ package android
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -19,8 +20,8 @@ import (
 // scaffoldSources returns the scaffold's files under their names in the
 // project's own layout, which scaffoldFiles remaps for Gradle. The Gradle
 // build files are only there when d.Gradle, the adaptive-icon XML when
-// d.HasAdaptiveIcon, colors.xml when d.Color is set, and the themes.xml pair
-// when the theme follows the device.
+// d.HasAdaptiveIcon, and the resources, assets and native libraries last: the
+// build's own (buildEntries) and the program's.
 func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	file := func(name string, write func(io.Writer, scaffoldData)) *codegen.OutputFile {
 		return codegen.WriterFile(name, func(w io.Writer) { write(w, d) })
@@ -51,18 +52,11 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 			static("res/mipmap-anydpi-v26/ic_launcher_round.xml", adaptiveIconXML(d.Monochrome)),
 		)
 	}
-	if d.Color != "" {
-		files = append(files, printf("res/values/colors.xml", colorsXML, d.Color, d.Color))
-	}
-	// The window behind the first frame follows the device as Compose will:
-	// Theme.App is the platform's light theme, and its dark one at night.
-	if followsDevice(d.Theme) {
-		files = append(files,
-			printf("res/values/themes.xml", themesXML, lightWindowTheme),
-			printf("res/values-night/themes.xml", themesXML, darkWindowTheme),
-		)
-	}
-	return files
+	// The build's own resources and the program's, which stands over them. The
+	// build's are of the lowest rank and clash with none, nor do the program's
+	// among themselves by now, so there is no error to return.
+	entries, _ := mergeEntries(append(buildEntries(d), d.Files...))
+	return append(files, entryFiles(entries)...)
 }
 
 // The platform's themes the application's window is drawn in before the
@@ -89,17 +83,11 @@ func windowTheme(theme string) string {
 	return "@style/Theme.App"
 }
 
-// themesXML takes the parent of Theme.App.
-const themesXML = `<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.App" parent="%s" />
-</resources>
-`
-
 // applicationElement is the <application> the manifest writes: the build's own
 // columns from d -- the class, ".<Application>" where d names one, cleartext
-// where set, and always the window's theme (windowTheme) -- joined with the
-// application element of d.Elements. A test's application is the
+// where set, the window's theme (windowTheme), the label, the icon and what
+// every app says -- joined with the application element of d.Elements, whose
+// attributes (manifest.application's attrs) stand over the build's. A test's application is the
 // test, which starts no process: Robolectric would make the Application the
 // manifest names and open what it opens, so a test's names none.
 func applicationElement(d scaffoldData) ir.ManifestElement {
@@ -112,41 +100,61 @@ func applicationElement(d scaffoldData) ir.ManifestElement {
 			e.Attrs = append(e.Attrs, from.Attrs...)
 		}
 	}
-	if d.Cleartext {
-		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "cleartext", Value: "true"})
+	said := e.Attrs
+	build := func(prop, xml, value string) {
+		if !slices.ContainsFunc(said, func(a ir.ManifestAttr) bool { return a.Name == xml }) {
+			e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: prop, Value: value})
+		}
 	}
-	e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "theme", Value: windowTheme(d.Theme)})
+	if d.Cleartext {
+		build("cleartext", "android:usesCleartextTraffic", "true")
+	}
+	build("theme", "android:theme", windowTheme(d.Theme))
+	always := func(xml, value string) { build(xml, xml, value) }
+	always("android:allowBackup", strconv.FormatBool(!d.NoBackup))
+	if d.LargeHeap {
+		always("android:largeHeap", "true")
+	}
+	always("android:label", d.AppName)
+	if d.HasIcon {
+		always("android:icon", "@mipmap/ic_launcher")
+		always("android:roundIcon", "@mipmap/ic_launcher_round")
+	}
+	always("android:supportsRtl", "true")
 	return e
 }
 
 func writeManifestXML(w io.Writer, d scaffoldData) {
+	// A Gradle build's libraries ask for their own permissions, and only the
+	// merger can leave one out.
+	tools := ""
+	if d.Gradle && len(d.Without) > 0 {
+		tools = `
+    xmlns:tools="http://schemas.android.com/tools"`
+	}
 	fmt.Fprintf(w, `<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"%s
     package="%s"
-    android:versionCode="1"
-    android:versionName="1.0">
-    <uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="%d" />`, d.Package, d.MinSdk, d.TargetSdk)
+    android:versionCode="%d"
+    android:versionName="%s">
+    <uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="%d" />`, tools, d.Package, d.VersionCode, manifestEscaper.Replace(d.VersionName), d.MinSdk, d.TargetSdk)
+	if tools != "" {
+		for _, p := range d.Without {
+			fmt.Fprintf(w, `
+    <uses-permission android:name="%s" tools:node="remove" />`, manifestEscaper.Replace(p))
+		}
+	}
 	// What the app asks for and defines is the manifest's, and the rest of
 	// what it declares is the application's.
-	inApplication := func(e ir.ManifestElement) bool { return e.Tag != "uses-permission" && e.Tag != "permission" }
 	for _, e := range d.Elements {
-		if !inApplication(e) {
+		if manifestIsRoot(e) {
 			writeManifestElement(w, e, d.Package, "    ")
 		}
 	}
 	io.WriteString(w, `
     <application`)
 	writeManifestElement(w, applicationElement(d), d.Package, "        ")
-	fmt.Fprintf(w, `
-        android:allowBackup="true"
-        android:label="%s"`, d.AppName)
-	if d.HasIcon {
-		io.WriteString(w, `
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"`)
-	}
-	io.WriteString(w, `
-        android:supportsRtl="true">`)
+	io.WriteString(w, ">")
 	activities := d.Activities
 	if len(activities) == 0 {
 		activities = []ManifestActivity{goLauncher("MainActivity")}
@@ -168,6 +176,10 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 			fmt.Fprintf(w, `
             android:launchMode="%s"`, a.LaunchMode)
 		}
+		for _, m := range a.More {
+			fmt.Fprintf(w, `
+            android:%s="%s"`, m.Name, manifestValue(m.Value, d.Package))
+		}
 		io.WriteString(w, ">")
 		for _, f := range a.Filters {
 			writeManifestElement(w, f, d.Package, "            ")
@@ -176,7 +188,7 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
         </activity>`)
 	}
 	for _, e := range d.Elements {
-		if inApplication(e) && e.Tag != "application" {
+		if !manifestIsRoot(e) && e.Tag != "application" {
 			writeManifestElement(w, e, d.Package, "        ")
 		}
 	}
@@ -368,8 +380,8 @@ android {
         applicationId = "%[1]s"
         minSdk = %[3]d
         targetSdk = %[4]d
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = %[5]d
+        versionName = %[6]s
     }
 
     buildFeatures {
@@ -383,7 +395,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }`, d.Package, d.CompileSdk, d.MinSdk, d.TargetSdk)
+    }`, d.Package, d.CompileSdk, d.MinSdk, d.TargetSdk, d.VersionCode, kotlin.Quote(d.VersionName))
 	if d.TestMode {
 		io.WriteString(w, `
 
@@ -566,11 +578,3 @@ func adaptiveIconXML(monochrome string) string {
 </adaptive-icon>
 `
 }
-
-// colorsXML takes the color twice.
-const colorsXML = `<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="ic_launcher_background">%s</color>
-    <color name="theme_primary">%s</color>
-</resources>
-`

@@ -352,15 +352,6 @@ func (a markArgs) Ident(name string) string {
 	return ""
 }
 
-// Strings is the value of a list[string] parameter, empty when the mark
-// supplied none.
-func (a markArgs) Strings(name string) []string {
-	if i := a.index(name); i >= 0 {
-		return a.vals[i].idents
-	}
-	return nil
-}
-
 // Idents is the value of a list-typed parameter, empty when the mark supplied
 // none.
 func (a markArgs) Idents(name string) []string {

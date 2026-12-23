@@ -15,13 +15,18 @@ import (
 //
 // An argument still naming a const parameter is left alone: it sits in a body
 // that has not been substituted yet, and the call site that substitutes it is
-// where the value arrives.
+// where the value arrives. So is one naming a loop variable, which the checker
+// lets only a component that draws nothing take: the build has read what each
+// iteration declares (ir.NoteReachedMarks), and the node is dropped.
 
 // foldConstArg folds an argument bound to a const parameter all the way to a
 // literal and reports one that does not get there.
 func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr {
 	folded := foldOwned(value, ctx)
-	if IsLiteralTree(ctx.pkg, folded) || namesConstParam(ctx.pkg, folded) {
+	if maps := namedMaps(folded, ctx); maps != nil {
+		folded = foldOwned(maps, ctx)
+	}
+	if IsLiteralTree(ctx.pkg, folded) || namesPending(ctx.pkg, folded) {
 		return folded
 	}
 	if ctx != nil && ctx.err == nil {
@@ -32,6 +37,36 @@ func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr
 		ctx.err = ir.Decline("", "%s%s is const, and its argument does not fold to a literal at build time", at, what)
 	}
 	return folded
+}
+
+// namedMaps is e with each const map it names written out as the const's own
+// literal, or nil where it names none. A map does not fold as a list does: its
+// value has no order, and the entries of a map are read in the order written.
+func namedMaps(e ir.Expr, ctx *evalCtx) ir.Expr {
+	if ctx == nil {
+		return nil
+	}
+	found := false
+	out, err := ir.RewriteExpr(e, func(n ir.Node) (ir.Node, error) {
+		id, ok := n.(*ir.Ident)
+		if !ok {
+			return n, nil
+		}
+		v, ok := id.Sym.In(ctx.pkg).(*ir.Var)
+		if !ok || !v.IsConst {
+			return n, nil
+		}
+		m, ok := v.Init.(*ir.MapLitIR)
+		if !ok {
+			return n, nil
+		}
+		found = true
+		return cloneExpr(m), nil
+	})
+	if err != nil || !found {
+		return nil
+	}
+	return out
 }
 
 // IsLiteralTree reports whether e is a literal all the way down: what a const
@@ -79,14 +114,20 @@ func IsLiteralTree(pkg *ir.Package, e ir.Expr) bool {
 	return false
 }
 
-// namesConstParam reports whether e reads a const parameter: a value that is a
-// constant at every call site, and not yet the one at this site.
-func namesConstParam(pkg *ir.Package, e ir.Expr) bool {
+// namesPending reports whether e reads a const parameter, a value that is a
+// constant at every call site and not yet the one at this site, or a loop
+// variable, one in every iteration.
+func namesPending(pkg *ir.Package, e ir.Expr) bool {
 	found := false
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && p.Const {
+			switch sym := id.Sym.In(pkg).(type) {
+			case *ir.Param:
+				found = found || sym.Const
+			case *ir.LoopVar:
 				found = true
+			}
+			if found {
 				return ir.SkipAll
 			}
 		}

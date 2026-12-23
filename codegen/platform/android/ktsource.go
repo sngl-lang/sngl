@@ -29,19 +29,7 @@ func reachedKtSources(pkg *ir.Package) []ir.KtSource {
 		}
 	}
 	add(pkg.Reached.KtSources)
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.Call:
-			if fn := x.Func.In(pkg); fn != nil {
-				add(fn.KtSources)
-			}
-		case *ir.NodeInst:
-			if c := x.Component.In(pkg); c != nil {
-				add(c.KtSources)
-			}
-		}
-		return nil
-	})
+	reachedDecls(pkg, func(d *ir.DeclInfo) { add(d.KtSources) })
 	for _, sd := range pkg.Structs {
 		add(sd.KtSources)
 	}

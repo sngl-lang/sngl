@@ -356,15 +356,13 @@ A mark's name may be the keyword `component` (`#[android.component(activity)]`),
 which is why a func may be declared with that name; only a macro may, since a
 call could not name one.
 
-`#[android.component(kind, …)]` says which Android app component a component
-with a `#[kt.self]` var is: `activity` (`exported`, `launchMode`,
-`configChanges`, `supportsPictureInPicture`), `service` (`foregroundServiceType`,
-`action`, `exported`) or `application` (no argument but the kind). An activity
-or a service declares its intent filters with `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]`, one mark one `<intent-filter>`, and an activity the launcher
-starts carries `#[android.launcher]`. Their list arguments are literals of
-constant strings.
+`#[android.component(kind)]` says which Android app component a component
+with a `#[kt.self]` var is: `activity`, `service` or `application`. What the
+manifest says of an activity or a service is a `manifest.self` written in it or
+in what it shows, and an activity the launcher starts holds
+`android.launcher()`.
 
-Its arguments are an argument list like a call's, positional or by name —
+A macro attribute's arguments are an argument list like a call's, positional or by name —
 `#[macro.foreign("go:strings", name="ToUpper")]` — and bind to the macro's
 declared parameters the way a call's bind to a function's. A mark is read when
 the program is checked, so each argument is a constant, and a binding, a spread
@@ -1380,6 +1378,25 @@ argument is constant, not that the function is pure. `const` is refused on a lam
 handler's, or a slot population's parameter, since what supplies those is not a
 call site; on a `ref` parameter; and beside `#[construct]`, which it
 already implies.
+
+A loop variable is not a constant, so it is no argument for a const prop, with
+one exception. Where the component draws nothing and only declares what an app
+is built with (a node of `sngl:platform/android/manifest`, `res` or `apk`, or a
+component whose body holds only those), a variable of a loop over a constant list is constant in
+each iteration, and each iteration declares its own:
+
+```sngl
+import manifest "sngl:platform/android/manifest"
+
+const component links(schemes const list[string]) manifest.componentEntry {
+    manifest.intentFilter {
+        manifest.action(name="android.intent.action.VIEW")
+        for var scheme = schemes {
+            manifest.data(scheme=scheme, host="example.com")
+        }
+    }
+}
+```
 
 ## Functions and methods
 

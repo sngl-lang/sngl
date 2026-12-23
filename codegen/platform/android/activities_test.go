@@ -58,11 +58,11 @@ component page ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -168,11 +168,11 @@ component page ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -248,7 +248,7 @@ ui.app { hears() }
 	if len(activities) != 1 {
 		t.Fatalf("activities: %d, want 1", len(activities))
 	}
-	views, beside, err := activityViews(pkg, pkg.Body, activities, func(ir.Stmt) bool { return false })
+	views, beside, err := activityViews(pkg, pkg.Body, activities, noLauncher, func(ir.Stmt) bool { return false })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -299,7 +299,7 @@ ui.app { hears() }
 func TestNothingIsDroppedBetweenActivities(t *testing.T) {
 	pkg := &ir.Package{Outputs: []*ir.Output{{AST: &ast.VisualNode{Pos: ast.Pos{File: "app.sngl", Line: 7, Column: 1}}}}}
 	activities := []*ir.HostClass{{Name: "Main", Component: "main"}, {Name: "Player", Component: "player"}}
-	_, _, err := activityViews(pkg, []ir.Stmt{&ir.If{}}, activities, func(ir.Stmt) bool { return false })
+	_, _, err := activityViews(pkg, []ir.Stmt{&ir.If{}}, activities, noLauncher, func(ir.Stmt) bool { return false })
 	if !ir.IsDeclined(err) {
 		t.Fatalf("activityViews: %v, want a decline", err)
 	}
@@ -307,3 +307,5 @@ func TestNothingIsDroppedBetweenActivities(t *testing.T) {
 		t.Errorf("decline %q does not say %q", err, want)
 	}
 }
+
+func noLauncher(*ir.HostClass) bool { return false }

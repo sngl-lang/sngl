@@ -3,7 +3,9 @@
 import manifest "sngl:platform/android/manifest"
 
 const component library[F any] F {
-    manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.lifecycle:lifecycle-process:2.8.3") {
-        manifest.metaData(name="androidx.lifecycle.ProcessLifecycleInitializer", value="androidx.startup")
+    manifest.application {
+        manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.lifecycle:lifecycle-process:2.8.3") {
+            manifest.metaData(name="androidx.lifecycle.ProcessLifecycleInitializer", value="androidx.startup")
+        }
     }
 }

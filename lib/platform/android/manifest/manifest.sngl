@@ -1,13 +1,51 @@
+import build "sngl:build"
 import ir "sngl:internal/ir"
 
+// What a `<queries>` holds.
+component queriesEntry build.family
+
 // Says a component's instances are each a manifest element, by its tag:
-// every prop is a `const` string, bool or int, which a build reads where the
-// node is written.
+// every prop is a `const` string, bool, int or map of strings, which a build
+// reads where the node is written.
 func element(tag string) ir.Macro
+
+// What `<manifest>` holds: what the app asks for and defines.
+component rootEntry build.family
+
+// What `<application>` holds beside the app's own activities.
+component applicationEntry build.family
+
+// What the entry of an activity, a service, a receiver or a provider holds.
+component componentEntry build.family
+
+// What an `<intent-filter>` holds.
+component filterEntry build.family
+
+// The `<manifest>` itself, from wherever it is written: what it holds is the
+// app's, so a component says what it needs beside what it shows.
+//
+//     component viewport ui.node {
+//         manifest.root {
+//             manifest.permission(name="android.permission.CAMERA")
+//         }
+//         preview()
+//     }
+#[element("portal:root")]
+const component root[F any](children ...component rootEntry) F {}
+
+// The `<application>` itself, from wherever it is written. `attrs` are
+// attributes of its own, each by the name the XML has, and stand over what the
+// build writes of the same name.
+//
+//     manifest.application(attrs={"android:largeHeap"="true"}) {
+//         manifest.metaData(name="com.google.android.geo.API_KEY", value=key)
+//     }
+#[element("portal:application")]
+const component application[F any](attrs const map[string, string] = {}, children ...component applicationEntry) F {}
 
 // A `<provider>`: a content provider by its class and its authority.
 #[element("provider")]
-const component provider[F any](
+const component provider(
     name         const string,
     authority    const string,
     exported     const bool = false,
@@ -16,25 +54,25 @@ const component provider[F any](
     enabled      const string = "",
     multiprocess const bool = false,
     from         const string = "",
-    children     ...component F,
-) F {}
+    children     ...component componentEntry,
+) applicationEntry {}
 
 // A `<receiver>`: a broadcast receiver by its class.
 #[element("receiver")]
-const component receiver[F any](
+const component receiver(
     name            const string,
     exported        const bool = false,
     enabled         const string = "",
     permission      const string = "",
     directBootAware const bool = false,
     from            const string = "",
-    children        ...component F,
-) F {}
+    children        ...component componentEntry,
+) applicationEntry {}
 
 // A `<service>` by its class, as `#[android.service]` declares one where a
 // declaration is reached.
 #[element("service")]
-const component service[F any](
+const component service(
     name                  const string,
     exported              const bool = false,
     enabled               const string = "",
@@ -42,47 +80,115 @@ const component service[F any](
     foregroundServiceType const string = "",
     directBootAware       const bool = false,
     from                  const string = "",
-    children              ...component F,
-) F {}
+    children              ...component componentEntry,
+) applicationEntry {}
 
 // A `<meta-data>` by its name, holding a `value` or a `resource`: the
 // application's where it is written beside the others, and a provider's, a
-// receiver's or a service's where it is written in one.
+// receiver's or a service's where it is written in one. A `manifest.self` holds
+// one too.
 #[element("meta-data")]
 const component metaData[F any](name const string, value const string = "", resource const string = "", from const string = "") F {}
 
 // An `<intent-filter>` of the provider, receiver or service it is written
-// in: one `action` or more, and any `category` and `data`.
+// in: one `action` or more, and any `category` and `data`. `autoVerify` has
+// Android ask the site of an "https" `data` whether the app may open its links.
 #[element("intent-filter")]
-const component intentFilter[F any](children ...component F) F {}
+const component intentFilter(autoVerify const bool = false, children ...component filterEntry) componentEntry {}
 
 #[element("action")]
-const component action[F any](name const string) F {}
+const component action(name const string) filterEntry {}
 
 #[element("category")]
-const component category[F any](name const string) F {}
+const component category(name const string) filterEntry {}
 
 // One `<data>`: what the filter matches of an intent's data, each attribute
 // where it is set. The platform joins every `<data>` of a filter.
 #[element("data")]
-const component data[F any](
+const component data(
     scheme     const string = "",
     host       const string = "",
     path       const string = "",
     pathPrefix const string = "",
     mimeType   const string = "",
-) F {}
+) filterEntry {}
 
 // A `<uses-permission>`: a permission the app asks for, up to `maxSdk` where
-// that is not 0.
+// that is not 0: of two that differ, the one asking for longer stands, so one
+// that names no `maxSdk` is asked for always.
 #[element("uses-permission")]
-const component permission[F any](name const string, maxSdk const int = 0, from const string = "") F {}
+const component permission(name const string, maxSdk const int = 0, from const string = "") rootEntry {}
 
 // A `<permission>`: one the app defines, by its name and its protection
 // level.
 #[element("permission")]
-const component definesPermission[F any](name const string, protectionLevel const string, from const string = "") F {}
+const component definesPermission(name const string, protectionLevel const string, from const string = "") rootEntry {}
+
+// A `<uses-feature>`: hardware or software the app uses. A store shows the app
+// to no device without one that is `required`, which it is unless the node says
+// not; of two that differ, required stands.
+#[element("uses-feature")]
+const component feature(name const string, required const bool = true, from const string = "") rootEntry {}
+
+// The `<queries>`: the other apps this one may see, from Android 11 on, each by
+// its package or by an intent it answers.
+//
+//     manifest.queries {
+//         manifest.package(name="com.spotify.music")
+//         manifest.intent {
+//             manifest.action(name="android.intent.action.VIEW")
+//             manifest.data(scheme="geo")
+//         }
+//     }
+#[element("queries")]
+const component queries(from const string = "", children ...component queriesEntry) rootEntry {}
+
+#[element("package")]
+const component package(name const string) queriesEntry {}
+
+// The intent an app the `queries` finds answers: one `action`, any `category`,
+// and at most one `data`.
+#[element("intent")]
+const component intent(children ...component filterEntry) queriesEntry {}
 
 // The application's `android:appComponentFactory`, by its class.
 #[element("application")]
-const component appComponentFactory[F any](name const string, from const string = "") F {}
+const component appComponentFactory(name const string, from const string = "") applicationEntry {}
+
+// More of the entry of the class component it stands in: the nearest
+// `#[android.component]` around it, an activity's or a service's. A component
+// written in a service's body speaks of the service, and one shown in an
+// activity's window of the activity, so a component may bring what it needs of
+// whichever activity shows it. It holds an `intentFilter` or a `metaData`. An
+// activity with a filter is exported unless it says otherwise, and a service is
+// exported only where it says so.
+//
+//     #[android.component(service)]
+//     component playback ui.node {
+//         #[kt.self]
+//         var self android.Service
+//
+//         manifest.self(foregroundServiceType="mediaPlayback") {
+//             manifest.intentFilter { manifest.action(name="x.Play") }
+//         }
+//     }
+//
+// What only an activity or only a service has is declined on the other.
+#[element("self")]
+const component self[F any](
+    exported                 const bool = false,
+    enabled                  const string = "",
+    permission               const string = "",
+    // An activity's: how it is launched ("singleTask", "singleTop"), the
+    // configuration changes it handles itself, joined as the manifest joins
+    // them, the way up it is shown, and how the keyboard moves it.
+    launchMode               const string = "",
+    configChanges            const string = "",
+    screenOrientation        const string = "",
+    windowSoftInputMode      const string = "",
+    supportsPictureInPicture const bool = false,
+    // A service's.
+    foregroundServiceType    const string = "",
+    directBootAware          const bool = false,
+    children                 ...component componentEntry,
+) F {}

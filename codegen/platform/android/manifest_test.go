@@ -89,15 +89,13 @@ func TestMergeManifestDeclines(t *testing.T) {
 }
 
 // TestManifestShapeDeclines declines what no manifest holds, each as an
-// ir.Declined: an element the table does not know, an intent filter of
-// nothing, a child a component does not hold, and a child of a leaf.
+// ir.Declined: an intent filter of nothing, a child a component does not hold, and a child of a leaf.
 func TestManifestShapeDeclines(t *testing.T) {
 	within := func(parent ir.ManifestElement, child ir.ManifestElement) ir.ManifestElement {
 		parent.Children = []ir.ManifestElement{child}
 		return parent
 	}
 	for want, e := range map[string]ir.ManifestElement{
-		"<gadget> is no element a manifest declaration is written as":                       el("gadget", "", "name", "g"),
 		"an <intent-filter> is written in the provider, receiver or service it is of":       filter("a"),
 		"a <provider> holds a <meta-data> or an <intent-filter>, not a <uses-permission>":   within(el("provider", "", "name", "p"), el("uses-permission", "", "name", "u")),
 		"a <meta-data> holds no other declaration":                                          within(el("meta-data", "", "name", "m"), el("meta-data", "", "name", "n")),
@@ -107,6 +105,7 @@ func TestManifestShapeDeclines(t *testing.T) {
 		"an <intent-filter> names one <action> or more":                                     within(el("receiver", "", "name", "r"), withChildren(filter(), el("category", "", "name", "c"))),
 	} {
 		pkg := &ir.Package{}
+		e.In = ir.ManifestApplication
 		pkg.Reached.Manifest = []ir.ManifestElement{e}
 		_, err := manifestElements(pkg, Config{Package: "test.sngl.app"}.withDefaults())
 		if _, ok := errors.AsType[ir.Declined](err); !ok || !strings.Contains(err.Error(), want) {
@@ -216,7 +215,9 @@ func TestMergeManifestNamesAMark(t *testing.T) {
 // build, whose AARs say their own, writes only what was written by hand.
 func TestManifestFollowsSelection(t *testing.T) {
 	receiver := func(name, from string) ir.ManifestElement {
-		return el("receiver", from, "name", name, "exported", "false", "enabled", "", "permission", "", "directBootAware", "false")
+		e := el("receiver", from, "name", name, "exported", "false", "enabled", "", "permission", "", "directBootAware", "false")
+		e.In = ir.ManifestApplication
+		return e
 	}
 	pkg := &ir.Package{}
 	pkg.Reached.Manifest = []ir.ManifestElement{receiver("r1", "g:a:1.0"), receiver("r2", "g:a:1.1"), receiver("r3", "")}
@@ -521,44 +522,5 @@ func TestManifestListsActivities(t *testing.T) {
 	}
 	if n := strings.Count(got, "android.intent.category.LAUNCHER"); n != 1 {
 		t.Errorf("%d launcher categories, want 1", n)
-	}
-}
-
-// An activity's entry is its mark's; the launcher takes the app's options
-// where its mark left one unset, and no other activity does.
-func TestManifestActivityDefaults(t *testing.T) {
-	cfg := Config{LaunchMode: "singleTop", ConfigChanges: "orientation", SupportsPictureInPicture: true}
-	launcher := func(o ir.ActivityOptions) *ir.HostClass {
-		return &ir.HostClass{Name: "A", Kind: "activity", Filters: []ir.ManifestElement{launcherFilter()}, Activity: o}
-	}
-	a, err := manifestActivity(launcher(ir.ActivityOptions{}), cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if a.LaunchMode != "singleTop" || a.ConfigChanges != "orientation" || !a.SupportsPictureInPicture {
-		t.Errorf("launcher with empty options: %+v", a)
-	}
-	a, _ = manifestActivity(launcher(ir.ActivityOptions{LaunchMode: "singleTask", ConfigChanges: "x"}), cfg)
-	if a.LaunchMode != "singleTask" {
-		t.Errorf("a mark's launchMode lost: %q", a.LaunchMode)
-	}
-	if a.ConfigChanges != "x" {
-		t.Errorf("a mark's configChanges lost: %q", a.ConfigChanges)
-	}
-	a, _ = manifestActivity(&ir.HostClass{Name: "B", Kind: "activity"}, cfg)
-	if a.LaunchMode != "" || a.ConfigChanges != "" || a.SupportsPictureInPicture || a.Exported {
-		t.Errorf("a non-launcher took the app's options: %+v", a)
-	}
-	a, _ = manifestActivity(&ir.HostClass{Name: "C", Kind: "activity", Filters: []ir.ManifestElement{launcherFilter()}}, Config{})
-	if !a.Exported {
-		t.Errorf("ExportedSet false with a filter is not exported")
-	}
-	a, _ = manifestActivity(launcher(ir.ActivityOptions{ExportedSet: true, Exported: false}), cfg)
-	if a.Exported {
-		t.Errorf("exported=false with a filter is exported")
-	}
-	a, _ = manifestActivity(&ir.HostClass{Name: "D", Kind: "activity", Activity: ir.ActivityOptions{ExportedSet: true, Exported: true}}, cfg)
-	if !a.Exported {
-		t.Errorf("exported=true without a filter is not exported")
 	}
 }

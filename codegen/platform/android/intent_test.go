@@ -13,7 +13,7 @@ import (
 func compileNoted(t *testing.T, src string) string {
 	t.Helper()
 	pkg := lowerSrc(t, src)
-	ir.NoteReachedMarks(pkg)
+	ir.NoteReachedMarks(pkg, "android", "kotlin")
 	out, err := CompileIR(codegen.NewCodegenCtx(&codegen.Request{Pkg: pkg}, "android"), Config{Main: true})
 	if err != nil {
 		t.Fatalf("compile: %v", err)

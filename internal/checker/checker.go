@@ -475,10 +475,6 @@ type checker struct {
 	selfMarks       map[*ir.Var]selfMark
 	untrackedLocals []*ir.Var
 	componentMarks  map[*ir.Component]componentMark
-	// filterMarks are the intent filters #[android.intentFilter] and
-	// #[android.launcher] said of each component, in the order written, held
-	// for checkHostClass to put on its class. Made at the first.
-	filterMarks map[*ir.Component][]filterMark
 	// ktOverrides is where each func's #[kt.override] was written, held for
 	// checkKtOverrides to report at.
 	ktOverrides map[*ir.Func]ast.Pos
@@ -837,6 +833,10 @@ type checker struct {
 	// Arguments bound to a const parameter or prop, judged with the
 	// assertions above. See constparams.go.
 	constArgs []constArg
+
+	// loopIter is what each loop variable's loop iterates over, for the const
+	// props that may read one (loopConst).
+	loopIter map[*ir.LoopVar]ir.Expr
 	// defaultMatches are the defaults a type's method was measured against a
 	// constraint's by, judged once every body's defaults are checked.
 	defaultMatches []func()
@@ -905,6 +905,13 @@ func newChecker(docs []*ast.Document, cfg *Config) *checker {
 		libs:          cfg.libCache(),
 		generating:    cfg.generatingStack(),
 		schemeClashes: map[*ir.Scheme]bool{},
+	}
+	if cfg.FS != nil {
+		fsys, dir := cfg.FS, cfg.PkgPath
+		c.pkg.ReadBeside = func(name string) ([]byte, error) {
+			_, data, err := readBeside(fsys, dir, name, "file")
+			return data, err
+		}
 	}
 	c.hold = cfg.libHold(c.libs)
 	c.endHold = c.hold.check()
@@ -4200,6 +4207,7 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 	c.checkConstFuncs(allFuncs)
 	c.checkValueFuncWrites(pkg, c.declaredFuncs(pkg))
 	c.checkApplicationFuncs(pkg)
+	c.checkDrawsNothing(pkg)
 	c.reportImpureViewSpreads()
 	c.reportImpureMatchSubjects()
 

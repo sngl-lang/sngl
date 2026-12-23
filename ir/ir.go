@@ -105,6 +105,10 @@ type Package struct {
 	// package and a native scheme's shell. A build-time function asks it who
 	// is reaching the host, and what code a stored answer depends on.
 	Origin *PackageOrigin `json:"-"`
+	// ReadBeside reads a file of the package's directory or below it, by its
+	// path from there: what a node of the package names is found by it. Nil for
+	// a package of no directory.
+	ReadBeside func(name string) ([]byte, error) `json:"-"`
 	// Schemes are the import schemes the package declares with gen.scheme,
 	// taken out of its body where they were written. An importer reaches
 	// them, and everything its imports reach, through Imports.
@@ -981,6 +985,11 @@ type DeclInfo struct {
 	// Services are the services an android app the declaration is reached
 	// in declares in its manifest: what its #[android.service] marks name.
 	Services []AndroidService `json:",omitempty"`
+	// Manifest are the other manifest entries and files an android app the
+	// declaration is reached in holds: what its #[android.feature],
+	// #[android.queries], #[android.resource], #[android.asset] and
+	// #[android.nativeLib] marks say.
+	Manifest []ManifestElement `json:",omitempty"`
 	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.
@@ -1667,8 +1676,11 @@ type HostClass struct {
 	// Component is the declaring component's name, which a read of the self
 	// var while no instance is alive names.
 	Component string
-	// Kind is "activity", "service" or "application".
+	// Kind is "activity", "service", "receiver" or "application".
 	Kind string
+	// NameProp is the const prop a render names its class in
+	// (#[android.component(name=…)]), "" where every render is of Name's.
+	NameProp string
 	// Library is true where the component is declared in a library package.
 	Library bool
 	// Provides are the contexts the component provides with its self var,
@@ -1680,29 +1692,6 @@ type HostClass struct {
 	// method of the class calls ahead of other components' funcs naming it.
 	// A build's copy of a func keeps its AST, so it is found by that.
 	Own []*ast.FuncDef `json:"-"`
-	// Service is a service's manifest entry, its Class "." + Name. Zero for
-	// an activity.
-	Service AndroidService
-	// Filters are an activity's or a service's intent filters, one per
-	// #[android.intentFilter] or #[android.launcher] in the order written,
-	// each an <intent-filter> holding its actions, then its categories, then
-	// a <data> per value (schemes, hosts, paths, pathPrefixes, mimeTypes);
-	// Pos is the mark's.
-	Filters []ManifestElement `json:",omitempty"`
-	// Activity is an activity's manifest settings, as its mark said them.
-	Activity ActivityOptions `json:",omitzero"`
-}
-
-// ActivityOptions are what #[android.component(activity, …)] says of an
-// activity's manifest entry. A launchMode, configChanges or
-// supportsPictureInPicture it leaves unset is the app's where the activity is
-// the launcher.
-type ActivityOptions struct {
-	// ExportedSet is true where the mark wrote exported; otherwise an
-	// activity is exported where it has an intent filter.
-	ExportedSet, Exported     bool
-	LaunchMode, ConfigChanges string
-	SupportsPictureInPicture  bool
 }
 
 // Component represents a resolved component declaration.
@@ -1711,6 +1700,9 @@ type Component struct {
 	// #[android.libraryFrom], with the one that says a library needs the JVM
 	// tools where the mark names it. Nil for every other component.
 	LibraryProps *LibraryProps `json:",omitempty"`
+	// Launches says the component makes the activity around it the launcher's
+	// (#[android.launches]).
+	Launches bool `json:",omitempty"`
 	// ManifestTag is the XML element #[manifest.element] names, each
 	// instance being one such element of an android app's manifest; ""
 	// otherwise.

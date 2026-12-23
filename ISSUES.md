@@ -317,6 +317,12 @@ bubbletea, re-checked against d254ab750.
   the texts, it is tall enough.
 - **`ui.menu` and `ui.popover` are stubs**: the menu is an empty `Text`,
   the popover an inline Column that ignores `open`.
+- Parts of an APK no node writes yet (#342): a baseline profile compiled from
+  its `.txt`, the Compose compiler's stability config, files at the root of the
+  zip (`META-INF/services`), and a func that brings a Maven library. A
+  `<provider>` inside `<queries>` cannot be written, and a Maven library's own
+  `<uses-feature>` and `<queries>` are not declared by its `maven:` package,
+  since that would move every pin.
 - `ui.input`'s `maxLength` counts UTF-16 units (#343).
 - **A page's title must be a constant.** `nav.page`'s `title`
   is read off the route's declaration (`codegen/platform/android/nav.go`),
