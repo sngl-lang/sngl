@@ -403,12 +403,10 @@ type propRef struct {
 	pkg  *ir.Package
 	name string
 	sym  *ir.Param
-	// writers and readers are the component's funcs that write the prop or
-	// read it, themselves or through one they call.
+	// writers and readers include what a func does through one it calls.
 	writers, readers map[*ir.Func]bool
-	// lambdaWrites says a lambda of the component writes it, so a call of a
-	// func value may.
-	lambdaWrites bool
+	// valueWrites and valueReads say a call of a func value may.
+	valueWrites, valueReads bool
 }
 
 func (p propRef) is(e ir.Expr) bool {
@@ -424,29 +422,47 @@ func (p propRef) is(e ir.Expr) bool {
 
 func (p *propRef) callees(comp *ir.Component) {
 	p.writers, p.readers = map[*ir.Func]bool{}, map[*ir.Func]bool{}
-	_ = ir.Walk(comp, func(n ir.Node) error {
-		if l, ok := n.(*ir.Lambda); ok && l.Func != nil && !p.lambdaWrites {
-			_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
-				p.lambdaWrites = p.lambdaWrites || p.written(n)
-				return nil
-			})
-		}
-		return nil
-	})
 	for grown := true; grown; {
 		grown = false
-		for _, fn := range comp.Funcs {
-			_ = ir.Walk(fn.Block, func(n ir.Node) error {
-				if !p.writers[fn] && p.writes(n) {
-					p.writers[fn], grown = true, true
-				}
-				if !p.readers[fn] && p.reads(n) {
-					p.readers[fn], grown = true, true
-				}
-				return nil
-			})
+		mark := func(done *bool, does bool) {
+			if does && !*done {
+				*done, grown = true, true
+			}
 		}
+		for _, fn := range comp.Funcs {
+			writes, reads := p.does(fn.Block)
+			if writes && !p.writers[fn] {
+				p.writers[fn], grown = true, true
+			}
+			if reads && !p.readers[fn] {
+				p.readers[fn], grown = true, true
+			}
+		}
+		_ = ir.Walk(comp, func(n ir.Node) error {
+			switch x := n.(type) {
+			case *ir.Lambda:
+				if x.Func != nil {
+					writes, reads := p.does(x.Func.Block)
+					mark(&p.valueWrites, writes)
+					mark(&p.valueReads, reads)
+				}
+			case *ir.Ident:
+				if fn, ok := x.Sym.In(p.pkg).(*ir.Func); ok {
+					mark(&p.valueWrites, p.writers[fn])
+					mark(&p.valueReads, p.readers[fn])
+				}
+			}
+			return nil
+		})
 	}
+}
+
+func (p propRef) does(root any) (writes, reads bool) {
+	_ = ir.Walk(root, func(n ir.Node) error {
+		writes, reads = writes || p.writes(n), reads || p.reads(n)
+		return nil
+	})
+	return writes, reads
 }
 
 // written reports whether n itself writes the prop, or a place inside it.
@@ -462,8 +478,19 @@ func (p propRef) written(n ir.Node) bool {
 }
 
 func (p propRef) writes(n ir.Node) bool {
-	if c, ok := n.(*ir.Call); ok && (p.writers[c.Func.In(p.pkg)] || c.Callee != nil && p.lambdaWrites) {
-		return true
+	switch x := n.(type) {
+	case *ir.Call:
+		if fn := x.Func.In(p.pkg); fn != nil {
+			if p.writers[fn] || fn.Intrinsic == "" && fn.Purity == ir.PurityMutates && !fn.OnComponent() {
+				return true
+			}
+		} else if x.Callee != nil && (p.valueWrites || x.Type == nil || x.Type.Kind == ir.TypeVoid) {
+			return true
+		}
+	case *ir.Ident:
+		if fn, ok := x.Sym.In(p.pkg).(*ir.Func); ok && p.writers[fn] {
+			return true
+		}
 	}
 	return p.written(n)
 }
@@ -471,9 +498,10 @@ func (p propRef) writes(n ir.Node) bool {
 func (p propRef) reads(n ir.Node) bool {
 	switch x := n.(type) {
 	case *ir.Call:
-		return p.readers[x.Func.In(p.pkg)]
+		return p.readers[x.Func.In(p.pkg)] || x.Callee != nil && p.valueReads
 	case *ir.Ident:
-		return p.is(x)
+		fn, ok := x.Sym.In(p.pkg).(*ir.Func)
+		return p.is(x) || ok && p.readers[fn]
 	}
 	return false
 }
@@ -505,11 +533,7 @@ func (p propRef) writtenUnder(s ir.Stmt) bool {
 func (p propRef) readAfterWrite(comp *ir.Component) bool {
 	found := false
 	both := func(n ir.Node) bool {
-		var reads, writes bool
-		_ = ir.Walk(n, func(n ir.Node) error {
-			reads, writes = reads || p.reads(n), writes || p.writes(n)
-			return nil
-		})
+		writes, reads := p.does(n)
 		return reads && writes
 	}
 	body := func(stmts []ir.Stmt) {
