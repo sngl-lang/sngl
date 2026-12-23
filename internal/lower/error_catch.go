@@ -21,7 +21,7 @@ var passErrorCatch = pass{
 	apply:   lowerErrorCatch,
 }
 
-func lowerErrorCatch(pkg *ir.Package, _ Features, _ Options) error {
+func lowerErrorCatch(pkg *ir.Package, caps Features, _ Options) error {
 	blocks := imperativeBlocks(pkg)
 	spawned := spawnedBlocks(pkg)
 	st := &errorCatchState{pkg: pkg, temps: newDeclCounter(pkg)}
@@ -38,7 +38,7 @@ func lowerErrorCatch(pkg *ir.Package, _ Features, _ Options) error {
 			continue
 		}
 		coverRaises(*block)
-		if spawned[block] {
+		if spawned[block] && !caps.WorkOnLoop {
 			target = postedHandler(target)
 		}
 		*block = []ir.Stmt{catchBlock(*block, target)}

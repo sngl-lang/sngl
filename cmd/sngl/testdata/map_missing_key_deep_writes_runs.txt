@@ -1,0 +1,362 @@
+# A write through a key a map does not hold makes the entry however deep the
+# write is: a field of a field, a list in one, a map in a map. The interpreter
+# wrote to a zero nothing held, and Go's nil map panicked.
+
+sngl test --platform=none app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '6 tests, 0 failures'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct inner {
+    n    int
+    on   bool
+    xs   list[int]
+    tags map[string, int]
+}
+
+struct outer {
+    in inner
+}
+
+component page ui.node {
+    var m map[string, outer] = {}
+    var mm map[string, map[string, int]] = {}
+    var ls map[string, list[list[int]]] = {}
+
+    ui.button #field(text="b", @click { m["a"].in.n += 1 })
+    ui.button #flips(text="b", @click { m["a"].in.on!! })
+    ui.button #pushes(text="b", @click { m["a"].in.xs.push(5) })
+    ui.button #tagged(text="b", @click { m["a"].in.tags["t"] += 2 })
+    ui.button #nested(text="b", @click { mm["p"]["q"] += 3 })
+    ui.button #set(text="b", @click { mm["p"]["r"] = 4 })
+    ui.button #lists(text="b", @click { ls["z"].push([1]) })
+    ui.text(value="{m.length()} {mm.length()} {ls.length()}")
+}
+
+func testAFieldOfAField(t test.Test, c page) {
+    c.field.click()
+    c.field.click()
+    t.assert(c.m.length() == 1)
+    t.assert(c.m["a"].in.n == 2)
+}
+
+func testAFlip(t test.Test, c page) {
+    c.flips.click()
+    t.assert(c.m["a"].in.on)
+}
+
+func testAPush(t test.Test, c page) {
+    c.pushes.click()
+    c.pushes.click()
+    t.assert(c.m["a"].in.xs.length() == 2)
+    t.assert(c.m["b"].in.xs.length() == 0)
+}
+
+func testAMapInAField(t test.Test, c page) {
+    c.tagged.click()
+    c.tagged.click()
+    t.assert(c.m["a"].in.tags["t"] == 4)
+}
+
+func testAMapInAMap(t test.Test, c page) {
+    c.nested.click()
+    c.nested.click()
+    c.set.click()
+    t.assert(c.mm.length() == 1)
+    t.assert(c.mm["p"]["q"] == 6)
+    t.assert(c.mm["p"]["r"] == 4)
+}
+
+func testAListOfLists(t test.Test, c page) {
+    c.lists.click()
+    t.assert(c.ls["z"].length() == 1)
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:4debec35efb58c3eaf4b3c5fa3219989
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:74dd49e12852339ff4c51bb823097a8b
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:6fcdf57ea96ffe1216dbca083350e31e
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:314869df23dae1fa9ac7c3da80496824
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:d4cfd2245a88ad62c18215dfa3b86748
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:7e8157072ffa6065190d4c553f93d510
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:5ce9c8c6c7161f6995c410e3d1006905
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:e6e5b3eafe3b41069079ca1e91e890c6
+{
+  "results": [
+    {
+      "Desc": "AFieldOfAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AFlip",
+      "Passed": true
+    },
+    {
+      "Desc": "AListOfLists",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAField",
+      "Passed": true
+    },
+    {
+      "Desc": "AMapInAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APush",
+      "Passed": true
+    }
+  ]
+}

@@ -968,8 +968,9 @@ The general things it needed, each of its own:
   `&&` or `||` becomes nested branches (`choose`) rather than a local the
   closures share, since C's closures hold a local by value; one of the
   program's own written across a wait is boxed there (`boxAcrossWaits`). A
-  loop that waits is declined, as is a block that catches what it raises
-  (`testdata/dialog_confirm.sngl`). A parameter written across a wait becomes
+  loop that waits, and a block that catches what it raises, has no place to
+  split at and runs whole (`startWhole`), what follows it posted after. A
+  parameter written across a wait becomes
   such a local first (`localParams`,
   `cmd/sngl/testdata/dialog_confirm_parameter_written_runs.txt`). The instance
   a component's method takes is never bound to a temp: it is the Model itself
@@ -980,26 +981,48 @@ The general things it needed, each of its own:
   (`answersToSplit`, `answerCall`). One that only waits runs whole on its
   caller's goroutine; an untracked one may also write state, which is lost
   there on bubbletea and a race on fyne and gtk4. Its `__then` copy is a void
-  function taking what to do with the answer, and `lift` gives each such call
-  in an expression a statement of its own, in the order the expression
-  evaluates. Posting the writes instead was not enough: `n += 1` before
-  `confirm("{n}")` asked with the old `n`. One that may raise is declined
+  function taking what to do with the answer. Posting the writes instead was not enough: `n += 1` before
+  `confirm("{n}")` asked with the old `n`. One that may raise runs whole,
+  as a function called through a value does
   (`cmd/sngl/testdata/dialog_confirm_answer_writes_runs.txt`).
-- **A function called through a value runs whole, and posts what it writes**
-  (`postWrites`). Its type leaves no room for what follows it, so the caller
-  waits on the goroutine, and the caller's tail is posted after the writes. The
-  `__off` copy of a named function does the same. A read of what such a
-  function has written would come before the post, so it is declined
-  (`readsItsWrite`). The checker colors the literal or the name itself where
-  the slot it fills waits (`colorAsyncSlots`): C's lifted literal split itself
-  and Kotlin's opened a coroutine of its own, so neither was waited for
-  (`cmd/sngl/testdata/dialog_confirm_func_value_runs.txt`). A void function
-  called where its raise is caught still runs whole and unposted: on
-  bubbletea it runs on the goroutine's snapshot, and its writes are lost.
+- **A function called through a value runs whole, and hands the drawing thread
+  what it does between waits** (`runOffLoop`, `runOnLoop`). Its type leaves no
+  room for what follows it, so its caller waits on the goroutine. Each run of
+  its statements that touches the program's state is an `async.run`: a closure
+  the drawing thread runs while the goroutine blocks (`snglasync.Run`, over
+  what the platform's `async.do` calls). A later read sees the write, and no
+  read is off the thread that owns it. The drawing thread never waits for the
+  goroutine, so the two cannot deadlock. A local read after such a closure is
+  declared ahead of it, a `return`, `break` or `continue` in it sets a flag the
+  goroutine acts on, and what it raises is raised again on the goroutine. A
+  test's body holds the drawing thread, so the agent claims it
+  (`snglasync.Loop`) and a run asked for there is a plain call. A program that
+  ends with one posted leaves its goroutine blocked, which ends with the
+  process. The `__off` copy of a named function does the same, as does a void
+  function called where its raise is caught, which used to write bubbletea's
+  snapshot. The writes were posted at first, without waiting: a function
+  reading its own write read the old value, and declining those refused a
+  refresh that sets a list and then its length
+  (`cmd/sngl/testdata/async_func_value_reads_its_writes_runs.txt`,
+  `cmd/sngl/testdata/async_caught_raise_writes_runs.txt`). The checker colors
+  the literal or the name itself where the slot it fills waits
+  (`colorAsyncSlots`): C's lifted literal split itself and Kotlin's opened a
+  coroutine of its own, so neither was waited for
+  (`cmd/sngl/testdata/dialog_confirm_func_value_runs.txt`).
+- **C hands nothing back** (`#[gen.can(workOnLoop)]`). What its `async.start`
+  runs is on the loop's own thread, on a stack of its own (`sngl_work.c`), so
+  such a body touches the state where it stands.
+- **A waiting call may stand in any expression** (`waitLifter`): each is bound
+  to a local, with what the expression evaluates before it, and one in a
+  ternary's or a `match`'s arm makes the arm a branch
+  (`cmd/sngl/testdata/dialog_confirm_answer_in_expression_runs.txt`).
 - **A view cannot ask** (`refuseAsyncEffectsInViews`): a call both async and
   mutating is refused wherever a view evaluates it (`ir.WalkView`,
   `ir.RenderCalls`) or a var starts from it, through any function or function
-  value it reaches (`testdata/error_dialog_confirm_in_view_reached.sngl`). Zero-parameter ones were accepted and drew
+  value it reaches (`testdata/error_dialog_confirm_in_view_reached.sngl`).
+  Points-to has no call site, so a parameter is each function any caller hands
+  it, and the error names the function taking it
+  (`testdata/error_dialog_confirm_in_view_handed.sngl`). Zero-parameter ones were accepted and drew
   the stub's answer (`testdata/error_dialog_confirm_in_view.sngl`).
 - **A function literal called where it stands waits where its function does**
   (`ir.CallsAsyncValue`): an adapter's `fetch=func(k K) => call(k)` is
@@ -1103,7 +1126,8 @@ providers it was written beneath, though it fires after they have unwound.
 
 `passContext` (`internal/lower/context.go`) states it. Every function that
 transitively reads a context (`contextFuncs`, reachability to a fixed point)
-takes `__ctx_<name>` as a hidden parameter, and every call passes the value
+takes `__ctx_<name>` as a hidden parameter (`__ctx_<name>_2` for the second of
+one name, as `http.answer` and `dialog.answer` are), and every call passes the value
 active where it is written — a provider's, the caller's own parameter, the
 component's entry value, or the default at a root. A test function is a root
 and is not threaded: the harness calls it with the parameters it declares, and

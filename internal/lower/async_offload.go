@@ -70,17 +70,12 @@ func applyAsyncOffload(pkg *ir.Package, caps Features, opts Options) error {
 		return nil
 	}
 	recolorAsync(pkg)
-	st := &offloadState{pkg: pkg, pts: pkg.PointsTo, platform: opts.Platform, thens: map[*ir.Func]*ir.Func{}, waits: map[*ir.Func]*ir.Func{}, offs: map[*ir.Func]*ir.Func{}}
+	st := &offloadState{pkg: pkg, pts: pkg.PointsTo, platform: opts.Platform, thens: map[*ir.Func]*ir.Func{}, waits: map[*ir.Func]*ir.Func{}, offs: map[*ir.Func]*ir.Func{}, ranOnLoop: map[*ir.Func]bool{}, onlyOff: map[*ir.Func]bool{}, props: componentProps(pkg), workOnLoop: caps.WorkOnLoop}
 	if !caps.AsyncPost {
 		return refuseAsyncOffload(pkg, opts, st)
 	}
-	entries, err := st.plan()
-	if err != nil {
-		return err
-	}
-	if err := st.postOffLoop(entries); err != nil {
-		return err
-	}
+	entries := st.plan()
+	st.runOffLoop(entries)
 	for _, fn := range entries {
 		block, err := st.transform(fn.Block, nil)
 		if err != nil {
@@ -257,7 +252,7 @@ func recolorAsync(pkg *ir.Package) {
 
 // plan returns the functions whose bodies are split: each that waits and
 // returns nothing, but for one whose caller needs it ended when the call does.
-func (st *offloadState) plan() ([]*ir.Func, error) {
+func (st *offloadState) plan() []*ir.Func {
 	split := map[*ir.Func]bool{}
 	var order []*ir.Func
 	bodies := offloadableFuncs(st.pkg)
@@ -356,29 +351,38 @@ func (st *offloadState) plan() ([]*ir.Func, error) {
 			st.callsOf(fn.Block, split, redirect)
 		}
 	}
-	var at *ir.Call
+	calls := maps.Clone(st.answers)
+	for _, fn := range order {
+		calls[fn] = true
+		st.onlyOff[fn] = !split[fn]
+	}
+	for fn := range tests {
+		st.callsOf(fn.Block, st.onlyOff, func(c *ir.Call) { st.onlyOff[c.Func.In(st.pkg)] = false })
+	}
 	raising := func(c *ir.Call) {
-		if !raises(c) {
-			return
-		}
-		if split[c.Func.In(st.pkg)] {
-			redirect(c)
-		} else if at == nil {
-			at = c
+		if fn := c.Func.In(st.pkg); raises(c) && st.needsOff(fn) {
+			c.Func = ir.RefTo(st.offCopy(fn))
 		}
 	}
-	calls := maps.Clone(split)
-	maps.Copy(calls, st.answers)
 	for _, fn := range entries {
 		st.callsOf(fn.Block, calls, raising)
 	}
 	for _, fn := range bodies {
 		st.callsOf(st.bodies[fn], calls, raising)
 	}
-	if at != nil {
-		return nil, ir.Decline(st.platform, "%s: %s waits, writes the program's state, answers a value and may raise, which %s cannot go on from: write the state before the call", waitingCallPos(st.pkg, &ir.CallStmt{Call: at}), at.Func.In(st.pkg).Name, platformOrThis(st.platform))
+	return entries
+}
+
+func componentProps(pkg *ir.Package) map[*ir.Param]bool {
+	out := map[*ir.Param]bool{}
+	for _, c := range pkg.Components {
+		for _, p := range c.Props {
+			if p.Sym != nil {
+				out[p.Sym] = true
+			}
+		}
 	}
-	return entries, nil
+	return out
 }
 
 func wholeBodies(pkg *ir.Package, bodies []*ir.Func) []*ir.Func {
@@ -696,22 +700,26 @@ type offloadState struct {
 	conds    int
 	conts    int
 
-	// bodies is what each function that is split held before it was.
 	owners  map[*ir.Func]ir.Owner
 	answers map[*ir.Func]bool
 	bodies  map[*ir.Func][]ir.Stmt
-	// copies is what thens holds, in the order made.
-	copies []*ir.Func
-	thens  map[*ir.Func]*ir.Func
-	waits  map[*ir.Func]*ir.Func
-	offs   map[*ir.Func]*ir.Func
+	copies  []*ir.Func
+	thens   map[*ir.Func]*ir.Func
+	waits   map[*ir.Func]*ir.Func
+	offs    map[*ir.Func]*ir.Func
+	// onlyOff is each function every caller runs on a goroutine.
+	onlyOff   map[*ir.Func]bool
+	ranOnLoop map[*ir.Func]bool
+	// returns is what the function onLoop is in answers.
+	returns *ir.Type
 
-	state    map[*ir.Var]bool
-	captured map[closureField]*ir.Var
-	// offLoop is each literal a goroutine runs to its end.
-	offLoop []*ir.Func
-	whole   []*ir.Func
-	posts   int
+	workOnLoop bool
+	props      map[*ir.Param]bool
+	state      map[*ir.Var]bool
+	captured   map[closureField]*ir.Var
+	offLoop    []*ir.Func
+	whole      []*ir.Func
+	posts      int
 }
 
 func (st *offloadState) fresh() string {
@@ -750,7 +758,7 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	switch n := block[i].(type) {
 	case *ir.If:
 		if n.Guarded() {
-			return nil, st.declineSplit(n, "a block of its own that catches what it raises")
+			return st.startWhole(out, n, rest, then)
 		}
 		if st.exprWaits(n.Cond) {
 			pre, then, err := st.sharedTail(rest, then)
@@ -808,15 +816,12 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 		}
 		return append(append(out, pre...), &branched), nil
 	case *ir.For:
-		return nil, st.declineSplit(n, "a loop")
+		return st.startWhole(out, n, rest, then)
 	case *ir.LocalVar, *ir.Assign:
 		value := answerOf(n)
 		c, ok := (*value).(*ir.Call)
 		if !ok || !st.isAnswer(c) {
-			pre, lifted, err := st.lift(*value)
-			if err != nil {
-				return nil, err
-			}
+			pre, lifted := (&waitLifter{st: st, is: st.isAnswer}).lift(*value)
 			if len(pre) > 0 {
 				*value = lifted
 				return again(append(pre, n)...)
@@ -878,7 +883,6 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	return append(out, callStmt(AsyncStartIntrinsic, closure(bg))), nil
 }
 
-// flat reports whether the goroutine can run s as it stands.
 func (st *offloadState) flat(s ir.Stmt) bool {
 	if !st.stmtWaits(s) {
 		return false
@@ -890,7 +894,7 @@ func (st *offloadState) flat(s ir.Stmt) bool {
 		}
 		return !slices.ContainsFunc(n.Call.Args, func(a ir.CallArg) bool { return st.exprWaits(a.Value) })
 	case *ir.Assign, *ir.LocalVar:
-		return !st.hasAnswer(*answerOf(n))
+		return !(&waitLifter{is: st.isAnswer}).has(*answerOf(n))
 	}
 	return false
 }
@@ -922,8 +926,6 @@ func (st *offloadState) sharedTail(rest []ir.Stmt, then after) ([]ir.Stmt, after
 	return pre, then, nil
 }
 
-// choose nests a waiting `&&` or `||` as branches: an answer in a local would be
-// two closures' to share, and C's hold one by value.
 func (st *offloadState) choose(n *ir.If, cond ir.Expr, yes, no []ir.Stmt) ([]ir.Stmt, error) {
 	branch := func(cond ir.Expr) []ir.Stmt {
 		b := *n
@@ -999,8 +1001,22 @@ func (st *offloadState) settleArgs(c *ir.Call) []ir.Stmt {
 	return pre
 }
 
-func (st *offloadState) declineSplit(s ir.Stmt, where string) error {
-	return ir.Decline(st.platform, "%s: this call waits inside %s, and %s can go on from an answer only outside one: ask before it, or once for each from a handler of its own", waitingCallPos(st.pkg, s), where, platformOrThis(st.platform))
+// startWhole runs s, whose waits nothing can split, whole on a goroutine, and
+// then what follows it.
+func (st *offloadState) startWhole(out []ir.Stmt, s ir.Stmt, rest []ir.Stmt, then after) ([]ir.Stmt, error) {
+	tail, err := st.transform(rest, then)
+	if err != nil {
+		return nil, err
+	}
+	bg := []ir.Stmt{s}
+	st.runWhole(bg)
+	if !st.workOnLoop {
+		bg = st.onLoop(bg)
+	}
+	if len(tail) > 0 {
+		bg = append(bg, callStmt(AsyncDoIntrinsic, closure(tail)))
+	}
+	return append(out, callStmt(AsyncStartIntrinsic, closure(bg))), nil
 }
 
 func neverEnds(block []ir.Stmt) bool {
@@ -1023,6 +1039,7 @@ func (st *offloadState) split(s ir.Stmt) (bg, post []ir.Stmt, err error) {
 	switch n := s.(type) {
 	case *ir.CallStmt:
 		// Nothing is bound, so nothing crosses.
+		st.onLoopHeard(n.Call)
 		return []ir.Stmt{n}, nil, nil
 	case *ir.LocalVar:
 		// A local declared here is read only by what follows, and what

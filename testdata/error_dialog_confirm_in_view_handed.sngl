@@ -1,0 +1,32 @@
+// A function a view calls that calls what it is handed is refused where the
+// program hands it one that asks anywhere: a function value is followed to all
+// it may hold, not to what one call hands it.
+import dialog "sngl:dialog"
+import ui "sngl:ui"
+
+func plain(what string) string {
+    return what + "!"
+}
+
+func asks(what string) string {
+    if dialog.Alert.confirm(what) {
+        return "yes"
+    }
+    return "no"
+}
+
+func apply(f func(what string) string, what string) string { // ERROR(check) "async expression not allowed in parameterized reactive context"
+    return f(what)
+}
+
+component page ui.node {
+    var said = ""
+
+    ui.text(value=apply(plain, "x")) // ERROR(check) "apply calls the function it is handed, and the program hands it one that calls Alert.confirm"
+    ui.button(text="b", @click { said = apply(asks, "sure?") })
+    ui.text(value=said)
+}
+
+ui.app {
+    page
+}

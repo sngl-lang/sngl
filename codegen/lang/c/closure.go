@@ -207,6 +207,13 @@ func (c *Context) Lambda(n *ir.Lambda) string {
 	for _, p := range n.Func.Params {
 		own[p.Name] = true
 	}
+	hears := func(h *ir.EventHandler) {
+		if h != nil && h.Func != nil {
+			for _, p := range h.Func.Params {
+				own[p.Name] = true
+			}
+		}
+	}
 	var caps []string
 	seen, written := map[string]bool{}, map[string]bool{}
 	ir.Walk(n.Func.Block, func(node ir.Node) error {
@@ -220,6 +227,10 @@ func (c *Context) Lambda(n *ir.Lambda) string {
 			for _, p := range x.Func.Params {
 				own[p.Name] = true
 			}
+		case *ir.Call:
+			hears(x.ErrorHandler)
+		case *ir.If:
+			hears(x.Catch)
 		case *ir.Assign:
 			if id, ok := x.Target.(*ir.Ident); ok {
 				written[id.Name] = true

@@ -36,13 +36,12 @@ sngl generate --platform fyne -o fyne app.sngl
 sngl generate --platform bubbletea -o bubbletea app.sngl
 gobuild ./...
 
-# Such a function writes once it has ended, so one reading what it wrote is
-# declined where a wait is split.
-! sngl generate --platform bubbletea -o out reads.sngl
-stderr 'reads.sngl:20:17: this reads what the function wrote before it'
-! sngl generate --platform gtk4 --language c -o out reads.sngl
-stderr 'reads.sngl:20:17: this reads what the function wrote before it'
+# One reading what it wrote reads what it wrote.
 sngl test --platform=html reads.sngl
+stdout '1 tests, 0 failures'
+sngl test --platform=bubbletea reads.sngl
+stdout '1 tests, 0 failures'
+sngl test --platform=gtk4 reads.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -233,7 +232,7 @@ sha256:19c010cecdde003ceacc447d9ba4c47e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:5c72494475a102a9a4c32374caf9a034
+sha256:088903da9cb26897fdd34d64ee5aa0ec
 {
   "results": [
     {
@@ -258,8 +257,18 @@ sha256:5c72494475a102a9a4c32374caf9a034
     }
   ]
 }
+-- testrun/bubbletea/go/reads.sngl/page/1 --
+sha256:8967c2771c511b8c73316c0fa4113f32
+{
+  "results": [
+    {
+      "Desc": "Literal",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:889fcc08a88746a3cfd3f64f0e5b8a9b
+sha256:e837d2e7da30949b6ca4a6babcdc3f29
 {
   "results": [
     {
@@ -285,10 +294,10 @@ sha256:889fcc08a88746a3cfd3f64f0e5b8a9b
   ]
 }
 -- testrun/gobuild/.../1 --
-sha256:99748b1b94a35f83cf710e1af060d694
+sha256:f408a20ba39882c4228bf5bf5a46f84c
 {}
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:ac9fceb423332749e0d7a5fd9f711784
+sha256:53f9c5f654e62526107e5e3dfc2c275f
 {
   "results": [
     {
@@ -314,7 +323,7 @@ sha256:ac9fceb423332749e0d7a5fd9f711784
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:40f475f30b89b47272e14f3669cf631a
+sha256:405148956ab7ac62874e2fc637d6251d
 {
   "results": [
     {
@@ -335,6 +344,16 @@ sha256:40f475f30b89b47272e14f3669cf631a
     },
     {
       "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/reads.sngl/page/1 --
+sha256:2164facbaecf74ea0ec7222d2417e9ce
+{
+  "results": [
+    {
+      "Desc": "Literal",
       "Passed": true
     }
   ]
@@ -376,7 +395,7 @@ sha256:cb23c881584f903573d925195e206267
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:148866656e7b81c8bf198c34387185ac
+sha256:8e02ed24a45121417b76e262865bec32
 {
   "results": [
     {
@@ -402,7 +421,7 @@ sha256:148866656e7b81c8bf198c34387185ac
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:43588712a274bc85036d14ecec37aa27
+sha256:68b9926f469af6f71ec19e672e3b3f5d
 {
   "results": [
     {

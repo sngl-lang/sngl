@@ -5,8 +5,6 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// answersToSplit is each function that waits, answers a value and writes the
-// program's state, whose writes and the reads after them are the loop's.
 func (st *offloadState) answersToSplit(bodies []*ir.Func) map[*ir.Func]bool {
 	var asking []*ir.Func
 	for _, fn := range bodies {
@@ -28,20 +26,6 @@ func (st *offloadState) isAnswer(e ir.Expr) bool {
 	return ok && !c.Detached && st.answers[c.Func.In(st.pkg)] && !raises(c)
 }
 
-func (st *offloadState) hasAnswer(e ir.Expr) bool {
-	found := false
-	_ = ir.Walk(e, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.Lambda:
-			return ir.SkipDir
-		case *ir.Call:
-			found = found || st.isAnswer(x)
-		}
-		return nil
-	})
-	return found
-}
-
 func answerOf(s ir.Stmt) *ir.Expr {
 	switch n := s.(type) {
 	case *ir.LocalVar:
@@ -52,113 +36,151 @@ func answerOf(s ir.Stmt) *ir.Expr {
 	return nil
 }
 
-// lift binds each call answersToSplit names to a local, and what e evaluates
-// before one.
-func (st *offloadState) lift(e ir.Expr) ([]ir.Stmt, ir.Expr, error) {
-	if !st.hasAnswer(e) {
-		return nil, e, nil
-	}
-	var pre []ir.Stmt
-	bind := func(e ir.Expr) ir.Expr {
-		decl, got := st.bindLocal(e)
-		pre = append(pre, decl)
-		return got
-	}
-	inOrder := func(slots ...*ir.Expr) error {
-		last := -1
-		for i, s := range slots {
-			if *s != nil && st.hasAnswer(*s) {
-				last = i
-			}
+// waitLifter binds each call is names to a local, and what an expression
+// evaluates before one.
+type waitLifter struct {
+	st  *offloadState
+	is  func(ir.Expr) bool
+	pre []ir.Stmt
+}
+
+func (l *waitLifter) has(e ir.Expr) bool {
+	found := false
+	_ = ir.Walk(e, func(n ir.Node) error {
+		if _, ok := n.(*ir.Lambda); ok {
+			return ir.SkipDir
 		}
-		for i, s := range slots {
-			if *s == nil {
-				continue
-			}
-			p, v, err := st.lift(*s)
-			if err != nil {
-				return err
-			}
-			pre = append(pre, p...)
-			if i < last && !isConstLeaf(v) && !isInstanceArg(v.ExprType()) {
-				v = bind(v)
-			}
-			*s = v
+		if e, ok := n.(ir.Expr); ok {
+			found = found || l.is(e)
 		}
 		return nil
-	}
-	chosen := func(first ir.Expr, when func(got ir.Expr) ir.Expr, other ir.Expr) (ir.Expr, error) {
-		got := bind(first)
-		p, v, err := st.lift(other)
-		if err != nil {
-			return nil, err
-		}
-		pre = append(pre, &ir.If{Cond: when(got), Body: append(p, &ir.Assign{Target: got, Value: v})})
-		return got, nil
-	}
+	})
+	return found
+}
 
-	var err error
+func (l *waitLifter) lift(e ir.Expr) ([]ir.Stmt, ir.Expr) {
+	in := &waitLifter{st: l.st, is: l.is}
+	e = in.expr(e)
+	return in.pre, e
+}
+
+func (l *waitLifter) operands(slots ...*ir.Expr) []ir.Stmt {
+	in := &waitLifter{st: l.st, is: l.is}
+	in.inOrder(slots...)
+	return in.pre
+}
+
+func (l *waitLifter) bind(e ir.Expr) ir.Expr {
+	decl, got := l.st.bindLocal(e)
+	l.pre = append(l.pre, decl)
+	return got
+}
+
+func (l *waitLifter) inOrder(slots ...*ir.Expr) {
+	last := -1
+	for i, s := range slots {
+		if *s != nil && l.has(*s) {
+			last = i
+		}
+	}
+	for i, s := range slots {
+		if *s == nil {
+			continue
+		}
+		v := l.expr(*s)
+		if i < last && !isConstLeaf(v) && !isInstanceArg(v.ExprType()) {
+			v = l.bind(v)
+		}
+		*s = v
+	}
+}
+
+// choose is got, which one of the two then holds.
+func (l *waitLifter) choose(got, cond, yes, no ir.Expr) ir.Expr {
+	arm := func(e ir.Expr) []ir.Stmt {
+		if e == nil {
+			return nil
+		}
+		pre, v := l.lift(e)
+		return append(pre, &ir.Assign{Target: got, Value: v})
+	}
+	l.pre = append(l.pre, &ir.If{Cond: cond, Body: arm(yes), Else: arm(no)})
+	return got
+}
+
+func (l *waitLifter) expr(e ir.Expr) ir.Expr {
+	if !l.has(e) {
+		return e
+	}
 	switch x := e.(type) {
 	case *ir.Call:
 		slots := []*ir.Expr{&x.Receiver, &x.Callee}
+		if _, literal := x.Callee.(*ir.Lambda); literal {
+			slots = slots[:1]
+		}
 		for i := range x.Args {
 			slots = append(slots, &x.Args[i].Value)
 		}
-		if err = inOrder(slots...); err == nil && st.isAnswer(x) {
-			e = bind(x)
+		l.inOrder(slots...)
+		if l.is(x) {
+			return l.bind(x)
 		}
 	case *ir.Binary:
-		if x.Op == ast.BinAnd || x.Op == ast.BinOr {
-			var p []ir.Stmt
-			p, x.Left, err = st.lift(x.Left)
-			pre = append(pre, p...)
-			if err != nil || !st.hasAnswer(x.Right) {
-				break
-			}
-			e, err = chosen(x.Left, func(got ir.Expr) ir.Expr {
-				if x.Op == ast.BinAnd {
-					return got
-				}
-				return &ir.Unary{Op: ast.UnaryNot, Operand: got, Type: ir.TypBool}
-			}, x.Right)
+		if x.Op != ast.BinAnd && x.Op != ast.BinOr || !l.has(x.Right) {
+			l.inOrder(&x.Left, &x.Right)
 			break
 		}
-		err = inOrder(&x.Left, &x.Right)
+		got := l.bind(l.expr(x.Left))
+		if x.Op == ast.BinAnd {
+			return l.choose(got, got, x.Right, nil)
+		}
+		return l.choose(got, &ir.Unary{Op: ast.UnaryNot, Operand: got, Type: ir.TypBool}, x.Right, nil)
+	case *ir.Ternary:
+		x.Cond = l.expr(x.Cond)
+		if !l.has(x.Then) && !l.has(x.Else) {
+			break
+		}
+		decl, got := l.st.bindLocal(x)
+		decl.(*ir.LocalVar).Init = nil
+		l.pre = append(l.pre, decl)
+		return l.choose(got, x.Cond, x.Then, x.Else)
+	case *ir.MatchExpr:
+		if x.Subject != nil && !isConstLeaf(x.Subject) {
+			x.Subject = l.bind(l.expr(x.Subject))
+		}
+		return l.expr(x.TernaryChain())
 	case *ir.Unary:
-		err = inOrder(&x.Operand)
+		l.inOrder(&x.Operand)
 	case *ir.Conversion:
-		err = inOrder(&x.Operand)
+		l.inOrder(&x.Operand)
 	case *ir.CConvert:
-		err = inOrder(&x.Operand)
+		l.inOrder(&x.Operand)
 	case *ir.Select:
-		err = inOrder(&x.Operand)
+		l.inOrder(&x.Operand)
 	case *ir.Spread:
-		err = inOrder(&x.Operand)
+		l.inOrder(&x.Operand)
 	case *ir.Index:
-		err = inOrder(&x.Operand, &x.Idx)
+		l.inOrder(&x.Operand, &x.Idx)
 	case *ir.ListLit:
 		var slots []*ir.Expr
 		for i := range x.Elems {
 			slots = append(slots, &x.Elems[i])
 		}
-		err = inOrder(slots...)
+		l.inOrder(slots...)
 	case *ir.StructLit:
 		var slots []*ir.Expr
 		for i := range x.Fields {
 			slots = append(slots, &x.Fields[i].Value)
 		}
-		err = inOrder(slots...)
+		l.inOrder(slots...)
 	case *ir.MapLitIR:
 		var slots []*ir.Expr
 		for i := range x.Entries {
 			slots = append(slots, &x.Entries[i].Key, &x.Entries[i].Value)
 		}
-		err = inOrder(slots...)
-	default:
-		s := &ir.LocalVar{Init: e}
-		return nil, nil, ir.Decline(st.platform, "%s: this call waits and writes the program's state inside an expression %s cannot go on from: bind what it answers to a var first", waitingCallPos(st.pkg, s), platformOrThis(st.platform))
+		l.inOrder(slots...)
 	}
-	return pre, e, err
+	return e
 }
 
 func (st *offloadState) answerCall(s ir.Stmt, c *ir.Call, rest []ir.Stmt, then after) ([]ir.Stmt, error) {

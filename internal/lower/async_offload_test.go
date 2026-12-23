@@ -150,11 +150,16 @@ func TestABlockingCallInABranchHoldsWhatFollowsIt(t *testing.T) {
 	intrinsicClosure(pkg, t, branch.Body[0], AsyncStartIntrinsic)
 }
 
-func TestABlockingCallInALoopIsDeclined(t *testing.T) {
+func TestABlockingCallInALoopRunsTheLoopWhole(t *testing.T) {
 	pkg, h := blockingHandlerPkg()
 	h.Block = []ir.Stmt{&ir.For{Body: []ir.Stmt{h.Block[1]}}}
-	err := applyAsyncOffload(pkg, withAsyncPost("asyncCalls"), Options{Platform: "fyne"})
-	if !ir.IsDeclined(err) || !strings.Contains(err.Error(), "waits inside a loop") {
-		t.Fatalf("got %v, want the target declining the loop", err)
+	if err := applyAsyncOffload(pkg, withAsyncPost("asyncCalls"), Options{Platform: "fyne"}); err != nil {
+		t.Fatal(err)
 	}
+	work := intrinsicClosure(pkg, t, h.Block[0], AsyncStartIntrinsic)
+	loop, ok := work[0].(*ir.For)
+	if !ok || len(work) != 1 {
+		t.Fatalf("the goroutine runs %#v, want the loop alone", work)
+	}
+	intrinsicClosure(pkg, t, loop.Body[len(loop.Body)-1], AsyncRunIntrinsic)
 }

@@ -40,6 +40,7 @@ func init() {
 		}
 		return golang.PostFunc + "(" + tr(args[0]) + ")", nil
 	})
+	golang.RegisterRun("bubbletea", golang.PostFunc)
 	codegen.RegisterPlatformLangIntrinsic("bubbletea", "go", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return questionsVar + ".Ask(" + golang.PostFunc + ", " + tr(args[0]) + ")", []string{tuiImportPath}
 	})
@@ -65,7 +66,7 @@ func usesPosts(pkg *ir.Package) bool {
 	visit = func(node ir.Node) error {
 		switch n := node.(type) {
 		case *ir.Call:
-			if n.Func.In(pkg) != nil && (n.Func.In(pkg).Intrinsic == lower.AsyncDoIntrinsic || n.Func.In(pkg).Intrinsic == ir.TestWaitID) {
+			if lower.IsPost(n.Func.In(pkg)) || n.Func.In(pkg) != nil && n.Func.In(pkg).Intrinsic == ir.TestWaitID {
 				found = true
 				return ir.SkipAll
 			}
