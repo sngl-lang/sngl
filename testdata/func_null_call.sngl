@@ -1,32 +1,65 @@
-// A function value holding null is called to no effect, and gives the zero
-// value of its result type.
+// Null given for a function is one that does nothing: calling it has no effect
+// and gives the zero value of its result type, and it is a function all the
+// same, so an option holding it is not null.
 import test "sngl:test"
 import ui "sngl:ui"
+
+struct hooks {
+    done func()
+    size func(n int) int
+}
+
+func missing[T any](x T) bool {
+    return x == null
+}
 
 component main ui.node {
     var log = ""
     var tell func(n int) = null
     var twice func(n int) int = null
+    var held option[func(n int)] = null
+    var made = hooks{}
+    var size = 9
+    var gone = "unasked"
 
-    ui.text #state(value=tell == null ? "null" : "set")
+    ui.text #state(value=held == null ? "null" : "set")
+    ui.text #doubled(value="{twice(4)}")
+    ui.text #sized(value="{size} {gone}")
+    ui.button #call(text="call", @click { tell(3) })
+    ui.button #hold(text="hold", @click { held = tell })
+    ui.button #drop(text="drop", @click { held = null })
+    ui.button #field(text="field", @click {
+        made.done()
+        size = made.size(3)
+        gone = "{missing(tell)}"
+    })
     ui.button #set(text="set", @click {
         tell = func(n int) { log = "v{n}" }
         twice = func(n int) => n * 2
     })
-    ui.text #doubled(value="{twice(4)}")
-    ui.button #call(text="call", @click { tell(3) })
 }
 
 func testCallsNull(t test.Test, c main) {
-    t.assert(c.state.value == "null")
     c.call.click()
     t.assert(c.log == "")
     t.assert(c.doubled.value == "0")
     c.set.click()
-    t.assert(c.state.value == "set")
     c.call.click()
     t.assert(c.log == "v3")
     t.assert(c.doubled.value == "8")
+}
+
+func testAnOptionHoldsIt(t test.Test, c main) {
+    t.assert(c.state.value == "null")
+    c.hold.click()
+    t.assert(c.state.value == "set")
+    c.drop.click()
+    t.assert(c.state.value == "null")
+}
+
+func testFieldLeftOut(t test.Test, c main) {
+    c.field.click()
+    t.assert(c.sized.value == "0 false")
 }
 
 ui.app {

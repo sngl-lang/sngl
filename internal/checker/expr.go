@@ -559,7 +559,7 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 			return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 		}
 		if c.currentComponent != nil && c.currentComponent.EventNamed(x.Name) != nil {
-			c.error(x.Pos, "%s is an event, which is not a value: call it, compare it with null, or give it where a function is taken", x.Name)
+			c.error(x.Pos, "%s is an event, which is not a value: call it, or give it where a function is taken", x.Name)
 			return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 		}
 		c.error(x.Pos, "undefined: %s%s%s%s", x.Name, c.captureHint(x.Name), c.stdlibHint(x.Name), c.staticThisHint(x.Name))
@@ -772,6 +772,19 @@ func comparableEq(left, right *ir.Type) bool {
 	return false
 }
 
+// funcAgainstNull is the function type of a comparison of a function with
+// null, or nil. A null written for a function is one that does nothing, so no
+// target can tell the two apart.
+func funcAgainstNull(left, right *ir.Type) *ir.Type {
+	switch {
+	case left.Kind == ir.TypeFunc && right.Kind == ir.TypeNull:
+		return left
+	case left.Kind == ir.TypeNull && right.Kind == ir.TypeFunc:
+		return right
+	}
+	return nil
+}
+
 // refuseUnwritableReceiver reports a call handing recv to p, a `ref`
 // receiver, where recv is no place: the call hands it as `&recv` would, and
 // `&` takes no const or call result, whose write would land nowhere.
@@ -841,41 +854,7 @@ func bareTypeParam(p *ir.Param) bool {
 	return p.Type != nil && p.Type.Kind == ir.TypeTypeParam
 }
 
-// eventNullTest is `change == null` in the body of the component declaring
-// the event change: whether the call site gave it a function
-// (ir.NullTestedEvent). An event is no value besides, so a comparison with
-// anything else is not one.
-func (c *checker) eventNullTest(x *ast.BinaryExpr) ir.Expr {
-	if x.Op != ast.BinEq && x.Op != ast.BinNeq || c.currentComponent == nil {
-		return nil
-	}
-	named := func(e ast.Expr) *ir.Prop {
-		if id, ok := e.(*ast.IdentExpr); ok && c.bareMember(e) {
-			return c.currentComponent.EventNamed(id.Name)
-		}
-		return nil
-	}
-	name, null := x.Left, x.Right
-	evt := named(name)
-	if evt == nil {
-		name, null = null, name
-		evt = named(name)
-	}
-	if id, ok := null.(*ast.IdentExpr); evt == nil || !ok || id.Name != "null" {
-		return nil
-	}
-	lit := c.checkExpr(null)
-	if t := exprType(lit); t == nil || t.Kind != ir.TypeNull {
-		return nil
-	}
-	event := &ir.Ident{AST: name.(*ast.IdentExpr), Type: evt.Type, Name: evt.Name, Sym: ir.SymRef(propParam(evt))}
-	return &ir.Binary{AST: x, Type: TypBool, Op: x.Op, Left: event, Right: lit}
-}
-
 func (c *checker) inferBinary(x *ast.BinaryExpr) ir.Expr {
-	if test := c.eventNullTest(x); test != nil {
-		return test
-	}
 	if (x.Op == ast.BinEq || x.Op == ast.BinNeq) && c.bareMember(x.Left) && !c.bareMember(x.Right) {
 		rightExpr := c.checkExpr(x.Right)
 		leftExpected := c.expected
@@ -1010,7 +989,9 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 		}
 		typ = TypBool
 	case ast.BinEq, ast.BinNeq:
-		if !skip && !comparableEq(left, right) {
+		if fn := funcAgainstNull(left, right); fn != nil {
+			c.error(x.Pos, "a function is not compared with null, which stands for one that does nothing: declare it option[%s] to ask whether there is one", fn)
+		} else if !skip && !comparableEq(left, right) {
 			c.error(x.Pos, "operator %s not defined for %s and %s", x.Op, left, right)
 		} else if !skip {
 			c.refuseIncomparableEnum(x.Pos, left, right)
@@ -5762,10 +5743,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) (props
 				}
 				seen[arg.Name] = arg.NamePos
 				if h := c.handlerByName(comp, comp.EventNamed(arg.Name), arg); h != nil {
-					given := ir.Handle(arg.Name, h)
-					_, literal := arg.Value.(*ast.LambdaExpr)
-					given.ByName = !literal
-					handlers = append(handlers, given)
+					handlers = append(handlers, ir.Handle(arg.Name, h))
 				}
 				continue
 			}

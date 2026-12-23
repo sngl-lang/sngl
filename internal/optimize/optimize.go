@@ -331,11 +331,6 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	}); err != nil {
 		return err
 	}
-	// Whether an event was given is a prop from here on, before anything
-	// inlines the body that asks.
-	if err := lower.EventNulls(pkg, reach); err != nil {
-		return err
-	}
 	// A record an intrinsic reads by field name is the map its runtime takes,
 	// converted before the shake so its struct is declared by no target.
 	if err := lower.RecordArgs(pkg); err != nil {
