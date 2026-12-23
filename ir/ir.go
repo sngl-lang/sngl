@@ -242,9 +242,8 @@ type Package struct {
 	// passComponentProps, whose setter is the one write it gets.
 	PropReports map[*Param][]PropReport `json:"-"`
 
-	// HeldProps are the two-way props a composable keeps a cell for, since
-	// one of its bodies may read the prop after writing it and a parameter
-	// holds the old value until the next composition.
+	// HeldProps are the two-way props a composable reads live from its
+	// caller, a parameter being stale until the next composition.
 	HeldProps map[*Param]bool `json:"-"`
 
 	// RecordPicks are the calls in a test that fire an event on a record a

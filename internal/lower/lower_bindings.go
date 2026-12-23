@@ -48,8 +48,37 @@ var passInstancePlaces = pass{
 				}
 			}
 		}
+		holdForwarded(pkg)
 		return nil
 	},
+}
+
+// holdForwarded holds each two-way prop a call site binds to a held one, whose
+// live value is read through it.
+func holdForwarded(pkg *ir.Package) {
+	for grown := len(pkg.HeldProps) > 0; grown; {
+		grown = false
+		for _, c := range pkg.Components {
+			_ = ir.Walk(c.Stmts, func(n ir.Node) error {
+				inst, ok := n.(*ir.NodeInst)
+				if !ok || inst.Component.In(pkg) == nil {
+					return nil
+				}
+				for _, a := range inst.Props {
+					p := findBidiProp(inst.Component.In(pkg), a.Name)
+					if p == nil || !pkg.HeldProps[p.Sym] {
+						continue
+					}
+					for _, own := range c.Props {
+						if own.Bidirectional && !pkg.HeldProps[own.Sym] && (propRef{pkg: pkg, name: own.Name, sym: own.Sym}).is(placeRoot(a.Value)) {
+							pkg.HeldProps[own.Sym], grown = true, true
+						}
+					}
+				}
+				return nil
+			})
+		}
+	}
 }
 
 func goRecord(pkg *ir.Package, t *ir.Type) bool {
@@ -268,6 +297,9 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 				at = outer
 			}
 			out = append(out, rewriteStmtPropMutation(s, walk))
+			if prop.writtenByCaller(s) {
+				wrote = nil
+			}
 		}
 		return out
 	}
@@ -403,6 +435,9 @@ type propRef struct {
 	pkg  *ir.Package
 	name string
 	sym  *ir.Param
+	// siblings are the component's other two-way props, any of which may be
+	// bound to the same place.
+	siblings []propRef
 	// writers and readers include what a func does through one it calls.
 	writers, readers map[*ir.Func]bool
 	// valueWrites and valueReads say a call of a func value may.
@@ -422,6 +457,11 @@ func (p propRef) is(e ir.Expr) bool {
 
 func (p *propRef) callees(comp *ir.Component) {
 	p.writers, p.readers = map[*ir.Func]bool{}, map[*ir.Func]bool{}
+	for _, o := range comp.Props {
+		if o.Bidirectional && o.Name != p.name {
+			p.siblings = append(p.siblings, propRef{pkg: p.pkg, name: o.Name, sym: o.Sym})
+		}
+	}
 	for grown := true; grown; {
 		grown = false
 		mark := func(done *bool, does bool) {
@@ -477,6 +517,18 @@ func (p propRef) written(n ir.Node) bool {
 	return place != nil && p.is(placeRoot(place))
 }
 
+// writtenByCaller reports whether n hands control to the caller, or writes a
+// place the caller may have bound the prop to as well.
+func (p propRef) writtenByCaller(n ir.Node) bool {
+	if e, ok := n.(*ir.Emit); ok {
+		return e.Name != p.name
+	}
+	if cs, ok := n.(*ir.CallStmt); ok {
+		n = cs.Call
+	}
+	return slices.ContainsFunc(p.siblings, func(o propRef) bool { return o.written(n) })
+}
+
 func (p propRef) writes(n ir.Node) bool {
 	switch x := n.(type) {
 	case *ir.Call:
@@ -492,7 +544,7 @@ func (p propRef) writes(n ir.Node) bool {
 			return true
 		}
 	}
-	return p.written(n)
+	return p.written(n) || p.writtenByCaller(n)
 }
 
 func (p propRef) reads(n ir.Node) bool {

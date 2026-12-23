@@ -556,7 +556,9 @@ is what the next one reads. passPropBindings holds a written value in a local
 for the reads after it all the same, which a control given a one-way value
 needs, and a statement that may itself write the prop ends that: a write in a
 block it holds, a call of a function of the component that writes one or of a
-func value that may, a wait (`writtenUnder`). A closure never reads the local,
+func value that may, a wait (`writtenUnder`), and an event or a write of another
+two-way prop, whose handler or binding may reach the same place
+(`writtenByCaller`). A closure never reads the local,
 since it may run after a later write. Carried past those, a push after a call of
 `addOne` lost what `addOne` pushed, and a push under an `if` changed the local
 alone. C lifts a lambda out of the component before passInstancePlaces, so
@@ -564,9 +566,12 @@ there the places one writes are reported with the bindings.
 
 On android the parameter holds the old value until the next composition, so a
 composable one of whose bodies may read the prop after writing it
-(`readAfterWrite`, noted in `Package.HeldProps`) shadows the parameter with a
-`mutableStateOf` cell, set from it at each composition, and its write-back with
-one that writes the cell first (`emitHeldProps`). Kotlin's generator rebuilds a
+(`readAfterWrite`, noted in `Package.HeldProps`) is handed a lambda reading the
+bound place beside the value, and shadows the parameter with a `derivedStateOf`
+over it (`emitHeldProps`). A prop the caller binds to one of its own two-way
+props has that one read live too (`holdForwarded`). A copy whose place its
+caller has just removed reads the value it was composed with. A cell of the
+composable's own, which this was at first, missed what the caller wrote. Kotlin's generator rebuilds a
 `go:` record to write a field and reports a prop's, so one of those takes the
 copy only where the block reads the prop again
 (`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
