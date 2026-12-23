@@ -2307,6 +2307,18 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 		// handle names, where its props and the cells of its unbound two-way
 		// props are: `details.open()` writes the window's own `visible`.
 		if m, ok := recv.(map[string]any); ok {
+	if def := ir.LookupIntrinsic(call.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver && len(call.Args) > 0 {
+		place, err := env.settledPlace(call.Args[0].Value)
+		if err != nil {
+			return nil, err
+		}
+		if place != call.Args[0].Value {
+			cp := *call
+			cp.Args = slices.Clone(call.Args)
+			cp.Args[0].Value = place
+			call = &cp
+		}
+	}
 			inst, _ := m["__inst"].(*ir.NodeInst)
 			if ce, ok := m["__compEnv"].(*Env); ok && ce != nil && inst != nil && inst.Component.Raw != nil && slices.Contains(inst.Component.Raw.Funcs, call.Func.Raw) {
 				return ce.callUserFuncArgValues(call.Func.Raw, call.Args[1:], rest)

@@ -94,6 +94,7 @@ var passes = []pass{
 	passComputed,
 	passLambda,
 	passNoListLambdas,
+	passPlaceOnce,
 	passToggle,
 	passUnprovidedContext,
 	// Before passContext: a compile-time context folds and specializes rather

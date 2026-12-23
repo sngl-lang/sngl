@@ -28,7 +28,7 @@ func (st *offloadState) onLoop(block []ir.Stmt) []ir.Stmt {
 	}
 	for len(block) > 0 {
 		s := block[0]
-		if !st.leavesLoop(s) {
+		if !st.stmtWaits(s) {
 			held, block = append(held, s), block[1:]
 			continue
 		}
@@ -41,13 +41,6 @@ func (st *offloadState) onLoop(block []ir.Stmt) []ir.Stmt {
 	}
 	flush(nil)
 	return out
-}
-
-func (st *offloadState) leavesLoop(s ir.Stmt) bool {
-	if n, ok := s.(*ir.If); ok && n.Guarded() && (n.Catch != nil && n.Catch.Func != nil && st.blockWaits(n.Catch.Func.Block) || st.blockWaits(n.Finally)) {
-		return true
-	}
-	return st.stmtWaits(s)
 }
 
 // settle is what s becomes once all it reads of the program is bound ahead of
@@ -69,6 +62,9 @@ func (st *offloadState) settle(s ir.Stmt) ([]ir.Stmt, bool) {
 		pre, v := l.lift(*e)
 		*e = v
 		return pre
+	if heard := st.hearAfter(s); heard != nil {
+		return heard, true
+	}
 	}
 	with := func(pre []ir.Stmt) ([]ir.Stmt, bool) { return append(pre, s), len(pre) > 0 }
 	switch n := s.(type) {

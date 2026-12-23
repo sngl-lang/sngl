@@ -352,6 +352,53 @@ func (env *Env) placeHeld(e ir.Expr) (any, error) {
 	return env.Eval(e)
 }
 
+// settledPlace is e, a place about to be written, with each index on the way
+// evaluated where evaluating it again could answer something else, or ask the
+// user again: a write reads its target more than once.
+func (env *Env) settledPlace(e ir.Expr) (ir.Expr, error) {
+	switch x := e.(type) {
+	case *ir.Select:
+		on, err := env.settledPlace(x.Operand)
+		if err != nil || on == x.Operand {
+			return e, err
+		}
+		cp := *x
+		cp.Operand = on
+		return &cp, nil
+	case *ir.Index:
+		on, err := env.settledPlace(x.Operand)
+		if err != nil {
+			return nil, err
+		}
+		if !ir.ExprWaits(x.Idx, func(*ir.Call) bool { return true }) {
+			if on == x.Operand {
+				return e, nil
+			}
+			cp := *x
+			cp.Operand = on
+			return &cp, nil
+		}
+		v, err := env.Eval(x.Idx)
+		if err != nil {
+			return nil, err
+		}
+		l := env.writes()
+		at := l.indexes[x]
+		if at == nil {
+			at = &ir.Var{Name: "index", Type: x.Idx.ExprType(), Synthesized: true}
+			if l.indexes == nil {
+				l.indexes = map[*ir.Index]*ir.Var{}
+			}
+			l.indexes[x] = at
+		}
+		env.Set(at, v)
+		cp := *x
+		cp.Operand, cp.Idx = on, &ir.Ident{Name: at.Name, Type: at.Type, Sym: ir.SymRef(at)}
+		return &cp, nil
+	}
+	return e, nil
+}
+
 func throughIndex(e ir.Expr) bool {
 	for {
 		switch x := e.(type) {
@@ -371,7 +418,11 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		return err
 	}
 	val = copyOf(val, s.Value.ExprType())
-	switch target := s.Target.(type) {
+	place, err := env.settledPlace(s.Target)
+	if err != nil {
+		return err
+	}
+	switch target := place.(type) {
 	case *ir.Ident:
 		owner := env.findVarOwner(target.Sym.Raw)
 		if owner == nil {
@@ -480,7 +531,11 @@ func (env *Env) execAssign(s *ir.Assign) error {
 }
 
 func (env *Env) execToggle(s *ir.Toggle) error {
-	switch target := s.Target.(type) {
+	place, err := env.settledPlace(s.Target)
+	if err != nil {
+		return err
+	}
+	switch target := place.(type) {
 	case *ir.Ident:
 		owner := env.findVarOwner(target.Sym.Raw)
 		if owner == nil {

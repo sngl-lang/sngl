@@ -1,0 +1,218 @@
+# A program on its own loop under the race detector, each question answered by
+# a key pressed while it is up. `sngl test` answers without leaving the loop,
+# so it can show neither a wait that freezes the program nor a write made off
+# the loop.
+
+exec sh -c 'root="${SNGL_HOST_GO_MOD%/go.mod}"; sed "s|^module .*|module example.com/app|" "$root/go.mod" > go.mod; printf "\nrequire duckfam.us/sngl v0.0.0\n\nreplace duckfam.us/sngl => %s\n" "$root" >> go.mod; cp "$root/go.sum" go.sum'
+sngl generate --platform bubbletea -o app app.sngl
+cp drive.go app/drive_test.go
+gotest ./app
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import ui "sngl:ui"
+
+struct row {
+    id int
+    on bool
+}
+
+component line(r row, @gone(id int)) ui.node {
+    var hits = 0
+
+    ui.button(text="{r.id} {hits}", @click {
+        hits += dialog.Alert.confirm("row") ? 1 : 0
+        gone(r.id)
+        hits += 1
+    })
+}
+
+component page ui.node {
+    var votes map[string, int] = {}
+    var rows list[row] = [{id=1}, {id=2}]
+    var xs list[string] = []
+    var n = 0
+    var log = ""
+    var done = 0
+
+    func yes(what string) => dialog.Alert.confirm(what) ? "yes" : "no"
+
+    func with(f func()) {
+        f()
+    }
+
+    func save() {
+        with(func() {
+            n += 1
+            log = yes("save")
+            n += 1
+        })
+    }
+
+    func maybe(stop bool) {
+        for var i = [0, 1, 2] {
+            log += yes("maybe")
+            if stop && i == 1 {
+                return
+            }
+            n += 1
+        }
+        log += "end"
+    }
+
+    func fail() {
+        n += 1
+        error.raise("bad", "fail")
+    }
+
+    var stored func() = func() {
+        n += 1
+        log += yes("stored")
+        n += 1
+    }
+
+    effect(@mount {
+        votes["mounted " + yes("mount")] += 1
+        done += 1
+    })
+    ui.button(text="target", @click {
+        votes[yes("target")] += 1
+        rows[dialog.Alert.confirm("toggle") ? 1 : 0].on!!
+        done += 1
+    })
+    ui.button(text="stored", @click {
+        stored()
+        n += 10
+        done += 1
+    })
+    ui.button(text="then", @click {
+        save()
+        n += 100
+        done += 1
+    })
+    ui.button(text="loop", @click {
+        for var i = [0, 1, 2] {
+            xs.push(yes("push") + string(i))
+            n += 1
+        }
+        done += 1
+    })
+    ui.button(text="return", @click {
+        maybe(true)
+        maybe(false)
+        done += 1
+    })
+    ui.button(text="caught", @click {
+        fail(@error(e) {
+            n += 1
+            log += yes("caught") + e.message
+        })
+        done += 1
+    })
+    for var r = rows {
+        line(r=r, @gone(id) {
+            rows.remove(0)
+            n += id
+            done += 1
+        })
+    }
+    ui.text(value="{votes["yes"]} {rows.length()} {xs.length()} {n} {log}")
+}
+
+ui.app {
+    page
+}
+-- drive.go --
+package main
+
+import (
+	"io"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+)
+
+// TestReal drives the program a build runs: its own loop, with each question
+// answered by a key pressed while it is up.
+func TestReal(t *testing.T) {
+	m := New()
+	in, _ := io.Pipe()
+	p := tea.NewProgram(m, tea.WithInput(in), tea.WithOutput(io.Discard), tea.WithWindowSize(80, 24))
+	ended := make(chan error, 1)
+	go func() { _, err := p.Run(); ended <- err }()
+
+	// onLoop is f run where Update runs, which owns the state.
+	onLoop := func(f func()) {
+		t.Helper()
+		ran := make(chan struct{})
+		go __snglPost(func() { f(); close(ran) })
+		select {
+		case <-ran:
+		case <-time.After(20 * time.Second):
+			t.Fatal("the program froze")
+		}
+	}
+	until := func(what string, cond func() bool) {
+		t.Helper()
+		for end := time.Now().Add(20 * time.Second); ; {
+			var ok bool
+			onLoop(func() { ok = cond() })
+			if ok {
+				return
+			}
+			if time.Now().After(end) {
+				t.Fatalf("%s: never finished", what)
+			}
+			time.Sleep(time.Millisecond)
+		}
+	}
+	asking := func() bool { return __snglQuestions.Draw("", 80, 24) != "" }
+	did := 0
+	answered := func(what string, check func() bool) {
+		t.Helper()
+		did++
+		until(what, func() bool {
+			if asking() {
+				go p.Send(tea.KeyPressMsg{Code: 'y', Text: "y"})
+			}
+			return m.done__inst0 == did
+		})
+		onLoop(func() {
+			if !check() {
+				t.Errorf("%s: votes %v rows %v xs %q n %d log %q", what, m.votes__inst0, m.rows__inst0, m.xs__inst0, m.n__inst0, m.log__inst0)
+			}
+			m.n__inst0, m.log__inst0 = 0, ""
+		})
+	}
+	press := func(slot int) {
+		onLoop(func() { m.__focusID = slot })
+		go p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
+	}
+
+	answered("mount", func() bool { return m.votes__inst0["mounted yes"] == 1 })
+	press(0)
+	answered("target", func() bool { return m.votes__inst0["yes"] == 1 && m.rows__inst0[1].On })
+	press(1)
+	answered("stored", func() bool { return m.n__inst0 == 12 && m.log__inst0 == "yes" })
+	press(2)
+	answered("then", func() bool { return m.n__inst0 == 102 && m.log__inst0 == "yes" })
+	press(3)
+	answered("loop", func() bool { return len(m.xs__inst0) == 3 && m.xs__inst0[2] == "yes2" && m.n__inst0 == 3 })
+	press(4)
+	answered("return", func() bool { return m.n__inst0 == 4 && m.log__inst0 == "yesyesyesyesyesend" })
+	press(5)
+	answered("caught", func() bool { return m.n__inst0 == 2 && m.log__inst0 == "yesbad" })
+	press(6)
+	until("row asks", asking)
+	onLoop(func() { m.rows__inst0 = m.rows__inst0[1:] })
+	answered("row removed", func() bool { return len(m.rows__inst0) == 0 && m.n__inst0 == 1 })
+
+	p.Quit()
+	if err := <-ended; err != nil {
+		t.Fatal(err)
+	}
+}
+-- testrun/gotest/app/1 --
+sha256:b0e70c8723f12e7e1c725f57fe0e667f
+{}

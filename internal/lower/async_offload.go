@@ -758,6 +758,9 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	rest := block[i+1:]
 	again := func(stmts ...ir.Stmt) ([]ir.Stmt, error) {
 		tail, err := st.transform(append(stmts, rest...), then)
+	if heard := st.hearAfter(block[i]); heard != nil {
+		return again(heard...)
+	}
 		return append(out, tail...), err
 	}
 	switch n := block[i].(type) {
@@ -1006,8 +1009,64 @@ func (st *offloadState) settleArgs(c *ir.Call) []ir.Stmt {
 	return pre
 }
 
-// startWhole runs s, whose waits nothing can split, whole on a goroutine, and
-// then what follows it.
+// hearAfter is s with the error handler of the call it makes, where that
+// handler waits, run after the call rather than by it. Nil where none does.
+func (st *offloadState) hearAfter(s ir.Stmt) []ir.Stmt {
+	var c *ir.Call
+	if n, ok := s.(*ir.CallStmt); ok {
+		c = n.Call
+	} else if v := answerOf(s); v != nil {
+		c, _ = (*v).(*ir.Call)
+	}
+	if c == nil || c.ErrorMode != ir.ErrorPerCall || c.ErrorHandler == nil || c.ErrorHandler.Func == nil || !st.blockWaits(c.ErrorHandler.Func.Block) {
+		return nil
+	}
+	h := *c.ErrorHandler
+	fn := *h.Func
+	h.Func, c.ErrorHandler = &fn, &h
+	body := fn.Block
+	decl, raised := st.bindLocal(&ir.Literal{Type: ir.TypBool, Value: "false"})
+	pre := []ir.Stmt{decl}
+	fn.Block = []ir.Stmt{&ir.Assign{Target: raised, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}}}
+	keep := func(e ir.Expr) ir.Expr {
+		kept, got := st.bindLocal(e)
+		kept.(*ir.LocalVar).Init = nil
+		pre = append(pre, kept)
+		fn.Block = append(fn.Block, &ir.Assign{Target: got, Value: e})
+		return got
+	}
+	// A field at a time: a local of type error has no type in Go, and no zero
+	// in C.
+	fields, whole := map[string]ir.Expr{}, map[ir.Symbol]ir.Expr{}
+	caught := func(e ir.Expr) ir.Symbol {
+		if id, ok := e.(*ir.Ident); ok {
+			if p, ok := id.Sym.In(st.pkg).(*ir.Param); ok && slices.Contains(fn.Params, p) {
+				return p
+			}
+		}
+		return nil
+	}
+	_ = ir.RewriteExprs(body, func(e ir.Expr) (ir.Expr, error) {
+		if x, ok := e.(*ir.Select); ok && caught(x.Operand) != nil {
+			if fields[x.Field] == nil {
+				fields[x.Field] = keep(x)
+			}
+			return fields[x.Field], nil
+		}
+		if p := caught(e); p != nil {
+			if whole[p] == nil {
+				whole[p] = keep(e)
+			}
+			return whole[p], nil
+		}
+		return e, nil
+	})
+	if ir.BlockReturns(body) {
+		body = []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Callee: &ir.Lambda{Type: thunkType(), Func: &ir.Func{Block: body, Return: ir.TypVoid, IsAsync: true}}, Type: ir.TypVoid}}}
+	}
+	return append(pre, s, &ir.If{Cond: raised, Body: body})
+}
+
 func (st *offloadState) startWhole(out []ir.Stmt, s ir.Stmt, rest []ir.Stmt, then after) ([]ir.Stmt, error) {
 	tail, err := st.transform(rest, then)
 	if err != nil {
@@ -1043,12 +1102,15 @@ func neverEnds(block []ir.Stmt) bool {
 func (st *offloadState) split(s ir.Stmt) (bg, post []ir.Stmt, err error) {
 	switch n := s.(type) {
 	case *ir.CallStmt:
+		st.runLiterals(n.Call)
 		// Nothing is bound, so nothing crosses.
 		st.onLoopHeard(n.Call)
 		return []ir.Stmt{n}, nil, nil
 	case *ir.LocalVar:
+		st.runLiterals(n.Init)
 		// A local declared here is read only by what follows, and what
 		// follows is nested inside this closure. Lexical capture carries it.
+		st.runLiterals(n.Value)
 		return []ir.Stmt{n}, nil, nil
 	case *ir.Assign:
 		name := st.fresh()
@@ -1097,39 +1159,11 @@ func callStmt(id string, arg ir.Expr) *ir.CallStmt {
 	}}
 }
 
-// stmtWaits reports whether s makes a call that does not complete now. It does
-// not descend into a lambda: a blocking call inside one runs when that lambda
-// is called, which is not here.
-func (st *offloadState) stmtWaits(s ir.Stmt) bool {
-	switch n := s.(type) {
-	case *ir.CallStmt:
-		return st.exprWaits(n.Call)
-	case *ir.Assign:
-		return st.exprWaits(n.Value)
-	case *ir.LocalVar:
-		return st.exprWaits(n.Init)
-	case *ir.Return:
-		return st.exprWaits(n.Value)
-	case *ir.If:
-		return st.exprWaits(n.Cond) || st.blockWaits(n.Body) || st.blockWaits(n.Else)
-	case *ir.Match:
-		if slices.ContainsFunc(n.Heads(), st.exprWaits) {
-			return true
-		}
-		for _, arm := range n.Arms {
-			if st.blockWaits(arm.Body) {
-				return true
-			}
-		}
-	case *ir.For:
-		return st.exprWaits(n.Iter) || st.blockWaits(n.Body) || st.blockWaits(n.Else)
-	}
-	return false
-}
+func (st *offloadState) stmtWaits(s ir.Stmt) bool { return ir.StmtWaits(s, st.callWaits) }
 
-func (st *offloadState) blockWaits(stmts []ir.Stmt) bool {
-	return slices.ContainsFunc(stmts, st.stmtWaits)
-}
+func (st *offloadState) blockWaits(stmts []ir.Stmt) bool { return ir.BlockWaits(stmts, st.callWaits) }
+
+func (st *offloadState) exprWaits(e ir.Expr) bool { return ir.ExprWaits(e, st.callWaits) }
 
 // callWaits is whether x itself waits -- a call of an async function, or
 // through a func value an async function may flow into -- leaving aside what
@@ -1265,70 +1299,4 @@ func isInstanceArg(t *ir.Type) bool {
 func isConstLeaf(e ir.Expr) bool {
 	_, ok := e.(*ir.Literal)
 	return ok
-}
-
-// exprWaits recurses by hand rather than through ir.Walk because it must stop
-// at a lambda: a blocking call written inside one runs when that lambda is
-// called, which is not here.
-func (st *offloadState) exprWaits(e ir.Expr) bool {
-	switch x := e.(type) {
-	case nil:
-		return false
-	case *ir.Lambda, *ir.Closure:
-		return false
-	case *ir.Call:
-		if st.callWaits(x) {
-			return true
-		}
-		if st.exprWaits(x.Receiver) || st.exprWaits(x.Callee) {
-			return true
-		}
-		for _, a := range x.Args {
-			if st.exprWaits(a.Value) {
-				return true
-			}
-		}
-	case *ir.Binary:
-		return st.exprWaits(x.Left) || st.exprWaits(x.Right)
-	case *ir.Unary:
-		return st.exprWaits(x.Operand)
-	case *ir.Ternary:
-		return st.exprWaits(x.Cond) || st.exprWaits(x.Then) || st.exprWaits(x.Else)
-	case *ir.MatchExpr:
-		if st.exprWaits(x.Subject) {
-			return true
-		}
-		for _, arm := range x.Arms {
-			if st.exprWaits(arm.Value) {
-				return true
-			}
-		}
-	case *ir.Conversion:
-		return st.exprWaits(x.Operand)
-	case *ir.CConvert:
-		return st.exprWaits(x.Operand)
-	case *ir.Select:
-		return st.exprWaits(x.Operand)
-	case *ir.Index:
-		return st.exprWaits(x.Operand) || st.exprWaits(x.Idx)
-	case *ir.Spread:
-		return st.exprWaits(x.Operand)
-	case *ir.ListLit:
-		if slices.ContainsFunc(x.Elems, st.exprWaits) {
-			return true
-		}
-	case *ir.StructLit:
-		for _, f := range x.Fields {
-			if st.exprWaits(f.Value) {
-				return true
-			}
-		}
-	case *ir.MapLitIR:
-		for _, ent := range x.Entries {
-			if st.exprWaits(ent.Key) || st.exprWaits(ent.Value) {
-				return true
-			}
-		}
-	}
-	return false
 }
