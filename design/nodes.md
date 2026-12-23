@@ -875,6 +875,23 @@ declaration itself. Two things about the name that are easy to get wrong:
   Its entry is `Reached.Receivers`', merged with its `manifest.self`, and
   `exported` is always written, which Android asks of an entry with a filter.
   `android.receiver` is one written in SNGL.
+- **What an app hears is SNGL over an override, a filter and a native.**
+  `android.onIntent` is two `#[kt.override]` funcs, `onCreate` and
+  `onNewIntent`, of whichever activity shows it; the first runs only where there
+  is no saved state, or an activity turned on its side would hear its intent
+  again. `onLink` and `onShare` are it with the `manifest.self` filter other
+  apps find the activity by, and test the intent themselves, since one activity
+  has every filter of what it shows. A link is under a site by its next
+  character too (`_under`), or `example.com.evil` was `example.com`.
+  `onBroadcast` is an `effect` around `listen`, and generic in its family so it
+  stands beside the app, where an effect lasts as long as the process, as well
+  as in a window. An application's funcs run before there is state and its body
+  draws nothing, so it calls `listen` itself. `withPermission` declares the
+  permission and shows `granted` or `denied` by what `PermissionWatch` says,
+  which looks again at every resume, since the user may have been to the
+  settings. Both natives' Kotlin is `lib/platform/android/kt`, shipped where
+  reached as a program's `#[kt.source]` is
+  (`cmd/sngl/testdata/android_intents.txt`).
 - **One activity starts another by the `#id` of the node that renders it.**
   `android.intent(p)` is the `Intent` for the activity `player #p { … }`
   renders (`android.content.Intent(SnglProcess.context, Player::class.java)`),

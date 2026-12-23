@@ -401,6 +401,187 @@ func intentData(i Intent) option[string]
 #[kt.native("getStringExtra", "", method)]
 func intentExtra(i Intent, name string) option[string]
 
+// The type of what an intent carries, "image/png".
+#[kt.native("getType", "", method)]
+func intentType(i Intent) option[string]
+
+// The intent an activity was started with.
+#[kt.native("getIntent", "", method)]
+func startedWith(a ComponentActivity) Intent
+
+// Hears the intents the activity around it is sent: `receive` is run with the
+// one it was started with and with each it is sent while it is up, where the
+// intent's action is `action`. An activity Android makes again, turned on its
+// side or brought back, has heard the first already, and it is not run again.
+//
+//     android.onIntent(action="us.example.OPEN_QUEUE", @receive(i) { show = Tab.queue })
+//
+// It says nothing in the manifest: the app's own notifications and shortcuts
+// name the activity, and need no filter. `onLink` and `onShare` are this with
+// the filter other apps find the activity by. An activity started a second time
+// is a second activity unless its `launchMode` says "singleTop" or
+// "singleTask".
+component onIntent(action string, receive func(i Intent)) ui.node {
+    func hear(i Intent) {
+        if intentAction(i).or("") == action {
+            receive(i)
+        }
+    }
+
+    #[kt.override("onCreate")]
+    func started(saved option[Bundle]) {
+        if saved == null {
+            hear(startedWith(host))
+        }
+    }
+
+    #[kt.override("onNewIntent")]
+    func sent(i Intent) {
+        hear(i)
+    }
+}
+
+// Opens the app's links: `open` is run with each address `<scheme>://<host>`
+// and below it that the activity around it is asked to show.
+//
+//     android.onLink(scheme="https", host="example.com", @open(uri) { go(uri) })
+//
+// The manifest says the activity shows them, so other apps may start it. For
+// "https" to open without asking the user, the site vouches for the app
+// (Android App Links), and the filter says `autoVerify`.
+component onLink(
+    scheme     const string,
+    host       const string,
+    autoVerify const bool = false,
+    open       func(uri string),
+) ui.node {
+    manifest.self {
+        manifest.intentFilter(autoVerify=autoVerify) {
+            manifest.action(name="android.intent.action.VIEW")
+            manifest.category(name="android.intent.category.DEFAULT")
+            manifest.category(name="android.intent.category.BROWSABLE")
+            manifest.data(scheme=scheme, host=host)
+        }
+    }
+    onIntent(action="android.intent.action.VIEW", @receive(i) {
+        var uri = intentData(i).or("")
+        if _under(uri, "{scheme}://{host}") {
+            open(uri)
+        }
+    })
+}
+
+// Whether the address `uri` is `site` or below it: "https://example.com.evil"
+// starts with "https://example.com" and is another's.
+const func _under(uri string, site string) bool {
+    if !uri.startsWith(site) {
+        return false
+    }
+    var rest = uri.substring(site.length, uri.length)
+    return rest == "" || rest.startsWith("/") || rest.startsWith("?") || rest.startsWith("#") || rest.startsWith(":")
+}
+
+// Takes what other apps share: the activity around it is listed where the user
+// shares something of `mimeType` ("text/plain", "image/*"), and `receive` is
+// run with the intent. `sharedText` reads a text or a link of it.
+//
+//     android.onShare(mimeType="text/plain", @receive(i) { draft = android.sharedText(i).or("") })
+component onShare(mimeType const string, receive func(i Intent)) ui.node {
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.SEND")
+            manifest.category(name="android.intent.category.DEFAULT")
+            manifest.data(mimeType=mimeType)
+        }
+    }
+    onIntent(action="android.intent.action.SEND", @receive(i) {
+        var kind = intentType(i).or("")
+        if mimeType == "*/*" || kind == mimeType || mimeType.endsWith("/*") && kind.startsWith(mimeType.replace("*", "")) {
+            receive(i)
+        }
+    })
+}
+
+// The text an app shared: a note, or a page's address.
+func sharedText(i Intent) option[string] {
+    return intentExtra(i, "android.intent.extra.TEXT")
+}
+
+// Hears a broadcast while it is mounted: `receive` is run with each intent of
+// `action` sent, on the main thread, and at once with the last of a sticky one
+// (`android.intent.action.BATTERY_CHANGED`).
+//
+//     android.onBroadcast(action="android.intent.action.HEADSET_PLUG", @receive(i) { pause() })
+//
+// In a window it hears while the window shows it; beside the app, for as long
+// as the process runs. An `application`'s func, which runs before there is any
+// state, calls `listen`. `receiver` is heard with the app closed.
+component onBroadcast[F any](
+    action   string,
+    // Whether other apps may send it one; the system may either way.
+    exported bool = false,
+    receive  func(i Intent),
+) F {
+    var hearing option[BroadcastReceiver] = null
+
+    effect(
+        on = action,
+        @mount(a) {
+            hearing = listen(appContext(), a, exported, receive)
+        },
+        @unmount(a) {
+            var was = hearing
+            hearing = null
+            if was != null {
+                stopListening(was, appContext())
+            }
+        },
+    )
+}
+
+// Registers `receive` for the broadcasts of `action` until `stopListening`.
+#[kt.native("listen", "us.duckfam.sngl.android.listen")]
+#[kt.source("kt/broadcast.kt")]
+func listen(ctx Context, action string, exported bool, receive func(i Intent)) BroadcastReceiver
+
+// Ends what `listen` began.
+#[kt.native("stopListening", "us.duckfam.sngl.android.stopListening")]
+#[kt.source("kt/broadcast.kt")]
+func stopListening(r BroadcastReceiver, ctx Context)
+
+// Shows `granted` once the user grants the permission `name`, which it says
+// in the manifest and asks for where it is first shown without it:
+//
+//     android.withPermission(name="android.permission.CAMERA") {
+//         component granted() { viewfinder() }
+//         component denied() { ui.text(value="Allow the camera in Settings.") }
+//     }
+//
+// Android asks the user at most twice, and after that only the settings grant
+// it; what the user changes there is seen when they come back. `denied` is what
+// is shown meanwhile.
+component withPermission(
+    name    const string,
+    granted option[component() ui.node],
+    denied  option[component() ui.node],
+) ui.node {
+    var held = false
+
+    manifest.root {
+        manifest.permission(name=name)
+    }
+    _permissionWatch(name=name, @change(now) { held = now })
+    if held {
+        granted()
+    } else {
+        denied()
+    }
+}
+
+#[kt.native("PermissionWatch", "us.duckfam.sngl.android.PermissionWatch")]
+#[kt.source("kt/permission.kt")]
+component _permissionWatch(name string, change func(held bool)) ui.node
+
 // The app's Application, `SnglApplication`, which the manifest names where
 // the program renders no application of its own: its `onCreate` gives the
 // process its context and starts it before any activity, service or worker in

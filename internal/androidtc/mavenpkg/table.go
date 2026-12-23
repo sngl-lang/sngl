@@ -112,7 +112,7 @@ var tags = []TagSpec{
 	{"meta-data", "metaData", []AttrSpec{required("name", "android:name"), str("value", "android:value"), str("resource", "android:resource")}},
 	// An intent filter says nothing of its own: it is its children, an
 	// <action> or more, and any <category> and <data>.
-	{"intent-filter", "intentFilter", nil},
+	{"intent-filter", "intentFilter", []AttrSpec{boolean("autoVerify", "android:autoVerify")}},
 	{"action", "action", []AttrSpec{required("name", "android:name")}},
 	{"category", "category", []AttrSpec{required("name", "android:name")}},
 	{"data", "data", []AttrSpec{

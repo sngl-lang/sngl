@@ -91,9 +91,10 @@ const component service(
 const component metaData[F any](name const string, value const string = "", resource const string = "", from const string = "") F {}
 
 // An `<intent-filter>` of the provider, receiver or service it is written
-// in: one `action` or more, and any `category` and `data`.
+// in: one `action` or more, and any `category` and `data`. `autoVerify` has
+// Android ask the site of an "https" `data` whether the app may open its links.
 #[element("intent-filter")]
-const component intentFilter(children ...component filterEntry) componentEntry {}
+const component intentFilter(autoVerify const bool = false, children ...component filterEntry) componentEntry {}
 
 #[element("action")]
 const component action(name const string) filterEntry {}

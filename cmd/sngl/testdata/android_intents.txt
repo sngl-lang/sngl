@@ -1,0 +1,153 @@
+# What an app hears is a component where it is heard: an intent the activity is
+# sent (android.onIntent), a link (onLink) and a share (onShare), each with the
+# filter other apps find the activity by, a broadcast while it is mounted
+# (onBroadcast), and a permission the user is asked for (withPermission).
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=d app.sngl
+cmp d/AndroidManifest.xml want.xml
+grep 'override fun onNewIntent\(p0: android.content.Intent\)' d/MainScreen.kt
+# In a window it is heard while the window shows it, beside the app while the
+# process runs, and an application registers its own before there is any state.
+grep 'DisposableEffect\("android.intent.action.HEADSET_PLUG"\)' d/MainScreen.kt
+grep 'listen\(SnglProcess.appContext\(\), "android.intent.action.BATTERY_CHANGED", false' d/MainScreen.kt
+grep 'us.duckfam.sngl.android.PermissionWatch' d/MainScreen.kt
+exists d/broadcast.kt
+exists d/permission.kt
+
+sngl build --platform=android --language=kotlin app.sngl
+[toolchain] exists x
+
+# What an app that hears nothing ships is none of it.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=n none.sngl
+! grep 'us.duckfam.sngl.android' n/MainScreen.kt
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("getPackageName", "", method)]
+func packageName(a android.Context) string
+
+var unplugged = 0
+
+// The process's, state or no window: a root effect.
+android.onBroadcast(action="android.intent.action.ACTION_POWER_DISCONNECTED", @receive(i) { unplugged += 1 })
+
+#[android.component(application)]
+component process ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() {
+        android.listen(android.appContext(), "android.intent.action.BATTERY_CHANGED", false, heard)
+    }
+}
+
+func heard(i android.Intent) {
+}
+
+ui.app(name="x", id="us.x.hears") {
+    var at = "home"
+    var draft = ""
+    var opened = 0
+
+    process()
+    android.onIntent(action="us.x.hears.QUEUE", @receive(i) { at = "queue" })
+    android.onLink(scheme="https", host="example.com", autoVerify=true, @open(uri) { at = uri })
+    android.onShare(mimeType="text/plain", @receive(i) {
+        draft = android.sharedText(i).or("")
+    })
+    android.onBroadcast(action="android.intent.action.HEADSET_PLUG", @receive(i) { opened += 1 })
+    ui.text(value="{at} {draft} {opened} {unplugged}")
+    android.withPermission(name="android.permission.CAMERA") {
+        component granted() {
+            ui.text(value="camera")
+        }
+        component denied() {
+            ui.text(value="Allow the camera in Settings.")
+        }
+    }
+    android.withPermission(name="android.permission.RECORD_AUDIO") {
+        component granted() {
+            ui.text(value="microphone")
+        }
+    }
+}
+-- none.sngl --
+import ui "sngl:ui"
+
+ui.app(name="x") {
+    ui.text(value="x")
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.hears"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="us.x.hears.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <permission android:name="us.x.hears.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".Process"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="x"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="https" android:host="example.com" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="us.x.hears.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- testrun/build/android/kotlin/app.sngl/1 --
+sha256:56586fd5942a7f211ab26db649f24838
+{
+  "stdout": "x"
+}
