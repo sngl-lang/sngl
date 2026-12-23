@@ -592,6 +592,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstr"
 	"fmt"
 	"os"
 	"runtime"
@@ -1475,18 +1476,18 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 }
 
 func _pictureRead(url__l0 string, pic cgo.Object) {
-	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+	if (snglstr.Substring(url__l0, 0, 7) == "http://") || (snglstr.Substring(url__l0, 0, 8) == "https://") {
 		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__l0)[0:1]) == "/" {
-		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
+	if snglstr.Substring(url__l0, 0, 1) == "/" {
+		__lt0 = snglstr.Substring(url__l0, 1, utf8.RuneCountInString(url__l0))
 	} else {
 		__lt0 = url__l0
 	}
 	name := __lt0
-	if string([]rune(url__l0)[0:5]) == "file:" {
+	if snglstr.Substring(url__l0, 0, 5) == "file:" {
 		var uriErr *cgo.Error
 		__ref0 := _filenameFromUri__result(cgo.GFilenameFromUri(url__l0, nil, uriErr))
 		uriErr = __ref0.Out2
@@ -4478,7 +4479,7 @@ pass sha256:9b97847d61a3ac307e5b3d6b9f834f3e
 -- run/go/fyne --
 pass sha256:bd3413fa77bd9f2ae9743f8ff7a291b8
 -- run/go/gtk4 --
-pass sha256:65a338de2a6c3f7947b372f4a719c267
+pass sha256:c3930eab506d51cbb812860c8656c3a9
 -- run/kotlin/android --
 pass sha256:b7746f231bcf97f9b2bef91ee87874fa
 -- run/none/html --

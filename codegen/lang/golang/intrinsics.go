@@ -35,7 +35,10 @@ func init() {
 	// rune index — matching the interpreter and const folder.
 	regImp("string.length", []string{"unicode/utf8"}, func(a []string) string { return "utf8.RuneCountInString(" + a[0] + ")" })
 	regImp("string.indexOf", []string{"strings"}, func(a []string) string { return "strings.Index(" + a[0] + ", " + a[1] + ")" })
-	reg("string.substring", func(a []string) string { return "string([]rune(" + a[0] + ")[" + a[1] + ":" + a[2] + "])" })
+	// A bound past the string is held to it, where a slice panics.
+	regImp("string.substring", []string{"duckfam.us/sngl/pkg/go/snglstr"}, func(a []string) string {
+		return "snglstr.Substring(" + a[0] + ", " + a[1] + ", " + a[2] + ")"
+	})
 	// An option is a pointer, which snglparse answers; the interpreter reads
 	// the same grammar there. A base left out is 10: an intrinsic with no body
 	// is called as written.
