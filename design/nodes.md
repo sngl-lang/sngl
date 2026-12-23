@@ -852,6 +852,29 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`TestActivityRootsAreRecorded`, `TestOverridesJoinTheirActivity`,
   `TestOneActivityRecordsItsRoots`, `TestContentBesideAnActivityJoinsNone`,
   `codegen/platform/android/activities_test.go`).
+- **A class component whose mark names a prop is a class per name.**
+  `#[android.component(kind, name="name")]` (`HostClass.NameProp`) says which
+  const string prop a render names its class in, and
+  `android.activity(name="Video")` is then a class Video of its own. The render
+  is pointed at a copy of the component per name (`classNames`,
+  `ir/namedclass.go`) in the walk `NoteReachedMarks` already makes, before
+  anything reads a class, so everything after sees two components and needed
+  no rule for two classes of one; what the program says through the node's
+  `#id` -- its type, which `android.intent` reads, and the methods called
+  through it -- is moved to the copy after the walk. A copy shares the source of
+  its funcs, so a method is matched to its class by `Func.KtOverrideClass` too.
+  A name handed down by a wrapper's prop is declined (`Reached.UnreadClass`):
+  the wrapper is one body, whose one node cannot be two classes. Two components
+  of one class name are declined, which kotlinc said of a file no program wrote
+  (`cmd/sngl/testdata/android_class_per_render.txt`).
+- **A receiver is a class component of one method.** Android makes a
+  BroadcastReceiver for a broadcast and is done with it when `onReceive`
+  returns, so `writeReceiverClassKt` holds its self for that call only and
+  starts the process from the context it is handed, the receiver being none.
+  `onReceive` is abstract and must say `super=never`, as `Service.onBind` must.
+  Its entry is `Reached.Receivers`', merged with its `manifest.self`, and
+  `exported` is always written, which Android asks of an entry with a filter.
+  `android.receiver` is one written in SNGL.
 - **One activity starts another by the `#id` of the node that renders it.**
   `android.intent(p)` is the `Intent` for the activity `player #p { … }`
   renders (`android.content.Intent(SnglProcess.context, Player::class.java)`),

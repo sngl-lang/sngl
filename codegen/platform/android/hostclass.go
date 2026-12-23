@@ -3,6 +3,7 @@ package android
 import (
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -39,6 +40,8 @@ type hostClass struct {
 	// test: the agent's start.
 	Bootstrap string
 }
+
+var hostClassName = regexp.MustCompile(`^[A-Za-z]\w*$`)
 
 // className is what the class is declared as: the bound name, or for a host
 // to extend Sngl<Name>.
@@ -94,6 +97,12 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 			continue
 		}
 		backing := "state." + selfBacking(hc.Self.Name)
+		if hc.Decl.Kind == "receiver" {
+			if err := writeReceiverClassKt(b, kc, hc, methods, backing); err != nil {
+				return err
+			}
+			continue
+		}
 		before := map[string][]string{}
 		after := map[string][]string{}
 		// An activity's onCreate is handed its saved state, a service's
@@ -171,6 +180,35 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 		}
 		b.WriteString("}\n\n")
 	}
+	return nil
+}
+
+// writeReceiverClassKt writes a broadcast receiver: Android makes one for a
+// broadcast, calls onReceive and is done with it, so its self is alive for
+// that call, and the process is started from the context it is handed, the
+// receiver being none. onReceive is abstract, so there is no super to call.
+func writeReceiverClassKt(b *strings.Builder, kc *kotlin.KtIRContext, hc hostClass, methods []*hostOverride, backing string) error {
+	const shape = "(ctx android.Context, i android.Intent)"
+	if len(methods) != 1 || methods[0].method != "onReceive" {
+		return ir.Decline("android", "component %s is a receiver, which overrides onReceive and nothing else: #[kt.override(\"onReceive\", super=never)] on a func of %s", hc.Decl.Component, shape)
+	}
+	o := methods[0]
+	if o.params != "p0: android.content.Context, p1: android.content.Intent" {
+		return ir.Decline("android", "#[kt.override(\"onReceive\")] on %s takes (%s); a receiver's onReceive takes %s", hc.Decl.Component, o.params, shape)
+	}
+	if o.super != "never" {
+		return ir.Decline("android", "#[kt.override(\"onReceive\")] on %s calls super, and BroadcastReceiver.onReceive is abstract; write super=never", o.first.Name)
+	}
+	abstract := ""
+	if hc.Abstract {
+		abstract = "abstract "
+	}
+	fmt.Fprintf(b, "%sclass %s : %s() {\n    override fun onReceive(%s) {\n        val state = SnglProcess.started(p0)\n        %s = this\n",
+		abstract, hc.className(), kc.Name(kotlin.IRTypeToKt(kc.Ctx.Pkg, hc.Decl.Base)), o.params, backing)
+	for _, call := range o.calls {
+		fmt.Fprintf(b, "        %s\n", call)
+	}
+	fmt.Fprintf(b, "        if (%[1]s === this) %[1]s = null\n    }\n}\n\n", backing)
 	return nil
 }
 
@@ -324,20 +362,32 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 	if secondApplication != nil {
 		return nil, ir.Decline("android", "components %s and %s are both applications (#[android.component(application)]), and an app has one", application.SelfOf.Component, secondApplication.SelfOf.Component)
 	}
-	// The funcs of a service and of an application are the class's own: a
+	// The funcs of a service, a receiver and an application are the class's own: a
 	// component that is no class joins the activity.
 	hosts := selves
 	if application != nil {
 		hosts = append(slices.Clone(selves), application)
 	}
-	serviceOf := map[*ir.Func]*ir.HostClass{}
+	declared := map[string]string{}
 	for _, v := range hosts {
-		if v.SelfOf.Kind != "service" && v.SelfOf.Kind != "application" {
+		hc := v.SelfOf
+		if !hostClassName.MatchString(hc.Name) {
+			return nil, ir.Decline("android", "component %s names its class %q, and a class's name is a letter and letters, digits and _", hc.Component, hc.Name)
+		}
+		if first, ok := declared[hc.Name]; ok {
+			return nil, ir.Decline("android", "components %s and %s are both the class %s; name one of them otherwise", first, hc.Component, hc.Name)
+		}
+		declared[hc.Name] = hc.Component
+	}
+	ownClass := map[*ir.Func]*ir.HostClass{}
+	for _, v := range hosts {
+		if v.SelfOf.Kind == "activity" {
 			continue
 		}
 		for _, fn := range overrides {
-			if fn.AST != nil && slices.Contains(v.SelfOf.Own, fn.AST) {
-				serviceOf[fn] = v.SelfOf
+			// Two classes one component names share its funcs' source.
+			if fn.AST != nil && slices.Contains(v.SelfOf.Own, fn.AST) && (fn.KtOverrideClass == "" || fn.KtOverrideClass == v.SelfOf.Name) {
+				ownClass[fn] = v.SelfOf
 			}
 		}
 	}
@@ -348,7 +398,7 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 	}
 	if len(activities) > 1 {
 		for _, fn := range overrides {
-			if serviceOf[fn] == nil && fn.KtOverrideClass == "" {
+			if ownClass[fn] == nil && fn.KtOverrideClass == "" {
 				return nil, ir.Decline("android", "#[kt.override(%q)] on %s: its component is rendered in no activity, and the app has %d (%s); render it inside the one whose method it overrides", fn.KtOverride, fn.Name, len(activities), activityNames(activities))
 			}
 		}
@@ -358,7 +408,7 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 		isApp := v.SelfOf.Kind == "application"
 		hc := hostClass{Decl: v.SelfOf, Self: v, OnState: onState, Abstract: !cfg.Main && !isApp, Open: !cfg.Main && isApp}
 		for _, fn := range overrides {
-			if s := serviceOf[fn]; s == v.SelfOf || s == nil && v.SelfOf.Kind == "activity" && joins(fn, v.SelfOf) {
+			if s := ownClass[fn]; s == v.SelfOf || s == nil && v.SelfOf.Kind == "activity" && joins(fn, v.SelfOf) {
 				hc.Overrides = append(hc.Overrides, fn)
 			}
 		}

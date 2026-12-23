@@ -47,11 +47,12 @@ func asset(src string, path string = "") ir.Macro
 func nativeLib(src string, abi string) ir.Macro
 
 // Which Android app component a class component is.
-enum ComponentKind { activity, service, application }
+enum ComponentKind { activity, service, receiver, application }
 
 // Says which Android app component the class a component is (`#[kt.self]`)
 // is, which is how it is built. An `activity`'s body is its content. A
-// `service` draws nothing, so its body holds only nodes that declare. An
+// `service` draws nothing, so its body holds only nodes that declare, and so
+// does a `receiver`, whose one method is `onReceive`. An
 // `application` is the app's `Application`: it draws nothing and holds no state
 // but its self, and its funcs run before the process's state is made, so one
 // reads and writes no state and calls none that does (a `#[kt.native]` func and
@@ -68,7 +69,11 @@ enum ComponentKind { activity, service, application }
 //         }
 //     }
 //
-// What the manifest says of an activity or a service is a `manifest.self` in
+// `name` is the const string prop each render names its class in, `activity`'s
+// and `receiver`'s `name`: a render of another name is another class, with
+// state of its own. One that leaves it out is the class `#[kt.self]` names.
+//
+// What the manifest says of any but an application is a `manifest.self` in
 // it (`sngl:platform/android/manifest`), or in what it shows:
 //
 //     #[android.component(service)]
@@ -92,7 +97,7 @@ enum ComponentKind { activity, service, application }
 // never rendered has no class and no entry, and one rendered in two places is
 // the process's one instance. A build declines one rendered under an `if` or
 // a `for`, which would be one per showing.
-func component(kind ComponentKind) ir.Macro
+func component(kind ComponentKind, name string = "") ir.Macro
 
 // Says a component's instances each name a Maven library: its coordinate in
 // the one prop named and the SHA-256 of its file in the other, which is what
@@ -286,8 +291,36 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
 // chooses. Sources only (`--opt main=false`), the class is
 // `abstract class SnglMainActivity`, carrying the overrides, for the host to
 // extend and set its content.
-#[android.component(activity)]
-component activity(surfaces ...component ui.surface) ui.surface {
+//
+// An app of more than one names each, and each name is a class with state of
+// its own:
+//
+//     android.app #phone(package="us.example.player") {
+//         android.activity {
+//             android.launcher()
+//             ui.window(title="Library") { … }
+//         }
+//         android.activity #video(name="Video", launchMode="singleTask") {
+//             ui.window(title="Now playing") { … }
+//         }
+//     }
+//
+// `android.intent(video)` starts the second.
+#[android.component(activity, name="name")]
+component activity(
+    // The class, a constant the build reads here: `MainActivity` where unset.
+    name                     const string = "",
+    // How it is launched ("singleTask", "singleTop"), the configuration changes
+    // it handles itself, the way up it is shown ("portrait"), whether it may
+    // shrink to a window over other apps, and whether other apps may start it,
+    // as a `manifest.self` says them.
+    launchMode               const string = "",
+    configChanges            const string = "",
+    screenOrientation        const string = "",
+    supportsPictureInPicture const bool = false,
+    exported                 const bool = false,
+    surfaces                 ...component ui.surface,
+) ui.surface {
     #[kt.self("MainActivity")]
     var self ComponentActivity
 
@@ -297,12 +330,76 @@ component activity(surfaces ...component ui.surface) ui.surface {
         startProcess(self)
     }
 
+    manifest.self(
+        launchMode = launchMode,
+        configChanges = configChanges,
+        screenOrientation = screenOrientation,
+        supportsPictureInPicture = supportsPictureInPicture,
+        exported = exported,
+    )
     host(self) {
         theme {
             surfaces
         }
     }
 }
+
+// A broadcast receiver of the app's manifest, which Android runs `receive` of
+// for each broadcast of `actions`, starting the app's process where it is not
+// running, its windows closed:
+//
+//     android.receiver(
+//         name="OnBoot",
+//         actions=["android.intent.action.BOOT_COMPLETED"],
+//         @receive(i) { schedule() },
+//     )
+//
+// It draws nothing, and is in the app where it is rendered. `name` is its
+// class, and each name is one receiver. `receive` runs on the main thread, and
+// Android may end the process once it returns, so what takes long is handed to
+// a worker or a service. From API 26 Android delivers few of the system's
+// broadcasts to a receiver of the manifest; the others are heard by one
+// registered while the app runs.
+#[android.component(receiver, name="name")]
+component receiver(
+    name     const string,
+    actions  const list[string],
+    // Whether other apps may send it one; the system may either way.
+    exported const bool = false,
+    receive  func(i Intent),
+) ui.node {
+    #[kt.self]
+    var self BroadcastReceiver
+
+    #[kt.override("onReceive", super=never)]
+    func received(ctx Context, i Intent) {
+        receive(i)
+    }
+
+    manifest.self(exported=exported) {
+        manifest.intentFilter {
+            for var action = actions {
+                manifest.action(name=action)
+            }
+        }
+    }
+}
+
+// A broadcast receiver's class, which a `receiver` component extends.
+#[kt.native("android.content.BroadcastReceiver")]
+struct BroadcastReceiver {}
+
+// What an intent asks for: its action.
+#[kt.native("getAction", "", method)]
+func intentAction(i Intent) option[string]
+
+// The address an intent carries, a link's.
+#[kt.native("getDataString", "", method)]
+func intentData(i Intent) option[string]
+
+// The string an intent carries under `name`.
+#[kt.native("getStringExtra", "", method)]
+func intentExtra(i Intent, name string) option[string]
 
 // The app's Application, `SnglApplication`, which the manifest names where
 // the program renders no application of its own: its `onCreate` gives the

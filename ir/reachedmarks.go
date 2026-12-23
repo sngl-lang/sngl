@@ -41,6 +41,11 @@ type ReachedMarks struct {
 	// Selves are the manifest.self nodes reached, each with the class component
 	// it is written in or shown in: what they say of its entry.
 	Selves []ClassEntry `json:",omitempty"`
+	// Receivers are the classes of the receiver components rendered.
+	Receivers []string `json:",omitempty"`
+	// UnreadClass is where a render names its class (HostClass.NameProp) by no
+	// constant the build reads there, "" for nowhere. The lowering declines it.
+	UnreadClass string `json:",omitempty"`
 	// Files are the resources, assets and native libraries reached (a node of
 	// sngl:platform/android/res or /apk, or a mark), each as written and in the
 	// order found.
@@ -240,6 +245,7 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 	// Whether a node reached is a manifest declaration, which are then read an
 	// instance at a time.
 	declares := false
+	classes := classNames{pkg: pkg}
 	mr := manifestReach{pkg: pkg, platform: platform, language: language, holds: map[*Component]bool{}, called: map[*Func]bool{}, slots: map[*Component]map[string]*HostClass{}}
 	visit = func(n Node) error {
 		switch x := n.(type) {
@@ -293,6 +299,9 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 					pkg.Reached.Libraries = append(pkg.Reached.Libraries, lib)
 				}
 			}
+			if c.HostClass != nil && c.HostClass.NameProp != "" {
+				c = classes.name(x, c)
+			}
 			declares = declares || c.ManifestTag != ""
 			if !seen[c] {
 				seen[c] = true
@@ -301,6 +310,9 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 				// rendered: it draws nothing, and the lowering drops the node.
 				if c.HostClass != nil && c.HostClass.Kind == "service" {
 					addService(AndroidService{Class: "." + c.HostClass.Name})
+				}
+				if c.HostClass != nil && c.HostClass.Kind == "receiver" && !slices.Contains(pkg.Reached.Receivers, c.HostClass.Name) {
+					pkg.Reached.Receivers = append(pkg.Reached.Receivers, c.HostClass.Name)
 				}
 				// What a target's override calls is read once it is lowered: a
 				// branch of it that folds away needs no permission. Only what it
@@ -321,6 +333,7 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 		}
 	}
 	from(visit)
+	classes.retype()
 	if declares {
 		from(mr.visit(nil, nil))
 	}
@@ -733,8 +746,8 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 
 // propWritten reports whether the node was written giving the prop name a
 // value. The checker supplies a value for every prop the node left out
-// (NodeInst.Props), so only the source tells: a node with no source, or
-// written with a positional argument, is read as writing every prop.
+// (NodeInst.Props), so only the source tells, and one written with a positional
+// argument is read as writing every prop.
 func propWritten(x *NodeInst, name string) bool {
 	var args []ast.ArgOrEventHandler
 	switch a := x.AST.(type) {
@@ -746,7 +759,9 @@ func propWritten(x *NodeInst, name string) bool {
 		}
 		args = a.Call.Args.Args
 	default:
-		return true
+		// One the checker makes itself, the activity around a bare
+		// android.app's window, holds only what it says.
+		return x.Prop(name) != nil
 	}
 	for _, arg := range args {
 		if arg, ok := arg.(ast.Arg); ok && (arg.Name == "" || arg.Name == name) {

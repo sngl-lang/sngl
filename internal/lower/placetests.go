@@ -91,23 +91,8 @@ func liftRoot(pkg *ir.Package) {
 			demoted[f] = true
 		}
 	}
-	if len(demoted) > 0 {
-		drop := func(n ir.Node) error {
-			if call, ok := n.(*ir.Call); ok && demoted[call.Func.In(pkg)] {
-				call.Receiver = nil
-				if len(call.Args) == len(call.Func.In(pkg).Params)+1 {
-					call.Args = call.Args[1:]
-				}
-			}
-			return nil
-		}
-		_ = ir.Walk(pkg, drop)
-		// A closure's function is a reference the walk does not follow: a
-		// handler under a boundary calling `submit()`.
-		for _, fn := range closureFuncs(pkg, pkg) {
-			_ = ir.Walk(fn, drop)
-		}
-	}
+	clearDemotedReceivers(pkg, demoted)
+
 	root.Vars, root.Funcs, root.Stmts = nil, nil, nil
 }
 

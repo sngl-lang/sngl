@@ -500,15 +500,17 @@ var selfProps = map[string]string{
 	"windowSoftInputMode":      "activity",
 	"supportsPictureInPicture": "activity",
 	"foregroundServiceType":    "service",
-	"directBootAware":          "service",
 }
+
+// kindArticle is a class component's kind as a message names it.
+var kindArticle = map[string]string{"activity": "an activity", "service": "a service", "receiver": "a receiver"}
 
 // selfEntry is what a manifest.self says of the class component named class,
 // of kind, as a declaration of its element: the entry the build has of the
 // class already is merged with it.
 func selfEntry(e ir.ManifestElement, kind, class string) (ir.ManifestElement, error) {
 	if kind == "application" {
-		return e, ir.Decline("android", "%s: manifest.self is an activity's or a service's entry, and the component around it is an application", e.Pos)
+		return e, ir.Decline("android", "%s: manifest.self is an activity's, a service's or a receiver's entry, and the component around it is an application", e.Pos)
 	}
 	out, err := manifestTyped(e)
 	if err != nil {
@@ -520,9 +522,12 @@ func selfEntry(e ir.ManifestElement, kind, class string) (ir.ManifestElement, er
 		if a.Value == "" {
 			continue
 		}
-		if of, ok := selfProps[a.Name]; ok && of != kind {
-			article := map[string]string{"activity": "an activity", "service": "a service"}
-			return e, ir.Decline("android", "%s: manifest.self: %s is %s's, and %s is %s", e.Pos, a.Name, article[of], class, article[kind])
+		of, ok := selfProps[a.Name]
+		if a.Name == "directBootAware" && kind == "activity" {
+			return e, ir.Decline("android", "%s: manifest.self: directBootAware is a service's or a receiver's, and %s is an activity", e.Pos, class)
+		}
+		if ok && of != kind {
+			return e, ir.Decline("android", "%s: manifest.self: %s is %s's, and %s is %s", e.Pos, a.Name, kindArticle[of], class, kindArticle[kind])
 		}
 		out.Attrs = append(out.Attrs, a)
 	}
@@ -611,9 +616,18 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 			return nil, err
 		}
 		if isLauncher(e.Children) {
-			return nil, ir.Decline("android", "%s: the launcher starts an activity, and %s is a service", e.Children[0].Pos, s.Class)
+			return nil, ir.Decline("android", "%s: the launcher starts an activity, and %s is %s", e.Children[0].Pos, s.Class, kindArticle[s.Kind])
 		}
 		speaks["."+s.Class] = true
+		els = append(els, e)
+	}
+	for _, class := range pkg.Reached.Receivers {
+		e := ir.ManifestElement{Tag: "receiver", Attrs: []ir.ManifestAttr{{Name: "name", Value: "." + class}}}
+		if !slices.ContainsFunc(els, func(o ir.ManifestElement) bool {
+			return o.Tag == "receiver" && o.Attr("name") == "."+class && o.Attr("exported") != ""
+		}) {
+			e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "exported", Value: "false"})
+		}
 		els = append(els, e)
 	}
 	svcs, _ := services(pkg)

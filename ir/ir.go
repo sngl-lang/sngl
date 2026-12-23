@@ -1658,8 +1658,11 @@ type HostClass struct {
 	// Component is the declaring component's name, which a read of the self
 	// var while no instance is alive names.
 	Component string
-	// Kind is "activity", "service" or "application".
+	// Kind is "activity", "service", "receiver" or "application".
 	Kind string
+	// NameProp is the const prop a render names its class in
+	// (#[android.component(name=…)]), "" where every render is of Name's.
+	NameProp string
 	// Library is true where the component is declared in a library package.
 	Library bool
 	// Provides are the contexts the component provides with its self var,

@@ -625,6 +625,8 @@ type selfMark struct {
 
 type componentMark struct {
 	kind string
+	// name is the prop a render names its class in, "" for none.
+	name string
 	pos  ast.Pos
 }
 
@@ -669,7 +671,7 @@ func markAndroidComponent(m *mark) error {
 	if m.c.componentMarks == nil {
 		m.c.componentMarks = map[*ir.Component]componentMark{}
 	}
-	m.c.componentMarks[comp] = componentMark{kind: m.args.Ident("kind"), pos: m.attr.Pos}
+	m.c.componentMarks[comp] = componentMark{kind: m.args.Ident("kind"), name: m.args.String("name"), pos: m.attr.Pos}
 	return nil
 }
 
@@ -728,7 +730,14 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 			}
 		}
 	}
-	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Library: c.inLibSource()}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, NameProp: cm.name, Library: c.inLibSource()}
+	if cm.name != "" {
+		if p := comp.PropNamed(cm.name); p == nil || !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString {
+			c.error(cm.pos, "#[android.component(name=%q)]: component %s has no const string prop %s for a render to name its class in", cm.name, comp.Name, cm.name)
+		} else if cm.kind == "application" {
+			c.error(cm.pos, "#[android.component(name=%q)]: an app has one application, so its renders name no class", cm.name)
+		}
+	}
 	if hc.Name == "" {
 		r, size := utf8.DecodeRuneInString(comp.Name)
 		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]
@@ -759,10 +768,10 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 func (c *checker) checkDrawsNothing(pkg *ir.Package) {
 	for _, comp := range pkg.Components {
 		hc := comp.HostClass
-		if hc == nil || hc.Kind != "service" && hc.Kind != "application" {
+		if hc == nil || hc.Kind == "activity" {
 			continue
 		}
-		kind := map[string]string{"service": "a service", "application": "an application"}[hc.Kind]
+		kind := map[string]string{"service": "a service", "receiver": "a receiver", "application": "an application"}[hc.Kind]
 		for _, s := range comp.Stmts {
 			if !ir.DeclaresOnly(pkg, []ir.Stmt{s}) {
 				c.error(ir.StmtPos(s), "#[android.component(%s)]: %s draws nothing, so its component holds only what the app declares: a manifest node, an android.library, or a component of those", hc.Kind, kind)

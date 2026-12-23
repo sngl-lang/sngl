@@ -89,7 +89,7 @@ Each is fixtures first, then code, then `design/` and the spec.
 - [X] 7. Merge rules, `manifest.feature`, `manifest.queries` and their macros.
 - [X] 8. `res` and `res.id`; `Theme.App` and `colors.xml` move to it.
 - [X] 9. `apk.asset`, `apk.nativeLib` and their macros.
-- [ ] 10. A class per render: `android.activity`'s props, `android.receiver`.
+- [X] 10. A class per render: `android.activity`'s props, `android.receiver`.
 - [ ] 11. `onIntent`, `onLink`, `onShare`, `onBroadcast`, `withPermission`.
 - [ ] 12. App-wide options.
 - [ ] 13. Build `cog-feed-sngl` against the branch.
