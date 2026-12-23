@@ -317,8 +317,7 @@ bubbletea, re-checked against d254ab750.
   the texts, it is tall enough.
 - **`ui.menu` and `ui.popover` are stubs**: the menu is an empty `Text`,
   the popover an inline Column that ignores `open`.
-- `ui.input`'s `maxLength` counts UTF-16 units, and Kotlin's
-  `string.substring` does not clamp as the spec says.
+- `ui.input`'s `maxLength` counts UTF-16 units (#343).
 - **A page's title must be a constant.** `nav.page`'s `title`
   is read off the route's declaration (`codegen/platform/android/nav.go`),
   so `title=id == 0 ? "New playlist" : "Edit playlist"` is refused
@@ -437,3 +436,78 @@ bubbletea, re-checked against d254ab750.
   `remove` at all. android has a `remove` trigger
   (`cmd/sngl/testdata/chip_runs.txt`); the others want overrides of chip
   that a trigger can sit beside.
+
+# Left over from the backlog sweep (!330)
+
+Found while closing issues there and not fixed. Strings are #343.
+
+## Durations
+
+- **`time.duration` should be an integer**, as Go's `time.Duration` is, and a
+  decimal literal allowed where it converts to a whole number of the unit's
+  base; one that does not is an error. It is a `float` of milliseconds on the
+  interpreter, html and C today. So a var holding `1.5ms` prints `1.5ms` there,
+  does not build on Go or android, and android compares one with `0s` wrongly.
+
+## Text
+
+- Go writes some JavaScript strings with `%q`, whose escapes are Go's.
+- **interpreter:** `i18n {n, number}` prints a `float32` in full.
+- An overflowing `float32` literal is written `+Inf.0` on every compiled
+  target.
+
+## Tests on compiled targets
+
+- A program's own context that a test reaches reads its default.
+- `t.setContext` after mounting is ignored on html and C, as is a second one
+  for the same context on html and android.
+- A test calling a `js:` import, or holding a local named like a component
+  member, fails.
+
+## Functions kept as values
+
+- **html, Go:** a raise through a function value does not reach its boundary.
+- **html, C:** a list of functions in `&` rows loses its second write.
+- **C:** a function made in a handler keeps an old value where only a test
+  writes the provider's variable, and a lambda in a var keeps a plain prop's
+  first value. A list of functions beside a bound place does not compile.
+- **bubbletea:** a function kept in a list row keeps the row's old index after
+  an insert. A list of optional functions does not compile.
+- **fyne:** a plain function var that waits, called from a view, stays blank.
+- **android:** a waiting function in a list field of a struct may not be waited
+  for (reported by a review, not reproduced).
+- A struct field's default lambda that reads a context under a provider fails
+  to lower on every compiled target.
+- **checker:** a view may still call a waiting function that arrives when a
+  whole struct is replaced, where calling one out of a container is refused. A
+  component's own waiting function called from a view is reported by an older
+  message, twice. Long chains of functions handing one on are slow to check:
+  about 1 s at 100 deep, 84 s at 400.
+
+## Order of evaluation and lost writes
+
+- **html:** overlapping `out += get()` loses one.
+- **html, C:** `*v += f(3)` where `f` writes `*v` adds to the old value.
+- **Go:** `"{n}{bump()}"` and `xs[n] + val(0)` read `n` in the wrong order. A
+  request's first reads run on the loop's next turn, where the other targets
+  make them at once.
+- A separate list and index prop read past the end after a removal.
+
+## Does not compile
+
+- **android:** `grid[1][i] = 9` on a list of lists; `m[k].push`; `go` from a
+  page holding a `var`; `stop()` in a key handler that waits; two functions of
+  a recursive component that call each other.
+- **Go:** a `map[K, option[int]]` literal; a program's struct named `request`,
+  which clashes with http's.
+- **C:** `name == null ? "z" : null` on an option.
+
+## Elsewhere
+
+- **interpreter:** toggling `flags[1]!!` fails.
+- **fyne:** `ui.link` drops `disabled`, `focusable` and `@click`.
+- **gtk4, win32:** a confirm of 90 lines pushes its buttons off the screen.
+- **C:** a page that is only loops logs a `g_object_ref` critical on gtk4.
+- `sngl fmt` moves trailing comments in struct methods.
+- `docs/lookup.Index` is unused.
+- #309 looks stale, and #129 needs a new scope.
