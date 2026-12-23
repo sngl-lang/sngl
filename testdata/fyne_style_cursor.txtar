@@ -98,7 +98,6 @@ type Model struct {
 	busy    bool
 	value   string
 	visible bool
-	edited  bool
 
 	app1        *fynelayout.Toplevel
 	vbox1       *fyne.Container
@@ -119,14 +118,7 @@ func New() *Model {
 	m.busy = false
 	m.value = ""
 	m.visible = true
-	m.edited = false
 	return m
-}
-
-func (m *Model) commit(v string) {
-	m.value = v
-	m.input1.SetText(m.value)
-	m.edited = false
 }
 
 func lookOf(s Style) fynelayout.Look {
@@ -259,23 +251,6 @@ func (m *Model) input1_input_handler(v string) {
 	if v != m.value {
 		m.value = v
 		m.input1.SetText(m.value)
-		m.edited = true
-	}
-}
-
-func (m *Model) input1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) input1_submit_handler(v string) {
-	if m.edited {
-		m.commit(v)
-	}
-}
-
-func (m *Model) input1_leave_handler() {
-	if m.edited {
-		m.commit(m.value)
 	}
 }
 
@@ -300,9 +275,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.input1.SetPlaceHolder("")
 	m.input1__box.SetLook(fynelayout.Look{Cursor: 2})
 	m.input1.OnChanged = m.input1_input_handler
-	m.input1.OnCommit = m.input1_change_handler
-	m.input1.OnSubmitted = m.input1_submit_handler
-	m.input1.OnFocusLost = m.input1_leave_handler
 	m.vbox1.Add(m.input1__box)
 	m.text3 = widget.NewLabel("")
 	m.text3__box = fynelayout.NewBox(m.text3)
@@ -332,4 +304,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:5d3fe7ba5d62940ede452fe78b4bcaee
+pass sha256:a904ea790ee7bfb88a804e34ef356258

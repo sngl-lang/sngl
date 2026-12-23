@@ -10,6 +10,7 @@ import markup "sngl:ui/markup"
 import math "sngl:math"
 import family "sngl:family"
 import go "sngl:language/go"
+import events "sngl:internal/events"
 
 // The runtime every win32 program links: the window procedure, the layout of
 // a box's children and the message loop, in C, which each language compiles
@@ -3253,18 +3254,20 @@ const component ui.input[platform](value, focusable, style, input, change, submi
             var text = editText(entry)
             if text != *value {
                 *value = text
-                edited = true
+                if events.heard(change) {
+                    edited = true
+                }
                 input(*value)
             }
         },
         @activate {
-            if edited {
+            if events.heard(change) && edited {
                 commit(editText(entry))
             }
             submit()
         },
         @leave {
-            if edited {
+            if events.heard(change) && edited {
                 commit(editText(entry))
             }
         },
@@ -3288,6 +3291,10 @@ func ui.input.focus[platform]() {
 // As ui.input's, but for Enter, which is a line of the text: the text is
 // committed as the focus leaves it.
 const component ui.textarea[platform](value, rows, focusable, style, input, change) {
+    func commit(v string) {
+        *value = v
+        change(v)
+    }
     TextArea #area(
         text = *value,
         rows = rows,
@@ -3300,10 +3307,15 @@ const component ui.textarea[platform](value, rows, focusable, style, input, chan
             }
         },
         @commit {
-            *value = editText(area)
-            change(*value)
+            if events.heard(change) {
+                commit(editText(area))
+            }
         },
     ) {}
+}
+
+func ui.textarea.change[platform](value) {
+    commit(value)
 }
 
 // A bar given no value is indeterminate, Win32's marquee. Written as two

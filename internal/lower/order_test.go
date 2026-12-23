@@ -111,6 +111,7 @@ var alwaysOn = []string{
 	// time holds the node its handler calls on every target that builds one.
 	"HandleBlocks",
 	"HandleParams",
+	"HeardEvents",
 	"HoistBodyTypes",
 	"HoistState",
 	// An unbound two-way prop is state of the instance on every target.

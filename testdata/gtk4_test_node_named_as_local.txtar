@@ -155,10 +155,6 @@ type _FlexSizes struct {
 	Spare int
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -224,14 +220,6 @@ func _appRun(build func()) int {
 	}
 	cgo.GObjectUnref(cgo.Pointer(app))
 	return status
-}
-
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
 }
 
 func _applyLook(w cgo.Widget, look Look) {
@@ -407,19 +395,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -1521,15 +1496,11 @@ func row__new(start string) *RowInst {
 			if text != __self.Name {
 				__self.Name = text
 				setEntryText(__self.F, __self.Name)
-				__self.Edited__inst0 = true
 			}
 		}(__self.F)
 	})
 	_rtSignalConnect(__self.F, "activate", func() {
 		func(e cgo.Widget) {
-			if __self.Edited__inst0 {
-				row__commit(__self, cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
-			}
 		}(__self.F)
 	})
 	row__effects0_settle(__self)
@@ -1537,18 +1508,8 @@ func row__new(start string) *RowInst {
 	return __self
 }
 
-func row__commit(this *RowInst, v string) {
-	this.Name = v
-	setEntryText(this.F, this.Name)
-	this.Edited__inst0 = false
-}
-
 func row__effect0_mount(__self *RowInst) {
-	_rtOnLeave(__self.F, func() {
-		if __self.Edited__inst0 {
-			row__commit(__self, cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(__self.F))))
-		}
-	})
+	return
 }
 
 func row__effects0_settle(__self *RowInst) {
@@ -1649,4 +1610,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:997a65db39d2de0f878d59f76f254777
+pass sha256:24790fe1b7fb16a468fb5ddff1ccadd8

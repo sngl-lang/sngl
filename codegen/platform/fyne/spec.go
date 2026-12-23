@@ -291,6 +291,9 @@ func decodeSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpe
 				var h fyneHandler
 				h.Field = specString(tag, "Handler.field", structField(sl, "field"))
 				h.Signature = specString(tag, "Handler.signature", structField(sl, "signature"))
+				if report, ok := structField(sl, "report").(*ir.Literal); ok {
+					h.Report = report.Value == "true"
+				}
 				if _, err := signatureParams(tag, on, h.Signature); err != nil {
 					return nil, err
 				}

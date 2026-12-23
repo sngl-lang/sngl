@@ -10,6 +10,7 @@ import draw "sngl:ui/draw"
 import family "sngl:family"
 import math "sngl:math"
 import markup "sngl:ui/markup"
+import events "sngl:internal/events"
 
 // The runtime every gtk4 program links: the toplevels and the application,
 // the look and the layout of a box's children, in C, which each language
@@ -4749,23 +4750,27 @@ const component ui.input[platform](value, focusable, style, input, change, submi
             var text = entryText(e)
             if text != *value {
                 *value = text
-                edited = true
+                if events.heard(change) {
+                    edited = true
+                }
                 input(*value)
             }
         },
         @activate(e) {
-            if edited {
+            if events.heard(change) && edited {
                 commit(entryText(e))
             }
             submit()
         },
     ) {}
     effect(@mount {
-        _rtOnLeave(entry, func() {
-            if edited {
-                commit(entryText(entry))
-            }
-        })
+        if events.heard(change) {
+            _rtOnLeave(entry, func() {
+                if edited {
+                    commit(entryText(entry))
+                }
+            })
+        }
     })
 }
 
@@ -4791,6 +4796,10 @@ func ui.input.focus[platform]() {
 // the value binding + changed handler compile and round-trip. (Rich
 // multi-line GtkTextView support is a future enhancement.)
 const component ui.textarea[platform](value, focusable, style, input, change) {
+    func commit(v string) {
+        *value = v
+        change(v)
+    }
     GtkEntry #entry(
         text = *value,
         canFocus = focusable,
@@ -4803,10 +4812,15 @@ const component ui.textarea[platform](value, focusable, style, input, change) {
             }
         },
         @activate(e) {
-            *value = entryText(e)
-            change(*value)
+            if events.heard(change) {
+                commit(entryText(e))
+            }
         },
     ) {}
+}
+
+func ui.textarea.change[platform](value) {
+    commit(value)
 }
 
 // --- Container widgets ---

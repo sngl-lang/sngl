@@ -65,10 +65,6 @@ type Look struct {
 	Columns   int
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -77,7 +73,6 @@ type _IconsState struct {
 type snglState struct {
 	name      string
 	visible   bool
-	edited    bool
 	_attached []cgo.Widget
 	_holding  bool
 	_started  bool
@@ -88,12 +83,6 @@ type snglState struct {
 }
 
 var m = &snglState{}
-
-func commit(v string) {
-	m.name = v
-	updateName()
-	m.edited = false
-}
 
 func _main(build func()) int {
 	return _appRun(build)
@@ -195,14 +184,6 @@ func _appRun(build func()) int {
 	return status
 }
 
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
-}
-
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
 	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel", t)
 }
@@ -279,19 +260,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -693,11 +661,7 @@ func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
 }
 
 func __effect0_mount() {
-	_rtOnLeave(m.entry, func() {
-		if m.edited {
-			commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.entry))))
-		}
-	})
+	return
 }
 
 func __effects0_settle() {
@@ -713,27 +677,15 @@ func entry_changed_handler(e cgo.Widget) {
 	text := cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e)))
 	if text != m.name {
 		m.name = text
-		updateName()
-		m.edited = true
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "Hello, "+m.name+"!")
+		setEntryText(m.entry, m.name)
 	}
-}
-
-func entry_activate_handler(e cgo.Widget) {
-	if m.edited {
-		commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
-	}
-}
-
-func updateName() {
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "Hello, "+m.name+"!")
-	setEntryText(m.entry, m.name)
 }
 
 func snglInit() {
 	m = &snglState{}
 	m.name = "World"
 	m.visible = true
-	m.edited = false
 	m._attached = []cgo.Widget{}
 	m._holding = false
 	m._started = false
@@ -757,9 +709,6 @@ func snglBuild() {
 	_applyLook(m.entry, Look{})
 	_rtSignalConnect(m.entry, "changed", func() {
 		entry_changed_handler(m.entry)
-	})
-	_rtSignalConnect(m.entry, "activate", func() {
-		entry_activate_handler(m.entry)
 	})
 	_rtBoxAppend(m.vbox1, m.entry)
 	_rtBoxAppend(m.app1, m.vbox1)
@@ -919,7 +868,6 @@ type _On struct {
 type snglState struct {
 	name    string
 	visible bool
-	edited  bool
 	_ctls   map[cgo.HWND]_Ctl
 	_firing bool
 	_on     map[cgo.HWND]_On
@@ -930,12 +878,6 @@ type snglState struct {
 }
 
 var m = &snglState{}
-
-func commit(v string) {
-	m.name = v
-	updateName()
-	m.edited = false
-}
 
 func _rtToplevel() cgo.HWND {
 	w := cgo.SnglWin32Toplevel()
@@ -1188,28 +1130,6 @@ func _setText(w cgo.HWND, text string) {
 	_relayout(w)
 }
 
-func _onActivate(w cgo.HWND, activate func()) {
-	var h _On
-	if _, ok := m._on[w]; ok {
-		h = m._on[w]
-	} else {
-		h = _On{Click: func() {
-		}, Change: func() {
-		}, Activate: func() {
-		}, Leave: func() {
-		}, Closed: func() {
-		}, Reach: func() {
-		}, Load: func() {
-		}, Failed: func() {
-		}, Visible: func(visible bool) {
-		}, Slide: func(value float64) {
-		}}
-	}
-	h.Activate = activate
-	h.Activates = true
-	m._on[w] = h
-}
-
 func _onChange(w cgo.HWND, change func()) {
 	var h _On
 	if _, ok := m._on[w]; ok {
@@ -1228,27 +1148,6 @@ func _onChange(w cgo.HWND, change func()) {
 		}}
 	}
 	h.Change = change
-	m._on[w] = h
-}
-
-func _onLeave(w cgo.HWND, leave func()) {
-	var h _On
-	if _, ok := m._on[w]; ok {
-		h = m._on[w]
-	} else {
-		h = _On{Click: func() {
-		}, Change: func() {
-		}, Activate: func() {
-		}, Leave: func() {
-		}, Closed: func() {
-		}, Reach: func() {
-		}, Load: func() {
-		}, Failed: func() {
-		}, Visible: func(visible bool) {
-		}, Slide: func(value float64) {
-		}}
-	}
-	h.Leave = leave
 	m._on[w] = h
 }
 
@@ -1782,25 +1681,6 @@ func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
 	} else {
 		kind = -1
 	}
-	activates := kind == 4 && func() bool { _, __ok := m._on[w]; return __ok }() && m._on[w].Activates
-	if msg == 135 && activates && lp != 0 {
-		m__l0 := cgo.MsgOf(lp)
-		what := int(cgo.MSGMessage(m__l0))
-		if (what == 256 || what == 258) && int(cgo.MSGWParam(m__l0)) == 13 {
-			r := cgo.DefSubclassProc(w, msg, wp, lp)
-			var __lt1 int
-			if r/4%2 == 1 {
-				__lt1 = r
-			} else {
-				__lt1 = r + 4
-			}
-			return __lt1
-		}
-	}
-	if msg == 256 && wp == 13 && activates {
-		_activated(w)
-		return 0
-	}
 	if msg == 258 && wp == 13 && kind == 4 {
 		return 0
 	}
@@ -2028,13 +1908,6 @@ func _gone(w cgo.HWND, counted bool) {
 	_forget(w)
 }
 
-func _activated(w cgo.HWND) {
-	if _, ok := m._on[w]; ok {
-		f := m._on[w].Activate
-		f()
-	}
-}
-
 func _menuCommand(top cgo.HWND, id int) {
 	e := _findEntry(top, id)
 	if e != nil {
@@ -2156,33 +2029,15 @@ func entry_change_handler() {
 	text := cgo.SnglWin32GetText(m.entry)
 	if text != m.name {
 		m.name = text
-		updateName()
-		m.edited = true
+		_setText(m.text1, "Hello, "+m.name+"!")
+		cgo.SnglWin32SetEditText(m.entry, m.name)
 	}
-}
-
-func entry_activate_handler() {
-	if m.edited {
-		commit(cgo.SnglWin32GetText(m.entry))
-	}
-}
-
-func entry_leave_handler() {
-	if m.edited {
-		commit(cgo.SnglWin32GetText(m.entry))
-	}
-}
-
-func updateName() {
-	_setText(m.text1, "Hello, "+m.name+"!")
-	cgo.SnglWin32SetEditText(m.entry, m.name)
 }
 
 func snglInit() {
 	m = &snglState{}
 	m.name = "World"
 	m.visible = true
-	m.edited = false
 	m._ctls = _hooked()
 	m._firing = false
 	m._on = map[cgo.HWND]_On{}
@@ -2204,8 +2059,6 @@ func snglBuild() {
 	cgo.SnglWin32SetEditText(m.entry, m.name)
 	_look(m.entry, cgo.Look{Color: -1, Background: -1})
 	_onChange(m.entry, entry_change_handler)
-	_onActivate(m.entry, entry_activate_handler)
-	_onLeave(m.entry, entry_leave_handler)
 	_appendTo(m.vbox1, m.entry)
 	_appendTo(m.app1, m.vbox1)
 	_attachNode(m.app1)
@@ -2238,6 +2091,6 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:16b3b58562cbf8093b093606fb38873c
+pass sha256:db478519cf7cfe27055c0f5e2bc6d738
 -- run/go/win32 --
-pass sha256:add6f46bbcd45c896a79ed5563b484dd
+pass sha256:3b243902700e7c0fedc5b5d94ff58714

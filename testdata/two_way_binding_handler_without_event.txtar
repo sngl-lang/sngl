@@ -205,36 +205,10 @@ body { font-family: system-ui, sans-serif; }
     value: null
   };
   state.value = state.name;
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
-  }
   var input1 = document.querySelector('[data-sngl-id="input1"]');
   input1.addEventListener("input", function(e) {
     state.value = e.currentTarget.value;
     input1.value = state.value;
-    _snglMarkEdited(e.currentTarget);
-  });
-  input1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value) {
-      state.value = e.currentTarget.value;
-      input1.value = state.value;
-    }
-  });
-  input1.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      _snglCommitEdit(e.currentTarget);
-    }
-  });
-  input1.addEventListener("blur", function(e) {
-    _snglCommitEdit(e.currentTarget);
   });
   function __sngl_init() {
     input1.value = state.value;
@@ -246,4 +220,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:099a7e8a315c94b282e941419519a960
 -- run/none/html --
-pass sha256:d074685ebba85a470469735fd3fc0b4b
+pass sha256:67a7ffc215c6cfebf9a2516d21f6e7e3

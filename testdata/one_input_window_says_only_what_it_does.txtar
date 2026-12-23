@@ -185,7 +185,6 @@ import (
 // Model holds the state for this SNGL UI.
 type Model struct {
 	name    string
-	edited  bool
 	visible bool
 
 	app1       *fynelayout.Toplevel
@@ -201,15 +200,8 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.name = "World"
-	m.edited = false
 	m.visible = true
 	return m
-}
-
-func (m *Model) commit(v string) {
-	m.name = v
-	m.updateName()
-	m.edited = false
 }
 
 func (m *Model) app1_visible_handler(__visible bool) {
@@ -220,30 +212,9 @@ func (m *Model) app1_visible_handler(__visible bool) {
 func (m *Model) input1_input_handler(v string) {
 	if v != m.name {
 		m.name = v
-		m.updateName()
-		m.edited = true
+		m.input1.SetText(m.name)
+		m.text1.SetText("Hello, " + m.name)
 	}
-}
-
-func (m *Model) input1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) input1_submit_handler(v string) {
-	if m.edited {
-		m.commit(v)
-	}
-}
-
-func (m *Model) input1_leave_handler() {
-	if m.edited {
-		m.commit(m.name)
-	}
-}
-
-func (m *Model) updateName() {
-	m.input1.SetText(m.name)
-	m.text1.SetText("Hello, " + m.name)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -262,9 +233,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.input1.SetText(m.name)
 	m.input1.SetPlaceHolder("")
 	m.input1.OnChanged = m.input1_input_handler
-	m.input1.OnCommit = m.input1_change_handler
-	m.input1.OnSubmitted = m.input1_submit_handler
-	m.input1.OnFocusLost = m.input1_leave_handler
 	m.vbox1.Add(m.input1)
 	m.text1 = widget.NewLabel("")
 	m.text1__box = fynelayout.NewBox(m.text1)
@@ -285,4 +253,4 @@ func main() {
 -- run/go/bubbletea --
 pass sha256:a150c9ba4593ca31096289cfe9ff5d84
 -- run/go/fyne --
-pass sha256:67d1864d753ea1955129eb28e3f8fcd2
+pass sha256:ec8b3cc3b42ddd65ba6c187d4301881e

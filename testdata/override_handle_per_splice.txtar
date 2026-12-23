@@ -102,10 +102,6 @@ type _ToplevelState struct {
 	Shown    func(bool)
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -118,8 +114,6 @@ type snglState struct {
 	a                   string
 	b                   string
 	d                   *time.Time
-	edited              bool
-	edited__inst1       bool
 	value               *time.Time
 	__effect0_live      bool
 	__effect1_live      bool
@@ -180,14 +174,6 @@ func _appRun(build func()) int {
 	}
 	cgo.GObjectUnref(cgo.Pointer(app))
 	return status
-}
-
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
 }
 
 func selectDay(cal cgo.Widget, y int, m__l0 int, d int) {
@@ -291,19 +277,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _rtCalendarDay(c cgo.Widget) string {
@@ -746,32 +719,12 @@ func _windowBack(box cgo.Widget) bool {
 	return false
 }
 
-func commit(v string) {
-	m.a = v
-	setEntryText(m.first, m.a)
-	m.edited = false
-}
-
-func commit__inst1(v string) {
-	m.b = v
-	setEntryText(m.second, m.b)
-	m.edited__inst1 = false
-}
-
 func __effect0_mount() {
-	_rtOnLeave(m.first, func() {
-		if m.edited {
-			commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.first))))
-		}
-	})
+	return
 }
 
 func __effect1_mount() {
-	_rtOnLeave(m.second, func() {
-		if m.edited__inst1 {
-			commit__inst1(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.second))))
-		}
-	})
+	return
 }
 
 func __effect2_mount() {
@@ -835,13 +788,6 @@ func first_changed_handler(e cgo.Widget) {
 	if text != m.a {
 		m.a = text
 		setEntryText(m.first, m.a)
-		m.edited = true
-	}
-}
-
-func first_activate_handler(e cgo.Widget) {
-	if m.edited {
-		commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
 	}
 }
 
@@ -850,13 +796,6 @@ func second_changed_handler(e cgo.Widget) {
 	if text != m.b {
 		m.b = text
 		setEntryText(m.second, m.b)
-		m.edited__inst1 = true
-	}
-}
-
-func second_activate_handler(e cgo.Widget) {
-	if m.edited__inst1 {
-		commit__inst1(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
 	}
 }
 
@@ -880,8 +819,6 @@ func snglInit() {
 	m.a = ""
 	m.b = ""
 	m.d = nil
-	m.edited = false
-	m.edited__inst1 = false
 	m.value = nil
 	m.__effect0_live = false
 	m.__effect1_live = false
@@ -906,9 +843,6 @@ func snglBuild() {
 	_rtSignalConnect(m.first, "changed", func() {
 		first_changed_handler(m.first)
 	})
-	_rtSignalConnect(m.first, "activate", func() {
-		first_activate_handler(m.first)
-	})
 	_rtBoxAppend(m.vbox1, m.first)
 	m.second = cgo.GtkEntryNew()
 	setEntryText(m.second, m.b)
@@ -916,9 +850,6 @@ func snglBuild() {
 	_applyLook(m.second, Look{})
 	_rtSignalConnect(m.second, "changed", func() {
 		second_changed_handler(m.second)
-	})
-	_rtSignalConnect(m.second, "activate", func() {
-		second_activate_handler(m.second)
 	})
 	_rtBoxAppend(m.vbox1, m.second)
 	m.cal = cgo.GtkCalendarNew()
@@ -961,4 +892,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:11025d8e6e1fc3ec849dbabc4d749b8c
+pass sha256:eb480cdcff8b11ad8f0c285ab9d3f385

@@ -1786,6 +1786,9 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 			if typ, kind, ok := scalarOf(c.aliasedDecl(fsym)); ok && kind.IsConvertibleScalar() {
 				return c.inferBuiltinConversion(call, typ, ident.Name+"."+sel.Field)
 			}
+			if fn, ok := fsym.(*ir.Func); ok && fn.Builtin == ir.BuiltinHeard {
+				return c.heardCall(call, fn, ns)
+			}
 			t := c.symType(fsym)
 			// What is neither a function nor a value holding one is no
 			// call, as a bare name is none: a struct named through its
@@ -1839,6 +1842,26 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 	}
 	c.error(sel.Pos, "unknown component %q in package %s", sel.Field, ident.Name)
 	return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
+}
+
+// heardCall is a call of `events.heard`, whose argument names an event of the
+// component being checked rather than giving a value.
+func (c *checker) heardCall(call *ast.CallExpr, fn *ir.Func, ns *ir.Namespace) ir.Expr {
+	out := &ir.Call{AST: call, Type: ir.TypBool, Func: ir.RefTo(fn), Qualifier: ns}
+	if len(call.Args.Args) == 1 && c.currentComponent != nil {
+		if arg, ok := call.Args.Args[0].(ast.Arg); ok {
+			if id, ok := arg.Value.(*ast.IdentExpr); ok {
+				if evt := c.currentComponent.EventNamed(id.Name); evt != nil {
+					p := propParam(evt)
+					out.Args = []ir.CallArg{{Value: &ir.Ident{AST: id, Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}}}
+					return out
+				}
+			}
+		}
+	}
+	c.error(call.Pos, "%s takes an event of the component that asks", fn.Name)
+	out.Type = TypInvalid
+	return out
 }
 
 func (c *checker) inferMethodCall(sel *ast.SelectExpr, call *ast.CallExpr) ir.Expr {

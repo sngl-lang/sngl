@@ -82,44 +82,9 @@ internal class MainScreenState {
     var phone by mutableStateOf("")
     var note by mutableStateOf("")
     var submitted by mutableStateOf(0)
-    var edited by mutableStateOf(false)
-    var edited__inst1 by mutableStateOf(false)
-    var edited__inst2 by mutableStateOf(false)
-    var edited__inst3 by mutableStateOf(false)
-    var edited__inst4 by mutableStateOf(false)
-    var edited__inst5 by mutableStateOf(false)
-    var edited__inst6 by mutableStateOf(false)
     var visible by mutableStateOf(true)
     var __live_self: ComponentActivity? = null
     val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun commit(v: String) {
-        server = v
-        edited = false
-    }
-    fun commit__inst1(v: String) {
-        secret = v
-        edited__inst1 = false
-    }
-    fun commit__inst2(v: String) {
-        query = v
-        edited__inst2 = false
-    }
-    fun commit__inst3(v: String) {
-        mail = v
-        edited__inst3 = false
-    }
-    fun commit__inst4(v: String) {
-        pin = v
-        edited__inst4 = false
-    }
-    fun commit__inst5(v: String) {
-        phone = v
-        edited__inst5 = false
-    }
-    fun commit__inst6(v: String) {
-        note = v
-        edited__inst6 = false
-    }
     fun created(saved: android.os.Bundle?) {
         edgeToEdge(self)
         SnglProcess.start(self)
@@ -192,85 +157,36 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            SnglTextField(value = state.server, placeholder = "cog.example.com", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            SnglTextField(value = state.server, placeholder = "cog.example.com", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), visualTransformation = VisualTransformation.None, onValueChange = { v ->
                 val t = v
                 state.server = t
-                state.edited = true
-            }, onCommit = {
-                if (state.edited) {
-                    state.commit(state.server)
-                }
-            }, onSubmit = {
+            }, onCommit = {}, onSubmit = {
                 state.submitted += 1
             })
-            SnglTextField(value = state.secret, placeholder = "Password", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), visualTransformation = PasswordVisualTransformation(), modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            SnglTextField(value = state.secret, placeholder = "Password", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), visualTransformation = PasswordVisualTransformation(), onValueChange = { v ->
                 val t = v
                 state.secret = t
-                state.edited__inst1 = true
-            }, onCommit = {
-                if (state.edited__inst1) {
-                    state.commit__inst1(state.secret)
-                }
-            }, onSubmit = {})
-            SnglTextField(value = state.query, placeholder = "Search", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            }, onCommit = {}, onSubmit = {})
+            SnglTextField(value = state.query, placeholder = "Search", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search), visualTransformation = VisualTransformation.None, onValueChange = { v ->
                 val t = v
                 state.query = t
-                state.edited__inst2 = true
-            }, onCommit = {
-                if (state.edited__inst2) {
-                    state.commit__inst2(state.query)
-                }
-            }, onSubmit = {})
-            SnglTextField(value = state.mail, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            }, onCommit = {}, onSubmit = {})
+            SnglTextField(value = state.mail, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, onValueChange = { v ->
                 val t = v
                 state.mail = t
-                state.edited__inst3 = true
-            }, onCommit = {
-                if (state.edited__inst3) {
-                    state.commit__inst3(state.mail)
-                }
-            }, onSubmit = {})
-            SnglTextField(value = state.pin, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            }, onCommit = {}, onSubmit = {})
+            SnglTextField(value = state.pin, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, onValueChange = { v ->
                 val t = if (v.length > 4) v.substring(0, 4) else v
                 state.pin = t
-                state.edited__inst4 = true
-            }, onCommit = {
-                if (state.edited__inst4) {
-                    state.commit__inst4(state.pin)
-                }
-            }, onSubmit = {})
-            SnglTextField(value = state.phone, placeholder = "", minLines = 1, readOnly = false, enabled = false, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            }, onCommit = {}, onSubmit = {})
+            SnglTextField(value = state.phone, placeholder = "", minLines = 1, readOnly = false, enabled = false, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, onValueChange = { v ->
                 val t = v
                 state.phone = t
-                state.edited__inst5 = true
-            }, onCommit = {
-                if (state.edited__inst5) {
-                    state.commit__inst5(state.phone)
-                }
-            }, onSubmit = {})
-            SnglTextField(value = state.note, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglUnfocusable().snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            }, onCommit = {}, onSubmit = {})
+            SnglTextField(value = state.note, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglUnfocusable(), onValueChange = { v ->
                 val t = v
                 state.note = t
-                state.edited__inst6 = true
-            }, onCommit = {
-                if (state.edited__inst6) {
-                    state.commit__inst6(state.note)
-                }
-            }, onSubmit = {})
+            }, onCommit = {}, onSubmit = {})
         }
     }
 }
@@ -402,28 +318,6 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
--- out/kotlin/android/SnglFocusReport.kt --
-package test.sngl.app
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-
-// snglFocusReport tells a control's focus arriving and leaving. Compose tells
-// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
-// so whether the control held the focus is remembered across the
-// compositions that rebuild the modifier.
-@Composable
-fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
-    val held = remember { booleanArrayOf(false) }
-    return onFocusChanged { s ->
-        if (s.isFocused != held[0]) {
-            held[0] = s.isFocused
-            if (s.isFocused) onFocus() else onBlur()
-        }
-    }
-}
 -- out/kotlin/android/SnglTextField.kt --
 package test.sngl.app
 
@@ -532,4 +426,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:97f878c7df59e57ca8e48be183b11c07
+pass sha256:a5054de6e4287f96d420e8d23f007e4c

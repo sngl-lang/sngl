@@ -1,0 +1,214 @@
+# An input whose `change` nothing binds leaves out what only reported it: the
+# note that the text was edited and the listener for the focus leaving. A test
+# that commits a text sets the value all the same, a commit is no `input`, a
+# submit is heard, and a component that passes its own `change` on hears it
+# where its caller binds one.
+
+sngl test app.sngl
+stdout 'ok   4 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok   4 tests, 0 failures'
+sngl test --platform=fyne app.sngl
+stdout 'ok   4 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok   4 tests, 0 failures'
+sngl test --platform=gtk4 app.sngl
+stdout 'ok   4 tests, 0 failures'
+sngl test --platform=win32 app.sngl
+stdout 'ok   4 tests, 0 failures'
+sngl test --platform=android app.sngl
+stdout 'ok   4 tests, 0 failures'
+
+-- app.sngl --
+import "sngl:test"
+import ui "sngl:ui"
+
+component field(value ref[string] = "", change func(v string) = null) ui.node {
+    ui.input #entry(value=value, @change(v) { change(v) })
+}
+
+component main ui.node {
+    var a = ""
+    var b = ""
+    var c = ""
+    var d = ""
+    var e = ""
+    var typed = 0
+    var sent = ""
+    var got = ""
+
+    ui.vbox {
+        ui.input #plain(value=&a)
+        ui.input #hears(value=&b, @input(v) { typed += 1 })
+        ui.input #submits(value=&c, @submit { sent = c })
+        ui.textarea #area(value=&d)
+        field #quiet(value=&e)
+        field #loud(value=&e, @change(v) { got = v })
+    }
+}
+
+func testChangeUnheardSetsTheValue(t test.Test, c main) {
+    c.plain.change("x")
+    t.assert(c.a == "x")
+    c.area.change("y")
+    t.assert(c.d == "y")
+    c.quiet.entry.change("z")
+    t.assert(c.e == "z")
+}
+
+func testChangeIsNoInput(t test.Test, c main) {
+    c.hears.change("x")
+    t.assert(c.b == "x")
+    t.assert(c.typed == 0)
+    c.hears.input("xy")
+    t.assert(c.b == "xy")
+    t.assert(c.typed == 1)
+}
+
+func testSubmitWithChangeUnheard(t test.Test, c main) {
+    c.submits.input("q")
+    c.submits.submit()
+    t.assert(c.sent == "q")
+}
+
+func testForwardedChangeIsHeard(t test.Test, c main) {
+    c.loud.entry.change("w")
+    t.assert(c.got == "w")
+    t.assert(c.e == "w")
+}
+
+ui.app {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:368412d59a7e968b9dc5588560f69761
+{
+  "results": [
+    {
+      "Desc": "ChangeIsNoInput",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeUnheardSetsTheValue",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedChangeIsHeard",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitWithChangeUnheard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:4340e05cd8e3923aa3edbcfeafae771b
+{
+  "results": [
+    {
+      "Desc": "ChangeIsNoInput",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeUnheardSetsTheValue",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedChangeIsHeard",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitWithChangeUnheard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:f3a43ff3c734369f9002d0adfa667221
+{
+  "results": [
+    {
+      "Desc": "ChangeIsNoInput",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeUnheardSetsTheValue",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedChangeIsHeard",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitWithChangeUnheard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:11dc41fc212e3613d9b4917c13db3dc3
+{
+  "results": [
+    {
+      "Desc": "ChangeIsNoInput",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeUnheardSetsTheValue",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedChangeIsHeard",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitWithChangeUnheard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:953e41971cb5e211112dcc8bc15f198a
+{
+  "results": [
+    {
+      "Desc": "ChangeIsNoInput",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeUnheardSetsTheValue",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedChangeIsHeard",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitWithChangeUnheard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/1 --
+sha256:da163faab0a5520c581beed35a9d00fd
+{
+  "results": [
+    {
+      "Desc": "ChangeIsNoInput",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeUnheardSetsTheValue",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedChangeIsHeard",
+      "Passed": true
+    },
+    {
+      "Desc": "SubmitWithChangeUnheard",
+      "Passed": true
+    }
+  ]
+}

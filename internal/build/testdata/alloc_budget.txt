@@ -3,9 +3,9 @@
 # Rewritten by: SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget
 #
 # program platform bytes allocations
-hello html 5651176 65184
-hello android 5049048 48138
-hello gtk4 19294056 276822
-todo html 8125016 101432
-todo android 7160016 69268
-todo gtk4 23067864 333278
+hello html 5602536 65004
+hello android 5064520 48520
+hello gtk4 18795936 269841
+todo html 8131792 101643
+todo android 7080312 69642
+todo gtk4 22980984 330246

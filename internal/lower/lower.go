@@ -115,6 +115,7 @@ var passes = []pass{
 	passInstanceSlots,
 	// After it, which splices a copy per content and so answers its own.
 	passSlotEmptyProps,
+	passHeardEvents,
 	passCanvasInstances,
 	// After every pass that elects or copies a component built at run time.
 	passCopyKeys,

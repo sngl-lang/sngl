@@ -124,7 +124,8 @@ hello/android.
 
 The same code is written once per use. Fixing it needs a language generator that knows how
 to emit a generic abstraction; settle that design before implementing.
-The proposal is `design/generics.md`, with the order of work.
+The design is `design/generics.md`, with the order of work. It is agreed, and the items
+left here are a merge request of their own.
 
 - [X] bubbletea wrote three `__effectN_enter` functions per spliced query, one per group of
   its cells, under the same conditions: 3,490 lines of pokedex. Those at one position are
@@ -284,12 +285,10 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   it once as an update function called from each.
 - [X] android: no `FocusRequester` and `LaunchedEffect` for `snglAutofocus(false)`. The
   override's own `edited` stays: a test's `change` commits past the field, and clears it.
-- [ ] **Needs a decision.** A listener for an event the program left unbound: html's
-  `change`, `keydown` and `blur` on every input with their mark and commit helpers,
-  android's `snglFocusReport`, gtk4's `_rtOnLeave`. Dropping one needs the override to
-  know the event is unbound, and the specification says a body cannot ask. Either a mark
-  saying a call handed only empty functions does nothing, which the build drops, or a
-  library-only question.
+- [X] A listener for an event the program left unbound: html's `change`, `keydown` and
+  `blur` on every input with their mark and commit helpers, android's `snglFocusReport`,
+  gtk4's `_rtOnLeave`. A library-only question, `events.heard(change)`, lets an override
+  leave them out; a program's body still cannot ask.
 - [X] html: render a static text node in the markup, not empty and then filled by
   `__sngl_init`; set `id` or `data-sngl-id`, not both, and look up by `getElementById`;
   no unused `visible__inst0` in `state`.

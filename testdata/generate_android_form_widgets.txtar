@@ -95,19 +95,9 @@ internal class MainScreenState {
     var value__inst3 by mutableStateOf<String?>(null)
     var value__inst4 by mutableStateOf<String?>(birthday)
     var visible by mutableStateOf(true)
-    var edited by mutableStateOf(false)
-    var edited__inst1 by mutableStateOf(false)
     var open by mutableStateOf(false)
     var __live_self: ComponentActivity? = null
     val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun commit(v: String) {
-        value = v
-        edited = false
-    }
-    fun commit__inst1(v: String) {
-        value__inst1 = v
-        edited__inst1 = false
-    }
     fun choose(label: String) {
         open = false
         var at = choiceLabeled(choiceRecords, label)
@@ -192,29 +182,15 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            SnglTextField(value = state.value, placeholder = "Name", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }).safeDrawingPadding(), onValueChange = { v ->
+            SnglTextField(value = state.value, placeholder = "Name", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
                 val t = v
                 state.value = t
-                state.edited = true
                 state.name = t
-            }, onCommit = {
-                if (state.edited) {
-                    state.commit(state.value)
-                }
-            }, onSubmit = {})
-            SnglTextField(value = state.value__inst1, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }).safeDrawingPadding(), onValueChange = { v ->
+            }, onCommit = {}, onSubmit = {})
+            SnglTextField(value = state.value__inst1, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
                 val t = v
                 state.value__inst1 = t
-                state.edited__inst1 = true
-            }, onCommit = {
-                if (state.edited__inst1) {
-                    state.commit__inst1(state.value__inst1)
-                }
-            }, onSubmit = {})
+            }, onCommit = {}, onSubmit = {})
             Box(modifier = Modifier.snglChooses({ v: String ->
                 state.choose(v)
             }).safeDrawingPadding()) {
@@ -379,28 +355,6 @@ private fun parseDate(s: String): String? =
     } catch (e: DateTimeParseException) {
         null
     }
--- out/kotlin/android/SnglFocusReport.kt --
-package test.sngl.app
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-
-// snglFocusReport tells a control's focus arriving and leaving. Compose tells
-// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
-// so whether the control held the focus is remembered across the
-// compositions that rebuild the modifier.
-@Composable
-fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
-    val held = remember { booleanArrayOf(false) }
-    return onFocusChanged { s ->
-        if (s.isFocused != held[0]) {
-            held[0] = s.isFocused
-            if (s.isFocused) onFocus() else onBlur()
-        }
-    }
-}
 -- out/kotlin/android/SnglTextField.kt --
 package test.sngl.app
 
@@ -498,4 +452,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:c5ebacc34ca48fb148959f979aa1da6e
+pass sha256:3eac9670fca04a5c25cce0f42ccab769

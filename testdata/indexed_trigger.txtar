@@ -938,15 +938,16 @@ type Model struct {
 	__rendering0   bool
 	__renderAgain0 bool
 
-	vbox1          *fyne.Container
-	swap           *fynelayout.Button
-	text1          *widget.Label
-	__named_box    *fynelayout.Check
-	__copies_box   map[string]*fynelayout.Check
-	__named_field  *fynelayout.Entry
-	__copies_field map[string]*fynelayout.Entry
-	__named_tap    *fynelayout.Button
-	__copies_tap   map[string]*fynelayout.Button
+	vbox1                 *fyne.Container
+	swap                  *fynelayout.Button
+	text1                 *widget.Label
+	__named_box           *fynelayout.Check
+	__copies_box          map[string]*fynelayout.Check
+	__named_field         *fynelayout.Entry
+	__named_tap           *fynelayout.Button
+	__copies_tap          map[string]*fynelayout.Button
+	__copies_field__state map[string]fyne.CanvasObject
+	__insts_field__state  map[string]*__input_state1Instance
 }
 
 // New creates a Model with default values.
@@ -1073,7 +1074,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					__inst1_next[__key2] = checkboxstate01
 					checkboxstate01__el := checkboxstate01.Root
 					m.__slot0 = append(m.__slot0, checkboxstate01__el)
-					var inputstate11 *__input_state1Instance
+					var field__state *__input_state1Instance
 					__key3 := fmt.Sprint(it.Id)
 					__key3_n := __inst2_seen[__key3]
 					__inst2_seen[__key3] = __key3_n + 1
@@ -1081,23 +1082,25 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__key3 = __key3 + "#" + fmt.Sprint(__key3_n)
 					}
 					if _, ok := m.__inst2_live[__key3]; ok {
-						inputstate11 = m.__inst2_live[__key3]
-						inputstate11.SetChange(func(v string) {
+						field__state = m.__inst2_live[__key3]
+						field__state.SetChange(func(v string) {
 							m.log = it.Elem + "=" + v
 							m.text1.SetText(m.log)
 						})
-						inputstate11.Set__start_value(it.Elem)
-						inputstate11.Set__copy(__copyKey1)
+						field__state.Set__start_value(it.Elem)
+						field__state.Set__copy(__copyKey1)
 					} else {
-						inputstate11__made := new__input_state1Instance(m, it.Elem, __copyKey1, func(v string) {
+						field__state__made := new__input_state1Instance(m, it.Elem, __copyKey1, func(v string) {
 							m.log = it.Elem + "=" + v
 							m.text1.SetText(m.log)
 						})
-						inputstate11 = inputstate11__made
+						field__state = field__state__made
 					}
-					__inst2_next[__key3] = inputstate11
-					inputstate11__el := inputstate11.Root
-					m.__slot0 = append(m.__slot0, inputstate11__el)
+					__inst2_next[__key3] = field__state
+					field__state__el := field__state.Root
+					m.__list_field__state(__copyKey1, field__state.Root)
+					m.__listInst_field__state(__copyKey1, field__state)
+					m.__slot0 = append(m.__slot0, field__state__el)
 				}
 				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
 					if _, ok := __inst0_next[__inst0_live_k]; !ok {
@@ -1180,18 +1183,6 @@ func (m *Model) fieldInput(s string) {
 	}
 }
 
-// fieldInputAt invokes it on the copy of #field with the key; for tests.
-func (m *Model) fieldInputAt(key string, s string) {
-	if m.__copies_field[key] == nil {
-		return
-	}
-	if cb := m.__copies_field[key].OnChanged; cb != nil {
-		m.__copies_field[key].OnChanged = nil
-		cb(s)
-		m.__copies_field[key].OnChanged = cb
-	}
-}
-
 // fieldChange invokes the OnCommit callback on the #field widget; for tests.
 func (m *Model) fieldChange(s string) {
 	if oc := m.__named_field.OnChanged; m.__named_field.Text != s {
@@ -1206,23 +1197,6 @@ func (m *Model) fieldChange(s string) {
 	}
 }
 
-// fieldChangeAt invokes it on the copy of #field with the key; for tests.
-func (m *Model) fieldChangeAt(key string, s string) {
-	if m.__copies_field[key] == nil {
-		return
-	}
-	if oc := m.__copies_field[key].OnChanged; m.__copies_field[key].Text != s {
-		m.__copies_field[key].OnChanged = nil
-		m.__copies_field[key].SetText(s)
-		m.__copies_field[key].OnChanged = oc
-	}
-	if cb := m.__copies_field[key].OnCommit; cb != nil {
-		m.__copies_field[key].OnCommit = nil
-		cb(s)
-		m.__copies_field[key].OnCommit = cb
-	}
-}
-
 // fieldSubmit invokes the OnSubmitted callback on the #field widget; for tests.
 func (m *Model) fieldSubmit() {
 	if cb := m.__named_field.OnSubmitted; cb != nil {
@@ -1232,32 +1206,10 @@ func (m *Model) fieldSubmit() {
 	}
 }
 
-// fieldSubmitAt invokes it on the copy of #field with the key; for tests.
-func (m *Model) fieldSubmitAt(key string) {
-	if m.__copies_field[key] == nil {
-		return
-	}
-	if cb := m.__copies_field[key].OnSubmitted; cb != nil {
-		m.__copies_field[key].OnSubmitted = nil
-		cb(m.__copies_field[key].Text)
-		m.__copies_field[key].OnSubmitted = cb
-	}
-}
-
 // fieldLeave invokes the OnFocusLost callback on the #field widget; for tests.
 func (m *Model) fieldLeave() {
 	if m.__named_field.OnFocusLost != nil {
 		m.__named_field.OnFocusLost()
-	}
-}
-
-// fieldLeaveAt invokes it on the copy of #field with the key; for tests.
-func (m *Model) fieldLeaveAt(key string) {
-	if m.__copies_field[key] == nil {
-		return
-	}
-	if m.__copies_field[key].OnFocusLost != nil {
-		m.__copies_field[key].OnFocusLost()
 	}
 }
 
@@ -1290,18 +1242,6 @@ func (m *Model) __list_box(key string, w *fynelayout.Check) {
 	m.__copies_box[key] = w
 }
 
-func (m *Model) __list_field(key string, w *fynelayout.Entry) {
-	for k, c := range m.__copies_field {
-		if c == w {
-			delete(m.__copies_field, k)
-		}
-	}
-	if m.__copies_field == nil {
-		m.__copies_field = map[string]*fynelayout.Entry{}
-	}
-	m.__copies_field[key] = w
-}
-
 func (m *Model) __list_tap(key string, w *fynelayout.Button) {
 	for k, c := range m.__copies_tap {
 		if c == w {
@@ -1312,6 +1252,45 @@ func (m *Model) __list_tap(key string, w *fynelayout.Button) {
 		m.__copies_tap = map[string]*fynelayout.Button{}
 	}
 	m.__copies_tap[key] = w
+}
+
+func (m *Model) __list_field__state(key string, w fyne.CanvasObject) {
+	for k, c := range m.__copies_field__state {
+		if c == w {
+			delete(m.__copies_field__state, k)
+		}
+	}
+	if m.__copies_field__state == nil {
+		m.__copies_field__state = map[string]fyne.CanvasObject{}
+	}
+	m.__copies_field__state[key] = w
+}
+
+func (m *Model) __unlistInstance(w fyne.CanvasObject) {
+	for k, c := range m.__copies_field__state {
+		if c == w {
+			delete(m.__copies_field__state, k)
+		}
+	}
+}
+
+func (m *Model) __listInst_field__state(key string, c *__input_state1Instance) {
+	for k, h := range m.__insts_field__state {
+		if h == c {
+			delete(m.__insts_field__state, k)
+		}
+	}
+	if m.__insts_field__state == nil {
+		m.__insts_field__state = map[string]*__input_state1Instance{}
+	}
+	m.__insts_field__state[key] = c
+}
+
+// field__stateCallChange__triggerAt answers a test's call of change__trigger of #field__state; for tests.
+func (m *Model) field__stateCallChange__triggerAt(key string, value string) {
+	if c := m.__insts_field__state[key]; c != nil {
+		c.change__trigger(value)
+	}
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
@@ -1427,7 +1406,6 @@ func new__input_state1Instance(__model *Model, __a___start_value string, __a___c
 	c.field = fynelayout.NewEntry()
 	c.field.SetText(c.value)
 	c.field.SetPlaceHolder("")
-	c.__model.__list_field(c.__prop___copy, c.field)
 	c.field.OnChanged = func(v string) {
 		if v != c.value {
 			c.value = v
@@ -1460,6 +1438,10 @@ func (c *__input_state1Instance) commit(v string) {
 	c.__prop_change(v)
 }
 
+func (c *__input_state1Instance) change__trigger(value string) {
+	c.field.Commit(value)
+}
+
 func (c *__input_state1Instance) Set__start_value(__v string) {
 	if c.__prop___start_value == __v {
 		return
@@ -1472,7 +1454,6 @@ func (c *__input_state1Instance) Set__copy(__v string) {
 		return
 	}
 	c.__prop___copy = __v
-	c.__model.__list_field(c.__prop___copy, c.field)
 }
 
 func (c *__input_state1Instance) SetChange(__v func(string)) {
@@ -1480,13 +1461,10 @@ func (c *__input_state1Instance) SetChange(__v func(string)) {
 }
 
 func (c *__input_state1Instance) Destroy() {
-	c.unlist()
-}
-
-func (c *__input_state1Instance) unlist() {
-	for k, w := range c.__model.__copies_field {
-		if w == c.field {
-			delete(c.__model.__copies_field, k)
+	c.__model.__unlistInstance(c.Root)
+	for k, held := range c.__model.__insts_field__state {
+		if held == c {
+			delete(c.__model.__insts_field__state, k)
 		}
 	}
 }
@@ -1572,7 +1550,7 @@ func TestOneCopy(t *testing.T) {
 	if !((c.log == "b")) { t.Errorf("assert failed: %s", "(c.log == \"b\")") }
 	c.boxChangeAt("0", true)
 	if !((c.log == "a true")) { t.Errorf("assert failed: %s", "(c.log == \"a true\")") }
-	c.fieldChangeAt("1", "x")
+	c.field__stateCallChange__triggerAt("1", "x")
 	if !((c.log == "b=x")) { t.Errorf("assert failed: %s", "(c.log == \"b=x\")") }
 }
 
@@ -1585,7 +1563,7 @@ func TestOneCopyAfterTheLoopRendersAgain(t *testing.T) {
 	if !((c.log == "e")) { t.Errorf("assert failed: %s", "(c.log == \"e\")") }
 	c.boxChangeAt("1", true)
 	if !((c.log == "d true")) { t.Errorf("assert failed: %s", "(c.log == \"d true\")") }
-	c.fieldChangeAt("0", "y")
+	c.field__stateCallChange__triggerAt("0", "y")
 	if !((c.log == "c=y")) { t.Errorf("assert failed: %s", "(c.log == \"c=y\")") }
 }
 
@@ -2973,9 +2951,7 @@ fun __input_state1(__start_value: String = "", __ctx_flexShare: (Float) -> andro
         onDispose { if (SnglInstances[__sngl] === __entry) SnglInstances.remove(__sngl) }
     }
 
-    SnglTextField(value = value, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.testTag("field").then(Modifier.snglFocusReport({  ->
-    }, {  ->
-    })), onValueChange = { v ->
+    SnglTextField(value = value, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.testTag("field"), onValueChange = { v ->
         val t = v
         value = t
         edited = true
@@ -3170,28 +3146,6 @@ private class FlexedNode : Modifier.Node() {
     override fun onDetach() {
         line?.flex(-1)
         line = null
-    }
-}
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFocusReport.kt --
-package test.sngl.app
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-
-// snglFocusReport tells a control's focus arriving and leaving. Compose tells
-// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
-// so whether the control held the focus is remembered across the
-// compositions that rebuild the modifier.
-@Composable
-fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
-    val held = remember { booleanArrayOf(false) }
-    return onFocusChanged { s ->
-        if (s.isFocused != held[0]) {
-            held[0] = s.isFocused
-            if (s.isFocused) onFocus() else onBlur()
-        }
     }
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTextField.kt --
@@ -3455,6 +3409,7 @@ window.__sngl_boot = () => {
     Object.assign(el, p);
     el.dispatchEvent(Object.assign(new Event("contextmenu"), p));
   };
+  state.field__stateCallChange__triggerAt = (k, ...a) => document.querySelector('[data-sngl-instance="field__state"][data-sngl-copy="' + k + '"]')?.__sngl?.__call_change__trigger(...a);
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
@@ -3565,6 +3520,10 @@ window.__sngl_boot = () => {
     let __prop___copy = __copy;
     let __prop_change = change;
     let value = __prop___start_value;
+    function change__trigger(value2) {
+      _snglSetValue(field, value2);
+      _snglFire(field, "change");
+    }
     function __set___start_value(__v) {
       if (__prop___start_value === __v) {
         return;
@@ -3576,7 +3535,6 @@ window.__sngl_boot = () => {
         return;
       }
       __prop___copy = __v;
-      field.setAttribute("data-sngl-copy", __prop___copy);
     }
     function __set_change(__v) {
       __prop_change = __v;
@@ -3588,7 +3546,6 @@ window.__sngl_boot = () => {
     field.readOnly = false;
     field.setAttribute("type", "text");
     field.setAttribute("placeholder", "");
-    field.setAttribute("data-sngl-copy", __prop___copy);
     field.addEventListener("input", (e) => {
       value = e.currentTarget.value;
       field.value = value;
@@ -3611,14 +3568,17 @@ window.__sngl_boot = () => {
       _snglCommitEdit(e.currentTarget);
     });
     __root.appendChild(field);
-    return {
+    const __inst = {
       __root,
       __destroy() {
       },
       __set___start_value,
       __set___copy,
-      __set_change
+      __set_change,
+      __call_change__trigger: (...a) => change__trigger(...a)
     };
+    __root.__sngl = __inst;
+    return __inst;
   }
   function __cf_mainTap(props) {
     const __root = document.createElement("div");
@@ -3763,7 +3723,7 @@ window.__sngl_boot = () => {
             __inst1_next.set(__key2, checkboxstate01);
             let checkboxstate01__el = checkboxstate01.__root;
             __slot0.push(checkboxstate01__el);
-            let inputstate11 = null;
+            let field__state = null;
             let __key3 = String(it.id);
             let __key3_n = __inst2_seen.has(__key3) ? __inst2_seen.get(__key3) : 0;
             __inst2_seen.set(__key3, __key3_n + 1);
@@ -3771,23 +3731,25 @@ window.__sngl_boot = () => {
               __key3 = __key3 + "#" + String(__key3_n);
             }
             if (__inst2_live.has(__key3)) {
-              inputstate11 = __inst2_live.has(__key3) ? __inst2_live.get(__key3) : null;
-              inputstate11.__set_change((v) => {
+              field__state = __inst2_live.has(__key3) ? __inst2_live.get(__key3) : null;
+              field__state.__set_change((v) => {
                 state.log = it.elem + "=" + v;
                 text1.textContent = state.log;
               });
-              inputstate11.__set___start_value(it.elem);
-              inputstate11.__set___copy(__copyKey1);
+              field__state.__set___start_value(it.elem);
+              field__state.__set___copy(__copyKey1);
             } else {
-              let inputstate11__made = __cf___input_state1({ __start_value: it.elem, __copy: __copyKey1, change: (v) => {
+              let field__state__made = __cf___input_state1({ __start_value: it.elem, __copy: __copyKey1, change: (v) => {
                 state.log = it.elem + "=" + v;
                 text1.textContent = state.log;
               } });
-              inputstate11 = inputstate11__made;
+              field__state = field__state__made;
             }
-            __inst2_next.set(__key3, inputstate11);
-            let inputstate11__el = inputstate11.__root;
-            __slot0.push(inputstate11__el);
+            __inst2_next.set(__key3, field__state);
+            let field__state__el = field__state.__root;
+            field__state__el.setAttribute("data-sngl-instance", "field__state");
+            field__state__el.setAttribute("data-sngl-copy", __copyKey1);
+            __slot0.push(field__state__el);
           }
           for (const [__inst0_live_k, __inst0_live_v] of __inst0_live.entries()) {
             if (!__inst0_next.has(__inst0_live_k)) {
@@ -3814,6 +3776,9 @@ window.__sngl_boot = () => {
       }
     }
   }
+  function _snglFire(el, type) {
+    el.dispatchEvent(new Event(type, { bubbles: true }));
+  }
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -3824,6 +3789,9 @@ window.__sngl_boot = () => {
   }
   function _snglCommitEdit(el) {
     if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
+  }
+  function _snglSetValue(el, v) {
+    el.value = v;
   }
   var $0 = document.getElementById("$0");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
@@ -3845,10 +3813,10 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:3860df3d75f74bb1defd3d37a6268aa3
 -- run/go/fyne --
-pass sha256:9a1c8c321a0bdfe57c8b92e130db07d1
+pass sha256:c6c72dde3c2757097967b118e79efec7
 -- run/go/gtk4 --
 pass sha256:f23482ffa7fe4e00c5671e06ec6f48b5
 -- run/kotlin/android --
-pass sha256:c3bb75f05cd4bf794a2edc265cecad49
+pass sha256:b864dd84cc5c6bb666de08d77a5310bf
 -- run/none/html --
-pass sha256:b2237c2b7231ea6f8794d4bcff7ea479
+pass sha256:207d33265b6a4d860a19a1bf7f34667b

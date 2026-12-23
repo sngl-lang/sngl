@@ -246,17 +246,6 @@ func (m *Model) textarea1_input_handler(v string) {
 	if v != m.text {
 		m.text = v
 		m.textarea1.SetText(m.text)
-		m.edited = true
-	}
-}
-
-func (m *Model) textarea1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) textarea1_leave_handler() {
-	if m.edited {
-		m.commit(m.text)
 	}
 }
 
@@ -267,8 +256,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.textarea1.SetPlaceHolder("Notes")
 	m.textarea1.SetMinRowsVisible(4)
 	m.textarea1.OnChanged = m.textarea1_input_handler
-	m.textarea1.OnCommit = m.textarea1_change_handler
-	m.textarea1.OnFocusLost = m.textarea1_leave_handler
 	content := fyne.CanvasObject(m.textarea1)
 	return content
 }
@@ -871,11 +858,6 @@ func entry_changed_handler(e cgo.Widget) {
 	}
 }
 
-func entry_activate_handler(e cgo.Widget) {
-	m.text = cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e)))
-	setEntryText(m.entry, m.text)
-}
-
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -890,9 +872,6 @@ func snglBuild() {
 	cgo.GtkWidgetSetCanFocus(m.entry, cgo.CGboolean(1))
 	_rtSignalConnect(m.entry, "changed", func() {
 		entry_changed_handler(m.entry)
-	})
-	_rtSignalConnect(m.entry, "activate", func() {
-		entry_activate_handler(m.entry)
 	})
 	_appAttach(m.entry)
 }
@@ -975,12 +954,7 @@ internal object SnglProcess {
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     SnglTextField(value = state.text, placeholder = "Notes", minLines = 3, readOnly = false, enabled = true, commitsOnDone = false, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Default), visualTransformation = VisualTransformation.None, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
         state.text = v
-        state.edited = true
-    }, onCommit = {
-        if (state.edited) {
-            state.commit(state.text)
-        }
-    }, onSubmit = {})
+    }, onCommit = {}, onSubmit = {})
 }
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -1187,9 +1161,6 @@ window.__sngl_boot = () => {
   $0.addEventListener("input", function(e) {
     state.text = e.currentTarget.value;
   });
-  $0.addEventListener("change", function(e) {
-    state.text = e.currentTarget.value;
-  });
 })();
 };
 </script>
@@ -1197,15 +1168,15 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:698c7a42e96a943c00c96fdc0dce54b7
 -- run/go/fyne --
-pass sha256:d43445b9b71daf7ada5f45beaa9077d4
+pass sha256:81c089a9ee1a534c31b5e4eb6a4287a4
 -- run/go/gtk4 --
-pass sha256:5fa139ad01ac6d6b596a13370ff1cbd5
+pass sha256:3cd203f3fc83645b491816c3ad908c73
 -- run/kotlin/android --
-pass sha256:75a77135d673d2911d656b9f627fae53
+pass sha256:a1a2d16fac8d6817eaeb27dd28299d66
 -- run/none/html --
-pass sha256:0b4f32d33eccf5be681b5f7005b2eb9c
+pass sha256:c9cecd97129b7724f03941be15f59f7b
 -- testrun/html/none/component_textarea.sngl/main/1 --
-sha256:fa0c0a7982092ffdf51be1d82c60c6c6
+sha256:16e68598e7ebb3effe29ac4da03d8260
 {
   "results": [
     {

@@ -78,9 +78,6 @@ body { font-family: system-ui, sans-serif; }
   $0.addEventListener("input", function(e) {
     state.n = e.currentTarget.value;
   });
-  $0.addEventListener("change", function(e) {
-    state.n = e.currentTarget.value;
-  });
 })();
 </script>
 </body></html>
@@ -125,13 +122,10 @@ body { font-family: system-ui, sans-serif; }
   $0.addEventListener("input", function(e) {
     state.n = e.currentTarget.value;
   });
-  $0.addEventListener("change", function(e) {
-    state.n = e.currentTarget.value;
-  });
 })();
 </script>
 </body></html>
 -- run/go/html --
-pass sha256:ad0b7cbc99668a0fd12775c34bfca1ad
+pass sha256:f38708a4923d8511032732420382f299
 -- run/none/html --
-pass sha256:8feaf10d8846f21431f726aa735bdf4a
+pass sha256:c3c8737b4a69fd7005e0ca446b299f12

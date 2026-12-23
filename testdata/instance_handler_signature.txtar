@@ -204,23 +204,12 @@ func newRowInstance(__model *Model, __a_label string) *RowInstance {
 		if v != c.value {
 			c.value = v
 			c.input1.SetText(c.value)
-			c.edited = true
 			c.typed = v
 			c.updateOnTyped()
 		}
 	}
 	c.input1.OnCommit = func(v string) {
 		c.commit(v)
-	}
-	c.input1.OnSubmitted = func(v string) {
-		if c.edited {
-			c.commit(v)
-		}
-	}
-	c.input1.OnFocusLost = func() {
-		if c.edited {
-			c.commit(c.value)
-		}
 	}
 	hbox1.Add(c.input1)
 	c.text1 = widget.NewLabel("")
@@ -368,10 +357,6 @@ type _ClickState struct {
 	Run func()
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -468,14 +453,6 @@ func _appRun(build func()) int {
 
 func checkActive(b cgo.Widget) bool {
 	return cgo.GtkCheckButtonGetActive(cgo.PGtkCheckButton(unsafe.Pointer(b)))
-}
-
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
 }
 
 func _rtBoxAppend(box cgo.Widget, child cgo.Widget) {
@@ -575,19 +552,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -1099,7 +1063,6 @@ func row__new(label string) *RowInst {
 				__input_value_wrote0 := text
 				__self.Value__inst0 = __input_value_wrote0
 				setEntryText(__self.Entry, __self.Value__inst0)
-				__self.Edited__inst0 = true
 				__self.Typed = __input_value_wrote0
 				cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), __self.__prop_label+" "+fmt.Sprint(__self.On)+" "+__self.Typed)
 			}
@@ -1107,9 +1070,6 @@ func row__new(label string) *RowInst {
 	})
 	_rtSignalConnect(__self.Entry, "activate", func() {
 		func(e cgo.Widget) {
-			if __self.Edited__inst0 {
-				row__commit(__self, cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
-			}
 		}(__self.Entry)
 	})
 	_rtBoxAppend(__self.Hbox1, __self.Entry)
@@ -1124,18 +1084,8 @@ func row__new(label string) *RowInst {
 	return __self
 }
 
-func row__commit(this *RowInst, v string) {
-	this.Value__inst0 = v
-	setEntryText(this.Entry, this.Value__inst0)
-	this.Edited__inst0 = false
-}
-
 func row__effect0_mount(__self *RowInst) {
-	_rtOnLeave(__self.Entry, func() {
-		if __self.Edited__inst0 {
-			row__commit(__self, cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(__self.Entry))))
-		}
-	})
+	return
 }
 
 func row__effects0_settle(__self *RowInst) {
@@ -1229,6 +1179,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:4a6299246bb9e290f8374f6812ab1844
+pass sha256:d032a9728bc9f565265e6270f9acb4e6
 -- run/go/gtk4 --
-pass sha256:51fc11b17b432fd96dac072add75bdcd
+pass sha256:ebaf5e3628110a9b2ac23e3cfb81fbf1

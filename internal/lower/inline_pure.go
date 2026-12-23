@@ -1088,6 +1088,7 @@ func substituteSlotsCloning(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeI
 // substituteEvents replaces every raise of an event with a
 // user-provided event handler with the handler's body.
 func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst) []ir.Stmt {
+	answerHeard(pkg, stmts, site)
 	return substituteEventsIn(pkg, stmts, site, nil)
 }
 
@@ -1096,6 +1097,7 @@ func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst) []ir.
 // a temp is named apart from, but no handler's: a parameter a handler names
 // and the emit passes nothing for is not one this function can take.
 func substituteEventsInFunc(pkg *ir.Package, fn *ir.Func, site *ir.NodeInst) []ir.Stmt {
+	answerHeard(pkg, fn.Block, site)
 	return substituteEventsUnder(pkg, fn.Block, site, nil, nil, fn)
 }
 

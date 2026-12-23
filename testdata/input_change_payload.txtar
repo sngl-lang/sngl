@@ -1129,11 +1129,7 @@ func row__new(label string) *RowInst {
 	})
 	_rtSignalConnect(__self.Entry__1, "activate", func() {
 		func(e cgo.Widget) {
-			__textarea_value_wrote1 := cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e)))
-			__self.Value__inst2 = __textarea_value_wrote1
-			setEntryText(__self.Entry__1, __self.Value__inst2)
-			__self.Committed = __self.__prop_label + ":" + __textarea_value_wrote1
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), __self.Committed)
+			row__commit__inst2(__self, cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
 		}(__self.Entry__1)
 	})
 	_rtBoxAppend(__self.Vbox2, __self.Entry__1)
@@ -1153,6 +1149,13 @@ func row__commit(this *RowInst, v string) {
 	setEntryText(this.Entry, this.Value__inst1)
 	this.Edited__inst1 = false
 	this.Committed = v
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(this.Text1)), this.Committed)
+}
+
+func row__commit__inst2(this *RowInst, v string) {
+	this.Value__inst2 = v
+	setEntryText(this.Entry__1, this.Value__inst2)
+	this.Committed = this.__prop_label + ":" + v
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(this.Text1)), this.Committed)
 }
 
@@ -1311,4 +1314,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:f4f1386f47a7caa521ef22776c99d678
 -- run/go/gtk4 --
-pass sha256:42cfd71a610ee583d552be4ff81b5008
+pass sha256:829bcb017efec6d5e2446db1e89baa81

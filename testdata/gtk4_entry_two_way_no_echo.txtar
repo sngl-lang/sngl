@@ -106,10 +106,6 @@ type _ClickState struct {
 	Run func()
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -286,14 +282,6 @@ func _appRun(build func()) int {
 	return status
 }
 
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
-}
-
 func paintFunc(ctx cgo.CairoContext, style Style) {
 	if style.Fill.A > 0 {
 		sourceFunc(ctx, style.Fill)
@@ -453,19 +441,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func sourceFunc(ctx cgo.CairoContext, c color.NRGBA) {
@@ -982,15 +957,11 @@ func search__new() *SearchInst {
 				__self.Search = text
 				setEntryText(__self.Box, __self.Search)
 				cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), __self.Search)
-				__self.Edited__inst0 = true
 			}
 		}(__self.Box)
 	})
 	_rtSignalConnect(__self.Box, "activate", func() {
 		func(e cgo.Widget) {
-			if __self.Edited__inst0 {
-				search__commit(__self, cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
-			}
 		}(__self.Box)
 	})
 	_rtBoxAppend(__self.Vbox2, __self.Box)
@@ -1005,19 +976,8 @@ func search__new() *SearchInst {
 	return __self
 }
 
-func search__commit(this *SearchInst, v string) {
-	this.Search = v
-	setEntryText(this.Box, this.Search)
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(this.Text1)), this.Search)
-	this.Edited__inst0 = false
-}
-
 func search__effect0_mount(__self *SearchInst) {
-	_rtOnLeave(__self.Box, func() {
-		if __self.Edited__inst0 {
-			search__commit(__self, cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(__self.Box))))
-		}
-	})
+	return
 }
 
 func search__effects0_settle(__self *SearchInst) {
@@ -1079,4 +1039,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:64020530ac75af541f05ddc4314290e5
+pass sha256:6971e1551914863ced117daecc268efb

@@ -293,7 +293,6 @@ type Model struct {
 	text1          string
 	open           bool
 	items          []string
-	edited         bool
 	visible        bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
@@ -320,7 +319,6 @@ func New() *Model {
 	m.text1 = "World"
 	m.open = false
 	m.items = []string{"a", "b"}
-	m.edited = false
 	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
@@ -348,18 +346,6 @@ func __identified0(__xs []string) []IdElem {
 		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
-}
-
-func (m *Model) commit(v string) {
-	m.text1 = v
-	m.updateText1()
-	for _, __inst0_live_uv := range m.__inst0_live {
-		__inst0_live_uv.SetText1(m.text1)
-	}
-	for _, __inst1_live_uv := range m.__inst1_live {
-		__inst1_live_uv.SetText1(m.text1)
-	}
-	m.edited = false
 }
 
 func (m *Model) __renderSlot0(__parent *fyne.Container) {
@@ -473,30 +459,14 @@ func (m *Model) app1_visible_handler(__visible bool) {
 func (m *Model) input1_input_handler(v string) {
 	if v != m.text1 {
 		m.text1 = v
-		m.updateText1()
+		m.text4.SetText("Hello " + m.text1)
+		m.input1.SetText(m.text1)
 		for _, __inst0_live_uv := range m.__inst0_live {
 			__inst0_live_uv.SetText1(m.text1)
 		}
 		for _, __inst1_live_uv := range m.__inst1_live {
 			__inst1_live_uv.SetText1(m.text1)
 		}
-		m.edited = true
-	}
-}
-
-func (m *Model) input1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) input1_submit_handler(v string) {
-	if m.edited {
-		m.commit(v)
-	}
-}
-
-func (m *Model) input1_leave_handler() {
-	if m.edited {
-		m.commit(m.text1)
 	}
 }
 
@@ -505,11 +475,6 @@ func (m *Model) button1_click_handler() {
 	m.__renderSlot0(m.panel1)
 	m.items = slices.Concat(m.items, []string{"c"})
 	m.__renderSlot1(m.panel1)
-}
-
-func (m *Model) updateText1() {
-	m.text4.SetText("Hello " + m.text1)
-	m.input1.SetText(m.text1)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -529,9 +494,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.input1.SetText(m.text1)
 	m.input1.SetPlaceHolder("")
 	m.input1.OnChanged = m.input1_input_handler
-	m.input1.OnCommit = m.input1_change_handler
-	m.input1.OnSubmitted = m.input1_submit_handler
-	m.input1.OnFocusLost = m.input1_leave_handler
 	m.panel1.Add(m.input1)
 	m.button1 = fynelayout.NewButton("", nil)
 	m.button1.SetText("Toggle")
@@ -681,10 +643,6 @@ type _ClickState struct {
 	Run func()
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -694,7 +652,6 @@ type snglState struct {
 	text1          string
 	open           bool
 	items          []string
-	edited         bool
 	visible        bool
 	_attached      []cgo.Widget
 	_holding       bool
@@ -731,18 +688,6 @@ func __identified0(__xs []string) []IdElem {
 		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
-}
-
-func commit(v string) {
-	m.text1 = v
-	updateText1()
-	for _, __inst0_live_uv := range m.__inst0_live {
-		appText__set_text1(__inst0_live_uv, m.text1)
-	}
-	for _, __inst1_live_uv := range m.__inst1_live {
-		appText2__set_text1(__inst1_live_uv, m.text1)
-	}
-	m.edited = false
 }
 
 func _main(build func()) int {
@@ -859,14 +804,6 @@ func _appRun(build func()) int {
 	}
 	cgo.GObjectUnref(cgo.Pointer(app))
 	return status
-}
-
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
 }
 
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
@@ -996,19 +933,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -1446,11 +1370,7 @@ func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
 }
 
 func __effect0_mount() {
-	_rtOnLeave(m.entry, func() {
-		if m.edited {
-			commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.entry))))
-		}
-	})
+	return
 }
 
 func __effects0_settle() {
@@ -1591,20 +1511,14 @@ func entry_changed_handler(e cgo.Widget) {
 	text := cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e)))
 	if text != m.text1 {
 		m.text1 = text
-		updateText1()
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text4)), "Hello "+m.text1)
+		setEntryText(m.entry, m.text1)
 		for _, __inst0_live_uv := range m.__inst0_live {
 			appText__set_text1(__inst0_live_uv, m.text1)
 		}
 		for _, __inst1_live_uv := range m.__inst1_live {
 			appText2__set_text1(__inst1_live_uv, m.text1)
 		}
-		m.edited = true
-	}
-}
-
-func entry_activate_handler(e cgo.Widget) {
-	if m.edited {
-		commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
 	}
 }
 
@@ -1669,11 +1583,6 @@ func appText2__destroy(__self *AppText2Inst) {
 	return
 }
 
-func updateText1() {
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text4)), "Hello "+m.text1)
-	setEntryText(m.entry, m.text1)
-}
-
 func updateItemText1(__self *AppText2Inst) {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text3)), __self.__prop_item.Elem+" "+__self.__prop_text1)
 }
@@ -1683,7 +1592,6 @@ func snglInit() {
 	m.text1 = "World"
 	m.open = false
 	m.items = []string{"a", "b"}
-	m.edited = false
 	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._holding = false
@@ -1716,9 +1624,6 @@ func snglBuild() {
 	_applyLook(m.entry, Look{})
 	_rtSignalConnect(m.entry, "changed", func() {
 		entry_changed_handler(m.entry)
-	})
-	_rtSignalConnect(m.entry, "activate", func() {
-		entry_activate_handler(m.entry)
 	})
 	_rtBoxAppend(m.panel1, m.entry)
 	m.button1 = cgo.GtkButtonNew()
@@ -1799,14 +1704,9 @@ internal class MainScreenState {
     var text1 by mutableStateOf("World")
     var open by mutableStateOf(false)
     val items = mutableStateListOf("a", "b")
-    var edited by mutableStateOf(false)
     var visible by mutableStateOf(true)
     var __live_self: ComponentActivity? = null
     val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun commit(v: String) {
-        text1 = v
-        edited = false
-    }
     fun created(saved: android.os.Bundle?) {
         edgeToEdge(self)
         SnglProcess.start(self)
@@ -1880,17 +1780,10 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Text(text = "Hello " + state.text1)
-            SnglTextField(value = state.text1, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-            }, {  ->
-            }), onValueChange = { v ->
+            SnglTextField(value = state.text1, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, onValueChange = { v ->
                 val t = v
                 state.text1 = t
-                state.edited = true
-            }, onCommit = {
-                if (state.edited) {
-                    state.commit(state.text1)
-                }
-            }, onSubmit = {})
+            }, onCommit = {}, onSubmit = {})
             Button(onClick = {
                 state.open = !state.open
                 listOf(*state.items.toTypedArray(), "c").let { __v -> state.items.clear(); state.items.addAll(__v) }
@@ -2049,28 +1942,6 @@ private class FlexedNode : Modifier.Node() {
     override fun onDetach() {
         line?.flex(-1)
         line = null
-    }
-}
--- out/kotlin/android/SnglFocusReport.kt --
-package test.sngl.app
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-
-// snglFocusReport tells a control's focus arriving and leaving. Compose tells
-// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
-// so whether the control held the focus is remembered across the
-// compositions that rebuild the modifier.
-@Composable
-fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
-    val held = remember { booleanArrayOf(false) }
-    return onFocusChanged { s ->
-        if (s.isFocused != held[0]) {
-            held[0] = s.isFocused
-            if (s.isFocused) onFocus() else onBlur()
-        }
     }
 }
 -- out/kotlin/android/SnglTextField.kt --
@@ -2393,21 +2264,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function updateText1() {
-    text4.textContent = "Hello " + state.text1;
-    input1.value = state.text1;
-  }
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
-  }
   var $0 = document.getElementById("$0");
   var input1 = document.querySelector('[data-sngl-id="input1"]');
   var text4 = document.querySelector('[data-sngl-id="text4"]');
@@ -2417,34 +2273,14 @@ body { font-family: system-ui, sans-serif; }
   __renderSlot1(__slotAnchor_1);
   input1.addEventListener("input", function(e) {
     state.text1 = e.currentTarget.value;
-    updateText1();
+    text4.textContent = "Hello " + state.text1;
+    input1.value = state.text1;
     for (const __inst0_live_uv of __inst0_live) {
       __inst0_live_uv.__set_text1(state.text1);
     }
     for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
       __inst1_live_uv.__set_text1(state.text1);
     }
-    _snglMarkEdited(e.currentTarget);
-  });
-  input1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.text1) {
-      state.text1 = e.currentTarget.value;
-      updateText1();
-      for (const __inst0_live_uv of __inst0_live) {
-        __inst0_live_uv.__set_text1(state.text1);
-      }
-      for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
-        __inst1_live_uv.__set_text1(state.text1);
-      }
-    }
-  });
-  input1.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      _snglCommitEdit(e.currentTarget);
-    }
-  });
-  input1.addEventListener("blur", function(e) {
-    _snglCommitEdit(e.currentTarget);
   });
   $0.addEventListener("click", function() {
     state.open = !state.open;
@@ -2463,10 +2299,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:b1eba2787f00c59220d25c817483dfaa
 -- run/go/fyne --
-pass sha256:d0e13dbd8478a4f36642e1f145d7cd75
+pass sha256:8c2c50723c73e84fc92578d18bde5cca
 -- run/go/gtk4 --
-pass sha256:97f9a18448ec6b1677e5155d9295e589
+pass sha256:7e20cf5b6019a1907e88a6f28614e0b2
 -- run/kotlin/android --
-pass sha256:a99c74c352091809b483762bbd101d09
+pass sha256:188716146f7d4c6f3334885a5a23a68c
 -- run/none/html --
-pass sha256:b061336382fd600f4eb059566c6defc7
+pass sha256:96c0c2a97c78665d70654f9c97148e4a

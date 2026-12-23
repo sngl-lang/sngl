@@ -416,25 +416,12 @@ func (m *Model) field_input_handler(v__p1 string) {
 	if v__p1 != m.value {
 		m.value = v__p1
 		m.field.SetText(m.value)
-		m.edited = true
 		m.v = m.v + "!"
 	}
 }
 
 func (m *Model) field_change_handler(v__p2 string) {
 	m.commit(v__p2)
-}
-
-func (m *Model) field_submit_handler(v__p3 string) {
-	if m.edited {
-		m.commit(v__p3)
-	}
-}
-
-func (m *Model) field_leave_handler() {
-	if m.edited {
-		m.commit(m.value)
-	}
 }
 
 func (m *Model) sw_toggle_handler(on__p1 bool) {
@@ -477,22 +464,6 @@ func (m *Model) fieldChange(s string) {
 	}
 }
 
-// fieldSubmit invokes the OnSubmitted callback on the #field widget; for tests.
-func (m *Model) fieldSubmit() {
-	if cb := m.field.OnSubmitted; cb != nil {
-		m.field.OnSubmitted = nil
-		cb(m.field.Text)
-		m.field.OnSubmitted = cb
-	}
-}
-
-// fieldLeave invokes the OnFocusLost callback on the #field widget; for tests.
-func (m *Model) fieldLeave() {
-	if m.field.OnFocusLost != nil {
-		m.field.OnFocusLost()
-	}
-}
-
 // swChange invokes the OnChanged callback on the #sw widget; for tests.
 func (m *Model) swChange(b bool) {
 	if cb := m.sw.OnChanged; cb != nil {
@@ -515,8 +486,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.field.SetPlaceHolder("")
 	m.field.OnChanged = m.field_input_handler
 	m.field.OnCommit = m.field_change_handler
-	m.field.OnSubmitted = m.field_submit_handler
-	m.field.OnFocusLost = m.field_leave_handler
 	m.vbox1.Add(m.field)
 	m.sw = fynelayout.NewCheck("", nil)
 	m.sw.SetText("")
@@ -614,10 +583,6 @@ type _ToplevelState struct {
 	Shown    func(bool)
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -633,7 +598,6 @@ type snglState struct {
 	checked        bool
 	value          string
 	checked__inst1 bool
-	edited         bool
 	vbox1          cgo.Widget
 	box            cgo.Widget
 	field          cgo.Widget
@@ -715,14 +679,6 @@ func checkActive(b cgo.Widget) bool {
 	return cgo.GtkCheckButtonGetActive(cgo.PGtkCheckButton(unsafe.Pointer(b)))
 }
 
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
-}
-
 func switchActive(s cgo.Widget) bool {
 	return cgo.GtkSwitchGetActive(cgo.PGtkSwitch(unsafe.Pointer(s)))
 }
@@ -799,19 +755,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -1219,18 +1162,8 @@ func _windowBack(box cgo.Widget) bool {
 	return false
 }
 
-func commit(v__p0 string) {
-	m.value = v__p0
-	setEntryText(m.field, m.value)
-	m.edited = false
-}
-
 func __effect0_mount() {
-	_rtOnLeave(m.field, func() {
-		if m.edited {
-			commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.field))))
-		}
-	})
+	return
 }
 
 func __effects0_settle() {
@@ -1250,14 +1183,7 @@ func field_changed_handler(e cgo.Widget) {
 	if text != m.value {
 		m.value = text
 		setEntryText(m.field, m.value)
-		m.edited = true
 		m.v = m.v + "!"
-	}
-}
-
-func field_activate_handler(e cgo.Widget) {
-	if m.edited {
-		commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
 	}
 }
 
@@ -1281,7 +1207,6 @@ func snglInit() {
 	m.checked = false
 	m.value = ""
 	m.checked__inst1 = false
-	m.edited = false
 }
 
 func snglBuild() {
@@ -1303,9 +1228,6 @@ func snglBuild() {
 	_applyLook(m.field, Look{})
 	_rtSignalConnect(m.field, "changed", func() {
 		field_changed_handler(m.field)
-	})
-	_rtSignalConnect(m.field, "activate", func() {
-		field_activate_handler(m.field)
 	})
 	_rtBoxAppend(m.vbox1, m.field)
 	m.sw = cgo.GtkSwitchNew()
@@ -1430,18 +1352,11 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
                 state.on = !state.on
             })
         }
-        SnglTextField(value = state.value, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.testTag("field").then(Modifier.snglFocusReport({  ->
-        }, {  ->
-        })), onValueChange = { v__p1 ->
+        SnglTextField(value = state.value, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.testTag("field"), onValueChange = { v__p1 ->
             val t = v__p1
             state.value = t
-            state.edited = true
             state.v = state.v + "!"
-        }, onCommit = {
-            if (state.edited) {
-                state.commit(state.value)
-            }
-        }, onSubmit = {})
+        }, onCommit = {}, onSubmit = {})
         Row(modifier = Modifier.testTag("sw"), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(12.0f)), verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = state.checked__inst1, onCheckedChange = { on__p1 ->
                 state.checked__inst1 = on__p1
@@ -1622,28 +1537,6 @@ private class FlexedNode : Modifier.Node() {
     override fun onDetach() {
         line?.flex(-1)
         line = null
-    }
-}
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFocusReport.kt --
-package test.sngl.app
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-
-// snglFocusReport tells a control's focus arriving and leaving. Compose tells
-// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
-// so whether the control held the focus is remembered across the
-// compositions that rebuild the modifier.
-@Composable
-fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
-    val held = remember { booleanArrayOf(false) }
-    return onFocusChanged { s ->
-        if (s.isFocused != held[0]) {
-            held[0] = s.isFocused
-            if (s.isFocused) onFocus() else onBlur()
-        }
     }
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTextField.kt --
@@ -1840,14 +1733,6 @@ window.__sngl_boot = () => {
     Object.assign($1, p);
     $1.dispatchEvent(Object.assign(new Event("change"), p));
   };
-  state.fieldKeydown = (p) => {
-    Object.assign($1, p);
-    $1.dispatchEvent(Object.assign(new Event("keydown"), p));
-  };
-  state.fieldBlur = (p) => {
-    Object.assign($1, p);
-    $1.dispatchEvent(Object.assign(new Event("blur"), p));
-  };
   state.boxChange = (p) => {
     Object.assign(input1, p);
     input1.dispatchEvent(Object.assign(new Event("change"), p));
@@ -1858,17 +1743,6 @@ window.__sngl_boot = () => {
   };
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
-  }
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
   }
   var $1 = document.getElementById("$1");
   var input1 = document.querySelector('[data-sngl-id="input1"]');
@@ -1881,22 +1755,11 @@ window.__sngl_boot = () => {
   $1.addEventListener("input", function(e) {
     state.value = e.currentTarget.value;
     $1.value = state.value;
-    _snglMarkEdited(e.currentTarget);
     state.v = state.v + "!";
   });
   $1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value) {
-      state.value = e.currentTarget.value;
-      $1.value = state.value;
-    }
-  });
-  $1.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      _snglCommitEdit(e.currentTarget);
-    }
-  });
-  $1.addEventListener("blur", function(e) {
-    _snglCommitEdit(e.currentTarget);
+    state.value = e.currentTarget.value;
+    $1.value = state.value;
   });
   input2.addEventListener("change", function(e) {
     let __toggle_checked_wrote0 = e.currentTarget.checked;
@@ -1917,10 +1780,10 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:9370f31238a50470c1466a225fc2404d
 -- run/go/fyne --
-pass sha256:93b88ad20c4bd603b925c901f1dfc12f
+pass sha256:f8e2a053465cb11d04a4e3676590fdbc
 -- run/go/gtk4 --
-pass sha256:2d5a41a5f78d168a3f99f7916940c5fa
+pass sha256:6eaf86d040d100e339170c71d828e7af
 -- run/kotlin/android --
-pass sha256:837599b2d5878e226862596597fdf7a4
+pass sha256:c7f2e0ab08c44eecaf56eaa7c02dda01
 -- run/none/html --
-pass sha256:08d8e2868a58a44d429f47ec3edc7a1f
+pass sha256:32f3b5c4370f8a379664fbf85a6b7ebb

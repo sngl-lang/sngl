@@ -459,23 +459,6 @@ func (m *Model) nameIn_input_handler(v string) {
 		m.name = v
 		m.nameIn.SetText(m.name)
 		m.who.SetText(cmp.Or(m.nick, m.name, "nobody"))
-		m.edited = true
-	}
-}
-
-func (m *Model) nameIn_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) nameIn_submit_handler(v string) {
-	if m.edited {
-		m.commit(v)
-	}
-}
-
-func (m *Model) nameIn_leave_handler() {
-	if m.edited {
-		m.commit(m.name)
 	}
 }
 
@@ -484,23 +467,6 @@ func (m *Model) nickIn_input_handler(v string) {
 		m.nick = v
 		m.nickIn.SetText(m.nick)
 		m.who.SetText(cmp.Or(m.nick, m.name, "nobody"))
-		m.edited__inst1 = true
-	}
-}
-
-func (m *Model) nickIn_change_handler(v string) {
-	m.commit__inst1(v)
-}
-
-func (m *Model) nickIn_submit_handler(v string) {
-	if m.edited__inst1 {
-		m.commit__inst1(v)
-	}
-}
-
-func (m *Model) nickIn_leave_handler() {
-	if m.edited__inst1 {
-		m.commit__inst1(m.nick)
 	}
 }
 
@@ -518,72 +484,12 @@ func (m *Model) nameInInput(s string) {
 	}
 }
 
-// nameInChange invokes the OnCommit callback on the #nameIn widget; for tests.
-func (m *Model) nameInChange(s string) {
-	if oc := m.nameIn.OnChanged; m.nameIn.Text != s {
-		m.nameIn.OnChanged = nil
-		m.nameIn.SetText(s)
-		m.nameIn.OnChanged = oc
-	}
-	if cb := m.nameIn.OnCommit; cb != nil {
-		m.nameIn.OnCommit = nil
-		cb(s)
-		m.nameIn.OnCommit = cb
-	}
-}
-
-// nameInSubmit invokes the OnSubmitted callback on the #nameIn widget; for tests.
-func (m *Model) nameInSubmit() {
-	if cb := m.nameIn.OnSubmitted; cb != nil {
-		m.nameIn.OnSubmitted = nil
-		cb(m.nameIn.Text)
-		m.nameIn.OnSubmitted = cb
-	}
-}
-
-// nameInLeave invokes the OnFocusLost callback on the #nameIn widget; for tests.
-func (m *Model) nameInLeave() {
-	if m.nameIn.OnFocusLost != nil {
-		m.nameIn.OnFocusLost()
-	}
-}
-
 // nickInInput invokes the OnChanged callback on the #nickIn widget; for tests.
 func (m *Model) nickInInput(s string) {
 	if cb := m.nickIn.OnChanged; cb != nil {
 		m.nickIn.OnChanged = nil
 		cb(s)
 		m.nickIn.OnChanged = cb
-	}
-}
-
-// nickInChange invokes the OnCommit callback on the #nickIn widget; for tests.
-func (m *Model) nickInChange(s string) {
-	if oc := m.nickIn.OnChanged; m.nickIn.Text != s {
-		m.nickIn.OnChanged = nil
-		m.nickIn.SetText(s)
-		m.nickIn.OnChanged = oc
-	}
-	if cb := m.nickIn.OnCommit; cb != nil {
-		m.nickIn.OnCommit = nil
-		cb(s)
-		m.nickIn.OnCommit = cb
-	}
-}
-
-// nickInSubmit invokes the OnSubmitted callback on the #nickIn widget; for tests.
-func (m *Model) nickInSubmit() {
-	if cb := m.nickIn.OnSubmitted; cb != nil {
-		m.nickIn.OnSubmitted = nil
-		cb(m.nickIn.Text)
-		m.nickIn.OnSubmitted = cb
-	}
-}
-
-// nickInLeave invokes the OnFocusLost callback on the #nickIn widget; for tests.
-func (m *Model) nickInLeave() {
-	if m.nickIn.OnFocusLost != nil {
-		m.nickIn.OnFocusLost()
 	}
 }
 
@@ -600,16 +506,10 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.nameIn.SetText(m.name)
 	m.nameIn.SetPlaceHolder("")
 	m.nameIn.OnChanged = m.nameIn_input_handler
-	m.nameIn.OnCommit = m.nameIn_change_handler
-	m.nameIn.OnSubmitted = m.nameIn_submit_handler
-	m.nameIn.OnFocusLost = m.nameIn_leave_handler
 	m.nickIn = fynelayout.NewEntry()
 	m.nickIn.SetText(m.nick)
 	m.nickIn.SetPlaceHolder("")
 	m.nickIn.OnChanged = m.nickIn_input_handler
-	m.nickIn.OnCommit = m.nickIn_change_handler
-	m.nickIn.OnSubmitted = m.nickIn_submit_handler
-	m.nickIn.OnFocusLost = m.nickIn_leave_handler
 	__lt9 := cmp.Or(m.nick, m.name, "nobody")
 	m.who = widget.NewLabel("")
 	m.who.SetText(__lt9)
@@ -710,4 +610,4 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 -- run/go/bubbletea --
 pass sha256:7f28a25f22c8ee9b9d85be35431e9a3c
 -- run/go/fyne --
-pass sha256:3d4839d23a117bbb361cdfbaf5b7e4b3
+pass sha256:4c07446d0a769be1ff8c5bd5dbebd40f

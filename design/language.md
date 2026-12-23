@@ -357,6 +357,23 @@ it is raised (`rows.sngl`)
 (`cmd/sngl/testdata/event_args_drawn_value_runs.txt`,
 `testdata/event_args_drawn_value.txtar`).
 
+**An override asks whether an event is bound.** What a platform does only to
+report an event -- html's `change`, `keydown` and `blur` listeners with the
+note that a text was edited, android's focus report, gtk4's leave controller --
+was written on every input, bound or not. `events.heard(change)`
+(`lib/internal/events`) is a `const func` over the event's own name, importable
+only from library source, so a program's body still cannot ask. The compiler
+answers where the override is spliced (`answerHeard`, `internal/lower/heard.go`):
+a handler that does nothing but raise its component's own event passes the
+question on to that component's caller. A component built at run time has one
+body for every instance, so `passHeardEvents` answers yes where any instance
+binds the event. The interpreter answers yes always, which only ever does more.
+A guarded report must still leave the value set when a test fires the event:
+an override whose listener did both has a `commit` method and a trigger
+(`func ui.textarea.change[gtk4]`) that calls it
+(`testdata/input_change_unheard.txtar`,
+`cmd/sngl/testdata/input_change_unheard_runs.txt`).
+
 **A test fires an event as the program would.** `c.box.change(true)`,
 `c.f.input(value="x")`, `c.b.click()`: a trigger's arguments bind to the
 event's parameters as an emit's do, positionally or by name, all of them.

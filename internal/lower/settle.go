@@ -18,9 +18,18 @@ var passSettle = pass{
 	name:    "Settle",
 	enabled: passReactivity.enabled,
 	apply: func(pkg *ir.Package, _ Features, _ Options) error {
+		if pkg == nil {
+			return nil
+		}
 		if err := ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) { return settled(pkg, e), nil }); err != nil {
 			return err
 		}
+		bodies := map[*ir.Func]bool{}
+		eachFuncList(pkg, func(fns *[]*ir.Func) {
+			for _, f := range *fns {
+				bodies[f] = len(f.Block) > 0
+			}
+		})
 		ir.RewriteBlocks(pkg, func(list []ir.Stmt) []ir.Stmt {
 			var out []ir.Stmt
 			for i, s := range list {
@@ -50,6 +59,13 @@ var passSettle = pass{
 			}
 			return out
 		})
+		// A function with no statements is a signature to a generator, which
+		// writes nothing for its callers to call.
+		for f, had := range bodies {
+			if had && len(f.Block) == 0 {
+				f.Block = []ir.Stmt{&ir.Return{}}
+			}
+		}
 		return nil
 	},
 }

@@ -267,23 +267,6 @@ func (m *Model) input1_input_handler(v string) {
 	if v != m.name {
 		m.name = v
 		m.updateName()
-		m.edited = true
-	}
-}
-
-func (m *Model) input1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) input1_submit_handler(v string) {
-	if m.edited {
-		m.commit(v)
-	}
-}
-
-func (m *Model) input1_leave_handler() {
-	if m.edited {
-		m.commit(m.name)
 	}
 }
 
@@ -299,9 +282,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.input1.SetText(m.name)
 	m.input1.SetPlaceHolder("Enter your name")
 	m.input1.OnChanged = m.input1_input_handler
-	m.input1.OnCommit = m.input1_change_handler
-	m.input1.OnSubmitted = m.input1_submit_handler
-	m.input1.OnFocusLost = m.input1_leave_handler
 	m.vbox1.Add(m.input1)
 	m.text1 = widget.NewLabel("")
 	m.text1.SetText("Hello, " + m.name + "!")
@@ -394,10 +374,6 @@ type _ToplevelState struct {
 	Shown    func(bool)
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -408,7 +384,6 @@ type snglState struct {
 	_holding  bool
 	_started  bool
 	name      string
-	edited    bool
 	vbox1     cgo.Widget
 	entry     cgo.Widget
 	text1     cgo.Widget
@@ -453,14 +428,6 @@ func _appRun(build func()) int {
 	}
 	cgo.GObjectUnref(cgo.Pointer(app))
 	return status
-}
-
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
 }
 
 func _rtBoxAppend(box cgo.Widget, child cgo.Widget) {
@@ -535,19 +502,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -955,18 +909,8 @@ func _windowBack(box cgo.Widget) bool {
 	return false
 }
 
-func commit(v string) {
-	m.name = v
-	updateName()
-	m.edited = false
-}
-
 func __effect0_mount() {
-	_rtOnLeave(m.entry, func() {
-		if m.edited {
-			commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.entry))))
-		}
-	})
+	return
 }
 
 func __effects0_settle() {
@@ -982,20 +926,9 @@ func entry_changed_handler(e cgo.Widget) {
 	text := cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e)))
 	if text != m.name {
 		m.name = text
-		updateName()
-		m.edited = true
+		setEntryText(m.entry, m.name)
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "Hello, "+m.name+"!")
 	}
-}
-
-func entry_activate_handler(e cgo.Widget) {
-	if m.edited {
-		commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
-	}
-}
-
-func updateName() {
-	setEntryText(m.entry, m.name)
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "Hello, "+m.name+"!")
 }
 
 func snglInit() {
@@ -1004,7 +937,6 @@ func snglInit() {
 	m._holding = false
 	m._started = false
 	m.name = "World"
-	m.edited = false
 }
 
 func snglBuild() {
@@ -1017,9 +949,6 @@ func snglBuild() {
 	_applyLook(m.entry, Look{})
 	_rtSignalConnect(m.entry, "changed", func() {
 		entry_changed_handler(m.entry)
-	})
-	_rtSignalConnect(m.entry, "activate", func() {
-		entry_activate_handler(m.entry)
 	})
 	_rtBoxAppend(m.vbox1, m.entry)
 	m.text1 = _rtTextNew()
@@ -1110,17 +1039,10 @@ internal object SnglProcess {
 @Composable
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-        SnglTextField(value = state.name, placeholder = "Enter your name", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglFocusReport({  ->
-        }, {  ->
-        }), onValueChange = { v ->
+        SnglTextField(value = state.name, placeholder = "Enter your name", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, onValueChange = { v ->
             val t = v
             state.name = t
-            state.edited = true
-        }, onCommit = {
-            if (state.edited) {
-                state.commit(state.name)
-            }
-        }, onSubmit = {})
+        }, onCommit = {}, onSubmit = {})
         Text(text = "Hello, " + state.name + "!")
     }
 }
@@ -1294,28 +1216,6 @@ private class FlexedNode : Modifier.Node() {
     override fun onDetach() {
         line?.flex(-1)
         line = null
-    }
-}
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFocusReport.kt --
-package test.sngl.app
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-
-// snglFocusReport tells a control's focus arriving and leaving. Compose tells
-// a new onFocusChanged the state it attaches in, unfocused, which is no blur,
-// so whether the control held the focus is remembered across the
-// compositions that rebuild the modifier.
-@Composable
-fun Modifier.snglFocusReport(onFocus: () -> Unit, onBlur: () -> Unit): Modifier {
-    val held = remember { booleanArrayOf(false) }
-    return onFocusChanged { s ->
-        if (s.isFocused != held[0]) {
-            held[0] = s.isFocused
-            if (s.isFocused) onFocus() else onBlur()
-        }
     }
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglTextField.kt --
@@ -1502,44 +1402,15 @@ window.__sngl_boot = () => {
     input1.value = state.name;
     text1.textContent = "Hello, " + state.name + "!";
   }
-  function updateName() {
-    input1.value = state.name;
-    text1.textContent = "Hello, " + state.name + "!";
-  }
   if (typeof window !== "undefined") {
     Object.assign(window, { __wrote_name });
-  }
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
   }
   var input1 = document.querySelector('[data-sngl-id="input1"]');
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   input1.addEventListener("input", function(e) {
     state.name = e.currentTarget.value;
-    updateName();
-    _snglMarkEdited(e.currentTarget);
-  });
-  input1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-      state.name = e.currentTarget.value;
-      updateName();
-    }
-  });
-  input1.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      _snglCommitEdit(e.currentTarget);
-    }
-  });
-  input1.addEventListener("blur", function(e) {
-    _snglCommitEdit(e.currentTarget);
+    input1.value = state.name;
+    text1.textContent = "Hello, " + state.name + "!";
   });
   function __sngl_init() {
     input1.value = state.name;
@@ -1553,15 +1424,15 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:297e03332c04a537d5ebcfb8a4cb7853
 -- run/go/fyne --
-pass sha256:bd913c5e988718e9bcef65fe344e8219
+pass sha256:70f5b25db7675b0c9ef9c951deff97ac
 -- run/go/gtk4 --
-pass sha256:ee9777f281baef8148260804f862392b
+pass sha256:9cdde173211a36ae560bd186505584ca
 -- run/kotlin/android --
-pass sha256:e2640dd58925e04f77c4f4a2ab93675f
+pass sha256:524430841db63040867e28f268982ba0
 -- run/none/html --
-pass sha256:24fabc53cfd49a8f5f3df0aa2c97df26
+pass sha256:7fad8386bada9c85b1254470b602084b
 -- testrun/html/none/component_input.sngl/main/1 --
-sha256:933daae8c45e0ecb389051410634985a
+sha256:68e3038ba411db49956f526506d9f261
 {
   "results": [
     {

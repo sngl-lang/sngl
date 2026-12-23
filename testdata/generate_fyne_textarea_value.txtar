@@ -43,7 +43,6 @@ import (
 // Model holds the state for this SNGL UI.
 type Model struct {
 	content__r0 string
-	edited      bool
 	visible     bool
 
 	app__r0   *fynelayout.Toplevel
@@ -57,15 +56,8 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.content__r0 = "initial value"
-	m.edited = false
 	m.visible = true
 	return m
-}
-
-func (m *Model) commit(v string) {
-	m.content__r0 = v
-	m.textarea1.SetText(m.content__r0)
-	m.edited = false
 }
 
 func (m *Model) app__r0_visible_handler(__visible bool) {
@@ -77,17 +69,6 @@ func (m *Model) textarea1_input_handler(v string) {
 	if v != m.content__r0 {
 		m.content__r0 = v
 		m.textarea1.SetText(m.content__r0)
-		m.edited = true
-	}
-}
-
-func (m *Model) textarea1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) textarea1_leave_handler() {
-	if m.edited {
-		m.commit(m.content__r0)
 	}
 }
 
@@ -121,8 +102,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.textarea1.SetPlaceHolder("")
 	m.textarea1.SetMinRowsVisible(4)
 	m.textarea1.OnChanged = m.textarea1_input_handler
-	m.textarea1.OnCommit = m.textarea1_change_handler
-	m.textarea1.OnFocusLost = m.textarea1_leave_handler
 	m.vbox1.Add(m.textarea1)
 	m.button1 = fynelayout.NewButton("", nil)
 	m.button1.SetText("set")
@@ -140,4 +119,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:24b25c2125c8313c8655c55878e22736
+pass sha256:0244b1f5196b903c7305044022ad2898

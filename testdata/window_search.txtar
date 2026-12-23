@@ -3932,12 +3932,8 @@ func newAppWidgetInstance(__model *Model, __a_typed string, __a_widgetInput func
 	c.entry1.OnChanged = func(widgetInput_v string) {
 		c.__prop_widgetInput(widgetInput_v)
 	}
-	c.entry1.OnCommit = func(s string) {
-	}
 	c.entry1.OnSubmitted = func(widgetSubmit_v string) {
 		c.__prop_widgetSubmit(widgetSubmit_v)
-	}
-	c.entry1.OnFocusLost = func() {
 	}
 	c.Root = c.entry1__box
 	return c
@@ -5345,7 +5341,7 @@ pass sha256:b1755a88ce709b93223fac4e5dcf7437
 -- run/go/bubbletea --
 pass sha256:57730b78ddda8af2bd074681da90090b
 -- run/go/fyne --
-pass sha256:c75349ce25f941edc24a96091a7f43c3
+pass sha256:d7088b3767327a4737e582be2bffe611
 -- run/go/gtk4 --
 pass sha256:a574f159b5f3388f1577cee39e7028e6
 -- run/kotlin/android --

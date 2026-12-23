@@ -361,7 +361,6 @@ type Model struct {
 	items               []Item
 	hidden              int
 	draft               string
-	edited              bool
 	doubled             int
 	visible             bool
 	__effect0_key       int
@@ -383,7 +382,6 @@ func New() *Model {
 	m.items = []Item{{Name: "first"}}
 	m.hidden = 0
 	m.draft = ""
-	m.edited = false
 	m.doubled = 0
 	m.visible = true
 	m.__effect0_key = 0
@@ -440,12 +438,6 @@ func (m *Model) SetDraft(value string) {
 	m.updateDraft()
 }
 
-func (m *Model) commit(v string) {
-	m.draft = v
-	m.updateDraft()
-	m.edited = false
-}
-
 func (m *Model) __effect0_mount() {
 	m.doubled = len(m.items) * 2
 	m.text2.SetText(fmt.Sprint(m.doubled))
@@ -484,23 +476,6 @@ func (m *Model) input1_input_handler(v string) {
 	if v != m.draft {
 		m.draft = v
 		m.updateDraft()
-		m.edited = true
-	}
-}
-
-func (m *Model) input1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) input1_submit_handler(v string) {
-	if m.edited {
-		m.commit(v)
-	}
-}
-
-func (m *Model) input1_leave_handler() {
-	if m.edited {
-		m.commit(m.draft)
 	}
 }
 
@@ -532,9 +507,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.input1.SetText(m.draft)
 	m.input1.SetPlaceHolder("name")
 	m.input1.OnChanged = m.input1_input_handler
-	m.input1.OnCommit = m.input1_change_handler
-	m.input1.OnSubmitted = m.input1_submit_handler
-	m.input1.OnFocusLost = m.input1_leave_handler
 	m.app1.Add(m.input1)
 	m.text1 = widget.NewLabel("")
 	m.text1.SetText(fmt.Sprint(len(m.items)) + " " + m.draft + " " + fmt.Sprint(m.hidden))
@@ -589,10 +561,6 @@ type _ToplevelState struct {
 	Shown    func(bool)
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -602,7 +570,6 @@ type snglState struct {
 	items               []Item
 	hidden              int
 	draft               string
-	edited              bool
 	doubled             int
 	visible             bool
 	_attached           []cgo.Widget
@@ -656,12 +623,6 @@ func Draft() string {
 func SetDraft(value string) {
 	m.draft = value
 	updateDraft()
-}
-
-func commit(v string) {
-	m.draft = v
-	updateDraft()
-	m.edited = false
 }
 
 func _main(build func()) int {
@@ -764,14 +725,6 @@ func _appRun(build func()) int {
 	return status
 }
 
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
-}
-
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
 	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel", t)
 }
@@ -841,19 +794,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -1255,11 +1195,7 @@ func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
 }
 
 func __effect0_mount() {
-	_rtOnLeave(m.entry, func() {
-		if m.edited {
-			commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.entry))))
-		}
-	})
+	return
 }
 
 func __effect1_mount() {
@@ -1308,13 +1244,6 @@ func entry_changed_handler(e cgo.Widget) {
 	if text != m.draft {
 		m.draft = text
 		updateDraft()
-		m.edited = true
-	}
-}
-
-func entry_activate_handler(e cgo.Widget) {
-	if m.edited {
-		commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
 	}
 }
 
@@ -1338,7 +1267,6 @@ func snglInit() {
 	m.items = []Item{{Name: "first"}}
 	m.hidden = 0
 	m.draft = ""
-	m.edited = false
 	m.doubled = 0
 	m.visible = true
 	m._attached = []cgo.Widget{}
@@ -1362,9 +1290,6 @@ func snglBuild() {
 	cgo.GtkWidgetSetCanFocus(m.entry, cgo.CGboolean(1))
 	_rtSignalConnect(m.entry, "changed", func() {
 		entry_changed_handler(m.entry)
-	})
-	_rtSignalConnect(m.entry, "activate", func() {
-		entry_activate_handler(m.entry)
 	})
 	_rtBoxAppend(m.app1, m.entry)
 	m.text1 = _rtTextNew()
@@ -1406,6 +1331,6 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
 pass sha256:3e62397abeda3a3423a9ae067be2ac3a
 -- run/go/fyne --
-pass sha256:bbbe2efbcbf8cdce5b2989bc9f490d12
+pass sha256:0fa55c0ebbd9ab93cb2ee187524879e4
 -- run/go/gtk4 --
-pass sha256:574d81e03723b90655f467b05d4e58da
+pass sha256:6482351dddf45bb7b477efd72279dafa

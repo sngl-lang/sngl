@@ -192,7 +192,6 @@ import (
 // Model holds the state for this SNGL UI.
 type Model struct {
 	name    string
-	edited  bool
 	visible bool
 
 	app1    *fynelayout.Toplevel
@@ -206,15 +205,8 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.name = ""
-	m.edited = false
 	m.visible = true
 	return m
-}
-
-func (m *Model) commit(v string) {
-	m.name = v
-	m.updateName()
-	m.edited = false
 }
 
 func (m *Model) app1_visible_handler(__visible bool) {
@@ -225,30 +217,9 @@ func (m *Model) app1_visible_handler(__visible bool) {
 func (m *Model) input1_input_handler(v string) {
 	if v != m.name {
 		m.name = v
-		m.updateName()
-		m.edited = true
+		m.input1.SetText(m.name)
+		m.text1.SetText("hello " + m.name)
 	}
-}
-
-func (m *Model) input1_change_handler(v string) {
-	m.commit(v)
-}
-
-func (m *Model) input1_submit_handler(v string) {
-	if m.edited {
-		m.commit(v)
-	}
-}
-
-func (m *Model) input1_leave_handler() {
-	if m.edited {
-		m.commit(m.name)
-	}
-}
-
-func (m *Model) updateName() {
-	m.input1.SetText(m.name)
-	m.text1.SetText("hello " + m.name)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -266,9 +237,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.input1.SetText(m.name)
 	m.input1.SetPlaceHolder("")
 	m.input1.OnChanged = m.input1_input_handler
-	m.input1.OnCommit = m.input1_change_handler
-	m.input1.OnSubmitted = m.input1_submit_handler
-	m.input1.OnFocusLost = m.input1_leave_handler
 	m.card1.Add(m.input1)
 	m.app1.Add(m.card1)
 	m.text1 = widget.NewLabel("")
@@ -324,10 +292,6 @@ type Look struct {
 	Columns   int
 }
 
-type _LeaveState struct {
-	Run func()
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -335,7 +299,6 @@ type _IconsState struct {
 
 type snglState struct {
 	name      string
-	edited    bool
 	visible   bool
 	_attached []cgo.Widget
 	_holding  bool
@@ -347,12 +310,6 @@ type snglState struct {
 }
 
 var m = &snglState{}
-
-func commit(v string) {
-	m.name = v
-	updateName()
-	m.edited = false
-}
 
 func _main(build func()) int {
 	return _appRun(build)
@@ -454,14 +411,6 @@ func _appRun(build func()) int {
 	return status
 }
 
-func _rtOnLeave(w cgo.Widget, fn func()) {
-	h := w
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
-	c := cgo.GtkEventControllerFocusNew()
-	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
-	cgo.GtkWidgetAddController(h, c)
-}
-
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
 	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel", t)
 }
@@ -538,19 +487,6 @@ func _appActivated(app cgo.Application, build func()) {
 func _onSignal(data cgo.Pointer) bool {
 	_appQuit()
 	return true
-}
-
-func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
-	s := func(h any) *_LeaveState {
-		if v, ok := h.(_LeaveState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-leave"))
-	if s != nil {
-		run := (*s).Run
-		run()
-	}
 }
 
 func _is(w cgo.Widget, t int) bool {
@@ -952,11 +888,7 @@ func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
 }
 
 func __effect0_mount() {
-	_rtOnLeave(m.entry, func() {
-		if m.edited {
-			commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(m.entry))))
-		}
-	})
+	return
 }
 
 func __effects0_settle() {
@@ -972,26 +904,14 @@ func entry_changed_handler(e cgo.Widget) {
 	text := cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e)))
 	if text != m.name {
 		m.name = text
-		updateName()
-		m.edited = true
+		setEntryText(m.entry, m.name)
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "hello "+m.name)
 	}
-}
-
-func entry_activate_handler(e cgo.Widget) {
-	if m.edited {
-		commit(cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))))
-	}
-}
-
-func updateName() {
-	setEntryText(m.entry, m.name)
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "hello "+m.name)
 }
 
 func snglInit() {
 	m = &snglState{}
 	m.name = ""
-	m.edited = false
 	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._holding = false
@@ -1012,9 +932,6 @@ func snglBuild() {
 	_applyLook(m.entry, Look{})
 	_rtSignalConnect(m.entry, "changed", func() {
 		entry_changed_handler(m.entry)
-	})
-	_rtSignalConnect(m.entry, "activate", func() {
-		entry_activate_handler(m.entry)
 	})
 	_rtBoxAppend(m.card1, m.entry)
 	_rtBoxAppend(m.app1, m.card1)
@@ -1072,41 +989,12 @@ body { font-family: system-ui, sans-serif; }
   var state = {
     name: ""
   };
-  function updateName() {
-    input1.value = state.name;
-    text1.textContent = "hello " + state.name;
-  }
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
-  }
   var input1 = document.querySelector('[data-sngl-id="input1"]');
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   input1.addEventListener("input", function(e) {
     state.name = e.currentTarget.value;
-    updateName();
-    _snglMarkEdited(e.currentTarget);
-  });
-  input1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-      state.name = e.currentTarget.value;
-      updateName();
-    }
-  });
-  input1.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      _snglCommitEdit(e.currentTarget);
-    }
-  });
-  input1.addEventListener("blur", function(e) {
-    _snglCommitEdit(e.currentTarget);
+    input1.value = state.name;
+    text1.textContent = "hello " + state.name;
   });
   function __sngl_init() {
     input1.value = state.name;
@@ -1118,8 +1006,8 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:6416cb0aadae3bfaf3ebcbffc9a4d627
 -- run/go/fyne --
-pass sha256:97ba6ae85ff656f17abf6d822f375912
+pass sha256:6cef640142e19d6383aeecf99a25405d
 -- run/go/gtk4 --
-pass sha256:ab6847517c5c2379fc3fe025b0e30e18
+pass sha256:641f344edc3badb82a641918370233ad
 -- run/none/html --
-pass sha256:4ae2bb5075fcca0be8311792ab88d333
+pass sha256:010432fb801aa5e8571d2dbc9fb5a609

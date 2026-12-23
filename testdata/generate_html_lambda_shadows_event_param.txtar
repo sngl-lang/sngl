@@ -59,41 +59,19 @@ body { font-family: system-ui, sans-serif; }
     value: null
   };
   state.value = state.name;
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
-  }
   var input1 = document.querySelector('[data-sngl-id="input1"]');
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   input1.addEventListener("input", function(e) {
     let __input_value_wrote0 = e.currentTarget.value;
     state.value = __input_value_wrote0;
     input1.value = state.value;
-    _snglMarkEdited(e.currentTarget);
     state.name = __input_value_wrote0;
     state.n = state.xs.filter((e2) => e2 > 1).length;
     text1.textContent = String(state.n);
   });
   input1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value) {
-      state.value = e.currentTarget.value;
-      input1.value = state.value;
-    }
-  });
-  input1.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      _snglCommitEdit(e.currentTarget);
-    }
-  });
-  input1.addEventListener("blur", function(e) {
-    _snglCommitEdit(e.currentTarget);
+    state.value = e.currentTarget.value;
+    input1.value = state.value;
   });
   function __sngl_init() {
     input1.value = state.value;
@@ -103,4 +81,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:e6104cf51744ec63138ad7e387f1e74b
+pass sha256:b08d0fd6da78c78ca0266d56c8440224

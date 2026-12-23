@@ -225,6 +225,20 @@ func (e *Entry) TypedShortcut(s fyne.Shortcut) { typedShortcut(e, s, true, e.Ent
 
 func (e *Entry) AcceptsTab() bool { return acceptsTab(e, true, e.Entry.AcceptsTab()) }
 
+// Commit is a test's commit of text, which OnChanged hears only where nothing
+// hears the commit.
+func (e *Entry) Commit(text string) {
+	if e.OnCommit == nil {
+		e.SetText(text)
+		return
+	}
+	changed := e.OnChanged
+	e.OnChanged = nil
+	e.SetText(text)
+	e.OnChanged = changed
+	e.OnCommit(text)
+}
+
 func (e *Entry) FocusLost() {
 	e.Entry.FocusLost()
 	if e.OnFocusLost != nil {
