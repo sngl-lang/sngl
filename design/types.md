@@ -25,8 +25,7 @@ at emission and called by name, so the calls are renamed with it.
 `testdata/type_names.txtar`.
 
 The record a func hands its `ref` parameters back in has a field per
-parameter, under the parameter's name (`ir.HandedBackName`). `sngl tool
-cgogen` declares the C wrappers' records by the same rule, since Go converts
+parameter, under the parameter's name (`ir.HandedBackName`). `sngl tool cgogen` declares the C wrappers' records by the same rule, since Go converts
 one to the other only where the fields match name for name.
 
 **An anonymous struct may name a type parameter**, wherever a type is written:
