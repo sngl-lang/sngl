@@ -60,6 +60,15 @@ func (c *checker) applyMarks(decl ast.Stmt, sym any) {
 	})
 }
 
+// applyViewMarks runs the marks of a declaration written in a block.
+func (c *checker) applyViewMarks(decl ast.Stmt, sym ir.Symbol) {
+	if c.once && c.funcDepth == 0 && c.currentComponent == nil {
+		defer func(prev ir.Symbol) { c.programDecl = prev }(c.programDecl)
+		c.programDecl = sym
+	}
+	c.applyMarks(decl, sym)
+}
+
 // afterMarks runs f once the marks registered ahead of it have run: at the
 // end of pass1's registration while that is under way, in the order queued,
 // and at once anywhere else. A check reading what a mark said about a

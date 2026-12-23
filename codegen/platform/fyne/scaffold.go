@@ -69,12 +69,9 @@ type structFieldData struct {
 }
 
 type bindData struct {
-	Name        string
-	GoType      string
-	InitVal     string
-	Getter      string
-	SetterExtra string // pre-rendered extra setter lines (entry sync, trigger, updaters)
-	NoAccessors bool   // skip getter/setter (e.g. synthesized __slot<N> vars)
+	Name    string
+	GoType  string
+	InitVal string
 }
 
 type externData struct {

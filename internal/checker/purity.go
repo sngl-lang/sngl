@@ -1,6 +1,10 @@
 package checker
 
-import "duckfam.us/sngl/ir"
+import (
+	"slices"
+
+	"duckfam.us/sngl/ir"
+)
 
 // analyzeEffects computes a function's direct purity and its Reads/Writes sets
 // by walking the checked IR body (fn.Block), using resolved identifier symbols
@@ -262,6 +266,12 @@ func AnalyzeSynthesizedFunc(pkg *ir.Package, owner *ir.Component, fn *ir.Func) {
 	if p := highestCalledPurity(fn); p > fn.Purity {
 		fn.Purity = p
 	}
+}
+
+// ProgramVars is the state the program itself holds: its package vars, and
+// those its body declares in a block.
+func ProgramVars(pkg *ir.Package) []*ir.Var {
+	return slices.Concat(pkg.Vars, viewStateVars(pkg.Body))
 }
 
 // stateVars is the state a function owner declares can read and write: the

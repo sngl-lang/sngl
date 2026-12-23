@@ -50,6 +50,7 @@ func (c *checker) checkNestedFunc(x *ast.FuncDef) {
 		if len(c.diags) > mark {
 			c.nestedSigDiags[x] = slices.Clone(c.diags[mark:])
 		}
+		c.applyViewMarks(x, fn)
 		if c.currentFunc != nil {
 			t := c.tables()
 			if t.nested == nil {

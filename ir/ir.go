@@ -265,6 +265,9 @@ type Package struct {
 	// (Func.GenEntry), as the build promoted them: a generator finds one by
 	// its name (Entry).
 	Entries []*Func `json:"-"`
+	// Exports are the functions the generated Go package exports for its
+	// importer to call, each named as it is exported (DeclInfo.GoExport).
+	Exports []*Func `json:"-"`
 	// RunPos is where the handler Run was made from is written, which a host
 	// names when the handler calls `run` a second time.
 	RunPos ast.Pos `json:"-"`
@@ -317,7 +320,7 @@ func (p *Package) EntryPoints() []*Func {
 		return nil
 	}
 	out := make([]*Func, 0, 2+len(p.Mounts))
-	for _, fn := range slices.Concat([]*Func{p.Teardown, p.Run}, p.Mounts, p.Entries) {
+	for _, fn := range slices.Concat([]*Func{p.Teardown, p.Run}, p.Mounts, p.Entries, p.Exports) {
 		if fn != nil {
 			out = append(out, fn)
 		}
@@ -943,6 +946,9 @@ type DeclInfo struct {
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.
 	KtSources []KtSource `json:",omitempty"`
+	// GoExport is the name `#[go.export(…)]` gives a program's var or func in
+	// the Go package the build generates.
+	GoExport string `json:",omitempty"`
 	// Foreign is what the declaration corresponds to outside SNGL. The tag is
 	// load-bearing: without it Foreign.Name and Name collide in the encoder
 	// and neither is written.

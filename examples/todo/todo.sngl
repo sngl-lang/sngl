@@ -10,14 +10,14 @@ struct Todo {
 go.library #lib(package="ui") {
     bubbletea.program {
         ui.window {
-            var (
-                newTodo = ""
-                todos list[Todo] = [
-                    {text="Buy groceries", done=false},
-                    {text="Walk the dog", done=true},
-                    {text="Write SNGL docs", done=false},
-                ]
-            )
+            var newTodo = ""
+
+            #[go.export("Todos")]
+            var todos list[Todo] = [
+                {text="Buy groceries", done=false},
+                {text="Walk the dog", done=true},
+                {text="Write SNGL docs", done=false},
+            ]
 
             func status() => "Todo List ({todos.length} items)"
 

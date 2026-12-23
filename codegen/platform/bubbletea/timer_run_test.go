@@ -61,18 +61,18 @@ func tick1(m Model) timerTickMsg1 { return timerTickMsg1{key: "", gen: m.__timer
 
 func TestATickReachesUpdate(t *testing.T) {
 	m := started()
-	if m.Seconds() != 0 || m.Beats__inst0() != 0 {
-		t.Fatalf("a fresh model already ticked: %d %d", m.Seconds(), m.Beats__inst0())
+	if m.seconds != 0 || m.beats__inst0 != 0 {
+		t.Fatalf("a fresh model already ticked: %d %d", m.seconds, m.beats__inst0)
 	}
 	next, _ := m.Update(tick0(m))
 	m = next.(Model)
-	if m.Seconds() != 1 {
-		t.Errorf("the root component's tick left seconds at %d, want 1", m.Seconds())
+	if m.seconds != 1 {
+		t.Errorf("the root component's tick left seconds at %d, want 1", m.seconds)
 	}
 	next, _ = m.Update(tick1(m))
 	m = next.(Model)
-	if m.Beats__inst0() != 1 {
-		t.Errorf("the child component's tick left beats at %d, want 1", m.Beats__inst0())
+	if m.beats__inst0 != 1 {
+		t.Errorf("the child component's tick left beats at %d, want 1", m.beats__inst0)
 	}
 }
 
@@ -88,11 +88,12 @@ func TestATickRearms(t *testing.T) {
 // The gate is read on the tick: a disabled timer neither runs its body nor
 // re-arms, which is what stops it.
 func TestAGatedTickDoesNothingWhenTheGateIsFalse(t *testing.T) {
-	m := started().SetRunning(false)
+	m := started()
+	m.running = false
 	next, _ := m.Update(tick0(m))
 	m = next.(Model)
-	if m.Seconds() != 0 {
-		t.Errorf("a disabled timer fired: seconds = %d", m.Seconds())
+	if m.seconds != 0 {
+		t.Errorf("a disabled timer fired: seconds = %d", m.seconds)
 	}
 }
 `

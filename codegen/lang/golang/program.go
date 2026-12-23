@@ -264,27 +264,14 @@ func mountsProgram(fn *ir.Func) bool {
 // and called by: exported, and kept off a type's name, which Go declares in
 // the same scope -- a component's `tree()` beside a struct `Tree`.
 func placedFreeFuncs(pkg *ir.Package) map[string]string {
-	types := map[string]bool{}
-	for _, sd := range pkg.Structs {
-		types[ExportName(sd.Name)] = true
-	}
-	for _, ed := range pkg.Enums {
-		types[ExportName(ed.Name)] = true
-	}
-	for _, ud := range pkg.Units {
-		types[ExportName(ud.Name)] = true
-	}
+	taken := freeNamesTaken(pkg)
 	out := map[string]string{}
 	for _, fn := range pkg.Funcs {
 		// A method WriteProgram declares on its type is named there.
 		if fn.IsMethod() && LiftsToFreeFunc(pkg, fn) {
 			continue
 		}
-		name := ExportName(fn.Name)
-		for types[name] {
-			name += "Func"
-		}
-		out[fn.Name] = name
+		out[fn.Name] = freeFuncName(pkg, fn, taken)
 	}
 	return out
 }

@@ -16,14 +16,15 @@ import (
 func main() {
 	m := ui.New()
 	path := savePath()
-	m = m.SetTodos(loadTodos(path))
+	m.SetTodos(loadTodos(path))
 	p := tea.NewProgram(m)
 	final, err := p.Run()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		os.Exit(1)
 	}
-	saveTodos(path, final.(ui.Model).Todos())
+	last := final.(ui.Model)
+	saveTodos(path, last.Todos())
 }
 
 func savePath() string {

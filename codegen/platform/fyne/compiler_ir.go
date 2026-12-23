@@ -22,12 +22,11 @@ type irAnalysis struct {
 }
 
 type irBind struct {
-	name        string
-	goType      string
-	init        ir.Expr             // nil → rendered as "nil" (or ZeroValueGo) at template-build time
-	varRef      *ir.Var             // set for real state vars → init rendered via golang.LowerVarInit (applies the var's declared type, e.g. string→date parse helpers)
-	initGC      *golang.GoIRContext // optional: per-component GC for init rendering (nil → use top-level)
-	noAccessors bool                // skip getter/setter generation (e.g. synthesized slot vars)
+	name   string
+	goType string
+	init   ir.Expr             // nil → rendered as ZeroValueGo at template-build time
+	varRef *ir.Var             // set for real state vars → init rendered via golang.LowerVarInit (applies the var's declared type, e.g. string→date parse helpers)
+	initGC *golang.GoIRContext // optional: per-component GC for init rendering (nil → use top-level)
 }
 
 type irExtern struct {
@@ -70,13 +69,10 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		// asked only where there is a declaration to ask.
 		v := ov.Var()
 		if v != nil && v.IsConst {
-			// Consts skip getter/setter: the field name would collide with
-			// the accessor (APP_NAME field + APP_NAME() method).
 			info.binds = append(info.binds, irBind{
-				name:        v.Name,
-				goType:      golang.VarGoType(pkg, v),
-				init:        v.Init,
-				noAccessors: true,
+				name:   v.Name,
+				goType: golang.VarGoType(pkg, v),
+				init:   v.Init,
 			})
 			continue
 		}
@@ -90,10 +86,9 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 					Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/container", Name: "container.NewVBox"}}),
 				}
 				info.binds = append(info.binds, irBind{
-					name:        v.Name,
-					goType:      "*fyne.Container",
-					init:        initCall,
-					noAccessors: true,
+					name:   v.Name,
+					goType: "*fyne.Container",
+					init:   initCall,
 				})
 				continue
 			}
@@ -101,17 +96,13 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			// declared type, so a call reading one sees a concrete type.
 			if strings.HasPrefix(v.Name, "__ctx_") {
 				info.binds = append(info.binds, irBind{
-					name:        v.Name,
-					goType:      golang.VarGoType(pkg, v),
-					init:        v.Init,
-					noAccessors: true,
+					name:   v.Name,
+					goType: golang.VarGoType(pkg, v),
+					init:   v.Init,
 				})
 				continue
 			}
 			// __slot<N> vars hold widget refs for the renderSlot teardown loop.
-			// noAccessors because ExportName("__slot0") is unchanged, so an
-			// accessor would collide with the field.
-			//
 			// Named rather than taken as the shape of every synthesized var:
 			// an instance registry (`__instN_live`) is a synthesized list too,
 			// and calling it a list of widgets typed the field as
@@ -119,15 +110,13 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			// it.
 			if ir.IsSlotVarName(v.Name) {
 				info.binds = append(info.binds, irBind{
-					name:        v.Name,
-					goType:      "[]fyne.CanvasObject",
-					init:        &ir.Literal{Type: ir.TypNull},
-					noAccessors: true,
+					name:   v.Name,
+					goType: "[]fyne.CanvasObject",
+					init:   &ir.Literal{Type: ir.TypNull},
 				}, irBind{
-					name:        codegen.SlotAnchorField(v.Name),
-					goType:      "fyne.CanvasObject",
-					init:        &ir.Literal{Type: ir.TypNull},
-					noAccessors: true,
+					name:   codegen.SlotAnchorField(v.Name),
+					goType: "fyne.CanvasObject",
+					init:   &ir.Literal{Type: ir.TypNull},
 				})
 				continue
 			}
@@ -141,13 +130,6 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			goType: goType,
 			init:   ov.Init(),
 			varRef: v,
-			// A name Go cannot export gets no accessor, because the accessor
-			// would be spelled the same as the field and not compile. That is
-			// every `__`-prefixed name, which is every name a lowering pass
-			// synthesized -- and nothing outside the program reads one, so
-			// there is no accessor to want. The `__slot<N>` case above is this
-			// rule, written before there was a second var it applied to.
-			noAccessors: golang.ExportName(ov.Name()) == ov.Name(),
 		})
 	}
 
@@ -189,7 +171,6 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 	var eventInvokers []fyneEventInvoker
 	presentIDs, keyedPresent := codegen.NullTestedRefs(ctx.Pkg)
 	presenceFields := map[string]string{}
-	var entrySync []entrySyncRec
 	widgetImports := map[string]bool{}
 	addWidgetImport := func(p string) { widgetImports[p] = true }
 	// Every scope that walks a body reports here, so a prop this platform has
@@ -402,7 +383,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 	}
 	golang.EmitInstanceReads(ctx.Pkg, &funcBuf, gc.InstanceReads, instanceMethodName, func(v *ir.Var) string { return instanceVarGoType(ctx.Pkg, v) })
 
-	td, err := newIRTemplateData(info, cfg, widgetFields, entrySync, widgetImports, funcBuf.String(), gc, ctx, lang)
+	td, err := newIRTemplateData(info, cfg, widgetFields, widgetImports, funcBuf.String(), gc, ctx, lang)
 	if hasCanvas {
 		// Skip any struct the user already declared, to avoid a duplicate
 		// type decl.
@@ -470,7 +451,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 	return b.String(), imports, assignedAliases(gc), td.CgoPreamble, nil
 }
 
-func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetField, entrySync []entrySyncRec, widgetImports map[string]bool, functionCode string, gc *golang.GoIRContext, ctx *codegen.CodegenCtx, lang codegen.LangTranslator) (templateData, error) {
+func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetField, widgetImports map[string]bool, functionCode string, gc *golang.GoIRContext, ctx *codegen.CodegenCtx, lang codegen.LangTranslator) (templateData, error) {
 	td := templateData{
 		Package:      cfg.Package,
 		Main:         cfg.Main,
@@ -516,7 +497,6 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	}
 
 	for _, bind := range info.binds {
-		getter := golang.ExportName(bind.name)
 		initStr := "nil"
 		if bind.init != nil {
 			renderGC := bind.initGC
@@ -531,25 +511,10 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 			} else {
 				initStr = renderGC.EvalExpr(bind.init)
 			}
-		} else if !bind.noAccessors {
+		} else {
 			initStr = golang.ZeroValueGo(bind.goType)
 		}
-		bd := bindData{
-			Name:        bind.name,
-			GoType:      bind.goType,
-			InitVal:     initStr,
-			Getter:      getter,
-			NoAccessors: bind.noAccessors,
-		}
-
-		var extra strings.Builder
-		for _, sync := range entrySync {
-			if sync.varName == bind.name && bind.goType == "string" {
-				fmt.Fprintf(&extra, "\tm.%s%s(v)\n", sync.fieldName, sync.target)
-			}
-		}
-		bd.SetterExtra = extra.String()
-		td.Binds = append(td.Binds, bd)
+		td.Binds = append(td.Binds, bindData{Name: bind.name, GoType: bind.goType, InitVal: initStr})
 	}
 
 	for _, ext := range info.externs {
@@ -666,7 +631,13 @@ func emitIRFyneModelMethod(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc 
 		Return:  fn.Return,
 		Block:   codegen.WalkLowered(pkg, context.Background(), fn.Block, tr),
 	}
-	for _, line := range gc.EmitFuncDef(synthesized) {
+	lines := gc.EmitFuncDef(synthesized)
+	// A host calls an export before BuildUI too, and a write redraws widgets
+	// that only then exist.
+	if slices.Contains(pkg.Exports, fn) && fn.Purity == ir.PurityMutates {
+		lines = slices.Insert(lines, 1, "\tif !m.__built {", "\t\tm.BuildUI()", "\t}")
+	}
+	for _, line := range lines {
 		b.WriteString(line)
 		b.WriteByte('\n')
 	}

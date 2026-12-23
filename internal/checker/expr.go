@@ -4069,6 +4069,8 @@ func (c *checker) checkBlockScoped(block *ast.StmtBlock, isScope bool, headNames
 	}
 	until := c.untilAssigned
 	c.untilAssigned = nil
+	defer func(once bool) { c.once = once }(c.once)
+	c.once, c.onceNext = c.onceNext, false
 	c.pushScope()
 	defer c.popScope()
 	if isScope {
@@ -4173,6 +4175,7 @@ func (c *checker) checkLocalVarDecl(decl *ast.VarDecl) []ir.Stmt {
 				Name: name,
 				Type: typ,
 			}
+			c.applyViewMarks(decl, sym)
 			c.refuseVarHandlers(spec, name)
 			c.declare(decl.Pos, sym)
 			c.noteHandleLocal(sym, initExpr)
@@ -5329,6 +5332,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		}
 	}
 	c.dataPopulation += data
+	c.onceNext = c.once && childBlock.IsDefined()
 	children := c.checkBlockIR(&childBlock)
 	c.dataPopulation -= data
 	c.dataMember = outerMember

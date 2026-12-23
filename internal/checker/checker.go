@@ -586,7 +586,16 @@ type checker struct {
 	// has nowhere to project and is reported rather than built. It is also
 	// what says a statement is *not* in a view body, which is where a loop
 	// that iterates nothing -- a condition or a forever loop -- is refused.
-	funcDepth   int
+	funcDepth int
+	// once says the block being checked is there exactly once while the
+	// program runs, and onceNext that the next one will be: the program's
+	// body, and the children written bare in one, which render exactly once.
+	once, onceNext bool
+	// programDecl is the declaration in such a block whose marks are running.
+	programDecl ir.Symbol
+	// goExports are the names #[go.export] marks have taken, each by the
+	// declaration that took it: a body checked again takes its own again.
+	goExports   map[string]markTarget
 	viewSpreads []viewSpread
 	// prelude is where an imperative block takes the statements written ahead
 	// of the one being checked -- a match's subject, bound once -- and nil
@@ -3692,6 +3701,8 @@ func (c *checker) checkPackageBody() {
 	for _, st := range c.pendingPkgBody {
 		inStmtFile(c, st, func() { c.preSpecializeHandles(st, true) })
 	}
+	c.once = true
+	defer func() { c.once = false }()
 	for _, st := range c.pendingPkgBody {
 		inStmtFile(c, st, func() {
 			if checked := c.checkStmt(st); checked != nil {

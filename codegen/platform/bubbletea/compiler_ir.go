@@ -129,8 +129,8 @@ func bindGoType(binds []irBind, target string) string {
 	return ""
 }
 
-// bindTargetSyncs keeps the constructor seed, the Set* setter and the Update
-// reverse-sync consistent, so an unsupported bind type never emits
+// bindTargetSyncs keeps the constructor seed, the write-back after a handler
+// or an export and the Update reverse-sync consistent, so an unsupported bind type never emits
 // type-mismatched Go.
 func bindTargetSyncs(binds []irBind, target string) bool {
 	if target == "" {
@@ -292,12 +292,10 @@ type overlayInfo struct {
 }
 
 type irBind struct {
-	name        string
-	goType      string
-	init        string // Go expression
-	isConst     bool
-	synthesized bool // pass-generated (e.g. NoContext hidden ctx Var); no getter/setter
-	typ         *ir.Type
+	name   string
+	goType string
+	init   string // Go expression
+	typ    *ir.Type
 }
 
 type irExtern struct {
@@ -355,12 +353,10 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			gc.RequireImport("time")
 		}
 		info.binds = append(info.binds, irBind{
-			name:        ov.Name(),
-			goType:      goType,
-			init:        initVal,
-			isConst:     ov.IsConst(),
-			synthesized: ov.Synthesized(),
-			typ:         ov.Type(),
+			name:   ov.Name(),
+			goType: goType,
+			init:   initVal,
+			typ:    ov.Type(),
 		})
 	}
 
@@ -802,10 +798,8 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 			emitIRFreeFunc(&b, fn, gc)
 			continue
 		}
-		emitIRFunc(&b, fn, gc)
+		emitIRFunc(&b, fn, gc, info)
 	}
-
-	emitIRGettersSetters(&b, info, ctx, gc)
 
 	var widgetInits []string
 	seenInit := map[string]bool{}
@@ -1008,7 +1002,7 @@ func componentFuncSet(pkg *ir.Package) map[*ir.Func]bool {
 	return out
 }
 
-func emitIRFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
+func emitIRFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, info *irAnalysis) {
 	if !codegen.HasBody(fn) {
 		return
 	}
@@ -1018,54 +1012,33 @@ func emitIRFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
 	fnCopy := *fn
 	fnCopy.Receiver = nil
 	fnCopy.Lowered.HostReceiver = "Model"
-	for _, line := range gc.EmitFuncDef(&fnCopy) {
+	lines := gc.EmitFuncDef(&fnCopy)
+	if slices.Contains(gc.Ctx.Pkg.Exports, fn) {
+		lines = syncAfterExport(lines, fn, info)
+	}
+	for _, line := range lines {
 		b.WriteString(line)
 		b.WriteByte('\n')
 	}
 	b.WriteByte('\n')
 }
 
-func emitIRGettersSetters(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext) {
-	for _, bind := range info.binds {
-		getter, ok := bind.accessor()
-		if !ok {
-			continue
-		}
-		// Getter
-		fmt.Fprintf(b, "func (m Model) %s() %s {\n", getter, bind.goType)
-		fmt.Fprintf(b, "\treturn m.%s\n", bind.name)
-		b.WriteString("}\n\n")
-
-		// Setter
-		fmt.Fprintf(b, "func (m Model) Set%s(v %s) Model {\n", getter, bind.goType)
-		fmt.Fprintf(b, "\tm.%s = v\n", bind.name)
-		// Sync bound widgets
-		for _, w := range info.widgets {
-			for _, bd := range w.binds {
-				if bd.target == bind.name && bindTargetSyncs(info.binds, bd.target) && bd.set != "" {
-					fmt.Fprintf(b, "\tm.%s%s(m.%s)\n", w.fieldName, bd.set, bind.name)
-				}
-			}
-		}
-		// Emit @change handlers from IR vars. ModelState is the enumeration
-		// of who owns this Model's state, so a var the inliner hoisted onto
-		// the window is in it: read as pkg.Vars plus the root component's, a
-		// `@change` on such a var reached the setter as nothing at all.
-		for _, ov := range ctx.ModelState() {
-			v := ov.Var()
-			if v == nil || v.Name != bind.name {
-				continue
-			}
-		}
-		b.WriteString("\treturn m\n")
-		b.WriteString("}\n\n")
-
-		// Msg/Cmd types
-		fmt.Fprintf(b, "type set%sMsg struct{ value %s }\n\n", getter, bind.goType)
-		fmt.Fprintf(b, "func Set%sCmd(v %s) tea.Cmd {\n", getter, bind.goType)
-		fmt.Fprintf(b, "\treturn func() tea.Msg { return set%sMsg{value: v} }\n", getter)
-		b.WriteString("}\n\n")
+// syncAfterExport makes the widgets show what an exported func wrote: a
+// handler syncs after the calls it makes, and nothing does after a host's.
+func syncAfterExport(lines []string, fn *ir.Func, info *irAnalysis) []string {
+	var b strings.Builder
+	syncMutatedInputs(&b, fn.Block, info)
+	if b.Len() == 0 {
+		return lines
 	}
+	sync := strings.TrimRight(b.String(), "\n")
+	last := len(lines) - 1
+	if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
+		if !returnsEarly(fn.Block) {
+			return slices.Concat(lines[:last], []string{sync}, lines[last:])
+		}
+	}
+	return slices.Concat(lines[:1], []string{"\tdefer func() {", sync, "\t}()"}, lines[1:])
 }
 
 func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext, cfg Config, invokerSink btInvokerSink) {
@@ -1105,17 +1078,6 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 
 	emitFloatsGuard(b, info)
 	b.WriteString("\tswitch msg := msg.(type) {\n")
-
-	// Set messages — consts have no setter, skip them. Synthesized
-	// (pass-generated) vars have no public surface either.
-	for _, bind := range info.binds {
-		getter, ok := bind.accessor()
-		if !ok {
-			continue
-		}
-		fmt.Fprintf(b, "\tcase set%sMsg:\n", getter)
-		fmt.Fprintf(b, "\t\tm = m.Set%s(msg.value)\n", getter)
-	}
 
 	// A closure posted back to the loop, the ones posted behind it, and the
 	// wait for the next: each message is a draw, and a thousand answers
@@ -2375,18 +2337,4 @@ func emitScreenParamHandler(b *strings.Builder, n *ir.NodeInst, event, arg strin
 	}
 	syncMutatedInputs(b, h.Func.Block, info)
 	fmt.Fprintf(b, "%s}\n", indent)
-}
-
-// accessor is the name of bind's getter, and its setter, Msg and Cmd after it;
-// ok=false where it has none. A const is read-only, and pass-generated state
-// (a NoContext hidden ctx var) has no public surface: the Model reads and
-// writes both as m.<name>, and so does a test. So does it a var whose name has
-// no lower-case letter to raise -- `_heard`, `Total` -- which would be its own
-// getter's name, and a method may not share its field's.
-func (bind irBind) accessor() (string, bool) {
-	getter := golang.ExportName(bind.name)
-	if bind.isConst || bind.synthesized || getter == bind.name {
-		return "", false
-	}
-	return getter, true
 }

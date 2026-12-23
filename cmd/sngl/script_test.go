@@ -226,6 +226,7 @@ func scriptCmds() map[string]script.Cmd {
 	cmds["serve"] = serveCmd()
 	cmds["fetch"] = fetchCmd()
 	cmds["gobuild"] = gobuildCmd()
+	cmds["gorun"] = gorunCmd()
 	cmds["sqlserver"] = sqlserverCmd()
 	return cmds
 }

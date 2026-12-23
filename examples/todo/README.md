@@ -26,4 +26,5 @@ sngl check examples/todo/todo.sngl
 
 `todo.sngl` writes its window in a `go.library`: Go another program links,
 which is the package it names and has no `main()` of its own. `main.go` is the
-program, and starts it.
+program, and starts it. `#[go.export("Todos")]` on the list is what
+gives it `Todos()` and `SetTodos()` to load and save with.

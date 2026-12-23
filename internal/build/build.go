@@ -177,6 +177,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	}
 	PrepareTarget(tpkg, target)
 	installRun(tpkg, target)
+	if err := installExports(tpkg, target); err != nil {
+		return Result{}, err
+	}
 
 	// Ahead of the optimizer, which has no reason to keep a bodyless host it
 	// cannot render: the emitter reads the host as it was written, and takes

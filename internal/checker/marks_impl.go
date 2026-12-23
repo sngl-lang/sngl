@@ -2,6 +2,7 @@ package checker
 
 import (
 	"fmt"
+	"go/token"
 	"path"
 	"slices"
 	"strings"
@@ -47,6 +48,7 @@ var markImpls = map[markKey]markImpl{
 	{"language/kotlin", "self"}:              markKotlinSelf,
 	{"language/go", "native"}:                markGoNative,
 	{"language/go", "async"}:                 markGoAsync,
+	{"language/go", "export"}:                markGoExport,
 	{"language/js", "native"}:                markJSNative,
 	{"x/gen", "can"}:                         markGenCan,
 	{"x/gen", "cannot"}:                      markGenCannot,
@@ -315,6 +317,57 @@ func markGoAsync(m *mark) error {
 		return fmt.Errorf("#[go.async] cannot mark %s; only a function has a call that blocks", ast.DeclFormName(m.decl))
 	}
 	d.IsAsync = true
+	return nil
+}
+
+// markGoExport implements #[go.export("Name")] on the program's own state and
+// functions, which there is one of: a component's are as many as its renders.
+func markGoExport(m *mark) error {
+	const where = "it marks a var or a func at the top of a file, or one in the program's body outside any `if`, `for` and named slot"
+	name := m.args.String("name")
+	if !token.IsIdentifier(name) || !token.IsExported(name) {
+		return fmt.Errorf("#[go.export(%q)]: the name is one Go exports, an identifier beginning with an upper-case letter", name)
+	}
+	names := []string{name}
+	switch d := m.sym.(type) {
+	case *ir.Var:
+		if d.IsConst {
+			return fmt.Errorf("#[go.export] cannot mark a const; %s", where)
+		}
+		if m.c.programDecl != d && d.Pkg == nil {
+			return fmt.Errorf("#[go.export] cannot mark var %q, which is not there exactly once while the program runs; %s", d.Name, where)
+		}
+		if decl, ok := m.decl.(*ast.VarDecl); ok && (len(decl.Specs) != 1 || len(decl.Specs[0].Names) != 1) {
+			if d.Name != decl.Specs[0].Names[0] {
+				return nil
+			}
+			return fmt.Errorf("#[go.export(%q)] names one var, and this declares several", name)
+		}
+		if d.Name == name || d.Name == "Set"+name {
+			return fmt.Errorf("#[go.export(%q)]: var %q would share a Go name with its getter or setter; rename one of them", name, d.Name)
+		}
+		names = append(names, "Set"+name)
+		d.GoExport = name
+	case *ir.Func:
+		if m.c.programDecl != d && (d.Receiver != nil || d.Pkg == nil) {
+			return fmt.Errorf("#[go.export] cannot mark func %q; %s", d.Name, where)
+		}
+		if len(d.TypeParams) > 0 || d.IsTest {
+			return fmt.Errorf("#[go.export] cannot mark func %q, which is generic or a test", d.Name)
+		}
+		d.GoExport = name
+	default:
+		return fmt.Errorf("#[go.export] cannot mark %s; %s", ast.DeclFormName(m.decl), where)
+	}
+	if m.c.goExports == nil {
+		m.c.goExports = map[string]markTarget{}
+	}
+	for _, n := range names {
+		if by := m.c.goExports[n]; by != nil && by != m.decl {
+			return fmt.Errorf("#[go.export(%q)]: another #[go.export] already makes %s", name, n)
+		}
+		m.c.goExports[n] = m.decl
+	}
 	return nil
 }
 

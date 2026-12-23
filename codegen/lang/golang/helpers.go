@@ -40,16 +40,7 @@ func ModelFreeFuncs(pkg *ir.Package) map[string]string {
 	// membership was standing in for -- a `press()` that writes state is a
 	// method, one that writes none has no receiver to want.
 	stateFuncs := ModelStateFuncs(pkg)
-	types := map[string]bool{}
-	for _, sd := range pkg.Structs {
-		types[ExportName(sd.Name)] = true
-	}
-	for _, ed := range pkg.Enums {
-		types[ExportName(ed.Name)] = true
-	}
-	for _, ud := range pkg.Units {
-		types[ExportName(ud.Name)] = true
-	}
+	taken := freeNamesTaken(pkg)
 	out := map[string]string{}
 	for _, fn := range pkg.Funcs {
 		// A promoted handler is always a Model method: it is wired to a widget
@@ -64,13 +55,39 @@ func ModelFreeFuncs(pkg *ir.Package) map[string]string {
 		if codegen.IsComputed(fn) || stateFuncs[fn] {
 			continue
 		}
-		name := ExportName(fn.Name)
-		for types[name] {
-			name += "Func"
-		}
-		out[fn.Name] = name
+		out[fn.Name] = freeFuncName(pkg, fn, taken)
 	}
 	return out
+}
+
+// freeNamesTaken is what a func emitted free may not be named: a type, and
+// what a #[go.export] names.
+func freeNamesTaken(pkg *ir.Package) map[string]bool {
+	taken := map[string]bool{}
+	for _, sd := range pkg.Structs {
+		taken[ExportName(sd.Name)] = true
+	}
+	for _, ed := range pkg.Enums {
+		taken[ExportName(ed.Name)] = true
+	}
+	for _, ud := range pkg.Units {
+		taken[ExportName(ud.Name)] = true
+	}
+	for _, fn := range pkg.Exports {
+		taken[fn.Name] = true
+	}
+	return taken
+}
+
+func freeFuncName(pkg *ir.Package, fn *ir.Func, taken map[string]bool) string {
+	if slices.Contains(pkg.Exports, fn) {
+		return fn.Name
+	}
+	name := ExportName(fn.Name)
+	for taken[name] {
+		name += "Func"
+	}
+	return name
 }
 
 // FreeFuncName is the name a top-level func emitted free is declared and

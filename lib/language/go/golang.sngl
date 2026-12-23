@@ -298,6 +298,27 @@ func native(path string = "", name string = "", flags list[NativeFlag] = []) ir.
 // Only a function carries it — a struct has no call to describe.
 func async() ir.Macro
 
+// Exports a var or a func of the program from the Go package the build
+// generates, under a name the package importing it writes.
+//
+// A generated package exports nothing else of the program: every other name in
+// it is the compiler's, and changes as the compiler does. A func is exported
+// under the name; a var is exported as a getter of that name and a setter,
+// `Set` and the name, and what the setter writes is drawn and settled as any
+// write is.
+//
+//     #[go.export("Todos")]
+//     var todos list[Todo] = []
+//
+// A host may call one before it builds the UI and while it runs, on the thread
+// the UI runs on: in a bubbletea program that is before Run, after it, or in a
+// command's answer. A gtk4 or win32 package has its state only while Run does.
+//
+// Only what the program has one of can be: a var or func at the top of a file
+// or in the body of what the program renders, not a component's and not one in
+// a loop, an `if` or a slot. A build for another language ignores the mark.
+func export(name string) ir.Macro
+
 // What a Go declaration's shape says beyond its name.
 //
 // Each is a fact the Go importer reads off a signature it can see. A
