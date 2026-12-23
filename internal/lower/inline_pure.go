@@ -783,6 +783,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 			(*st.hoist)[i].Init = substituteParamsExpr(st.pkg, (*st.hoist)[i].Init, bindings)
 			(*st.hoist)[i].Init = substituteVarsExpr(st.pkg, (*st.hoist)[i].Init, provided)
 			(*st.hoist)[i].Init = renameInExpr(st.pkg, (*st.hoist)[i].Init, renames, symRenames)
+			substituteEventsInInit(st.pkg, (*st.hoist)[i], callsite.Handlers)
 		}
 		body = renameIdents(st.pkg, body, renames, nil)
 		for _, fn := range triggers {
@@ -1103,6 +1104,12 @@ func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandl
 // and the emit passes nothing for is not one this function can take.
 func substituteEventsInFunc(pkg *ir.Package, fn *ir.Func, handlers []ir.EventHandler) []ir.Stmt {
 	return substituteEventsUnder(pkg, fn.Block, handlers, nil, nil, fn)
+}
+
+func substituteEventsInInit(pkg *ir.Package, v *ir.Var, handlers []ir.EventHandler) {
+	for _, f := range lambdaBodiesIn(&ir.LocalVar{Init: v.Init}) {
+		f.Block = substituteEventsInFunc(pkg, f, handlers)
+	}
 }
 
 // SubstituteEvents is substituteEvents for the optimizer, which splices a

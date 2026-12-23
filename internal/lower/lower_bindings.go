@@ -307,6 +307,14 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 	for _, fn := range comp.Funcs {
 		fn.Block = walk(fn.Block)
 	}
+	if at == reportLambdaPlaces {
+		at = reportPlaces
+	}
+	for _, v := range comp.Vars {
+		for _, f := range lambdaBodiesIn(&ir.LocalVar{Init: v.Init}) {
+			f.Block = walk(f.Block)
+		}
+	}
 	return prop
 }
 

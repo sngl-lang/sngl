@@ -1456,6 +1456,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	}
 	fmt.Fprintf(b, "fun %s(%s) {\n", exportName(cc.Component.Name), strings.Join(params, ", "))
 	emitHeldProps(b, held, kc)
+	emitCapturedProps(b, ctx.Pkg, cc, held, kc)
 
 	// Its signature is written outside it, and what it holds inside, where
 	// a read of the activity is of the one it is composed in (composedKC).
@@ -1476,9 +1477,9 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	// beside the composable instead, every one of these named a binding
 	// nothing had declared.
 	decls := 0
-	for _, v := range cc.Vars {
+	declare := func(v *ir.Var) {
 		if v.IsConst {
-			continue
+			return
 		}
 		bind := bindForVar(ctx.Pkg, v)
 		initVal := bind.init
@@ -1494,6 +1495,15 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 			fmt.Fprintf(b, "    var %s by %s { %s%s(%s) }\n", bind.name, kc.Name(ktRemember), kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
 		}
 		decls++
+	}
+	// Kotlin has a local function declared before what calls it.
+	var calling []*ir.Var
+	for _, v := range cc.Vars {
+		if namesFunc(ctx.Pkg, v.Init, cc.Funcs) {
+			calling = append(calling, v)
+			continue
+		}
+		declare(v)
 	}
 	// Before the computeds and funcs, which may read a stack, as MainScreen's.
 	emitNavState(ctx.Pkg, b, nav.stacksIn(cc.Body), compKC, false)
@@ -1526,6 +1536,9 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		}
 		decls++
 	}
+	for _, v := range calling {
+		declare(v)
+	}
 	if decls > 0 {
 		b.WriteString("\n")
 	}
@@ -1553,6 +1566,51 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	}
 
 	b.WriteString("}\n")
+}
+
+// namesFunc reports whether init calls one of funcs or holds it as a value.
+func namesFunc(pkg *ir.Package, init ir.Expr, funcs []*ir.Func) bool {
+	found := false
+	_ = ir.Walk(init, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Call:
+			found = found || slices.Contains(funcs, x.Func.In(pkg))
+		case *ir.Ident:
+			fn, ok := x.Sym.In(pkg).(*ir.Func)
+			found = found || ok && slices.Contains(funcs, fn)
+		}
+		return nil
+	})
+	return found
+}
+
+// emitCapturedProps shadows each prop a var's lambda reads with one kept
+// current: the lambda is remembered with the first composition's parameter.
+func emitCapturedProps(b *strings.Builder, pkg *ir.Package, cc *codegen.ComponentCtx, held []*ir.Prop, kc *kotlin.KtIRContext) {
+	read := map[string]bool{}
+	for _, v := range cc.Vars {
+		_ = ir.Walk(v.Init, func(n ir.Node) error {
+			l, ok := n.(*ir.Lambda)
+			if !ok || l.Func == nil {
+				return nil
+			}
+			_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
+				if id, ok := n.(*ir.Ident); ok {
+					if p, ok := id.Sym.In(pkg).(*ir.Param); ok && !slices.Contains(l.Func.Params, p) {
+						read[id.Name] = true
+					}
+				}
+				return nil
+			})
+			return ir.SkipDir
+		})
+	}
+	for _, p := range cc.Props {
+		if read[p.Name] && !slices.Contains(held, p) {
+			stateDelegate(kc)
+			fmt.Fprintf(b, "    val %s by %s(%[1]s)\n", p.Name, kc.Name(ktRT+"rememberUpdatedState"))
+		}
+	}
 }
 
 // liveParam names the parameter a call site hands a held prop's live value by.
