@@ -30,7 +30,7 @@ app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:d1f29469d3965d89c6737e289ba25a5f
+sha256:74292ca706c8a64d8f1d39617562718f
 {
   "results": [
     {

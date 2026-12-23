@@ -43,8 +43,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	gap            Measurement
-	visible__inst0 bool
+	gap     Measurement
+	visible bool
 
 	width, height int
 }
@@ -53,7 +53,7 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.gap = Measurement{Pt: 3}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -61,36 +61,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Gap() Measurement {
-	return m.gap
-}
-
-func (m Model) SetGap(v Measurement) Model {
-	m.gap = v
-	return m
-}
-
-type setGapMsg struct{ value Measurement }
-
-func SetGapCmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setGapMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -102,20 +72,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setGapMsg:
-		m = m.SetGap(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -126,7 +92,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		contentText := fmt.Sprint(float64(m.gap.Pt))
 		content = tui.Within(lipgloss.NewStyle().PaddingTop(1).PaddingRight(2).PaddingBottom(1).PaddingLeft(2), tui.Avail(m.width), contentText).Render(contentText)
 	}
@@ -144,4 +110,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:005b819c8a19c51f85cdaca1370a3c9a
+pass sha256:88673b71d16b4bd65da3b42d6ab69a76

@@ -49,7 +49,7 @@ import (
 	"os"
 )
 
-type __anon_id_elem_c6a818 struct {
+type IdElem struct {
 	Id   string
 	Elem string
 }
@@ -74,10 +74,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	on__inst0      bool
-	caught__inst0  string
-	visible__inst0 bool
-	__focusID      int
+	on        bool
+	caught    string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	__pressing    bool
@@ -87,9 +87,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.on__inst0 = true
-	m.caught__inst0 = ""
-	m.visible__inst0 = true
+	m.on = true
+	m.caught = ""
+	m.visible = true
 	m.__focusID = 0
 	m.__focusSettle()
 	return m
@@ -103,51 +103,45 @@ func (m *Model) SetTerminalSize(w, h int) {
 
 func (m *Model) __focusShown() bool {
 	if m.__focusID == 0 {
-		return m.on__inst0
+		return m.on
 	}
 	if m.__focusID == 1 {
-		return m.on__inst0
+		return m.on
 	}
 	return true
 }
 
 func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
-	} else if m.__focusID == 1 {
-		m.__focusID = 2
-	} else if m.__focusID == 2 {
+	if m.__focusID == 2 {
 		m.__focusID = 0
+	} else {
+		m.__focusID++
 	}
 }
 
 func (m *Model) __focusStepPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 2
-	} else if m.__focusID == 1 {
-		m.__focusID = 0
-	} else if m.__focusID == 2 {
-		m.__focusID = 1
+	} else {
+		m.__focusID--
 	}
 }
 
 func (m *Model) __focusNext() {
 	m.__focusStepNext()
-	if !m.__focusShown() {
+	tries := 1
+	for tries < 3 && !m.__focusShown() {
 		m.__focusStepNext()
-	}
-	if !m.__focusShown() {
-		m.__focusStepNext()
+		tries++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	m.__focusStepPrev()
-	if !m.__focusShown() {
+	tries := 1
+	for tries < 3 && !m.__focusShown() {
 		m.__focusStepPrev()
-	}
-	if !m.__focusShown() {
-		m.__focusStepPrev()
+		tries++
 	}
 }
 
@@ -159,51 +153,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) On__inst0() bool {
-	return m.on__inst0
-}
-
-func (m Model) SetOn__inst0(v bool) Model {
-	m.on__inst0 = v
-	return m
-}
-
-type setOn__inst0Msg struct{ value bool }
-
-func SetOn__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOn__inst0Msg{value: v} }
-}
-
-func (m Model) Caught__inst0() string {
-	return m.caught__inst0
-}
-
-func (m Model) SetCaught__inst0(v string) Model {
-	m.caught__inst0 = v
-	return m
-}
-
-type setCaught__inst0Msg struct{ value string }
-
-func SetCaught__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCaught__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -213,12 +162,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setOn__inst0Msg:
-		m = m.SetOn__inst0(msg.value)
-	case setCaught__inst0Msg:
-		m = m.SetCaught__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -231,10 +174,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -243,9 +186,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			m.on__inst0 = false
+			m.on = false
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
-			m.on__inst0 = false
+			m.on = false
 		case msg.Code == tea.KeyEnter && m.__focusID == 2 && (m.__pressing || m.__focusShown()):
 			func() {
 				defer func() {
@@ -257,7 +200,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !__ok {
 						panic(__r)
 					}
-					m.caught__inst0 = e.Message
+					m.caught = e.Message
 				}()
 				panic(ErrorEvent{Message: "c", Kind: ""})
 			}()
@@ -289,10 +232,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		if m.on__inst0 {
+		if m.on {
 			var contentPart_0Parts []string
 			var contentPart_0Part_0 string
 			contentPart_0Part_0Focused := m.__focusID == 0 && m.__focusShown()
@@ -330,14 +273,14 @@ func (m Model) View() tea.View {
 		contentPart_1 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_1)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Text := m.caught__inst0
+		contentPart_2Text := m.caught
 		contentPart_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
 		var contentPart_3Children []string
 		var contentPart_3_0 string
 		var contentPart_3_0Items []string
-		for _, n := range []__anon_id_elem_c6a818{{Id: "x", Elem: "x"}, {Id: "y", Elem: "y"}} {
+		for _, n := range []IdElem{{Id: "x", Elem: "x"}, {Id: "y", Elem: "y"}} {
 			var contentPart_3_0Item_0 string
 			contentPart_3_0Item_0Text := n.Elem
 			contentPart_3_0Item_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_3_0Item_0Text).Render(contentPart_3_0Item_0Text)
@@ -371,4 +314,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:5ac22367cc1c05564c80bb8ff830e7f0
+pass sha256:95678418c8a4ae869f55dc8266b8535f

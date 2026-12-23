@@ -153,7 +153,7 @@ ui.app {
 	// overlay does not freeze (focusID 1 and 2 in source order), which takes
 	// the key while the stop is shown, as each is under its overlay's `if open`.
 	for _, want := range []string{
-		"case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):\n\t\t\tm.count += 1",
+		"case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):\n\t\t\tm.count++",
 		"case msg.Code == tea.KeyEnter && m.__focusID == 2 && (m.__pressing || m.__focusShown()):\n\t\t\tm.showDrawer = false",
 	} {
 		if !strings.Contains(code, want) {

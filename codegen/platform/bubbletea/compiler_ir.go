@@ -683,7 +683,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	// Focus starts on the first stop drawn, which the state just set says.
 	if info.settles {
 		b.WriteString("\tm.__focusSettle()\n")
-		emitIRFocusSync(&b, info.widgets)
+		emitFocusSync(&b, info, "\t")
 	}
 	// Last, so every cell an `on` expression or a mount handler touches already
 	// holds its initial value. Init() cannot do this -- it takes the model by
@@ -1169,7 +1169,7 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 			}
 			b.WriteString(follow.String())
 			if moves {
-				emitIRFocusSync(b, info.widgets)
+				emitFocusSync(b, info, "\t\t\t")
 			}
 		}
 		step("0", "__focusNext")
@@ -1276,19 +1276,18 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	// widgets are told only when focus moved: a textinput's Focus restarts
 	// its cursor's blink, which is itself a message.
 	if info.settles {
-		var sync strings.Builder
-		emitIRFocusSync(&sync, info.widgets)
-		if sync.Len() == 0 {
-			b.WriteString("\tm.__focusSettle()\n")
-		} else {
+		if syncsFocus(info) {
 			b.WriteString("\tif m.__focusSettle() {\n")
-			b.WriteString(sync.String())
+			emitFocusSync(b, info, "\t\t")
 			b.WriteString("\t}\n")
+		} else {
+			b.WriteString("\tm.__focusSettle()\n")
 		}
 	}
 	b.WriteString("\treturn m, tea.Batch(cmds...)\n")
 	b.WriteString("}\n\n")
 	if info.hasFocus {
+		emitSyncFocus(b, info)
 		emitPress(b, info)
 	}
 	emitIsFocused(b, info)
@@ -1919,25 +1918,48 @@ func teaKeyGuard(key string) string {
 	}
 }
 
-func emitIRFocusSync(b *strings.Builder, widgets []widgetInfo) {
-	for _, w := range widgets {
-		if w.loop != nil && modelHasFocusMethods(w.model.Type) {
-			fmt.Fprintf(b, "\t\t\tm.%s()\n", loopFocusMethod(w))
+// focusSynced is the widgets told when focus moves.
+func focusSynced(info *irAnalysis) []widgetInfo {
+	var out []widgetInfo
+	for _, w := range info.widgets {
+		if modelHasFocusMethods(w.model.Type) && (w.loop != nil || w.focusExpr != "") {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+func syncsFocus(info *irAnalysis) bool { return len(focusSynced(info)) > 0 }
+
+// emitFocusSync writes the call of __syncFocus after a move of focus.
+func emitFocusSync(b *strings.Builder, info *irAnalysis, indent string) {
+	if syncsFocus(info) {
+		b.WriteString(indent + "m.__syncFocus()\n")
+	}
+}
+
+func emitSyncFocus(b *strings.Builder, info *irAnalysis) {
+	if !syncsFocus(info) {
+		return
+	}
+	b.WriteString("// __syncFocus focuses the widget __focusID names and blurs the others.\n")
+	b.WriteString("func (m *Model) __syncFocus() {\n")
+	for _, w := range focusSynced(info) {
+		if w.loop != nil {
+			fmt.Fprintf(b, "\tm.%s()\n", loopFocusMethod(w))
 			continue
 		}
-		if w.focusExpr == "" || !modelHasFocusMethods(w.model.Type) {
-			continue
-		}
-		fmt.Fprintf(b, "\t\t\tif %s {\n", w.focusExpr)
-		fmt.Fprintf(b, "\t\t\t\tm.%s.Focus()\n", w.fieldName)
-		b.WriteString("\t\t\t} else {\n")
-		fmt.Fprintf(b, "\t\t\t\tm.%s.Blur()\n", w.fieldName)
+		fmt.Fprintf(b, "\tif %s {\n", w.focusExpr)
+		fmt.Fprintf(b, "\t\tm.%s.Focus()\n", w.fieldName)
+		b.WriteString("\t} else {\n")
+		fmt.Fprintf(b, "\t\tm.%s.Blur()\n", w.fieldName)
 		if blursToCommit(w) || marksEdits(w) && w.model.Type == "textinput.Model" {
 			val, _, _ := widgetPayloadEvents(w)
-			fmt.Fprintf(b, "\t\t\t\tif m.%s {\n\t\t\t\t\tm.%s(%s)\n\t\t\t\t}\n", editedField(w), widgetEventMethod(w, "change"), bindReadBack(w.fieldName, val.get))
+			fmt.Fprintf(b, "\t\tif m.%s {\n\t\t\tm.%s(%s)\n\t\t}\n", editedField(w), widgetEventMethod(w, "change"), bindReadBack(w.fieldName, val.get))
 		}
-		b.WriteString("\t\t\t}\n")
+		b.WriteString("\t}\n")
 	}
+	b.WriteString("}\n\n")
 }
 
 // modelHasFocusMethods reports whether a bubbles model type exposes

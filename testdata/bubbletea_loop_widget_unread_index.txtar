@@ -39,7 +39,7 @@ import (
 	"os"
 )
 
-type __anon_id_elem_cdfd47 struct {
+type IdElem struct {
 	Id   string
 	Elem int
 }
@@ -60,7 +60,7 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	text                string
-	visible__inst0      bool
+	visible             bool
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -75,13 +75,13 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.text = ""
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
 	m.widget0 = map[string]textinput.Model{}
 	m.resizeWidgets()
 	m.__focusSettle()
-	m.widget0FocusSync()
+	m.__syncFocus()
 	return m
 }
 
@@ -101,11 +101,7 @@ func (m *Model) resizeWidgets() {
 }
 
 func (m *Model) __focusLoop0_len() int {
-	var __focusCount int = 0
-	for range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
-		__focusCount = __focusCount + 1
-	}
-	return __focusCount
+	return len([]IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}})
 }
 
 func (m *Model) __focusShown() bool {
@@ -116,26 +112,18 @@ func (m *Model) __focusShown() bool {
 }
 
 func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		var __focusLen int = m.__focusLoop0_len()
-		if m.__focusLoop0_cursor+1 < __focusLen {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor + 1
-		} else {
-			m.__focusID = 0
-			m.__focusLoop0_cursor = 0
-		}
+	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
+		m.__focusLoop0_cursor++
+	} else {
+		m.__focusLoop0_cursor = 0
 	}
 }
 
 func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		if m.__focusLoop0_cursor > 0 {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor - 1
-		} else {
-			var __focusLen int = m.__focusLoop0_len()
-			m.__focusID = 0
-			m.__focusLoop0_cursor = __focusLen - 1
-		}
+	if m.__focusLoop0_cursor > 0 {
+		m.__focusLoop0_cursor--
+	} else {
+		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
 }
 
@@ -155,36 +143,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) Text() string {
-	return m.text
-}
-
-func (m Model) SetText(v string) Model {
-	m.text = v
-	return m
-}
-
-type setTextMsg struct{ value string }
-
-func SetTextCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setTextMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -193,10 +151,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
 	var cmd tea.Cmd
 	switch msg := msg.(type) {
-	case setTextMsg:
-		m = m.SetText(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -210,25 +164,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
-			m.widget0FocusSync()
+			m.__syncFocus()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
-			m.widget0FocusSync()
+			m.__syncFocus()
 		}
 	}
 	if m.__focusID == 0 {
 		func() {
 			__focusPos0 := 0
-			for _, i := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+			for _, i := range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
 				if m.__focusLoop0_cursor == __focusPos0 {
 					__key := i.Id
 					w := m.widget0Copy(i.Id, m.text)
@@ -248,9 +202,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}()
 	}
 	if m.__focusSettle() {
-		m.widget0FocusSync()
+		m.__syncFocus()
 	}
 	return m, tea.Batch(cmds...)
+}
+
+// __syncFocus focuses the widget __focusID names and blurs the others.
+func (m *Model) __syncFocus() {
+	m.widget0FocusSync()
 }
 
 // __press is a click on s: focus moves to it and s's key is pressed there,
@@ -264,7 +223,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 		m.__focusLoop0_cursor = s.pos
 	}
 	tabbed := m.__focusShown()
-	m.widget0FocusSync()
+	m.__syncFocus()
 	var cmd tea.Cmd
 	if s.press {
 		m.__pressing = true
@@ -274,7 +233,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 	if !tabbed {
 		m.__focusID = prev[0]
 		m.__focusLoop0_cursor = prev[1]
-		m.widget0FocusSync()
+		m.__syncFocus()
 	}
 	return cmd
 }
@@ -297,7 +256,7 @@ func (m *Model) widget0Copy(key string, value string) textinput.Model {
 // widget0Count is how many copies of widget0 the loop renders.
 func (m *Model) widget0Count() int {
 	__n := 0
-	for range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+	for range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
 		__n++
 	}
 	return __n
@@ -309,7 +268,7 @@ func (m *Model) widget0FocusSync() {
 	if m.__focusID == 0 {
 		func() {
 			__focusPos0 := 0
-			for _, i := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+			for _, i := range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
 				if m.__focusLoop0_cursor == __focusPos0 {
 					focused = i.Id
 					return
@@ -331,10 +290,10 @@ func (m *Model) widget0FocusSync() {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		__focusPos0 := 0
 		var contentItems []string
-		for _, i := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+		for _, i := range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
 			var contentItem string
 			contentItem = m.widget0Copy(i.Id, m.text).View()
 			contentItem = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: false, key: tea.KeyPressMsg{}}, contentItem)
@@ -359,4 +318,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:285d812a346778d789aed79cc70d4643
+pass sha256:8b59d9500a2d2d19233c53857796a7bc

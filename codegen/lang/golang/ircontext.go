@@ -2,6 +2,7 @@ package golang
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"regexp"
@@ -693,6 +694,14 @@ func (gc *GoIRContext) AssignText(n *ir.Assign, target, value string) string {
 	if t := n.Target.ExprType(); n.Op == ast.AssignMod && t != nil && t.Kind == ir.TypeFloat {
 		return target + " = " + gc.floatMod(t, target, value)
 	}
+	if t := n.Target.ExprType(); value == "1" && t != nil && t.Kind == ir.TypeInt {
+		switch n.Op {
+		case ast.AssignAdd:
+			return target + "++"
+		case ast.AssignSub:
+			return target + "--"
+		}
+	}
 	return target + " " + irAssignOp(n.Op) + " " + value
 }
 func (gc *GoIRContext) ToggleText(_ *ir.Toggle, target string) string {
@@ -742,9 +751,9 @@ func (gc *GoIRContext) EmitText(event string, argStrs []string) string {
 	return "emit(" + fmt.Sprintf("%q", event) + ", " + strings.Join(argStrs, ", ") + ")"
 }
 
-// LocalVarText declares a local. A **numeric** one is declared with its type
-// written out rather than left to `:=`, because that is where Go's answer and
-// the program's can differ: `:=` takes the *default type* of an untyped
+// LocalVarText declares a local. A **numeric** one that is no plain int is
+// declared with its type written out rather than left to `:=`, because that is
+// where Go's answer and the program's can differ: `:=` takes the *default type* of an untyped
 // constant, which is `int` for a whole number and `float64` for a fractional
 // one, whatever the declaration said.
 //
@@ -774,12 +783,30 @@ func (gc *GoIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 		gc.requireTypeImports(n.Type)
 		return "var " + n.Name + " " + goType
 	}
-	if n.Type != nil && n.Type.IsNumeric() {
+	if n.Type != nil && n.Type.IsNumeric() && !gc.infersInt(n) {
 		gc.requireTypeImports(n.Type)
 		return "var " + n.Name + " " + goType + " = " + initStr
 	}
 	return n.Name + " := " + initStr
 }
+
+// infersInt reports whether `:=` gives n the int it is declared as. A Go
+// constant the program imports may default to another type: a rune does.
+func (gc *GoIRContext) infersInt(n *ir.LocalVar) bool {
+	if n.Type.Kind != ir.TypeInt || n.Type.Bits != 0 {
+		return false
+	}
+	foreign := errors.New("foreign")
+	return ir.WalkExprs(n.Init, func(e ir.Expr) error {
+		if id, ok := e.(*ir.Ident); ok {
+			if v, ok := id.Sym.In(gc.Ctx.Pkg).(*ir.Var); ok && v.Foreign.Path != "" {
+				return foreign
+			}
+		}
+		return nil
+	}) == nil
+}
+
 func (gc *GoIRContext) ReturnText(n *ir.Return, valueStr string) string {
 	if n.Value != nil {
 		return "return " + valueStr

@@ -63,7 +63,7 @@ type Measurement struct {
 	Rem float64
 }
 
-type __anon_id_elem_4ccb28 struct {
+type IdElem struct {
 	Id   string
 	Elem float64
 }
@@ -99,8 +99,8 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	sizes               []float64
-	big__inst0          map[string]bool
-	visible__inst0      bool
+	big                 map[string]bool
+	visible             bool
 	__effect0_live      []string
 	__effect0_desired   []string
 	__effect0_paths     []string
@@ -123,8 +123,8 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.sizes = []float64{1.0, 6.0}
-	m.big__inst0 = map[string]bool{}
-	m.visible__inst0 = true
+	m.big = map[string]bool{}
+	m.visible = true
 	m.__effect0_live = []string{}
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
@@ -168,9 +168,9 @@ func (m Model) __canvasTransmit() tea.Cmd {
 		__canvasRaster0 := func() image.Image {
 			ctx := _canvasSurface0At(__canvasAt0).Begin(16, 16, 0, 0, "")
 			ctx.Save()
-			ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+			applyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 			var __lt0 float64
-			if m.big__inst0[s.Id] {
+			if m.big[s.Id] {
 				__lt0 = s.Elem * 2.0
 			} else {
 				__lt0 = s.Elem
@@ -187,22 +187,22 @@ func (m Model) __canvasTransmit() tea.Cmd {
 	return tea.Raw(__ctb.String())
 }
 
-func __identified0(__xs []float64) []__anon_id_elem_4ccb28 {
+func __identified0(__xs []float64) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_4ccb28{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(fmt.Sprint(__x), "#", "##")
-		var __n int = __seen[__id]
+		__n := __seen[__id]
 		__seen[__id] = __n + 1
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_4ccb28{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func ApplyStyle(ctx *snglcanvas.Context, style Style) {
+func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetFill(style.Fill.R, style.Fill.G, style.Fill.B, style.Fill.A)
 	ctx.SetStroke(style.Stroke.R, style.Stroke.G, style.Stroke.B, style.Stroke.A)
 	ctx.SetStrokeWidth(style.StrokeWidth)
@@ -216,7 +216,7 @@ func (m *Model) __effect0_enter() {
 	m.__effect0_pathAt = map[string]int{}
 	for _, s := range __identified0(m.sizes) {
 		__effect0_fresh := true
-		var __effect0_at int = func() int {
+		__effect0_at := func() int {
 			if __v, __ok := m.__effect0_liveAt[s.Id]; __ok {
 				return __v
 			}
@@ -228,7 +228,7 @@ func (m *Model) __effect0_enter() {
 		m.__effect0_pathAt[s.Id] = len(m.__effect0_paths)
 		m.__effect0_paths = append(m.__effect0_paths, s.Id)
 		if __effect0_fresh {
-			m.big__inst0[s.Id] = false
+			m.big[s.Id] = false
 		}
 		m.__effect0_desired = append(m.__effect0_desired, s.Id)
 	}
@@ -259,11 +259,7 @@ func (m *Model) __effects0_settle() {
 }
 
 func (m *Model) __focusLoop0_len() int {
-	var __focusCount int = 0
-	for range __identified0(m.sizes) {
-		__focusCount = __focusCount + 1
-	}
-	return __focusCount
+	return len(__identified0(m.sizes))
 }
 
 func (m *Model) __focusShown() bool {
@@ -274,26 +270,18 @@ func (m *Model) __focusShown() bool {
 }
 
 func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		var __focusLen int = m.__focusLoop0_len()
-		if m.__focusLoop0_cursor+1 < __focusLen {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor + 1
-		} else {
-			m.__focusID = 0
-			m.__focusLoop0_cursor = 0
-		}
+	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
+		m.__focusLoop0_cursor++
+	} else {
+		m.__focusLoop0_cursor = 0
 	}
 }
 
 func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		if m.__focusLoop0_cursor > 0 {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor - 1
-		} else {
-			var __focusLen int = m.__focusLoop0_len()
-			m.__focusID = 0
-			m.__focusLoop0_cursor = __focusLen - 1
-		}
+	if m.__focusLoop0_cursor > 0 {
+		m.__focusLoop0_cursor--
+	} else {
+		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
 }
 
@@ -313,51 +301,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) Sizes() []float64 {
-	return m.sizes
-}
-
-func (m Model) SetSizes(v []float64) Model {
-	m.sizes = v
-	return m
-}
-
-type setSizesMsg struct{ value []float64 }
-
-func SetSizesCmd(v []float64) tea.Cmd {
-	return func() tea.Msg { return setSizesMsg{value: v} }
-}
-
-func (m Model) Big__inst0() map[string]bool {
-	return m.big__inst0
-}
-
-func (m Model) SetBig__inst0(v map[string]bool) Model {
-	m.big__inst0 = v
-	return m
-}
-
-type setBig__inst0Msg struct{ value map[string]bool }
-
-func SetBig__inst0Cmd(v map[string]bool) tea.Cmd {
-	return func() tea.Msg { return setBig__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return tea.Batch(nil, m.__canvasTransmit())
 }
@@ -367,12 +310,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSizesMsg:
-		m = m.SetSizes(msg.value)
-	case setBig__inst0Msg:
-		m = m.SetBig__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -385,10 +322,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -401,7 +338,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				__focusPos0 := 0
 				for _, s := range __identified0(m.sizes) {
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.big__inst0[s.Id] = !m.big__inst0[s.Id]
+						m.big[s.Id] = !m.big[s.Id]
 						return
 					}
 					__focusPos0++
@@ -442,7 +379,7 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		var part0Children []string
 		var part0_0 string
 		__focusPos0 := 0
@@ -457,9 +394,9 @@ func (m Model) View() tea.View {
 			__canvasRaster0 := func() image.Image {
 				ctx := _canvasSurface0At(__canvasAt0).Begin(16, 16, 0, 0, "")
 				ctx.Save()
-				ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+				applyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 				var __lt0 float64
-				if m.big__inst0[s.Id] {
+				if m.big[s.Id] {
 					__lt0 = s.Elem * 2.0
 				} else {
 					__lt0 = s.Elem
@@ -520,14 +457,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n2" data-sngl-id="__n2" style="display:flex;flex-direction:column">
+<div data-sngl-id="vbox1" style="display:flex;flex-direction:column">
   <span data-sngl-slot="0" style="display:contents"></span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { sizes: [1, 6], visible__inst0: true };
+  var state = { sizes: [1, 6], visible: true };
   function __identified0(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
@@ -564,7 +501,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_r = __v;
-      _snglCanvasDraw(__n4, 16, 16, "", _canvasDraw0);
+      _snglCanvasDraw(canvas1, 16, 16, "", _canvasDraw0);
     }
     function _canvasDraw0(ctx) {
       ctx.save();
@@ -574,26 +511,26 @@ body { font-family: system-ui, sans-serif; }
       ctx.fill();
       ctx.restore();
     }
-    let __n3 = document.createElement("div");
-    __n3.setAttribute("style", "display:flex;flex-direction:column");
-    let __n4 = document.createElement("canvas");
-    __n4.setAttribute("width", 16);
-    __n4.setAttribute("height", 16);
-    __n3.appendChild(__n4);
-    let __n5 = document.createElement("button");
-    __n5.disabled = false;
-    __n5.addEventListener("click", () => {
+    let vbox2 = document.createElement("div");
+    vbox2.setAttribute("style", "display:flex;flex-direction:column");
+    let canvas1 = document.createElement("canvas");
+    canvas1.setAttribute("width", 16);
+    canvas1.setAttribute("height", 16);
+    vbox2.appendChild(canvas1);
+    let button1 = document.createElement("button");
+    button1.disabled = false;
+    button1.addEventListener("click", () => {
       big = !big;
-      _snglCanvasDraw(__n4, 16, 16, "", _canvasDraw0);
+      _snglCanvasDraw(canvas1, 16, 16, "", _canvasDraw0);
     });
-    __n5.addEventListener("contextmenu", () => {
+    button1.addEventListener("contextmenu", () => {
     });
-    let __n6 = document.createElement("span");
-    __n6.textContent = "grow";
-    __n5.appendChild(__n6);
-    __n3.appendChild(__n5);
-    __root.appendChild(__n3);
-    _snglCanvasDraw(__n4, 16, 16, "", _canvasDraw0);
+    let span1 = document.createElement("span");
+    span1.textContent = "grow";
+    button1.appendChild(span1);
+    vbox2.appendChild(button1);
+    __root.appendChild(vbox2);
+    _snglCanvasDraw(canvas1, 16, 16, "", _canvasDraw0);
     return {
       __root,
       __destroy() {
@@ -620,7 +557,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst1_next = /* @__PURE__ */ new Map([]);
           let __inst1_seen = /* @__PURE__ */ new Map([]);
           for (const s of __identified0(state.sizes)) {
-            let __n1 = null;
+            let dot1 = null;
             let __key2 = String(s.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
             __inst1_seen.set(__key2, __key2_n + 1);
@@ -628,24 +565,24 @@ body { font-family: system-ui, sans-serif; }
               __key2 = __key2 + "#" + String(__key2_n);
             }
             if (__inst1_live.has(__key2)) {
-              __n1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n1.__set_r(s.elem);
+              dot1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+              dot1.__set_r(s.elem);
             } else {
-              let __n1__made = __cf_Dot({ r: s.elem });
-              __n1 = __n1__made;
+              let dot1__made = __cf_Dot({ r: s.elem });
+              dot1 = dot1__made;
             }
-            __inst1_next.set(__key2, __n1);
-            let __n1__el = __n1.__root;
+            __inst1_next.set(__key2, dot1);
+            let dot1__el = dot1.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n1__el) {
+            if (__place0_i_ref0 === dot1__el) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n1__el, __place0_i_ref0);
+              parent.insertBefore(dot1__el, __place0_i_ref0);
             }
-            __slot0.push(__n1__el);
+            __slot0.push(dot1__el);
           }
           for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
             if (!__inst1_next.has(__inst1_live_k)) {
@@ -706,6 +643,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:bc19d9098be73ac74e01e2877463f110
+pass sha256:24678a1b3330c5c41c5228a5a848fbe4
 -- run/none/html --
-pass sha256:a51cd31400b4c78dfc6767eb4984b211
+pass sha256:b2df3b37d3c4a4d23e5a96059afd7426

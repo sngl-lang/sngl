@@ -134,9 +134,7 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 	if info.settles {
 		b.WriteString("\ttabbed := m.__focusShown()\n")
 	}
-	var sync strings.Builder
-	emitIRFocusSync(&sync, info.widgets)
-	b.WriteString(dedent(sync.String(), 2))
+	emitFocusSync(b, info, "\t")
 	b.WriteString("\tvar cmd tea.Cmd\n")
 	// The key is the press's and no key the window hears.
 	flags := []string{}
@@ -160,7 +158,7 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 		for i, f := range saved {
 			fmt.Fprintf(b, "\t\tm.%s = prev[%d]\n", f, i)
 		}
-		b.WriteString(dedent(sync.String(), 1))
+		emitFocusSync(b, info, "\t\t")
 		b.WriteString("\t}\n")
 	}
 	b.WriteString("\treturn cmd\n")
@@ -183,17 +181,6 @@ func prefixed(p string, names []string) []string {
 		out[i] = p + out[i]
 	}
 	return out
-}
-
-// dedent takes n tabs off the front of each of s's lines: emitIRFocusSync
-// writes its lines for a case three deep.
-func dedent(s string, n int) string {
-	cut := strings.Repeat("\t", n)
-	lines := strings.SplitAfter(s, "\n")
-	for i, l := range lines {
-		lines[i] = strings.TrimPrefix(l, cut)
-	}
-	return strings.Join(lines, "")
 }
 
 // emitClickScan writes the view's scan of its marks: the content's, before an

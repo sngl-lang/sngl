@@ -234,7 +234,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   including `if (…) {` and `}`: 14% of calculator's lines (`html.go:3503,3810`,
   `codegen/lang/javascript/ircontext.go:1159`, `html/canvas.go:100`,
   `html/factory.go:355`).
-- [ ] `else { if` → `else if` (`codegen/irwalk/irwalk.go:306`); a `switch` for bubbletea's
+- [X] `else { if` → `else if` (`codegen/irwalk/irwalk.go:306`); a `switch` for bubbletea's
   `__focusStepNext`; a loop for `__focusNext`; `len(m.todos)`, not a counting `for range`;
   no `if m.__focusID == 0 { m.__focusID = 0 }`; one `syncFocus()`, not the five-line
   focus/blur block after every focus change (30 sites in showcase).

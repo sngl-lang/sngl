@@ -48,7 +48,7 @@ import (
 type Test struct {
 }
 
-type __anon_id_elem_c6a818 struct {
+type IdElem struct {
 	Id   string
 	Elem string
 }
@@ -106,27 +106,23 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func __identified0(__xs []string) []__anon_id_elem_c6a818 {
+func __identified0(__xs []string) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_c6a818{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		var __n int = __seen[__id]
+		__n := __seen[__id]
 		__seen[__id] = __n + 1
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
 func (m *Model) __focusLoop0_len() int {
-	var __focusCount int = 0
-	for range __identified0(m.xs) {
-		__focusCount = __focusCount + 1
-	}
-	return __focusCount
+	return len(__identified0(m.xs))
 }
 
 func (m *Model) __focusShown() bool {
@@ -137,26 +133,18 @@ func (m *Model) __focusShown() bool {
 }
 
 func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		var __focusLen int = m.__focusLoop0_len()
-		if m.__focusLoop0_cursor+1 < __focusLen {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor + 1
-		} else {
-			m.__focusID = 0
-			m.__focusLoop0_cursor = 0
-		}
+	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
+		m.__focusLoop0_cursor++
+	} else {
+		m.__focusLoop0_cursor = 0
 	}
 }
 
 func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		if m.__focusLoop0_cursor > 0 {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor - 1
-		} else {
-			var __focusLen int = m.__focusLoop0_len()
-			m.__focusID = 0
-			m.__focusLoop0_cursor = __focusLen - 1
-		}
+	if m.__focusLoop0_cursor > 0 {
+		m.__focusLoop0_cursor--
+	} else {
+		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
 }
 
@@ -176,36 +164,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) Xs() []string {
-	return m.xs
-}
-
-func (m Model) SetXs(v []string) Model {
-	m.xs = v
-	return m
-}
-
-type setXsMsg struct{ value []string }
-
-func SetXsCmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setXsMsg{value: v} }
-}
-
-func (m Model) Last() string {
-	return m.last
-}
-
-func (m Model) SetLast(v string) Model {
-	m.last = v
-	return m
-}
-
-type setLastMsg struct{ value string }
-
-func SetLastCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setLastMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -215,10 +173,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setXsMsg:
-		m = m.SetXs(msg.value)
-	case setLastMsg:
-		m = m.SetLast(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -380,4 +334,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:1211bf176e1dc0360c318196e1aa06d6
+pass sha256:63109fbcaf6d5271551fc38b017703ad
