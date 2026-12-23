@@ -1,8 +1,6 @@
-C does not yet convert an option to an option of it, which a query's answer
-of an option asks for. It failed with a plain error rather than an
-ir.Declined.
-
-declines: converting option[int] to option[option[int]]
+A query whose fetch answers an option builds on C, which has no option of an
+option to hold its answer in. It once declined, and before that failed with a
+plain error rather than an ir.Declined.
 
 -- main.sngl --
 import c "sngl:language/c"

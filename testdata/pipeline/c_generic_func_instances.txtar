@@ -1,8 +1,6 @@
-C writes no value of a type parameter yet, so a generic function C would have
-to write for each instance declines. It failed with a plain error rather than
-an ir.Declined.
-
-declines: C does not yet write a T
+C is written a function for each type a generic one is called with, a function
+that calls itself with a list of its own type included. It once declined, and
+before that failed with a plain error rather than an ir.Declined.
 
 -- main.sngl --
 import c "sngl:language/c"
