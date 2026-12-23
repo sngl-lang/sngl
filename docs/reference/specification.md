@@ -1307,7 +1307,7 @@ body holds only those), a variable of a loop over a constant list is constant in
 each iteration, and each iteration declares its own:
 
 ```sngl
-const component links[F any](schemes const list[string]) F {
+const component links(schemes const list[string]) manifest.componentEntry {
     manifest.intentFilter {
         manifest.action(name="android.intent.action.VIEW")
         for var scheme = schemes {

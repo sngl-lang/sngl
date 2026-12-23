@@ -3,11 +3,21 @@
 // `<meta-data>`, a permission asked for or defined.
 //
 //     const component startup ui.node {
-//         manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup") {
-//             manifest.metaData(name="androidx.work.WorkManagerInitializer", value="androidx.startup")
+//         manifest.root {
+//             manifest.permission(name="android.permission.WAKE_LOCK")
 //         }
-//         manifest.permission(name="android.permission.WAKE_LOCK")
+//         manifest.application {
+//             manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup") {
+//                 manifest.metaData(name="androidx.work.WorkManagerInitializer", value="androidx.startup")
+//             }
+//         }
 //     }
+//
+// `manifest.root` is the `<manifest>`, `manifest.application` the
+// `<application>` and `manifest.self` the entry of the activity or the service
+// around it. Each stands anywhere and lifts what it holds to its level, and an
+// entry written in another's place is an error. What this package has no node
+// of is an `xml.element` (`sngl:platform/android/xml`).
 //
 // A node renders nothing and is in the manifest where the component around it
 // is rendered, as `android.library` is, so a program that never renders the
@@ -41,19 +51,22 @@
 // `action` or more, and any `category` and `data`. Two filters of one content
 // are one.
 //
-//     manifest.receiver(name=".Links") {
-//         manifest.intentFilter {
-//             manifest.action(name="android.intent.action.VIEW")
-//             manifest.category(name="android.intent.category.DEFAULT")
-//             manifest.data(scheme="https", host="example.com")
+//     manifest.application {
+//         manifest.receiver(name=".Links") {
+//             manifest.intentFilter {
+//                 manifest.action(name="android.intent.action.VIEW")
+//                 manifest.category(name="android.intent.category.DEFAULT")
+//                 manifest.data(scheme="https", host="example.com")
+//             }
 //         }
 //     }
 //
 // A component whose body holds only declarations may stand in one, as what
 // it holds: its props are what its node gives them, so a filter written once
-// serves several receivers.
+// serves several receivers. It names the family of what it holds: `rootEntry`,
+// `applicationEntry`, `componentEntry` or `filterEntry`.
 //
-//     const component bootFilter[F any](action const string) F {
+//     const component bootFilter(action const string) manifest.componentEntry {
 //         manifest.intentFilter {
 //             manifest.action(name=action)
 //         }

@@ -126,3 +126,12 @@ func Spec(tag string) (TagSpec, bool) {
 
 // Tags are the elements, in manifest order.
 func Tags() []TagSpec { return tags }
+
+// Portal is the portal of sngl:platform/android/manifest an entry of tag is
+// written in: "root" for what the <manifest> holds, else "application".
+func Portal(tag string) string {
+	if tag == "uses-permission" || tag == "permission" {
+		return "root"
+	}
+	return "application"
+}

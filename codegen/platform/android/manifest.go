@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -95,7 +96,32 @@ func manifestIdentity(e ir.ManifestElement) string {
 		}
 		return id.String()
 	}
-	return e.Tag + "\x00" + e.Attr("name")
+	if name := manifestName(e); name != "" {
+		return e.Tag + "\x00" + name
+	}
+	// An element of no name is all it says, as a filter is.
+	var id strings.Builder
+	id.WriteString(e.Tag)
+	for _, a := range slices.SortedFunc(slices.Values(e.Attrs), byAttrName) {
+		if a.Value != "" {
+			id.WriteString("\x00" + a.Name + "=" + a.Value)
+		}
+	}
+	kids := make([]string, len(e.Children))
+	for i, c := range e.Children {
+		kids[i] = manifestIdentity(c)
+	}
+	slices.Sort(kids)
+	id.WriteString("\x01" + strings.Join(kids, "\x01"))
+	return id.String()
+}
+
+func byAttrName(a, b ir.ManifestAttr) int { return cmp.Compare(a.Name, b.Name) }
+
+// manifestName is what e is named by: its `name` prop, or the android:name of
+// an element the table has no row of.
+func manifestName(e ir.ManifestElement) string {
+	return cmp.Or(e.Attr("name"), e.Attr("android:name"))
 }
 
 // manifestEntry names an entry in a diagnostic, as the manifest writes it.
@@ -103,7 +129,108 @@ func manifestEntry(e ir.ManifestElement) string {
 	if e.Tag == "application" || e.Tag == "intent-filter" || e.Tag == "data" {
 		return "<" + e.Tag + ">"
 	}
-	return fmt.Sprintf("<%s android:name=%q>", e.Tag, e.Attr("name"))
+	if manifestName(e) == "" {
+		return "<" + e.Tag + ">"
+	}
+	return fmt.Sprintf("<%s android:name=%q>", e.Tag, manifestName(e))
+}
+
+// manifestIsRoot reports whether e is the <manifest>'s and not the
+// <application>'s: by its tag, or, where the table has no row of it, by the
+// portal it was written in.
+func manifestIsRoot(e ir.ManifestElement) bool {
+	if _, ok := mavenpkg.Spec(e.Tag); ok {
+		return mavenpkg.Portal(e.Tag) == "root"
+	}
+	return e.In == ir.ManifestRoot
+}
+
+var (
+	manifestTagName  = regexp.MustCompile(`^[A-Za-z_][\w.-]*$`)
+	manifestAttrName = regexp.MustCompile(`^(android:)?[A-Za-z_][\w.-]*$`)
+)
+
+// manifestTyped is e with what an xml.element says, or a portal's attributes,
+// spelled as the node of its tag would spell it: an attribute the tag's row has
+// is its prop, so the two forms of one entry merge, and any other keeps the
+// XML's name. What is no XML, and what the build writes itself, is declined.
+func manifestTyped(e ir.ManifestElement) (ir.ManifestElement, error) {
+	if e.Raw {
+		if !manifestTagName.MatchString(e.Tag) {
+			return e, ir.Decline("android", "%s: %q is no name an element has", e.Pos, e.Tag)
+		}
+		if e.Tag == "uses-sdk" {
+			return e, ir.Decline("android", "%s: the build writes the <uses-sdk>; android.app's minSdk and sdk say what it holds", e.Pos)
+		}
+		spec, known := mavenpkg.Spec(e.Tag)
+		attrs := make([]ir.ManifestAttr, 0, len(e.Attrs))
+		for _, a := range e.Attrs {
+			if e.Tag == "application" && a.Name == "android:name" {
+				return e, ir.Decline("android", "%s: the application's class is the program's #[android.component(application)], and no attribute says it", e.Pos)
+			}
+			if !manifestAttrName.MatchString(a.Name) {
+				return e, ir.Decline("android", "%s: %q is no attribute a manifest entry has; one is a name, or android: and a name", e.Pos, a.Name)
+			}
+			i := slices.IndexFunc(spec.Attrs, func(s mavenpkg.AttrSpec) bool { return s.XML == a.Name && !s.Build })
+			if i >= 0 {
+				at := spec.Attrs[i]
+				if at.Kind == mavenpkg.Bool && a.Value != "true" && a.Value != "false" {
+					return e, ir.Decline("android", "%s: %s is %q, and is true or false", e.Pos, a.Name, a.Value)
+				}
+				if _, err := strconv.Atoi(a.Value); at.Kind == mavenpkg.Int && err != nil {
+					return e, ir.Decline("android", "%s: %s is %q, and is a number", e.Pos, a.Name, a.Value)
+				}
+				a.Name = at.Prop
+			}
+			attrs = append(attrs, a)
+		}
+		e.Attrs = attrs
+		if known && e.Tag != "application" {
+			for _, at := range spec.Attrs {
+				if at.Required && e.Attr(at.Prop) == "" {
+					return e, ir.Decline("android", "%s: a <%s> says its %s", e.Pos, e.Tag, at.XML)
+				}
+			}
+		}
+	}
+	children, err := manifestTypedAll(e.Children)
+	e.Children = children
+	return e, err
+}
+
+// manifestTypedAll is manifestTyped of each of els.
+func manifestTypedAll(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
+	if len(els) == 0 {
+		return nil, nil
+	}
+	out := make([]ir.ManifestElement, len(els))
+	for i, e := range els {
+		typed, err := manifestTyped(e)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = typed
+	}
+	return out, nil
+}
+
+// checkManifestPortal declines a declaration the program wrote where the
+// manifest has no place for it: outside any portal, or in the one its tag is
+// not of. The families hold the typed nodes to it; one that fits any parent, a
+// <meta-data> or an xml.element, is held here.
+func checkManifestPortal(els []ir.ManifestElement) error {
+	for _, e := range els {
+		_, known := mavenpkg.Spec(e.Tag)
+		switch {
+		case e.In == "":
+			return ir.Decline("android", "%s: a <%s> is written in manifest.root, manifest.application or manifest.self, or in the entry it is of", e.Pos, e.Tag)
+		case known && manifestIsRoot(e) && e.In != ir.ManifestRoot:
+			return ir.Decline("android", "%s: a <%s> is the <manifest>'s; write it in manifest.root", e.Pos, e.Tag)
+		case known && !manifestIsRoot(e) && e.In != ir.ManifestApplication:
+			return ir.Decline("android", "%s: a <%s> is the <application>'s; write it in manifest.application", e.Pos, e.Tag)
+		}
+	}
+	return nil
 }
 
 // manifestSaid is who said an attribute's value: the node at pos, or the
@@ -206,9 +333,13 @@ func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
 }
 
 // manifestTagOrder is where a tag is written among the others: manifest
-// order, which is the table's.
+// order, which is the table's, and one it does not know after them all.
 func manifestTagOrder(tag string) int {
-	return slices.IndexFunc(mavenpkg.Tags(), func(t mavenpkg.TagSpec) bool { return t.Tag == tag })
+	tags := mavenpkg.Tags()
+	if i := slices.IndexFunc(tags, func(t mavenpkg.TagSpec) bool { return t.Tag == tag }); i >= 0 {
+		return i
+	}
+	return len(tags)
 }
 
 // sortManifest puts els, and the children of each, in the order they are
@@ -232,7 +363,7 @@ func sortManifest(els []ir.ManifestElement) {
 	}
 	keys := make([]keyed, len(els))
 	for i, e := range els {
-		keys[i] = keyed{manifestTagOrder(e.Tag), e.Attr("name"), manifestIdentity(e), e}
+		keys[i] = keyed{manifestTagOrder(e.Tag), manifestName(e), manifestIdentity(e), e}
 	}
 	slices.SortStableFunc(keys, func(a, b keyed) int {
 		return cmp.Or(cmp.Compare(a.order, b.order), cmp.Compare(a.name, b.name), cmp.Compare(a.id, b.id))
@@ -242,21 +373,20 @@ func sortManifest(els []ir.ManifestElement) {
 	}
 }
 
-// checkManifestShape declines what no manifest holds: an element the table
-// does not know, an intent filter that is of nothing or names no action, a
-// filter's child outside one, a child a parent does not hold, and a child of
-// an element that has none.
+// checkManifestShape declines what no manifest holds: an intent filter that is
+// of nothing or names no action, a filter's child outside one, a child a parent
+// does not hold, and a child of an element that has none. An element the table
+// does not know is held to nothing, nor is what it holds.
 func checkManifestShape(els []ir.ManifestElement, parent string) error {
 	for _, e := range els {
-		if _, ok := mavenpkg.Spec(e.Tag); !ok {
-			return ir.Decline("android", "%s: <%s> is no element a manifest declaration is written as", e.Pos, e.Tag)
-		}
+		_, known := mavenpkg.Spec(e.Tag)
 		filtering := e.Tag == "action" || e.Tag == "category" || e.Tag == "data"
 		article := "an"
 		if e.Tag == "data" {
 			article = "a"
 		}
 		switch {
+		case !known:
 		case parent == "" && e.Tag == "intent-filter":
 			return ir.Decline("android", "%s: an <intent-filter> is written in the provider, receiver or service it is of", e.Pos)
 		case parent == "" && filtering:
@@ -275,6 +405,9 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 				return ir.Decline("android", "%s: an <intent-filter> names one <action> or more", e.Pos)
 			}
 		default:
+			if !known {
+				continue
+			}
 			if len(e.Children) > 0 {
 				return ir.Decline("android", "%s: a <%s> holds no other declaration", e.Pos, e.Tag)
 			}
@@ -305,7 +438,10 @@ func selfEntry(e ir.ManifestElement, kind, class string) (ir.ManifestElement, er
 	if kind == "application" {
 		return e, ir.Decline("android", "%s: manifest.self is an activity's or a service's entry, and the component around it is an application", e.Pos)
 	}
-	out := e
+	out, err := manifestTyped(e)
+	if err != nil {
+		return e, err
+	}
 	out.Tag = kind
 	out.Attrs = []ir.ManifestAttr{{Name: "name", Value: "." + class}}
 	for _, a := range e.Attrs {
@@ -371,7 +507,14 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 	// What is in the wrong place is said as that, ahead of a prop that is no
 	// constant: a filter written outside any declaration, in a wrapper whose
 	// props are then unbound, is a filter in the wrong place.
-	if err := checkManifestShape(pkg.Reached.Manifest, ""); err != nil {
+	reached, err := manifestTypedAll(pkg.Reached.Manifest)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkManifestShape(reached, ""); err != nil {
+		return nil, err
+	}
+	if err := checkManifestPortal(reached); err != nil {
 		return nil, err
 	}
 	if pkg.Reached.UnreadManifest {
@@ -438,7 +581,7 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 				els = append(els, m.Elements...)
 			}
 		}
-		for _, e := range pkg.Reached.Manifest {
+		for _, e := range reached {
 			if e.From != "" {
 				group, rest, _ := strings.Cut(e.From, ":")
 				module, version, ok := strings.Cut(rest, ":")
@@ -449,7 +592,7 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 			els = append(els, e)
 		}
 	} else {
-		for _, e := range pkg.Reached.Manifest {
+		for _, e := range reached {
 			if e.From == "" {
 				els = append(els, e)
 			}
@@ -458,7 +601,7 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 	if err := checkManifestShape(els, ""); err != nil {
 		return nil, err
 	}
-	els, err := mergeManifest(els)
+	els, err = mergeManifest(els)
 	if err != nil {
 		return nil, err
 	}
@@ -516,6 +659,11 @@ func writeManifestElement(w io.Writer, e ir.ManifestElement, appPackage, indent 
 				fmt.Fprintf(w, "\n%s%s=\"%s\"", indent, a.XML, manifestValue(v, appPackage))
 			}
 		}
+		for _, a := range e.Attrs {
+			if _, ok := spec.Attr(a.Name); !ok && a.Value != "" {
+				fmt.Fprintf(w, "\n%s%s=\"%s\"", indent, a.Name, manifestValue(a.Value, appPackage))
+			}
+		}
 		return
 	}
 	// One line where it is a leaf by nature, and an attribute to a line
@@ -532,6 +680,12 @@ func writeManifestElement(w io.Writer, e ir.ManifestElement, appPackage, indent 
 		}
 		if manifestWritten(a, v) {
 			fmt.Fprintf(w, "%s%s=\"%s\"", sep, a.XML, manifestValue(v, appPackage))
+		}
+	}
+	// An attribute the row does not have, by its name in the XML.
+	for _, a := range slices.SortedFunc(slices.Values(e.Attrs), byAttrName) {
+		if _, ok := spec.Attr(a.Name); !ok && a.Value != "" {
+			fmt.Fprintf(w, "%s%s=\"%s\"", sep, a.Name, manifestValue(a.Value, appPackage))
 		}
 	}
 	if len(e.Children) == 0 {

@@ -44,7 +44,9 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 ui.app {
-    manifest.appComponentFactory(name="x.Factory")
+    manifest.application {
+        manifest.appComponentFactory(name="x.Factory")
+    }
     ui.text(value="x")
 }
 -- want.xml --

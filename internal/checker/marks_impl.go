@@ -168,7 +168,7 @@ func markAndroidLibraryFrom(m *mark) error {
 
 // markManifestElement implements #[manifest.element("tag")]: each instance
 // of the component is one element of an android app's manifest, written from
-// its props, which are const strings, bools and ints so they are there to
+// its props, which are const strings, bools, ints and maps of strings so they are there to
 // read where the node is written.
 func markManifestElement(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
@@ -180,12 +180,26 @@ func markManifestElement(m *mark) error {
 		return fmt.Errorf("#[manifest.element] requires a non-empty tag")
 	}
 	for p := range comp.ValueProps() {
-		if !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString && p.Holds().Kind != ir.TypeBool && p.Holds().Kind != ir.TypeInt {
-			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool or int, which a build reads where the node is written", p.Name)
+		if !p.Const || !manifestProp(p.Holds()) {
+			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool, int or map of strings, which a build reads where the node is written", p.Name)
 		}
 	}
 	comp.ManifestTag = tag
 	return nil
+}
+
+// manifestProp reports whether a manifest declaration's prop may hold t.
+func manifestProp(t *ir.Type) bool {
+	if t == nil {
+		return false
+	}
+	switch t.Kind {
+	case ir.TypeString, ir.TypeBool, ir.TypeInt:
+		return true
+	case ir.TypeMap:
+		return len(t.Elems) == 2 && t.Elems[0].Kind == ir.TypeString && t.Elems[1].Kind == ir.TypeString
+	}
+	return false
 }
 
 // markJSONIdentifier implements #[json.identifier("name")]: the name a struct

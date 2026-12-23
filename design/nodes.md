@@ -1150,13 +1150,31 @@ declaration itself. Two things about the name that are easy to get wrong:
   `sngl:platform/android/manifest`, for the reason a library is one: what a
   library brings is then a component, rendered by whoever uses it, and a
   program that never renders it declares nothing. Each is a
-  `const component … F {}` marked `#[manifest.element("tag")]`
+  `const component … {}` marked `#[manifest.element("tag")]`
   (`markManifestElement`, `Component.ManifestTag`), whose every prop is a
-  const string, bool or int; `ir.NoteReachedMarks` reads them off each
+  const string, bool, int or map of strings; `ir.NoteReachedMarks` reads them off each
   instance as it reads a library's (`ManifestElement`, a declaration written
   in another being its child and not an entry of its own), a prop no const
   reader reads sets `UnreadManifest` and a child that is no declaration
   `UnheldManifestChild`, each for the build to decline saying which, and passInlinePure drops the node.
+  **An entry is written in a portal**, `manifest.root` for the `<manifest>`'s
+  and `manifest.application` for the `<application>`'s, which stands anywhere
+  and lifts what it holds to that level (`manifestReach.declare`,
+  `ManifestElement.In`), out of another declaration too. Each level is a family
+  -- `rootEntry`, `applicationEntry`, `componentEntry`, `filterEntry` -- so an
+  entry in another's place is an error at the check, where it was a decline
+  naming the shape (`testdata/error_android_manifest_place.sngl`). A
+  `<meta-data>` has two places and a family has one parent, so it is generic in
+  the family it stands in, as `xml.element` is, and the build holds both to
+  their place (`checkManifestPortal`). `xml.element(tag, attrs)` of
+  `sngl:platform/android/xml` is any element: `manifestTyped` spells what the
+  table has a row for as its node would, by prop, ahead of the merge, so one
+  entry written either way is one, and keeps the XML's name for the rest,
+  which the writer puts after the row's own. An element the table does not know
+  is held to nothing, named by its `android:name` or, with none, by all it
+  says. `manifest.application`'s `attrs` stand over the attributes the build
+  writes by the same name (`applicationElement`), bar the class, which is a
+  component's to say (`raw.sngl`).
   A child that is a *wrapper* -- a component of no tag whose body is one node
   or more, each of a declaration or of another wrapper (`manifestWrapper`) --
   stands in the declaration as what it holds: its declarations are the
@@ -1187,13 +1205,13 @@ declaration itself. Two things about the name that are easy to get wrong:
   wrapper holds outside any is declined as one written outside any
   declaration: `manifestElements` checks the shape of what was reached ahead
   of `UnreadManifest`, so the decline names where the filter stands rather
-  than the props it leaves unbound. A component of no body
-  (`ui.text`) or an empty one is no wrapper, and nor is one that holds
+  than the props it leaves unbound. An empty component is no wrapper, and nor
+  is one that holds
   itself, through other wrappers (`manifestWrapper`'s path) or through a
   declaration (`manifestScope.expanding`): recursive components check, and
   either cycle overflowed the stack; each is now `UnheldManifestChild`
   (`android_manifest_nodes.txt`'s `wrapped.sngl`, `unheld.sngl`,
-  `empty.sngl`, `shown.sngl`, `cycle.sngl`, `cycle_in_filter.sngl`). The package is its own and not
+  `cycle.sngl`, `cycle_in_element.sngl`). The package is its own and not
   `sngl:platform/android` because `service` and `permission` are macros
   there already and a package declares a name once; a package below a
   platform's own is that platform's. The note appends what it finds and the
@@ -1226,8 +1244,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`TestLibraryBoolsAreSaidAsTheirManifestsSay`). What no
   manifest holds -- an intent filter of nothing or of no `<action>`, an
   `<action>`, `<category>` or `<data>` outside a filter, a filter holding
-  anything else, a child of a leaf, a tag the table does not know -- is
-  declined too (`checkManifestShape`, `TestManifestShapeDeclines`). **An
+  anything else, a child of a leaf, which only an `xml.element` can still
+  write -- is declined too (`checkManifestShape`, `TestManifestShapeDeclines`). **An
   intent filter is its children, as the XML is:** `manifest.intentFilter`
   has no props and holds `manifest.action(name)` (one or more),
   `manifest.category(name)` and `manifest.data(scheme, host, path, pathPrefix, mimeType)`, each a row of the table; a filter of `VIEW` with

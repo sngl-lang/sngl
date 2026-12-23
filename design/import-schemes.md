@@ -231,7 +231,9 @@ Gradle would, and gives what that adds to the combo's own table; each is an
 `android.library` node with the hash of its file, the import's own first
 (`sha256="none"` where the coordinate publishes no file); and each AAR among
 them is fetched and its manifest read (`mavenpkg.Read`) into the nodes of
-`sngl:platform/android/manifest`, each `from` its library. `mavenpkg.Package`
+`sngl:platform/android/manifest`, each `from` its library and in the portal of
+its level (`mavenpkg.Portal`), which `Pin` looks through: the tag says the level
+too, so a package written before there were portals has the same pin. `mavenpkg.Package`
 writes the text, the emitter the toolchain's own table is generated through,
 so the text does not depend on the order anything was found in
 (`TestMavenPackageIsStable`), and what pins an import is a hash of what it

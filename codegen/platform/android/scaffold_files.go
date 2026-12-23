@@ -3,6 +3,7 @@ package android
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -98,8 +99,9 @@ const themesXML = `<?xml version="1.0" encoding="utf-8"?>
 
 // applicationElement is the <application> the manifest writes: the build's own
 // columns from d -- the class, ".<Application>" where d names one, cleartext
-// where set, and always the window's theme (windowTheme) -- joined with the
-// application element of d.Elements. A test's application is the
+// where set, the window's theme (windowTheme), the label, the icon and what
+// every app says -- joined with the application element of d.Elements, whose
+// attributes (manifest.application's attrs) stand over the build's. A test's application is the
 // test, which starts no process: Robolectric would make the Application the
 // manifest names and open what it opens, so a test's names none.
 func applicationElement(d scaffoldData) ir.ManifestElement {
@@ -112,10 +114,24 @@ func applicationElement(d scaffoldData) ir.ManifestElement {
 			e.Attrs = append(e.Attrs, from.Attrs...)
 		}
 	}
-	if d.Cleartext {
-		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "cleartext", Value: "true"})
+	said := e.Attrs
+	build := func(prop, xml, value string) {
+		if !slices.ContainsFunc(said, func(a ir.ManifestAttr) bool { return a.Name == xml }) {
+			e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: prop, Value: value})
+		}
 	}
-	e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "theme", Value: windowTheme(d.Theme)})
+	if d.Cleartext {
+		build("cleartext", "android:usesCleartextTraffic", "true")
+	}
+	build("theme", "android:theme", windowTheme(d.Theme))
+	always := func(xml, value string) { build(xml, xml, value) }
+	always("android:allowBackup", "true")
+	always("android:label", d.AppName)
+	if d.HasIcon {
+		always("android:icon", "@mipmap/ic_launcher")
+		always("android:roundIcon", "@mipmap/ic_launcher_round")
+	}
+	always("android:supportsRtl", "true")
 	return e
 }
 
@@ -128,25 +144,15 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
     <uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="%d" />`, d.Package, d.MinSdk, d.TargetSdk)
 	// What the app asks for and defines is the manifest's, and the rest of
 	// what it declares is the application's.
-	inApplication := func(e ir.ManifestElement) bool { return e.Tag != "uses-permission" && e.Tag != "permission" }
 	for _, e := range d.Elements {
-		if !inApplication(e) {
+		if manifestIsRoot(e) {
 			writeManifestElement(w, e, d.Package, "    ")
 		}
 	}
 	io.WriteString(w, `
     <application`)
 	writeManifestElement(w, applicationElement(d), d.Package, "        ")
-	fmt.Fprintf(w, `
-        android:allowBackup="true"
-        android:label="%s"`, d.AppName)
-	if d.HasIcon {
-		io.WriteString(w, `
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"`)
-	}
-	io.WriteString(w, `
-        android:supportsRtl="true">`)
+	io.WriteString(w, ">")
 	activities := d.Activities
 	if len(activities) == 0 {
 		activities = []ManifestActivity{goLauncher("MainActivity")}
@@ -180,7 +186,7 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
         </activity>`)
 	}
 	for _, e := range d.Elements {
-		if inApplication(e) && e.Tag != "application" {
+		if !manifestIsRoot(e) && e.Tag != "application" {
 			writeManifestElement(w, e, d.Package, "        ")
 		}
 	}

@@ -3,5 +3,7 @@
 import manifest "sngl:platform/android/manifest"
 
 const component library[F any] F {
-    manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.startup:startup-runtime:1.1.1")
+    manifest.application {
+        manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.startup:startup-runtime:1.1.1")
+    }
 }

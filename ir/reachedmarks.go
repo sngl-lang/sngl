@@ -32,8 +32,9 @@ type ReachedMarks struct {
 	// (HostClass.Filters), each with the class it is of.
 	Filters []ClassFilter `json:",omitempty"`
 	// Manifest are the manifest declarations reached (a node of a component
-	// marked #[manifest.element]), each as written and in the order found:
-	// merging the ones that name one entry is the build's.
+	// marked #[manifest.element]), each as written and in the order found, a
+	// portal's being what it holds: merging the ones that name one entry is the
+	// build's.
 	Manifest []ManifestElement `json:",omitempty"`
 	// Selves are the manifest.self nodes reached, each with the class component
 	// it is written in or shown in: what they say of its entry.
@@ -74,6 +75,13 @@ type ManifestElement struct {
 	Attrs []ManifestAttr `json:",omitempty"`
 	// Children are the declarations written in the node.
 	Children []ManifestElement `json:",omitempty"`
+	// In is the portal a declaration of no parent was written in
+	// (ManifestRoot, ManifestApplication), and "" for one written in none, or
+	// that no node wrote.
+	In string `json:",omitempty"`
+	// Raw says an xml.element wrote it, or a portal's own attributes: its
+	// attributes are named as the XML has them and not by a prop.
+	Raw bool `json:",omitempty"`
 	// From is the Maven library that brought the declaration, as
 	// group:module:version, or "" for one written by hand. A child's is its
 	// parent's.
@@ -81,6 +89,11 @@ type ManifestElement struct {
 	// Pos is where the node is written.
 	Pos ast.Pos `json:"-"`
 }
+
+// portal reports whether e is a portal, which is no entry of its own.
+func (e *ManifestElement) portal() bool { return manifestPortal(e.Tag) }
+
+func manifestPortal(tag string) bool { return tag == ManifestRoot || tag == ManifestApplication }
 
 // Attr is the value of the attribute name, or "" where e has none.
 func (e ManifestElement) Attr(name string) string {
@@ -93,7 +106,7 @@ func (e ManifestElement) Attr(name string) string {
 }
 
 func (e ManifestElement) equal(o ManifestElement) bool {
-	return e.Tag == o.Tag && e.From == o.From && e.Pos == o.Pos && slices.Equal(e.Attrs, o.Attrs) &&
+	return e.Tag == o.Tag && e.In == o.In && e.Raw == o.Raw && e.From == o.From && e.Pos == o.Pos && slices.Equal(e.Attrs, o.Attrs) &&
 		slices.EqualFunc(e.Children, o.Children, ManifestElement.equal)
 }
 
@@ -142,6 +155,16 @@ type AndroidService struct {
 // ManifestSelf is the tag of manifest.self, which is no XML element: it says
 // more of the entry of the class component around it.
 const ManifestSelf = "self"
+
+// ManifestRoot and ManifestApplication are the tags of the portals
+// manifest.root and manifest.application, which are no entries of their own:
+// what one holds is an entry of the <manifest> or of the <application>.
+// ManifestXML is the tag of xml.element, whose element's is its `tag` prop.
+const (
+	ManifestRoot        = "portal:root"
+	ManifestApplication = "portal:application"
+	ManifestXML         = "xml"
+)
 
 // ClassEntry is one manifest.self node. Kind and Class are the kind and the
 // class of the nearest class component around it (HostClass), empty where the
@@ -346,9 +369,7 @@ func (mr *manifestReach) visit(in *manifestScope, class *HostClass) func(Node) e
 					}
 					return SkipDir
 				}
-				if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
-					pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
-				}
+				mr.declare(e)
 				return SkipDir
 			default:
 				if !in.expanding(c) && mr.reaches(c) {
@@ -388,6 +409,27 @@ func (mr *manifestReach) visit(in *manifestScope, class *HostClass) func(Node) e
 		return nil
 	}
 	return visit
+}
+
+// declare records e, or what e holds where it is a portal: each an entry of the
+// level the portal is, and an application's own attributes an entry for the
+// <application>.
+func (mr *manifestReach) declare(e ManifestElement) {
+	entries := []ManifestElement{e}
+	if e.portal() {
+		entries = e.Children
+		for i := range entries {
+			entries[i].In = e.Tag
+		}
+		if len(e.Attrs) > 0 {
+			entries = append(entries, ManifestElement{Tag: "application", Attrs: e.Attrs, In: e.Tag, Raw: true, Pos: e.Pos})
+		}
+	}
+	for _, e := range entries {
+		if !slices.ContainsFunc(mr.pkg.Reached.Manifest, e.equal) {
+			mr.pkg.Reached.Manifest = append(mr.pkg.Reached.Manifest, e)
+		}
+	}
 }
 
 // slotClasses is the class component each of c's slots is inserted in, by the
@@ -533,6 +575,11 @@ func (mr *manifestReach) reaches(c *Component) bool {
 // a declaration's own children, or the body of a wrapper among them.
 func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScope) {
 	pkg := mr.pkg
+	// A portal is no declaration, so what it holds says its own `from`.
+	parent := e
+	if e.portal() {
+		parent = nil
+	}
 	for _, s := range stmts {
 		if loop, ok := s.(*For); ok {
 			scopes, ok := in.iterations(pkg, loop)
@@ -556,8 +603,11 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 			cc = child.Component.In(pkg)
 		}
 		switch {
+		case cc != nil && manifestPortal(cc.ManifestTag):
+			// A portal lifts what it holds out of whatever it stands in.
+			mr.declare(mr.element(child, cc, nil, in))
 		case cc != nil && cc.ManifestTag != "":
-			e.Children = append(e.Children, mr.element(child, cc, e, in))
+			e.Children = append(e.Children, mr.element(child, cc, parent, in))
 		case cc != nil && !in.expanding(cc) && manifestWrapper(pkg, cc, nil):
 			// What the wrapper holds is e's, its props what child gives them.
 			mr.held(e, cc.Stmts, in.bind(pkg, child, cc))
@@ -575,7 +625,7 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 // in; nil outside one.
 func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElement, in *manifestScope) ManifestElement {
 	pkg := mr.pkg
-	e := ManifestElement{Tag: c.ManifestTag}
+	e := ManifestElement{Tag: c.ManifestTag, Raw: c.ManifestTag == ManifestXML}
 	if parent != nil {
 		e.From = parent.From
 	}
@@ -590,6 +640,14 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 		// wrapper's prop hands it that the wrapper's node leaves out.
 		v := x.PropValue(p)
 		if p.Holds() != nil && p.Holds().Kind == TypeBool && (!propWritten(x, p.Name) || !in.written(pkg, v)) {
+			continue
+		}
+		if p.Holds() != nil && p.Holds().Kind == TypeMap {
+			attrs, ok := constAttrs(pkg, v, in)
+			if !ok {
+				pkg.Reached.UnreadManifest = true
+			}
+			e.Attrs = append(e.Attrs, attrs...)
 			continue
 		}
 		var value string
@@ -610,6 +668,8 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 		switch {
 		case !ok:
 			pkg.Reached.UnreadManifest = true
+		case p.Name == "tag" && e.Raw:
+			e.Tag = value
 		case p.Name == "from":
 			if parent == nil {
 				e.From = value
@@ -902,4 +962,24 @@ func constString(pkg *Package, e Expr, in *manifestScope) (string, bool) {
 		return l + r, lok && rok
 	}
 	return "", false
+}
+
+// constAttrs are the entries of e, read under in, a map written out or a const
+// one stands behind, in the order written.
+func constAttrs(pkg *Package, e Expr, in *manifestScope) ([]ManifestAttr, bool) {
+	e, in = in.resolve(pkg, e)
+	m, ok := e.(*MapLitIR)
+	if !ok {
+		return nil, false
+	}
+	var out []ManifestAttr
+	for _, en := range m.Entries {
+		name, nok := constString(pkg, en.Key, in)
+		value, vok := constString(pkg, en.Value, in)
+		if !nok || !vok {
+			return nil, false
+		}
+		out = append(out, ManifestAttr{Name: name, Value: value})
+	}
+	return out, true
 }
