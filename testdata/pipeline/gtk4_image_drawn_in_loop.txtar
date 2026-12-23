@@ -1,0 +1,43 @@
+A drawing reads the picture an image in a loop holds from a map, whose
+default is the zero of a C type cgo spells as a pointer. Go's own read answers
+that, and the helper read it with instead was one the build never wrote.
+
+targets gtk4
+
+-- app.sngl --
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+component page ui.node {
+    var src = "a.png"
+    var more = ["b.png", "c.png"]
+
+    ui.vbox {
+        ui.image {
+            ui.file(src)
+        }
+        for var u = more {
+            ui.image {
+                ui.remote(u)
+            }
+        }
+        draw.canvas(width=200px, height=100px) {
+            draw.canvasImage(x=0.0, y=0.0, w=100.0, h=100.0) {
+                ui.file(src)
+            }
+            for var u = more {
+                draw.canvasImage(x=100.0, y=0.0, w=50.0, h=50.0) {
+                    ui.remote(u)
+                }
+            }
+        }
+        ui.button(text="next", @click {
+            src = "b.png"
+            more = ["d.png"]
+        })
+    }
+}
+
+ui.app(title="t") {
+    page
+}

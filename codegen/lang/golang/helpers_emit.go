@@ -216,7 +216,7 @@ func (h *HelperSet) RecordMapGet(e ir.Expr) {
 			return
 		}
 	case *ir.StructLit:
-		if c := ir.CTypeOf(d.Type); len(d.Fields) == 0 && !ir.IsBuilder(d.Type) && (c == nil || c.Ptr > 0) {
+		if len(d.Fields) == 0 && !ir.IsBuilder(d.Type) {
 			return
 		}
 	}

@@ -427,5 +427,5 @@ func isZeroValue(typ, value string) bool {
 	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float32", "float64":
 		return value == "0" || value == "0.0"
 	}
-	return value == typ+"{}"
+	return value == typ+"{}" || value == "*new("+typ+")"
 }
