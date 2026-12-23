@@ -1,0 +1,62 @@
+import build "sngl:build"
+import marks "sngl:internal/marks"
+import manifest "sngl:platform/android/manifest"
+
+// What an `xml` holds: the one `xml.element` that is the file.
+component xmlEntry build.family
+
+// What a `style` holds.
+component styleEntry build.family
+
+// The file `src` at `res/<type>/`: `raw`, `drawable`, `font`, `xml` and the
+// other types a file may be. `src` is beside the file it is written in, or
+// below it. The resource is `name`, or the file's own name without its
+// extension, in lower-case letters, digits and `_`.
+//
+// `qualifiers` are the configuration it is for, as the directory says it
+// ("night", "sw600dp-land"); every resource takes them.
+#[manifest.element("res:file")]
+const component file[F any](type const string, src const string, name const string = "", qualifiers const string = "") F {}
+
+// A font, `@font/<name>`.
+const component font[F any](src const string, name const string = "", qualifiers const string = "") F {
+    file(type="font", src=src, name=name, qualifiers=qualifiers)
+}
+
+// An XML resource written out, `@xml/<name>`: the one `xml.element` it holds.
+//
+//     res.xml(name="paths") {
+//         xml.element(tag="paths") {
+//             xml.element(tag="cache-path", attrs={"name"="shared", "path"="shared/"})
+//         }
+//     }
+#[manifest.element("res:xml")]
+const component xml[F any](name const string, qualifiers const string = "", children ...component xmlEntry) F {}
+
+// A value, `@<type>/<name>`: a `string`, shown as it is written; a `dimen` with
+// its unit ("16dp"); a `color` ("#rrggbb", "#aarrggbb" or another's name); a
+// `bool` or an `integer`.
+#[manifest.element("res:value")]
+const component value[F any](type const string, name const string, value const string, qualifiers const string = "") F {}
+
+// A color, `@color/<name>`.
+const component color[F any](name const string, value const string, qualifiers const string = "") F {
+    value(type="color", name=name, value=value, qualifiers=qualifiers)
+}
+
+// A style, `@style/<name>`, each `item` an attribute of it.
+//
+//     res.style(name="Theme.App", parent="@android:style/Theme.Material.NoActionBar") {
+//         res.item(name="android:windowBackground", value="@color/brand")
+//     }
+#[manifest.element("res:style")]
+const component style[F any](name const string, parent const string = "", qualifiers const string = "", children ...component styleEntry) F {}
+
+#[manifest.element("item")]
+const component item(name const string, value const string) styleEntry {}
+
+// The number Android knows a resource of the app by, `R.raw.chime` for
+// `id("raw/chime")`: what a native that takes a resource is handed. A build
+// declines one no resource of the app is.
+#[marks.intrinsic("android:resId")]
+func id(name const string) int

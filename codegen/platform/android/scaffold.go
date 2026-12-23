@@ -1,6 +1,7 @@
 package android
 
 import (
+	"cmp"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -27,6 +28,15 @@ type scaffoldData struct {
 	// Cleartext says the application is written with
 	// android:usesCleartextTraffic="true".
 	Cleartext bool
+	// VersionName and VersionCode are the app's version, as shown and as
+	// compared.
+	VersionName string
+	VersionCode int
+	NoBackup    bool
+	LargeHeap   bool
+	// Without are the permissions a Gradle build has the manifest merger
+	// leave out of what the libraries ask for.
+	Without []string
 	// Activities are the manifest's <activity> entries: the build's
 	// (Config.activities), or a batch snapshot's one per doc. Where there
 	// are none, the manifest names Go's MainActivity, the launcher.
@@ -34,6 +44,9 @@ type scaffoldData struct {
 	// Elements are what the manifest declares beside its activities, merged
 	// and in the order they are written (manifestElements).
 	Elements []ir.ManifestElement
+	// Files are the resources, assets and native libraries the program
+	// reaches (reachedFiles).
+	Files []appEntry
 	// Dependencies are the libraries the Gradle build file names beside the
 	// toolchain's, as group:artifact:version.
 	Dependencies []string
@@ -80,7 +93,10 @@ type ManifestActivity struct {
 	Exported                  bool
 	SupportsPictureInPicture  bool
 	ConfigChanges, LaunchMode string
-	Filters                   []ir.ManifestElement
+	// More are what manifest.self says of it that no field above does, in the
+	// order written, and Filters its children: the filters, and any <meta-data>.
+	More    []ir.ManifestAttr
+	Filters []ir.ManifestElement
 }
 
 // goLauncher is an activity Go writes the class of -- a device test's
@@ -106,6 +122,11 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Activities:      cfg.activities,
 		Application:     cfg.application,
 		Cleartext:       cfg.Cleartext,
+		VersionName:     cmp.Or(cfg.Version, "1.0"),
+		VersionCode:     cmp.Or(cfg.VersionCode, 1),
+		NoBackup:        cfg.AllowBackup != nil && !*cfg.AllowBackup,
+		LargeHeap:       cfg.LargeHeap,
+		Without:         cfg.Without,
 
 		HasSerialization: cfg.Nav || cfg.bridge != nil,
 		GradleVersion:    combo.Gradle,
@@ -130,6 +151,7 @@ func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode 
 	data := newScaffoldData(cfg)
 	data.Elements = facts.Elements
 	data.Dependencies = facts.Dependencies
+	data.Files = facts.Files
 	data.HasTestAgent = testAgentInclude != ""
 	data.TestAgentInclude = testAgentInclude
 	data.TestMode = testMode
@@ -140,7 +162,7 @@ func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode 
 	// Remap output paths for the Gradle project layout:
 	// - Theme.kt → app/src/main/java/{pkg}/ui/theme/...
 	// - AndroidManifest.xml → app/src/main/...
-	// - res/ → app/src/main/res/...
+	// - res/, assets/, jniLibs/ → app/src/main/...
 	// - gradle/* → root (strip gradle/ prefix for build files)
 	for _, f := range files {
 		switch {
@@ -148,7 +170,7 @@ func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode 
 			f.Name = "app/src/main/java/" + pkgPath + "/ui/theme/Theme.kt"
 		case f.Name == "AndroidManifest.xml":
 			f.Name = "app/src/main/" + f.Name
-		case strings.HasPrefix(f.Name, "res/"):
+		case strings.HasPrefix(f.Name, "res/"), strings.HasPrefix(f.Name, "assets/"), strings.HasPrefix(f.Name, "jniLibs/"):
 			f.Name = "app/src/main/" + f.Name
 		case f.Name == "gradle/app.build.gradle.kts":
 			f.Name = "app/build.gradle.kts"
@@ -174,6 +196,7 @@ func directBuildFiles(cfg Config, facts reached) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	data.Gradle = false
 	data.Elements = facts.Elements
+	data.Files = facts.Files
 	return scaffoldSources(data)
 }
 

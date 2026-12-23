@@ -233,6 +233,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	}
 
 	if !effectiveMain {
+		if err := checkResIDs(req.Pkg, cfg, nil); err != nil {
+			return err
+		}
 		if err := src.write(sink, "MainScreen.kt", req.Lang, ktOpts); err != nil {
 			return err
 		}
@@ -270,6 +273,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err != nil {
 			return err
 		}
+		if err := checkResIDs(req.Pkg, cfg, facts.Files); err != nil {
+			return err
+		}
 		for _, f := range scaffoldFiles(cfg, facts, testAgentInc, scaffoldTestMode) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
@@ -279,7 +285,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			// program said. A sink that files output for review takes the
 			// digest of these and the text of the rest. The theme is the
 			// program's where its `color` is the theme's primary.
-			if strings.HasSuffix(f.Name, "/Theme.kt") && cfg.accent != "" {
+			if strings.HasSuffix(f.Name, "/Theme.kt") && cfg.accent != "" || facts.wrote(strings.TrimPrefix(f.Name, "app/src/main/")) {
 				continue
 			}
 			codegen.MarkBoilerplate(sink, f.Name)
@@ -310,12 +316,15 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err != nil {
 			return err
 		}
+		if err := checkResIDs(req.Pkg, cfg, facts.Files); err != nil {
+			return err
+		}
 		for _, f := range directBuildFiles(cfg, facts) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
 			// Boilerplate as the Gradle project's copies are.
-			if f.Name == "Theme.kt" && cfg.accent != "" {
+			if f.Name == "Theme.kt" && cfg.accent != "" || facts.wrote(f.Name) {
 				continue
 			}
 			codegen.MarkBoilerplate(sink, f.Name)

@@ -42,11 +42,13 @@ func checkedFixture(t *testing.T, path string) *ir.Package {
 }
 
 // clearAnalysisTables nulls the pointer-keyed side tables that reflect.DeepEqual
-// cannot compare across two independently-cloned graphs.
+// cannot compare across two independently-cloned graphs, and the function a
+// package reads its files with, which it never calls equal.
 func clearAnalysisTables(pkg *ir.Package) {
 	pkg.PointsTo = nil
 	pkg.LiftedCaptures = nil
 	pkg.AddressedVars = nil
+	pkg.ReadBeside = nil
 }
 
 func callFuncPtrs(pkg *ir.Package) map[*ir.Func]bool {

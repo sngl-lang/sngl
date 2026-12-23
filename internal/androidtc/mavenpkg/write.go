@@ -13,7 +13,7 @@ import (
 
 // SourceForm is what a package Source writes is shaped as: a change to it
 // is a change to every stored package, which is generated again.
-const SourceForm = "2" // "1" is the importer's, filters as attributes
+const SourceForm = "3" // "2" wrote each declaration in no portal, "1" filters as attributes
 
 // Lib is one library of a package: its coordinate, group:module:version, the
 // SHA-256 of its file ("none" where it has no file of its own), and whether
@@ -43,11 +43,11 @@ type Package struct {
 // Source is the package's source, formatted as `sngl fmt` writes it. It does
 // not depend on the order Libs and Elements are in, nor on the order of an
 // element's attributes or children: the root's library is first and the
-// others follow by coordinate, and a declaration stands by its tag in
-// manifest order, then its name, then the library it is from, then its text
-// (an intent filter, which has no name, by what it holds). A bool is
-// written where the element has it, false included, another prop where it is
-// not at its default, and one that has none is said.
+// others follow by coordinate, and a declaration stands in the portal of the
+// level it is of, by its tag in manifest order, then its name, then the library
+// it is from, then its text (an intent filter, which has no name, by what it
+// holds). A bool is written where the element has it, false included, another
+// prop where it is not at its default, and one that has none is said.
 func (p Package) Source() (string, error) {
 	for _, line := range []string{p.By, p.Component, p.Doc} {
 		if strings.ContainsAny(line, "\r\n") {
@@ -85,11 +85,22 @@ func (p Package) Source() (string, error) {
 		}
 		b.WriteString(")\n")
 	}
-	body, err := declarations(p.Elements, true)
-	if err != nil {
-		return "", err
+	for _, portal := range []string{"root", "application"} {
+		var held []ir.ManifestElement
+		for _, e := range p.Elements {
+			if Portal(e.Tag) == portal {
+				held = append(held, e)
+			}
+		}
+		if len(held) == 0 {
+			continue
+		}
+		body, err := declarations(held, true)
+		if err != nil {
+			return "", err
+		}
+		b.WriteString("manifest." + portal + " {\n" + body + "}\n")
 	}
-	b.WriteString(body)
 	b.WriteString("}\n")
 	doc, err := parser.Parse(p.Component+".sngl", []byte(b.String()))
 	if err != nil {

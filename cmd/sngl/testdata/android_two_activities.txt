@@ -28,7 +28,7 @@ sngl build --target phone siblings.sngl
 # A launcher starts one activity, so two marked as one are declined.
 
 ! sngl generate --target phone --opt=main=true --opt=gradle=false --out=l launchers.sngl
-stderr 'components main and player both carry the MAIN/LAUNCHER intent filter; a launcher starts one activity'
+stderr 'components main and player both hold android.launcher \(the MAIN/LAUNCHER intent filter\); a launcher starts one activity'
 
 # An override whose component is rendered beside the two activities, in none
 # of them, has no class to be a method of.
@@ -100,7 +100,6 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component first(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self android.ComponentActivity
@@ -110,6 +109,7 @@ component first(surfaces ...component ui.surface) ui.surface {
         android.startProcess(self)
     }
 
+    android.launcher()
     android.theme {
         surfaces
     }
@@ -138,6 +138,7 @@ android.app #phone(package="us.x.pair") {
 }
 -- siblings.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
@@ -157,15 +158,15 @@ component page ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
-#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+#[android.component(activity)]
 component player(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
@@ -173,6 +174,7 @@ component player(surfaces ...component ui.surface) ui.surface {
     #[kt.override("onResume")]
     func resumed() {}
 
+    manifest.self(supportsPictureInPicture=true, launchMode="singleTask")
     surfaces
 }
 
@@ -186,20 +188,20 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component player(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     surfaces
 }
 
@@ -219,11 +221,11 @@ component listens ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -247,11 +249,11 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component home(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -281,11 +283,11 @@ component playerScreen ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -313,11 +315,11 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -331,11 +333,11 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -369,11 +371,11 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -395,11 +397,11 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
@@ -412,6 +414,7 @@ android.app #phone(package="us.x.two") {
 }
 -- siblings_intent.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
@@ -432,15 +435,15 @@ component page ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
-#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+#[android.component(activity)]
 component player(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
@@ -448,6 +451,7 @@ component player(surfaces ...component ui.surface) ui.surface {
     #[kt.override("onResume")]
     func resumed() {}
 
+    manifest.self(supportsPictureInPicture=true, launchMode="singleTask")
     surfaces
 }
 

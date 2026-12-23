@@ -1,0 +1,281 @@
+# A class component whose mark says which prop names its class
+# (#[android.component(kind, name="name")]) is a class per name: android.activity
+# and android.receiver are, and a program's own may be. Each class has its own
+# entry in the manifest, and state, funcs and screen of its own.
+
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=d app.sngl
+cmp d/AndroidManifest.xml want.xml
+grep '^class MainActivity : ComponentActivity' d/MainScreen.kt
+grep '^class Video : ComponentActivity' d/MainScreen.kt
+grep '^class Tuner : ComponentActivity' d/MainScreen.kt
+grep '^class News : ComponentActivity' d/MainScreen.kt
+grep '^class OnBoot : BroadcastReceiver' d/MainScreen.kt
+grep '^class OnPlug : BroadcastReceiver' d/MainScreen.kt
+grep 'Intent\(SnglProcess.context, Video::class.java\)' d/MainScreen.kt
+grep 'Intent\(SnglProcess.context, News::class.java\)' d/MainScreen.kt
+
+# It builds, so each is Kotlin and Android's.
+sngl build --target phone app.sngl
+[toolchain] exists phone
+
+# One name is one class, rendered once.
+! sngl generate --target phone --opt=main=true --out=e twice.sngl
+stderr 'component activity is the host class Video, one instance for the process, rendered already; .* render it once, or give it another name'
+! sngl generate --target phone --opt=main=true --out=e same.sngl
+stderr 'components receiver and activity are both the class Same; name one of them otherwise'
+! sngl generate --target phone --opt=main=true --out=e handed.sngl
+stderr 'handed.sngl:5:21: name is the name of a class, which the build reads where the node is written, and this is no constant there'
+! sngl generate --target phone --opt=main=true --out=e badname.sngl
+stderr 'component activity names its class "my video", and a class.s name is'
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=e noaction.sngl
+stderr 'intent.?filter'
+! sngl generate --target phone --opt=main=true --out=e super.sngl
+stderr 'calls super, and BroadcastReceiver.onReceive is abstract; write super=never'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity, name="as")]
+component station(as const string, surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    var plays = 0
+
+    func play() {
+        plays += 1
+    }
+
+    #[kt.override("onResume")]
+    func resumed() {
+        plays += 1
+    }
+
+    android.host(self) {
+        surfaces
+    }
+}
+
+var heard = 0
+var last = ""
+
+android.app #phone(package="us.example.many") {
+    android.activity {
+        android.launcher()
+        ui.window(title="Library") {
+            ui.button(text="Watch {heard} {last}", @click { android.start(android.host, android.intent(video)) })
+            ui.button(text="News", @click { android.start(android.host, android.intent(news)) })
+        }
+    }
+    android.activity #video(name="Video", launchMode="singleTask", supportsPictureInPicture=true) {
+        ui.window(title="Now playing") {
+            ui.text(value="playing")
+        }
+    }
+    station #tuner(as="Tuner") {
+        ui.window(title="Tuner") {
+            ui.button(text="{tuner.plays}", @click { tuner.play() })
+        }
+    }
+    station #news(as="News") {
+        ui.window(title="News") {
+            ui.button(text="{news.plays}", @click { news.play() })
+            android.receiver(
+                name="OnBoot",
+                actions=["android.intent.action.BOOT_COMPLETED", "android.intent.action.MY_PACKAGE_REPLACED"],
+                @receive(i) {
+                    heard += 1
+                    last = android.intentAction(i).or("")
+                },
+            )
+            android.receiver(
+                name="OnPlug",
+                exported=true,
+                actions=["us.example.many.PLUG"],
+                @receive(i) { last = android.intentExtra(i, "socket").or("none") },
+            )
+        }
+    }
+}
+-- twice.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+android.app #phone(package="us.example.many") {
+    android.activity(name="Video") {
+        android.launcher()
+        ui.window(title="One") {
+            ui.text(value="one")
+        }
+    }
+    android.activity(name="Video") {
+        ui.window(title="Two") {
+            ui.text(value="two")
+        }
+    }
+}
+-- same.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+android.app #phone(package="us.example.many") {
+    android.activity(name="Same") {
+        android.launcher()
+        ui.window(title="One") {
+            android.receiver(name="Same", actions=["x.Y"], @receive(i) {})
+            ui.text(value="one")
+        }
+    }
+}
+-- handed.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component screen(name const string) ui.surface {
+    android.activity(name=name) {
+        ui.window(title="One") {
+            ui.text(value="one")
+        }
+    }
+}
+
+android.app #phone(package="us.example.many") {
+    android.activity {
+        android.launcher()
+        ui.window(title="Two") {
+            ui.text(value="two")
+        }
+    }
+    screen(name="Other")
+}
+-- badname.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+android.app #phone(package="us.example.many") {
+    android.activity(name="my video") {
+        android.launcher()
+        ui.window(title="One") {
+            ui.text(value="one")
+        }
+    }
+}
+-- noaction.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+ui.app(name="x") {
+    android.receiver(name="Deaf", actions=[], @receive(i) {})
+    ui.text(value="one")
+}
+-- super.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(receiver)]
+component mine ui.node {
+    #[kt.self]
+    var self android.BroadcastReceiver
+
+    #[kt.override("onReceive")]
+    func got(ctx android.Context, i android.Intent) {}
+}
+
+android.app #phone(package="us.example.many") {
+    android.activity {
+        android.launcher()
+        ui.window(title="One") {
+            mine()
+            ui.text(value="one")
+        }
+    }
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.example.many"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="us.example.many.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="us.example.many.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="Many"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".Video"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:launchMode="singleTask">
+        </activity>
+        <activity
+            android:name=".Tuner"
+            android:exported="false">
+        </activity>
+        <activity
+            android:name=".News"
+            android:exported="false">
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="us.example.many.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name=".OnBoot"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".OnPlug"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="us.example.many.PLUG" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- testrun/build/android/kotlin/phone/app.sngl/1 --
+sha256:840ee862f2e614d7e4ddc1267dbbf22c
+{
+  "stdout": "phone"
+}

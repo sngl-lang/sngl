@@ -550,6 +550,10 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 			// A manifest declaration, noted the same way: what it says is the
 			// manifest's, and it renders nothing.
 			return nil, nil
+		case platformOwn && !comp.Bodyless:
+			// Its body was written and held only what says something to the
+			// build (android's launcher), which went ahead of this.
+			return nil, nil
 		case platformOwn:
 			// A platform package's own component reaches here only unmarked:
 			// isPrimitiveComponent returned above for every marked one. So it

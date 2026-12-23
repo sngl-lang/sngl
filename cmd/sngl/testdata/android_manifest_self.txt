@@ -1,0 +1,181 @@
+# manifest.self says more of the manifest entry of the nearest class component
+# around it: a service's in the service's body, though the service is itself
+# rendered in an activity's window, and the activity's in a component shown in
+# that window, in the activity's body and in a slot of a component that renders
+# the activity. A service's body holds what the app declares and nothing drawn.
+
+sngl generate --target phone --opt=main=true --opt=gradle=true --out=g app.sngl
+cmp g/app/src/main/AndroidManifest.xml want.xml
+sngl build --target phone app.sngl
+[toolchain] exists phone
+
+# Where the program writes no activity, it is the app's.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=p plain.sngl
+grep 'android:screenOrientation="portrait"' p/app/src/main/AndroidManifest.xml
+
+# Shown in one of two, it is that one's.
+sngl generate --target phone --opt=main=true --opt=gradle=true --out=t two.sngl
+grep 'android:name=".Second"\n            android:exported="false"\n            android:launchMode="singleTask">' t/app/src/main/AndroidManifest.xml
+grep -count=1 'singleTask' t/app/src/main/AndroidManifest.xml
+
+# What only an activity has is no service's.
+! sngl generate --target phone --opt=main=true --out=c wrong.sngl
+stderr 'wrong.sngl:\d+:\d+: manifest.self: launchMode is an activity''s, and Playback is a service'
+
+# Two that say one thing differently are not one entry.
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c clash.sngl
+stderr '<activity android:name=".MainActivity">: launchMode is "singleTop" at .*clash.sngl:\d+:\d+ and "singleTask" at .*clash.sngl:\d+:\d+; a manifest entry says one'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    manifest.self(configChanges="orientation|screenSize", supportsPictureInPicture=true)
+    android.launcher()
+    android.host(self) { android.theme { surfaces } }
+}
+
+component shell(content ...component ui.node) ui.surface {
+    main { ui.window(title="x") { content } }
+}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self("PlaybackService")]
+    var self android.Service
+
+    manifest.self(foregroundServiceType="mediaPlayback", exported=true) {
+        manifest.intentFilter { manifest.action(name="x.Play") }
+    }
+}
+
+const component opens(host const string) ui.node {
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.VIEW")
+            manifest.data(scheme="https", host=host)
+        }
+    }
+}
+
+component parts ui.node {
+    playback()
+    opens(host="example.com")
+}
+
+android.app #phone(package="us.x.selves") {
+    shell {
+        parts()
+        ui.text(value="x")
+    }
+}
+-- plain.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.self(screenOrientation="portrait")
+    ui.text(value="x")
+}
+-- two.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component second(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+const component single ui.node {
+    manifest.self(launchMode="singleTask")
+}
+
+android.app #phone(package="us.x.two") {
+    android.activity { ui.window(title="a") { ui.text(value="a") } }
+    second {
+        ui.window(title="b") {
+            single()
+            ui.text(value="b")
+        }
+    }
+}
+-- wrong.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self android.Service
+
+    manifest.self(launchMode="singleTask")
+}
+
+android.app #phone(package="us.x.wrong") {
+    ui.window(title="x") { playback(); ui.text(value="x") }
+}
+-- clash.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.self(launchMode="singleTop")
+    manifest.self(launchMode="singleTask")
+    ui.text(value="x")
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.selves"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="Selves"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:supportsPictureInPicture="true"
+            android:configChanges="orientation|screenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="https" android:host="example.com" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="x.Play" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
+-- testrun/build/android/kotlin/phone/app.sngl/1 --
+sha256:a35052c68749a5fbcc8271bbd2730201
+{
+  "stdout": "phone"
+}

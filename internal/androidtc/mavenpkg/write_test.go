@@ -140,19 +140,23 @@ const component library[F any] F {
     android.library(coord="g:root:1.0", sha256="rr", jvm=true)
     android.library(coord="g:a:3.0", sha256="none")
     android.library(coord="g:b:2.0", sha256="bb")
-    manifest.permission(name="x.A", from="g:a:3.0")
-    manifest.permission(name="x.P", maxSdk=28, from="g:a:3.0")
-    manifest.definesPermission(name="x.P", protectionLevel="signature", from="g:a:3.0")
-    manifest.provider(name="x.V", authority="v", from="g:a:3.0")
-    manifest.provider(name="x.V", authority="v", exported=false, multiprocess=true, from="g:b:2.0")
-    manifest.receiver(name="x.R", exported=true, enabled="false", directBootAware=false, from="g:b:2.0") {
-        manifest.metaData(name="m", resource="@xml/m")
-        manifest.intentFilter {
-            manifest.action(name="A")
-        }
-        manifest.intentFilter {
-            manifest.action(name="B")
-            manifest.category(name="C")
+    manifest.root {
+        manifest.permission(name="x.A", from="g:a:3.0")
+        manifest.permission(name="x.P", maxSdk=28, from="g:a:3.0")
+        manifest.definesPermission(name="x.P", protectionLevel="signature", from="g:a:3.0")
+    }
+    manifest.application {
+        manifest.provider(name="x.V", authority="v", from="g:a:3.0")
+        manifest.provider(name="x.V", authority="v", exported=false, multiprocess=true, from="g:b:2.0")
+        manifest.receiver(name="x.R", exported=true, enabled="false", directBootAware=false, from="g:b:2.0") {
+            manifest.metaData(name="m", resource="@xml/m")
+            manifest.intentFilter {
+                manifest.action(name="A")
+            }
+            manifest.intentFilter {
+                manifest.action(name="B")
+                manifest.category(name="C")
+            }
         }
     }
 }

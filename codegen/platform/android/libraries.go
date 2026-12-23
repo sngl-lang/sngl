@@ -29,17 +29,34 @@ type reached struct {
 	// Dependencies are the Maven libraries a Gradle build file names beside
 	// the toolchain's, as group:artifact:version.
 	Dependencies []string
+	// Files are the resources, assets and native libraries reached.
+	Files []appEntry
 }
+
+// wrote reports whether the program says some of the file at path.
+func (r reached) wrote(path string) bool {
+	return slices.ContainsFunc(r.Files, func(e appEntry) bool { return e.path == path })
+}
+
+// maxVersionCode is the highest version the store takes.
+const maxVersionCode = 2100000000
 
 // reachedFacts are the facts of a build of pkg under cfg, with
 // extraPermissions asked for beside the ones the program reaches. The error
 // is an ir.Declined: a manifest no one build can write.
 func reachedFacts(pkg *ir.Package, cfg Config, extraPermissions ...string) (reached, error) {
+	if cfg.VersionCode < 0 || cfg.VersionCode > maxVersionCode {
+		return reached{}, ir.Decline("android", "versionCode is %d, and an app's is from 1 to %d", cfg.VersionCode, maxVersionCode)
+	}
 	els, err := manifestElements(pkg, cfg, extraPermissions...)
 	if err != nil {
 		return reached{}, err
 	}
-	return reached{Elements: els, Dependencies: coordinates(pkg)}, nil
+	files, err := reachedFiles(pkg)
+	if err != nil {
+		return reached{}, err
+	}
+	return reached{Elements: els, Dependencies: coordinates(pkg), Files: files}, nil
 }
 
 // coordinates are the coordinates of the android.library nodes pkg reaches,

@@ -145,13 +145,14 @@ grep -count=1 'class Playback : Service\(\) \{' rp/MainScreen.kt
 
 -- app.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[kt.native("android.app.Service")]
 struct Service {}
 
-#[android.component(service, foregroundServiceType="mediaPlayback", action="x.Play")]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self Service
@@ -167,6 +168,12 @@ component playback ui.node {
     func trimmed(level int) {
         binds += 1
         binder = null
+    }
+
+    manifest.self(foregroundServiceType="mediaPlayback") {
+        manifest.intentFilter {
+            manifest.action(name="x.Play")
+        }
     }
 }
 
@@ -437,13 +444,14 @@ ui.app {
 }
 -- bare.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[kt.native("android.app.Service")]
 struct Service {}
 
-#[android.component(service, foregroundServiceType="mediaPlayback")]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self Service
@@ -460,6 +468,8 @@ component playback ui.node {
         binds += 1
         binder = null
     }
+
+    manifest.self(foregroundServiceType="mediaPlayback")
 }
 
 component player ui.node {
@@ -478,6 +488,7 @@ android.app #phone(package="us.x") {
 }
 -- shared.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import bubbletea "sngl:platform/bubbletea"
 import go "sngl:language/go"
 import kt "sngl:language/kotlin"
@@ -486,7 +497,7 @@ import ui "sngl:ui"
 #[kt.native("android.app.Service")]
 struct Service {}
 
-#[android.component(service, foregroundServiceType="mediaPlayback")]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self Service
@@ -503,6 +514,8 @@ component playback ui.node {
         binds += 1
         binder = null
     }
+
+    manifest.self(foregroundServiceType="mediaPlayback")
 }
 
 component player ui.node {

@@ -1,0 +1,11 @@
+// Package xml is a raw element of an Android app's manifest, for what
+// `sngl:platform/android/manifest` has no node of.
+//
+//     manifest.root {
+//         xml.element(tag="supports-screens", attrs={"android:smallScreens"="false"})
+//     }
+//
+// It stands wherever a manifest node does and holds any of them, and nothing
+// checks that Android knows the tag or the attribute. An element
+// `sngl:platform/android/manifest` does have a node of is the same entry
+// written either way, so the two merge.

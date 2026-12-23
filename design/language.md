@@ -26,7 +26,12 @@ run after the purity fixpoint, where `const(…)` assertions are judged:
 - An argument bound to a const param or prop is recorded where it is bound
   (`deferConstArg`, including a spread and a default) and judged by
   `runConstArgChecks`. A component body is read twice, so the pre-pass
-  truncates the list with the diagnostics, and the judge dedupes.
+  truncates the list with the diagnostics, and the judge dedupes. A loop
+  variable is refused, except for a component that only declares
+  (`loopConst`, `ir.DeclaresOnly`), where one over a constant is a constant
+  (`ir.IsConstIn`): the build reads those nodes an iteration at a time and
+  generates nothing for them, while any other component's code would hold a
+  const prop with no one value (`testdata/error_const_prop_loop.sngl`).
 - A bodied `const func` may read its params, locals and consts and call only
   const funcs (`checkConstFuncs`). A **bodyless** one is trusted and made
   `PurityPure` in `buildFunc`: nothing says what a host does. `pure` is gone
@@ -141,7 +146,8 @@ no setter and is never rebuilt (`propIsConst`). After the optimizer, an
 argument bound to a const param or prop is folded owned to a literal tree
 (`optimize.foldConstArg`, before the call is inlined), and one that does not
 fold is a build error at the argument; one still naming a const param is left
-for the call site that substitutes it. fyne's `spec` and bubbletea's
+for the call site that substitutes it, and one naming a loop variable for the
+lowering, which drops the node. fyne's `spec` and bubbletea's
 `Layout.join`, `Widget.model`, `Widget.binds` and `Styled.events` are const
 descriptors, and their decoders panic on anything but a literal instead of
 reading it as empty. **`const` never removes a reactive feature**: a prop is

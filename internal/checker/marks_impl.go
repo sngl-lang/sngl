@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -68,9 +69,13 @@ var markImpls = map[markKey]markImpl{
 	{"platform/android", "permission"}:       markAndroidPermission,
 	{"platform/android", "libraryFrom"}:      markAndroidLibraryFrom,
 	{"platform/android", "service"}:          markAndroidService,
+	{"platform/android", "feature"}:          markAndroidFeature,
+	{"platform/android", "queries"}:          markAndroidQueries,
+	{"platform/android", "resource"}:         markAndroidResource,
+	{"platform/android", "asset"}:            markAndroidAsset,
+	{"platform/android", "nativeLib"}:        markAndroidNativeLib,
 	{"platform/android", "component"}:        markAndroidComponent,
-	{"platform/android", "intentFilter"}:     markAndroidIntentFilter,
-	{"platform/android", "launcher"}:         markAndroidLauncher,
+	{"platform/android", "launches"}:         markAndroidLaunches,
 	{"platform/android/manifest", "element"}: markManifestElement,
 }
 
@@ -133,6 +138,99 @@ func markAndroidService(m *mark) error {
 	return nil
 }
 
+// markAndroidFeature implements #[android.feature("…", required=…)]: a
+// <uses-feature> of an android app's manifest wherever the declaration is
+// reached, as a manifest.feature is where it is rendered.
+func markAndroidFeature(m *mark) error {
+	name := m.args.String("name")
+	if name == "" {
+		return fmt.Errorf("#[android.feature] requires a non-empty name")
+	}
+	attrs := []ir.ManifestAttr{{Name: "name", Value: name}}
+	if m.args.Has("required") {
+		attrs = append(attrs, ir.ManifestAttr{Name: "required", Value: strconv.FormatBool(m.args.Bool("required"))})
+	}
+	return m.addManifest("feature", ir.ManifestElement{Tag: "uses-feature", Attrs: attrs})
+}
+
+// markAndroidQueries implements #[android.queries(…)]: what the app looks for
+// among the others installed wherever the declaration is reached, a package by
+// its name or the apps answering an intent.
+func markAndroidQueries(m *mark) error {
+	pkg, action := m.args.String("package"), m.args.String("action")
+	if (pkg == "") == (action == "") {
+		return fmt.Errorf("#[android.queries] names a package or an action, and one of them")
+	}
+	named := func(tag, value string) ir.ManifestElement {
+		return ir.ManifestElement{Tag: tag, Attrs: []ir.ManifestAttr{{Name: "name", Value: value}}, Pos: m.attr.Pos}
+	}
+	var data []ir.ManifestAttr
+	for _, of := range []string{"scheme", "host", "mimeType"} {
+		if v := m.args.String(of); v != "" {
+			data = append(data, ir.ManifestAttr{Name: of, Value: v})
+		}
+	}
+	if pkg != "" {
+		if len(data) > 0 {
+			return fmt.Errorf("#[android.queries]: %s is an intent's, and it names a package", data[0].Name)
+		}
+		return m.addManifest("queries", ir.ManifestElement{Tag: "queries", Children: []ir.ManifestElement{named("package", pkg)}})
+	}
+	intent := ir.ManifestElement{Tag: "intent", Children: []ir.ManifestElement{named("action", action)}, Pos: m.attr.Pos}
+	if len(data) > 0 {
+		intent.Children = append(intent.Children, ir.ManifestElement{Tag: "data", Attrs: data, Pos: m.attr.Pos})
+	}
+	return m.addManifest("queries", ir.ManifestElement{Tag: "queries", Children: []ir.ManifestElement{intent}})
+}
+
+// markAndroidResource, markAndroidAsset and markAndroidNativeLib implement
+// #[android.resource("raw", "chime.ogg")], #[android.asset("tiles.bin")] and
+// #[android.nativeLib("libtiles.so", "arm64-v8a")]: a file the app holds
+// wherever the declaration is reached, as a res.file, an apk.asset and an
+// apk.nativeLib are where they are rendered.
+func markAndroidResource(m *mark) error {
+	return m.addFile("resource", "res:file", "type", "src", "name", "qualifiers")
+}
+
+func markAndroidAsset(m *mark) error { return m.addFile("asset", "apk:asset", "src", "path") }
+
+func markAndroidNativeLib(m *mark) error {
+	return m.addFile("nativeLib", "apk:nativeLib", "src", "abi")
+}
+
+// addFile has the marked declaration bring the file its src names, read now as
+// a #[kt.source]'s is, as the element of tag holding each argument of args.
+func (m *mark) addFile(name, tag string, args ...string) error {
+	e := ir.ManifestElement{Tag: tag}
+	for _, a := range args {
+		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: a, Value: m.args.String(a)})
+	}
+	src := m.args.String("src")
+	_, data, err := m.c.readBesideFile(m.attr.Pos, src, "file")
+	if err != nil {
+		return fmt.Errorf("#[android.%s(%q)]: %w", name, src, err)
+	}
+	e.Data = data
+	return m.addManifest(name, e)
+}
+
+// addManifest has the marked declaration bring e, an entry of the <manifest> or
+// a file, where it is reached. name is the mark's.
+func (m *mark) addManifest(name string, e ir.ManifestElement) error {
+	var info *ir.DeclInfo
+	switch d := m.sym.(type) {
+	case *ir.Func:
+		info = &d.DeclInfo
+	case *ir.Component:
+		info = &d.DeclInfo
+	default:
+		return fmt.Errorf("#[android.%s] cannot mark %s; only a function or a component is reached", name, ast.DeclFormName(m.decl))
+	}
+	e.In, e.Pos = ir.ManifestRoot, m.attr.Pos
+	info.Manifest = append(info.Manifest, e)
+	return nil
+}
+
 // markAndroidLibraryFrom implements #[android.libraryFrom("coord", "sha256")]:
 // each instance of the component names a Maven library in those props, which
 // are const strings so they are there to read where the node is written. A
@@ -169,7 +267,7 @@ func markAndroidLibraryFrom(m *mark) error {
 
 // markManifestElement implements #[manifest.element("tag")]: each instance
 // of the component is one element of an android app's manifest, written from
-// its props, which are const strings, bools and ints so they are there to
+// its props, which are const strings, bools, ints and maps of strings so they are there to
 // read where the node is written.
 func markManifestElement(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
@@ -181,12 +279,26 @@ func markManifestElement(m *mark) error {
 		return fmt.Errorf("#[manifest.element] requires a non-empty tag")
 	}
 	for p := range comp.ValueProps() {
-		if !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString && p.Holds().Kind != ir.TypeBool && p.Holds().Kind != ir.TypeInt {
-			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool or int, which a build reads where the node is written", p.Name)
+		if !p.Const || !manifestProp(p.Holds()) {
+			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool, int or map of strings, which a build reads where the node is written", p.Name)
 		}
 	}
 	comp.ManifestTag = tag
 	return nil
+}
+
+// manifestProp reports whether a manifest declaration's prop may hold t.
+func manifestProp(t *ir.Type) bool {
+	if t == nil {
+		return false
+	}
+	switch t.Kind {
+	case ir.TypeString, ir.TypeBool, ir.TypeInt:
+		return true
+	case ir.TypeMap:
+		return len(t.Elems) == 2 && t.Elems[0].Kind == ir.TypeString && t.Elems[1].Kind == ir.TypeString
+	}
+	return false
 }
 
 // markJSONIdentifier implements #[json.identifier("name")]: the name a struct
@@ -513,11 +625,10 @@ type selfMark struct {
 }
 
 type componentMark struct {
-	kind    string
-	service ir.AndroidService
-	// activity is an activity's own settings.
-	activity ir.ActivityOptions
-	pos      ast.Pos
+	kind string
+	// name is the prop a render names its class in, "" for none.
+	name string
+	pos  ast.Pos
 }
 
 // markKotlinSelf implements #[kt.self("Name")]: the component whose var it
@@ -551,132 +662,28 @@ func markKotlinSelf(m *mark) error {
 	return nil
 }
 
-// markAndroidComponent implements #[android.component(kind, …)]: which
-// Android app component the class a component is (#[kt.self]) is. A
-// service's manifest entry is the rest of the arguments, which an activity's
-// does not take.
+// markAndroidComponent implements #[android.component(kind)]: which Android app
+// component the class a component is (#[kt.self]) is.
 func markAndroidComponent(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
 	if !ok {
 		return fmt.Errorf("#[android.component] cannot mark %s; only a component is a class", ast.DeclFormName(m.decl))
 	}
-	cm := componentMark{kind: m.args.Ident("kind"), pos: m.attr.Pos}
-	switch cm.kind {
-	case "service":
-		cm.service = ir.AndroidService{
-			ForegroundServiceType: m.args.String("foregroundServiceType"),
-			Action:                m.args.String("action"),
-			Exported:              m.args.Bool("exported"),
-		}
-	case "activity":
-		cm.activity = ir.ActivityOptions{
-			ExportedSet:              m.args.Has("exported"),
-			Exported:                 m.args.Bool("exported"),
-			LaunchMode:               m.args.String("launchMode"),
-			ConfigChanges:            m.args.String("configChanges"),
-			SupportsPictureInPicture: m.args.Bool("supportsPictureInPicture"),
-		}
-	}
 	if m.c.componentMarks == nil {
 		m.c.componentMarks = map[*ir.Component]componentMark{}
 	}
-	m.c.componentMarks[comp] = cm
-	var refused []string
-	switch cm.kind {
-	case "service":
-		refused = []string{"launchMode", "configChanges", "supportsPictureInPicture"}
-	case "activity":
-		refused = []string{"foregroundServiceType", "action"}
-	default:
-		refused = []string{"foregroundServiceType", "action", "exported", "launchMode", "configChanges", "supportsPictureInPicture"}
-	}
-	for _, arg := range refused {
-		if m.args.Has(arg) {
-			switch cm.kind {
-			case "application":
-				return fmt.Errorf("#[android.component(application)]: %s is not an application's", arg)
-			case "service":
-				return fmt.Errorf("#[android.component(service)]: %s is an activity's", arg)
-			}
-			return fmt.Errorf("#[android.component(%s)]: %s is a service's", cm.kind, arg)
-		}
-	}
+	m.c.componentMarks[comp] = componentMark{kind: m.args.Ident("kind"), name: m.args.String("name"), pos: m.attr.Pos}
 	return nil
 }
 
-// filterMark is an intent filter #[android.intentFilter] or
-// #[android.launcher] said of a component, held for checkHostClass to put on
-// its class: the filter, at the mark, and the mark's name for a diagnostic.
-type filterMark struct {
-	filter ir.ManifestElement
-	mark   string
-}
-
-// filterColumns are the list arguments of #[android.intentFilter] past
-// actions, each value a child of the tag the column is of, holding the one
-// attribute: the filter's categories, and then its data in the row's order.
-var filterColumns = [...]struct{ arg, tag, attr string }{
-	{"categories", "category", "name"},
-	{"schemes", "data", "scheme"},
-	{"hosts", "data", "host"},
-	{"paths", "data", "path"},
-	{"pathPrefixes", "data", "pathPrefix"},
-	{"mimeTypes", "data", "mimeType"},
-}
-
-// markAndroidIntentFilter implements #[android.intentFilter(actions=[…], …)]:
-// one <intent-filter> of the activity or service component it marks, an
-// <action> for each action, a <category> for each category, and a <data> for
-// each value of the data columns, holding that one attribute.
-func markAndroidIntentFilter(m *mark) error {
-	f := ir.ManifestElement{Tag: "intent-filter", Pos: m.attr.Pos}
-	child := func(tag, attr, value string) {
-		f.Children = append(f.Children, ir.ManifestElement{Tag: tag, Attrs: []ir.ManifestAttr{{Name: attr, Value: value}}, Pos: m.attr.Pos})
-	}
-	for _, a := range m.args.Strings("actions") {
-		if a != "" {
-			child("action", "name", a)
-		}
-	}
-	if len(f.Children) == 0 {
-		return fmt.Errorf("#[android.intentFilter] requires an action")
-	}
-	if slices.Contains(m.args.Strings("actions"), "") {
-		return fmt.Errorf("#[android.intentFilter]: actions holds \"\", which names nothing")
-	}
-	for _, col := range filterColumns {
-		for _, v := range m.args.Strings(col.arg) {
-			if v == "" {
-				return fmt.Errorf("#[android.intentFilter]: %s holds \"\", which names nothing", col.arg)
-			}
-			child(col.tag, col.attr, v)
-		}
-	}
-	return m.addFilter(f, "#[android.intentFilter]")
-}
-
-// markAndroidLauncher implements #[android.launcher]: the MAIN/LAUNCHER intent
-// filter, by name, of the activity it marks.
-func markAndroidLauncher(m *mark) error {
-	at := func(e ir.ManifestElement) ir.ManifestElement { e.Pos = m.attr.Pos; return e }
-	f := at(ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
-		at(ir.ManifestElement{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.action.MAIN"}}}),
-		at(ir.ManifestElement{Tag: "category", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.category.LAUNCHER"}}}),
-	}})
-	return m.addFilter(f, "#[android.launcher]")
-}
-
-// addFilter holds f for the component m marks, or refuses a mark on anything
-// else; which kind the component is waits for checkHostClass.
-func (m *mark) addFilter(f ir.ManifestElement, name string) error {
+// markAndroidLaunches implements #[android.launches]: the component makes the
+// activity around it the launcher's (holdInActivity).
+func markAndroidLaunches(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
 	if !ok {
-		return fmt.Errorf("%s cannot mark %s; only an activity or a service component has intent filters", name, ast.DeclFormName(m.decl))
+		return fmt.Errorf("#[android.launches] cannot mark %s; only a component stands in an activity", ast.DeclFormName(m.decl))
 	}
-	if m.c.filterMarks == nil {
-		m.c.filterMarks = map[*ir.Component][]filterMark{}
-	}
-	m.c.filterMarks[comp] = append(m.c.filterMarks[comp], filterMark{filter: f, mark: name})
+	comp.Launches = true
 	return nil
 }
 
@@ -703,13 +710,6 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 		declared = c.overriddenBase
 	}
 	cm, marked := c.componentMarks[declared]
-	filters := c.filterMarks[declared]
-	if len(filters) > 0 && (!marked || cm.kind != "activity" && cm.kind != "service") {
-		for _, fm := range filters {
-			c.error(fm.filter.Pos, "%s: component %s is no activity or service", fm.mark, comp.Name)
-		}
-		filters = nil
-	}
 	switch {
 	case self == nil && !marked:
 		return
@@ -724,31 +724,24 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	if !isKotlinHostType(self.Type) {
 		c.error(sm.pos, "#[kt.self]: %s is not a host type; a class extends a #[kt.native] struct", self.Type)
 	}
-	if cm.kind == "service" {
-		c.checkDrawsNothing(comp, "a service component", "a service")
-	}
 	if cm.kind == "application" {
 		for _, v := range comp.Vars {
 			if v != self {
 				c.error(varDeclPos(v.AST), "component %s declares var %s, and an application holds no state but its self", comp.Name, v.Name)
 			}
 		}
-		c.checkDrawsNothing(comp, "an application component", "an application")
 	}
-	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Activity: cm.activity, Library: c.inLibSource()}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, NameProp: cm.name, Library: c.inLibSource()}
+	if cm.name != "" {
+		if p := comp.PropNamed(cm.name); p == nil || !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString {
+			c.error(cm.pos, "#[android.component(name=%q)]: component %s has no const string prop %s for a render to name its class in", cm.name, comp.Name, cm.name)
+		} else if cm.kind == "application" {
+			c.error(cm.pos, "#[android.component(name=%q)]: an app has one application, so its renders name no class", cm.name)
+		}
+	}
 	if hc.Name == "" {
 		r, size := utf8.DecodeRuneInString(comp.Name)
 		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]
-	}
-	if hc.Kind == "service" {
-		hc.Service.Class = "." + hc.Name
-	}
-	for _, fm := range filters {
-		if fm.mark == "#[android.launcher]" && cm.kind == "service" {
-			c.error(fm.filter.Pos, "#[android.launcher]: component %s is a service; the launcher starts an activity", comp.Name)
-			continue
-		}
-		hc.Filters = append(hc.Filters, fm.filter)
 	}
 	_ = ir.WalkStmts(comp.Stmts, func(s ir.Stmt) error {
 		if p, ok := s.(*ir.ContextProvider); ok {
@@ -767,25 +760,25 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	self.SelfOf = hc
 }
 
-// checkDrawsNothing refuses a node in the body of a class component whose kind
-// draws nothing, with no composition to run its effects over the class's
-// lifecycle. What is refused is a node and a block of them; its vars and funcs
-// are process state, and a comment or a disabled node is none. subject starts
-// the message ("a service component"), kind is what draws nothing ("a service").
-func (c *checker) checkDrawsNothing(comp *ir.Component, subject, kind string) {
-	if comp.AST == nil {
-		return
-	}
-	i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
-		switch stmt.(type) {
-		case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
-			return true
+// checkDrawsNothing refuses a node that draws in the body of a class component
+// whose kind draws nothing, with no composition to run its effects over the
+// class's lifecycle: a service or an application. A node that only says what
+// the app is built with or declares (ir.DeclaresOnly) draws nothing, and its
+// vars and funcs are process state. It runs once every body is checked, since
+// what a component holds is known only then.
+func (c *checker) checkDrawsNothing(pkg *ir.Package) {
+	for _, comp := range pkg.Components {
+		hc := comp.HostClass
+		if hc == nil || hc.Kind == "activity" {
+			continue
 		}
-		return false
-	})
-	if i >= 0 {
-		name := strings.TrimPrefix(strings.TrimPrefix(kind, "a "), "an ")
-		c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(%s)]: %s's body is empty; %s draws nothing", name, subject, kind)
+		kind := map[string]string{"service": "a service", "receiver": "a receiver", "application": "an application"}[hc.Kind]
+		for _, s := range comp.Stmts {
+			if !ir.DeclaresOnly(pkg, []ir.Stmt{s}) {
+				c.error(ir.StmtPos(s), "#[android.component(%s)]: %s draws nothing, so its component holds only what the app declares: a manifest node, an android.library, or a component of those", hc.Kind, kind)
+				break
+			}
+		}
 	}
 }
 

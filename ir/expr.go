@@ -628,7 +628,12 @@ func (x *Closure) ExprType() *Type    { return x.Type }
 // This mirrors the optimizer's isConstExpr but without evalCtx: loop vars and
 // native-import purity are not considered const here, since those determinations
 // belong to later phases. Suitable for check-time assertions like const(expr).
-func IsConst(e Expr) bool {
+func IsConst(e Expr) bool { return IsConstIn(e, nil) }
+
+// IsConstIn is IsConst where loop says which loop variables are constants too:
+// the caller's to say, as one is a constant only to what reads the loop an
+// iteration at a time. A nil loop says none is.
+func IsConstIn(e Expr, loop func(*LoopVar) bool) bool {
 	if e == nil {
 		return false
 	}
@@ -659,28 +664,31 @@ func IsConst(e Expr) bool {
 		if p, ok := x.Sym.Raw.(*Param); ok && p.Const {
 			return true
 		}
+		if v, ok := x.Sym.Raw.(*LoopVar); ok && loop != nil {
+			return loop(v)
+		}
 		return false
 	case *Binary:
-		return IsConst(x.Left) && IsConst(x.Right)
+		return IsConstIn(x.Left, loop) && IsConstIn(x.Right, loop)
 	case *Unary:
 		// Reference operations (&x, *p) are never const: storage may be
 		// mutated through aliases, and `&` of a literal is not legal.
 		if x.Op == ast.UnaryAddr || x.Op == ast.UnaryDeref {
 			return false
 		}
-		return IsConst(x.Operand)
+		return IsConstIn(x.Operand, loop)
 	case *Ternary:
-		return IsConst(x.Cond) && IsConst(x.Then) && IsConst(x.Else)
+		return IsConstIn(x.Cond, loop) && IsConstIn(x.Then, loop) && IsConstIn(x.Else, loop)
 	case *MatchExpr:
-		if x.Subject != nil && !IsConst(x.Subject) {
+		if x.Subject != nil && !IsConstIn(x.Subject, loop) {
 			return false
 		}
 		for _, arm := range x.Arms {
-			if !IsConst(arm.Value) {
+			if !IsConstIn(arm.Value, loop) {
 				return false
 			}
 			for _, p := range arm.Patterns {
-				if !IsConst(p) {
+				if !IsConstIn(p, loop) {
 					return false
 				}
 			}
@@ -688,11 +696,11 @@ func IsConst(e Expr) bool {
 		return true
 	case *Call:
 		for _, a := range x.Args {
-			if !IsConst(a.Value) {
+			if !IsConstIn(a.Value, loop) {
 				return false
 			}
 		}
-		if x.Receiver != nil && !IsConst(x.Receiver) {
+		if x.Receiver != nil && !IsConstIn(x.Receiver, loop) {
 			return false
 		}
 		// Declared, not inferred: a call is a compile-time value because the
@@ -700,29 +708,36 @@ func IsConst(e Expr) bool {
 		// Purity drives the optimizer and promises nothing.
 		return x.Func.Raw != nil && x.Func.Raw.Const
 	case *Conversion:
-		return IsConst(x.Operand)
+		return IsConstIn(x.Operand, loop)
 	case *CConvert:
-		return IsConst(x.Operand)
+		return IsConstIn(x.Operand, loop)
 	case *Select:
-		return IsConst(x.Operand)
+		return IsConstIn(x.Operand, loop)
 	case *Index:
-		return IsConst(x.Operand) && IsConst(x.Idx)
+		return IsConstIn(x.Operand, loop) && IsConstIn(x.Idx, loop)
 	case *ListLit:
 		for _, el := range x.Elems {
-			if !IsConst(el) {
+			if !IsConstIn(el, loop) {
+				return false
+			}
+		}
+		return true
+	case *MapLitIR:
+		for _, en := range x.Entries {
+			if !IsConstIn(en.Key, loop) || !IsConstIn(en.Value, loop) {
 				return false
 			}
 		}
 		return true
 	case *StructLit:
 		for _, f := range x.Fields {
-			if !IsConst(f.Value) {
+			if !IsConstIn(f.Value, loop) {
 				return false
 			}
 		}
 		return true
 	case *Spread:
-		return IsConst(x.Operand)
+		return IsConstIn(x.Operand, loop)
 	}
 	return false
 }

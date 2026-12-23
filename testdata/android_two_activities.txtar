@@ -29,6 +29,7 @@ targets android
 
 -- app.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
@@ -50,15 +51,15 @@ component page ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
-#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+#[android.component(activity)]
 component player(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
@@ -66,6 +67,7 @@ component player(surfaces ...component ui.surface) ui.surface {
     #[kt.override("onResume")]
     func resumed() {}
 
+    manifest.self(supportsPictureInPicture=true, launchMode="singleTask")
     surfaces
 }
 

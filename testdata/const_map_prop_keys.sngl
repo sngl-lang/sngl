@@ -1,0 +1,37 @@
+// A const map keyed by an int, a bool or an enum keeps its entries' order and
+// its keys' type where it is folded into a const prop.
+import . "sngl:test"
+import ui "sngl:ui"
+
+enum tone { warm, cold }
+
+const names map[int, string] = {2="two", 10="ten", 1="one"}
+const tones map[tone, string] = {tone.warm="red", tone.cold="blue"}
+const words map[bool, string] = {true="yes", false="no"}
+
+const component named(names const map[int, string], tones const map[tone, string], words const map[bool, string], key int, hue tone, on bool) ui.node {
+    ui.text(value="{names[key]} {tones[hue]} {words[on]}")
+}
+
+component page ui.node {
+    var key = 1
+    var hue = tone.cold
+    ui.vbox {
+        named(names=names, tones=tones, words=words, key=key, hue=hue, on=key == 2)
+        ui.text #shown(value="{names[key]} {tones[hue]}")
+        ui.button #next(text="next", @click {
+            key = 2
+            hue = tone.warm
+        })
+    }
+}
+
+func testKeysKeepTheirType(t Test, c page) {
+    t.assert(c.shown.value == "one blue")
+    c.next.click()
+    t.assert(c.shown.value == "two red")
+}
+
+ui.app {
+    page()
+}

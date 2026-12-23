@@ -297,7 +297,8 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 
 // holdInActivity puts what host holds inside the activity its platform's
 // package declares -- the component marked `#[android.component(activity)]`,
-// found by the mark -- unless something it holds is an activity of the
+// found by the mark -- with the node that makes it the launcher's
+// (`#[android.launches]`), unless something it holds is an activity of the
 // program's own; then a surface it holds beside them, holding none, is an
 // error, since only an activity shows one. Every android app has an
 // activity: `ui.app`'s override writes the lib's, and a program writing
@@ -335,7 +336,12 @@ func (c *checker) holdInActivity(host *ir.NodeInst) {
 		return
 	}
 	act := hc.Pkg.Components[i]
-	host.Children = []ir.Stmt{&ir.NodeInst{Name: act.Name, Component: ir.RefTo(act), Children: host.Children, Site: host.AST}}
+	held := host.Children
+	if i := slices.IndexFunc(hc.Pkg.Components, func(comp *ir.Component) bool { return comp.Launches }); i >= 0 {
+		launcher := hc.Pkg.Components[i]
+		held = append([]ir.Stmt{&ir.NodeInst{Name: launcher.Name, Component: ir.RefTo(launcher), Site: host.AST}}, held...)
+	}
+	host.Children = []ir.Stmt{&ir.NodeInst{Name: act.Name, Component: ir.RefTo(act), Children: held, Site: host.AST}}
 }
 
 // holdApplication puts the application its platform's package declares --

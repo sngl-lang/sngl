@@ -67,8 +67,10 @@ func checkIntents(pkg *ir.Package, classes []hostClass, cfg Config) error {
 		if !cfg.Main {
 			return ir.Decline("android", "android.intent(%s): a sources-only build's activities are the host's classes; start it from the host", name)
 		}
-		if !slices.ContainsFunc(classes, func(hc hostClass) bool { return hc.Decl.Component == comp.HostClass.Component }) {
-			return ir.Decline("android", "android.intent(%s): the activity %s is not rendered in this app; render it in android.app beside the others", name, comp.Name)
+		if !slices.ContainsFunc(classes, func(hc hostClass) bool {
+			return hc.Decl.Component == comp.HostClass.Component && hc.Decl.Name == comp.HostClass.Name
+		}) {
+			return ir.Decline("android", "android.intent(%s): the activity %s is not rendered in this app; render it in android.app beside the others", name, comp.HostClass.Component)
 		}
 		return nil
 	})

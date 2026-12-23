@@ -19,11 +19,12 @@ import (
 
 // constArg is one argument bound to a const parameter or prop: where it was
 // written, what it checked to, and the parameter it was bound to, spelled for
-// the diagnostic.
+// the diagnostic. comp is the component whose prop it is, nil for a func's.
 type constArg struct {
 	pos   ast.Pos
 	value ir.Expr
 	what  string
+	comp  *ir.Component
 }
 
 // deferConstArg records an argument bound to a const parameter.
@@ -39,8 +40,24 @@ func (c *checker) deferConstArg(pos ast.Pos, value ir.Expr, what string) {
 // that report it.
 func (c *checker) deferConstProp(pos ast.Pos, value ir.Expr, comp *ir.Component, name string) {
 	if p := comp.PropNamed(name); p != nil && p.Const {
-		c.deferConstArg(pos, value, constPropLabel(name, comp))
+		if value != nil {
+			c.constArgs = append(c.constArgs, constArg{pos: pos, value: value, what: constPropLabel(name, comp), comp: comp})
+		}
 	}
+}
+
+// loopConst is the test of a loop variable in an argument for comp's const
+// prop. One over a constant is a constant to a component that only declares
+// (ir.DeclaresOnly): the build reads such a loop an iteration at a time
+// (ir.NoteReachedMarks), and nothing is generated for it. Any other component
+// is generated once for every iteration, so its const prop has no one value.
+func (c *checker) loopConst(comp *ir.Component) func(*ir.LoopVar) bool {
+	if comp == nil || comp.ManifestTag == "" && (len(comp.Stmts) == 0 || comp.HostClass != nil || !ir.DeclaresOnly(c.pkg, comp.Stmts)) {
+		return nil
+	}
+	var loop func(*ir.LoopVar) bool
+	loop = func(v *ir.LoopVar) bool { return ir.IsConstIn(c.loopIter[v], loop) }
+	return loop
 }
 
 // runConstArgChecks judges every argument deferConstArg recorded. A component
@@ -58,10 +75,11 @@ func (c *checker) runConstArgChecksFrom(mark int) {
 	}
 	seen := map[string]bool{}
 	for _, a := range c.constArgs[mark:] {
-		if ir.IsConst(a.value) {
+		loop := c.loopConst(a.comp)
+		if ir.IsConstIn(a.value, loop) {
 			continue
 		}
-		msg := fmt.Sprintf("%s is const: %s", a.what, nonConstReason(a.value))
+		msg := fmt.Sprintf("%s is const: %s", a.what, nonConstReason(a.value, loop))
 		key := a.pos.String() + msg
 		if seen[key] {
 			continue
@@ -101,16 +119,16 @@ func constPropLabel(name string, comp *ir.Component) string {
 // nonConstReason names the first thing in e that keeps it from being a
 // compile-time value, for the diagnostic: the var it reads, the parameter that
 // is not const, the call to a function that is not. It walks the same shape
-// ir.IsConst does and stops where IsConst would say no.
-func nonConstReason(e ir.Expr) string {
-	if r := findNonConst(e); r != "" {
+// ir.IsConstIn does and stops where it would say no.
+func nonConstReason(e ir.Expr, loop func(*ir.LoopVar) bool) string {
+	if r := findNonConst(e, loop); r != "" {
 		return r
 	}
 	return "the value is not a constant expression"
 }
 
-func findNonConst(e ir.Expr) string {
-	if e == nil || ir.IsConst(e) {
+func findNonConst(e ir.Expr, loop func(*ir.LoopVar) bool) string {
+	if e == nil || ir.IsConstIn(e, loop) {
 		return ""
 	}
 	switch x := e.(type) {
@@ -125,27 +143,27 @@ func findNonConst(e ir.Expr) string {
 		}
 		return strconv.Quote(x.Name) + " is not a constant"
 	case *ir.Binary:
-		return firstNonConst(x.Left, x.Right)
+		return firstNonConst(loop, x.Left, x.Right)
 	case *ir.Unary:
 		if x.Op == ast.UnaryAddr || x.Op == ast.UnaryDeref {
 			return "a reference is never a constant"
 		}
-		return findNonConst(x.Operand)
+		return findNonConst(x.Operand, loop)
 	case *ir.Ternary:
-		return firstNonConst(x.Cond, x.Then, x.Else)
+		return firstNonConst(loop, x.Cond, x.Then, x.Else)
 	case *ir.MatchExpr:
 		parts := []ir.Expr{x.Subject}
 		for _, arm := range x.Arms {
 			parts = append(append(parts, arm.Patterns...), arm.Value)
 		}
-		return firstNonConst(parts...)
+		return firstNonConst(loop, parts...)
 	case *ir.Call:
 		for _, a := range x.Args {
-			if r := findNonConst(a.Value); r != "" {
+			if r := findNonConst(a.Value, loop); r != "" {
 				return r
 			}
 		}
-		if r := findNonConst(x.Receiver); r != "" {
+		if r := findNonConst(x.Receiver, loop); r != "" {
 			return r
 		}
 		if x.Func.Raw != nil {
@@ -153,30 +171,36 @@ func findNonConst(e ir.Expr) string {
 		}
 		return "the call is not to a const func"
 	case *ir.Conversion:
-		return findNonConst(x.Operand)
+		return findNonConst(x.Operand, loop)
 	case *ir.Select:
-		return findNonConst(x.Operand)
+		return findNonConst(x.Operand, loop)
 	case *ir.Index:
-		return firstNonConst(x.Operand, x.Idx)
+		return firstNonConst(loop, x.Operand, x.Idx)
 	case *ir.ListLit:
-		return firstNonConst(x.Elems...)
+		return firstNonConst(loop, x.Elems...)
+	case *ir.MapLitIR:
+		for _, en := range x.Entries {
+			if r := firstNonConst(loop, en.Key, en.Value); r != "" {
+				return r
+			}
+		}
 	case *ir.StructLit:
 		for _, f := range x.Fields {
-			if r := findNonConst(f.Value); r != "" {
+			if r := findNonConst(f.Value, loop); r != "" {
 				return r
 			}
 		}
 	case *ir.Spread:
-		return findNonConst(x.Operand)
+		return findNonConst(x.Operand, loop)
 	case *ir.Closure:
 		return "a closure is never a constant"
 	}
 	return ""
 }
 
-func firstNonConst(es ...ir.Expr) string {
+func firstNonConst(loop func(*ir.LoopVar) bool, es ...ir.Expr) string {
 	for _, e := range es {
-		if r := findNonConst(e); r != "" {
+		if r := findNonConst(e, loop); r != "" {
 			return r
 		}
 	}

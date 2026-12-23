@@ -4742,9 +4742,16 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		// readonly[T] is the checker's: every read and write of the variables
 		// has been checked, so nothing after the check meets one.
 		for _, lv := range []*ir.LoopVar{keySym, valueSym} {
-			if lv != nil && lv.Type.IsReadonly() {
+			if lv == nil {
+				continue
+			}
+			if lv.Type.IsReadonly() {
 				lv.Type = lv.Type.Elems[0]
 			}
+			if c.loopIter == nil {
+				c.loopIter = map[*ir.LoopVar]ir.Expr{}
+			}
+			c.loopIter[lv] = iterExpr
 		}
 		loop := &ir.For{AST: x, Key: x.Key, Value: x.Value, KeySym: keySym, ValueSym: valueSym, Iter: iterExpr, ElemType: elemType, Body: body, Else: elseBody, RefElem: elemRef, Identity: identity}
 		c.checkViewForElse(x.Pos, loop, iter)

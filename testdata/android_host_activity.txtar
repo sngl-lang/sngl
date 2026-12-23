@@ -40,7 +40,6 @@ import ui "sngl:ui"
 func finishing(a android.ComponentActivity) bool
 
 #[android.component(activity)]
-#[android.launcher]
 component host(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self android.ComponentActivity
@@ -59,6 +58,7 @@ component host(surfaces ...component ui.surface) ui.surface {
         }
     }
 
+    android.launcher()
     android.host(self) {
         android.theme {
             surfaces

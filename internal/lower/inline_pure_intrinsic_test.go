@@ -35,6 +35,7 @@ func TestInlinePure_StrictKeepsIntrinsic(t *testing.T) {
 
 	// Unmarked, the same declaration is a wrapper the pass must reject.
 	intrinsic.Intrinsic = ""
+	intrinsic.Bodyless = true
 	if err := lowerInlinePure(pkg, Features{}, Options{}); err == nil {
 		t.Fatal("lowerInlinePure accepted a bodyless unmarked platform component; the mark is what excuses it")
 	}

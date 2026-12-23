@@ -129,7 +129,7 @@ type reader struct {
 // named in full, resolved against the manifest's package. Anything else is
 // left out and noted, and what is left out is a whole declaration, never an
 // attribute or a child of one: an element or an attribute the table has no
-// row for, a tools: marker other than node="merge", ignore and targetApi, a
+// row for or a library's is not read of (a <uses-feature>, <queries>), a tools: marker other than node="merge", ignore and targetApi, a
 // placeholder other than ${applicationId}, and an intent filter with <data>
 // or with more than one category. A <uses-sdk> says nothing an app declares;
 // one asking for an Android above the app's own, or for one that is no
