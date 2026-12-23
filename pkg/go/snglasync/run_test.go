@@ -1,6 +1,9 @@
 package snglasync
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestRunWaitsForTheLoop(t *testing.T) {
 	posts := make(chan func())
@@ -35,5 +38,61 @@ func TestRunFromTheLoop(t *testing.T) {
 	Run(func(func()) { t.Error("posted from the loop") }, func() { ran = true })
 	if !ran {
 		t.Error("did not run")
+	}
+}
+
+func runFor(life int, f func()) (returned bool, panicked any) {
+	posts, done := make(chan func()), make(chan struct{})
+	go func() {
+		defer close(done)
+		defer func() { panicked = recover() }()
+		RunFor(life, func(f func()) { posts <- f }, f)
+		returned = true
+	}()
+	(<-posts)()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		panic("the goroutine is still running")
+	}
+	return returned, panicked
+}
+
+func fault() {
+	var p *int
+	*p = 1
+}
+
+func TestRunForDropsAFaultOfWhatWasGivenUp(t *testing.T) {
+	life := Begin()
+	if returned, p := runFor(life, fault); returned || p == nil {
+		t.Errorf("a live request's fault: returned %v, panic %v", returned, p)
+	}
+	End(life)
+	if returned, p := runFor(life, fault); returned || p != nil {
+		t.Errorf("an ended one's fault: returned %v, panic %v", returned, p)
+	}
+	if returned, p := runFor(life, func() { panic("raised") }); returned || p != "raised" {
+		t.Errorf("an ended one's raise: returned %v, panic %v", returned, p)
+	}
+	if returned, p := runFor(life, func() {}); !returned || p != nil {
+		t.Errorf("an ended one that reads nothing gone: returned %v, panic %v", returned, p)
+	}
+}
+
+func TestRunForLeavesAnEarlierTestsRequest(t *testing.T) {
+	defer loop.Store(nil)
+	life := Begin()
+	Loop()
+	if returned, p := runFor(life, func() { t.Error("ran") }); returned || p != nil {
+		t.Errorf("returned %v, panic %v", returned, p)
+	}
+	if returned, _ := runFor(0, func() {}); !returned {
+		t.Error("a request made under forever did not go on")
+	}
+	now := Begin()
+	defer End(now)
+	if returned, _ := runFor(now, func() {}); !returned {
+		t.Error("this test's request did not go on")
 	}
 }

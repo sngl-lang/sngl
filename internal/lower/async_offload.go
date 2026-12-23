@@ -743,6 +743,7 @@ type offloadState struct {
 	onlyOff   map[*ir.Func]bool
 	ranOnLoop map[*ir.Func]bool
 	returns   *ir.Type
+	life      *ir.Param
 
 	workOnLoop bool
 	props      map[*ir.Param]bool

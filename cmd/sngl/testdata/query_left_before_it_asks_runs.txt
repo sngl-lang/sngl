@@ -1,0 +1,197 @@
+# A query whose page goes away before its fetch has read what it asks about: in
+# the handler that opened the page, and at the end of a test. The fetch reads
+# through the page's own guard, `about != null`, which no longer holds.
+
+sngl test --platform=none app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=fyne app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=gtk4 app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=android app.sngl
+stdout 'ok +4 tests, 0 failures'
+
+-- app.sngl --
+import async "sngl:async"
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct aboutInfo {
+    name string
+}
+
+func lookup(k string, life async.Lifetime) async.Result[string] {
+    match var r = http.get(url="http://127.0.0.1:1/{k}", life=life) {
+        failed { return {failed=r} }
+        ok { return {ok=k} }
+    }
+}
+
+component cached(key string, fetch func(async.Lifetime) async.Result[string]) ui.node {
+    if key != "q" {
+        async.query(on=key, fetch=func(k string, life async.Lifetime) => fetch(life))
+    }
+}
+
+component asking(name string) ui.node {
+    if name != "z" {
+        cached(key="k/{name}", fetch=func(life async.Lifetime) => lookup(name, life))
+    }
+}
+
+component main ui.node {
+    var about option[aboutInfo] = null
+    var n = 0
+    ui.vbox {
+        ui.button #both(text="both", @click {
+            about = aboutInfo{name="a"}
+            about = null
+        })
+        ui.button #open(text="open", @click { about = aboutInfo{name="b"} })
+        ui.button #close(text="close", @click { about = null })
+        ui.button #bump(text="bump", @click { n += 1 })
+        if about != null {
+            asking(name=about.name)
+        }
+        ui.text(value="{n}")
+    }
+}
+
+func testBoth(t test.Test, c main) {
+    c.both.click()
+    t.wait(func() => c.n == 9, 300)
+    c.bump.click()
+    t.assert(c.n == 1)
+}
+
+func testOpenedThenClosed(t test.Test, c main) {
+    c.open.click()
+    c.close.click()
+    t.wait(func() => c.n == 9, 300)
+    c.bump.click()
+    t.assert(c.n == 1)
+}
+
+func testLeavesOneAsking(t test.Test, c main) {
+    c.open.click()
+}
+
+func testNext(t test.Test, c main) {
+    t.wait(func() => c.n == 9, 300)
+    t.assert(c.about == null)
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:cabd51a786d5bd691d8ffb289a1c69d4
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:8ddcb686a37993fb1c6820df4e8c7468
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:66a078c91b5276cc601967ce41cfc38a
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:c3786d5a9688dd21e2868b6157d95578
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:f6c6bf86ff1dfc0d521999cd8704ad31
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}

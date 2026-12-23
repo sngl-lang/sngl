@@ -118,6 +118,16 @@ func IsTestType(t *Type) bool {
 	return ok && sd.Name == "Test" && sd.PkgPath() == "sngl:test"
 }
 
+// IsLifetime reports whether t is sngl:async's Lifetime, which a request is
+// handed.
+func IsLifetime(pkg *Package, t *Type) bool {
+	if t == nil || t.Kind != TypeStruct {
+		return false
+	}
+	sd, ok := t.Decl.In(pkg).(*StructDef)
+	return ok && sd.Name == "Lifetime" && sd.PkgPath() == "sngl:async"
+}
+
 // TakesTest reports whether fn, not itself a test, takes a test's Test: a
 // helper a test hands it to, which asserts and waits through it as the test
 // does, and is written with the tests.
