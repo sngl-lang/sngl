@@ -23,7 +23,7 @@ import (
 
 // command is one handler a target's node holds.
 type command struct {
-	handler *ir.EventHandler
+	handler *ir.Func
 	node    *ir.Component
 	pkg     *ir.Package
 }
@@ -57,14 +57,14 @@ func targetNode(uri string, tier ir.BuiltinKind) (*command, error) {
 
 // commandIn is the handler of the command of the given kind a node's body
 // holds.
-func commandIn(pkg *ir.Package, stmts []ir.Stmt, kind ir.BuiltinKind) *ir.EventHandler {
+func commandIn(pkg *ir.Package, stmts []ir.Stmt, kind ir.BuiltinKind) *ir.Func {
 	for _, st := range stmts {
 		ni, ok := st.(*ir.NodeInst)
 		if !ok || ni.Component.In(pkg) == nil || ni.Component.In(pkg).Builtin != kind {
 			continue
 		}
-		for i := range ni.Handlers {
-			return &ni.Handlers[i]
+		for h := range ni.Handlers() {
+			return h.Func()
 		}
 	}
 	return nil
@@ -95,7 +95,7 @@ func RunCommand(t Target, kind ir.BuiltinKind, args ...any) error {
 	if err != nil {
 		return err
 	}
-	fn := c.handler.Func
+	fn := c.handler
 	if len(args) > len(fn.Params) {
 		args = args[:len(fn.Params)]
 	}

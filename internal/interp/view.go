@@ -749,7 +749,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 			Component: inst.Component.Raw,
 			Expanded:  len(inst.Component.Raw.Stmts) > 0,
 		}
-		node.Props, node.PropOrder = evalProps(env, inst.Props)
+		node.Props, node.PropOrder = evalProps(env, inst)
 		node.Handlers = handlersOf(inst)
 		m.add(node)
 
@@ -820,7 +820,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		Env:  env,
 		Inst: inst,
 	}
-	node.Props, node.PropOrder = evalProps(env, inst.Props)
+	node.Props, node.PropOrder = evalProps(env, inst)
 	node.Handlers = handlersOf(inst)
 	m.add(node)
 	m.bindHandle(env, inst, node)
@@ -1116,12 +1116,9 @@ func iterationID(base string, seen map[string]int) string {
 
 // handlersOf collects a node's declared events in declaration order.
 func handlersOf(inst *ir.NodeInst) []Handler {
-	if len(inst.Handlers) == 0 {
-		return nil
-	}
-	out := make([]Handler, 0, len(inst.Handlers))
-	for _, h := range inst.Handlers {
-		out = append(out, Handler{Name: h.Name, Body: h.Func})
+	var out []Handler
+	for h := range inst.Handlers() {
+		out = append(out, Handler{Name: h.Name, Body: h.Func()})
 	}
 	return out
 }
@@ -1135,7 +1132,7 @@ func handlersOf(inst *ir.NodeInst) []Handler {
 // body declares, `title=pages.current.title`, which are bound only once the
 // body is mounted.
 func latePropsOf(env *Env, inst *ir.NodeInst, node *Node) {
-	for _, p := range inst.Props {
+	for p := range inst.ValueProps() {
 		if p.Name == "" {
 			continue
 		}
@@ -1149,10 +1146,10 @@ func latePropsOf(env *Env, inst *ir.NodeInst, node *Node) {
 	}
 }
 
-func evalProps(env *Env, props []ir.Arg) (map[string]any, []string) {
-	out := make(map[string]any, len(props))
+func evalProps(env *Env, inst *ir.NodeInst) (map[string]any, []string) {
+	out := make(map[string]any, len(inst.Props))
 	var order []string
-	for _, p := range props {
+	for p := range inst.ValueProps() {
 		if p.Name == "" {
 			continue
 		}

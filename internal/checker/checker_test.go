@@ -1112,12 +1112,13 @@ component main node {
 	if !ok {
 		t.Fatalf("Body[1]: want *NodeInst, got %T", main.Stmts[1])
 	}
-	if len(btn.Handlers) != 1 || btn.Handlers[0].Func == nil {
-		t.Fatalf("Body[1]: want one resolved handler, got %#v", btn.Handlers)
+	handlers := slices.Collect(btn.Handlers())
+	if len(handlers) != 1 {
+		t.Fatalf("Body[1]: want one resolved handler, got %#v", handlers)
 	}
-	cs, ok := btn.Handlers[0].Func.Block[0].(*ir.CallStmt)
+	cs, ok := handlers[0].Func().Block[0].(*ir.CallStmt)
 	if !ok {
-		t.Fatalf("handler[0]: want *CallStmt, got %T", btn.Handlers[0].Func.Block[0])
+		t.Fatalf("handler[0]: want *CallStmt, got %T", handlers[0].Func().Block[0])
 	}
 	if cs.Call == nil {
 		t.Error("CallStmt.Call is nil, want resolved call")

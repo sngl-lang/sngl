@@ -112,11 +112,8 @@ func stmtsUseErrorHandling(stmts []ir.Stmt) bool {
 				return true
 			}
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				if x.Handlers[i].CanError {
-					return true
-				}
-				if x.Handlers[i].Func != nil && stmtsUseErrorHandling(x.Handlers[i].Func.Block) {
+			for h := range x.Handlers() {
+				if stmtsUseErrorHandling(h.Func().Block) {
 					return true
 				}
 			}

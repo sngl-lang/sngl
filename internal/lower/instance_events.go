@@ -184,8 +184,8 @@ func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 	})
 }
 
-// handlersToProps moves the handlers an instantiation wrote for the
-// component's events into its props, as the lambdas they now are.
+// handlersToProps makes the handlers an instantiation wrote for the
+// component's events the values of the props those events now are.
 //
 // The handler's own Func is reused rather than copied: it is the block the
 // program wrote, and it is about to be the body of the lambda the render hands
@@ -198,25 +198,21 @@ func handlersToProps(pkg *ir.Package, n *ir.NodeInst, byName map[string]*ir.Para
 			declared[e.Name] = true
 		}
 	}
-	kept := n.Handlers[:0]
-	for i := range n.Handlers {
-		h := n.Handlers[i]
-		if h.Func == nil || !declared[h.Name] {
-			kept = append(kept, h)
+	var rest, given []ir.Arg
+	for _, h := range n.Props {
+		if !h.Event || !declared[h.Name] {
+			rest = append(rest, h)
 			continue
 		}
 		want := eventParams(eventNamed(n.Component.In(pkg), h.Name))
-		padParams(h.Func, want)
-		name := h.Name
+		padParams(h.Func(), want)
 		if sym := byName[h.Name]; sym != nil {
-			name = sym.Name
+			h.Name = sym.Name
 		}
-		n.Props = append(n.Props, ir.Arg{
-			Name:  name,
-			Value: &ir.Lambda{Type: ir.FuncOf(want, nil), Func: h.Func},
-		})
+		h.Event, h.Value = false, &ir.Lambda{Type: ir.FuncOf(want, nil), Func: h.Func()}
+		given = append(given, h)
 	}
-	n.Handlers = kept
+	n.Props = append(rest, given...)
 }
 
 // forEachInstanceNode visits every component instantiation in the package,

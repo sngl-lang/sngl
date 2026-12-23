@@ -46,9 +46,9 @@ func firstClickHandlerBlock(stmts []ir.Stmt) []ir.Stmt {
 	for _, s := range stmts {
 		switch x := s.(type) {
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				if x.Handlers[i].Name == "click" && x.Handlers[i].Func != nil {
-					return x.Handlers[i].Func.Block
+			for h := range x.Handlers() {
+				if h.Name == "click" {
+					return h.Func().Block
 				}
 			}
 			if b := firstClickHandlerBlock(x.Children); b != nil {

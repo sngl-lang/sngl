@@ -479,7 +479,7 @@ type Env struct {
 	// the pair into a flag and a conditional. `sngl test` on the `none`
 	// platform runs the checked IR without lowering, the same reason the
 	// interpreter honors For.Else itself, so it answers the question here.
-	caught map[*ir.EventHandler]bool
+	caught map[*ir.Func]bool
 	// inst is the instantiation this component scope was entered through, or
 	// nil at the root and for the children-less call form. It is what an emit
 	// needs: the handlers a call site supplied are written there, and the scope
@@ -1392,12 +1392,12 @@ func (env *Env) findVarOwner(sym ir.Symbol) *Env {
 // registerBoundary notes that a boundary with a fallback renders in this
 // scope, so a raise reaching its handler has somewhere to record that it did.
 // Idempotent: a re-render must not forget that the boundary already caught.
-func (env *Env) registerBoundary(h *ir.EventHandler) {
+func (env *Env) registerBoundary(h *ir.Func) {
 	if h == nil {
 		return
 	}
 	if env.caught == nil {
-		env.caught = map[*ir.EventHandler]bool{}
+		env.caught = map[*ir.Func]bool{}
 	}
 	if _, ok := env.caught[h]; !ok {
 		env.caught[h] = false
@@ -1406,7 +1406,7 @@ func (env *Env) registerBoundary(h *ir.EventHandler) {
 
 // markCaught records that h's boundary caught, in the scope that rendered it.
 // The raise runs in that scope or one nested inside it, so the walk is up.
-func (env *Env) markCaught(h *ir.EventHandler) {
+func (env *Env) markCaught(h *ir.Func) {
 	if h == nil {
 		return
 	}
@@ -1419,7 +1419,7 @@ func (env *Env) markCaught(h *ir.EventHandler) {
 }
 
 // hasCaught reports whether h's boundary has caught in this scope.
-func (env *Env) hasCaught(h *ir.EventHandler) bool {
+func (env *Env) hasCaught(h *ir.Func) bool {
 	for e := env; e != nil; e = e.parent {
 		if v, ok := e.caught[h]; ok {
 			return v

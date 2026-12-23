@@ -58,7 +58,7 @@ func (r *renderCheck) stmt(s ir.Stmt, at ast.Pos) {
 		if sp := stmtPos(n.AST); sp != nil {
 			at = *sp
 		}
-		for _, a := range n.Props {
+		for a := range n.ValueProps() {
 			if r.skipConstProps && propDeclaredConst(n.Component.Raw, a.Name) {
 				continue
 			}

@@ -65,7 +65,7 @@ type (
 // already, so an expression means what it says wherever a runner puts it.
 type codeTable struct {
 	exprs    []ir.Expr
-	handlers []*ir.EventHandler
+	handlers []*ir.Func
 	decls    []*ir.Component
 	// loops are the `for`s the tree's loops were written as, for the
 	// variables they bind.
@@ -77,7 +77,7 @@ func (t *codeTable) expr(e ir.Expr) exprRef {
 	return exprRef(len(t.exprs) - 1)
 }
 
-func (t *codeTable) handler(h *ir.EventHandler) handlerRef {
+func (t *codeTable) handler(h *ir.Func) handlerRef {
 	t.handlers = append(t.handlers, h)
 	return handlerRef(len(t.handlers) - 1)
 }
@@ -97,7 +97,7 @@ func (t *codeTable) loop(f *ir.For) loopRef {
 
 // codeMode reports whether a family override's gen.emit generates code.
 func codeMode(emit *ir.NodeInst) bool {
-	return argNamed(emit.Props, ir.GenEmitRender) != nil
+	return argNamed(emit, ir.GenEmitRender) != nil
 }
 
 // codeWalker reads a host's content for a family generated as code.
@@ -203,16 +203,15 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 		}
 		m := &codeMember{decl: w.table.decl(comp), props: map[string]exprRef{}, events: map[string]handlerRef{}}
 		for p := range comp.ValueProps() {
-			switch arg := argNamed(ni.Props, p.Name); {
+			switch arg := argNamed(ni, p.Name); {
 			case arg != nil:
 				m.props[p.Name] = w.table.expr(w.subst(arg))
 			case p.Default != nil:
 				m.props[p.Name] = w.table.expr(ir.CloneExprSharingDecls(p.Default))
 			}
 		}
-		for i := range ni.Handlers {
-			h := w.substHandler(&ni.Handlers[i])
-			m.events[h.Name] = w.table.handler(h)
+		for h := range ni.Handlers() {
+			m.events[h.Name] = w.table.handler(w.substHandler(h.Func()))
 		}
 		return []codeStmt{{at: at, member: m}}, nil
 	}
@@ -220,7 +219,7 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 		return nil, posErr(at, "the %s family emits for %s, and %s says nothing about what it contributes: give it an override whose body is a gen.node, or a body of its own",
 			comp.Family.In(w.pkg).Name, describe(w.t), comp.Name)
 	}
-	if len(ni.Handlers) > 0 {
+	if ni.HasHandlers() {
 		return nil, posErr(at, "%s composes the members its body renders, and a handler written on it reaches none of them", comp.Name)
 	}
 	if slices.Contains(w.composing, comp) {
@@ -229,7 +228,7 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 	frame := map[ir.Symbol]ir.Expr{}
 	for p := range comp.ValueProps() {
 		var e ir.Expr
-		switch arg := argNamed(ni.Props, p.Name); {
+		switch arg := argNamed(ni, p.Name); {
 		case arg != nil:
 			e = w.subst(arg)
 		case p.Default != nil:
@@ -265,15 +264,13 @@ func (w *codeWalker) lookup(sym ir.Symbol) (ir.Expr, bool) {
 	return nil, false
 }
 
-func (w *codeWalker) substHandler(h *ir.EventHandler) *ir.EventHandler {
-	if len(w.binds) == 0 || h.Func == nil {
+func (w *codeWalker) substHandler(h *ir.Func) *ir.Func {
+	if len(w.binds) == 0 || h == nil {
 		return h
 	}
-	fn := *h.Func
-	fn.Block = substituteStmts(w.pkg, h.Func.Block, w.lookup)
-	cp := *h
-	cp.Func = &fn
-	return &cp
+	fn := *h
+	fn.Block = substituteStmts(w.pkg, h.Block, w.lookup)
+	return &fn
 }
 
 // substitute copies e, replacing each identifier whose symbol bind answers
@@ -312,7 +309,7 @@ func rewriteIdents(pkg *ir.Package, root []ir.Stmt, bind func(ir.Symbol) (ir.Exp
 func runSNGL(pkg *ir.Package, h *codeHost, t Target) (ir.Stmt, error) {
 	// The members are whatever `render` takes a list of: the one thing the
 	// override wrote that says what T is.
-	render := argNamed(h.emit.Props, ir.GenEmitRender)
+	render := argNamed(h.emit, ir.GenEmitRender)
 	rt := render.ExprType()
 	if rt == nil || rt.Kind != ir.TypeFunc || rt.Sig == nil || len(rt.Sig.Params) != 1 {
 		return nil, posErr(nodePos(h.emit), "gen.emit's render takes the list of members")
@@ -353,7 +350,7 @@ func runSNGL(pkg *ir.Package, h *codeHost, t Target) (ir.Stmt, error) {
 	}
 
 	inst := ir.CloneStmtsSharingDecls([]ir.Stmt{h.emit})[0].(*ir.NodeInst)
-	inst.Props = append(slices.DeleteFunc(inst.Props, func(a ir.Arg) bool { return a.Name == ir.GenEmitMembers }), ir.Arg{
+	inst.Props = append(slices.DeleteFunc(inst.Props, func(a ir.Arg) bool { return !a.Event && a.Name == ir.GenEmitMembers }), ir.Arg{
 		Name:  ir.GenEmitMembers,
 		Value: &ir.Ident{Name: fn.Name, Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Sym: ir.SymRef(fn)},
 	})
@@ -419,7 +416,7 @@ func (r *snglRunner) member(at ast.Pos, m *codeMember) (ir.Stmt, error) {
 	comp := r.table.decls[m.decl]
 	body, _ := override(comp, r.t)
 	node := soleGenNode(r.pkg, body.Body, ir.BuiltinGenNode)
-	value := argNamed(node.Props, ir.GenNodeValue)
+	value := argNamed(node, ir.GenNodeValue)
 	if value == nil {
 		return nil, posErr(at, "the %s family generates code for %s, and %s's gen.node gives no value to contribute", r.family.Name, describe(r.t), comp.Name)
 	}
@@ -464,8 +461,8 @@ func (r *snglRunner) emits(stmts []ir.Stmt, m *codeMember) []ir.Stmt {
 
 // callHandler is a call of h with the event's arguments: a handler binds them
 // by position and may stop short, so it is handed as many as it names.
-func callHandler(h *ir.EventHandler, args []ir.CallArg) ir.Stmt {
-	fn := h.Func
+func callHandler(h *ir.Func, args []ir.CallArg) ir.Stmt {
+	fn := h
 	n := min(len(fn.Params), len(args))
 	return &ir.CallStmt{Call: &ir.Call{
 		Type:   ir.TypVoid,

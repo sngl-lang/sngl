@@ -137,8 +137,8 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		// A per-call `@error` body is the call's, as a lambda's is the
 		// lambda's: no declaration walk reaches it, so a call in it was one
 		// the inliner never saw.
-		if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-			x.ErrorHandler.Func.Block = foldStmts(x.ErrorHandler.Func.Block, ctx)
+		if x.ErrorHandler != nil {
+			x.ErrorHandler.Block = foldStmts(x.ErrorHandler.Block, ctx)
 		}
 		if operand := identityMap(ctx.pkg, x); operand != nil {
 			return operand
@@ -427,8 +427,8 @@ func foldStmt(s ir.Stmt, ctx *evalCtx) ir.Stmt {
 			for i := range n.Call.Args {
 				n.Call.Args[i].Value = foldCallArg(n.Call, i, ctx)
 			}
-			if n.Call.ErrorHandler != nil && n.Call.ErrorHandler.Func != nil {
-				n.Call.ErrorHandler.Func.Block = foldStmts(n.Call.ErrorHandler.Func.Block, ctx)
+			if n.Call.ErrorHandler != nil {
+				n.Call.ErrorHandler.Block = foldStmts(n.Call.ErrorHandler.Block, ctx)
 			}
 			if inlined := inlineCallStmt(n.Call, ctx); inlined != nil {
 				if ctx != nil && n.Call.Func.In(ctx.pkg) != nil {
@@ -469,8 +469,8 @@ func foldStmt(s ir.Stmt, ctx *evalCtx) ir.Stmt {
 		n.Failed = foldStmts(n.Failed, ctx)
 		// The handler is a body like the node handlers beside it: a window's
 		// @error is this one, by its override.
-		if h := n.Handler; h != nil && h.Func != nil {
-			h.Func.Block = foldStmts(h.Func.Block, ctx)
+		if h := n.Handler; h != nil {
+			h.Block = foldStmts(h.Block, ctx)
 		}
 	case *ir.CanvasRedrawStmt:
 		// Canvas redraw stmts carry only NodeInst/Func pointers; no expressions to fold.
@@ -515,11 +515,11 @@ func foldIfStmt(s *ir.If, ctx *evalCtx) ir.Stmt {
 		s.Body = foldStmts(s.Body, ctx)
 		// The handler is the boundary's, which a splice may have left this
 		// the only route to; folding it again where it was reached is a no-op.
-		if h := s.Catch; h.Func != nil {
+		if h := s.Catch; h != nil {
 			if ctx.unroll {
 				s.Catch = ctx.ownHandler(h)
 			} else {
-				h.Func.Block = foldStmts(h.Func.Block, ctx)
+				h.Block = foldStmts(h.Block, ctx)
 			}
 		}
 		s.Finally = foldStmts(s.Finally, ctx)
@@ -553,20 +553,20 @@ func foldNodeInst(n *ir.NodeInst, ctx *evalCtx) ir.Stmt {
 	if n.Start != nil {
 		n.Start = foldExpr(n.Start, ctx)
 	}
-	for i := range n.Props {
+	for p := range n.ValueProps() {
 		// A func-typed prop's lambda is a handler written as an argument, so
 		// its body folds the way a handler's does. foldExpr leaves a lambda
 		// alone — a lambda elsewhere is folded when its enclosing func is —
 		// and this one has no enclosing func to be reached from, so an
 		// unrolled loop would leave its own variable behind in the body.
-		if lam, ok := n.Props[i].Value.(*ir.Lambda); ok && lam.Func != nil {
+		if lam, ok := p.Value.(*ir.Lambda); ok && lam.Func != nil {
 			lam.Func.Block = foldStmts(lam.Func.Block, ctx)
 			continue
 		}
-		n.Props[i].Value = foldPropArg(n, n.Props[i].Name, n.Props[i].Value, ctx)
+		p.Value = foldPropArg(n, p.Name, p.Value, ctx)
 	}
-	for i := range n.Handlers {
-		n.Handlers[i].Func.Block = foldStmts(n.Handlers[i].Func.Block, ctx)
+	for h := range n.Handlers() {
+		h.Func().Block = foldStmts(h.Func().Block, ctx)
 	}
 	// A named slot's population is a body like the children are. Visited by
 	// name because Slots is a map: folding itself does not care, but a pass

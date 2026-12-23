@@ -14,25 +14,22 @@ import (
 // schedule on an owner no walk named compiled and never ran. As a function it
 // is lowered like any other, and the host's entry point is the one caller.
 func installRun(pkg *ir.Package, t Target) {
-	var h *ir.EventHandler
+	var h *ir.Func
 	for _, o := range pkg.Outputs {
 		if o.Lang == t.Lang && o.Platform == t.Platform && o.Run != nil {
-			h = o.Run
+			h, pkg.RunPos = o.Run, o.RunPos
 		}
 	}
-	if h == nil || h.Func == nil {
+	if h == nil {
 		return
 	}
 	fn := &ir.Func{
 		Name:   uniqueFuncName(pkg, "__run"),
-		Params: h.Func.Params,
+		Params: h.Params,
 		Return: ir.TypVoid,
-		Block:  h.Func.Block,
+		Block:  h.Block,
 	}
 	checker.AnalyzeSynthesizedFunc(pkg, nil, fn)
 	pkg.Funcs = append(pkg.Funcs, fn)
 	pkg.Run = fn
-	if h.AST != nil {
-		pkg.RunPos = h.AST.Pos
-	}
 }

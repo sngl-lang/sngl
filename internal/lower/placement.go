@@ -69,9 +69,9 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 	// that only the catch holds: its writes of a node were left unplaced.
 	seen := map[*ir.Func]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if f, ok := n.(*ir.If); ok && f.Catch != nil && f.Catch.Func != nil && !seen[f.Catch.Func] {
-			seen[f.Catch.Func] = true
-			ir.RewriteBlocks(f.Catch.Func, p.block)
+		if f, ok := n.(*ir.If); ok && f.Catch != nil && !seen[f.Catch] {
+			seen[f.Catch] = true
+			ir.RewriteBlocks(f.Catch, p.block)
 		}
 		return nil
 	})

@@ -47,17 +47,15 @@ func rewriteToggleStmts(stmts []ir.Stmt) []ir.Stmt {
 			}
 		case *ir.NodeInst:
 			n.Children = rewriteToggleStmts(n.Children)
-			for j := range n.Handlers {
-				if n.Handlers[j].Func != nil {
-					n.Handlers[j].Func.Block = rewriteToggleStmts(n.Handlers[j].Func.Block)
-				}
+			for h := range n.Handlers() {
+				h.Func().Block = rewriteToggleStmts(h.Func().Block)
 			}
 		case *ir.SlotInst:
 			n.Children = rewriteToggleStmts(n.Children)
 		case *ir.ErrorBoundary:
 			n.Children = rewriteToggleStmts(n.Children)
-			if n.Handler != nil && n.Handler.Func != nil {
-				n.Handler.Func.Block = rewriteToggleStmts(n.Handler.Func.Block)
+			if n.Handler != nil {
+				n.Handler.Block = rewriteToggleStmts(n.Handler.Block)
 			}
 		case *ir.ContextProvider:
 			n.Children = rewriteToggleStmts(n.Children)

@@ -502,7 +502,7 @@ func (g *htmlGen) renderStaticInstance(b *strings.Builder, n *ir.NodeInst, depth
 func (g *htmlGen) emitStaticInstances(b *strings.Builder) {
 	for _, si := range g.staticInsts {
 		fields := make([]string, 0, len(si.node.Props))
-		for _, p := range si.node.Props {
+		for p := range si.node.ValueProps() {
 			if p.Name == "" {
 				continue
 			}

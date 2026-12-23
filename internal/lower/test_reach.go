@@ -92,7 +92,7 @@ func (st *inlineCompState) recordInstance(n *ir.NodeInst, symRenames map[ir.Symb
 			si.props[pr.Name] = pr.Default
 		}
 	}
-	for _, a := range n.Props {
+	for a := range n.ValueProps() {
 		if a.Name != "" {
 			si.props[a.Name] = a.Read()
 		}

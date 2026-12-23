@@ -103,7 +103,7 @@ ui.app {
 			t.Errorf("%s: loop head folded = %v, want %v", name, folded, reached)
 		}
 		listed := false
-		for _, p := range sel.Props {
+		for p := range sel.ValueProps() {
 			listed = listed || p.Name == "options"
 		}
 		if listed != reached {

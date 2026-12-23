@@ -296,11 +296,9 @@ func declaredWithin(stmts []ir.Stmt) map[ir.Symbol]bool {
 					out[p] = true
 				}
 			}
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					for _, p := range h.Func.Params {
-						out[p] = true
-					}
+			for h := range x.Handlers() {
+				for _, p := range h.Func().Params {
+					out[p] = true
 				}
 			}
 		case *ir.Lambda:

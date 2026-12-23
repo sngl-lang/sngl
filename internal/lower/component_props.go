@@ -105,7 +105,7 @@ func asyncProps(pkg *ir.Package, c *ir.Component) map[string]bool {
 		if !ok || ni.Component.In(pkg) != c {
 			return nil
 		}
-		for _, a := range ni.Props {
+		for a := range ni.ValueProps() {
 			if a.Name != "" && handsAsync(pkg, a.Value) {
 				waits[a.Name] = true
 			}

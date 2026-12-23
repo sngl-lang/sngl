@@ -495,12 +495,7 @@ func (f *reachFlattener) inlineRecursiveFires(fn *ir.Func) error {
 // wrote site, and each emit of one of that instance's own events the
 // handler its own call site wrote for it, in turn.
 func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst, event string, args []ir.Expr, env map[ir.Symbol]ir.Expr) ([]ir.Stmt, error) {
-	var handler *ir.Func
-	for _, h := range site.Handlers {
-		if h.Name == event && h.Func != nil {
-			handler = h.Func
-		}
-	}
+	handler := site.Handler(event)
 	if handler == nil {
 		return nil, fmt.Errorf("%s: the test fires @%s on `#%s`, whose call site handles none of it", handleCallPos(at), event, writtenID(site))
 	}
@@ -602,7 +597,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 			if psite == nil || len(ploops) != len(pidxs) {
 				continue
 			}
-			if !slices.ContainsFunc(psite.Handlers, func(h ir.EventHandler) bool { return h.Name == event.Name && h.Func != nil }) {
+			if psite.Handler(event.Name) == nil {
 				continue
 			}
 			eargs := make([]ir.Expr, len(raise.Args))
@@ -834,12 +829,7 @@ func (f *reachFlattener) fireTriggers(fn *ir.Func) error {
 		if site == nil || site.Component.In(f.pkg) == nil || site.Component.In(f.pkg).PkgPath() != "" || site.Component.In(f.pkg).Primitive() || len(loops) != len(idxs) {
 			return n, nil
 		}
-		var handler *ir.Func
-		for _, h := range site.Handlers {
-			if h.Name == c.Event && h.Func != nil {
-				handler = h.Func
-			}
-		}
+		handler := site.Handler(c.Event)
 		if handler == nil {
 			bad = fmt.Errorf("%s: the test fires @%s on `#%s`, whose call site handles none of it", handleCallPos(c), c.Event, writtenID(site))
 			return n, nil

@@ -174,7 +174,7 @@ component main node {
 	comp := pkg.Components[0]
 	for _, s := range comp.Stmts {
 		if ni, ok := s.(*ir.NodeInst); ok && ni.Name == "text" {
-			for _, p := range ni.Props {
+			for p := range ni.ValueProps() {
 				if p.Name == "value" {
 					// Should be folded to literal "42" (string, raw chars `42`).
 					if lit, ok := p.Value.(*ir.Literal); ok {
@@ -366,7 +366,7 @@ component main node {
 	var values []string
 	for _, s := range docs[0].Body {
 		if ni, ok := s.(*ir.NodeInst); ok && ni.Name == "text" {
-			for _, p := range ni.Props {
+			for p := range ni.ValueProps() {
 				if p.Name == "value" {
 					if lit, ok := p.Value.(*ir.Literal); ok {
 						values = append(values, lit.Value)

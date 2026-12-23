@@ -161,7 +161,7 @@ func outputOptions(schema []*ir.Component, nodes ...*ir.NodeInst) *ir.StructLit 
 	}
 	for _, n := range nodes {
 		declare(n.Component.Raw)
-		for _, prop := range n.Props {
+		for prop := range n.ValueProps() {
 			set(prop.Name, prop.Value, prop.NamePos)
 		}
 	}
@@ -276,9 +276,9 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			Artifact: comp,
 			Library:  comp.Gen.Library,
 		}
-		for i := range host.Handlers {
-			if host.Handlers[i].Name == "run" {
-				out.Run = &host.Handlers[i]
+		for h := range host.Handlers() {
+			if h.Name == "run" {
+				out.Run, out.RunPos = h.Func(), h.NamePos
 			}
 		}
 		if vn, ok := node.AST.(*ast.VisualNode); ok {
@@ -498,22 +498,19 @@ func (c *checker) collectApps() {
 // artifact's own unwritten prop is, and takes the artifact's default.
 func (c *checker) appArgs(app *ir.NodeInst, comp *ir.Component, n *ir.NodeInst) *ir.NodeInst {
 	cp := *n
-	cp.Props = nil
-	for _, prop := range n.Props {
+	var props []ir.Arg
+	for prop := range n.ValueProps() {
 		id, ok := prop.Value.(*ir.Ident)
 		if !ok || comp.PropNamed(id.Name) == nil {
-			cp.Props = append(cp.Props, prop)
+			props = append(props, *prop)
 			continue
 		}
-		written := false
-		for _, arg := range app.Props {
-			if arg.Name == id.Name {
-				prop.Value, written = arg.Value, true
-			}
-		}
-		if written {
-			cp.Props = append(cp.Props, prop)
+		if arg := app.PropArg(id.Name); arg != nil {
+			given := *prop
+			given.Value = arg.Value
+			props = append(props, given)
 		}
 	}
+	cp.SetValueProps(props...)
 	return &cp
 }

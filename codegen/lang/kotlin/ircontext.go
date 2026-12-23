@@ -925,7 +925,7 @@ func (kc *KtIRContext) raiseFailure(call *ir.Call) []string {
 // any exception and has no kind.
 func (kc *KtIRContext) catchAtCall(call *ir.Call) []string {
 	handler := ir.CatchingHandler(call)
-	if handler == nil || handler.Func == nil {
+	if handler == nil {
 		return nil
 	}
 	caught := "SnglRaise"
@@ -937,12 +937,12 @@ func (kc *KtIRContext) catchAtCall(call *ir.Call) []string {
 		"\t" + kc.EvalExpr(call),
 		"} catch (__err: " + caught + ") {",
 	}
-	if len(handler.Func.Params) > 0 {
+	if len(handler.Params) > 0 {
 		event := "__err.event"
 		if caught != "SnglRaise" {
 			event = "ErrorEvent(__err.message ?: \"\", \"\")"
 		}
-		lines = append(lines, "\tval "+handler.Func.Params[0].Name+" = "+event)
+		lines = append(lines, "\tval "+handler.Params[0].Name+" = "+event)
 	}
 	lines = append(lines, kc.handlerBody(handler)...)
 	return append(lines, "}")
@@ -951,8 +951,8 @@ func (kc *KtIRContext) catchAtCall(call *ir.Call) []string {
 // handlerBody renders an inlined @error body one indent in. A `return` there
 // ends the handler, not the function it was inlined into, so a body holding
 // one runs as a local fun of its own.
-func (kc *KtIRContext) handlerBody(handler *ir.EventHandler) []string {
-	returns := ir.BlockReturns(handler.Func.Block)
+func (kc *KtIRContext) handlerBody(handler *ir.Func) []string {
+	returns := ir.BlockReturns(handler.Block)
 	inner := kc
 	if returns {
 		// The local fun's own return, not the lambda's it is written in.
@@ -961,12 +961,12 @@ func (kc *KtIRContext) handlerBody(handler *ir.EventHandler) []string {
 		inner = &c
 	}
 	var body []string
-	for _, stmt := range handler.Func.Block {
+	for _, stmt := range handler.Block {
 		body = append(body, inner.EvalStmt(stmt)...)
 	}
 	if returns {
 		head := "fun __onError() {"
-		if ir.BlockHasAsyncCall(handler.Func.Block) {
+		if ir.BlockHasAsyncCall(handler.Block) {
 			head = "suspend " + head
 		}
 		wrapped := []string{head}
@@ -1605,12 +1605,12 @@ func (kc *KtIRContext) evalErrorAwareCall(call *ir.Call) []string {
 	case ir.ErrorPropagateNative, ir.ErrorBubble:
 		return []string{"throw SnglRaise(" + evt + ")"}
 	case ir.ErrorInvokeAndTerminate:
-		if call.ResolvedHandler == nil || call.ResolvedHandler.Func == nil {
+		if call.ResolvedHandler == nil {
 			return []string{"throw SnglRaise(" + evt + ")"}
 		}
 		return kc.emitHandlerInvoke(evt, call.ResolvedHandler)
 	case ir.ErrorPerCall:
-		if call.ErrorHandler == nil || call.ErrorHandler.Func == nil {
+		if call.ErrorHandler == nil {
 			return []string{"val _e = " + evt}
 		}
 		return kc.emitHandlerInvoke(evt, call.ErrorHandler)
@@ -1636,19 +1636,19 @@ func (kc *KtIRContext) Catch(n *ir.If, body []string) []string {
 		lines = append(lines, "\t"+l)
 	}
 	lines = append(lines, "} catch (__e: SnglRaise) {")
-	if h.Func != nil && len(h.Func.Params) > 0 {
-		lines = append(lines, "\tval "+h.Func.Params[0].Name+" = __e.event")
+	if h != nil && len(h.Params) > 0 {
+		lines = append(lines, "\tval "+h.Params[0].Name+" = __e.event")
 	}
-	if h.Func != nil {
+	if h != nil {
 		lines = append(lines, kc.handlerBody(h)...)
 	}
 	return append(lines, "}")
 }
 
-func (kc *KtIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) []string {
+func (kc *KtIRContext) emitHandlerInvoke(evt string, handler *ir.Func) []string {
 	paramName := "e"
-	if handler.Func != nil && len(handler.Func.Params) > 0 {
-		paramName = handler.Func.Params[0].Name
+	if handler != nil && len(handler.Params) > 0 {
+		paramName = handler.Params[0].Name
 	}
 	lines := []string{
 		"run {",

@@ -472,14 +472,11 @@ func (v *narrowValidator) visit(n ir.Node) error {
 	}
 	switch x := n.(type) {
 	case *ir.NodeInst:
-		for _, h := range x.Handlers {
-			if h.Func == nil {
-				continue
-			}
+		for h := range x.Handlers() {
 			if v.later == nil {
 				v.later = map[ir.Stmt]bool{}
 			}
-			for _, s := range h.Func.Block {
+			for _, s := range h.Func().Block {
 				v.later[s] = true
 			}
 		}

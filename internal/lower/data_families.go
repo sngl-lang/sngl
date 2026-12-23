@@ -1,6 +1,7 @@
 package lower
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
@@ -502,13 +503,7 @@ func (d *dataFamilies) readsLoopVar(body []ir.Stmt) string {
 // may bind fewer -- or, where none was written, one that does nothing.
 func (d *dataFamilies) eventFunc(e *ir.Prop, n *ir.NodeInst) *ir.Lambda {
 	typ := e.Type
-	fn := &ir.Func{}
-	for _, h := range n.Handlers {
-		if h.Name == e.Name && h.Func != nil {
-			fn = h.Func
-			break
-		}
-	}
+	fn := cmp.Or(n.Handler(e.Name), &ir.Func{})
 	params := make([]*ir.Param, len(e.Params()))
 	for i, p := range e.Params() {
 		if i < len(fn.Params) {

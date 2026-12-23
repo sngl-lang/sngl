@@ -137,7 +137,7 @@ func TestWindowSharedWalksTheScriptOnce(t *testing.T) {
 
 	doc := &ir.NodeInst{ID: "page"}
 	handler := &ir.Func{Block: []ir.Stmt{writeVisible()}}
-	body := []ir.Stmt{&ir.NodeInst{Name: "div", Handlers: []ir.EventHandler{{Name: "click", Func: handler}}}}
+	body := []ir.Stmt{&ir.NodeInst{Name: "div", Props: []ir.Arg{ir.Handle("click", handler)}}}
 	ws.respellWindowWrites(pkg, doc, body)
 	if len(shared.Block) != 1 || len(handler.Block) != 0 {
 		t.Fatalf("a write to the document survived: package %d stmts, body %d", len(shared.Block), len(handler.Block))

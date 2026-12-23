@@ -4987,10 +4987,10 @@ func (c *checker) refuseExprErrorHandler(call *ast.CallExpr) {
 }
 
 // extractCallErrorHandler finds an inline @error handler in a CallExpr's args
-// and returns it as a typed ir.EventHandler (param defaulted to the boundary's
+// and returns it as an ir.Func (param defaulted to the boundary's
 // payload type when no annotation was given). Returns nil if no @error is
 // attached.
-func (c *checker) extractCallErrorHandler(call *ast.CallExpr) *ir.EventHandler {
+func (c *checker) extractCallErrorHandler(call *ast.CallExpr) *ir.Func {
 	for i := range call.Args.Args {
 		eh, ok := call.Args.Args[i].(ast.EventHandler)
 		if !ok || eh.Name != "error" {
@@ -5005,7 +5005,7 @@ func (c *checker) extractCallErrorHandler(call *ast.CallExpr) *ir.EventHandler {
 // defaulted to the boundary's own payload type when no explicit type was
 // given. Reports a diagnostic if the handler has more than one param or if the
 // declared type is not that one.
-func (c *checker) buildErrorHandler(eh *ast.EventHandler) *ir.EventHandler {
+func (c *checker) buildErrorHandler(eh *ast.EventHandler) *ir.Func {
 	errEvtType := c.errorEventType()
 	c.refuseParamMarks(eh.Params.Params)
 	c.refuseConstParams(eh.Params.Params, "a handler's")
@@ -5035,7 +5035,7 @@ func (c *checker) buildErrorHandler(eh *ast.EventHandler) *ir.EventHandler {
 	fn.Block = c.checkBlockIR(&eh.Body)
 	restore()
 	c.popScope()
-	return &ir.EventHandler{AST: eh, Name: eh.Name, Func: fn}
+	return fn
 }
 
 // errorEventType is the payload an @error handler is handed, read off the
@@ -5381,13 +5381,12 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	if qualifiedLocal != "" {
 		emitName = qualifiedLocal
 	}
-	props = bindWildcardName(comp, emitName, props)
+	props = append(bindWildcardName(comp, emitName, props), handlers...)
 	node := &ir.NodeInst{
 		AST:       vn,
 		Name:      emitName,
 		Component: ir.RefTo(comp),
 		Props:     props,
-		Handlers:  handlers,
 		Children:  children,
 		Slots:     slotContent,
 		ID:        vn.ID,
@@ -5624,9 +5623,7 @@ func (c *checker) validateVisualNodeProps(vn *ast.VisualNode, comp *ir.Component
 // checkAndSplitArgs checks values and splits a checked ArgList into IR property
 // assignments and event handlers. Unlike splitNodeArgs, this re-checks values
 // to produce ir.Expr rather than using ast.Expr.
-func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.Arg, []ir.EventHandler) {
-	var props []ir.Arg
-	var handlers []ir.EventHandler
+func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) (props, handlers []ir.Arg) {
 	seen := make(map[string]ast.Pos)
 
 	argNames := argPropNames(args, comp)
@@ -5712,7 +5709,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 				}
 				seen[arg.Name] = arg.NamePos
 				if h := c.handlerByName(comp, comp.EventNamed(arg.Name), arg); h != nil {
-					handlers = append(handlers, *h)
+					handlers = append(handlers, ir.Handle(arg.Name, h))
 				}
 				continue
 			}
@@ -5821,11 +5818,9 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 				props = append(props, ir.Arg{Name: arg.Name, NamePos: arg.Pos, Value: &ir.Lambda{Type: prop.Holds(), Func: fn}})
 				continue
 			}
-			handlers = append(handlers, ir.EventHandler{
-				AST:  &arg,
-				Name: arg.Name,
-				Func: fn,
-			})
+			h := ir.Handle(arg.Name, fn)
+			h.NamePos = arg.Pos
+			handlers = append(handlers, h)
 		}
 	}
 
@@ -7125,7 +7120,7 @@ func forwardedName(i int) string { return fmt.Sprintf("__fwd%d", i) }
 // fn with everything the event passes. fn takes exactly that; only the
 // `@name { … }` form may leave parameters out. nil where fn is null, or was
 // refused.
-func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *ir.EventHandler {
+func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *ir.Func {
 	pos := *arg.Value.ExprPos()
 	id, isIdent := arg.Value.(*ast.IdentExpr)
 	if isIdent && id.Name == "null" {
@@ -7149,7 +7144,7 @@ func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *
 					emit.Call.Args = append(emit.Call.Args, ir.CallArg{Value: &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)}})
 				}
 			}
-			return &ir.EventHandler{Name: evt.Name, Func: fn}
+			return fn
 		}
 	}
 	mismatched := false
@@ -7161,7 +7156,7 @@ func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *
 		return nil
 	}
 	if lam, ok := fv.(*ir.Lambda); ok {
-		return &ir.EventHandler{Name: evt.Name, Func: lam.Func}
+		return lam.Func
 	}
 	switch arg.Value.(type) {
 	case *ast.IdentExpr, *ast.SelectExpr:
@@ -7183,7 +7178,7 @@ func (c *checker) handlerByName(comp *ir.Component, evt *ir.Prop, arg ast.Arg) *
 	restore := c.enterFuncBody()
 	defer restore()
 	fn.Block = c.checkBlockIR(&ast.StmtBlock{Pos: pos, Stmts: []ast.Stmt{&ast.CallStmt{Pos: pos, Call: call}}})
-	return &ir.EventHandler{Name: evt.Name, Func: fn}
+	return fn
 }
 
 // sameParams reports whether a function of parameters to may stand where one

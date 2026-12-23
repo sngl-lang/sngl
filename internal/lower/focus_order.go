@@ -401,11 +401,8 @@ func focusReadsParam(pkg *ir.Package, stmts []ir.Stmt, params map[ir.Symbol]bool
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if nodeEffectiveFocusable(pkg, n) {
-				for _, h := range n.Handlers {
-					if h.Func == nil {
-						continue
-					}
-					if p := reads(h.Func.Block); p != nil {
+				for h := range n.Handlers() {
+					if p := reads(h.Func().Block); p != nil {
 						return n, p
 					}
 				}
@@ -942,7 +939,7 @@ func nodeEffectiveFocusable(pkg *ir.Package, n *ir.NodeInst) bool {
 	// `focus=Focus{enabled=true}` record rather than a bare `focusable` prop.
 	// One that may be enabled is a stop, which focusShownExprs passes over
 	// while it is not.
-	if slices.ContainsFunc(n.Props, func(p ir.Arg) bool { return p.Name == "focus" }) {
+	if n.HasProp("focus") {
 		e := focusEnabledField(n)
 		if e == nil {
 			return false
@@ -950,7 +947,7 @@ func nodeEffectiveFocusable(pkg *ir.Package, n *ir.NodeInst) bool {
 		on, known := foldedBool(pkg, e.Value)
 		return on || !known
 	}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == "focusable" {
 			if lit, ok := p.Value.(*ir.Literal); ok {
 				return lit.Value == "true"
@@ -1038,7 +1035,7 @@ func focusTabField(n *ir.NodeInst) *ir.FieldInit {
 }
 
 func focusField(n *ir.NodeInst, name string) *ir.FieldInit {
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name != "focus" {
 			continue
 		}

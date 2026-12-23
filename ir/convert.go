@@ -539,15 +539,15 @@ func (c *converter) convertNodeInst(n *NodeInst) *ast.VisualNode {
 	}
 
 	var args []ast.ArgOrEventHandler
-	for _, a := range n.Props {
+	for a := range n.ValueProps() {
 		value := c.convertExpr(a.Read())
 		if a.Bound() != nil {
 			value = refTo(value)
 		}
 		args = append(args, ast.Arg{Name: a.Name, Value: value})
 	}
-	for _, h := range n.Handlers {
-		args = append(args, c.convertEventHandler(&h))
+	for h := range n.Handlers() {
+		args = append(args, c.convertEventHandler(h.Name, h.Func()))
 	}
 	if len(args) > 0 {
 		vn.Args = ast.ArgList{
@@ -667,7 +667,7 @@ func (c *converter) convertErrorBoundary(n *ErrorBoundary) ast.Stmt {
 	}
 	vn := &ast.VisualNode{Target: &ast.IdentExpr{Name: name}}
 	if n.Handler != nil {
-		vn.Args = ast.ArgList{Args: []ast.ArgOrEventHandler{c.convertEventHandler(n.Handler)}}
+		vn.Args = ast.ArgList{Args: []ast.ArgOrEventHandler{c.convertEventHandler("error", n.Handler)}}
 	}
 	vn.Block = c.convertStmtBlock(n.Children)
 	vn.Block.IsMultiline = true
@@ -1306,13 +1306,13 @@ func (c *converter) convertEvent(e *Prop) ast.Param {
 	return ast.Param{Name: e.Name, Type: ft, Default: &ast.IdentExpr{Name: "null"}}
 }
 
-func (c *converter) convertEventHandler(h *EventHandler) ast.EventHandler {
+func (c *converter) convertEventHandler(name string, h *Func) ast.EventHandler {
 	eh := ast.EventHandler{
-		Name:   h.Name,
-		Params: c.convertParamList(h.Func.Params),
+		Name:   name,
+		Params: c.convertParamList(h.Params),
 	}
-	if len(h.Func.Block) > 0 {
-		eh.Body = c.convertStmtBlock(h.Func.Block)
+	if len(h.Block) > 0 {
+		eh.Body = c.convertStmtBlock(h.Block)
 	}
 	return eh
 }

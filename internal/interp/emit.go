@@ -26,20 +26,11 @@ func (env *Env) raise(event string, args []ir.CallArg) error {
 		// further out named a different declaration's. So this loop finds one
 		// frame and then stops, whether or not it subscribed -- an emit with no
 		// subscriber goes nowhere, which is what passInlinePure does with it.
-		h := handlerNamed(e.inst, event)
-		if h == nil || h.Func == nil || e.parent == nil {
+		h := e.inst.Handler(event)
+		if h == nil || e.parent == nil {
 			return nil
 		}
-		return e.parent.runHandler(h.Func, env, args)
-	}
-	return nil
-}
-
-func handlerNamed(inst *ir.NodeInst, name string) *ir.EventHandler {
-	for i := range inst.Handlers {
-		if inst.Handlers[i].Name == name {
-			return &inst.Handlers[i]
-		}
+		return e.parent.runHandler(h, env, args)
 	}
 	return nil
 }

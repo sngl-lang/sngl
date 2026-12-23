@@ -125,7 +125,7 @@ func (p *painter) paintThrough(canvas *ir.NodeInst) ([]ir.Stmt, error) {
 		if len(e.Params()) == 1 && e.Params()[0].Type != nil && e.Params()[0].Type.Equal(ctx.Type) {
 			fn := &ir.Func{Pkg: canvas.Component.In(p.pkg).Pkg, Params: []*ir.Param{ctx}, Block: draw}
 			fn.Lowered.Paints = true
-			canvas.Handlers = append(canvas.Handlers, ir.EventHandler{Name: e.Name, Func: fn})
+			canvas.Props = append(canvas.Props, ir.Handle(e.Name, fn))
 			return beside, nil
 		}
 	}

@@ -28,13 +28,13 @@ func backendHandlerPkg() *ir.Package {
 		AST:    &ast.Import{Path: "go:example.com/api"},
 		Native: &ir.NativeImport{ImportPath: "example.com/api"},
 	}
-	handler := EventHandlerValue(&ir.Func{Block: []ir.Stmt{
+	handler := ir.Handle("click", &ir.Func{Block: []ir.Stmt{
 		&ir.Assign{
 			Target: &ir.Ident{Name: "count"},
 			Value:  &ir.Call{Func: ir.RefTo(&ir.Func{Path: "example.com/api", Name: "Persist"})},
 		},
 	}})
-	btn := &ir.NodeInst{Name: "button", Handlers: []ir.EventHandler{handler}}
+	btn := &ir.NodeInst{Name: "button", Props: []ir.Arg{handler}}
 	win := &ir.NodeInst{
 		Name:      "Window",
 		ID:        "app",
@@ -47,10 +47,6 @@ func backendHandlerPkg() *ir.Package {
 		Components: []*ir.Component{{Name: "main", Stmts: []ir.Stmt{win}}},
 	}
 }
-
-// EventHandlerValue is a tiny constructor so tests can build a value (not
-// pointer) EventHandler inline.
-func EventHandlerValue(fn *ir.Func) ir.EventHandler { return ir.EventHandler{Func: fn} }
 
 // TestStaticBackendHandlerErrors pins Task 6.1: a backend handler in a
 // serverless (lang=none) build is a clear, named error.

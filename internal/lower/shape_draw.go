@@ -297,20 +297,17 @@ func primitiveDrawBody(pkg *ir.Package, ni *ir.NodeInst, env drawEnv) ([]ir.Stmt
 		return nil, false
 	}
 	var out []ir.Stmt
-	for _, h := range ni.Handlers {
-		if h.Func == nil {
-			continue
-		}
+	for h := range ni.Handlers() {
 		// One parameter, the event payload, as every other handler has. A
 		// primitive whose payload is a struct gets the context and the
 		// coordinate space in its fields; one whose payload is the context
 		// itself gets that. Which it is comes from the declaration, so the
 		// binding reads the parameter's own type rather than counting.
 		bindings := map[string]ir.Expr{}
-		for _, p := range h.Func.Params {
+		for _, p := range h.Func().Params {
 			bindings[p.Name] = drawPayload(pkg, p.Type, env)
 		}
-		out = append(out, env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))...)
+		out = append(out, env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func().Block), bindings)))...)
 	}
 	return out, true
 }
@@ -355,15 +352,15 @@ func emitSource(pkg *ir.Package, host *ir.NodeInst, stmts []ir.Stmt, body *[]ir.
 // the payload's fields of their names: its `url`, and what a target's source
 // carries beside it (gtk4's `picture`).
 func handlerDrawBody(pkg *ir.Package, ni *ir.NodeInst, name string, env drawEnv, src *ir.NodeInst) []ir.Stmt {
-	for _, h := range ni.Handlers {
-		if h.Name != name || h.Func == nil {
+	for h := range ni.Handlers() {
+		if h.Name != name {
 			continue
 		}
 		bindings := map[string]ir.Expr{}
-		for _, p := range h.Func.Params {
+		for _, p := range h.Func().Params {
 			bindings[p.Name] = drawPayloadWith(pkg, p.Type, env, src)
 		}
-		return env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))
+		return env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func().Block), bindings)))
 	}
 	return nil
 }
@@ -395,8 +392,8 @@ func shapeBody(pkg *ir.Package, ni *ir.NodeInst) []ir.Stmt {
 			}
 		}
 	}
-	for i := range ni.Props {
-		bindings[ni.Props[i].Name] = ni.Props[i].Value
+	for p := range ni.ValueProps() {
+		bindings[p.Name] = p.Value
 	}
 	return substituteParams(pkg, deepCloneStmts(ni.Component.In(pkg).Stmts), bindings)
 }

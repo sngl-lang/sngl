@@ -124,8 +124,8 @@ func emittingNode(pkg *ir.Package, body []ir.Stmt, event string) *ir.NodeInst {
 				continue
 			}
 			if x, ok := s.(*ir.NodeInst); ok && x.Component.In(pkg) != nil {
-				for _, h := range x.Handlers {
-					if h.Func != nil && emitsBare(h.Func.Block, event) {
+				for h := range x.Handlers() {
+					if emitsBare(h.Func().Block, event) {
 						node = x
 						return
 					}
@@ -335,7 +335,7 @@ func forwardPick(pkg *ir.Package, p *ir.RecordPick, body []ir.Stmt, callsite *ir
 				continue
 			}
 			if n, ok := s.(*ir.NodeInst); ok && n.Component.In(pkg) != nil {
-				for _, a := range n.Props {
+				for a := range n.ValueProps() {
 					if id, ok := a.Value.(*ir.Ident); ok && id.Name == p.Slots[0] {
 						if _, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
 							fwd, slot = n, a.Name
@@ -464,12 +464,12 @@ func overSlot(pkg *ir.Package, f *ir.For, loops []*ir.For, slot string) bool {
 // entry is a composable handed an `onClick` -- since that is what calls one;
 // or "".
 func firesRecordEvent(pkg *ir.Package, n *ir.NodeInst, f *ir.For, event string) string {
-	for _, h := range n.Handlers {
-		if h.Func != nil && callsRecordEvent(pkg, h.Func.Block, f, event) {
+	for h := range n.Handlers() {
+		if callsRecordEvent(pkg, h.Func().Block, f, event) {
 			return h.Name
 		}
 	}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if l, ok := p.Value.(*ir.Lambda); ok && l.Func != nil && len(l.Func.Params) == 0 && callsRecordEvent(pkg, l.Func.Block, f, event) {
 			return "click"
 		}

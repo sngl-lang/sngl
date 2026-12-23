@@ -147,7 +147,7 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 			return nil
 		}
 		want := buildProps(node.Component.In(pkg))
-		for _, a := range node.Props {
+		for a := range node.ValueProps() {
 			if !want[a.Name] {
 				continue
 			}

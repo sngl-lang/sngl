@@ -18,13 +18,13 @@ func (ctx *evalCtx) ownCopy(stmts []ir.Stmt) []ir.Stmt {
 	if stmts == nil {
 		return nil
 	}
-	c := &stmtCloner{shareLoops: true, handlers: map[*ir.EventHandler]*ir.EventHandler{}}
+	c := &stmtCloner{shareLoops: true, handlers: map[*ir.Func]*ir.Func{}}
 	out := c.stmts(stmts)
 	handlers := ctx.copiedHandlers
 	if len(c.handlers) > 0 {
 		handlers = maps.Clone(handlers)
 		if handlers == nil {
-			handlers = map[*ir.EventHandler]*ir.EventHandler{}
+			handlers = map[*ir.Func]*ir.Func{}
 		}
 		maps.Copy(handlers, c.handlers)
 	}
@@ -75,7 +75,7 @@ func pairCanvases(orig, cp []ir.Stmt) map[*ir.NodeInst]*ir.NodeInst {
 // repointCopied points the aliases in root at the copies of what they name:
 // a catch block and a resolved raise at a copied handler, a redraw at a copied
 // canvas. It stops at a loop body, which a sharing clone left shared.
-func repointCopied(root []ir.Stmt, handlers map[*ir.EventHandler]*ir.EventHandler, canvases map[*ir.NodeInst]*ir.NodeInst) {
+func repointCopied(root []ir.Stmt, handlers map[*ir.Func]*ir.Func, canvases map[*ir.NodeInst]*ir.NodeInst) {
 	var visit func(n ir.Node) error
 	visit = func(n ir.Node) error {
 		switch x := n.(type) {
@@ -107,16 +107,16 @@ func repointCopied(root []ir.Stmt, handlers map[*ir.EventHandler]*ir.EventHandle
 // block.
 func holdsRedraw(pkg *ir.Package) bool {
 	found := false
-	seen := map[*ir.EventHandler]bool{}
+	seen := map[*ir.Func]bool{}
 	var visit func(n ir.Node) error
 	visit = func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.CanvasRedrawStmt:
 			found = true
 		case *ir.If:
-			if h := x.Catch; h != nil && h.Func != nil && !seen[h] {
+			if h := x.Catch; h != nil && !seen[h] {
 				seen[h] = true
-				_ = ir.Walk(h.Func.Block, visit)
+				_ = ir.Walk(h.Block, visit)
 			}
 		}
 		if found {
@@ -131,7 +131,7 @@ func holdsRedraw(pkg *ir.Package) bool {
 // ownHandler is the copy of a catch block's handler this region folds. The
 // handler is a boundary's or a window's, reached by alias from every catch
 // block that resolved to it, so it is copied once and the copy folded once.
-func (ctx *evalCtx) ownHandler(h *ir.EventHandler) *ir.EventHandler {
+func (ctx *evalCtx) ownHandler(h *ir.Func) *ir.Func {
 	if c, ok := ctx.copiedHandlers[h]; ok {
 		return c
 	}
@@ -141,14 +141,12 @@ func (ctx *evalCtx) ownHandler(h *ir.EventHandler) *ir.EventHandler {
 		}
 	}
 	hc := *h
-	fn := *h.Func
-	hc.Func = &fn
 	handlers := maps.Clone(ctx.copiedHandlers)
 	if handlers == nil {
-		handlers = map[*ir.EventHandler]*ir.EventHandler{}
+		handlers = map[*ir.Func]*ir.Func{}
 	}
 	handlers[h] = &hc
 	ctx.copiedHandlers = handlers
-	fn.Block = foldStmts(ctx.ownCopy(h.Func.Block), ctx)
+	hc.Block = foldStmts(ctx.ownCopy(h.Block), ctx)
 	return &hc
 }

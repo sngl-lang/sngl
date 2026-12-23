@@ -410,8 +410,8 @@ func (w *depExtractor) walkStmt(s ir.Stmt) {
 		// what the handler writes is written by the statement the block is.
 		// The handler is an alias -- a boundary's or a window's -- that no
 		// walk reaches through the tree once the boundary is spliced away.
-		if h := n.Catch; h != nil && h.Func != nil {
-			for _, c := range h.Func.Block {
+		if h := n.Catch; h != nil {
+			for _, c := range h.Block {
 				w.walkStmt(c)
 			}
 		}
@@ -435,7 +435,7 @@ func (w *depExtractor) walkStmt(s ir.Stmt) {
 			w.walkExpr(n.Call)
 		}
 	case *ir.NodeInst:
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			w.walkExpr(p.Read())
 			if t := p.Bound(); t != nil {
 				w.recordWrite(t)
@@ -452,8 +452,8 @@ func (w *depExtractor) walkStmt(s ir.Stmt) {
 		for _, c := range n.Children {
 			w.walkStmt(c)
 		}
-		if n.Handler != nil && n.Handler.Func != nil {
-			for _, c := range n.Handler.Func.Block {
+		if n.Handler != nil {
+			for _, c := range n.Handler.Block {
 				w.walkStmt(c)
 			}
 		}

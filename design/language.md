@@ -211,8 +211,12 @@ says since no func type holds it, is an `ir.Prop` like any other, told apart by
 `Prop.IsEvent`: `Component.Events` is those, `Component.ValueProps` the rest, and
 `EventNamed` and `PropNamed` look a name up in each. A no-result `func` prop
 **with no default** is required and is no event, as android's `onClick func()`
-is: `@name { … }` hands it a func literal (`handledProp`) where it gives an event
-an `ir.EventHandler`. Calling an event is a call: the statement
+is. `@name { … }` is an `ir.Arg` holding a func literal for either, and an
+event's is marked `Arg.Event` (`ir.Handle`): `NodeInst.Handlers` is those,
+`NodeInst.ValueProps` the rest, and `Handler` and `PropArg` look a name up in
+each, since a two-way prop's binding and the handler of its report share one
+name in `NodeInst.Props`. A boundary's and a call's `@error` is the `ir.Func`
+itself, whose address is what a resolved raise and a catch block name. Calling an event is a call: the statement
 `ir.Raise` builds, an `ir.CallStmt` whose callee is the event's own
 `ir.Param` (`Param.Event`), which `ir.Raised` finds. A pass that treats a
 parameter as a value the body reads -- substitution by name, a lift's captures --
@@ -421,7 +425,7 @@ for `passForElse`, shared with `passCSE`, and `viewBlocks` — its complement �
 for `passViewForElse`. The first is the declared imperative
 roots *and every lambda body in the package*, the latter from `ir.Walk`. The
 lambdas are what reach a handler on android, where a handler body is a lambda
-in `NodeInst.Props` by then rather than an `ir.EventHandler` — a hand-written
+given as a prop's value by then rather than an event's handler — a hand-written
 descent through the view finds nothing there, which is why a pure call made
 twice in an android click handler went unshared until both passes were put on
 the one walk.

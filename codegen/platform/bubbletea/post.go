@@ -63,8 +63,8 @@ func usesPosts(pkg *ir.Package) bool {
 				return ir.SkipAll
 			}
 		case *ir.If:
-			if n.Catch != nil && n.Catch.Func != nil {
-				_ = ir.Walk(n.Catch.Func.Block, visit)
+			if n.Catch != nil {
+				_ = ir.Walk(n.Catch.Block, visit)
 				if found {
 					return ir.SkipAll
 				}

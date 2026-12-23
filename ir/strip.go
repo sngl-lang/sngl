@@ -257,18 +257,14 @@ func (s *stripper) stripStmt(st Stmt) {
 		if st.Props == nil {
 			st.Props = []Arg{}
 		}
-		if st.Handlers == nil {
-			st.Handlers = []EventHandler{}
-		}
 		if st.Children == nil {
 			st.Children = []Stmt{}
 		}
-		for i := range st.Props {
-			s.stripExpr(st.Props[i].Value)
+		for p := range st.ValueProps() {
+			s.stripExpr(p.Value)
 		}
-		for i := range st.Handlers {
-			st.Handlers[i].AST = nil
-			s.stripFunc(st.Handlers[i].Func)
+		for h := range st.Handlers() {
+			s.stripFunc(h.Func())
 		}
 		s.stripStmts(st.Children)
 		s.stripExpr(st.Ref)

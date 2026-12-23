@@ -1565,14 +1565,12 @@ func highestCalledPurity(fn *ir.Func) ir.Purity {
 		case *ir.Toggle:
 			walkExpr(x.Target)
 		case *ir.NodeInst:
-			for _, p := range x.Props {
+			for p := range x.ValueProps() {
 				walkExpr(p.Value)
 			}
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					for _, c := range h.Func.Block {
-						walkStmt(c)
-					}
+			for h := range x.Handlers() {
+				for _, c := range h.Func().Block {
+					walkStmt(c)
 				}
 			}
 			for _, c := range x.Children {

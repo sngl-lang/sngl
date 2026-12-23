@@ -3897,7 +3897,7 @@ func (c *checker) buildErrorBoundary(vn *ast.VisualNode, comp *ir.Component) *ir
 		// has one, and it runs at the end of this check. Synthesized later,
 		// the raise had already resolved past the boundary to the platform's
 		// default and the fallback never showed.
-		eb.Handler = &ir.EventHandler{Name: "error", Func: &ir.Func{}}
+		eb.Handler = &ir.Func{}
 	}
 	eb.Children = c.checkBlockIR(&rest)
 	if len(named) > 0 {

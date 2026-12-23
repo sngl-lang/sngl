@@ -144,7 +144,7 @@ func (e *familyEmission) host(ni *ir.NodeInst, family *ir.Component, owner *ir.C
 		e.errs = append(e.errs, err)
 		return nil, false
 	}
-	generate := generateHandler(emit)
+	generate := emit.Handler(ir.GenEmitGenerate)
 	if generate != nil && codeMode(emit) {
 		e.errs = append(e.errs, posErr(nodePos(emit), "gen.emit is generated as code or by its @generate handler, and this one gives both a render and a handler"))
 		return nil, false
@@ -210,20 +210,10 @@ func (e *familyEmission) host(ni *ir.NodeInst, family *ir.Component, owner *ir.C
 	return nil, true
 }
 
-// generateHandler is the gen.emit's @generate handler, when it handles one.
-func generateHandler(emit *ir.NodeInst) *ir.EventHandler {
-	for i := range emit.Handlers {
-		if emit.Handlers[i].Name == ir.GenEmitGenerate {
-			return &emit.Handlers[i]
-		}
-	}
-	return nil
-}
-
 // runGenerate hands the walked members to the family's @generate handler,
 // each as the value its gen.node gives and the members it holds. The handler
 // runs as the package the family's override is written in.
-func (e *familyEmission) runGenerate(h *emittedHost, handler *ir.EventHandler) (map[string][]byte, error) {
+func (e *familyEmission) runGenerate(h *emittedHost, handler *ir.Func) (map[string][]byte, error) {
 	members, err := e.memberValues(h, h.members)
 	if err != nil {
 		return nil, err
@@ -446,7 +436,7 @@ func (w *walker) walkFor(s *ir.For) ([]emittedNode, error) {
 func (w *walker) walkMember(ni *ir.NodeInst) ([]emittedNode, error) {
 	at := nodePos(ni)
 	comp := ni.Component.In(w.pkg)
-	if len(ni.Handlers) > 0 || len(ni.Slots) > 0 {
+	if ni.HasHandlers() || len(ni.Slots) > 0 {
 		return nil, posErr(at, "%s is written into a file at build time, which has nothing to handle an event or fill a slot", comp.Name)
 	}
 	props := map[*ir.Prop]any{}
@@ -455,7 +445,7 @@ func (w *walker) walkMember(ni *ir.NodeInst) ([]emittedNode, error) {
 			v   any
 			err error
 		)
-		switch arg := argNamed(ni.Props, p.Name); {
+		switch arg := argNamed(ni, p.Name); {
 		case arg != nil:
 			v, err = buildValue(w.env, arg, at)
 		case p.Default != nil:
@@ -486,11 +476,9 @@ func (w *walker) walkMember(ni *ir.NodeInst) ([]emittedNode, error) {
 	return w.walkMembers(comp.Stmts)
 }
 
-func argNamed(args []ir.Arg, name string) ir.Expr {
-	for _, a := range args {
-		if a.Name == name {
-			return a.Value
-		}
+func argNamed(n *ir.NodeInst, name string) ir.Expr {
+	if a := n.PropArg(name); a != nil {
+		return a.Value
 	}
 	return nil
 }
@@ -594,7 +582,7 @@ func templateArg(env *interp.Env, ni *ir.NodeInst, name string) (string, error) 
 
 // nodeArg evaluates one of a gen node's props, or its default.
 func nodeArg(env *interp.Env, ni *ir.NodeInst, name string) (any, error) {
-	e := argNamed(ni.Props, name)
+	e := argNamed(ni, name)
 	if e == nil {
 		for p := range ni.Component.In(env.Pkg).ValueProps() {
 			if p.Name == name && p.Default != nil {

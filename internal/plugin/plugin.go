@@ -186,7 +186,7 @@ func run(host *buildhost.Host, s *ir.Scheme, uri string) (out *buildhost.Output,
 	rec := buildhost.NewRecorder()
 	restore := host.Recording(rec)
 
-	fn := s.Handler.Func
+	fn := s.Handler
 	var args []any
 	if len(fn.Params) > 0 {
 		t := fn.Params[0].Type

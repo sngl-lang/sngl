@@ -45,7 +45,7 @@ func (n *NodeInst) EventRefusal(event string) string {
 
 // EffectKey is the value an effect's `on` was given, or nil.
 func (n *NodeInst) EffectKey() Expr {
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == EffectOn {
 			return p.Value
 		}

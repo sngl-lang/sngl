@@ -31,12 +31,12 @@ func ReadsLater(stmts []Stmt) map[string]bool {
 	_ = Walk(stmts, func(n Node) error {
 		switch x := n.(type) {
 		case *NodeInst:
-			for _, h := range x.Handlers {
-				own(h.Func)
+			for h := range x.Handlers() {
+				own(h.Func())
 			}
 		case *ErrorBoundary:
 			if x.Handler != nil {
-				own(x.Handler.Func)
+				own(x.Handler)
 			}
 		case *Lambda:
 			own(x.Func)
@@ -154,7 +154,7 @@ func HasEffects(e Expr) bool {
 //
 // A prop args leave out is bound to its default, which is the declaration's
 // and is asked the same question. A two-way prop is not asked.
-func ReadsLiveLater(c *Component, args []Arg) bool {
+func ReadsLiveLater(c *Component, n *NodeInst) bool {
 	if c == nil || !c.HasValueProps() {
 		return false
 	}
@@ -169,11 +169,8 @@ func ReadsLiveLater(c *Component, args []Arg) bool {
 			continue
 		}
 		val := p.Default
-		for _, a := range args {
-			if a.Name == p.Name {
-				val = a.Value
-				break
-			}
+		if a := n.PropArg(p.Name); a != nil {
+			val = a.Value
 		}
 		if !ReadsAlike(val) {
 			return true

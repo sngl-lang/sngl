@@ -631,7 +631,7 @@ type Scheme struct {
 	Pos ast.Pos
 	// Handler is the checked @generate handler, and Pkg the checked package
 	// it runs in: what the interpreter is built over.
-	Handler *EventHandler
+	Handler *Func
 	Pkg     *Package
 	// Library says the scheme ships in the sngl: tree, compiled into the
 	// binary the user chose to run, so its host calls are trusted.
@@ -1384,6 +1384,10 @@ type FuncLowering struct {
 	// event may raise several, in order: gtk4's entry's activate is the
 	// field's change and then its submit.
 	ComponentEvents []string
+	// WriteBack says passPropBindings synthesized this handler to write a
+	// two-way prop's report back to the var its `prop` bound: no event a
+	// program wrote, so not one a test names.
+	WriteBack bool
 	// Node is the synthesized node id (`__nN`) the handler was
 	// attached to. A tag identifies the *kind* of node and no more, so a
 	// platform whose components all lower to a handful of primitives has to
@@ -2035,26 +2039,6 @@ const (
 	SlotOptional SlotCard = "optional" // none or one, from option[T]
 )
 
-// EventHandler is a resolved event handler. The handler body is represented
-// as a Func so codegen can reuse its function transform logic.
-type EventHandler struct {
-	AST  *ast.EventHandler
-	Name string
-	Func *Func
-	// ComponentEvents are the events a program wrote that this handler ends
-	// up serving, when it is a platform override's subscription to its host
-	// widget's event. See FuncLowering.ComponentEvents, which it feeds.
-	ComponentEvents []string `json:"-"`
-	// WriteBack says passPropBindings synthesized this handler to write a
-	// two-way prop's report back to the var its `prop` bound: no event a
-	// program wrote, so not one a test names.
-	WriteBack bool `json:"-"`
-	// CanError is set by effect analysis when the handler body may raise
-	// or calls a function that may raise. Codegen uses this to decide
-	// whether to emit error-propagation scaffolding for this handler.
-	CanError bool
-}
-
 // Timer represents a timer declaration at the component or package level.
 // The timer body is a Func so codegen can reuse function transform logic.
 // Output is one language/platform pair a root of the program builds -- an
@@ -2074,8 +2058,10 @@ type Output struct {
 	Options  *StructLit
 	// Run is the `@run` handler written on the platform's node, when the
 	// platform declares one and the program wrote it: the process start,
-	// wrapped. The build makes it the package's Run function.
-	Run *EventHandler `json:"-"`
+	// wrapped. The build makes it the package's Run function, and RunPos
+	// its RunPos.
+	Run    *Func   `json:"-"`
+	RunPos ast.Pos `json:"-"`
 	// Name is the `#id` of the artifact this is the projection of, which
 	// `--target` names; empty for a root written with no id.
 	Name string `json:",omitempty"`

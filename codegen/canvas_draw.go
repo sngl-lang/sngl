@@ -214,7 +214,7 @@ func collectCanvases(stmts []ir.Stmt, out *[]Canvas) {
 
 // nodeEnumProp is an enum-valued prop as the member name, or "" when absent.
 func nodeEnumProp(pkg *ir.Package, n *ir.NodeInst, name string) string {
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name != name {
 			continue
 		}

@@ -207,7 +207,7 @@ func NodeIDRendersWithBody(body []Stmt) bool {
 // Both are pointers to a handler a boundary or a window owns, so a clone of
 // the boundary that copies its handler has to carry the aliases in what it
 // cloned to the copy, or the clone's content catches into the original.
-func RepointHandler(root any, old, repl *EventHandler) {
+func RepointHandler(root any, old, repl *Func) {
 	if old == nil || old == repl {
 		return
 	}

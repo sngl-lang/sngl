@@ -271,7 +271,7 @@ target with no way to say a field is meant for one.
 
   A widget bound two-way writes its value back where Update forwards a
   message to it and where a test's invoker puts one in, and where the bind's
-  write-back handler (`ir.EventHandler.WriteBack`) does more than assign --
+  write-back handler (`ir.FuncLowering.WriteBack`) does more than assign --
   the effect lowering's marks and settle for an effect keyed on the var -- the
   write-back is that handler, a `__<widget>_<prop>` method run when the value
   moved (`writeBack`). It was the assignment alone, so the var moved and no

@@ -182,17 +182,15 @@ func (st *listLambdaState) transformStmt(s ir.Stmt) ([]ir.Stmt, ir.Stmt) {
 		// list read state -- and the temp it filled stayed declared where the
 		// node was built, out of the slot's reach.
 		n.Children = st.transformBlock(n.Children)
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				n.Handlers[i].Func.Block = st.codeBlock(n.Handlers[i].Func.Block)
-			}
+		for h := range n.Handlers() {
+			h.Func().Block = st.codeBlock(h.Func().Block)
 		}
 	case *ir.SlotInst:
 		n.Children = st.transformBlock(n.Children)
 	case *ir.ErrorBoundary:
 		n.Children = st.transformBlock(n.Children)
-		if n.Handler != nil && n.Handler.Func != nil {
-			n.Handler.Func.Block = st.codeBlock(n.Handler.Func.Block)
+		if n.Handler != nil {
+			n.Handler.Block = st.codeBlock(n.Handler.Block)
 		}
 	case *ir.CallStmt:
 		if n.Call != nil {

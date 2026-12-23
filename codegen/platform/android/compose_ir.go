@@ -433,7 +433,7 @@ func (cc *irComposeContext) testModifiers(n *ir.NodeInst) []string {
 	// A root of a spliced instance a test null-tests counts the instance in
 	// PresentRegistry while it is composed, as an instance built at run time
 	// does at its call site.
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		id, ok := codegen.InstanceRootID(p.Name)
 		if !ok || !cc.present[id] {
 			continue

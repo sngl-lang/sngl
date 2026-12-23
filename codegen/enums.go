@@ -97,7 +97,7 @@ func collectUsedEnums(pkg *ir.Package) []*ir.EnumDef {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for _, a := range x.Props {
+			for a := range x.ValueProps() {
 				if id, ok := a.Value.(*ir.Ident); ok && id.Member != "" {
 					propMembers[id] = true
 				}

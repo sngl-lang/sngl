@@ -515,10 +515,8 @@ func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFram
 //	}
 func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFrame, prefix string) {
 	var mount []ir.Stmt
-	for _, h := range n.Handlers {
-		if h.Name == ir.EffectMount && h.Func != nil {
-			mount = h.Func.Block
-		}
+	if h := n.Handler(ir.EffectMount); h != nil {
+		mount = h.Block
 	}
 	key := effectKeyExpr(n)
 	fx := &loweredEffect{comp: o.Comp, elem: ir.TypBool, prefix: prefix}
@@ -604,16 +602,12 @@ func (st *effectState) nativeHalf(n *ir.NodeInst) *ir.NodeInst {
 	if !st.native {
 		return nil
 	}
-	var kept []ir.EventHandler
-	for _, h := range n.Handlers {
-		if h.Name == ir.EffectMount || h.Name == ir.EffectUnmount {
-			kept = append(kept, h)
-		}
-	}
-	if len(kept) == 0 {
+	n.Props = slices.DeleteFunc(n.Props, func(a ir.Arg) bool {
+		return a.Event && a.Name != ir.EffectMount && a.Name != ir.EffectUnmount
+	})
+	if !n.HasHandlers() {
 		return nil
 	}
-	n.Handlers = kept
 	return n
 }
 
@@ -1197,16 +1191,13 @@ func (st *effectState) checkHandlerScope(n *ir.NodeInst, frames []effectFrame) e
 	if len(loopVars) == 0 {
 		return nil
 	}
-	for _, h := range n.Handlers {
-		if h.Func == nil {
-			continue
-		}
+	for h := range n.Handlers() {
 		// The platform's own bracket runs these where the node stands.
 		if st.native && (h.Name == ir.EffectMount || h.Name == ir.EffectUnmount) {
 			continue
 		}
 		var found string
-		for _, s := range h.Func.Block {
+		for _, s := range h.Func().Block {
 			_ = ir.WalkExprs(s, func(e ir.Expr) error {
 				if id, isIdent := e.(*ir.Ident); isIdent {
 					if lv, isLoop := id.Sym.In(st.pkg).(*ir.LoopVar); isLoop && found == "" {
@@ -1234,11 +1225,11 @@ func (st *effectState) checkHandlerScope(n *ir.NodeInst, frames []effectFrame) e
 // before each call -- so a parameter would carry what is already in scope, and
 // every backend would have to agree on how to spell the argument.
 func (st *effectState) handlerFunc(n *ir.NodeInst, event, name string, o *ir.Owner, fx *loweredEffect) *ir.Func {
-	for _, h := range n.Handlers {
-		if h.Name != event || h.Func == nil {
+	for h := range n.Handlers() {
+		if h.Name != event {
 			continue
 		}
-		block := h.Func.Block
+		block := h.Func().Block
 		// An empty handler is still declared -- `@update {}` decides which
 		// handler a write reaches -- but a function with no statements is a
 		// signature to the Go emitter, which wrote no method for the call
@@ -1246,8 +1237,8 @@ func (st *effectState) handlerFunc(n *ir.NodeInst, event, name string, o *ir.Own
 		if len(block) == 0 {
 			block = []ir.Stmt{&ir.Return{}}
 		}
-		if len(h.Func.Params) > 0 {
-			p := h.Func.Params[0]
+		if len(h.Func().Params) > 0 {
+			p := h.Func().Params[0]
 			// Without an `on` the parameter can only ever hold the default the
 			// declaration gives it, so the value is substituted rather than a
 			// cell read. With one it is the key var, the bracket's latest; a
@@ -1259,7 +1250,7 @@ func (st *effectState) handlerFunc(n *ir.NodeInst, event, name string, o *ir.Own
 				replacement = func() ir.Expr { return st.varIdent(fx.keyVar) }
 			}
 			var bind *ir.LocalVar
-			if fx.keyVar != nil && (h.Func.IsAsync || ir.BlockHasAsyncCall(block)) {
+			if fx.keyVar != nil && (h.Func().IsAsync || ir.BlockHasAsyncCall(block)) {
 				sym := &ir.Var{Name: name + "_key", Type: p.Type, Synthesized: true}
 				bind = &ir.LocalVar{Name: sym.Name, Type: p.Type, Sym: sym, Init: st.varIdent(fx.keyVar)}
 				replacement = func() ir.Expr {
@@ -2340,7 +2331,7 @@ func isEffectNode(pkg *ir.Package, n *ir.NodeInst) bool {
 
 // effectKeyExpr is the `on` argument, or nil when the call site wrote none.
 func effectKeyExpr(n *ir.NodeInst) ir.Expr {
-	for _, arg := range n.Props {
+	for arg := range n.ValueProps() {
 		if arg.Name == "on" {
 			return arg.Value
 		}

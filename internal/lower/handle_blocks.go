@@ -107,19 +107,17 @@ func eachHandler(n any, f func(*ir.Func)) {
 	_ = ir.Walk(n, func(node ir.Node) error {
 		switch x := node.(type) {
 		case *ir.NodeInst:
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					f(h.Func)
-				}
+			for h := range x.Handlers() {
+				f(h.Func())
 			}
-			for _, p := range x.Props {
+			for p := range x.ValueProps() {
 				if l, ok := p.Value.(*ir.Lambda); ok && l.Func != nil {
 					f(l.Func)
 				}
 			}
 		case *ir.ErrorBoundary:
-			if x.Handler != nil && x.Handler.Func != nil {
-				f(x.Handler.Func)
+			if x.Handler != nil {
+				f(x.Handler)
 			}
 		}
 		return nil
@@ -236,13 +234,13 @@ func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, hand
 			if isDrawShape(st.pkg, x) {
 				return nil
 			}
-			for i := range x.Handlers {
-				if !kept[x.Handlers[i].Func] {
-					liftHandler(st.pkg, &x.Handlers[i], l, nil, inner)
+			for h := range x.Handlers() {
+				if !kept[h.Func()] {
+					liftHandler(st.pkg, h.Func(), l, nil, inner)
 				}
 			}
 		case *ir.ErrorBoundary:
-			if x.Handler != nil && !kept[x.Handler.Func] {
+			if x.Handler != nil && !kept[x.Handler] {
 				liftHandler(st.pkg, x.Handler, l, nil, inner)
 			}
 		}
@@ -354,7 +352,7 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				l.events++
 				event := ir.NewEvent(name, params)
 				l.comp.Props = append(l.comp.Props, event)
-				l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: &ir.Func{Params: params, Block: site}})
+				l.inst.Props = append(l.inst.Props, ir.Handle(name, &ir.Func{Params: params, Block: site}))
 				e := ir.Raise(event.Sym, args...)
 				ours[e] = true
 				return e

@@ -71,11 +71,11 @@ func (w *irLitWalker) stmt(s ir.Stmt) {
 	case nil:
 		return
 	case *ir.NodeInst:
-		for _, a := range x.Props {
+		for a := range x.ValueProps() {
 			w.expr(a.Value)
 		}
-		for _, h := range x.Handlers {
-			w.fn_(h.Func)
+		for h := range x.Handlers() {
+			w.fn_(h.Func())
 		}
 		w.expr(x.Key)
 		w.expr(x.Ref)
@@ -88,7 +88,7 @@ func (w *irLitWalker) stmt(s ir.Stmt) {
 		w.stmts(x.Children)
 	case *ir.ErrorBoundary:
 		if x.Handler != nil {
-			w.fn_(x.Handler.Func)
+			w.fn_(x.Handler)
 		}
 		w.stmts(x.Children)
 	case *ir.Assign:

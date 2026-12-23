@@ -100,7 +100,7 @@ func refuseUnansweredSlotEmpty(pkg *ir.Package) error {
 		if !ok || err != nil {
 			return nil
 		}
-		for _, a := range inst.Props {
+		for a := range inst.ValueProps() {
 			_ = ir.WalkExprs(a.Value, func(e ir.Expr) error {
 				if se, ok := e.(*ir.SlotEmpty); ok && err == nil {
 					err = fmt.Errorf("%s: what this supplies forwards %s, which is populated where a component built at run time inserts it; asking %s.%s of it is not supported yet", ir.NodePos(inst), se.Slot.Name, se.Slot.Name, ir.SlotEmptyMember)

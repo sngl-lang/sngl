@@ -211,7 +211,7 @@ type evalCtx struct {
 	// copiedHandlers and copiedCanvases are what this fold's region has
 	// copied that a loop body it shares may name (ownCopy); redraws is
 	// whether the package redraws a canvas at all, which a Fold sets.
-	copiedHandlers map[*ir.EventHandler]*ir.EventHandler
+	copiedHandlers map[*ir.Func]*ir.Func
 	copiedCanvases map[*ir.NodeInst]*ir.NodeInst
 	redraws        bool
 	// answers is what a call of an intrinsic folds to in this fold, by id:

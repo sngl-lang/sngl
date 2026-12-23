@@ -48,9 +48,9 @@ func rewriteStmtExprs(stmts []ir.Stmt, rewrite func(ir.Expr) ir.Expr) []ir.Stmt 
 			n.Body = rewriteStmtExprs(n.Body, rewrite)
 			n.Else = rewriteStmtExprs(n.Else, rewrite)
 		case *ir.NodeInst:
-			for i := range n.Props {
-				if n.Props[i].Value != nil {
-					n.Props[i].Value = rewrite(n.Props[i].Value)
+			for p := range n.ValueProps() {
+				if p.Value != nil {
+					p.Value = rewrite(p.Value)
 				}
 			}
 			if n.Key != nil {
@@ -61,10 +61,8 @@ func rewriteStmtExprs(stmts []ir.Stmt, rewrite func(ir.Expr) ir.Expr) []ir.Stmt 
 			}
 			n.Children = rewriteStmtExprs(n.Children, rewrite)
 			rewriteSlotExprs(n.Slots, rewrite)
-			for i := range n.Handlers {
-				if n.Handlers[i].Func != nil {
-					n.Handlers[i].Func.Block = rewriteStmtExprs(n.Handlers[i].Func.Block, rewrite)
-				}
+			for h := range n.Handlers() {
+				h.Func().Block = rewriteStmtExprs(h.Func().Block, rewrite)
 			}
 		case *ir.SlotInst:
 			for i := range n.Args {
@@ -75,8 +73,8 @@ func rewriteStmtExprs(stmts []ir.Stmt, rewrite func(ir.Expr) ir.Expr) []ir.Stmt 
 		case *ir.ErrorBoundary:
 			n.Children = rewriteStmtExprs(n.Children, rewrite)
 			n.Failed = rewriteStmtExprs(n.Failed, rewrite)
-			if n.Handler != nil && n.Handler.Func != nil {
-				n.Handler.Func.Block = rewriteStmtExprs(n.Handler.Func.Block, rewrite)
+			if n.Handler != nil {
+				n.Handler.Block = rewriteStmtExprs(n.Handler.Block, rewrite)
 			}
 		case *ir.CallStmt:
 			if n.Call != nil {

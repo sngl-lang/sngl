@@ -120,7 +120,7 @@ func (w *walker) expr(e Expr) {
 			w.expr(x.Args[i].Value)
 		}
 		if x.ErrorHandler != nil {
-			w.fn(x.ErrorHandler.Func)
+			w.fn(x.ErrorHandler)
 		}
 	case *Conversion:
 		w.expr(x.Operand)
@@ -189,15 +189,13 @@ func (w *walker) stmt(s Stmt) {
 	}
 	switch n := s.(type) {
 	case *NodeInst:
-		for i := range n.Props {
-			w.expr(n.Props[i].Value)
+		for p := range n.ValueProps() {
+			w.expr(p.Value)
 		}
 		outer := w.scope
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				w.fn(h.Func)
-				w.scope = outer
-			}
+		for h := range n.Handlers() {
+			w.fn(h.Func())
+			w.scope = outer
 		}
 		w.expr(n.Key)
 		w.expr(n.Ref)
@@ -259,7 +257,7 @@ func (w *walker) stmt(s Stmt) {
 		w.slots(n.Slots)
 	case *ErrorBoundary:
 		if n.Handler != nil {
-			w.fn(n.Handler.Func)
+			w.fn(n.Handler)
 		}
 		w.stmts(n.Children)
 		w.stmts(n.Failed)

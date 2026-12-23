@@ -259,10 +259,8 @@ func addOwnDecls(own map[uintptr]bool, stmts []Stmt) {
 				addFunc(x.Func.Raw)
 			}
 		case *NodeInst:
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					addFunc(h.Func)
-				}
+			for h := range x.Handlers() {
+				addFunc(h.Func())
 			}
 		}
 		return nil

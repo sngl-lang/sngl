@@ -66,8 +66,8 @@ func reachedFrom(pkg *Package, platform, language string, sel *Output) *Reached 
 		if o.Options != nil {
 			r.expr(o.Options)
 		}
-		if o.Run != nil && o.Run.Func != nil {
-			r.fn(o.Run.Func)
+		if o.Run != nil {
+			r.fn(o.Run)
 		}
 	}
 	r.stmts(BuildBody(pkg, sel))
@@ -273,8 +273,8 @@ func (r *Reached) visit(n Node) error {
 	case *LocalVar:
 		r.typ(x.Type)
 	case *If:
-		if x.Catch != nil && x.Catch.Func != nil {
-			r.add(x.Catch.Func)
+		if x.Catch != nil {
+			r.add(x.Catch)
 		}
 	case *NodeInst:
 		if x.Component.Raw != nil {
@@ -283,10 +283,8 @@ func (r *Reached) visit(n Node) error {
 		if x.Params != nil {
 			r.typ(x.Params.Type)
 		}
-		for _, h := range x.Handlers {
-			if h.Func != nil {
-				r.add(h.Func)
-			}
+		for h := range x.Handlers() {
+			r.add(h.Func())
 		}
 	}
 	return nil

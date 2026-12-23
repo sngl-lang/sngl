@@ -1019,18 +1019,18 @@ func (x *indexer) nodeInst(v *ir.NodeInst) {
 	prop := func(n string) *ir.Prop {
 		return c.PropNamed(n)
 	}
-	for _, a := range v.Props {
+	for a := range v.ValueProps() {
 		if a.Name != "" && a.NamePos.IsSet() {
 			x.named(a.NamePos, a.Name, prop(a.Name), KindField)
 		}
 	}
-	for _, h := range v.Handlers {
-		if h.AST == nil {
+	for h := range v.Handlers() {
+		if !h.NamePos.IsSet() {
 			continue
 		}
 		for e := range c.Events() {
 			if e.Name == h.Name {
-				x.named(h.AST.Pos, h.Name, e, KindEvent)
+				x.named(h.NamePos, h.Name, e, KindEvent)
 			}
 		}
 	}

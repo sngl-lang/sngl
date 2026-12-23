@@ -213,9 +213,9 @@ func handleNodeOf(pkg *ir.Package, e ir.Expr, handles map[*ir.Var]*ir.NodeInst) 
 // nodePropExpr is what a node's prop was given: the call site's argument, or
 // the declaration's default where the call site left it out.
 func nodePropExpr(pkg *ir.Package, n *ir.NodeInst, name string) ir.Expr {
-	for i := range n.Props {
-		if n.Props[i].Name == name {
-			return n.Props[i].Read()
+	for p := range n.ValueProps() {
+		if p.Name == name {
+			return p.Read()
 		}
 	}
 	if n.Component.In(pkg) == nil {
@@ -305,8 +305,8 @@ func refuseNodePropCycle(pkg *ir.Package, handles map[*ir.Var]*ir.NodeInst) erro
 	// The edge set: node -> the nodes its props read.
 	edges := map[*ir.NodeInst][]*ir.NodeInst{}
 	for _, node := range handles {
-		for i := range node.Props {
-			ir.WalkExprs(node.Props[i].Value, func(e ir.Expr) error {
+		for p := range node.ValueProps() {
+			ir.WalkExprs(p.Value, func(e ir.Expr) error {
 				sel, ok := e.(*ir.Select)
 				if !ok {
 					return nil

@@ -315,7 +315,7 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 				}
 			}
 		case *ir.NodeInst:
-			for _, p := range n.Props {
+			for p := range n.ValueProps() {
 				if p.Value != nil && bare(p.Read()) && w.propWrites(n.Component.In(w.pkg), p.Name) {
 					found = true
 					break

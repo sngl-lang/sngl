@@ -305,7 +305,7 @@ func instArgs(inst *ir.NodeInst) map[string]rebuildArg {
 	}
 	out := make(map[string]rebuildArg, len(inst.Props))
 	positional := 0
-	for _, a := range inst.Props {
+	for a := range inst.ValueProps() {
 		name := a.Name
 		if name == "" {
 			if positional < len(ordered) {

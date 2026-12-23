@@ -216,16 +216,14 @@ func analyzeCaptures(pkg *ir.Package, body []ir.Stmt, params []*ir.Param) []capt
 			walkStmts(n.Body)
 			walkStmts(n.Else)
 		case *ir.NodeInst:
-			for i := range n.Props {
-				walkExpr(n.Props[i].Value)
+			for p := range n.ValueProps() {
+				walkExpr(p.Value)
 			}
 			walkExpr(n.Key)
 			walkExpr(n.Ref)
 			walkStmts(n.Children)
-			for i := range n.Handlers {
-				if n.Handlers[i].Func != nil {
-					walkStmts(n.Handlers[i].Func.Block)
-				}
+			for h := range n.Handlers() {
+				walkStmts(h.Func().Block)
 			}
 		case *ir.CallStmt:
 			if n.Call != nil {
@@ -421,23 +419,21 @@ func liftLambdasInStmt(s ir.Stmt, l *lifter) {
 	case *ir.Toggle:
 		n.Target = liftLambdas(n.Target, l)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = liftLambdas(n.Props[i].Value, l)
+		for p := range n.ValueProps() {
+			p.Value = liftLambdas(p.Value, l)
 		}
 		n.Key = liftLambdas(n.Key, l)
 		n.Ref = liftLambdas(n.Ref, l)
 		liftLambdasInStmts(n.Children, l)
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				liftLambdasInStmts(n.Handlers[i].Func.Block, l)
-			}
+		for h := range n.Handlers() {
+			liftLambdasInStmts(h.Func().Block, l)
 		}
 	case *ir.SlotInst:
 		liftLambdasInStmts(n.Children, l)
 	case *ir.ErrorBoundary:
 		liftLambdasInStmts(n.Children, l)
-		if n.Handler != nil && n.Handler.Func != nil {
-			liftLambdasInStmts(n.Handler.Func.Block, l)
+		if n.Handler != nil {
+			liftLambdasInStmts(n.Handler.Block, l)
 		}
 	case *ir.ContextProvider:
 		n.Value = liftLambdas(n.Value, l)
@@ -719,16 +715,14 @@ func (l *lifter) rewriteStmt(s ir.Stmt, captureField map[ir.Symbol]ir.Expr, capt
 	case *ir.Toggle:
 		n.Target = l.rewriteExpr(n.Target, captureField, captureMutable)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = l.rewriteExpr(n.Props[i].Value, captureField, captureMutable)
+		for p := range n.ValueProps() {
+			p.Value = l.rewriteExpr(p.Value, captureField, captureMutable)
 		}
 		n.Key = l.rewriteExpr(n.Key, captureField, captureMutable)
 		n.Ref = l.rewriteExpr(n.Ref, captureField, captureMutable)
 		l.rewriteStmts(n.Children, captureField, captureMutable)
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				l.rewriteStmts(n.Handlers[i].Func.Block, captureField, captureMutable)
-			}
+		for h := range n.Handlers() {
+			l.rewriteStmts(h.Func().Block, captureField, captureMutable)
 		}
 	case *ir.ContextProvider:
 		n.Value = l.rewriteExpr(n.Value, captureField, captureMutable)

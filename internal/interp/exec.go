@@ -33,7 +33,7 @@ type RaisedError struct {
 	Event map[string]any
 	// from is the handler whose body let this raise out, so the render-tree
 	// frames it is offered to start outside that handler rather than at it.
-	from *ir.EventHandler
+	from *ir.Func
 }
 
 func (e *RaisedError) Error() string {
@@ -77,8 +77,8 @@ func (env *Env) dispatchRaise(call *ir.Call, raised *RaisedError) error {
 // The body's own `return` ends the body alone. One that stands for a raise the
 // body made and a handler further out caught is passed on, because that raise
 // ends the event handler this one was invoked from too.
-func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) error {
-	if handler == nil || handler.Func == nil {
+func (env *Env) invokeHandler(handler *ir.Func, event map[string]any) error {
+	if handler == nil {
 		return nil
 	}
 	// Before the body, so a handler that raises again leaves the fallback
@@ -87,8 +87,8 @@ func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) er
 	env.markCaught(handler)
 	// A handler with no declared parameter has nothing that can name the
 	// event, so there is nothing to bind.
-	if len(handler.Func.Params) > 0 {
-		p := handler.Func.Params[0]
+	if len(handler.Params) > 0 {
+		p := handler.Params[0]
 		saved, existed := env.vals.get(p)
 		env.Set(p, event)
 		defer func() {
@@ -99,7 +99,7 @@ func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) er
 			}
 		}()
 	}
-	for _, stmt := range handler.Func.Block {
+	for _, stmt := range handler.Block {
 		err := env.Exec(stmt)
 		if ret, ok := err.(*returnSignal); ok && !ret.raised {
 			return nil
@@ -122,14 +122,14 @@ func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) er
 var raiseScope = &ir.Context{Name: "__raise"}
 
 type raiseFrame struct {
-	handler *ir.EventHandler
+	handler *ir.Func
 	// env is the scope that rendered the boundary, where its handler runs.
 	env *Env
 }
 
 // pushRaiseScope makes h the nearest frame for what is mounted until the
 // returned func restores the previous ones.
-func (env *Env) pushRaiseScope(h *ir.EventHandler) func() {
+func (env *Env) pushRaiseScope(h *ir.Func) func() {
 	prev, had := env.ContextVals[raiseScope]
 	frames, _ := prev.([]raiseFrame)
 	env.SetContext(raiseScope, append([]raiseFrame{{handler: h, env: env}}, frames...))

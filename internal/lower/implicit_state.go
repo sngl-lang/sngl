@@ -156,7 +156,7 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 		return false
 	}
 	literal := func(name string) (bool, bool) {
-		for _, a := range n.Props {
+		for a := range n.ValueProps() {
 			if a.Name == name {
 				lit, ok := a.Value.(*ir.Literal)
 				if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeBool {
@@ -388,7 +388,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	// what the call site bound and bound through to the node, as an override
 	// binds a prop of its base through to the primitive it renders.
 	through := map[string]bool{}
-	for _, a := range n.Props {
+	for a := range n.ValueProps() {
 		if a.Bound() == nil {
 			continue
 		}
@@ -407,20 +407,20 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	// What the call site gave every other prop travels in as a prop of the
 	// same name; what it gave an unbound one is the cell's start.
 	site := make([]ir.Arg, 0, len(n.Props))
-	for _, a := range n.Props {
+	for a := range n.ValueProps() {
 		if _, isCell := cells[a.Name]; isCell {
 			site = append(site, ir.Arg{Name: cellStartProp(a.Name), NamePos: a.NamePos, Value: a.Value})
 			continue
 		}
 		if through[a.Name] {
-			site = append(site, a)
+			site = append(site, *a)
 			continue
 		}
 		decl := comp.PropNamed(a.Name)
 		if decl == nil || decl.Wildcard != "" {
 			// A wildcard's entries, or a positional arg the checker already
 			// named: nothing declares it to forward through.
-			inner.Props = append(inner.Props, a)
+			inner.Props = append(inner.Props, *a)
 			continue
 		}
 		// An empty list -- a data slot the call site left unpopulated, a
@@ -428,21 +428,22 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		// folds as it does spliced. As the wrapper's prop it was a list the
 		// instance is built with, whose type every target then declared.
 		if l, ok := a.Value.(*ir.ListLit); ok && len(l.Elems) == 0 {
-			inner.Props = append(inner.Props, a)
+			inner.Props = append(inner.Props, *a)
 			continue
 		}
 		p := &ir.Prop{Name: a.Name, Type: decl.Holds().Substitute(bound), Construct: decl.Construct}
 		p.Sym = &ir.Param{Name: p.Name, Type: p.Holds()}
 		w.Props = append(w.Props, p)
 		inner.Props = append(inner.Props, ir.Arg{Name: a.Name, Value: &ir.Ident{Name: p.Name, Type: p.Holds(), Sym: ir.SymRef(p.Sym)}})
-		site = append(site, a)
+		site = append(site, *a)
 	}
 
 	// The events the call site subscribes to are the wrapper's too, and the
 	// node inside hands each on as it arrives.
-	for _, h := range n.Handlers {
+	for h := range n.Handlers() {
 		decl := eventDeclOf(comp, h.Name)
 		if decl == nil {
+			site = append(site, *h)
 			continue
 		}
 		var params []*ir.Param
@@ -458,7 +459,8 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		event := ir.NewEvent(decl.Name, params)
 		relay.Block = []ir.Stmt{ir.Raise(event.Sym, args...)}
 		w.Props = append(w.Props, event)
-		inner.Handlers = append(inner.Handlers, ir.EventHandler{Name: decl.Name, Func: relay})
+		inner.Props = append(inner.Props, ir.Handle(decl.Name, relay))
+		site = append(site, *h)
 	}
 	// Bare children stay at the call site, written in its scope, and the
 	// wrapper's own rest slot hands them on to the node. It takes no
@@ -508,7 +510,6 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		Component: ir.RefTo(w),
 		TypeArgs:  typeArgs,
 		Props:     site,
-		Handlers:  n.Handlers,
 		Children:  n.Children,
 		Slots:     n.Slots,
 		Wraps:     n.Handle,

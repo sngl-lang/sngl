@@ -121,13 +121,11 @@ func scanStmts(stmts []ir.Stmt, visit func(ir.Expr)) {
 func scanStmt(s ir.Stmt, visit func(ir.Expr)) {
 	switch n := s.(type) {
 	case *ir.NodeInst:
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			scanExpr(p.Value, visit)
 		}
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				scanStmts(h.Func.Block, visit)
-			}
+		for h := range n.Handlers() {
+			scanStmts(h.Func().Block, visit)
 		}
 		scanExpr(n.Key, visit)
 		scanExpr(n.Ref, visit)

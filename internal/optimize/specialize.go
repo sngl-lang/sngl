@@ -106,7 +106,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// boundary too: spliced, the handler reads the state when the event fires
 	// rather than the value the instance was drawn with (ir.ReadsLiveLater).
 	// A library body is the lowering's to splice whatever it reads.
-	if comp.PkgPath() == "" && ir.ReadsLiveLater(comp, n.Props) {
+	if comp.PkgPath() == "" && ir.ReadsLiveLater(comp, n) {
 		return nil
 	}
 	// An instance something reads through is left to passNoInlineComponents,
@@ -148,7 +148,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// A prop naming a shared const is substituted as that reference rather
 	// than bound as its value, so the body's own reads of it stay references.
 	propRefs := map[string]ir.Expr{}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		v := foldPropArg(n, p.Name, p.Read(), ctx)
 		if val, ok := evalExpr(v, ctx); ok {
 			propValues[p.Name] = val
@@ -212,7 +212,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// inlined here at all -- which is why this went unseen.
 	defaultSubs := make(map[*ir.Param]ir.Expr)
 	written := make(map[string]bool, len(n.Props))
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		written[p.Name] = true
 	}
 	for p := range comp.ValueProps() {
@@ -250,7 +250,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// root component that declares none, against nothing the Go targets
 	// define -- and a handler the call site did write was never run.
 	press := lower.NamePresses(ctx.pkg, cloned, n)
-	cloned = lower.SubstituteEvents(bodyPkg, cloned, n.Handlers)
+	cloned = lower.SubstituteEvents(bodyPkg, cloned, n)
 	cloned = substituteSlots(bodyPkg, cloned, site)
 	// Component-body platform override at inline time: optimize splices the
 	// (cloned) body into the parent tree here, before lower's
@@ -266,7 +266,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// inlined body — the prop renders empty and never reacts. Substitution runs
 	// before foldStmts so a substituted expr that turns out constant still folds.
 	subs := make(map[*ir.Param]ir.Expr)
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		value := p.Read()
 		if ref, ok := propRefs[p.Name]; ok {
 			value = ref
@@ -474,7 +474,7 @@ func bodyHasFoldableParamUse(pkg *ir.Package, stmts []ir.Stmt, propNames map[str
 				visitStmts(n.Body)
 				visitStmts(n.Else)
 			case *ir.NodeInst:
-				for _, p := range n.Props {
+				for p := range n.ValueProps() {
 					visitExpr(p.Read())
 					if found {
 						return

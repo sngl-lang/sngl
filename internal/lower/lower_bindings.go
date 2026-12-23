@@ -10,7 +10,7 @@ import (
 )
 
 // passPropBindings transforms each `prop=&x` of a node into @event+handler pairs
-// so downstream codegen sees normal EventHandler IR.
+// so downstream codegen sees an ordinary handler.
 //
 // Always enabled; runs after PlatformExtensionBody so stdlib component bodies
 // are already populated, and before NoToggle so Toggle stmts in component
@@ -96,7 +96,7 @@ func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 }
 
 // lowerPropBindings transforms every binding on inst into an event +
-// EventHandler pairs. For `count=&steps`:
+// handler pairs. For `count=&steps`:
 //  1. Adds an event `count func(v T)` to the child component (idempotent).
 //  2. Rewrites count+=1 / count=x / count!! in the component body/funcs to
 //     a raise of it, `count(newVal)`. A platform override reports what
@@ -104,7 +104,7 @@ func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 //     the host event that reported it -- `@change(e) { checked =
 //     e.currentTarget.checked }` -- so nothing here guesses which event that
 //     is. A primitive's own two-way prop is its platform's to write back.
-//  3. Synthesizes an EventHandler{Name:"count"} on inst that writes the
+//  3. Synthesizes a handler of `count` on inst that writes the
 //     event arg back to the binding target.
 //  4. Leaves the argument the plain read of the place.
 func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
@@ -148,7 +148,7 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 		// itself lowers this node from inside its own body, and the handler
 		// that lowering wrote has since become the emit that reports it.
 		read()
-		if slices.ContainsFunc(inst.Handlers, func(h ir.EventHandler) bool { return h.WriteBack && h.Name == name }) {
+		if writesBack(inst, name) {
 			continue
 		}
 		paramName := "__" + name
@@ -159,22 +159,30 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 			pt = pt.Substitute(tb)
 		}
 		param := &ir.Param{Name: paramName, Type: pt}
-		inst.Handlers = append(inst.Handlers, ir.EventHandler{
-			Name:      name,
-			WriteBack: true,
-			Func: &ir.Func{
-				Params: []*ir.Param{param},
-				Block: []ir.Stmt{&ir.Assign{
-					Target: deepCloneExpr(target),
-					Op:     ast.AssignSet,
-					// Sym must point to param so passInlinePure's
-					// bindEventParams can substitute the call-site arg.
-					Value: &ir.Ident{Name: paramName, Type: pt, Sym: ir.SymRef(param)},
-				}},
-				Synthesized: true,
-			},
-		})
+		inst.Props = append(inst.Props, ir.Handle(name, &ir.Func{
+			Params: []*ir.Param{param},
+			Block: []ir.Stmt{&ir.Assign{
+				Target: deepCloneExpr(target),
+				Op:     ast.AssignSet,
+				// Sym must point to param so passInlinePure's
+				// bindEventParams can substitute the call-site arg.
+				Value: &ir.Ident{Name: paramName, Type: pt, Sym: ir.SymRef(param)},
+			}},
+			Synthesized: true,
+			Lowered:     ir.FuncLowering{WriteBack: true},
+		}))
 	}
+}
+
+// writesBack reports whether inst already handles the report of its prop name
+// with the write-back lowerPropBindings gives it.
+func writesBack(inst *ir.NodeInst, name string) bool {
+	for h := range inst.Handlers() {
+		if h.Name == name && h.Func().Lowered.WriteBack {
+			return true
+		}
+	}
+	return false
 }
 
 // rewritePropMutationsToEmit rewrites every Assign/Toggle targeting propName
@@ -325,17 +333,15 @@ func rewriteStmtPropMutation(s ir.Stmt, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt 
 	switch x := s.(type) {
 	case *ir.NodeInst:
 		// A nested node's handlers, which are no block of the view.
-		for j := range x.Handlers {
-			if x.Handlers[j].Func != nil {
-				x.Handlers[j].Func.Block = walk(x.Handlers[j].Func.Block)
-			}
+		for h := range x.Handlers() {
+			h.Func().Block = walk(h.Func().Block)
 		}
 		for _, f := range propLambdas(x) {
 			f.Block = walk(f.Block)
 		}
 	case *ir.ErrorBoundary:
-		if x.Handler != nil && x.Handler.Func != nil {
-			x.Handler.Func.Block = walk(x.Handler.Func.Block)
+		if x.Handler != nil {
+			x.Handler.Block = walk(x.Handler.Block)
 		}
 	}
 	return s

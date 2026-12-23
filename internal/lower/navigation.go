@@ -244,9 +244,9 @@ func (nv *navigation) handLoopedParams() {
 			if pg := looped(x.Prop(ir.NavLinkTo)); pg != nil {
 				if p, err := handed(x.Prop(ir.NavLinkParams)); err == nil && p == nil {
 					set := false
-					for i := range x.Props {
-						if x.Props[i].Name == ir.NavLinkParams {
-							x.Props[i].Value, set = pg.start(), true
+					for p := range x.ValueProps() {
+						if p.Name == ir.NavLinkParams {
+							p.Value, set = pg.start(), true
 						}
 					}
 					if !set {
@@ -1284,8 +1284,8 @@ func (nv *navigation) link(n *ir.NodeInst) (ir.Stmt, error) {
 	_ = ir.Walk(body, func(x ir.Node) error {
 		switch h := x.(type) {
 		case *ir.NodeInst:
-			for i := range h.Handlers {
-				if f := h.Handlers[i].Func; f != nil {
+			for ha := range h.Handlers() {
+				if f := ha.Func(); f != nil {
 					f.Block = rewrite(f.Block)
 				}
 			}
@@ -1825,14 +1825,14 @@ func signedFuncs(pkg *ir.Package) []*ir.Func {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for _, h := range x.Handlers {
-				add(h.Func)
+			for h := range x.Handlers() {
+				add(h.Func())
 			}
 		case *ir.Lambda:
 			add(x.Func)
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				add(x.Handler.Func)
+				add(x.Handler)
 			}
 		}
 		return nil

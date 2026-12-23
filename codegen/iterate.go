@@ -195,7 +195,7 @@ func WildcardProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 		if dp.Wildcard == "" {
 			continue
 		}
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			if p.Name != dp.Name {
 				continue
 			}
@@ -216,16 +216,6 @@ func WildcardProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 		}
 	}
 	return out
-}
-
-// NodeHandler returns the event handler with the given name, or nil.
-func NodeHandler(n *ir.NodeInst, name string) *ir.EventHandler {
-	for i := range n.Handlers {
-		if n.Handlers[i].Name == name {
-			return &n.Handlers[i]
-		}
-	}
-	return nil
 }
 
 // StyleField is one entry of a NodeInst's `style=` struct literal. Returned as

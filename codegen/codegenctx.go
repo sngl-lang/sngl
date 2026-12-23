@@ -182,13 +182,13 @@ func (ctx *CodegenCtx) collectHandlers(stmts []ir.Stmt) []Handler {
 		if elemID == "" {
 			elemID = ctx.Namer.NextPrefixed("$")
 		}
-		for _, h := range n.Handlers {
+		for h := range n.Handlers() {
 			mutated := make(map[ir.Symbol]struct{})
-			if h.Func != nil {
-				for _, stmt := range h.Func.Block {
-					maps.Copy(mutated, MutatedFields(nil, ctx.Deps, stmt))
-				}
+
+			for _, stmt := range h.Func().Block {
+				maps.Copy(mutated, MutatedFields(nil, ctx.Deps, stmt))
 			}
+
 			handlers = append(handlers, Handler{
 				NodeID:  elemID,
 				Event:   h.Name,

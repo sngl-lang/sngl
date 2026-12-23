@@ -69,7 +69,7 @@ func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first 
 		}
 		child.Set(p.Sym, evalInit(child, p.Default))
 	}
-	for _, arg := range inst.Props {
+	for arg := range inst.ValueProps() {
 		if arg.Name == "" || !first && cells[arg.Name] {
 			continue
 		}
@@ -267,7 +267,7 @@ func (env *Env) RenderNodeProps(node *ir.NodeInst) map[string]any {
 
 func (env *Env) renderNodeProps(node *ir.NodeInst) map[string]any {
 	m := map[string]any{"_type": node.Name}
-	for _, p := range node.Props {
+	for p := range node.ValueProps() {
 		if p.Name == "" {
 			continue
 		}
@@ -275,8 +275,8 @@ func (env *Env) renderNodeProps(node *ir.NodeInst) map[string]any {
 			m[p.Name] = v
 		}
 	}
-	for _, h := range node.Handlers {
-		m["@"+h.Name] = h.Func
+	for h := range node.Handlers() {
+		m["@"+h.Name] = h.Func()
 	}
 	m["__ownerEnv"] = env
 	m["__ownerContext"] = capturedContext(env)

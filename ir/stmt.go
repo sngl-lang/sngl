@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
@@ -66,9 +67,12 @@ type NodeInst struct {
 	Crosses   bool            `json:",omitempty"`
 	Name      string          // resolved element/component name
 	Component Ref[*Component] // non-nil for user component; nil for platform element
-	Props     []Arg           // property assignments (positional and named)
-	Handlers  []EventHandler  // inline event handlers
-	Children  []Stmt          // type-checked body
+	// Props are the arguments the node was given, positional and named: the
+	// values of its component's props, read through ValueProps, and what it
+	// handles its events with, read through Handlers. The two share names,
+	// since a two-way prop's report is an event of the prop's own name.
+	Props    []Arg
+	Children []Stmt // type-checked body
 	// Slots is the content supplied per named slot; Children go to the rest
 	// slot.
 	Slots map[string]*SlotContent `json:",omitempty"`
@@ -169,7 +173,7 @@ func (n *NodeInst) Prop(name string) Expr {
 	if n == nil {
 		return nil
 	}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == name {
 			return p.Read()
 		}
@@ -197,7 +201,7 @@ func (n *NodeInst) Binding(name string) Expr {
 	if n == nil {
 		return nil
 	}
-	for _, a := range n.Props {
+	for a := range n.ValueProps() {
 		if t := a.Bound(); t != nil && a.Name == name {
 			return t
 		}
@@ -226,9 +230,92 @@ type SlotContent struct {
 type Arg struct {
 	Name    string // empty for positional
 	NamePos ast.Pos
+	// Event says the argument handles one of the component's events, with the
+	// function literal that is its Value.
+	Event bool `json:",omitempty"`
 	// Value is the checked expression: `&place` where the call site binds a
 	// two-way prop, until passPropBindings makes the binding a handler.
 	Value Expr
+}
+
+// Handle is the argument that gives the event name the handler fn.
+func Handle(name string, fn *Func) Arg {
+	return Arg{Name: name, Event: true, Value: &Lambda{Type: fn.SymType(), Func: fn}}
+}
+
+// Func is the function literal a gives, nil where it gives something else.
+func (a *Arg) Func() *Func {
+	if l, ok := a.Value.(*Lambda); ok {
+		return l.Func
+	}
+	return nil
+}
+
+// WithFunc is a giving the literal fn in place of its own.
+func (a Arg) WithFunc(fn *Func) Arg {
+	l := *a.Value.(*Lambda)
+	l.Func = fn
+	a.Value = &l
+	return a
+}
+
+// ValueProps is each argument that gives a prop its value.
+func (n *NodeInst) ValueProps() iter.Seq[*Arg] { return n.args(false) }
+
+// Handlers is each argument that handles an event, every one with a Func.
+func (n *NodeInst) Handlers() iter.Seq[*Arg] { return n.args(true) }
+
+func (n *NodeInst) args(event bool) iter.Seq[*Arg] {
+	return func(yield func(*Arg) bool) {
+		for i := range n.Props {
+			if n.Props[i].Event == event && !yield(&n.Props[i]) {
+				return
+			}
+		}
+	}
+}
+
+// Handler is what n handles the event name with, or nil. Nil-safe on the
+// receiver.
+func (n *NodeInst) Handler(name string) *Func {
+	if n == nil {
+		return nil
+	}
+	for h := range n.Handlers() {
+		if h.Name == name {
+			return h.Func()
+		}
+	}
+	return nil
+}
+
+// HasHandlers reports whether n handles any event.
+func (n *NodeInst) HasHandlers() bool {
+	for range n.Handlers() {
+		return true
+	}
+	return false
+}
+
+// HasProp reports whether n gives the prop name a value.
+func (n *NodeInst) HasProp(name string) bool { return n.PropArg(name) != nil }
+
+// PropArg is the argument giving the prop name its value, or nil.
+func (n *NodeInst) PropArg(name string) *Arg {
+	for p := range n.ValueProps() {
+		if p.Name == name {
+			return p
+		}
+	}
+	return nil
+}
+
+// SetValueProps replaces the values n gives its props, leaving its handlers.
+func (n *NodeInst) SetValueProps(props ...Arg) {
+	for h := range n.Handlers() {
+		props = append(props, *h)
+	}
+	n.Props = props
 }
 
 // Bind is the argument that binds a two-way prop to the place target reads.
@@ -327,7 +414,7 @@ type ErrorBoundary struct {
 	// (Freeze): a build copies it before writing it. A copy is not.
 	Frozen  bool `json:"-"`
 	AST     *ast.VisualNode
-	Handler *EventHandler // the @error handler; nil when only Failed was written
+	Handler *Func // the @error handler; nil when only Failed was written
 	// Children is what the boundary renders until it catches, and Failed what
 	// it renders after -- the `failed` slot's population, held to the same
 	// tree as Children.
@@ -506,7 +593,7 @@ type If struct {
 	// walk that does not know the field still reads Body as run once. Catch is
 	// an alias -- the handler belongs to a call, a boundary or a window, and
 	// walks reach it there.
-	Catch *EventHandler `json:"-"`
+	Catch *Func `json:"-"`
 	// Finally runs after Body whether Body finished or raised, and a raise
 	// carries on from there: a `try`/`finally`, which no program writes and
 	// a lowering does where state it set must be put back however Body ends

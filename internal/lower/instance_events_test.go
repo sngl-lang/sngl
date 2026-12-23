@@ -24,13 +24,13 @@ func TestInstanceEventsRewritesAnEmitInSlotContent(t *testing.T) {
 		Stmts: []ir.Stmt{
 			&ir.NodeInst{Name: "panel", Slots: map[string]*ir.SlotContent{
 				"header": {Body: []ir.Stmt{&ir.NodeInst{
-					Name:     "button",
-					Handlers: []ir.EventHandler{{Name: "click", Func: &ir.Func{Block: []ir.Stmt{inSlot}}}},
+					Name:  "button",
+					Props: []ir.Arg{ir.Handle("click", &ir.Func{Block: []ir.Stmt{inSlot}})},
 				}}},
 			}},
 			&ir.ContextProvider{Children: []ir.Stmt{&ir.NodeInst{
-				Name:     "button",
-				Handlers: []ir.EventHandler{{Name: "click", Func: &ir.Func{Block: []ir.Stmt{inProvider}}}},
+				Name:  "button",
+				Props: []ir.Arg{ir.Handle("click", &ir.Func{Block: []ir.Stmt{inProvider}})},
 			}}},
 			&ir.LocalVar{Init: &ir.Lambda{Func: &ir.Func{Block: []ir.Stmt{inLambda}}}},
 		},

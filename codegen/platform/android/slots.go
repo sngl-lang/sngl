@@ -123,12 +123,12 @@ func eventParams(pkg *ir.Package, comp *ir.Component) []string {
 
 func (cc *irComposeContext) handlerArgs(n *ir.NodeInst) []string {
 	var out []string
-	for _, h := range n.Handlers {
+	for h := range n.Handlers() {
 		event := n.Component.In(cc.kc.Ctx.Pkg).EventNamed(h.Name)
-		if h.Func == nil || event == nil {
+		if event == nil {
 			continue
 		}
-		out = append(out, cc.lambdaArg(eventParamName(h.Name), &ir.Lambda{Func: h.Func}, len(event.Params())))
+		out = append(out, cc.lambdaArg(eventParamName(h.Name), &ir.Lambda{Func: h.Func()}, len(event.Params())))
 	}
 	return out
 }
