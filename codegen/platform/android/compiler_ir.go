@@ -2161,7 +2161,12 @@ func propsRead(pkg *ir.Package, cc *codegen.ComponentCtx, fn *ir.Func) []string 
 	}
 	var out []string
 	for _, p := range cc.Component.Props {
-		if p.Sym != nil && read[p.Sym] {
+		if p.Sym == nil || !read[p.Sym] {
+			continue
+		}
+		if p.IsEvent() {
+			out = append(out, eventParamName(p.Name))
+		} else {
 			out = append(out, p.Name)
 		}
 	}
