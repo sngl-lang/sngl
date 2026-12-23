@@ -581,7 +581,10 @@ afresh under its query still running, which then answered stale
 program reads one or two of them; spliced in, the rest were vars every load
 wrote and methods nothing called. The pass runs once the inliner has finished,
 to a fixpoint: a method nobody calls goes, then a var that is only stored to,
-with its stores, and a var nothing writes is its literal. It looks only at
+with its stores, and a var nothing writes is its literal. A cell per copy
+counts as stored to by its indexed writes, and a two-way prop's write-back
+counts as a read, since the target finds the value it shows by it
+(`testdata/bubbletea_unread_copy_state.txtar`). It looks only at
 what a library component was spliced as (`Var.Library`, `FuncLowering.Library`,
 set where the inliner copies them). A program's own unread `var` is left as it
 was written, since the person reading the generated code wrote it

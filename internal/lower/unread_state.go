@@ -32,14 +32,11 @@ func lowerUnreadState(pkg *ir.Package, _ Features, _ Options) error {
 	reached := reachedThroughNodes(pkg)
 	for {
 		changed := dropUncalledMethods(pkg, reached)
-		for _, c := range pkg.Components {
-			if c.HostClass != nil {
-				continue
-			}
-			if dropUnreadVars(pkg, c, reached) {
+		for _, vars := range keptState(pkg) {
+			if dropUnreadVars(pkg, vars, reached) {
 				changed = true
 			}
-			if settleUnwrittenVars(pkg, c, reached) {
+			if settleUnwrittenVars(pkg, vars, reached) {
 				changed = true
 			}
 		}
@@ -50,6 +47,18 @@ func lowerUnreadState(pkg *ir.Package, _ Features, _ Options) error {
 			return nil
 		}
 	}
+}
+
+// keptState is each list an instance's state is spliced onto: a component's,
+// and the package's for one the program's root renders.
+func keptState(pkg *ir.Package) []*[]*ir.Var {
+	lists := []*[]*ir.Var{&pkg.Vars}
+	for _, c := range pkg.Components {
+		if c.HostClass == nil {
+			lists = append(lists, &c.Vars)
+		}
+	}
+	return lists
 }
 
 // reachedThroughNodes is the name of every member read off a component's
@@ -69,11 +78,14 @@ func reachedThroughNodes(pkg *ir.Package) map[string]bool {
 
 func dropUncalledMethods(pkg *ir.Package, reached map[string]bool) bool {
 	var candidates []*ir.Func
+	lists := [][]*ir.Func{pkg.Funcs}
 	for _, c := range pkg.Components {
-		if c.HostClass != nil {
-			continue
+		if c.HostClass == nil {
+			lists = append(lists, c.Funcs)
 		}
-		for _, f := range c.Funcs {
+	}
+	for _, funcs := range lists {
+		for _, f := range funcs {
 			if f.Lowered.Library && f.KtOverride == "" && f.Trigger == "" && f.Foreign.Name == "" && f.Intrinsic == "" && f.Lowered.Node == "" && !ir.IsRelease(f) && !reached[writtenName(f.Name)] {
 				candidates = append(candidates, f)
 			}
@@ -88,9 +100,9 @@ func writtenName(name string) string {
 	return written
 }
 
-func dropUnreadVars(pkg *ir.Package, c *ir.Component, reached map[string]bool) bool {
+func dropUnreadVars(pkg *ir.Package, vars *[]*ir.Var, reached map[string]bool) bool {
 	uses := map[ir.Symbol]*varUses{}
-	for _, v := range c.Vars {
+	for _, v := range *vars {
 		if !v.Library && !v.Cell || v.IsConst || v.NodeHandle || v.Provided || v.SelfOf != nil || v.Foreign.Name != "" ||
 			reached[writtenName(v.Name)] || ir.Owned(v.Type) || v.Init == nil || !silent(pkg, v.Init) {
 			continue
@@ -102,7 +114,7 @@ func dropUnreadVars(pkg *ir.Package, c *ir.Component, reached map[string]bool) b
 	}
 	countUses(pkg, uses)
 	changed := false
-	c.Vars = slices.DeleteFunc(slices.Clone(c.Vars), func(v *ir.Var) bool {
+	*vars = slices.DeleteFunc(slices.Clone(*vars), func(v *ir.Var) bool {
 		u := uses[v]
 		if u == nil || u.names != u.stores {
 			return false
@@ -118,9 +130,9 @@ func dropUnreadVars(pkg *ir.Package, c *ir.Component, reached map[string]bool) b
 
 // settleUnwrittenVars puts the literal a library component's var starts as where
 // the var is read, for one nothing stores to, refers to or calls a method on.
-func settleUnwrittenVars(pkg *ir.Package, c *ir.Component, reached map[string]bool) bool {
+func settleUnwrittenVars(pkg *ir.Package, vars *[]*ir.Var, reached map[string]bool) bool {
 	starts := map[ir.Symbol]*ir.Literal{}
-	for _, v := range c.Vars {
+	for _, v := range *vars {
 		lit, ok := v.Init.(*ir.Literal)
 		if ok && !v.IsConst && !v.Provided && !v.Cell && v.SelfOf == nil && v.Library &&
 			!reached[writtenName(v.Name)] && lit.Type.Equal(v.Type) {
@@ -164,26 +176,40 @@ func settleUnwrittenVars(pkg *ir.Package, c *ir.Component, reached map[string]bo
 		}
 		return e, nil
 	})
-	c.Vars = slices.DeleteFunc(slices.Clone(c.Vars), func(v *ir.Var) bool { return starts[v] != nil })
+	*vars = slices.DeleteFunc(slices.Clone(*vars), func(v *ir.Var) bool { return starts[v] != nil })
 	return true
 }
 
 // varUses counts the places that name a var, and those that only store to it.
 type varUses struct{ names, stores int }
 
+// countUses counts a two-way prop's write-back as a read as well as a store:
+// bubbletea reads the var to set the widget from, off that handler alone.
 func countUses(pkg *ir.Package, uses map[ir.Symbol]*varUses) {
+	bound := map[*ir.Assign]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
+		case *ir.NodeInst:
+			for h := range x.Handlers() {
+				if !h.Func().Lowered.WriteBack {
+					continue
+				}
+				_ = ir.Walk(h.Func().Block, func(n ir.Node) error {
+					if a, ok := n.(*ir.Assign); ok {
+						bound[a] = true
+					}
+					return nil
+				})
+			}
 		case *ir.Ident:
 			if u := uses[x.Sym.In(pkg)]; u != nil {
 				u.names++
 			}
 		case *ir.Assign:
-			id, ok := x.Target.(*ir.Ident)
-			if !ok {
+			sym := storedState(pkg, x)
+			if sym == nil || bound[x] {
 				return nil
 			}
-			sym := id.Sym.In(pkg)
 			if u := uses[sym]; u != nil && !readsSym(pkg, []ir.Stmt{&ir.Return{Value: x.Value}}, sym) {
 				if _, ok := effectsOf(pkg, x.Value); ok {
 					u.stores++
@@ -194,12 +220,34 @@ func countUses(pkg *ir.Package, uses map[ir.Symbol]*varUses) {
 	})
 }
 
+// storedState is what a stores to, whole or one entry of: a component spliced
+// under a loop keeps each var as a map by its copy (perCopyCells), written an
+// entry at a time. Nil for a store through anything more.
+func storedState(pkg *ir.Package, a *ir.Assign) ir.Symbol {
+	target := a.Target
+	if at, ok := target.(*ir.Index); ok {
+		id, ok := at.Operand.(*ir.Ident)
+		if !ok || id.Type.Kind != ir.TypeMap || !silent(pkg, at.Idx) {
+			return nil
+		}
+		v, ok := id.Sym.In(pkg).(*ir.Var)
+		if !ok || readsSym(pkg, []ir.Stmt{&ir.Return{Value: at.Idx}}, v) {
+			return nil
+		}
+		return v
+	}
+	if id, ok := target.(*ir.Ident); ok {
+		return id.Sym.In(pkg)
+	}
+	return nil
+}
+
 func dropStoresIn(pkg *ir.Package, sym ir.Symbol) {
 	ir.RewriteBlocks(pkg, func(block []ir.Stmt) []ir.Stmt {
 		if !slices.ContainsFunc(block, func(s ir.Stmt) bool {
 			switch x := s.(type) {
 			case *ir.Assign:
-				return storesTo(pkg, x, sym)
+				return storedState(pkg, x) == sym
 			case *ir.If:
 				return testsNothing(x)
 			}
@@ -211,7 +259,7 @@ func dropStoresIn(pkg *ir.Package, sym ir.Symbol) {
 		for _, s := range block {
 			switch x := s.(type) {
 			case *ir.Assign:
-				if storesTo(pkg, x, sym) {
+				if storedState(pkg, x) == sym {
 					kept, _ := effectsOf(pkg, x.Value)
 					out = append(out, kept...)
 					continue
