@@ -19,7 +19,19 @@ func analyzeEffects(lib *ir.Builtins, f *ir.Func, varSet map[*ir.Var]struct{}) {
 		reads:  make(map[*ir.Var]struct{}),
 		writes: make(map[*ir.Var]struct{}),
 		locals: freshLocals(f.Block),
+		params: map[*ir.Param]bool{},
 	}
+	for _, p := range f.Params {
+		w.params[p] = true
+	}
+	ir.Walk(f.Block, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok && l.Func != nil {
+			for _, p := range l.Func.Params {
+				w.params[p] = true
+			}
+		}
+		return nil
+	})
 	ir.Walk(f.Block, w.visit)
 
 	switch {
@@ -50,7 +62,9 @@ type effectWalker struct {
 	readOrder, writeOrder []*ir.Var
 	// locals are the vars the function declares itself and starts from a value
 	// nothing else holds (freshValue), so writing into one is no effect.
-	locals          map[*ir.Var]struct{}
+	locals map[*ir.Var]struct{}
+	// params are the function's own and its lambdas'.
+	params          map[*ir.Param]bool
 	mutates         bool
 	writesUntracked bool
 }
@@ -132,8 +146,12 @@ func (w *effectWalker) recordWrite(target ir.Expr) {
 		w.write(v)
 		return
 	}
-	if _, ok := target.(*ir.Ident); ok {
-		// Local/param/loop-var write — no external effect.
+	if id, ok := target.(*ir.Ident); ok {
+		// A parameter the function does not declare is a two-way prop, whose
+		// writes are the caller's.
+		if p, ok := id.Sym.Raw.(*ir.Param); ok && !w.params[p] {
+			w.mutates = true
+		}
 		return
 	}
 	// A field or element of a value the function built itself: filling in a

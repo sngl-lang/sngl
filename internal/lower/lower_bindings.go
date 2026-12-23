@@ -590,7 +590,7 @@ func (p propRef) readAfterWrite(comp *ir.Component) bool {
 	}
 	body := func(stmts []ir.Stmt) {
 		// A write reads what it is made from first, so it counts from the
-		// next statement on.
+		// next statement on, and a call's from the call.
 		wrote, writing := false, false
 		_ = ir.Walk(stmts, func(n ir.Node) error {
 			if _, ok := n.(ir.Stmt); ok {
@@ -604,6 +604,9 @@ func (p propRef) readAfterWrite(comp *ir.Component) bool {
 			}
 			found = found || wrote && p.reads(n)
 			writing = writing || p.writes(n)
+			if _, ok := n.(*ir.Call); ok && !p.written(n) {
+				wrote = wrote || p.writes(n)
+			}
 			return nil
 		})
 	}
