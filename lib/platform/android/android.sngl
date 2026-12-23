@@ -31,6 +31,21 @@ func feature(name string, required bool = true) ir.Macro
 // `#[queries(action="android.intent.action.VIEW", scheme="geo")]`
 func queries(package string = "", action string = "", scheme string = "", host string = "", mimeType string = "") ir.Macro
 
+// A file of the app's `res/` wherever the marked declaration is reached, as a
+// `res.file` (`sngl:platform/android/res`) is where it is rendered:
+// `#[resource("raw", "chime.ogg")]` on the native that plays `res.id("raw/chime")`.
+// `src` is beside the file the mark is written in, or below it.
+func resource(type string, src string, name string = "", qualifiers string = "") ir.Macro
+
+// A file of the app's assets wherever the marked declaration is reached, as an
+// `apk.asset` (`sngl:platform/android/apk`) is where it is rendered.
+func asset(src string, path string = "") ir.Macro
+
+// A native library for the devices of `abi` wherever the marked declaration is
+// reached, as an `apk.nativeLib` is where it is rendered:
+// `#[nativeLib("arm64/libtiles.so", "arm64-v8a")]` on the native calling it.
+func nativeLib(src string, abi string) ir.Macro
+
 // Which Android app component a class component is.
 enum ComponentKind { activity, service, application }
 

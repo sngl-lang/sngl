@@ -1,0 +1,222 @@
+# What the app holds beside its code and its manifest is a node too: a file or a
+# value of res/ (sngl:platform/android/res), and an asset or a native library
+# (sngl:platform/android/apk). It is in the app where the component around it is
+# rendered, or the func a mark is on is called, and not otherwise; a file is
+# beside whoever names it, an imported package's in that package, and one a
+# wrapper hands on beside the caller.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=d app.sngl
+cmp d/res/raw/chime.ogg chime.ogg
+cmp d/res/raw/ding.ogg pack/sounds/ding.ogg
+cmp d/res/raw-night/chime.ogg quiet.ogg
+cmp d/res/raw/marked.ogg chime.ogg
+cmp d/res/xml/net.xml want_net.xml
+cmp d/res/values/strings.xml want_strings.xml
+cmp d/res/values/dimens.xml want_dimens.xml
+cmp d/res/values/themes.xml want_themes.xml
+cmp d/assets/data/tiles.bin tiles.bin
+cmp d/jniLibs/arm64-v8a/libtiles.so libtiles.so
+grep 'R\.raw\.chime' d/MainScreen.kt
+grep 'R\.style\.Theme_App' d/MainScreen.kt
+! exists d/res/raw/unused.ogg
+
+# A Gradle project holds the same in its source set.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=g app.sngl
+cmp g/app/src/main/res/raw/chime.ogg chime.ogg
+cmp g/app/src/main/res/values/themes.xml want_themes.xml
+cmp g/app/src/main/assets/data/tiles.bin tiles.bin
+cmp g/app/src/main/jniLibs/arm64-v8a/libtiles.so libtiles.so
+
+# The app builds without Gradle: aapt2 takes each, and R names them.
+sngl build --platform=android --language=kotlin app.sngl
+[toolchain] exists app
+
+# Two that name one resource and differ are declined, unless the program's own
+# stands over an imported package's.
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c clash.sngl
+stderr 'clash.sngl:\d+:\d+ and .*clash.sngl:\d+:\d+ each say what color/brand is, and differently; the app holds one'
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=o over.sngl
+grep '<color name="tint">#00ff00</color>' o/res/values/colors.xml
+
+# What no app holds is declined where it is written.
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c missing.sngl
+stderr 'missing.sngl:\d+:\d+: src "gone.ogg": .*(no such file|not exist)'
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c outside.sngl
+stderr 'outside.sngl:\d+:\d+: src "../x.ogg": a file sits beside the file naming it, or below it'
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c named.sngl
+stderr 'named.sngl:\d+:\d+: "Big-One" is no name a resource file has'
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c typed.sngl
+stderr 'typed.sngl:\d+:\d+: type is "sounds", and a resource file''s is one of anim, '
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c abi.sngl
+stderr 'abi.sngl:\d+:\d+: abi is "arm64", and is one of arm64-v8a, armeabi-v7a, x86, x86_64'
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c noid.sngl
+stderr 'res.id\("raw/gone"\): the app holds no such resource'
+
+-- chime.ogg --
+chime
+-- quiet.ogg --
+quiet
+-- tiles.bin --
+tiles
+-- libtiles.so --
+native
+-- pack/sounds/ding.ogg --
+ding
+-- pack/pack.sngl --
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+const sound = "sounds/ding.ogg"
+
+component ding ui.node {
+    res.file(type="raw", src=sound)
+    ui.text(value="ding")
+}
+
+component unused ui.node {
+    res.file(type="raw", name="unused", src=sound)
+    ui.text(value="unused")
+}
+
+component tinted ui.node {
+    res.color(name="tint", value="#ff0000")
+    ui.text(value="tinted")
+}
+
+const component sounds[F any](src const string, qualifiers const string = "") F {
+    res.file(type="raw", src=src, name="chime", qualifiers=qualifiers)
+}
+-- app.sngl --
+import android "sngl:platform/android"
+import apk "sngl:platform/android/apk"
+import kt "sngl:language/kotlin"
+import pack "./pack"
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+import xml "sngl:platform/android/xml"
+
+#[android.resource("raw", "chime.ogg", name="marked")]
+#[kt.native("android.util.Log.i")]
+func log(tag string, text string) int
+
+func names() string {
+    log("sngl", "x")
+    return "{res.id("raw/chime")} {res.id("style/Theme.App")}"
+}
+
+ui.app {
+    pack.ding()
+    pack.sounds(src="chime.ogg")
+    pack.sounds(src="quiet.ogg", qualifiers="night")
+    apk.asset(src="tiles.bin", path="data/tiles.bin")
+    apk.nativeLib(src="libtiles.so", abi="arm64-v8a")
+    res.value(type="string", name="quoted", value="it's \"50%\" & @more")
+    res.value(type="string", name="at", value="@home")
+    res.value(type="dimen", name="gap", value="16dp")
+    res.style(name="Theme.App", parent="@android:style/Theme.Material.NoActionBar") {
+        res.item(name="android:windowBackground", value="@android:color/black")
+    }
+    res.xml(name="net") {
+        xml.element(tag="network-security-config") {
+            xml.element(tag="domain-config", attrs={"cleartextTrafficPermitted"="true"}) {
+                xml.element(tag="domain", attrs={"includeSubdomains"="true"}, text="example.com")
+            }
+        }
+    }
+    ui.text(value=names())
+}
+-- clash.sngl --
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+ui.app {
+    res.color(name="brand", value="#ff0000")
+    res.color(name="brand", value="#00ff00")
+    ui.text(value="x")
+}
+-- over.sngl --
+import pack "./pack"
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+ui.app {
+    res.color(name="tint", value="#00ff00")
+    pack.tinted()
+}
+-- missing.sngl --
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+ui.app {
+    res.file(type="raw", src="gone.ogg")
+    ui.text(value="x")
+}
+-- outside.sngl --
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+ui.app {
+    res.file(type="raw", src="../x.ogg")
+    ui.text(value="x")
+}
+-- named.sngl --
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+ui.app {
+    res.file(type="raw", src="chime.ogg", name="Big-One")
+    ui.text(value="x")
+}
+-- typed.sngl --
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+ui.app {
+    res.file(type="sounds", src="chime.ogg")
+    ui.text(value="x")
+}
+-- abi.sngl --
+import apk "sngl:platform/android/apk"
+import ui "sngl:ui"
+
+ui.app {
+    apk.nativeLib(src="libtiles.so", abi="arm64")
+    ui.text(value="x")
+}
+-- noid.sngl --
+import res "sngl:platform/android/res"
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value="{res.id("raw/gone")}")
+}
+-- want_net.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">example.com</domain>
+    </domain-config>
+</network-security-config>
+-- want_strings.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="at">\@home</string>
+    <string name="quoted" formatted="false">it\'s \"50%\" &amp; @more</string>
+</resources>
+-- want_dimens.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="gap">16dp</dimen>
+</resources>
+-- want_themes.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
+-- testrun/build/android/kotlin/app.sngl/1 --
+sha256:fba5fac92bf5e207fd34dad3d2fdce54
+{
+  "stdout": "app"
+}

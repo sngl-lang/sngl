@@ -162,6 +162,9 @@ func manifestTyped(e ir.ManifestElement) (ir.ManifestElement, error) {
 		if e.Tag == "uses-sdk" {
 			return e, ir.Decline("android", "%s: the build writes the <uses-sdk>; android.app's minSdk and sdk say what it holds", e.Pos)
 		}
+		if e.Text != "" {
+			return e, ir.Decline("android", "%s: a <%s> of a manifest holds no text", e.Pos, e.Tag)
+		}
 		spec, known := mavenpkg.Spec(e.Tag)
 		attrs := make([]ir.ManifestAttr, 0, len(e.Attrs))
 		for _, a := range e.Attrs {
@@ -557,6 +560,10 @@ func activitySelves(pkg *ir.Package, activities []*ir.HostClass) (map[string][]i
 	return out, nil
 }
 
+func unreadManifest() error {
+	return ir.Decline("android", "a manifest declaration's props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does")
+}
+
 // manifestElements is everything the manifest declares but its activities,
 // merged and in written order: the permissions the program reaches and
 // extraPermissions, the services its marks declare and the service components it
@@ -572,7 +579,8 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 	// What is in the wrong place is said as that, ahead of a prop that is no
 	// constant: a filter written outside any declaration, in a wrapper whose
 	// props are then unbound, is a filter in the wrong place.
-	reached, err := manifestTypedAll(append(slices.Clone(pkg.Reached.Manifest), markedEntries(pkg)...))
+	marked, _ := markedEntries(pkg)
+	reached, err := manifestTypedAll(append(slices.Clone(pkg.Reached.Manifest), marked...))
 	if err != nil {
 		return nil, err
 	}
@@ -583,7 +591,7 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		return nil, err
 	}
 	if pkg.Reached.UnreadManifest {
-		return nil, ir.Decline("android", "a manifest declaration's props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does")
+		return nil, unreadManifest()
 	}
 	var els []ir.ManifestElement
 	// An entry the app writes itself stands over a mark's, as over an imported

@@ -1305,6 +1305,35 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`cmd/sngl/testdata/android_manifest_nodes.txt`, `TestMergeManifest`,
   `TestMergeManifestDeclines`, `TestManifestFollowsSelection`,
   `TestWriteManifestElementEscapes`, `testdata/error_android_library.sngl`).
+- **A resource, an asset and a native library are nodes too, read by the walk
+  the manifest's are.** `sngl:platform/android/res` and
+  `sngl:platform/android/apk` declare components marked
+  `#[manifest.element("res:…")]` and `"apk:…"`, tags no XML element has, so
+  wrappers, loops over constant lists and handed-down props work as they do in
+  a manifest. `ManifestElement.File` tells them apart: the walk lifts one out of
+  whatever it stands in, as it does a portal, and keeps it on `Reached.Files`.
+  `#[android.resource]`, `#[android.asset]` and `#[android.nativeLib]` are the
+  func-side form, on `DeclInfo.Manifest` with the others.
+  **A `src` is beside whoever wrote the string**, not beside the component that
+  hands it on: `manifestScope.resolve` returns the scope the literal was found
+  in, `source` the package of that scope, and `Package.ReadBeside`, which the
+  checker sets, reads it. A mark's file is read at the check, and a directory
+  package holding one is not kept between checks (`readBesideFile`), a kept one
+  being told unchanged by its SNGL alone.
+  A library component is spelling for whoever renders it, so what `res.color`
+  or `android.launcher` holds has the position and the package of the node
+  rendering it (`manifestScope.writer`); before that a clash of two
+  `res.color`s named one line of the library twice.
+  `reachedFiles` merges by type, name and qualifiers, or by path: the program's
+  own over an imported package's, that over what the build writes
+  (`buildEntries`: `Theme.App` and the colors of the `color` option), and any
+  other two that differ are declined. Values share the file of their kind.
+  `res.id("raw/chime")` is `R.raw.chime`, and declined where the app holds no
+  such resource (`checkResIDs`), except in a sources-only build, whose
+  resources are the host's. `res.value(type=…)` is one component for five types
+  because a package that declares `string` or `bool` hides the type from its
+  own props. All of it is pinned by `cmd/sngl/testdata/android_resources.txt`,
+  which builds the APK.
 - **What a library's manifest says is read whole or not at all.**
   `mavenpkg.Read` turns an AAR's `AndroidManifest.xml` into the declarations
   above, each `From` the library, and `Package.Source` writes them as a const

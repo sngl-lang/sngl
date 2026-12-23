@@ -20,8 +20,8 @@ import (
 // scaffoldSources returns the scaffold's files under their names in the
 // project's own layout, which scaffoldFiles remaps for Gradle. The Gradle
 // build files are only there when d.Gradle, the adaptive-icon XML when
-// d.HasAdaptiveIcon, colors.xml when d.Color is set, and the themes.xml pair
-// when the theme follows the device.
+// d.HasAdaptiveIcon, and the resources, assets and native libraries last: the
+// build's own (buildEntries) and the program's.
 func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	file := func(name string, write func(io.Writer, scaffoldData)) *codegen.OutputFile {
 		return codegen.WriterFile(name, func(w io.Writer) { write(w, d) })
@@ -52,18 +52,11 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 			static("res/mipmap-anydpi-v26/ic_launcher_round.xml", adaptiveIconXML(d.Monochrome)),
 		)
 	}
-	if d.Color != "" {
-		files = append(files, printf("res/values/colors.xml", colorsXML, d.Color, d.Color))
-	}
-	// The window behind the first frame follows the device as Compose will:
-	// Theme.App is the platform's light theme, and its dark one at night.
-	if followsDevice(d.Theme) {
-		files = append(files,
-			printf("res/values/themes.xml", themesXML, lightWindowTheme),
-			printf("res/values-night/themes.xml", themesXML, darkWindowTheme),
-		)
-	}
-	return files
+	// The build's own resources and the program's, which stands over them. The
+	// build's are of the lowest rank and clash with none, nor do the program's
+	// among themselves by now, so there is no error to return.
+	entries, _ := mergeEntries(append(buildEntries(d), d.Files...))
+	return append(files, entryFiles(entries)...)
 }
 
 // The platform's themes the application's window is drawn in before the
@@ -89,13 +82,6 @@ func windowTheme(theme string) string {
 	}
 	return "@style/Theme.App"
 }
-
-// themesXML takes the parent of Theme.App.
-const themesXML = `<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.App" parent="%s" />
-</resources>
-`
 
 // applicationElement is the <application> the manifest writes: the build's own
 // columns from d -- the class, ".<Application>" where d names one, cleartext
@@ -564,11 +550,3 @@ func adaptiveIconXML(monochrome string) string {
 </adaptive-icon>
 `
 }
-
-// colorsXML takes the color twice.
-const colorsXML = `<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="ic_launcher_background">%s</color>
-    <color name="theme_primary">%s</color>
-</resources>
-`

@@ -70,6 +70,9 @@ var markImpls = map[markKey]markImpl{
 	{"platform/android", "service"}:          markAndroidService,
 	{"platform/android", "feature"}:          markAndroidFeature,
 	{"platform/android", "queries"}:          markAndroidQueries,
+	{"platform/android", "resource"}:         markAndroidResource,
+	{"platform/android", "asset"}:            markAndroidAsset,
+	{"platform/android", "nativeLib"}:        markAndroidNativeLib,
 	{"platform/android", "component"}:        markAndroidComponent,
 	{"platform/android", "launches"}:         markAndroidLaunches,
 	{"platform/android/manifest", "element"}: markManifestElement,
@@ -179,8 +182,39 @@ func markAndroidQueries(m *mark) error {
 	return m.addManifest("queries", ir.ManifestElement{Tag: "queries", Children: []ir.ManifestElement{intent}})
 }
 
-// addManifest has the marked declaration bring e, an entry of the <manifest>,
-// where it is reached. name is the mark's.
+// markAndroidResource, markAndroidAsset and markAndroidNativeLib implement
+// #[android.resource("raw", "chime.ogg")], #[android.asset("tiles.bin")] and
+// #[android.nativeLib("libtiles.so", "arm64-v8a")]: a file the app holds
+// wherever the declaration is reached, as a res.file, an apk.asset and an
+// apk.nativeLib are where they are rendered.
+func markAndroidResource(m *mark) error {
+	return m.addFile("resource", "res:file", "type", "src", "name", "qualifiers")
+}
+
+func markAndroidAsset(m *mark) error { return m.addFile("asset", "apk:asset", "src", "path") }
+
+func markAndroidNativeLib(m *mark) error {
+	return m.addFile("nativeLib", "apk:nativeLib", "src", "abi")
+}
+
+// addFile has the marked declaration bring the file its src names, read now as
+// a #[kt.source]'s is, as the element of tag holding each argument of args.
+func (m *mark) addFile(name, tag string, args ...string) error {
+	e := ir.ManifestElement{Tag: tag}
+	for _, a := range args {
+		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: a, Value: m.args.String(a)})
+	}
+	src := m.args.String("src")
+	_, data, err := m.c.readBesideFile(m.attr.Pos, src, "file")
+	if err != nil {
+		return fmt.Errorf("#[android.%s(%q)]: %w", name, src, err)
+	}
+	e.Data = data
+	return m.addManifest(name, e)
+}
+
+// addManifest has the marked declaration bring e, an entry of the <manifest> or
+// a file, where it is reached. name is the mark's.
 func (m *mark) addManifest(name string, e ir.ManifestElement) error {
 	var info *ir.DeclInfo
 	switch d := m.sym.(type) {

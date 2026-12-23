@@ -3,6 +3,7 @@ package ir
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 )
@@ -10,6 +11,10 @@ import (
 // AndroidIntentIntrinsic is the intrinsic id of `android.intent`, whose
 // reach the build notes (ReachedMarks.Intents).
 const AndroidIntentIntrinsic = "android:intent"
+
+// AndroidResIDIntrinsic is the intrinsic id of `res.id`, whose calls android's
+// codegen holds to the app's resources: noted as an intent is.
+const AndroidResIDIntrinsic = "android:resId"
 
 // ReachedMarks are the facts the declarations a program reaches carry for a
 // build to act on, read before anything folds or inlines: a component the
@@ -36,6 +41,12 @@ type ReachedMarks struct {
 	// Selves are the manifest.self nodes reached, each with the class component
 	// it is written in or shown in: what they say of its entry.
 	Selves []ClassEntry `json:",omitempty"`
+	// Files are the resources, assets and native libraries reached (a node of
+	// sngl:platform/android/res or /apk, or a mark), each as written and in the
+	// order found.
+	Files []ManifestElement `json:",omitempty"`
+	// ResIDs says a `res.id` was reached.
+	ResIDs bool `json:",omitempty"`
 	// UnreadManifest says a reached manifest declaration holds a prop that is
 	// no constant read here, for the build to decline rather than leave it
 	// out.
@@ -76,6 +87,12 @@ type ManifestElement struct {
 	// (ManifestRoot, ManifestApplication), and "" for one written in none, or
 	// that no node wrote.
 	In string `json:",omitempty"`
+	// Text is what an xml.element holds between its tags, beside its children.
+	Text string `json:",omitempty"`
+	// Data is the file a node of Files names in its src, and NoData why it
+	// could not be read.
+	Data   []byte `json:"-"`
+	NoData string `json:",omitempty"`
 	// Raw says an xml.element wrote it, or a portal's own attributes: its
 	// attributes are named as the XML has them and not by a prop.
 	Raw bool `json:",omitempty"`
@@ -88,6 +105,14 @@ type ManifestElement struct {
 	Imported bool `json:",omitempty"`
 	// Pos is where the node is written.
 	Pos ast.Pos `json:"-"`
+}
+
+// File reports whether e is a resource, an asset or a native library, which no
+// manifest holds.
+func (e *ManifestElement) File() bool { return manifestFile(e.Tag) }
+
+func manifestFile(tag string) bool {
+	return strings.HasPrefix(tag, "res:") || strings.HasPrefix(tag, "apk:")
 }
 
 // portal reports whether e is a portal, which is no entry of its own.
@@ -106,7 +131,7 @@ func (e ManifestElement) Attr(name string) string {
 }
 
 func (e ManifestElement) equal(o ManifestElement) bool {
-	return e.Tag == o.Tag && e.In == o.In && e.Raw == o.Raw && e.From == o.From && e.Imported == o.Imported && e.Pos == o.Pos && slices.Equal(e.Attrs, o.Attrs) &&
+	return e.Tag == o.Tag && e.In == o.In && e.Raw == o.Raw && e.From == o.From && e.Imported == o.Imported && e.Text == o.Text && e.Pos == o.Pos && slices.Equal(e.Attrs, o.Attrs) &&
 		slices.EqualFunc(e.Children, o.Children, ManifestElement.equal)
 }
 
@@ -204,9 +229,7 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 		}
 		addPermissions(info.Permissions)
 		for _, e := range info.MarkedManifest(pkg) {
-			if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
-				pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
-			}
+			pkg.Reached.declare(e)
 		}
 		for _, src := range info.KtSources {
 			if !slices.ContainsFunc(pkg.Reached.KtSources, func(o KtSource) bool { return o.Key == src.Key }) {
@@ -224,8 +247,11 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 			if fn := x.Func.In(pkg); fn != nil && !seen[fn] {
 				seen[fn] = true
 				note(&fn.DeclInfo)
-				if fn.Intrinsic == AndroidIntentIntrinsic {
+				switch fn.Intrinsic {
+				case AndroidIntentIntrinsic:
 					pkg.Reached.Intents = true
+				case AndroidResIDIntrinsic:
+					pkg.Reached.ResIDs = true
 				}
 				if def := LookupIntrinsic(fn.Intrinsic); def != nil {
 					addPermissions(def.Permissions)
@@ -431,9 +457,18 @@ func (mr *manifestReach) declare(e ManifestElement) {
 		}
 	}
 	for _, e := range entries {
-		if !slices.ContainsFunc(mr.pkg.Reached.Manifest, e.equal) {
-			mr.pkg.Reached.Manifest = append(mr.pkg.Reached.Manifest, e)
-		}
+		mr.pkg.Reached.declare(e)
+	}
+}
+
+// declare adds e to the entries or the files reached, once.
+func (r *ReachedMarks) declare(e ManifestElement) {
+	to := &r.Manifest
+	if e.File() {
+		to = &r.Files
+	}
+	if !slices.ContainsFunc(*to, e.equal) {
+		*to = append(*to, e)
 	}
 }
 
@@ -608,8 +643,9 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 			cc = child.Component.In(pkg)
 		}
 		switch {
-		case cc != nil && manifestPortal(cc.ManifestTag):
-			// A portal lifts what it holds out of whatever it stands in.
+		case cc != nil && (manifestPortal(cc.ManifestTag) || manifestFile(cc.ManifestTag)):
+			// A portal lifts what it holds out of whatever it stands in, and a
+			// file is of no declaration.
 			mr.declare(mr.element(child, cc, nil, in))
 		case cc != nil && cc.ManifestTag != "":
 			e.Children = append(e.Children, mr.element(child, cc, parent, in))
@@ -630,12 +666,13 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 // in; nil outside one.
 func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElement, in *manifestScope) ManifestElement {
 	pkg := mr.pkg
-	e := ManifestElement{Tag: c.ManifestTag, Raw: c.ManifestTag == ManifestXML, Imported: in.imported(pkg)}
+	by, writer := in.writer(x)
+	e := ManifestElement{Tag: c.ManifestTag, Raw: c.ManifestTag == ManifestXML, Imported: writer != nil && writer != pkg}
 	if parent != nil {
 		e.From = parent.From
 	}
-	if x.AST != nil {
-		if pos := x.AST.StmtPos(); pos != nil {
+	if by.AST != nil {
+		if pos := by.AST.StmtPos(); pos != nil {
 			e.Pos = *pos
 		}
 	}
@@ -675,6 +712,13 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 			pkg.Reached.UnreadManifest = true
 		case p.Name == "tag" && e.Raw:
 			e.Tag = value
+		case p.Name == "text" && e.Raw:
+			e.Text = value
+		case p.Name == "src" && e.File():
+			e.Attrs = append(e.Attrs, ManifestAttr{Name: p.Name, Value: value})
+			// Beside whoever wrote the name, not the wrapper that handed it on.
+			_, from := in.resolve(pkg, v)
+			e.Data, e.NoData = readBeside(from.source(pkg), value)
 		case p.Name == "from":
 			if parent == nil {
 				e.From = value
@@ -723,6 +767,11 @@ type manifestScope struct {
 	// outer is what the component's node is itself written in, or what is
 	// around the loop.
 	outer *manifestScope
+	// node is the one rendering wrapper.
+	node *NodeInst
+	// pkg is the package a const read here was declared in, on a scope that
+	// binds nothing.
+	pkg *Package
 }
 
 // boundValue is what a prop or a loop variable is bound to: the value, a
@@ -743,18 +792,50 @@ func (in *manifestScope) bind(pkg *Package, x *NodeInst, c *Component) *manifest
 			bound[p.Sym] = boundValue{value: x.PropValue(p), in: in, written: propWritten(x, p.Name)}
 		}
 	}
-	return &manifestScope{wrapper: c, bound: bound, outer: in}
+	return &manifestScope{wrapper: c, node: x, bound: bound, outer: in}
 }
 
-// imported reports whether what is read under in is the body of a component of
-// a package pkg imports.
-func (in *manifestScope) imported(pkg *Package) bool {
+// source is the package whose source is read under in, pkg's own outside any
+// other's.
+func (in *manifestScope) source(pkg *Package) *Package {
 	for ; in != nil; in = in.outer {
-		if in.wrapper != nil {
-			return in.wrapper.Pkg != pkg
+		switch {
+		case in.pkg != nil:
+			return in.pkg
+		case in.wrapper != nil && in.wrapper.Pkg != nil:
+			return in.wrapper.Pkg
 		}
 	}
-	return false
+	return pkg
+}
+
+// readBeside is the file name of pkg's directory, or why there is none.
+func readBeside(pkg *Package, name string) (data []byte, failed string) {
+	if pkg.ReadBeside == nil {
+		return nil, "the package naming it has no directory"
+	}
+	data, err := pkg.ReadBeside(name)
+	if err != nil {
+		return nil, err.Error()
+	}
+	return data, ""
+}
+
+// writer is the node the declaration x, read under in, was written as, and the
+// package of the component it stands in, nil for none. A library component is
+// spelling for whoever renders it (res.color, android.launcher), so what one
+// holds was written where the node rendering it is.
+func (in *manifestScope) writer(x *NodeInst) (*NodeInst, *Package) {
+	for ; in != nil; in = in.outer {
+		switch {
+		case in.wrapper == nil:
+		case in.wrapper.Pkg == nil || !in.wrapper.Pkg.Library:
+			return x, in.wrapper.Pkg
+		default:
+			x = in.node
+		}
+	}
+	return x, nil
 }
 
 // MarkedManifest are the manifest entries d's marks say, as a program
@@ -880,7 +961,11 @@ func (in *manifestScope) resolve(pkg *Package, e Expr) (Expr, *manifestScope) {
 	switch x := e.(type) {
 	case *Ident:
 		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
-			return (*manifestScope)(nil).resolve(pkg, v.Init)
+			from := v.Pkg
+			if from == nil {
+				from = in.source(pkg)
+			}
+			return (&manifestScope{pkg: from}).resolve(pkg, v.Init)
 		}
 	case *Select:
 		of, from := in.resolve(pkg, x.Operand)

@@ -29,6 +29,13 @@ type reached struct {
 	// Dependencies are the Maven libraries a Gradle build file names beside
 	// the toolchain's, as group:artifact:version.
 	Dependencies []string
+	// Files are the resources, assets and native libraries reached.
+	Files []appEntry
+}
+
+// wrote reports whether the program says some of the file at path.
+func (r reached) wrote(path string) bool {
+	return slices.ContainsFunc(r.Files, func(e appEntry) bool { return e.path == path })
 }
 
 // reachedFacts are the facts of a build of pkg under cfg, with
@@ -39,7 +46,11 @@ func reachedFacts(pkg *ir.Package, cfg Config, extraPermissions ...string) (reac
 	if err != nil {
 		return reached{}, err
 	}
-	return reached{Elements: els, Dependencies: coordinates(pkg)}, nil
+	files, err := reachedFiles(pkg)
+	if err != nil {
+		return reached{}, err
+	}
+	return reached{Elements: els, Dependencies: coordinates(pkg), Files: files}, nil
 }
 
 // coordinates are the coordinates of the android.library nodes pkg reaches,

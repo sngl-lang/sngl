@@ -281,6 +281,14 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 		}
 		entries = append(entries, libs...)
 	}
+	// The native libraries the program carries (apk.nativeLib).
+	carried, err := filepath.Glob(filepath.Join(dir, "jniLibs", "*", "*.so"))
+	if err != nil {
+		return "", err
+	}
+	for _, lib := range carried {
+		entries = append(entries, zipEntry{name: "lib/" + filepath.Base(filepath.Dir(lib)) + "/" + filepath.Base(lib), path: lib})
+	}
 	if err := addFilesToZip(baseApk, entries); err != nil {
 		return "", fmt.Errorf("adding dex files to APK: %w", err)
 	}

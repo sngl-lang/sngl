@@ -903,6 +903,13 @@ func newChecker(docs []*ast.Document, cfg *Config) *checker {
 		generating:    cfg.generatingStack(),
 		schemeClashes: map[*ir.Scheme]bool{},
 	}
+	if cfg.FS != nil {
+		fsys, dir := cfg.FS, cfg.PkgPath
+		c.pkg.ReadBeside = func(name string) ([]byte, error) {
+			_, data, err := readBeside(fsys, dir, name, "file")
+			return data, err
+		}
+	}
 	c.hold = cfg.libHold(c.libs)
 	c.endHold = c.hold.check()
 	defer func() {

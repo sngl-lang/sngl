@@ -105,6 +105,10 @@ type Package struct {
 	// package and a native scheme's shell. A build-time function asks it who
 	// is reaching the host, and what code a stored answer depends on.
 	Origin *PackageOrigin `json:"-"`
+	// ReadBeside reads a file of the package's directory or below it, by its
+	// path from there: what a node of the package names is found by it. Nil for
+	// a package of no directory.
+	ReadBeside func(name string) ([]byte, error) `json:"-"`
 	// Schemes are the import schemes the package declares with gen.scheme,
 	// taken out of its body where they were written. An importer reaches
 	// them, and everything its imports reach, through Imports.
@@ -976,9 +980,10 @@ type DeclInfo struct {
 	// Services are the services an android app the declaration is reached
 	// in declares in its manifest: what its #[android.service] marks name.
 	Services []AndroidService `json:",omitempty"`
-	// Manifest are the other manifest entries an android app the declaration is
-	// reached in holds: what its #[android.feature] and #[android.queries]
-	// marks say.
+	// Manifest are the other manifest entries and files an android app the
+	// declaration is reached in holds: what its #[android.feature],
+	// #[android.queries], #[android.resource], #[android.asset] and
+	// #[android.nativeLib] marks say.
 	Manifest []ManifestElement `json:",omitempty"`
 	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
 	// is implemented by, read when it was checked: a build that reaches the

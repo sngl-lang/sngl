@@ -549,18 +549,26 @@ func (c *checker) readCSource(pos ast.Pos, name string) (ir.CSource, error) {
 // is what the check read, so a name reaching out of the package is refused.
 // what names the file in that refusal.
 func (c *checker) readBesideFile(pos ast.Pos, name, what string) (string, []byte, error) {
+	if c.inLibSource() {
+		return readBeside(lib.FS, path.Dir(pos.File), name, what)
+	}
+	// A kept package is told unchanged by its SNGL alone, and this one now
+	// holds the bytes of another file.
+	c.uncacheable = true
+	return readBeside(c.cfg.FS, c.cfg.PkgPath, name, what)
+}
+
+// readBeside reads the file name of the directory dir of fsys, or below it,
+// and is its cleaned name and what it holds. what names it in a refusal.
+func readBeside(fsys fs.FS, dir, name, what string) (string, []byte, error) {
 	clean := path.Clean(name)
 	if path.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, "../") {
 		return "", nil, fmt.Errorf("a %s sits beside the file naming it, or below it", what)
 	}
-	fsys, full := c.cfg.FS, path.Join(c.cfg.PkgPath, clean)
-	if c.inLibSource() {
-		fsys, full = lib.FS, path.Join(path.Dir(pos.File), clean)
-	}
 	if fsys == nil {
 		return "", nil, fmt.Errorf("this check reads no files")
 	}
-	data, err := fs.ReadFile(fsys, full)
+	data, err := fs.ReadFile(fsys, path.Join(dir, clean))
 	if err != nil {
 		return "", nil, err
 	}

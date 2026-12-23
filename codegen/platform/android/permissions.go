@@ -52,17 +52,24 @@ func permissions(pkg *ir.Package) []string {
 	return out
 }
 
-// markedEntries is permissions for the other manifest entries a declaration's
-// marks say (#[android.feature], #[android.queries]). An entry a declaration
-// reached twice says is there twice, which mergeManifest makes one.
-func markedEntries(pkg *ir.Package) []ir.ManifestElement {
-	var out []ir.ManifestElement
+// markedEntries is permissions for what else a declaration's marks say the app
+// holds: the manifest's entries (#[android.feature], #[android.queries]) and
+// the files (#[android.resource], #[android.asset], #[android.nativeLib]). One
+// noted before anything folded is there twice, which merging makes one.
+func markedEntries(pkg *ir.Package) (entries, files []ir.ManifestElement) {
 	seen := map[*ir.DeclInfo]bool{}
 	reachedDecls(pkg, func(d *ir.DeclInfo) {
-		if len(d.Manifest) > 0 && !seen[d] {
-			seen[d] = true
-			out = append(out, d.MarkedManifest(pkg)...)
+		if len(d.Manifest) == 0 || seen[d] {
+			return
+		}
+		seen[d] = true
+		for _, e := range d.MarkedManifest(pkg) {
+			if e.File() {
+				files = append(files, e)
+			} else {
+				entries = append(entries, e)
+			}
 		}
 	})
-	return out
+	return entries, files
 }

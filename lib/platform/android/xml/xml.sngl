@@ -2,6 +2,7 @@ import manifest "sngl:platform/android/manifest"
 
 // One element: its tag, its attributes by the names the XML has
 // (`android:name`), and what it holds. A `${applicationId}` in a value is the
-// app's package, as in any manifest node.
+// app's package, as in any manifest node. `text` is what stands between the
+// tags of an element of a `res.xml`; an element of a manifest holds none.
 #[manifest.element("xml")]
-const component element[F any](tag const string, attrs const map[string, string] = {}, children ...component F) F {}
+const component element[F any](tag const string, attrs const map[string, string] = {}, text const string = "", children ...component F) F {}

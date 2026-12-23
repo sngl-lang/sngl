@@ -1300,8 +1300,8 @@ already implies.
 
 A loop variable is not a constant, so it is no argument for a const prop, with
 one exception. Where the component draws nothing and only declares what an app
-is built with (a node of `sngl:platform/android/manifest`, or a component whose
-body holds only those), a variable of a loop over a constant list is constant in
+is built with (a node of `sngl:platform/android/manifest`, `res` or `apk`, or a
+component whose body holds only those), a variable of a loop over a constant list is constant in
 each iteration, and each iteration declares its own:
 
 ```sngl
