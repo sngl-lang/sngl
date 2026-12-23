@@ -568,6 +568,8 @@ EnumMember = IDENT [ Type ] [ "=" Expr ]
 
 UnitDecl = "unit" [ IDENT ] ( "{" [ UnitSuffix { ("," | ";") UnitSuffix } [ "," | ";" ] ] "}" | "=" Type )
 
+UnitSuffix = IDENT [ Type ] [ "=" Expr ]
+
 ```
 
 <!-- END GENERATED: grammar-type-declarations -->
@@ -3887,6 +3889,8 @@ EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
 EnumMember = IDENT [ Type ] [ "=" Expr ]
 
 UnitDecl = "unit" [ IDENT ] ( "{" [ UnitSuffix { ("," | ";") UnitSuffix } [ "," | ";" ] ] "}" | "=" Type )
+
+UnitSuffix = IDENT [ Type ] [ "=" Expr ]
 
 ```
 

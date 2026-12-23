@@ -338,14 +338,6 @@ func scaledUnit(pkg *ir.Package, n *ir.Binary) (*ir.UnitDef, ir.Expr, bool) {
 	return nil, nil, false
 }
 
-func isIntVar(e ir.Expr) bool {
-	if _, lit := e.(*ir.Literal); lit {
-		return false
-	}
-	t := e.ExprType()
-	return t != nil && t.Kind == ir.TypeInt
-}
-
 // PackageConstDecls declares each top-level const as a file-scope Go `var`,
 // which is how a free function names one: it is no method of the Model, so
 // the Model's field is out of its reach. A component-level const lives only

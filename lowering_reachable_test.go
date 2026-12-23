@@ -27,13 +27,14 @@ import (
 // language registers an emitter for and one the Go backend panics on. Its
 // golden fixtures and the validate calibration both passed the whole time.
 //
-// The two below are compensating passes no registered language needs, and
-// each still has a caller in a golden fixture; C asks for NoLambda, NoRef,
-// NoUnit and NoEnum. Listing them is the point: a third name appearing here
+// The three below are compensating passes no registered language needs; C asks
+// for NoLambda, NoRef and NoEnum. NoUnit is what a target saying nothing of
+// units gets. Listing them is the point: a fourth name appearing here
 // is a pass that has stopped answering for anybody.
 var unrequestedCaps = []string{
 	"NoToggle",
 	"NoComputed",
+	"NoUnit",
 }
 
 func TestEveryLoweringCapIsRequestedBySomeTarget(t *testing.T) {

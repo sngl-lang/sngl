@@ -445,7 +445,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case setVisible__inst0Msg:
 		m = m.SetVisible__inst0(msg.value)
 	case timerTickMsg0:
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			if p.Id == msg.key && m.__timer0[msg.key] == msg.gen && true {
 				var __cell1_ticks__inst0 int = func() int {
 					if __v, __ok := m.ticks__inst0[p.Id]; __ok {
@@ -485,7 +485,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m *Model) __timer0Sync() []tea.Cmd {
 	var cmds []tea.Cmd
 	seen := map[string]bool{}
-	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 		key := p.Id
 		if true {
 			seen[key] = true
@@ -509,7 +509,7 @@ func (m Model) View() tea.View {
 	var content string
 	if m.visible__inst0 {
 		var contentItems []string
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			_ = p
 			var contentItem string
 			contentItemText := fmt.Sprint(((snglStrDuration(p.Elem) + ": ") + fmt.Sprint(func() int {
@@ -622,7 +622,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				__inst0_next := map[string]*TickerInstance{}
 				__inst0_seen := map[string]int{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					var __n2 *TickerInstance
 					__key1 := fmt.Sprint(p.Id)
 					var __key1_n int = func() int {
@@ -4103,7 +4103,7 @@ func __renderSlot0(parent cgo.Widget) {
 				m.__slot0 = []cgo.Widget{}
 				__inst1_next := map[string]*Ticker__inst{}
 				__inst1_seen := map[string]int{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					var __n2 *Ticker__inst
 					__key2 := fmt.Sprint(p.Id)
 					var __key2_n int = func() int {
@@ -4557,7 +4557,7 @@ body { font-family: system-ui, sans-serif; }
           __slot0 = [];
           let __inst1_next = /* @__PURE__ */ new Map([]);
           let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const p of [{ id: "100", elem: 100 }, { id: "250", elem: 250 }]) {
+          for (const p of [{ id: "100ms", elem: 100 }, { id: "250ms", elem: 250 }]) {
             let __n2 = null;
             let __key2 = String(p.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
@@ -4615,10 +4615,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:bca28daaec57c7f34eaa205b33b6cc28
+pass sha256:286f7197d3662e9188d4fa64f579deeb
 -- run/go/fyne --
-pass sha256:738260446435fca0f2db40667869a496
+pass sha256:ff0eb218b8c8c37c27ce47815aef4f35
 -- run/go/gtk4 --
-pass sha256:ebeb87b187885d34d219ba190e7d775a
+pass sha256:35599ddf2bf420d33b1f8b28f3cc5c59
 -- run/none/html --
-pass sha256:e43f6e18e58c49f6e8ea08afc2c97f4e
+pass sha256:f08cf6d2872bf3e92535efc943c858a7
