@@ -269,9 +269,6 @@ type PGtkButton = *C.GtkButton
 // PGtkCheckButton is C's GtkCheckButton *.
 type PGtkCheckButton = *C.GtkCheckButton
 
-// PGtkEditable is C's GtkEditable *.
-type PGtkEditable = *C.GtkEditable
-
 // PGtkExpression is C's GtkExpression *.
 type PGtkExpression = *C.GtkExpression
 
@@ -922,13 +919,6 @@ func DataWindow(o Object, key string) *Window {
 	}()
 	free(__rel0)
 	return __ret1
-}
-
-// EditableSetText calls gtk_editable_set_text.
-func EditableSetText(e Editable, text string) {
-	__rel0 := C.CString(text)
-	C.gtk_editable_set_text(e, __rel0)
-	free(__rel0)
 }
 
 // EmitMove calls g_signal_emit_by_name.
@@ -2131,7 +2121,7 @@ func GtkEditableGetAlignment(e Editable) float64 {
 }
 
 // GtkEditableGetText calls gtk_editable_get_text.
-func GtkEditableGetText(e PGtkEditable) string {
+func GtkEditableGetText(e Editable) string {
 	return C.GoString(C.gtk_editable_get_text(e))
 }
 
@@ -2146,9 +2136,9 @@ func GtkEditableSetAlignment(e Editable, x CFloat) {
 }
 
 // GtkEditableSetText calls gtk_editable_set_text.
-func GtkEditableSetText(w PGtkEditable, v string) {
-	__rel0 := C.CString(v)
-	C.gtk_editable_set_text(w, __rel0)
+func GtkEditableSetText(e Editable, text string) {
+	__rel0 := C.CString(text)
+	C.gtk_editable_set_text(e, __rel0)
 	free(__rel0)
 }
 

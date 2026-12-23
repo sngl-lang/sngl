@@ -514,7 +514,9 @@ func (o *childOps) writeSets(b *strings.Builder, reg *gir.TypeRegistry, info *gi
 			continue
 		}
 		var call string
-		if p.Setter != "" {
+		if p.Setter == "gtk_editable_set_text" {
+			call = fmt.Sprintf("%ssetEntryText(self, %s)", o.platform, n)
+		} else if p.Setter != "" {
 			call = o.cSet(b, reg, info, p, n, casts)
 		} else {
 			call = o.propSet(b, reg, info, p, n, kind, casts)

@@ -271,7 +271,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   keypress and discards them, in a program with no `@key` (`gtk4.sngl:3418-3420`,
   forwarded from `ui.app` at `:95`). Bind `@key` only when the caller does, or mark
   `_rtKeyHeard`/`_rtKeyHeld` pure so an unbound event's arguments drop.
-- [ ] Don't write an input's value back into the widget that just produced it. On gtk4 it is about 50 lines of effect machinery per
+- [X] Don't write an input's value back into the widget that just produced it. On gtk4 it is about 50 lines of effect machinery per
   `:value` (`gtk4.sngl:4747`).
 - [X] An effect no loop repeats is a flag and its key rather than lists of them, and a scope
   nothing settles again settles without a guard or a loop.

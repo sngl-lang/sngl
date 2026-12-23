@@ -1609,13 +1609,12 @@ on every target). A handler reports only a value the program does not already
 hold -- `if checkActive(b) != checked { … }`, fyne's `if v != value { … }` --
 so a bound value written to the widget, whose host fires its change signal for
 the write, reports nothing. A host whose
-write fires its signal more than once is written quietly instead: gtk4's entry
-overrides do not bind `text` but push it from
-`effect(on=value, @mount(v) { if entryText(entry) != v { setEntryText(entry, v) } })`,
-`setEntryText` (the runtime's `sngl_editable_set_text_quiet`) blocking
-"changed", because gtk_editable_set_text deletes and reinserts and a runtime
-instance's handler writing the text back re-entered itself until the stack
-overflowed (`testdata/gtk4_entry_two_way_no_echo.txtar`).
+write fires its signal more than once is written quietly instead: the setter of a
+gtk4 entry's `text` is `setEntryText`, which writes only a text the entry does not
+show and blocks "changed" while it does, because gtk_editable_set_text deletes
+and reinserts and a runtime instance's handler writing the text back re-entered
+itself until the stack overflowed (`testdata/gtk4_entry_two_way_no_echo.txtar`).
+win32's `setEditText` is the same.
 `selectDay` blocks "day-selected" the same way; a test's fire
 puts the value in place first and emits the signal itself (`_rtFireDay`).
 

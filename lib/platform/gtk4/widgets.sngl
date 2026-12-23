@@ -528,17 +528,13 @@ func _fire_GtkEntry_destroy(w GtkEntry) {
     _rtSignalEmit(w, "destroy")
 }
 
-#[c.native("void *", cast)]
-const func _ptr_GtkEntry(w GtkEntry) c.pointer
-
-#[c.native("gtk_editable_set_text")]
-#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableSetText")]
-func _gtk_editable_set_text(w _p_GtkEditable, v string)
-
 #[gen.protocol(set)]
 func _set_GtkEntry_text(self GtkEntry, text string) {
-    _gtk_editable_set_text(_as_GtkEditable(_ptr_GtkEntry(self)), text)
+    setEntryText(self, text)
 }
+
+#[c.native("void *", cast)]
+const func _ptr_GtkEntry(w GtkEntry) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkEntry_visible(self GtkEntry, visible bool) {
@@ -1658,13 +1654,6 @@ struct _p_GtkCheckButton {}
 
 #[c.native("GtkCheckButton *", cast)]
 const func _as_GtkCheckButton(p c.pointer) _p_GtkCheckButton
-
-#[c.native("GtkEditable *")]
-#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.PGtkEditable")]
-struct _p_GtkEditable {}
-
-#[c.native("GtkEditable *", cast)]
-const func _as_GtkEditable(p c.pointer) _p_GtkEditable
 
 #[c.native("GtkExpression *")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.PGtkExpression")]

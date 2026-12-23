@@ -4162,7 +4162,7 @@ func switchActive(s ui.node) bool {
 
 // An entry's text, which is GTK's until the entry changes.
 func entryText(e ui.node) string {
-    return _editableText(_as_GtkEditable(_widget(e)))
+    return _editableText(_editableOf(_handle(e)))
 }
 
 #[c.native("gtk_check_button_get_active")]
@@ -4175,15 +4175,19 @@ func _switchActive(s _p_GtkSwitch) bool
 
 #[c.native("gtk_editable_get_text")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableGetText")]
-func _editableText(e _p_GtkEditable) string
+func _editableText(e _Editable) string
 
 #[c.native("gtk_editable_set_text")]
-#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.EditableSetText")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableSetText")]
 func _editableSetText(e _Editable, text string)
 
-// Writes an entry's text with its "changed" blocked, which an override does
-// itself rather than binding `text`: see ui.input.
+// Writes an entry's text where it differs, with its "changed" blocked: GTK
+// deletes the text and reinserts it, firing "changed" for each, so a handler
+// writing back what "changed" reported would re-enter itself.
 func setEntryText(e ui.node, text string) {
+    if entryText(e) == text {
+        return
+    }
     var w = _handle(e)
     var id = _signalLookup("changed", _editableType())
     _blockMatched(_pointer(w), _matchID, id, 0, null, null, null)
@@ -4728,11 +4732,6 @@ const component ui.checkbox[platform](label, checked, focusable, style, change) 
     }) {}
 }
 
-// The value is pushed by an effect rather than bound: setting an entry's text
-// deletes and reinserts it, firing "changed" for each, so writing back the
-// text "changed" just reported re-entered the handler until the stack
-// overflowed. Only a value the entry does not already show is written.
-//
 // Enter commits only an edit made since the last commit, then submits, as
 // android's keyboard action does, and the focus leaving commits the same.
 const component ui.input[platform](value, focusable, style, input, change, submit) {
@@ -4743,6 +4742,7 @@ const component ui.input[platform](value, focusable, style, input, change, submi
         change(v)
     }
     GtkEntry #entry(
+        text = *value,
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
@@ -4766,11 +4766,6 @@ const component ui.input[platform](value, focusable, style, input, change, submi
                 commit(entryText(entry))
             }
         })
-    })
-    effect(on=*value, @mount(v) {
-        if entryText(entry) != v {
-            setEntryText(entry, v)
-        }
     })
 }
 
@@ -4797,6 +4792,7 @@ func ui.input.focus[platform]() {
 // multi-line GtkTextView support is a future enhancement.)
 const component ui.textarea[platform](value, focusable, style, input, change) {
     GtkEntry #entry(
+        text = *value,
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
@@ -4811,11 +4807,6 @@ const component ui.textarea[platform](value, focusable, style, input, change) {
             change(*value)
         },
     ) {}
-    effect(on=*value, @mount(v) {
-        if entryText(entry) != v {
-            setEntryText(entry, v)
-        }
-    })
 }
 
 // --- Container widgets ---
