@@ -594,7 +594,7 @@ whatever asks what a block contains has to ask of it too: `codegen.WalkLowered`,
 or a widget write in a window's `@error` reaches fyne and gtk4 untranslated
 (`window_error_handler_updates_view.txtar`), and `codegen.PackageStateFuncs`,
 or a mount the handler is inlined into is emitted as a free func writing the
-Model (`effect_mount_caught_by_window.txtar`).
+Model (`effect_mount_caught_by_window.txtar`). The renames that run last ask it too (`aliasedHandler`), once `passBoundaryPassthrough` has spliced away the boundary that owned the handler (`error_handler_reserved_local.txtar`).
 
 **Which handler is the render tree's answer, not the declaration's.** The
 checker resolves a raise inside the component it was written in, and one that

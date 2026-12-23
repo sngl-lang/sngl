@@ -11,7 +11,7 @@ moves each edge and counts the move in the tag, a field written with a C
 typedef's alias, which crosses as that type, and 17 / 5 fills two refs, 3 and
 2.
 
-deny out/go/bubbletea/model.go `r__inst0 +C\.SnglRect` -- the program holds its own struct, not cgo's
+deny out/go/bubbletea/model.go `r(__inst0)? +C\.SnglRect` -- the program holds its own struct, not cgo's
 
 targets bubbletea
 

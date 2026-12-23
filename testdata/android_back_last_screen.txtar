@@ -4,7 +4,7 @@ Android 12 and later do for a launcher activity: the window stays open, its
 state is the process's, which outlives the activity. A window closes when the
 program closes it.
 
-deny out/kotlin/android/MainScreen.kt `visible__inst0 = false` -- back keeps the window open
+deny out/kotlin/android/MainScreen.kt `visible(__inst0)? = false` -- back keeps the window open
 deny out/kotlin/android/MainScreen.kt `closes \+= 1` -- @closed is the program's close, not the system back
 targets android
 

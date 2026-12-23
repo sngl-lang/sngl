@@ -57,8 +57,8 @@ reading is *written* in -- RFC3339 to the second, with an optional fraction and
 a Z -- which is why the offset-bearing literal in the source does not trip it.
 
 deny * `\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z` -- no target may carry a clock reading as a literal; a folded one is written in exactly this form, and the offset-bearing literal below is not
-deny out/go/bubbletea/model.go `(?m)^\tm\.deadline__inst0 = time\.Now\(\)$` -- the clock reads UTC, so that the four runners display one instant the same way
-deny out/go/bubbletea/model.go `Sub\(m\.deadline__inst0\) / ` -- unit / unit is a float ratio, so both operands widen before the divide
+deny out/go/bubbletea/model.go `(?m)^\tm\.deadline(__inst0)? = time\.Now\(\)$` -- the clock reads UTC, so that the four runners display one instant the same way
+deny out/go/bubbletea/model.go `Sub\(m\.deadline(__inst0)?\) / ` -- unit / unit is a float ratio, so both operands widen before the divide
 deny out/kotlin/android/MainScreen.kt `toMillis\(\) / period` -- the same for Kotlin, where a duration is a Long and a bare divide truncates
 deny out/none/html/index.html `replace\(/Z\?\$/` -- Z is supplied only when no offset is there; unconditional turns an offset-bearing literal into NaN
 deny out/kotlin/android/MainScreen.kt `removeSuffix\("Z"\)` -- the same for Kotlin, where stripping the offset instead throws

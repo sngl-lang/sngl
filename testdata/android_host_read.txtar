@@ -21,7 +21,7 @@ it held read the context's default, which raises.
 `android.app` the program writes too, and holds the two to one MainScreen.
 
 deny * `SnglProcess.noHost` -- under an activity no read is the default
-deny * `state\.self__inst0` -- what is composed reads the activity it is shown in
+deny * `state\.self(__inst0)?` -- what is composed reads the activity it is shown in
 
 targets android
 

@@ -33,7 +33,7 @@ grep 'CAP' argout/index.html
 # to reach it: while NodeInst.Slots was invisible to the IR walkers, both
 # instances aliased one SlotContent and wrote the same binding.
 sngl generate --out instout instances.sngl
-grep 'label__inst0 = state.label__inst0' instout/index.html
+grep 'label = state.label' instout/index.html
 grep 'label__inst1 = state.label__inst1' instout/index.html
 
 # fmt has to round-trip a slot declaration. Without a case for it the parameter

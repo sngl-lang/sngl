@@ -7,14 +7,14 @@ compiler checks the `when` covers the enum. A subject that calls anything is
 evaluated once: a switch evaluates its own, and where the ternaries stand for
 it, it is bound to a local ahead of the statement.
 
-deny * `(?:roll__inst0|bump)\(\w*\)\)? ==` -- a subject that calls is evaluated once and its local compared, never called again per arm
+deny * `(?:roll(__inst0)?|bump)\(\w*\)\)? ==` -- a subject that calls is evaluated once and its local compared, never called again per arm
 deny * `==+ (?:"pending"|Status\.PENDING)` -- the last arm of an exhaustive match is taken unasked
 deny out/go/bubbletea/model.go `if n == 0` -- describe's match is a switch
 deny out/go/fyne/model.go `if __match` -- a handler's match is a switch on its subject
 deny out/go/gtk4/main.go `__match\d` -- a switch evaluates its subject once, with no local bound for it
 deny out/kotlin/android/MainScreen.kt `__match\d` -- a when evaluates its subject once, with no local bound for it
-deny out/kotlin/android/MainScreen.kt `if \(\(status__inst0 == Status\.ACTIVE\)\)` -- a view's match is a when in the composable
-deny out/go/bubbletea/model.go `if m\.status__inst0 == "active"` -- a view's match is a switch in View
+deny out/kotlin/android/MainScreen.kt `if \(\(status(__inst0)? == Status\.ACTIVE\)\)` -- a view's match is a when in the composable
+deny out/go/bubbletea/model.go `if m\.status(__inst0)? == "active"` -- a view's match is a switch in View
 deny out/none/html/index.html `if \(n === 0\)` -- describe's match is a switch
 
 targets bubbletea fyne gtk4 html android

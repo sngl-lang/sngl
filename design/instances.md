@@ -109,6 +109,14 @@ A *double* suffix is not the symptom and is correct wherever it appears: html's
 other, so `handle__inst0__inst1` is one var renamed twice as it travels through
 two owners.
 
+A suffix is handed out before anything knows whether a second copy will be made
+or what the fold will leave, so most programs were full of `open__inst0` with no
+`open` beside it. `lower.SettleNames` runs after the build's second optimize and
+gives each surviving copy the name it was written under where nothing else in
+the build spells it and the target does not reserve it: the first copy takes the
+name, the rest keep their suffix. A package func's own locals are only in the
+way of a declaration that func names. `testdata/copy_names_settle.txtar`.
+
 **Which target shows it turns on something unrelated**, and that is worth
 knowing before reading `viewReadVars`. It exempts a var only a *handler* touches
 from making a component impure — such a var needs neither an updater nor a

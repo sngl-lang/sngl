@@ -42,10 +42,10 @@ was itself an async statement -- and passAsyncOffload refuses one inside the
 `if` its caller wraps it in, for a mount that hands work over and blocks on
 nothing. Constructing a closure is not calling it.
 
-deny out/go/fyne/model.go `m.name__inst0 = func\(\) string \{ v, _ := os.Hostname` -- the answer is bound on the spawned goroutine and posted back, never assigned on the drawing thread
+deny out/go/fyne/model.go `m.name(__inst0)? = func\(\) string \{ v, _ := os.Hostname` -- the answer is bound on the spawned goroutine and posted back, never assigned on the drawing thread
 deny out/go/fyne/model.go `_mount\(\) \{\n\tgo func\(\)` -- the blocking call's goroutine is inside the tick, not around the arming: a mount that hands a closure over blocks on nothing (the mount's own `go func` is the ticker's receive loop)
 deny out/go/gtk4/main.go `(?m)^\tgo func\(\)` -- likewise on the other Go platform that schedules with an effect
-deny out/go/gtk4/main.go `m.name__inst0 = func\(\) string \{ v, _ := os.Hostname` -- likewise: the answer is bound on the spawned goroutine and posted back
+deny out/go/gtk4/main.go `m.name(__inst0)? = func\(\) string \{ v, _ := os.Hostname` -- likewise: the answer is bound on the spawned goroutine and posted back
 
 targets fyne gtk4
 

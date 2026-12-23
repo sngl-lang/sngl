@@ -8,9 +8,9 @@ is passed by value: a function that modifies one binds its own copy at entry,
 one that replaces it whole binds it uncopied, and one that only reads it
 binds nothing.
 
-deny out/go/bubbletea/model.go `m\.ys__inst0 = append\(m\.ys__inst0, m\.xs__inst0\[0\]\)` -- a pushed element is a copy
-deny out/none/html/index.html `\.push\(state\.xs__inst0\[0\]\)` -- a pushed element is a copy
-deny out/kotlin/android/MainScreen.kt `ys__inst0\.add\(xs__inst0\[0\]\)` -- a pushed element is a copy
+deny out/go/bubbletea/model.go `m\.ys(__inst0)? = append\(m\.ys(__inst0)?, m\.xs(__inst0)?\[0\]\)` -- a pushed element is a copy
+deny out/none/html/index.html `\.push\(state\.xs(__inst0)?\[0\]\)` -- a pushed element is a copy
+deny out/kotlin/android/MainScreen.kt `ys(__inst0)?\.add\(xs(__inst0)?\[0\]\)` -- a pushed element is a copy
 deny * `copy\(Row\{|Clone\(\[\]int\{` -- a literal is nobody else's and is not copied
 deny out/go/bubbletea/model.go `r__own := func[^\n]*\n\tr__own = Row` -- a parameter replaced whole is not copied
 deny out/none/html/index.html `let r__own = \(\([^\n]*\n\s*r__own = \{` -- a parameter replaced whole is not copied

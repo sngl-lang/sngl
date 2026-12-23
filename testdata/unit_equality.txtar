@@ -21,9 +21,9 @@ keep compiling to the bare operator, which is what the deny below states.
 bubbletea, the interpreter and a real Chromium, because a golden shows the
 emitted text and only executing it shows the answer.
 
-deny out/none/html/index.html `a__inst0 === state\.b__inst0` -- reference identity on two records is false for every equal pair; the comparison has to be per base
-deny out/none/html/index.html `wide__inst0 !== state\.` -- the same for !=, which is the negation of the per-base conjunction
-deny out/none/html/index.html `state\.d__inst0\.ms` -- a single-base unit is a plain number, not a record with an ms key to walk
+deny out/none/html/index.html `a(__inst0)? === state\.b(__inst0)?` -- reference identity on two records is false for every equal pair; the comparison has to be per base
+deny out/none/html/index.html `wide(__inst0)? !== state\.` -- the same for !=, which is the negation of the per-base conjunction
+deny out/none/html/index.html `state\.d(__inst0)?\.ms` -- a single-base unit is a plain number, not a record with an ms key to walk
 
 targets bubbletea html android
 

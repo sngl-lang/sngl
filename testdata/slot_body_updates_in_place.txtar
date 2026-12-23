@@ -18,9 +18,9 @@ it stands.
 bubbletea and android re-render the view from state on every change, so they
 have nothing to patch and are here to show their output is unchanged.
 
-deny out/go/fyne/model.go `uptime__inst0 \+= 1\n\s*m\.__renderSlot` -- a tick patches the live instances and re-renders no slot
-deny out/go/gtk4/main.go `uptime__inst0 \+= 1\n\s*m\.__renderSlot` -- as above, on gtk4
-deny out/none/html/index.html `uptime__inst0 \+= 1;\n\s*__renderSlot` -- as above, on html
+deny out/go/fyne/model.go `uptime(__inst0)? \+= 1\n\s*m\.__renderSlot` -- a tick patches the live instances and re-renders no slot
+deny out/go/gtk4/main.go `uptime(__inst0)? \+= 1\n\s*m\.__renderSlot` -- as above, on gtk4
+deny out/none/html/index.html `uptime(__inst0)? \+= 1;\n\s*__renderSlot` -- as above, on html
 
 targets bubbletea fyne gtk4 html android
 

@@ -39,9 +39,9 @@ literal, with its own rename table (`pct` is written `%` there); it shares
 nothing with this but ir.UnitMagnitude, and `7px` in a stylesheet is unchanged
 by any of the above.
 
-deny out/go/bubbletea/model.go `fmt\.Sprint\(m\.mix__inst0\)` -- the raw struct print, which gave `{3 2 0 0 0}`
-deny out/kotlin/android/MainScreen.kt `mix__inst0\.toString\(\)` -- the data class print, which gave `Measurement(px=3.0, em=2.0, ...)`
-deny out/none/html/index.html `String\(state\.mix__inst0\)` -- String of the per-base object, which gave `[object Object]`
+deny out/go/bubbletea/model.go `fmt\.Sprint\(m\.mix(__inst0)?\)` -- the raw struct print, which gave `{3 2 0 0 0}`
+deny out/kotlin/android/MainScreen.kt `mix(__inst0)?\.toString\(\)` -- the data class print, which gave `Measurement(px=3.0, em=2.0, ...)`
+deny out/none/html/index.html `String\(state\.mix(__inst0)?\)` -- String of the per-base object, which gave `[object Object]`
 deny * `fixed 250"` -- the const-folded spelling: the optimizer reduced a unit to its bare magnitude and spelled that back, so a const said `250` where the identical var said `250ms`
 
 targets bubbletea html android

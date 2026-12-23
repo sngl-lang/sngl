@@ -13,12 +13,12 @@ it (`h = …`) is `@update`'s.
 On android a list in a data class's field is a read-only `List`, so
 `h.items.push(2)` rebuilds it and copies the path back, as a field write does.
 
-deny out/kotlin/android/MainScreen.kt `h__inst0\.items\.add\(` -- a data class's list field is read-only; the write rebuilds it
-deny out/go/bubbletea/model.go `todos__inst0\[__i\+1:\]\.\.\.\)\n\t*\}\n\t*m\.__effect0_note_remove` -- a remove is noted before the write, while the removed item is still there
-deny out/none/html/index.html `\}\)\(state\.todos__inst0, __effect_at0\);\n\s*__effect0_note_remove` -- a remove is noted before the write, while the removed item is still there
-deny out/go/bubbletea/model.go `m\.h__inst0\.Other = 3\n\t*m\.__effect1_dirty = true` -- a write beside a field key reports nothing
-deny out/none/html/index.html `__effect0_items\.push\(state\.todos__inst0\[at\]\)` -- the queued item is a copy, not the element JavaScript holds by reference
-deny out/go/bubbletea/model.go `m\.h__inst0 = Holder\{Items: \[\]int\{5\}, Other: 0\}\n\t*m\.__effects0_settle` -- replacing what holds a field key reaches @update
+deny out/kotlin/android/MainScreen.kt `h(__inst0)?\.items\.add\(` -- a data class's list field is read-only; the write rebuilds it
+deny out/go/bubbletea/model.go `todos(__inst0)?\[__i\+1:\]\.\.\.\)\n\t*\}\n\t*m\.__effect0_note_remove` -- a remove is noted before the write, while the removed item is still there
+deny out/none/html/index.html `\}\)\(state\.todos(__inst0)?, __effect_at0\);\n\s*__effect0_note_remove` -- a remove is noted before the write, while the removed item is still there
+deny out/go/bubbletea/model.go `m\.h(__inst0)?\.Other = 3\n\t*m\.__effect1_dirty = true` -- a write beside a field key reports nothing
+deny out/none/html/index.html `__effect0_items\.push\(state\.todos(__inst0)?\[at\]\)` -- the queued item is a copy, not the element JavaScript holds by reference
+deny out/go/bubbletea/model.go `m\.h(__inst0)? = Holder\{Items: \[\]int\{5\}, Other: 0\}\n\t*m\.__effects0_settle` -- replacing what holds a field key reaches @update
 
 targets bubbletea fyne gtk4 html android
 

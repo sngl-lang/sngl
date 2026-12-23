@@ -12,12 +12,12 @@
 
 sngl generate --platform=fyne --language=go --out=fy boundary.sngl
 grep 'recover\(\)' fy/model.go
-grep 'm.caught__inst0 = e.Message' fy/model.go
+grep 'm.caught = e.Message' fy/model.go
 ! stderr 'panic'
 
 sngl generate --platform=gtk4 --language=go --out=gt boundary.sngl
 grep 'recover\(\)' gt/main.go
-grep 'm.caught__inst0 = e.Message' gt/main.go
+grep 'm.caught = e.Message' gt/main.go
 
 sngl generate --platform=html --language=none --out=ht boundary.sngl
 sngl generate --platform=bubbletea --language=go --out=bt boundary.sngl

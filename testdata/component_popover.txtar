@@ -87,21 +87,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) Visible() bool {
-	return m.visible
-}
-
-func (m Model) SetVisible(v bool) Model {
-	m.visible = v
-	return m
-}
-
-type setVisibleMsg struct{ value bool }
-
-func SetVisibleCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisibleMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -111,8 +96,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setVisibleMsg:
-		m = m.SetVisible(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -233,14 +216,6 @@ func (m *Model) __init(preset map[string]bool) {
 }
 
 func (m *Model) __n1_click_handler() {
-}
-
-func (m *Model) Visible() bool {
-	return m.visible
-}
-
-func (m *Model) SetVisible(v bool) {
-	m.visible = v
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
@@ -3142,12 +3117,12 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
     var visible by mutableStateOf(__snglPre(__pre, "visible") { false })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3165,7 +3140,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.safeDrawingPadding()) {
         Button(onClick = {}, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "toggle", modifier = Modifier)
@@ -3308,13 +3283,13 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:35153b2e8987dc8fe93d980d01d3d131
+pass sha256:2e8384e9ab76a084283ce4894742940b
 -- run/go/fyne --
-pass sha256:f72ab68010ae4571d4807dd19cbaa57d
+pass sha256:982561cdec73665e880ab04319fa1f3c
 -- run/go/gtk4 --
 pass sha256:a7909a0dcae90e016216445637878555
 -- run/kotlin/android --
-pass sha256:e2518c744bea1806c809e11bde0cbe73
+pass sha256:ccd08e2b3354cffbce8085668c0c88d8
 -- run/none/html --
 pass sha256:6baa7c2934e5d4e1492dccafc236c59d
 -- testrun/html/none/component_popover.sngl/main/1 --

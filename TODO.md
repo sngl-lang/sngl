@@ -69,7 +69,7 @@ from early iterations remains.
 Unexported names can still say what they are.
 
 - [ ] Name a node after its `#id`, else its component (`text1`, `input1`), not `__nN`.
-- [ ] Add `__instN` only on a real collision (`Options.names`, `passInlinePure`,
+- [X] Add `__instN` only on a real collision (`Options.names`, `passInlinePure`,
   `passNoInlineComponents`).
 - [ ] Name lifted slot children after their component and node (`detailPageTabs`) and their
   props after the variable each captures (`__p5` is `names`):

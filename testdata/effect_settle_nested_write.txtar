@@ -19,8 +19,8 @@ writes the gate at the top of its handler and so passed throughout:
 The settle is where the handler ends, after the `if` holding the write: a
 handler settles once, however many writes it makes, as the interpreter does.
 
-deny out/none/html/index.html `state.running__inst0 = !state.running__inst0;\n *\}\n *;\n *\}\)` -- the click handler ends in its settle, not straight after the branch
-deny out/none/html/index.html `state.running__inst0 = false;\n *\}\n *;\n *\}, __effect0_key` -- likewise the tick body
+deny out/none/html/index.html `state.running(__inst0)? = !state.running(__inst0)?;\n *\}\n *;\n *\}\)` -- the click handler ends in its settle, not straight after the branch
+deny out/none/html/index.html `state.running(__inst0)? = false;\n *\}\n *;\n *\}, __effect0_key` -- likewise the tick body
 
 targets html
 

@@ -14,7 +14,7 @@ exists mathx/cgo/wrappers.go
 sngl generate --platform gtk4 -o out app.sngl
 grep '^\s+cgo2 "example.com/app/mathx/cgo"$' out/main.go
 grep 'cgo2\.PairSum\(' out/main.go
-grep 'held__inst0 +cgo2\.Box$' out/main.go
+grep 'held +cgo2\.Box$' out/main.go
 ! grep 'cgo\.Pair' out/main.go
 
 sngl test --platform=gtk4 app.sngl
@@ -118,7 +118,7 @@ func testItShows(t test.Test, c main) {
     t.assert(c.said == "7 7")
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:d052de59e33fe36a5cbf23b8c05a4a35
+sha256:02c2397a575088997a3eac21c130faae
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:d052de59e33fe36a5cbf23b8c05a4a35
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:4e50c45bb5aa968197a6b048d216e42b
+sha256:85b15230e33a7162fa1d1e178a492b4d
 {
   "results": [
     {
@@ -138,7 +138,7 @@ sha256:4e50c45bb5aa968197a6b048d216e42b
   ]
 }
 -- testrun/win32/go/app.sngl/_/1 --
-sha256:4e42d846dfabb0898181fc0f7f90e6f8
+sha256:0ed2f51857956b9e88b9f216a3b206f7
 {
   "results": [
     {
@@ -148,7 +148,7 @@ sha256:4e42d846dfabb0898181fc0f7f90e6f8
   ]
 }
 -- testrun/win32/go/app.sngl/_/2 --
-sha256:d8f45fd758fc153a28add0d02d1b3332
+sha256:5c126245629029242e7c292c3e7161b6
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:d8f45fd758fc153a28add0d02d1b3332
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:8cfb2a3e7c6f3da5aed4bcb5f50c025c
+sha256:67d1d824e760da7b4e571b06125273d6
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:8cfb2a3e7c6f3da5aed4bcb5f50c025c
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:ba12b91169d4f69396dae7db6b05d987
+sha256:39f0a024a6bb6796ba37c800ca32830f
 {
   "results": [
     {

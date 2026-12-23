@@ -2,6 +2,7 @@ package lower
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"duckfam.us/sngl/ir"
@@ -395,7 +396,14 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 	}
 	// What a body declares: locals, loop variables, and the parameters of
 	// the funcs a body holds -- handlers, lambdas, a slot population's.
-	visit := func(n ir.Node) error {
+	caught := map[*ir.EventHandler]bool{}
+	var visit func(ir.Node) error
+	visit = func(n ir.Node) error {
+		if h := aliasedHandler(n); h != nil && !caught[h] {
+			caught[h] = true
+			r.fn(h.Func, nil)
+			_ = ir.Walk(h.Func, visit)
+		}
 		switch x := n.(type) {
 		case *ir.LocalVar:
 			if x.Sym != nil {
@@ -592,7 +600,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		}
 	}
-	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
+	visit := func(n ir.Node) (ir.Node, error) {
 		switch x := n.(type) {
 		case *ir.Ident:
 			if nn, ok := r.syms[x.Sym.In(pkg)]; ok && x.Sym.In(pkg) != nil {
@@ -639,7 +647,12 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		}
 		return n, nil
-	})
+	}
+	_ = ir.Rewrite(pkg, visit)
+	for _, h := range orphanHandlers(pkg) {
+		r.funcStrings(h.Func, renameLocalRefs)
+		_ = ir.Rewrite(h.Func, visit)
+	}
 	for _, fn := range pkg.Funcs {
 		r.funcStrings(fn, renameLocalRefs)
 	}
@@ -658,6 +671,54 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		}
 	}
+}
+
+// aliasedHandler is the handler a raise caught at n runs, which n does not own
+// and a walk does not follow.
+func aliasedHandler(n ir.Node) *ir.EventHandler {
+	var h *ir.EventHandler
+	switch x := n.(type) {
+	case *ir.Call:
+		if x.ResolvedHandler != x.ErrorHandler {
+			h = x.ResolvedHandler
+		}
+	case *ir.If:
+		h = x.Catch
+	}
+	if h == nil || h.Func == nil {
+		return nil
+	}
+	return h
+}
+
+// orphanHandlers is each handler pkg holds only by such an alias: the
+// boundary that owned it was spliced away (passBoundaryPassthrough), so a
+// walk of pkg reaches its body nowhere.
+func orphanHandlers(pkg *ir.Package) []*ir.EventHandler {
+	owned := map[*ir.EventHandler]bool{}
+	seen := map[*ir.EventHandler]bool{}
+	var aliased []*ir.EventHandler
+	var visit func(ir.Node) error
+	visit = func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.NodeInst:
+			for i := range x.Handlers {
+				owned[&x.Handlers[i]] = true
+			}
+		case *ir.ErrorBoundary:
+			owned[x.Handler] = true
+		case *ir.Call:
+			owned[x.ErrorHandler] = true
+		}
+		if h := aliasedHandler(n); h != nil && !seen[h] {
+			seen[h] = true
+			aliased = append(aliased, h)
+			_ = ir.Walk(h.Func, visit)
+		}
+		return nil
+	}
+	_ = ir.Walk(pkg, visit)
+	return slices.DeleteFunc(aliased, func(h *ir.EventHandler) bool { return owned[h] })
 }
 
 // testReach reports whether sel selects off a test's own instance.

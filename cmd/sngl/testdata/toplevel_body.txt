@@ -37,8 +37,8 @@ grep 'About this app' both/about/index.html
 # The instance's state is renamed per instance by the inliner, which is what a
 # component instantiated in a body has always done.
 sngl generate --platform=html --language=none --out=comp compose.sngl
-grep 'var state = \{ n__inst0: 0[,}]' comp/index.html
-grep 'state.n__inst0 = state.n__inst0 \+ 1' comp/index.html
+grep 'var state = \{ n: 0[,}]' comp/index.html
+grep 'state.n = state.n \+ 1' comp/index.html
 
 -- win.sngl --
 import . "sngl:ui"

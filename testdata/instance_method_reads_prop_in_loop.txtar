@@ -15,7 +15,7 @@ the page-level `row_describe(state)`, a function reading names only the
 closure binds, so the first render threw.
 
 deny out/none/html/index.html `textContent = row_describe\(` -- inside the factory the method is the closure's own function
-deny out/go/bubbletea/model.go `describe__inst0\(__copy string\) string` -- the hoisted func takes the loop variable it reads as a parameter
+deny out/go/bubbletea/model.go `describe(__inst0)?\(__copy string\) string` -- the hoisted func takes the loop variable it reads as a parameter
 deny out/none/html/index.html `function describe\(this` -- an instance's method takes no receiver: the closure is the instance
 
 targets bubbletea html

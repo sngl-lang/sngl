@@ -245,7 +245,8 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	start = time.Now()
-	if err := lower.Lower(tpkg, feats, LowerOptions(pkg, target, plat)); err != nil {
+	lowerOpts := LowerOptions(pkg, target, plat)
+	if err := lower.Lower(tpkg, feats, lowerOpts); err != nil {
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	slog.Info("lower", "dir", o.Dir, "caps", feats.String(), "duration", time.Since(start))
@@ -264,6 +265,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	}
 	lower.SettleTemps(tpkg)
 	lower.DropEmptyFuncs(tpkg)
+	lower.SettleNames(tpkg, feats, lowerOpts)
 	lower.SnapshotOffloadedReads(tpkg)
 	slog.Info("optimize2", "dir", o.Dir, "lang", target.Lang, "platform", target.Platform, "duration", time.Since(start))
 

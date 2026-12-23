@@ -25,7 +25,7 @@ composable captures the Context it is composed under (`__host`) and the read
 finds the activity in it (`_snglHost`), not the process's state's `self`
 (`android_host_read.txtar`).
 
-deny * `tapped__inst0 = state\.self__inst0` -- a handler reads the activity it is composed in
+deny * `tapped(__inst0)? = state\.self(__inst0)?` -- a handler reads the activity it is composed in
 deny * `SnglActivity` -- the program's activity is the class the overrides are methods of
 deny * `fun onUserLeaveHint\(p0` -- the context is not a parameter of the host method
 

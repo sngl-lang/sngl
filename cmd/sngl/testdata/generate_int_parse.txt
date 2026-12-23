@@ -10,7 +10,7 @@
 # leave a call for the page to make.
 
 sngl generate --language=none --platform=html --out=outjs app.sngl
-grep '\(state\.digits__inst0, 16\)' outjs/index.html
+grep '\(state\.digits, 16\)' outjs/index.html
 grep '<span>255</span>' outjs/index.html
 
 sngl generate --language=kotlin --platform=android --opt=main=true --out=outkt app.sngl
@@ -48,7 +48,7 @@ app {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:cb78a2a29dec5a1bb326b79e2ff5146e
+sha256:7bef1bce2cc6d2d6cef5feb3be19d13c
 {
   "stdout": "np"
 }

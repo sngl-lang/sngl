@@ -9,7 +9,7 @@ through the inliner, and the test is there so that each target's output is
 compiled. The interpreter's half is
 cmd/sngl/testdata/list_map_component_method_runs.txt.
 
-deny out/go/bubbletea/model.go `m\.tag__inst0` -- the clone is a free function, and is called as one
+deny out/go/bubbletea/model.go `m\.tag(__inst0)?` -- the clone is a free function, and is called as one
 
 targets bubbletea fyne html android
 
