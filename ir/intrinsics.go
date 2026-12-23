@@ -68,8 +68,11 @@ func (d IntrinsicDef) Instantiate(args ...*Type) ([]*Param, *Type) {
 // intrinsic -- IR built by hand, which declares nothing to instantiate.
 func IntrinsicMethod(name, id string, recv, ret *Type) *Func {
 	fn := &Func{Name: name, Receiver: recv, Intrinsic: id, Return: ret}
-	if def := LookupIntrinsic(id); def != nil && recv != nil {
-		fn.Params, fn.Return = def.Instantiate(recv.Elems...)
+	if def := LookupIntrinsic(id); def != nil {
+		fn.Purity = def.Purity
+		if recv != nil {
+			fn.Params, fn.Return = def.Instantiate(recv.Elems...)
+		}
 	}
 	return fn
 }
