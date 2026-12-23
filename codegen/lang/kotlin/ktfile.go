@@ -8,12 +8,16 @@ import (
 
 // Format is src laid out by its brackets at four spaces a level, less the
 // parentheses an expression rendered on its own wrote and its surroundings
-// make redundant. A file whose brackets do not pair is returned as it is.
+// make redundant, the `!!` and casts a test already answers, and the var of
+// what is never assigned again. A file whose brackets do not pair is returned as it is.
 func Format(src string) string {
 	toks, ok := scanKotlin(src)
 	if !ok {
 		return src
 	}
+	settleLocals(toks)
+	dropAsserts(toks)
+	typeLiterals(toks)
 	dropParens(toks)
 	return layOut(toks)
 }
@@ -251,6 +255,11 @@ func redundantKtParens(toks []ktToken, opening, closing int) bool {
 	inner, ok := looseness(toks, opening, closing, inLines)
 	if !ok {
 		return false
+	}
+	// A `when` arm's test; bare parentheses there may be a lambda's
+	// destructured parameter.
+	if next, _ := neighbour(toks, closing, 1); next >= 0 && toks[next].text == "->" {
+		return inner != precPostfix
 	}
 	before, startsLine := precBefore(toks, opening, inLines)
 	if startsLine && inner != precPostfix {

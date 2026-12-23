@@ -193,7 +193,7 @@ ui.app {
 		t.Fatalf("expected MainScreenState class:\n%s", out)
 	}
 	// computed is a member of the state class (bare ref inside the class)...
-	if !strings.Contains(out, "val doubled: Int get() = (count * 2)") {
+	if !strings.Contains(out, "val doubled: Int get() = count * 2") {
 		t.Errorf("expected computed as state member with bare ref:\n%s", out)
 	}
 	// ...and read via state.<name> at view sites.
@@ -239,18 +239,18 @@ ui.app {
 	// value back.
 	// The value is held where it is raised: the override's `at` is assigned
 	// in a loop, so no sealed local (lower.sealedScalars).
-	if !strings.Contains(out, "OutlinedTextField(value = choiceLabel__string(") || !strings.Contains(out, "var __held_value = listOf(") || !strings.Contains(out, "fruit = __held_value") || !strings.Contains(out, ".snglChooses(") {
+	if !strings.Contains(out, "OutlinedTextField(value = choiceLabel__string(") || !strings.Contains(out, "val __held_value = listOf(") || !strings.Contains(out, "fruit = __held_value") || !strings.Contains(out, ".snglChooses(") {
 		t.Errorf("select not rendered as a value-bound read-only field:\n%s", out)
 	}
 	// radio: a RadioButton per option, selected reflects the bound value.
-	if !strings.Contains(out, "RadioButton(selected = (state.size == opt.value)") {
+	if !strings.Contains(out, "RadioButton(selected = state.size == opt.value") {
 		t.Errorf("radio not rendered as RadioButton group:\n%s", out)
 	}
 	// datepicker: SnglDateField, the field a date is typed or picked in,
 	// handed the bound option[date] itself and writing a pick back to it --
 	// through the temp the pick is held in where it is raised, since a date
 	// is no scalar a handler could not reach (lower.sealedScalars).
-	if !strings.Contains(out, "SnglDateField(value = state.dob") || !strings.Contains(out, "var __held_value: String? = v") || !strings.Contains(out, "state.dob = __held_value") {
+	if !strings.Contains(out, "SnglDateField(value = state.dob") || !strings.Contains(out, "val __held_value: String? = v") || !strings.Contains(out, "state.dob = __held_value") {
 		t.Errorf("datepicker not rendered as a value-bound SnglDateField:\n%s", out)
 	}
 }

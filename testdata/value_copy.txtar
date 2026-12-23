@@ -179,19 +179,19 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	xs__inst0      []Row
-	ys__inst0      []Row
-	a__inst0       []int
-	b__inst0       []int
-	p__inst0       Row
-	q__inst0       Row
-	t__inst0       Tree
-	u__inst0       Tree
-	m__inst0       map[string]Row
-	mm__inst0      map[string]Row
-	out__inst0     string
-	visible__inst0 bool
-	__focusID      int
+	xs        []Row
+	ys        []Row
+	a         []int
+	b         []int
+	p         Row
+	q         Row
+	t__inst0  Tree
+	u         Tree
+	m__inst0  map[string]Row
+	mm        map[string]Row
+	out       string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -200,18 +200,18 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.xs__inst0 = []Row{{N: 1, Items: []int{1}}}
-	m.ys__inst0 = []Row{}
-	m.a__inst0 = []int{1, 2}
-	m.b__inst0 = []int{}
-	m.p__inst0 = Row{N: 1, Items: []int{1}}
-	m.q__inst0 = Row{Items: []int{}}
+	m.xs = []Row{{N: 1, Items: []int{1}}}
+	m.ys = []Row{}
+	m.a = []int{1, 2}
+	m.b = []int{}
+	m.p = Row{N: 1, Items: []int{1}}
+	m.q = Row{Items: []int{}}
 	m.t__inst0 = Tree{Label: "a", Kids: []Tree{{Label: "b", Kids: []Tree{}}}}
-	m.u__inst0 = Tree{Label: "x", Kids: []Tree{}}
+	m.u = Tree{Label: "x", Kids: []Tree{}}
 	m.m__inst0 = map[string]Row{"a": {N: 1, Items: []int{}}}
-	m.mm__inst0 = map[string]Row{"b": {Items: []int{}}}
-	m.out__inst0 = ""
-	m.visible__inst0 = true
+	m.mm = map[string]Row{"b": {Items: []int{}}}
+	m.out = ""
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -222,68 +222,68 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Bumped(r Row) int {
+func bumped(r Row) int {
 	r__own := func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(r)
 	r__own.N = 5
 	r__own.Items = append(r__own.Items, 1)
 	return r__own.N
 }
 
-func RowGrow(r Row) {
+func rowGrow(r Row) {
 	r__own := func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(r)
-	r__own.N += 1
+	r__own.N++
 }
 
-func Replaced(r Row) int {
+func replaced(r Row) int {
 	r__own := r
 	r__own = Row{N: 9, Items: []int{}}
 	return r__own.N
 }
 
-func PushedTo(xs []int) int {
+func pushedTo(xs []int) int {
 	xs__own := slices.Clone(xs)
 	xs__own = append(xs__own, 3)
 	return len(xs__own)
 }
 
-func (m *Model) pushed__inst0() {
-	m.ys__inst0 = append(m.ys__inst0, func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.xs__inst0[0]))
-	m.xs__inst0[0].N = 5
-	m.xs__inst0[0].Items = append(m.xs__inst0[0].Items, 2)
-	m.out__inst0 = fmt.Sprint(m.ys__inst0[0].N) + " " + fmt.Sprint(len(m.ys__inst0[0].Items))
+func (m *Model) pushed() {
+	m.ys = append(m.ys, func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.xs[0]))
+	m.xs[0].N = 5
+	m.xs[0].Items = append(m.xs[0].Items, 2)
+	m.out = fmt.Sprint(m.ys[0].N) + " " + fmt.Sprint(len(m.ys[0].Items))
 }
 
-func (m *Model) assigned__inst0() {
-	m.q__inst0 = func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.p__inst0)
-	m.b__inst0 = slices.Clone(m.a__inst0)
-	m.p__inst0.Items[0] = 9
-	m.a__inst0[0] = 9
-	m.out__inst0 = fmt.Sprint(m.q__inst0.Items[0]) + " " + fmt.Sprint(m.b__inst0[0])
+func (m *Model) assigned() {
+	m.q = func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.p)
+	m.b = slices.Clone(m.a)
+	m.p.Items[0] = 9
+	m.a[0] = 9
+	m.out = fmt.Sprint(m.q.Items[0]) + " " + fmt.Sprint(m.b[0])
 }
 
-func (m *Model) local__inst0() {
-	l := func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.xs__inst0[0])
-	m.xs__inst0[0].N = 7
+func (m *Model) local() {
+	l := func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.xs[0])
+	m.xs[0].N = 7
 	l.Items = append(l.Items, 4)
-	m.out__inst0 = fmt.Sprint(l.N) + " " + fmt.Sprint(len(m.xs__inst0[0].Items))
+	m.out = fmt.Sprint(l.N) + " " + fmt.Sprint(len(m.xs[0].Items))
 }
 
-func (m *Model) literal__inst0() {
-	m.ys__inst0 = []Row{func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.p__inst0)}
-	m.p__inst0.N = 4
-	m.out__inst0 = fmt.Sprint(m.ys__inst0[0].N)
+func (m *Model) literal() {
+	m.ys = []Row{func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.p)}
+	m.p.N = 4
+	m.out = fmt.Sprint(m.ys[0].N)
 }
 
-func (m *Model) referenced__inst0() {
-	for __forIdx0, _ := range m.xs__inst0 {
-		m.ys__inst0 = append(m.ys__inst0, func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.xs__inst0[__forIdx0]))
-		m.xs__inst0[__forIdx0].N = 9
+func (m *Model) referenced() {
+	for __forIdx0, _ := range m.xs {
+		m.ys = append(m.ys, func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.xs[__forIdx0]))
+		m.xs[__forIdx0].N = 9
 	}
-	m.out__inst0 = fmt.Sprint(m.ys__inst0[0].N) + " " + fmt.Sprint(m.xs__inst0[0].N)
+	m.out = fmt.Sprint(m.ys[0].N) + " " + fmt.Sprint(m.xs[0].N)
 }
 
-func (m *Model) tree__inst0() {
-	m.u__inst0 = func() Tree {
+func (m *Model) tree() {
+	m.u = func() Tree {
 		var _copy1 func(Tree) Tree
 		_copy1 = func(_s2 Tree) Tree {
 			_s2.Kids = func(_s3 []Tree) []Tree {
@@ -301,11 +301,11 @@ func (m *Model) tree__inst0() {
 		return _copy1(m.t__inst0)
 	}()
 	m.t__inst0.Kids = append(m.t__inst0.Kids, Tree{Label: "c", Kids: []Tree{}})
-	m.out__inst0 = fmt.Sprint(len(m.u__inst0.Kids)) + " " + fmt.Sprint(len(m.t__inst0.Kids))
+	m.out = fmt.Sprint(len(m.u.Kids)) + " " + fmt.Sprint(len(m.t__inst0.Kids))
 }
 
-func (m *Model) maps__inst0() {
-	m.mm__inst0 = func(_m1 map[string]Row) map[string]Row {
+func (m *Model) maps() {
+	m.mm = func(_m1 map[string]Row) map[string]Row {
 		if _m1 == nil {
 			return nil
 		}
@@ -316,241 +316,37 @@ func (m *Model) maps__inst0() {
 		return _out2
 	}(m.m__inst0)
 	m.m__inst0["a"] = Row{N: 7, Items: []int{}}
-	m.out__inst0 = fmt.Sprint(func() Row {
-		if __v, __ok := m.mm__inst0["a"]; __ok {
+	m.out = fmt.Sprint(func() Row {
+		if __v, __ok := m.mm["a"]; __ok {
 			return __v
 		}
 		return Row{Items: []int{}}
 	}().N)
 }
 
-func (m *Model) params__inst0() {
-	var bv int = Bumped(m.p__inst0)
-	RowGrow(m.p__inst0)
-	var sv int = m.p__inst0.N + len(m.p__inst0.Items)
-	var rv int = Replaced(m.p__inst0)
-	var lv int = PushedTo(m.a__inst0)
-	m.out__inst0 = fmt.Sprint(m.p__inst0.N) + " " + fmt.Sprint(len(m.p__inst0.Items)) + " " + fmt.Sprint(bv) + " " + fmt.Sprint(sv) + " " + fmt.Sprint(rv) + " " + fmt.Sprint(lv) + " " + fmt.Sprint(len(m.a__inst0))
+func (m *Model) params() {
+	bv := bumped(m.p)
+	rowGrow(m.p)
+	sv := m.p.N + len(m.p.Items)
+	rv := replaced(m.p)
+	lv := pushedTo(m.a)
+	m.out = fmt.Sprint(m.p.N) + " " + fmt.Sprint(len(m.p.Items)) + " " + fmt.Sprint(bv) + " " + fmt.Sprint(sv) + " " + fmt.Sprint(rv) + " " + fmt.Sprint(lv) + " " + fmt.Sprint(len(m.a))
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
-	} else if m.__focusID == 1 {
-		m.__focusID = 2
-	} else if m.__focusID == 2 {
-		m.__focusID = 3
-	} else if m.__focusID == 3 {
-		m.__focusID = 4
-	} else if m.__focusID == 4 {
-		m.__focusID = 5
-	} else if m.__focusID == 5 {
-		m.__focusID = 6
-	} else if m.__focusID == 6 {
-		m.__focusID = 7
-	} else if m.__focusID == 7 {
+	if m.__focusID == 7 {
 		m.__focusID = 0
+	} else {
+		m.__focusID++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 7
-	} else if m.__focusID == 1 {
-		m.__focusID = 0
-	} else if m.__focusID == 2 {
-		m.__focusID = 1
-	} else if m.__focusID == 3 {
-		m.__focusID = 2
-	} else if m.__focusID == 4 {
-		m.__focusID = 3
-	} else if m.__focusID == 5 {
-		m.__focusID = 4
-	} else if m.__focusID == 6 {
-		m.__focusID = 5
-	} else if m.__focusID == 7 {
-		m.__focusID = 6
+	} else {
+		m.__focusID--
 	}
-}
-
-func (m Model) Xs__inst0() []Row {
-	return m.xs__inst0
-}
-
-func (m Model) SetXs__inst0(v []Row) Model {
-	m.xs__inst0 = v
-	return m
-}
-
-type setXs__inst0Msg struct{ value []Row }
-
-func SetXs__inst0Cmd(v []Row) tea.Cmd {
-	return func() tea.Msg { return setXs__inst0Msg{value: v} }
-}
-
-func (m Model) Ys__inst0() []Row {
-	return m.ys__inst0
-}
-
-func (m Model) SetYs__inst0(v []Row) Model {
-	m.ys__inst0 = v
-	return m
-}
-
-type setYs__inst0Msg struct{ value []Row }
-
-func SetYs__inst0Cmd(v []Row) tea.Cmd {
-	return func() tea.Msg { return setYs__inst0Msg{value: v} }
-}
-
-func (m Model) A__inst0() []int {
-	return m.a__inst0
-}
-
-func (m Model) SetA__inst0(v []int) Model {
-	m.a__inst0 = v
-	return m
-}
-
-type setA__inst0Msg struct{ value []int }
-
-func SetA__inst0Cmd(v []int) tea.Cmd {
-	return func() tea.Msg { return setA__inst0Msg{value: v} }
-}
-
-func (m Model) B__inst0() []int {
-	return m.b__inst0
-}
-
-func (m Model) SetB__inst0(v []int) Model {
-	m.b__inst0 = v
-	return m
-}
-
-type setB__inst0Msg struct{ value []int }
-
-func SetB__inst0Cmd(v []int) tea.Cmd {
-	return func() tea.Msg { return setB__inst0Msg{value: v} }
-}
-
-func (m Model) P__inst0() Row {
-	return m.p__inst0
-}
-
-func (m Model) SetP__inst0(v Row) Model {
-	m.p__inst0 = v
-	return m
-}
-
-type setP__inst0Msg struct{ value Row }
-
-func SetP__inst0Cmd(v Row) tea.Cmd {
-	return func() tea.Msg { return setP__inst0Msg{value: v} }
-}
-
-func (m Model) Q__inst0() Row {
-	return m.q__inst0
-}
-
-func (m Model) SetQ__inst0(v Row) Model {
-	m.q__inst0 = v
-	return m
-}
-
-type setQ__inst0Msg struct{ value Row }
-
-func SetQ__inst0Cmd(v Row) tea.Cmd {
-	return func() tea.Msg { return setQ__inst0Msg{value: v} }
-}
-
-func (m Model) T__inst0() Tree {
-	return m.t__inst0
-}
-
-func (m Model) SetT__inst0(v Tree) Model {
-	m.t__inst0 = v
-	return m
-}
-
-type setT__inst0Msg struct{ value Tree }
-
-func SetT__inst0Cmd(v Tree) tea.Cmd {
-	return func() tea.Msg { return setT__inst0Msg{value: v} }
-}
-
-func (m Model) U__inst0() Tree {
-	return m.u__inst0
-}
-
-func (m Model) SetU__inst0(v Tree) Model {
-	m.u__inst0 = v
-	return m
-}
-
-type setU__inst0Msg struct{ value Tree }
-
-func SetU__inst0Cmd(v Tree) tea.Cmd {
-	return func() tea.Msg { return setU__inst0Msg{value: v} }
-}
-
-func (m Model) M__inst0() map[string]Row {
-	return m.m__inst0
-}
-
-func (m Model) SetM__inst0(v map[string]Row) Model {
-	m.m__inst0 = v
-	return m
-}
-
-type setM__inst0Msg struct{ value map[string]Row }
-
-func SetM__inst0Cmd(v map[string]Row) tea.Cmd {
-	return func() tea.Msg { return setM__inst0Msg{value: v} }
-}
-
-func (m Model) Mm__inst0() map[string]Row {
-	return m.mm__inst0
-}
-
-func (m Model) SetMm__inst0(v map[string]Row) Model {
-	m.mm__inst0 = v
-	return m
-}
-
-type setMm__inst0Msg struct{ value map[string]Row }
-
-func SetMm__inst0Cmd(v map[string]Row) tea.Cmd {
-	return func() tea.Msg { return setMm__inst0Msg{value: v} }
-}
-
-func (m Model) Out__inst0() string {
-	return m.out__inst0
-}
-
-func (m Model) SetOut__inst0(v string) Model {
-	m.out__inst0 = v
-	return m
-}
-
-type setOut__inst0Msg struct{ value string }
-
-func SetOut__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setOut__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -562,30 +358,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setXs__inst0Msg:
-		m = m.SetXs__inst0(msg.value)
-	case setYs__inst0Msg:
-		m = m.SetYs__inst0(msg.value)
-	case setA__inst0Msg:
-		m = m.SetA__inst0(msg.value)
-	case setB__inst0Msg:
-		m = m.SetB__inst0(msg.value)
-	case setP__inst0Msg:
-		m = m.SetP__inst0(msg.value)
-	case setQ__inst0Msg:
-		m = m.SetQ__inst0(msg.value)
-	case setT__inst0Msg:
-		m = m.SetT__inst0(msg.value)
-	case setU__inst0Msg:
-		m = m.SetU__inst0(msg.value)
-	case setM__inst0Msg:
-		m = m.SetM__inst0(msg.value)
-	case setMm__inst0Msg:
-		m = m.SetMm__inst0(msg.value)
-	case setOut__inst0Msg:
-		m = m.SetOut__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -598,10 +370,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -610,21 +382,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.pushed__inst0()
+			m.pushed()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.assigned__inst0()
+			m.assigned()
 		case msg.Code == tea.KeyEnter && m.__focusID == 2:
-			m.local__inst0()
+			m.local()
 		case msg.Code == tea.KeyEnter && m.__focusID == 3:
-			m.literal__inst0()
+			m.literal()
 		case msg.Code == tea.KeyEnter && m.__focusID == 4:
-			m.referenced__inst0()
+			m.referenced()
 		case msg.Code == tea.KeyEnter && m.__focusID == 5:
-			m.tree__inst0()
+			m.tree()
 		case msg.Code == tea.KeyEnter && m.__focusID == 6:
-			m.maps__inst0()
+			m.maps()
 		case msg.Code == tea.KeyEnter && m.__focusID == 7:
-			m.params__inst0()
+			m.params()
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -645,10 +417,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := m.out__inst0
+		contentPart_0Text := m.out
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -791,77 +563,77 @@ data class Tree(
     var kids: List<Tree> = listOf()
 )
 
-class MainScreenState {
-    val xs__inst0 = mutableStateListOf(Row(n = 1, items = listOf(1)))
-    val ys__inst0 = mutableStateListOf<Row>()
-    val a__inst0 = mutableStateListOf(1, 2)
-    val b__inst0 = mutableStateListOf<Int>()
-    var p__inst0 by mutableStateOf(Row(n = 1, items = listOf(1)))
-    var q__inst0 by mutableStateOf(Row(items = listOf<Int>()))
-    var t__inst0 by mutableStateOf(Tree(label = "a", kids = listOf(Tree(label = "b", kids = listOf<Tree>()))))
-    var u__inst0 by mutableStateOf(Tree(label = "x", kids = listOf<Tree>()))
-    var m__inst0 by mutableStateOf(mapOf("a" to Row(n = 1, items = listOf<Int>())))
-    var mm__inst0 by mutableStateOf(mapOf("b" to Row(items = listOf<Int>())))
-    var out__inst0 by mutableStateOf("")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun pushed__inst0() {
-        ys__inst0.add((xs__inst0[0]).let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })
-        xs__inst0[0] = xs__inst0[0].copy(n = 5)
-        xs__inst0[0] = xs__inst0[0].copy(items = xs__inst0[0].items.toMutableList().also { it.add(2) })
-        out__inst0 = ((ys__inst0[0].n.toString() + " ") + ys__inst0[0].items.size.toString())
+internal class MainScreenState {
+    val xs = mutableStateListOf(Row(n = 1, items = listOf(1)))
+    val ys = mutableStateListOf<Row>()
+    val a = mutableStateListOf(1, 2)
+    val b = mutableStateListOf<Int>()
+    var p by mutableStateOf(Row(n = 1, items = listOf(1)))
+    var q by mutableStateOf(Row(items = listOf<Int>()))
+    var t by mutableStateOf(Tree(label = "a", kids = listOf(Tree(label = "b", kids = listOf<Tree>()))))
+    var u by mutableStateOf(Tree(label = "x", kids = listOf<Tree>()))
+    var m by mutableStateOf(mapOf("a" to Row(n = 1, items = listOf<Int>())))
+    var mm by mutableStateOf(mapOf("b" to Row(items = listOf<Int>())))
+    var out by mutableStateOf("")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun pushed() {
+        ys.add(xs[0].let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })
+        xs[0] = xs[0].copy(n = 5)
+        xs[0] = xs[0].copy(items = xs[0].items.toMutableList().also { it.add(2) })
+        out = ys[0].n.toString() + " " + ys[0].items.size.toString()
     }
-    fun assigned__inst0() {
-        q__inst0 = p__inst0.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
-        (a__inst0.toMutableList()).let { __v -> b__inst0.clear(); b__inst0.addAll(__v) }
-        p__inst0 = p__inst0.copy(items = p__inst0.items.toMutableList().also { it[0] = 9 })
-        a__inst0[0] = 9
-        out__inst0 = ((q__inst0.items[0].toString() + " ") + b__inst0[0].toString())
+    fun assigned() {
+        q = p.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
+        a.toMutableList().let { __v -> b.clear(); b.addAll(__v) }
+        p = p.copy(items = p.items.toMutableList().also { it[0] = 9 })
+        a[0] = 9
+        out = q.items[0].toString() + " " + b[0].toString()
     }
-    fun local__inst0() {
-        var l = (xs__inst0[0]).let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
-        xs__inst0[0] = xs__inst0[0].copy(n = 7)
+    fun local() {
+        var l = xs[0].let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
+        xs[0] = xs[0].copy(n = 7)
         l = l.copy(items = l.items.toMutableList().also { it.add(4) })
-        out__inst0 = ((l.n.toString() + " ") + xs__inst0[0].items.size.toString())
+        out = l.n.toString() + " " + xs[0].items.size.toString()
     }
-    fun literal__inst0() {
-        (listOf(p__inst0.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })).let { __v -> ys__inst0.clear(); ys__inst0.addAll(__v) }
-        p__inst0 = p__inst0.copy(n = 4)
-        out__inst0 = ys__inst0[0].n.toString()
+    fun literal() {
+        listOf(p.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }).let { __v -> ys.clear(); ys.addAll(__v) }
+        p = p.copy(n = 4)
+        out = ys[0].n.toString()
     }
-    fun referenced__inst0() {
-        for ((__forIdx0, _) in xs__inst0.withIndex()) {
-        	ys__inst0.add((xs__inst0[__forIdx0]).let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })
-        	xs__inst0[__forIdx0] = xs__inst0[__forIdx0].copy(n = 9)
+    fun referenced() {
+        for ((__forIdx0, _) in xs.withIndex()) {
+            ys.add(xs[__forIdx0].let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })
+            xs[__forIdx0] = xs[__forIdx0].copy(n = 9)
         }
-        out__inst0 = ((ys__inst0[0].n.toString() + " ") + xs__inst0[0].n.toString())
+        out = ys[0].n.toString() + " " + xs[0].n.toString()
     }
-    fun tree__inst0() {
-        u__inst0 = run { fun _copy1(_s2: Tree): Tree { return _s2.copy(kids = _s2.kids.map { _e3 -> _copy1(_e3) }.toMutableList()) }; _copy1(t__inst0) }
-        t__inst0 = t__inst0.copy(kids = t__inst0.kids.toMutableList().also { it.add(Tree(label = "c", kids = listOf<Tree>())) })
-        out__inst0 = ((u__inst0.kids.size.toString() + " ") + t__inst0.kids.size.toString())
+    fun tree() {
+        u = run { fun _copy1(_s2: Tree): Tree { return _s2.copy(kids = _s2.kids.map { _e3 -> _copy1(_e3) }.toMutableList()) }; _copy1(t) }
+        t = t.copy(kids = t.kids.toMutableList().also { it.add(Tree(label = "c", kids = listOf<Tree>())) })
+        out = u.kids.size.toString() + " " + t.kids.size.toString()
     }
-    fun maps__inst0() {
-        mm__inst0 = m__inst0.mapValues { _e1 -> _e1.value.let { _s2 -> _s2.copy(items = _s2.items.toMutableList()) } }
-        m__inst0 = m__inst0 + ("a" to Row(n = 7, items = listOf<Int>()))
-        out__inst0 = mm__inst0.getOrDefault("a", Row(items = listOf<Int>())).n.toString()
+    fun maps() {
+        mm = m.mapValues { _e1 -> _e1.value.let { _s2 -> _s2.copy(items = _s2.items.toMutableList()) } }
+        m = m + ("a" to Row(n = 7, items = listOf<Int>()))
+        out = mm.getOrDefault("a", Row(items = listOf<Int>())).n.toString()
     }
-    fun params__inst0() {
-        var bv = bumped(p__inst0)
-        p__inst0.grow()
-        var sv = (p__inst0.n + p__inst0.items.size)
-        var rv = replaced(p__inst0)
-        var lv = pushedTo(a__inst0)
-        out__inst0 = ((((((((((((p__inst0.n.toString() + " ") + p__inst0.items.size.toString()) + " ") + bv.toString()) + " ") + sv.toString()) + " ") + rv.toString()) + " ") + lv.toString()) + " ") + a__inst0.size.toString())
+    fun params() {
+        val bv = bumped(p)
+        p.grow()
+        val sv = p.n + p.items.size
+        val rv = replaced(p)
+        val lv = pushedTo(a)
+        out = p.n.toString() + " " + p.items.size.toString() + " " + bv.toString() + " " + sv.toString() + " " + rv.toString() + " " + lv.toString() + " " + a.size.toString()
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -881,8 +653,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -893,7 +665,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -907,19 +679,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -929,44 +701,44 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = state.out__inst0, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.out, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                state.pushed__inst0()
+                state.pushed()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "pushed", modifier = Modifier)
             }
             Button(onClick = {
-                state.assigned__inst0()
+                state.assigned()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "assigned", modifier = Modifier)
             }
             Button(onClick = {
-                state.local__inst0()
+                state.local()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "local", modifier = Modifier)
             }
             Button(onClick = {
-                state.literal__inst0()
+                state.literal()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "literal", modifier = Modifier)
             }
             Button(onClick = {
-                state.referenced__inst0()
+                state.referenced()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "referenced", modifier = Modifier)
             }
             Button(onClick = {
-                state.tree__inst0()
+                state.tree()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "tree", modifier = Modifier)
             }
             Button(onClick = {
-                state.maps__inst0()
+                state.maps()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "maps", modifier = Modifier)
             }
             Button(onClick = {
-                state.params__inst0()
+                state.params()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "params", modifier = Modifier)
             }
@@ -982,7 +754,7 @@ fun bumped(r: Row): Int {
 }
 
 fun Row.grow() {
-    var r__own = this.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
+    val r__own = this.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
     r__own.n += 1
 }
 
@@ -993,7 +765,7 @@ fun replaced(r: Row): Int {
 }
 
 fun pushedTo(xs: List<Int>): Int {
-    var xs__own = xs.toMutableList()
+    val xs__own = xs.toMutableList()
     xs__own.add(3)
     return xs__own.size
 }
@@ -1044,14 +816,14 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { xs__inst0: null, ys__inst0: [], a__inst0: [1, 2], b__inst0: [], p__inst0: null, q__inst0: null, t__inst0: null, u__inst0: null, m__inst0: null, mm__inst0: null, out__inst0: "", visible__inst0: true };
-  state.xs__inst0 = [{ n: 1, items: [1] }];
-  state.p__inst0 = { n: 1, items: [1] };
-  state.q__inst0 = { n: 0, items: [] };
-  state.t__inst0 = { label: "a", kids: [{ label: "b", kids: [] }] };
-  state.u__inst0 = { label: "x", kids: [] };
-  state.m__inst0 = /* @__PURE__ */ new Map([["a", { n: 1, items: [] }]]);
-  state.mm__inst0 = /* @__PURE__ */ new Map([["b", { n: 0, items: [] }]]);
+  var state = { xs: null, ys: [], a: [1, 2], b: [], p: null, q: null, t: null, u: null, m: null, mm: null, out: "", visible: true };
+  state.xs = [{ n: 1, items: [1] }];
+  state.p = { n: 1, items: [1] };
+  state.q = { n: 0, items: [] };
+  state.t = { label: "a", kids: [{ label: "b", kids: [] }] };
+  state.u = { label: "x", kids: [] };
+  state.m = /* @__PURE__ */ new Map([["a", { n: 1, items: [] }]]);
+  state.mm = /* @__PURE__ */ new Map([["b", { n: 0, items: [] }]]);
   function bumped(r) {
     let r__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(r);
     r__own.n = 5;
@@ -1072,64 +844,64 @@ body { font-family: system-ui, sans-serif; }
     xs__own.push(3);
     return xs__own.length;
   }
-  function pushed__inst0() {
-    state.ys__inst0.push(((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.xs__inst0[0]));
-    state.xs__inst0[0].n = 5;
-    state.xs__inst0[0].items.push(2);
-    state.out__inst0 = String(state.ys__inst0[0].n) + " " + String(state.ys__inst0[0].items.length);
-    $0.textContent = state.out__inst0;
+  function pushed() {
+    state.ys.push(((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.xs[0]));
+    state.xs[0].n = 5;
+    state.xs[0].items.push(2);
+    state.out = String(state.ys[0].n) + " " + String(state.ys[0].items.length);
+    $0.textContent = state.out;
   }
-  function assigned__inst0() {
-    state.q__inst0 = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.p__inst0);
-    state.b__inst0 = [...state.a__inst0];
-    state.p__inst0.items[0] = 9;
-    state.a__inst0[0] = 9;
-    state.out__inst0 = String(state.q__inst0.items[0]) + " " + String(state.b__inst0[0]);
-    $0.textContent = state.out__inst0;
+  function assigned() {
+    state.q = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.p);
+    state.b = [...state.a];
+    state.p.items[0] = 9;
+    state.a[0] = 9;
+    state.out = String(state.q.items[0]) + " " + String(state.b[0]);
+    $0.textContent = state.out;
   }
-  function local__inst0() {
-    let l = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.xs__inst0[0]);
-    state.xs__inst0[0].n = 7;
+  function local() {
+    let l = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.xs[0]);
+    state.xs[0].n = 7;
     l.items.push(4);
-    state.out__inst0 = String(l.n) + " " + String(state.xs__inst0[0].items.length);
-    $0.textContent = state.out__inst0;
+    state.out = String(l.n) + " " + String(state.xs[0].items.length);
+    $0.textContent = state.out;
   }
-  function literal__inst0() {
-    state.ys__inst0 = [((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.p__inst0)];
-    state.p__inst0.n = 4;
-    state.out__inst0 = String(state.ys__inst0[0].n);
-    $0.textContent = state.out__inst0;
+  function literal() {
+    state.ys = [((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.p)];
+    state.p.n = 4;
+    state.out = String(state.ys[0].n);
+    $0.textContent = state.out;
   }
-  function referenced__inst0() {
-    for (const [__forIdx0, _] of state.xs__inst0.entries()) {
-      state.ys__inst0.push(((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.xs__inst0[__forIdx0]));
-      state.xs__inst0[__forIdx0].n = 9;
+  function referenced() {
+    for (const [__forIdx0, _] of state.xs.entries()) {
+      state.ys.push(((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.xs[__forIdx0]));
+      state.xs[__forIdx0].n = 9;
     }
-    state.out__inst0 = String(state.ys__inst0[0].n) + " " + String(state.xs__inst0[0].n);
-    $0.textContent = state.out__inst0;
+    state.out = String(state.ys[0].n) + " " + String(state.xs[0].n);
+    $0.textContent = state.out;
   }
-  function tree__inst0() {
-    state.u__inst0 = (function _copy1(_s2) {
+  function tree() {
+    state.u = (function _copy1(_s2) {
       return { ..._s2, kids: _s2.kids.map((_e3) => _copy1(_e3)) };
-    })(state.t__inst0);
-    state.t__inst0.kids.push({ label: "c", kids: [] });
-    state.out__inst0 = String(state.u__inst0.kids.length) + " " + String(state.t__inst0.kids.length);
-    $0.textContent = state.out__inst0;
+    })(state.t);
+    state.t.kids.push({ label: "c", kids: [] });
+    state.out = String(state.u.kids.length) + " " + String(state.t.kids.length);
+    $0.textContent = state.out;
   }
-  function maps__inst0() {
-    state.mm__inst0 = new Map([...state.m__inst0].map(([_k1, _e2]) => [_k1, ((_s3) => ({ ..._s3, items: [..._s3.items] }))(_e2)]));
-    state.m__inst0.set("a", { n: 7, items: [] });
-    state.out__inst0 = String((state.mm__inst0.has("a") ? state.mm__inst0.get("a") : { n: 0, items: [] }).n);
-    $0.textContent = state.out__inst0;
+  function maps() {
+    state.mm = new Map([...state.m].map(([_k1, _e2]) => [_k1, ((_s3) => ({ ..._s3, items: [..._s3.items] }))(_e2)]));
+    state.m.set("a", { n: 7, items: [] });
+    state.out = String((state.mm.has("a") ? state.mm.get("a") : { n: 0, items: [] }).n);
+    $0.textContent = state.out;
   }
-  function params__inst0() {
-    let bv = bumped(state.p__inst0);
-    Row_grow(state.p__inst0);
-    let sv = state.p__inst0.n + state.p__inst0.items.length;
-    let rv = replaced(state.p__inst0);
-    let lv = pushedTo(state.a__inst0);
-    state.out__inst0 = String(state.p__inst0.n) + " " + String(state.p__inst0.items.length) + " " + String(bv) + " " + String(sv) + " " + String(rv) + " " + String(lv) + " " + String(state.a__inst0.length);
-    $0.textContent = state.out__inst0;
+  function params() {
+    let bv = bumped(state.p);
+    Row_grow(state.p);
+    let sv = state.p.n + state.p.items.length;
+    let rv = replaced(state.p);
+    let lv = pushedTo(state.a);
+    state.out = String(state.p.n) + " " + String(state.p.items.length) + " " + String(bv) + " " + String(sv) + " " + String(rv) + " " + String(lv) + " " + String(state.a.length);
+    $0.textContent = state.out;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
@@ -1141,39 +913,39 @@ body { font-family: system-ui, sans-serif; }
   var $7 = document.getElementById("$7");
   var $8 = document.getElementById("$8");
   $1.addEventListener("click", function() {
-    pushed__inst0();
+    pushed();
   });
   $2.addEventListener("click", function() {
-    assigned__inst0();
+    assigned();
   });
   $3.addEventListener("click", function() {
-    local__inst0();
+    local();
   });
   $4.addEventListener("click", function() {
-    literal__inst0();
+    literal();
   });
   $5.addEventListener("click", function() {
-    referenced__inst0();
+    referenced();
   });
   $6.addEventListener("click", function() {
-    tree__inst0();
+    tree();
   });
   $7.addEventListener("click", function() {
-    maps__inst0();
+    maps();
   });
   $8.addEventListener("click", function() {
-    params__inst0();
+    params();
   });
   function __sngl_init() {
-    $0.textContent = state.out__inst0;
+    $0.textContent = state.out;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:109ff89fd0a3644cfa2c22458f0fd331
+pass sha256:44b38aaf7cb97600190cd5c58628e5f8
 -- run/kotlin/android --
-pass sha256:ca8cf4bf11155372ea77b1713fe724a7
+pass sha256:a5f78c9090c08dcf8d44a88cfcd24880
 -- run/none/html --
-pass sha256:9539ea7d4ac62d7df870b402b0b59d9d
+pass sha256:b05acd3c2b56f54b0ec5df3b2b64c5c0

@@ -251,10 +251,11 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   `cgo.CGtkOrientation(0)` then a set to `1`.
 - [X] Kotlin: one indentation (tabs inside 4-space composables, 927 lines in pokedex);
   empty lambdas not at column 0. Every emitted file goes through `kotlin.Format`.
-- [ ] Kotlin: no `!!` after a
+- [X] Kotlin: no `!!` after a
   null test (`ircontext.go:1819`, 207 in pokedex); `val` where nothing reassigns
   (`compiler_ir.go:915`); `21u`/`12f` literals; no cast after an `is` that smart-casts; no
-  `.copy()` on a call's result (`codegen/lang/kotlin/valuecopy.go:83`).
+  `.copy()` on a call's result that is the caller's alone (`internal/lower/value_copy.go`
+  `returnsFresh`). A method returning a local it copied from its receiver is still copied.
 - [X] Go: `[]Todo{{…}}`, not `[]Todo{Todo{…}}`.
 - [ ] i18n: don't pass the key twice; pass no map for a message without arguments; hoist the
   locale (`codegen/lang/golang/golang.go:58-64`, `codegen/lang/javascript/ircontext.go:1260`).

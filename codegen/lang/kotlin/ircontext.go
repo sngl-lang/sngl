@@ -444,7 +444,14 @@ func (kc *KtIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 		if atDeclaredDefault(n.Def.In(kc.Ctx.Pkg), f) {
 			continue
 		}
-		parts = append(parts, SafeIdent(f.Name)+" = "+fieldStrs[i])
+		v := fieldStrs[i]
+		if n.Def.In(kc.Ctx.Pkg).Foreign.Name == "" && narrowInt(f.Value.ExprType()) && f.Value.ExprType().Unsigned {
+			// The constructor's parameter is what types the literal.
+			if digits, _, ok := strings.Cut(v, ".toU"); ok && ktDigits(digits) {
+				v = digits + "u"
+			}
+		}
+		parts = append(parts, SafeIdent(f.Name)+" = "+v)
 	}
 	return name + "(" + strings.Join(parts, ", ") + ")"
 }
@@ -1892,12 +1899,11 @@ func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 		if narrowInt(t) {
 			return "0." + ktIntConvMethod(t)
 		}
-		if t.Unsigned {
-			return "0u"
-		}
-		return "0"
+		zero, _ := ktNumberLiteral("0", ktIntConvMethod(t))
+		return zero
 	case ir.TypeFloat:
-		return "0.0"
+		zero, _ := ktNumberLiteral("0", ktNumberConvMethod(t))
+		return zero
 	case ir.TypeBool:
 		return "false"
 	case ir.TypeString:

@@ -538,7 +538,7 @@ const channelsInt = "it.r.toInt(), it.g.toInt(), it.b.toInt(), it.a.toInt()"
 
 // channelInt is a Color literal's UByte channel as the Int Compose takes.
 func channelInt(v string) string {
-	if n, ok := strings.CutSuffix(v, ".toUByte()"); ok && n != "" && strings.Trim(n, "0123456789") == "" {
+	if n, ok := strings.CutSuffix(v, "u"); ok && n != "" && strings.Trim(n, "0123456789") == "" {
 		return n
 	}
 	return "(" + v + ").toInt()"
