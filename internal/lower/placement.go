@@ -186,6 +186,12 @@ func (p *placement) hoistNodes(pkg *ir.Package) {
 		}
 		v := &ir.Var{Name: name, Type: lv.Type, Synthesized: true}
 		hoisted[lv.Name] = v
+		if name != lv.Name {
+			if p.renamed == nil {
+				p.renamed = map[string]*ir.Var{}
+			}
+			p.renamed[lv.Name] = v
+		}
 		if lv.Sym != nil {
 			locals[lv.Sym] = v
 		}
@@ -502,6 +508,8 @@ type placement struct {
 	// held is the package var holding each node a test reads that a
 	// function other than the package body makes, by its id (holdRead).
 	held map[string]*ir.Var
+	// renamed is the vars hoistNodes gave a name beside the node's own.
+	renamed map[string]*ir.Var
 	// shared is the nodes a function makes that hoistShared made package
 	// vars of, since another function reads them, by name.
 	shared map[string]bool

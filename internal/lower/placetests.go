@@ -197,12 +197,21 @@ func packageVar(pkg *ir.Package, name string) *ir.Var {
 	return nil
 }
 
+// named is the package var a test's name reaches, the one hoistNodes gave
+// another name included.
+func (p *placement) named(pkg *ir.Package, name string) *ir.Var {
+	if v := p.renamed[name]; v != nil {
+		return v
+	}
+	return packageVar(pkg, name)
+}
+
 // instanceRead is sel, a read through a test's instance, as the package's:
 // a var, the box NoRef made of one a closure writes, or a node.
 func (p *placement) instanceRead(pkg *ir.Package, sel *ir.Select) ir.Expr {
 	v := p.held[sel.Field]
 	if v == nil {
-		v = packageVar(pkg, sel.Field)
+		v = p.named(pkg, sel.Field)
 	}
 	if v == nil {
 		// A computed the instance declares, a function of the program's
@@ -259,7 +268,7 @@ func (p *placement) fire(pkg *ir.Package, call *ir.Call, comp, id string, path [
 			return call
 		}
 		node = &ir.Index{Operand: &ir.Ident{Name: copies.Name, Sym: ir.SymRef(copies), Type: copies.Type, Synthesized: true}, Idx: ir.CopyKey(path), Type: copies.Type.Elems[1]}
-	} else if v := packageVar(pkg, id); v != nil {
+	} else if v := p.named(pkg, id); v != nil {
 		node = &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, IsElementRef: true, Synthesized: true}
 	} else if v := p.held[id]; v != nil {
 		// A node a function other than the package body makes, which the
@@ -294,7 +303,7 @@ func (p *placement) holdRead(pkg *ir.Package, fn *ir.Func, comp string) {
 		if sel, ok := n.(*ir.Select); ok {
 			// One hoistShared made a package var is still made as its
 			// function renders, and gone where it no longer does.
-			if id, ok := sel.Operand.(*ir.Ident); ok && id.Name == comp && (packageVar(pkg, sel.Field) == nil || p.shared[sel.Field]) {
+			if id, ok := sel.Operand.(*ir.Ident); ok && id.Name == comp && (p.named(pkg, sel.Field) == nil || p.shared[sel.Field]) {
 				read[sel.Field] = true
 			}
 		}
@@ -845,7 +854,7 @@ func (p *placement) copyNullTest(b *ir.Binary, comp string) (ir.Expr, bool) {
 	case *ir.Select:
 		// A spliced instance rendered once, held by its roots under the
 		// key "" (ir.InstanceRootProp), where nothing else holds it.
-		if id, ok := x.Operand.(*ir.Ident); ok && id.Name == comp && p.held[x.Field] == nil && packageVar(p.pkg, x.Field) == nil {
+		if id, ok := x.Operand.(*ir.Ident); ok && id.Name == comp && p.held[x.Field] == nil && p.named(p.pkg, x.Field) == nil {
 			copies, key = p.copies[x.Field], &ir.Literal{Type: ir.TypString, Value: ""}
 		}
 	}
