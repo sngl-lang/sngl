@@ -1098,7 +1098,9 @@ The general things it needed, each of its own:
   from, and one waiting function colors every function type of its class. What
   a call through a value passes is joined to the functions points-to says it
   may reach, solved again until that adds none, and to every function value of
-  its type only where points-to can say nothing. Joining is coarser than
+  its type only where points-to can say nothing; a call through a field counts
+  what any value of the struct was given there (`heldField`), a copy of a whole
+  struct leaving points-to nothing to follow. Joining is coarser than
   points-to and never crosses to an unrelated list of the same type, so nothing
   changes for a program that keeps no waiting function, and a view may still
   call from the others (`testdata/held_func_in_view.sngl`). A function of the
@@ -1275,7 +1277,8 @@ to lift, as it does one that emits. Lifted before `passContext`, its state held 
 copy, and a function in a list asked for `http.answer` after a test had set one
 answered from the default. The interpreter keeps with a scope's values where they came from
 (`contextSource`) and asks again at the call. One made in a called function
-keeps what the call was given, on every target
+keeps what the call was given, a hidden parameter, except where a target inlined
+the function and so made it in the handler, which is why the spec promises neither
 (`cmd/sngl/testdata/context_func_value_held_runs.txt`,
 `testdata/context_held_func_reads_now.sngl`).
 

@@ -2935,7 +2935,8 @@ would freeze the value and miss later changes; read it where it is used.
 
 A function kept as a value reads a context from the providers over the place it
 was made, wherever it is called, and reads what they provide at the call. One
-made inside a function that was called keeps the value that call was given.
+made inside a function that was called may read the value that call was given
+instead, so make one where it is kept if a later change matters to it.
 
 ### Timers
 
