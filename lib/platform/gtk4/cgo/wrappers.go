@@ -1524,27 +1524,21 @@ func GSignalHandlersBlockMatched(instance Pointer, mask int, id int, detail int,
 			} else {
 				return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, nil, (*(data))))
 			}
+		} else if data == nil {
+			return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), nil))
 		} else {
-			if data == nil {
-				return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), nil))
-			} else {
-				return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), (*(data))))
-			}
+			return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), (*(data))))
 		}
+	} else if fn == nil {
+		if data == nil {
+			return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, nil))
+		} else {
+			return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, (*(data))))
+		}
+	} else if data == nil {
+		return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), nil))
 	} else {
-		if fn == nil {
-			if data == nil {
-				return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, nil))
-			} else {
-				return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, (*(data))))
-			}
-		} else {
-			if data == nil {
-				return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), nil))
-			} else {
-				return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), (*(data))))
-			}
-		}
+		return int(C.g_signal_handlers_block_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), (*(data))))
 	}
 }
 
@@ -1557,27 +1551,21 @@ func GSignalHandlersUnblockMatched(instance Pointer, mask int, id int, detail in
 			} else {
 				return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, nil, (*(data))))
 			}
+		} else if data == nil {
+			return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), nil))
 		} else {
-			if data == nil {
-				return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), nil))
-			} else {
-				return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), (*(data))))
-			}
+			return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), nil, (*(fn)), (*(data))))
 		}
+	} else if fn == nil {
+		if data == nil {
+			return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, nil))
+		} else {
+			return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, (*(data))))
+		}
+	} else if data == nil {
+		return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), nil))
 	} else {
-		if fn == nil {
-			if data == nil {
-				return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, nil))
-			} else {
-				return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), nil, (*(data))))
-			}
-		} else {
-			if data == nil {
-				return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), nil))
-			} else {
-				return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), (*(data))))
-			}
-		}
+		return int(C.g_signal_handlers_unblock_matched(instance, C.GSignalMatchType(mask), C.guint(id), C.GQuark(detail), (*(closure)), (*(fn)), (*(data))))
 	}
 }
 
@@ -2068,18 +2056,16 @@ func GtkDrawingAreaSetDrawFunc(a DrawingArea, draw func(Widget, CairoContext, in
 				return snglStatic__drawingAreaSetDraw_drawPtr()
 			}(), nil, (C.GDestroyNotify)(unsafe.Pointer((*(destroy)))))
 		}
+	} else if destroy == nil {
+		C.gtk_drawing_area_set_draw_func(a, func() *[0]byte {
+			snglStatic__drawingAreaSetDraw_drawFn = draw
+			return snglStatic__drawingAreaSetDraw_drawPtr()
+		}(), (*(data)), nil)
 	} else {
-		if destroy == nil {
-			C.gtk_drawing_area_set_draw_func(a, func() *[0]byte {
-				snglStatic__drawingAreaSetDraw_drawFn = draw
-				return snglStatic__drawingAreaSetDraw_drawPtr()
-			}(), (*(data)), nil)
-		} else {
-			C.gtk_drawing_area_set_draw_func(a, func() *[0]byte {
-				snglStatic__drawingAreaSetDraw_drawFn = draw
-				return snglStatic__drawingAreaSetDraw_drawPtr()
-			}(), (*(data)), (C.GDestroyNotify)(unsafe.Pointer((*(destroy)))))
-		}
+		C.gtk_drawing_area_set_draw_func(a, func() *[0]byte {
+			snglStatic__drawingAreaSetDraw_drawFn = draw
+			return snglStatic__drawingAreaSetDraw_drawPtr()
+		}(), (*(data)), (C.GDestroyNotify)(unsafe.Pointer((*(destroy)))))
 	}
 }
 
@@ -2118,12 +2104,10 @@ func GtkDropDownNew(model *PGListModel, expression *PGtkExpression) Widget {
 		} else {
 			return C.gtk_drop_down_new(nil, (*(expression)))
 		}
+	} else if expression == nil {
+		return C.gtk_drop_down_new((*(model)), nil)
 	} else {
-		if expression == nil {
-			return C.gtk_drop_down_new((*(model)), nil)
-		} else {
-			return C.gtk_drop_down_new((*(model)), (*(expression)))
-		}
+		return C.gtk_drop_down_new((*(model)), (*(expression)))
 	}
 }
 
@@ -2274,20 +2258,18 @@ func GtkImContextGetPreeditString(im IMContext, text string, attrs *AttrListOut,
 				return func(p *C.char) string { defer C.snglFree_g_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)
 			}()
 		}
+	} else if cursor == nil {
+		return func() string {
+			__snglOut1 := (*C.char)(nil)
+			C.gtk_im_context_get_preedit_string(im, &__snglOut1, (*(attrs)), nil)
+			return func(p *C.char) string { defer C.snglFree_g_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)
+		}()
 	} else {
-		if cursor == nil {
-			return func() string {
-				__snglOut1 := (*C.char)(nil)
-				C.gtk_im_context_get_preedit_string(im, &__snglOut1, (*(attrs)), nil)
-				return func(p *C.char) string { defer C.snglFree_g_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)
-			}()
-		} else {
-			return func() string {
-				__snglOut1 := (*C.char)(nil)
-				C.gtk_im_context_get_preedit_string(im, &__snglOut1, (*(attrs)), (*(cursor)))
-				return func(p *C.char) string { defer C.snglFree_g_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)
-			}()
-		}
+		return func() string {
+			__snglOut1 := (*C.char)(nil)
+			C.gtk_im_context_get_preedit_string(im, &__snglOut1, (*(attrs)), (*(cursor)))
+			return func(p *C.char) string { defer C.snglFree_g_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)
+		}()
 	}
 }
 
@@ -3028,22 +3010,20 @@ func GtkWidgetMeasure(w Widget, orientation int, forSize int, minimum int, natur
 				return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
 			}()
 		}
+	} else if naturalBaseline == nil {
+		return func() GtkWidgetMeasureResult {
+			__snglOut3 := C.int(minimum)
+			__snglOut4 := C.int(natural)
+			C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, (*(minimumBaseline)), nil)
+			return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+		}()
 	} else {
-		if naturalBaseline == nil {
-			return func() GtkWidgetMeasureResult {
-				__snglOut3 := C.int(minimum)
-				__snglOut4 := C.int(natural)
-				C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, (*(minimumBaseline)), nil)
-				return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
-			}()
-		} else {
-			return func() GtkWidgetMeasureResult {
-				__snglOut3 := C.int(minimum)
-				__snglOut4 := C.int(natural)
-				C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, (*(minimumBaseline)), (*(naturalBaseline)))
-				return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
-			}()
-		}
+		return func() GtkWidgetMeasureResult {
+			__snglOut3 := C.int(minimum)
+			__snglOut4 := C.int(natural)
+			C.gtk_widget_measure(w, C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, (*(minimumBaseline)), (*(naturalBaseline)))
+			return GtkWidgetMeasureResult{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+		}()
 	}
 }
 
@@ -3513,99 +3493,93 @@ func SnglHttpStart(method string, url string, nheaders int, names *Names, values
 				free(__rel3)
 				return __ret6
 			}
+		} else if body == nil {
+			__rel7 := C.CString(method)
+			__rel8 := C.CString(url)
+			__ret9 := func() **C.sngl_http_request {
+				p := (*C.sngl_http_request)(C.sngl_http_start(__rel7, __rel8, C.gsize(nheaders), nil, (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				if p == nil {
+					return nil
+				}
+				return &p
+			}()
+			free(__rel8)
+			free(__rel7)
+			return __ret9
 		} else {
-			if body == nil {
-				__rel7 := C.CString(method)
-				__rel8 := C.CString(url)
-				__ret9 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel7, __rel8, C.gsize(nheaders), nil, (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
-					if p == nil {
-						return nil
-					}
-					return &p
-				}()
-				free(__rel8)
-				free(__rel7)
-				return __ret9
-			} else {
-				__rel10 := C.CString(method)
-				__rel11 := C.CString(url)
-				__rel12 := C.CString((*(body)))
-				__ret13 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel10, __rel11, C.gsize(nheaders), nil, (*(values)), __rel12, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
-					if p == nil {
-						return nil
-					}
-					return &p
-				}()
-				free(__rel12)
-				free(__rel11)
-				free(__rel10)
-				return __ret13
-			}
+			__rel10 := C.CString(method)
+			__rel11 := C.CString(url)
+			__rel12 := C.CString((*(body)))
+			__ret13 := func() **C.sngl_http_request {
+				p := (*C.sngl_http_request)(C.sngl_http_start(__rel10, __rel11, C.gsize(nheaders), nil, (*(values)), __rel12, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				if p == nil {
+					return nil
+				}
+				return &p
+			}()
+			free(__rel12)
+			free(__rel11)
+			free(__rel10)
+			return __ret13
 		}
+	} else if values == nil {
+		if body == nil {
+			__rel14 := C.CString(method)
+			__rel15 := C.CString(url)
+			__ret16 := func() **C.sngl_http_request {
+				p := (*C.sngl_http_request)(C.sngl_http_start(__rel14, __rel15, C.gsize(nheaders), (*(names)), nil, nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				if p == nil {
+					return nil
+				}
+				return &p
+			}()
+			free(__rel15)
+			free(__rel14)
+			return __ret16
+		} else {
+			__rel17 := C.CString(method)
+			__rel18 := C.CString(url)
+			__rel19 := C.CString((*(body)))
+			__ret20 := func() **C.sngl_http_request {
+				p := (*C.sngl_http_request)(C.sngl_http_start(__rel17, __rel18, C.gsize(nheaders), (*(names)), nil, __rel19, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+				if p == nil {
+					return nil
+				}
+				return &p
+			}()
+			free(__rel19)
+			free(__rel18)
+			free(__rel17)
+			return __ret20
+		}
+	} else if body == nil {
+		__rel21 := C.CString(method)
+		__rel22 := C.CString(url)
+		__ret23 := func() **C.sngl_http_request {
+			p := (*C.sngl_http_request)(C.sngl_http_start(__rel21, __rel22, C.gsize(nheaders), (*(names)), (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+			if p == nil {
+				return nil
+			}
+			return &p
+		}()
+		free(__rel22)
+		free(__rel21)
+		return __ret23
 	} else {
-		if values == nil {
-			if body == nil {
-				__rel14 := C.CString(method)
-				__rel15 := C.CString(url)
-				__ret16 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel14, __rel15, C.gsize(nheaders), (*(names)), nil, nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
-					if p == nil {
-						return nil
-					}
-					return &p
-				}()
-				free(__rel15)
-				free(__rel14)
-				return __ret16
-			} else {
-				__rel17 := C.CString(method)
-				__rel18 := C.CString(url)
-				__rel19 := C.CString((*(body)))
-				__ret20 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel17, __rel18, C.gsize(nheaders), (*(names)), nil, __rel19, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
-					if p == nil {
-						return nil
-					}
-					return &p
-				}()
-				free(__rel19)
-				free(__rel18)
-				free(__rel17)
-				return __ret20
+		__rel24 := C.CString(method)
+		__rel25 := C.CString(url)
+		__rel26 := C.CString((*(body)))
+		__ret27 := func() **C.sngl_http_request {
+			p := (*C.sngl_http_request)(C.sngl_http_start(__rel24, __rel25, C.gsize(nheaders), (*(names)), (*(values)), __rel26, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
+			if p == nil {
+				return nil
 			}
-		} else {
-			if body == nil {
-				__rel21 := C.CString(method)
-				__rel22 := C.CString(url)
-				__ret23 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel21, __rel22, C.gsize(nheaders), (*(names)), (*(values)), nil, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
-					if p == nil {
-						return nil
-					}
-					return &p
-				}()
-				free(__rel22)
-				free(__rel21)
-				return __ret23
-			} else {
-				__rel24 := C.CString(method)
-				__rel25 := C.CString(url)
-				__rel26 := C.CString((*(body)))
-				__ret27 := func() **C.sngl_http_request {
-					p := (*C.sngl_http_request)(C.sngl_http_start(__rel24, __rel25, C.gsize(nheaders), (*(names)), (*(values)), __rel26, C.gsize(length), func() *[0]byte { snglStatic__httpStart_doneFn = done; return snglStatic__httpStart_donePtr() }(), data))
-					if p == nil {
-						return nil
-					}
-					return &p
-				}()
-				free(__rel26)
-				free(__rel25)
-				free(__rel24)
-				return __ret27
-			}
-		}
+			return &p
+		}()
+		free(__rel26)
+		free(__rel25)
+		free(__rel24)
+		return __ret27
 	}
 }
 

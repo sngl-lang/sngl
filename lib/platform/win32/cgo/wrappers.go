@@ -1179,58 +1179,44 @@ func ScrollWindowEx(w HWND, dx int, dy int, scroll *ConstRect, clip *ConstRect, 
 				} else {
 					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, nil, (*(updated)), C.UINT(flags)))
 				}
+			} else if updated == nil {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), nil, C.UINT(flags)))
 			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), (*(updated)), C.UINT(flags)))
-				}
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), (*(updated)), C.UINT(flags)))
 			}
+		} else if update == nil {
+			if updated == nil {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, nil, C.UINT(flags)))
+			} else {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, (*(updated)), C.UINT(flags)))
+			}
+		} else if updated == nil {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), nil, C.UINT(flags)))
 		} else {
-			if update == nil {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, (*(updated)), C.UINT(flags)))
-				}
-			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
-				}
-			}
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
 		}
+	} else if clip == nil {
+		if update == nil {
+			if updated == nil {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, nil, C.UINT(flags)))
+			} else {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, (*(updated)), C.UINT(flags)))
+			}
+		} else if updated == nil {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), nil, C.UINT(flags)))
+		} else {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), (*(updated)), C.UINT(flags)))
+		}
+	} else if update == nil {
+		if updated == nil {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, nil, C.UINT(flags)))
+		} else {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, (*(updated)), C.UINT(flags)))
+		}
+	} else if updated == nil {
+		return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), nil, C.UINT(flags)))
 	} else {
-		if clip == nil {
-			if update == nil {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, (*(updated)), C.UINT(flags)))
-				}
-			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), (*(updated)), C.UINT(flags)))
-				}
-			}
-		} else {
-			if update == nil {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, (*(updated)), C.UINT(flags)))
-				}
-			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
-				}
-			}
-		}
+		return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
 	}
 }
 
@@ -1443,27 +1429,21 @@ func ShellExecuteW(w *Found, op string, file string, params *string, dir *string
 			} else {
 				return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
 			}
+		} else if dir == nil {
+			return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
 		} else {
-			if dir == nil {
-				return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
-			} else {
-				return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
-			}
+			return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
 		}
+	} else if params == nil {
+		if dir == nil {
+			return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, nil, C.int(show))
+		} else {
+			return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
+		}
+	} else if dir == nil {
+		return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
 	} else {
-		if params == nil {
-			if dir == nil {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, nil, C.int(show))
-			} else {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
-			}
-		} else {
-			if dir == nil {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
-			} else {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
-			}
-		}
+		return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
 	}
 }
 
@@ -1835,12 +1815,10 @@ func SnglWin32Paint(w HWND, msg int, wp int, own *Brush, backdrop *Brush, fit in
 		} else {
 			return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), nil, (*(backdrop)), C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
 		}
+	} else if backdrop == nil {
+		return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), nil, C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
 	} else {
-		if backdrop == nil {
-			return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), nil, C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
-		} else {
-			return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), (*(backdrop)), C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
-		}
+		return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), (*(backdrop)), C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
 	}
 }
 
