@@ -57,6 +57,10 @@ func perCopyCells(pkg *ir.Package, at string, body []ir.Stmt, vars []*ir.Var, fu
 	body = rec.insert(body)
 	body = rewriteCells(rec.pkg, body, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
 	restore()
+	rec.inits = map[*ir.Var]ir.Expr{}
+	for _, v := range vars {
+		rec.inits[v] = rewriteCellExpr(rec.pkg, deepCloneExpr(cells[v]), cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
+	}
 	passLoopVars(rec.pkg, body, funcs, loops)
 	seen := map[string]bool{}
 	uniqueCellTemps(rec.pkg, body, seen)
@@ -345,6 +349,8 @@ type loopRecorders struct {
 	held   map[*ir.NodeInst]*loopRecord
 	// vars are the cells the recorders write, for the owner to declare.
 	vars []*ir.Var
+	// inits is what each cell perCopyCells made starts at, read where a copy is.
+	inits map[*ir.Var]ir.Expr
 }
 
 type loopRecord struct {

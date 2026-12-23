@@ -186,16 +186,16 @@ func emitLoopWidgetMethods(pkg *ir.Package, b *strings.Builder, w widgetInfo, gc
 
 	if modelHasFocusMethods(w.model.Type) {
 		fmt.Fprintf(b, "// %s focuses the copy of %s the cursor is on and blurs the rest.\n", loopFocusMethod(w), w.fieldName)
-		fmt.Fprintf(b, "func (m *Model) %s() {\n\tfocused := \"\"\n", loopFocusMethod(w))
+		fmt.Fprintf(b, "func (m *Model) %s() {\n\t__focused := \"\"\n", loopFocusMethod(w))
 		fmt.Fprintf(b, "\tif m.__focusID == %d {\n\t\tfunc() {\n", w.loop.lf.slot)
 		walkSlot(pkg, b, w, gc, 3, func(vw *viewWalk, gc *golang.GoIRContext) {
 			vw.line("if m.%s == %s {", w.loop.lf.cursor, w.loop.lf.pos)
-			vw.line("\tfocused = %s", gc.EvalExpr(lower.CopyIdentity(w.loop.loops)))
+			vw.line("\t__focused = %s", gc.EvalExpr(lower.CopyIdentity(w.loop.loops)))
 			vw.line("\treturn")
 			vw.line("}")
 		})
 		b.WriteString("\t\t}()\n\t}\n")
-		fmt.Fprintf(b, "\tfor key, w := range m.%s {\n\t\tif key == focused && m.__focusID == %d {\n\t\t\tw.Focus()\n\t\t} else {\n\t\t\tw.Blur()\n\t\t}\n\t\tm.%s[key] = w\n\t}\n}\n\n",
+		fmt.Fprintf(b, "\tfor key, w := range m.%s {\n\t\tif key == __focused && m.__focusID == %d {\n\t\t\tw.Focus()\n\t\t} else {\n\t\t\tw.Blur()\n\t\t}\n\t\tm.%s[key] = w\n\t}\n}\n\n",
 			w.fieldName, w.loop.lf.slot, w.fieldName)
 	}
 }
@@ -268,18 +268,18 @@ func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, in
 		vw.indent++
 		key := gc.EvalExpr(lower.CopyIdentity(w.loop.loops))
 		vw.line("__key := %s", key)
-		vw.line("w := %s", copyCall(w, gc))
+		vw.line("__w := %s", copyCall(w, gc))
 		if modelHasFocusMethods(w.model.Type) {
-			vw.line("w.Focus()")
+			vw.line("__w.Focus()")
 		}
 		if val.get != "" {
-			vw.line("__prev := %s", readOf("w", val.get))
+			vw.line("__prev := %s", readOf("__w", val.get))
 		}
-		vw.line("w, cmd = w%s", w.model.Update)
+		vw.line("__w, cmd = __w%s", w.model.Update)
 		vw.line("cmds = append(cmds, cmd)")
-		vw.line("m.%s[__key] = w", w.fieldName)
+		vw.line("m.%s[__key] = __w", w.fieldName)
 		if val.get != "" {
-			vw.line("if __v := %s; __v != __prev {", readOf("w", val.get))
+			vw.line("if __v := %s; __v != __prev {", readOf("__w", val.get))
 			vw.indent++
 			emitCopyHandler(vw, w.loop.bind, "__v", info, gc)
 			if hasInput {
@@ -292,7 +292,7 @@ func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, in
 			vw.line("}")
 			switch {
 			case hasChange && choosesOnMove(w):
-				vw.line("if __v := %s; __v != __prev {", readOf("w", val.get))
+				vw.line("if __v := %s; __v != __prev {", readOf("__w", val.get))
 				vw.indent++
 				emitCopyHandler(vw, w.node.Handler("change"), "__v", info, gc)
 				vw.indent--
@@ -307,7 +307,7 @@ func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, in
 				vw.line("if __k, ok := msg.(tea.KeyPressMsg); ok && __k.Code == tea.KeyEnter {")
 				vw.indent++
 				if hasChange {
-					emitCopyHandler(vw, w.node.Handler("change"), readOf("w", val.get), info, gc)
+					emitCopyHandler(vw, w.node.Handler("change"), readOf("__w", val.get), info, gc)
 				}
 				emitCopyHandler(vw, w.node.Handler("submit"), "", info, gc)
 				vw.indent--
@@ -322,14 +322,14 @@ func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, in
 }
 
 // emitCopyEnter writes what Enter in a copy of a single-line field runs, the
-// copy being w: the commit of an edit, then the @submit.
+// copy being __w: the commit of an edit, then the @submit.
 func emitCopyEnter(vw *viewWalk, w widgetInfo, info *irAnalysis, gc *golang.GoIRContext) {
 	val, _, _ := widgetPayloadEvents(w)
 	if marksEdits(w) {
 		vw.line("if m.%s[__key] {", editedField(w))
 		vw.indent++
 		vw.line("delete(m.%s, __key)", editedField(w))
-		emitCopyHandler(vw, w.node.Handler("change"), readOf("w", val.get), info, gc)
+		emitCopyHandler(vw, w.node.Handler("change"), readOf("__w", val.get), info, gc)
 		vw.indent--
 		vw.line("}")
 	}
@@ -368,12 +368,12 @@ func emitLoopWidgetInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 			walkCopies(b, w, gc, 2, func(vw *viewWalk, gc *golang.GoIRContext) {
 				cond := match
 				if !counted {
-					cond = gc.EvalExpr(copyKey) + " == key"
+					cond = gc.EvalExpr(copyKey) + " == __at"
 				}
 				vw.line("if %s {", cond)
 				vw.indent++
 				vw.line("__key := %s", gc.EvalExpr(lower.CopyIdentity(w.loop.loops)))
-				vw.line("w := %s", copyCall(w, gc))
+				vw.line("__w := %s", copyCall(w, gc))
 				if ev.name == "submit" {
 					emitCopyEnter(vw, w, info, gc)
 					vw.line("return")
@@ -384,8 +384,8 @@ func emitLoopWidgetInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 					}
 					return
 				}
-				vw.line("w%s(v)", val.set)
-				vw.line("m.%s[__key] = w", w.fieldName)
+				vw.line("__w%s(v)", val.set)
+				vw.line("m.%s[__key] = __w", w.fieldName)
 				emitCopyHandler(vw, w.loop.bind, "v", info, gc)
 				switch {
 				case ev.name == "input" && marksEdits(w):
@@ -405,13 +405,13 @@ func emitLoopWidgetInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 		}
 		name := w.node.ID + golang.ExportName(ev.name)
 		fmt.Fprintf(b, "// %s types v into the last copy of #%s and runs its @%s; for tests.\n", name, w.node.ID, ev.name)
-		drive(name, "", fmt.Sprintf("\tlast, __n := m.%s()-1, 0\n", loopCountMethod(w)), "__n == last", true)
+		drive(name, "", fmt.Sprintf("\t__last, __n := m.%s()-1, 0\n", loopCountMethod(w)), "__n == __last", true)
 		if copyKey == nil {
 			continue
 		}
 		at := codegen.InvokerAt(name)
 		fmt.Fprintf(b, "// %s types v into the copy of #%s with the key and runs its @%s; for\n// tests.\n", at, w.node.ID, ev.name)
-		drive(at, "key string, ", "", "", false)
+		drive(at, "__at string, ", "", "", false)
 	}
 	if submits(w) {
 		emitLoopSubmitInvokers(b, w, info, gc)
@@ -429,13 +429,13 @@ func emitLoopSubmitInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 		walkCopies(b, w, gc, 2, func(vw *viewWalk, gc *golang.GoIRContext) {
 			cond := match
 			if !counted {
-				cond = gc.EvalExpr(copyKey) + " == key"
+				cond = gc.EvalExpr(copyKey) + " == __at"
 			}
 			vw.line("if %s {", cond)
 			vw.indent++
 			if hasChange {
-				vw.line("w := %s", copyCall(w, gc))
-				emitCopyHandler(vw, w.node.Handler("change"), readOf("w", val.get), info, gc)
+				vw.line("__w := %s", copyCall(w, gc))
+				emitCopyHandler(vw, w.node.Handler("change"), readOf("__w", val.get), info, gc)
 			}
 			emitCopyHandler(vw, w.node.Handler("submit"), "", info, gc)
 			vw.line("return")
@@ -449,11 +449,11 @@ func emitLoopSubmitInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 	}
 	name := w.node.ID + "Submit"
 	fmt.Fprintf(b, "// %s presses Enter in the last copy of #%s; for tests.\n", name, w.node.ID)
-	drive(name, "", fmt.Sprintf("\tlast, __n := m.%s()-1, 0\n", loopCountMethod(w)), "__n == last", true)
+	drive(name, "", fmt.Sprintf("\t__last, __n := m.%s()-1, 0\n", loopCountMethod(w)), "__n == __last", true)
 	if copyKey == nil {
 		return
 	}
 	at := codegen.InvokerAt(name)
 	fmt.Fprintf(b, "// %s presses Enter in the copy of #%s with the key; for tests.\n", at, w.node.ID)
-	drive(at, "key string", "", "", false)
+	drive(at, "__at string", "", "", false)
 }

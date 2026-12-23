@@ -479,7 +479,8 @@ func answerTestPropRead(pkg *ir.Package, sel *ir.Select, tests map[*ir.Param]boo
 		return nil, false
 	}
 	env := loopBindings(pkg, loops, idxs)
-	out := rebaseOnInstanceUnder(pkg, answerOwnHandleReads(pkg, ir.CloneExprSharingDecls(v), comp), comp, inst, env)
+	v = indexOwnHandles(pkg, answerOwnHandleReads(pkg, ir.CloneExprSharingDecls(v), comp), comp, idxs)
+	out := rebaseOnInstanceUnder(pkg, v, comp, inst, env)
 	if out == nil {
 		return nil, true
 	}
@@ -491,6 +492,41 @@ func answerTestPropRead(pkg *ir.Package, sel *ir.Select, tests map[*ir.Param]boo
 		return nil, true
 	}
 	return underProviders(out, append(providersAround(pkg, inst, tests), rebasedProviders(pkg, provs, comp, inst, env)...)), false
+}
+
+// indexOwnHandles is e, written in comp's body under loops at the copy idxs
+// names, with each handle of a node those loops repeat naming that copy, as a
+// test names it: `q` beside the node is `q[1]` read from outside.
+func indexOwnHandles(pkg *ir.Package, e ir.Expr, comp *ir.Component, idxs []ir.Expr) ir.Expr {
+	if len(idxs) == 0 {
+		return e
+	}
+	return newExprWalker(func(x ir.Expr) ir.Expr {
+		id, ok := x.(*ir.Ident)
+		if !ok {
+			return x
+		}
+		h, ok := id.Sym.In(pkg).(*ir.Var)
+		if !ok || !h.NodeHandle {
+			return x
+		}
+		node, loops, _ := nodeInScope(pkg, comp.Stmts, h.Name)
+		if node == nil || node.Handle != h || len(loops) == 0 || len(loops) > len(idxs) {
+			return x
+		}
+		typ := id.Type
+		for range loops {
+			typ = ir.ListOf(typ)
+		}
+		list := *id
+		list.Type = typ
+		var out ir.Expr = &list
+		for _, idx := range idxs[:len(loops)] {
+			typ = typ.Elems[0]
+			out = &ir.Index{Type: typ, Operand: out, Idx: ir.CloneExprSharingDecls(idx)}
+		}
+		return out
+	}).expr(e)
 }
 
 // answerTestCopyCount answers a test's count of a looped `#id` read whole --

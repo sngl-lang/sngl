@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, copyCells: map[*ir.Var]copyCell{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -80,7 +80,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	if opts.splices != nil {
 		spliced = *opts.splices
 	}
-	return repointTestReaches(pkg, st.reach, append(spliced, st.insts...), opts.triggers, feats.ValueTriggers, st.varAt)
+	return repointTestReaches(pkg, st.reach, append(spliced, st.insts...), opts.triggers, feats.ValueTriggers, st.varAt, st.copyCells)
 }
 
 // unreachedCycles is every recursive component nothing the program renders
@@ -420,6 +420,8 @@ type inlineCompState struct {
 	// site's node carries and the name a read through it uses, for
 	// resolveHandleVarReads and a test's reads through an instance.
 	varAt map[*ir.Var]map[string]*ir.Var
+	// copyCells is each var a splice under loops keeps a cell per copy of.
+	copyCells map[*ir.Var]copyCell
 	// handleOrigin is the handle each clone a splice made was cloned from.
 	handleOrigin map[*ir.Var]*ir.Var
 	// methods is, per node handle, each method of the component splicing that
@@ -2273,7 +2275,9 @@ func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.S
 	rec := &loopRecorders{effect: st.effect, pkg: st.pkg, name: func(base string) string { return st.names.next(base, "inst") }}
 	body, err = perCopyCells(st.pkg, nodePos(n), body, vars, funcs, rc.loops, rec)
 	if err == nil {
-		st.recordCells(n, inits, rc.loops)
+		for v, init := range rec.inits {
+			st.copyCells[v] = copyCell{init: init, start: inits[v], loops: slices.Clone(rc.loops)}
+		}
 	}
 	*st.hoist.vars = append(*st.hoist.vars, rec.vars...)
 	return body, true, err
@@ -2430,6 +2434,7 @@ func (st *inlineCompState) resolveHandleVarReads() error {
 		return nil
 	}
 	var bad error
+	aliases := map[*ir.Var]*ir.Var{}
 	err := ir.Rewrite(st.pkg, func(n ir.Node) (ir.Node, error) {
 		sel, ok := n.(*ir.Select)
 		if !ok {
@@ -2444,6 +2449,13 @@ func (st *inlineCompState) resolveHandleVarReads() error {
 			return n, nil
 		}
 		if c := st.varAt[h][sel.Field]; c != nil {
+			if _, perCopy := st.copyCells[c]; perCopy {
+				if aliases[c] == nil {
+					alias := *c
+					aliases[c] = &alias
+				}
+				c = aliases[c]
+			}
 			return &ir.Ident{Name: c.Name, Type: sel.Type, Sym: ir.SymRef(c), AST: identAt(sel)}, ir.SkipDir
 		}
 		if st.handleCells[st.origin(h)][sel.Field] != nil && bad == nil {
@@ -2454,7 +2466,73 @@ func (st *inlineCompState) resolveHandleVarReads() error {
 	if err != nil {
 		return err
 	}
+	if err := st.keyAliasesByCopy(aliases); err != nil {
+		return err
+	}
 	return bad
+}
+
+// copyCell is what a cell per copy starts at, and the loops around the splice
+// it was made for: init reads the splice's other vars through their cells,
+// start as the initializer was written.
+type copyCell struct {
+	init, start ir.Expr
+	loops       []*ir.For
+}
+
+// keyAliasesByCopy points each use of an alias at its var's cell for the copy
+// the use stands in. The uses a splice wrote already go through the cell, so
+// an alias is what tells one written through a handle apart from them.
+func (st *inlineCompState) keyAliasesByCopy(aliases map[*ir.Var]*ir.Var) error {
+	if len(aliases) == 0 {
+		return nil
+	}
+	at := map[int]map[*ir.Var]ir.Expr{}
+	cellOf := map[*ir.Var]*ir.Var{}
+	for c, alias := range aliases {
+		cell := st.copyCells[c]
+		depth := len(cell.loops)
+		if at[depth] == nil {
+			at[depth] = map[*ir.Var]ir.Expr{}
+		}
+		at[depth][alias] = cell.init
+		cellOf[alias] = c
+	}
+	temps, seen := new(int), map[string]bool{}
+	var visit func(root any, loops []*ir.For)
+	visit = func(root any, loops []*ir.For) {
+		_ = ir.Walk(root, func(n ir.Node) error {
+			fs, ok := n.(*ir.For)
+			if !ok {
+				return nil
+			}
+			inside := append(slices.Clone(loops), fs)
+			if cells := at[len(inside)]; cells != nil {
+				fs.Body = rewriteCells(st.pkg, fs.Body, cells, nil, temps, func() ir.Expr { return CopyIdentity(inside) })
+				uniqueCellTemps(st.pkg, fs.Body, seen)
+			}
+			visit(fs.Body, inside)
+			visit(fs.Else, loops)
+			return ir.SkipDir
+		})
+	}
+	visit(st.pkg, nil)
+	return ir.WalkExprs(st.pkg, func(e ir.Expr) error {
+		id, ok := e.(*ir.Ident)
+		if !ok {
+			return nil
+		}
+		alias, _ := id.Sym.In(st.pkg).(*ir.Var)
+		c := cellOf[alias]
+		if c == nil {
+			return nil
+		}
+		if id.Type != alias.Type {
+			return ir.Decline(st.platform, "%s: `%s` is kept per copy of the loop around it, and this read stands outside that loop", exprPos(id), c.WrittenName())
+		}
+		id.Sym = ir.SymRef(c)
+		return nil
+	})
 }
 
 // identAt is an ident positioned where sel's operand was written.
