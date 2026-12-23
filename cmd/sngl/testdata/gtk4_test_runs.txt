@@ -946,7 +946,7 @@ sha256:18bd42c14564a41acc3ecd80a1050283
   }
 }
 -- testrun/gtk4/go/pictures.sngl/board/1 --
-sha256:9698b41d3d777d149d3ac353655c3881
+sha256:d09b31e57531751d94436d16bb2db97c
 {
   "results": [
     {
@@ -990,7 +990,7 @@ sha256:2e8b2a3affe393caffdf76164a4600a5
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/calendar/1 --
-sha256:20078cc61ff402f8ba2e42b03de186c1
+sha256:13d9336d23b97db2629cedc0ef7059f5
 {
   "results": [
     {
@@ -1000,7 +1000,7 @@ sha256:20078cc61ff402f8ba2e42b03de186c1
   ]
 }
 -- testrun/gtk4/go/widgets.sngl/calendar/2 --
-sha256:780fbd87ce148bd46fb007f55e5563b9
+sha256:3f6201fdcb2910398db7cd788473ccb0
 {
   "results": [
     {
