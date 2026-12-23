@@ -39,12 +39,6 @@ reports.
 
 ## Compiler and runtime bugs
 
-- **Two functions compare, and no Go target compiles it** (*reproduced*).
-  `a == b` of two `func` values checks, since operands of one kind do
-  (`comparableEq`). Go refuses it, so bubbletea, fyne and gtk4 fail in
-  `go build`; html and android compare identity. A function is no map key
-  either, so the checker should refuse this too.
-
 ### Break a tutorial program
 
 1. **html: a checkbox in a `for` can't be checked** (*reproduced*; a

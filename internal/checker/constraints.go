@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/parser"
@@ -14,8 +15,9 @@ import (
 // one of sngl:builtin's constraints: `any` says nothing, `anyStruct` asks for
 // a struct, `anyFields` for a type with fields, `fieldsOf[S]` for one with at
 // least S's fields at equal types, `methodsOf[S]` for one with a method
-// fitting each of S's functions, and `ordered` for one `<` orders. A named struct satisfies `fieldsOf` as
-// readily as an anonymous one -- the constraint is about fields, not
+// fitting each of S's functions, `comparable` for one `==` compares, and
+// `ordered` for one `<` orders, which `==` compares too. A named struct
+// satisfies `fieldsOf` as readily as an anonymous one -- the constraint is about fields, not
 // identity -- and so does a component, and a field default on the type being
 // measured plays no part. `methodsOf` asks for nothing else, so an int may
 // satisfy one.
@@ -57,7 +59,7 @@ func (c *checker) resolveConstraintFor(te ast.TypeExpr, self *ir.Type, alias boo
 			return ir.TypAny
 		}
 	}
-	c.error(*te.ExprPos(), "a type parameter's constraint is `any`, `anyStruct`, `anyFields`, `fieldsOf[S]`, `methodsOf[S]`, `ordered` or an alias of one")
+	c.error(*te.ExprPos(), "a type parameter's constraint is `any`, `anyStruct`, `anyFields`, `fieldsOf[S]`, `methodsOf[S]`, `comparable`, `ordered` or an alias of one")
 	return ir.TypAny
 }
 
@@ -93,7 +95,7 @@ func (c *checker) namedConstraint(t *ast.NamedType, self *ir.Type) (*ir.Type, bo
 	}
 	con := &ir.Type{Kind: ir.TypeConstraint, Decl: ir.SymRef(sd)}
 	switch sd.Builtin {
-	case ir.BuiltinAnyStruct, ir.BuiltinAnyFields, ir.BuiltinOrdered:
+	case ir.BuiltinAnyStruct, ir.BuiltinAnyFields, ir.BuiltinComparable, ir.BuiltinOrdered:
 		if len(t.TypeArgs) > 0 {
 			c.error(t.Pos, "`%s` takes no type arguments", t.Name)
 		}
@@ -208,6 +210,8 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 			return ""
 		}
 		switch {
+		case kind == ir.BuiltinComparable:
+			return c.incomparable(t)
 		case kind == ir.BuiltinOrdered:
 			if ir.ConstraintKind(sym.Constraint) != ir.BuiltinOrdered {
 				return "its constraint does not say `<` orders it"
@@ -224,6 +228,8 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 		}
 	}
 	switch kind {
+	case ir.BuiltinComparable:
+		return c.incomparable(t)
 	case ir.BuiltinOrdered:
 		if !ordered(t) {
 			return "`<` does not order it"
@@ -260,6 +266,84 @@ func (c *checker) unsatisfied(t, constraint *ir.Type, bindings map[string]*ir.Ty
 		}
 	}
 	return ""
+}
+
+// incomparable says why `==` does not compare two values of t, "" where it
+// does: t is or holds a function, a map or an iterator, which no two targets
+// compare alike, a payload enum they do not either, or a type parameter whose
+// constraint does not say what it is bound to compares. It is what
+// `comparable` asks and what `==` does.
+//
+// A list compares, item by item, so this is less than ir.RebuildIncomparable
+// asks of a value that keys a lifetime.
+func (c *checker) incomparable(t *ir.Type) string {
+	bad, why, path := c.incomparablePart(t, nil)
+	switch {
+	case bad == nil:
+		return ""
+	case len(path) > 0:
+		return fmt.Sprintf("%s %s (%s)", bad, why, strings.Join(path, ", "))
+	}
+	return fmt.Sprintf("%s %s", bad, why)
+}
+
+// incomparablePart is the type in t `==` does not compare, why, and the path
+// down to it, outermost last; nil where there is none. seen is the
+// declarations already on the walk.
+func (c *checker) incomparablePart(t *ir.Type, seen []ir.Symbol) (bad *ir.Type, why string, path []string) {
+	if t == nil {
+		return nil, "", nil
+	}
+	switch t.Kind {
+	case ir.TypeFunc, ir.TypeMap, ir.TypeIter:
+		return t, "is not comparable", nil
+	case ir.TypeTypeParam:
+		sym, _ := t.Decl.Raw.(*ir.TypeParamSym)
+		if sym == nil {
+			return nil, "", nil
+		}
+		switch ir.ConstraintKind(sym.Constraint) {
+		case ir.BuiltinComparable, ir.BuiltinOrdered:
+			return nil, "", nil
+		}
+		return t, fmt.Sprintf("is not constrained to be comparable, `%s comparable`", t), nil
+	case ir.TypeOption, ir.TypeList:
+		for _, e := range t.Elems {
+			if bad, why, path := c.incomparablePart(e, seen); bad != nil {
+				return bad, why, append(path, "element of "+t.String())
+			}
+		}
+	case ir.TypeEnum:
+		ed := ir.PayloadEnum(c.pkg, t)
+		if ed == nil || slices.Contains(seen, ir.Symbol(ed)) {
+			return nil, "", nil
+		}
+		seen = append(seen, ed)
+		for _, m := range ed.Members {
+			if m.Payload == nil {
+				continue
+			}
+			if bad, why, path := c.incomparablePart(ir.MemberPayload(t, m.Name), seen); bad != nil {
+				return bad, why, append(path, fmt.Sprintf("payload of member %s of %s", m.Name, t))
+			}
+		}
+		if part := ir.RebuildIncomparable(t); part != "" {
+			return t, "is not comparable: " + part + " does not compare alike on every target", nil
+		}
+	case ir.TypeStruct:
+		sd, _ := t.Decl.Raw.(*ir.StructDef)
+		if sd == nil || slices.Contains(seen, ir.Symbol(sd)) {
+			return nil, "", nil
+		}
+		seen = append(seen, sd)
+		fields, _ := ir.FieldsOf(t)
+		for _, f := range fields {
+			if bad, why, path := c.incomparablePart(f.Type, seen); bad != nil {
+				return bad, why, append(path, fmt.Sprintf("field %s of %s", f.Name, t))
+			}
+		}
+	}
+	return nil, "", nil
 }
 
 // ordered reports whether `<` orders two values of t: a number, a

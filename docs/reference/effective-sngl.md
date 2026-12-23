@@ -337,7 +337,7 @@ var transform func(string) string = null
 var callback func(string) int = null
 ```
 
-`null` here is a function that does nothing, so calling one is always safe and comparing one with `null` is an error. Declare `option[func()]` where the program must ask whether there is one.
+`null` here is a function that does nothing, so calling one is always safe and comparing one with `null` is an error. Declare `option[func()]` where the program must ask whether there is one. Two functions are not compared either, nor two structs or lists holding them: compare a name or an id kept beside the function.
 
 ## Type Conversions
 
@@ -635,7 +635,7 @@ element type binds from the value they are called on:
 ```sngl
 func list[T].push(this ref[list[T]], item T)
 func list[T].reverse(this list[T]) list[T]
-func list[T].indexOf(this list[T], item T) int
+func list[T comparable].indexOf(this list[T], item T) int
 func list[T].filter(this list[T], pred func(T) bool) list[T]
 func list[T].map[U any](this list[T], fn func(T) U) list[U]
 ```

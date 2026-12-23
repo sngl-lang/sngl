@@ -766,23 +766,37 @@ func comparableEq(left, right *ir.Type) bool {
 		left.Decl.Raw != nil && right.Decl.Raw != nil && left.Decl.Raw != right.Decl.Raw {
 		return left.IsAssignableTo(right) || right.IsAssignableTo(left)
 	}
-	if left.Kind == right.Kind {
-		return true
+	if left.Kind == ir.TypeTypeParam && right.Kind == ir.TypeTypeParam {
+		return left.Equal(right)
 	}
-	return false
+	return left.Kind == right.Kind
 }
 
-// funcAgainstNull is the function type of a comparison of a function with
-// null, or nil. A null written for a function is one that does nothing, so no
-// target can tell the two apart.
-func funcAgainstNull(left, right *ir.Type) *ir.Type {
-	switch {
-	case left.Kind == ir.TypeFunc && right.Kind == ir.TypeNull:
-		return left
-	case left.Kind == ir.TypeNull && right.Kind == ir.TypeFunc:
-		return right
+// refuseCompare reports `==` between values it does not compare: two holding
+// what has no equality every target agrees on (incomparable), or one that may
+// not be asked about null. A null written for a function is a function that
+// does nothing, which no target can tell from another, and a type parameter
+// may be bound to a function. An option against null asks only whether there
+// is a value, whatever it holds.
+func (c *checker) refuseCompare(pos ast.Pos, op ast.BinaryOp, left, right *ir.Type) {
+	if left.Kind == ir.TypeNull {
+		left, right = right, left
 	}
-	return nil
+	if right.Kind == ir.TypeNull {
+		switch left.Kind {
+		case ir.TypeFunc:
+			c.error(pos, "a function is not compared with null, which stands for one that does nothing: declare it option[%s] to ask whether there is one", left)
+		case ir.TypeTypeParam:
+			c.error(pos, "a %s is not compared with null, which it may have no way to be: declare it option[%s] to ask whether there is one", left, left)
+		}
+		return
+	}
+	for _, t := range []*ir.Type{left, right} {
+		if why := c.incomparable(t); why != "" {
+			c.error(pos, "operator %s not defined for %s and %s: %s", op, left, right, why)
+			return
+		}
+	}
 }
 
 // refuseUnwritableReceiver reports a call handing recv to p, a `ref`
@@ -989,12 +1003,12 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 		}
 		typ = TypBool
 	case ast.BinEq, ast.BinNeq:
-		if fn := funcAgainstNull(left, right); fn != nil {
-			c.error(x.Pos, "a function is not compared with null, which stands for one that does nothing: declare it option[%s] to ask whether there is one", fn)
-		} else if !skip && !comparableEq(left, right) {
+		if skip {
+			// already reported
+		} else if !comparableEq(left, right) {
 			c.error(x.Pos, "operator %s not defined for %s and %s", x.Op, left, right)
-		} else if !skip {
-			c.refuseIncomparableEnum(x.Pos, left, right)
+		} else {
+			c.refuseCompare(x.Pos, x.Op, left, right)
 		}
 		typ = TypBool
 	case ast.BinLt, ast.BinLte, ast.BinGt, ast.BinGte:

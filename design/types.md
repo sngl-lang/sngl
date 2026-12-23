@@ -188,6 +188,20 @@ type, so `<` on a `T ordered` needs nothing of them
 (`testdata/list_sort.sngl`, `error_list_sort.sngl`,
 `cmd/sngl/testdata/list_sort_runs.txt`).
 
+**`==` on a type parameter needs `comparable`**, or `ordered`, which implies
+it. The constraint and the operator ask one question
+(`checker.incomparable`), so a generic body is judged where it is written and
+a call where it binds the parameter; before there was a constraint,
+`func same[T any](a T, b T) => a == b` checked and called with two functions
+failed in `go build`. A target that keeps a generic function whole does not
+know how a `T` compares, so `passMonomorphizeCodecs` copies one that compares
+a `T` or searches a list of it (`ir.ComparesParam`) at each binding the
+target's own `===` does not answer (`ir.ComparesErased`). `list.indexOf`, and
+`contains` through it, compare elements as `==` does on each target
+(`goEqualer.indexOf`, `indexOfJS`)
+(`testdata/comparable_constraint.sngl`, `error_comparable_constraint.sngl`,
+`cmd/sngl/testdata/comparable_constraint_runs.txt`).
+
 **An alias is an `ir.Alias`, not a declaration of what it names**
 (`internal/checker/aliases.go`): `struct Name = Type` parses as an
 `ast.StructDef` whose `Alias` holds the type -- `enum` and `unit` as their own
