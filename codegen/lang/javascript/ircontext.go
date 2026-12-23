@@ -1073,8 +1073,12 @@ func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
 
 	args := jc.evalCallArgs(n.Args)
 	if jc.Ctx != nil && jc.Ctx.ClosureMethods && jc.Ctx.Component != nil &&
-		slices.Contains(jc.Ctx.Component.Funcs, n.Func.In(jc.Ctx.Pkg)) && len(args) > 0 {
-		call := method + "(" + strings.Join(args[1:], ", ") + ")"
+		slices.Contains(jc.Ctx.Component.Funcs, n.Func.In(jc.Ctx.Pkg)) {
+		// A var's initializer calls one without the receiver.
+		if params := n.Func.In(jc.Ctx.Pkg).Params; len(args) > 0 && (len(params) == 0 || !params[0].Receiver || len(args) == len(params)) {
+			args = args[1:]
+		}
+		call := method + "(" + strings.Join(args, ", ") + ")"
 		if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
 			call = "await " + call
 		}

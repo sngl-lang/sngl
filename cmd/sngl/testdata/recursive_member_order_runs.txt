@@ -1,0 +1,113 @@
+# A component that stays one, being recursive, declares its vars and functions
+# inside a function of the target's, where an initializer may name either. The
+# Kotlin declared each kind in one block, so a function calling a var that
+# holds another did not compile, and the page called a member it had not made.
+
+sngl test --platform=none app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component level(depth int) ui.node {
+    var hits = 0
+
+    func more() {
+        hits += 1
+    }
+
+    func base(by int) int {
+        var n = depth
+        for n > 10 {
+            n -= by
+        }
+        return n
+    }
+
+    func less() => base(3) - 1
+
+    var start = base(3)
+    var twice = start * 2
+    var under = less()
+    var act func() = more
+    var again func() = act
+
+    func bump() {
+        start += twice
+        again()
+        act()
+        more()
+    }
+
+    ui.button #b(text="b{depth}", @click { bump() })
+    ui.text #st(value="{start} {under} {hits}")
+    if depth > 0 {
+        level #sub(depth=depth - 1)
+    }
+}
+
+component page ui.node {
+    level #top(depth=2)
+}
+
+func testIt(t test.Test, c page) {
+    c.top.b.click()
+    t.assert(c.top.st.value == "6 1 3")
+}
+
+ui.app {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:6893df114a2c5bc720966b1e865a6cb6
+{
+  "results": [
+    {
+      "Desc": "It",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:77c24ccd2026ca5095f7810adf137917
+{
+  "results": [
+    {
+      "Desc": "It",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:12e90811ab88c83e8f2afe6e0ed24b2f
+{
+  "results": [
+    {
+      "Desc": "It",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:b8d84edd5069b667cf379adf2226a895
+{
+  "results": [
+    {
+      "Desc": "It",
+      "Passed": true
+    }
+  ]
+}

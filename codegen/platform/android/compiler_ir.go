@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 	"unicode"
 
 	"duckfam.us/sngl/codegen"
@@ -1496,18 +1497,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		}
 		decls++
 	}
-	// Kotlin has a local function declared before what calls it.
-	var calling []*ir.Var
-	for _, v := range cc.Vars {
-		if namesFunc(ctx.Pkg, v.Init, cc.Funcs) {
-			calling = append(calling, v)
-			continue
-		}
-		declare(v)
-	}
-	// Before the computeds and funcs, which may read a stack, as MainScreen's.
-	emitNavState(ctx.Pkg, b, nav.stacksIn(cc.Body), compKC, false)
-	for _, fn := range cc.Computeds {
+	computed := func(fn *ir.Func) {
 		comp := irAndroidComputed{name: fn.Name, ktType: irFuncReturnKt(ctx.Pkg, fn), fn: fn}
 		stateDelegate(kc)
 		calc := computedCalcKt(comp, cfg, compKC, "    ")
@@ -1521,13 +1511,10 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		fmt.Fprintf(b, "    val %s by %s\n", comp.name, calc)
 		decls++
 	}
-	for _, fn := range calleesFirst(ctx.Pkg, cc.Funcs) {
-		if fn.IsTest || codegen.IsComputed(fn) {
-			continue
-		}
-		var local strings.Builder
-		emitIRKtFunc(&local, fn, compKC)
-		for line := range strings.SplitSeq(strings.TrimRight(local.String(), "\n"), "\n") {
+	local := func(fn *ir.Func) {
+		var body strings.Builder
+		emitIRKtFunc(&body, fn, compKC)
+		for line := range strings.SplitSeq(strings.TrimRight(body.String(), "\n"), "\n") {
 			if line == "" {
 				b.WriteString("\n")
 				continue
@@ -1536,9 +1523,34 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		}
 		decls++
 	}
-	for _, v := range calling {
-		declare(v)
+	var syms []ir.Symbol
+	for _, v := range cc.Vars {
+		syms = append(syms, v)
 	}
+	for _, fn := range cc.Computeds {
+		syms = append(syms, fn)
+	}
+	for _, fn := range cc.Funcs {
+		if !fn.IsTest && !codegen.IsComputed(fn) {
+			syms = append(syms, fn)
+		}
+	}
+	// Before the computeds and funcs, which may read a stack, as MainScreen's.
+	stacks := sync.OnceFunc(func() { emitNavState(ctx.Pkg, b, nav.stacksIn(cc.Body), compKC, false) })
+	for _, sym := range namedFirst(ctx.Pkg, syms) {
+		switch x := sym.(type) {
+		case *ir.Var:
+			declare(x)
+		case *ir.Func:
+			stacks()
+			if codegen.IsComputed(x) {
+				computed(x)
+			} else {
+				local(x)
+			}
+		}
+	}
+	stacks()
 	if decls > 0 {
 		b.WriteString("\n")
 	}
@@ -1566,22 +1578,6 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	}
 
 	b.WriteString("}\n")
-}
-
-// namesFunc reports whether init calls one of funcs or holds it as a value.
-func namesFunc(pkg *ir.Package, init ir.Expr, funcs []*ir.Func) bool {
-	found := false
-	_ = ir.Walk(init, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.Call:
-			found = found || slices.Contains(funcs, x.Func.In(pkg))
-		case *ir.Ident:
-			fn, ok := x.Sym.In(pkg).(*ir.Func)
-			found = found || ok && slices.Contains(funcs, fn)
-		}
-		return nil
-	})
-	return found
 }
 
 // emitCapturedProps shadows each prop a var's lambda reads with one kept
@@ -2247,36 +2243,43 @@ func pageTypeMethods(ctx *codegen.CodegenCtx, cfg Config) {
 	})
 }
 
-// calleesFirst orders a composable's local funs so each is declared ahead of
-// those that call it, keeping the written order otherwise: a local function
-// may not be referenced above its declaration, and a lowering appends what it
-// synthesizes -- passEffect's settle and notes, which a handler calls -- after
-// the funcs that call it. A cycle cannot be declared locally either way, and
-// is left in the order it was met.
-func calleesFirst(pkg *ir.Package, fns []*ir.Func) []*ir.Func {
-	in := make(map[*ir.Func]bool, len(fns))
-	for _, fn := range fns {
-		in[fn] = true
+// namedFirst orders a composable's own declarations so each is ahead of what
+// names it: unlike a member of a class, a Kotlin local is in scope only below
+// its declaration.
+func namedFirst(pkg *ir.Package, syms []ir.Symbol) []ir.Symbol {
+	left := make(map[ir.Symbol]bool, len(syms))
+	for _, s := range syms {
+		left[s] = true
 	}
-	out := make([]*ir.Func, 0, len(fns))
-	state := map[*ir.Func]int{} // 1 visiting, 2 done
-	var visit func(fn *ir.Func)
-	visit = func(fn *ir.Func) {
-		if state[fn] != 0 {
+	out := make([]ir.Symbol, 0, len(syms))
+	var visit func(ir.Symbol)
+	visit = func(s ir.Symbol) {
+		if !left[s] {
 			return
 		}
-		state[fn] = 1
-		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && in[c.Func.In(pkg)] && c.Func.In(pkg) != fn {
-				visit(c.Func.In(pkg))
+		delete(left, s)
+		var body any
+		switch x := s.(type) {
+		case *ir.Var:
+			body = x.Init
+		case *ir.Func:
+			body = x.Block
+		}
+		_ = ir.Walk(body, func(n ir.Node) error {
+			switch x := n.(type) {
+			case *ir.Call:
+				if fn := x.Func.In(pkg); fn != nil {
+					visit(fn)
+				}
+			case *ir.Ident:
+				visit(x.Sym.In(pkg))
 			}
 			return nil
 		})
-		state[fn] = 2
-		out = append(out, fn)
+		out = append(out, s)
 	}
-	for _, fn := range fns {
-		visit(fn)
+	for _, s := range syms {
+		visit(s)
 	}
 	return out
 }
