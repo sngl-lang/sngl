@@ -1031,7 +1031,7 @@ func markCNative(m *mark) error {
 	pointer := slices.Contains(flags, flagPointer)
 	field := slices.Contains(flags, flagField)
 	fm := ir.Foreign{Scheme: "c", Path: ir.CPath, Name: name, Variadic: variadic, CPointer: pointer, Field: field}
-	if fn, isFunc := m.sym.(*ir.Func); slices.Contains(flags, flagReadonly) {
+	if fn, isFunc := m.sym.(*ir.Func); slices.Contains(flags, flagReadonly) || cast && isFunc && fn.Purity == ir.PurityUnknown {
 		if !isFunc {
 			return fmt.Errorf("#[c.native(%q)] carries readonly, which describes a function", name)
 		}

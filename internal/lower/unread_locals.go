@@ -100,6 +100,10 @@ func effectsOf(pkg *ir.Package, e ir.Expr) ([]ir.Stmt, bool) {
 		return effectsOf(pkg, x.Operand)
 	case *ir.Unary:
 		return effectsOf(pkg, x.Operand)
+	case *ir.Select:
+		if x.Operand != nil && x.Ref == ir.RefNone {
+			return effectsOf(pkg, x.Operand)
+		}
 	case *ir.Binary:
 		if x.Op == ast.BinAnd || x.Op == ast.BinOr {
 			return nil, false
@@ -135,7 +139,7 @@ func callsAreSilent(pkg *ir.Package, root any, seen map[*ir.Func]bool) bool {
 		fn := c.Func.In(pkg)
 		switch {
 		case fn == nil:
-		case fn.Purity == ir.PurityPure || fn.Intrinsic != "" || seen[fn]:
+		case fn.Purity == ir.PurityPure || fn.Intrinsic != "" || fn.ReturnCAlias.IsCHeld() || seen[fn]:
 		case len(fn.Block) == 0:
 			ok = fn.Purity == ir.PurityReadonly
 		default:

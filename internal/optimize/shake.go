@@ -707,6 +707,17 @@ func collectUsedSymbols(pkg *ir.Package, documents bool, held *heldTypes) (used,
 	}
 
 	walk = func(sym ir.Symbol) {
+		switch s := sym.(type) {
+		case calledFunc:
+			if held != nil && s.call != nil {
+				held.called(held.facts(nil), s.call)
+			}
+			sym = s.Func
+		case *ir.Func:
+			if held != nil {
+				held.release(s)
+			}
+		}
 		if sym == nil || used[sym] {
 			return
 		}
@@ -722,7 +733,13 @@ func collectUsedSymbols(pkg *ir.Package, documents bool, held *heldTypes) (used,
 			walkExpr(pkg, s.Init, used, walk)
 		case *ir.Func:
 			if held != nil {
-				held.live(s, nameVisitor(pkg, walk))
+				held.live(s, nameVisitor(pkg, func(sym ir.Symbol) {
+					if c, ok := sym.(calledFunc); ok {
+						c.call = nil
+						sym = c
+					}
+					walk(sym)
+				}))
 			} else {
 				walkStmts(pkg, s.Block, used, walk)
 			}
@@ -893,7 +910,7 @@ func nameVisitor(pkg *ir.Package, walk func(ir.Symbol)) func(ir.Node) error {
 			}
 		case *ir.Call:
 			if x.Func.In(pkg) != nil {
-				walk(x.Func.In(pkg))
+				walk(calledFunc{x.Func.In(pkg), x})
 			}
 			if i := ir.RecordArg(x.Func.In(pkg)); i >= 0 && i < len(x.Args) {
 				if lit, ok := x.Args[i].Value.(*ir.StructLit); ok {
@@ -930,6 +947,13 @@ func nameVisitor(pkg *ir.Package, walk func(ir.Symbol)) func(ir.Node) error {
 		}
 		return nil
 	}
+}
+
+// calledFunc is a function named by a call of it, and the call where what it
+// hands over is not already read.
+type calledFunc struct {
+	*ir.Func
+	call *ir.Call
 }
 
 // componentType is a component named as a type -- a node handle's, a

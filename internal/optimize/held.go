@@ -18,15 +18,15 @@ import (
 // each branch that settles left unwalked, and again with the types that walk
 // found held until it finds no more: the function filling in a tab's page is
 // itself behind a test for tabs, and would keep itself alive.
-func settleUnheld(pkg *ir.Package, documents bool) {
-	h := &heldTypes{pkg: pkg, held: map[*ast.StructDef]bool{}}
+func settleUnheld(pkg *ir.Package, documents bool) (settled []*ir.Func) {
+	h := &heldTypes{pkg: pkg, held: map[*ast.StructDef]bool{}, stored: newStored()}
 	var used map[ir.Symbol]bool
 	for {
 		h.bodies = map[*ir.Func]*bodyFacts{}
-		h.reads = false
+		h.reads, h.stored.grew = false, false
 		used, _ = collectUsedSymbols(pkg, documents, h)
 		if !h.reads {
-			return
+			return nil
 		}
 		known := len(h.held)
 		for sym := range used {
@@ -34,15 +34,17 @@ func settleUnheld(pkg *ir.Package, documents bool) {
 				h.hold(fn)
 			}
 		}
-		if len(h.held) == known {
+		h.noteLoose(used)
+		if len(h.held) == known && !h.stored.grew {
 			break
 		}
 	}
 	for _, fn := range pkg.Funcs {
-		if used[fn] {
-			h.settle(fn)
+		if used[fn] && !fn.Frozen && h.settle(fn) {
+			settled = append(settled, fn)
 		}
 	}
+	return settled
 }
 
 // heldTypes is which of the types C could hold a value of it may hold.
@@ -50,8 +52,48 @@ type heldTypes struct {
 	pkg    *ir.Package
 	held   map[*ast.StructDef]bool
 	bodies map[*ir.Func]*bodyFacts
-	// reads is whether the last walk met a read of a held value at all.
-	reads bool
+	// reads is whether the last walk met a read of a held value or of a field
+	// of a platform's own struct at all.
+	reads  bool
+	stored *stored
+}
+
+// noteLoose records what the package stores outside its functions.
+func (h *heldTypes) noteLoose(used map[ir.Symbol]bool) {
+	b := h.facts(nil)
+	note := func(root any) {
+		_ = ir.Walk(root, func(n ir.Node) error {
+			if _, call := n.(*ir.Call); !call {
+				h.note(b, n)
+			}
+			return nil
+		})
+	}
+	note(h.pkg.Body)
+	for sym := range used {
+		switch s := sym.(type) {
+		case *ir.Var:
+			note(s.Init)
+		case *ir.StructDef:
+			for _, f := range s.Fields {
+				note(f.Default)
+			}
+		case *ir.Context:
+			note(s.Default)
+		case *ir.Func:
+			for _, p := range s.Params {
+				note(p.Default)
+			}
+		case *ir.Component:
+			for p := range s.ValueProps() {
+				note(p.Default)
+			}
+			for _, v := range s.Vars {
+				note(v.Init)
+			}
+			note(s.Stmts)
+		}
+	}
 }
 
 // structOf is the declaration t names, which every copy of a struct shares.
@@ -87,33 +129,6 @@ func (h *heldTypes) unheld(fn *ir.Func) bool {
 	h.reads = true
 	sd := h.structOf(fn.Return)
 	return sd != nil && !h.held[sd]
-}
-
-// fact is what is known of a value without running the program.
-type fact int
-
-const (
-	factNone fact = iota
-	factNull
-	factTrue
-	factFalse
-)
-
-func boolFact(b bool) fact {
-	if b {
-		return factTrue
-	}
-	return factFalse
-}
-
-func (f fact) not() fact {
-	switch f {
-	case factTrue:
-		return factFalse
-	case factFalse:
-		return factTrue
-	}
-	return factNone
 }
 
 // bodyFacts is what a function's live statements come to, read in the order
@@ -160,6 +175,12 @@ func (h *heldTypes) live(fn *ir.Func, visit func(ir.Node) error) {
 }
 
 func (b *bodyFacts) read() {
+	for _, p := range b.fn.Params {
+		b.set(p, b.h.param(b.fn, p))
+		if p.Type != nil && p.Type.Kind != ir.TypeRef && zeroFact(p.Type) != factNone && !p.Ambient {
+			b.own[p] = true
+		}
+	}
 	_ = ir.Walk(b.fn.Block, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Lambda:
@@ -249,7 +270,9 @@ func (b *bodyFacts) stmt(s ir.Stmt) (ends bool) {
 		case other:
 			b.locals = after
 		case !body:
-			maps.DeleteFunc(b.locals, func(sym ir.Symbol, f fact) bool { return after[sym] != f })
+			for sym, f := range b.locals {
+				b.set(sym, f.or(after[sym]))
+			}
 		}
 		return body && other
 	case *ir.Return:
@@ -271,6 +294,7 @@ func (b *bodyFacts) stmt(s ir.Stmt) (ends bool) {
 				b.set(sym, b.known(n.Value))
 			} else {
 				b.quiet = false
+				delete(b.locals, sym)
 			}
 			return false
 		}
@@ -303,6 +327,7 @@ func (b *bodyFacts) walk(root any) {
 		if e, ok := n.(ir.Expr); ok && b.settled != nil {
 			b.settle(e)
 		}
+		b.h.note(b, n)
 		if b.visit != nil {
 			if err := b.visit(n); err != nil {
 				return err
@@ -333,8 +358,8 @@ func (b *bodyFacts) walk(root any) {
 				return nil
 			}
 			f := b.known(x.Value)
-			if b.returned && f != b.result {
-				f = factNone
+			if b.returned {
+				f = f.or(b.result)
 			}
 			b.result, b.returned = f, true
 		case *ir.Lambda:
@@ -375,8 +400,8 @@ func (h *heldTypes) quietCall(c *ir.Call) bool {
 	if fn == nil || c.ErrorMode != ir.ErrorNone {
 		return false
 	}
-	// A function calling a native is only read-only to the checker, which asks
-	// what it does to the program's state and not to the host's.
+	// A function calling a native is pure to the checker, which asks what it
+	// does to the program's state and not to the host's.
 	if fn.Purity == ir.PurityPure || fn.Purity == ir.PurityReadonly && !h.written(fn) || fn.ReturnCAlias.IsCHeld() {
 		return true
 	}
@@ -400,53 +425,59 @@ func (b *bodyFacts) known(e ir.Expr) fact {
 	}
 	switch x := e.(type) {
 	case *ir.Literal:
-		if v, ok := lower.BoolLiteral(x); ok {
-			return boolFact(v)
-		}
+		return literalFact(x)
 	case *ir.Ident:
-		if sym := x.Sym.In(b.h.pkg); b.unsteady[sym] == 0 {
+		sym := x.Sym.In(b.h.pkg)
+		if c, ok := sym.(*ir.Var); ok && c.IsConst && !c.Option {
+			return b.known(c.Init)
+		}
+		if b.unsteady[sym] == 0 {
 			return b.locals[sym]
 		}
 	case *ir.Conversion:
 		if x.Type != nil && x.Type.Kind == ir.TypeOption && !lower.PutsValueInOption(x) {
 			return b.known(x.Operand)
 		}
+		return b.known(x.Operand).converted(x.Type)
 	case *ir.Unary:
-		if x.Op == ast.UnaryNot {
+		switch x.Op {
+		case ast.UnaryNot:
 			return b.known(x.Operand).not()
+		case ast.UnaryNeg:
+			return b.known(x.Operand).negated()
+		}
+	case *ir.Select:
+		if x.Ref == ir.RefNone && x.Operand != nil {
+			return b.h.field(x.Operand.ExprType(), x.Field)
 		}
 	case *ir.Ternary:
-		then, other := b.known(x.Then), b.known(x.Else)
 		switch b.known(x.Cond) {
 		case factTrue:
-			return then
+			return b.known(x.Then)
 		case factFalse:
-			return other
+			return b.known(x.Else)
 		}
-		if then == other {
-			return then
-		}
+		return b.known(x.Then).or(b.known(x.Else))
 	case *ir.Binary:
-		left, right := b.known(x.Left), b.known(x.Right)
+		left := b.known(x.Left)
+		switch {
+		case x.Op == ast.BinAnd && left == factFalse, x.Op == ast.BinOr && left == factTrue:
+			return left
+		}
+		right := b.known(x.Right)
 		switch x.Op {
-		case ast.BinEq, ast.BinNeq:
-			if left == factNull && right == factNull {
-				return boolFact(x.Op == ast.BinEq)
-			}
 		case ast.BinAnd:
-			if left == factFalse || right == factFalse {
-				return factFalse
-			}
-			if left == factTrue && right == factTrue {
-				return factTrue
+			if right == factFalse || left == factTrue {
+				return right
 			}
 		case ast.BinOr:
-			if left == factTrue || right == factTrue {
-				return factTrue
+			if right == factTrue || left == factFalse {
+				return right
 			}
-			if left == factFalse && right == factFalse {
-				return factFalse
-			}
+		case ast.BinAdd, ast.BinSub, ast.BinMul:
+			return left.computed(x.Op, right)
+		default:
+			return left.compared(x.Op, right)
 		}
 	case *ir.Call:
 		fn := x.Func.In(b.h.pkg)
@@ -454,6 +485,7 @@ func (b *bodyFacts) known(e ir.Expr) fact {
 			return factNull
 		}
 		if fn != nil && x.ErrorMode == ir.ErrorNone && b.h.written(fn) {
+			b.h.called(b, x)
 			if body := b.h.body(fn); body.done {
 				return body.result
 			}
@@ -464,7 +496,7 @@ func (b *bodyFacts) known(e ir.Expr) fact {
 
 // settle writes what is known of fn's values where they stand, which the fold
 // that follows takes the branches out by.
-func (h *heldTypes) settle(fn *ir.Func) {
+func (h *heldTypes) settle(fn *ir.Func) (wrote bool) {
 	b := h.facts(fn)
 	b.settled = map[ir.Expr]fact{}
 	b.read()
@@ -477,12 +509,15 @@ func (h *heldTypes) settle(fn *ir.Func) {
 		case factNone:
 			return n, nil
 		case factNull:
+			wrote = true
 			null := &ir.Literal{Type: ir.TypNull, Value: "null"}
 			return &ir.Conversion{Type: e.ExprType(), Operand: null}, ir.SkipDir
 		default:
+			wrote = true
 			return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(f == factTrue)}, nil
 		}
 	})
+	return wrote
 }
 
 // settle records what e comes to where a literal can stand for it: where
@@ -492,6 +527,9 @@ func (b *bodyFacts) settle(e ir.Expr) {
 		return
 	}
 	f := b.known(e)
+	if f != factNull && f != factTrue && f != factFalse {
+		f = factNone
+	}
 	if _, call := e.(*ir.Call); f == factNull && !call || !b.droppable(e) {
 		f = factNone
 	}

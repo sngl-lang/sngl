@@ -8,7 +8,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// DropEmptyFuncs removes each void function the lowering wrote that came to
+// DropEmptyFuncs removes each void function of the lowering or the library that came to
 // say nothing, and the calls to it. A settle hook is called in every program,
 // and most programs give it no body (settlesByHook); one whose body is a
 // single settle is called as that settle. A handler its node's own protocol
@@ -143,7 +143,7 @@ func eachFuncList(pkg *ir.Package, visit func(*[]*ir.Func)) {
 }
 
 func saysNothing(f *ir.Func) bool {
-	return f.Synthesized && !f.IsTest && f.Receiver == nil && f.Intrinsic == "" && f.Foreign.Name == "" && !ir.IsRelease(f) && f.Return.Equal(ir.TypVoid) && emptyBody(f)
+	return (f.Synthesized || strings.HasPrefix(f.PkgPath(), "sngl:")) && !f.IsTest && f.Receiver == nil && f.Intrinsic == "" && f.Foreign.Name == "" && !ir.IsRelease(f) && (f.Return == nil || f.Return.Equal(ir.TypVoid)) && emptyBody(f)
 }
 
 func emptyBody(f *ir.Func) bool {

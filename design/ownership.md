@@ -1104,6 +1104,24 @@ unread -- goes by `effectsOf` and `dropReleasedOnly`, which keep each call
 that may do something: a native says it does not by its `readonly` flag
 (`design/nodes.md`, `testdata/gtk4_unheld_widget_state.txtar`).
 
+**A platform's own state is read for the constants it may hold.** Where a kind
+is a number or a flag and not a type -- gtk4's `_LookState.grid`, win32's
+`_Ctl.kind` -- the same walk keeps every constant stored in each scalar field
+of a platform package's struct and handed to each parameter of a function only
+calls reach (`internal/optimize/stored.go`), and a test every one of them
+answers alike is settled. The walk repeats until nothing is added, so a store
+inside a branch is counted only once that branch can run. A field is unknown as
+soon as something unread may write it: its address taken, a native building the
+struct, a conversion from another. A program's own structs are left alone,
+since a decoder or a host may build one. It runs after the bodies are folded,
+when what a call hands over is a literal, and each function it settles is
+folded again (`testdata/platform_layout_kinds_unused.txtar`, and
+`platform_layout_kinds_chosen.txtar` for what must stay). A test beside a
+native call settles only where the call is `readonly` or a cast, so a getter of
+a platform package is flagged. What the state cannot tell stays: gtk4's
+`_slotHost` asks GTK for a widget's type, and its flex layout answers a child
+GTK itself finds expanding.
+
 **A var a closure writes is a counted box its holders share.** NoRef boxes
 such a var -- a function's local, a record's prop a handler of its body
 writes -- and marks the box `ir.StructDef.Counted`. C makes it a counted

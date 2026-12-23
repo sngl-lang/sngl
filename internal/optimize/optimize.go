@@ -345,9 +345,6 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 			return err
 		}
 	}
-	if cfg.runs > 0 {
-		settleUnheld(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language))
-	}
 	first := !cfg.nativeSettled
 	cfg.nativeSettled = true
 	cfg.runs++
@@ -610,6 +607,16 @@ func optimizeIR(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reac
 	// there.
 	if native == nil {
 		start := time.Now()
+		if cfg.runs > 1 {
+			// Read once the bodies are folded, when a value handed over is
+			// more often a literal.
+			for _, fn := range settleUnheld(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language)) {
+				foldBody(fn, rootCtx.child())
+			}
+			if rootCtx.err != nil {
+				return rootCtx.err
+			}
+		}
 		if err := shakeUnused(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language)); err != nil {
 			return err
 		}

@@ -95,9 +95,12 @@ hello/android.
   dispatch reached tabs, menu and image code for a program with none of them: each case
   reads a state held on the widget, and a read of a state nothing hands C is now null
   (`internal/optimize/held.go`).
-- [ ] The same for a kind told another way: gtk4's flex and grid layouts, chosen by a field
-  of `_LookState` no program without them sets, and by a GTK type test in `_slotHost`; and
-  win32's `_layOut`, `_measure`, `_boxProc` and `_line`, whose kinds are numbers.
+- [X] The same for a kind told another way: gtk4's grid and label layouts, chosen by a field
+  of `_LookState` no program without them sets, and win32's `_layOut`, `_measure`,
+  `_boxProc` and `_line`, whose kinds are numbers (`internal/optimize/stored.go`). Hello
+  went from 2,131 lines to 1,585 on gtk4 and from 2,580 to 1,437 on win32. Two stay: the
+  GTK type tests in `_slotHost`, which no value the program holds answers, and gtk4's flex
+  layout, which a child GTK finds expanding may need.
 - [X] Emit the Go entry forwarders (`snglEntryMain` → `_main` → `_appRun` plus 10
   `snglEntry*` for hold, present, step, reset and capture) only for test, snapshot and
   library builds (`codegen/lang/golang/program.go:127-140`), about 160–195 lines per gtk4
