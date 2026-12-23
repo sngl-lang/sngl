@@ -1,0 +1,38 @@
+// A test calls the function an instance was given for a required `func`
+// parameter as it fires an event.
+import test "sngl:test"
+import ui "sngl:ui"
+
+component stepper(done func(n int)) ui.node {
+    ui.button #end(text="end", @click { done(2) })
+}
+
+component main ui.node {
+    var log = ""
+    var rows = ["a", "b"]
+
+    func note(n int) {
+        log = "n{n}"
+    }
+
+    stepper #a(@done(n) { log = "d{n}" })
+    stepper #d(done=note)
+    for var r = rows {
+        stepper #row(@done(n) { log = "{r}d{n}" })
+    }
+}
+
+func testCallsARequiredFunction(t test.Test, c main) {
+    c.a.done(5)
+    t.assert(c.log == "d5")
+    c.d.done(6)
+    t.assert(c.log == "n6")
+    c.row[1].done(7)
+    t.assert(c.log == "bd7")
+    c.d.end.click()
+    t.assert(c.log == "n2")
+}
+
+ui.app {
+    main
+}
