@@ -73,37 +73,32 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 	str := ir.TypString
 	switch n.Func.In(jc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
-		return fmt.Sprintf("_snglJSONEncode(%s, %s)", arg("value"), jsCodec(jc.Ctx.Pkg, ir.PlanCodec(t, format))), true
+		return fmt.Sprintf("_snglJSONEncode(%s, %s)", arg("value"), jsCodecNode(jc.Ctx.Pkg, ir.PlanCodec(t, format).Root)), true
 	case ir.JSONDecodeIntrinsic:
 		failed := jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__r.e", str)))
 		ok := jc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__r.v", t)))
-		return fmt.Sprintf("((__r) => __r.e !== undefined ? %s : %s)(_snglJSONDecode(%s, %s))", failed, ok, arg("text"), jsCodec(jc.Ctx.Pkg, ir.PlanCodec(t, format))), true
+		return fmt.Sprintf("((__r) => __r.e !== undefined ? %s : %s)(_snglJSONDecode(%s, %s))", failed, ok, arg("text"), jsCodecNode(jc.Ctx.Pkg, ir.PlanCodec(t, format).Root)), true
 	}
 	method := `"get"`
 	if n.Func.In(jc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method")
 	}
 	url := arg("url")
-	if t != nil && len(ir.PlanCodec(t, format).Root.Fields) > 0 {
-		url = fmt.Sprintf("_snglWithQuery(%s, %s, %s)", url, arg("query"), jsCodec(jc.Ctx.Pkg, ir.PlanCodec(t, format)))
+	if t != nil && !codegen.EmptyQuery(t, format) {
+		url = fmt.Sprintf("_snglWithQuery(%s, %s, %s)", url, arg("query"), jsCodecNode(jc.Ctx.Pkg, ir.PlanCodec(t, format).Root))
 	}
 	headers, body := arg("headers"), arg("body")
 	life := "0"
 	if id := codegen.LifetimeID(jc.Ctx.Pkg, n); id != nil {
 		life = jc.EvalExpr(id)
 	}
-	st, ht, bt := codegen.ResponseFieldTypes(n.Type)
-	msg := codegen.HostValue("__r.m", str)
-	resp := codegen.CodecResponse(jc.Ctx.Pkg, n.Type, codegen.HostValue("__r.s", st), codegen.HostValue("__r.h", ht), codegen.HostValue("__r.b", bt))
 	// A test's answer, where one is set, answers in the network's place.
 	hook, req := codegen.HTTPHook(jc.Ctx.Pkg, n, codegen.HostValue("__u", str))
 	sendURL := url
 	if hook != nil {
 		sendURL = "__u"
 	}
-	call := fmt.Sprintf("((__r) => __r.f ? (__r.c ? %s : __r.t ? %s : %s) : %s)(await _snglHTTPSend(%s, %s, %s, %s, %s))",
-		jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "cancelled", msg)), jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "timeout", msg)), jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "transport", msg)),
-		jc.EvalExpr(codegen.ResultOK(n.Type, resp)), method, sendURL, headers, body, life)
+	call := fmt.Sprintf("_snglResponse(await _snglHTTPSend(%s, %s, %s, %s, %s))", method, sendURL, headers, body, life)
 	if hook != nil {
 		none := codegen.HostValue(strconv.Quote(codegen.NoAnswer)+" + __u", str)
 		got := codegen.HostValue("__a", ir.MemberPayload(n.Type, "ok"))
@@ -120,49 +115,78 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 	return call, true
 }
 
-// jsCodec spells a codec plan as the descriptor CodecHelperJS reads: an
-// object, or a function declaring each struct and enum first where the plan
-// names any, so a type that holds itself points back at its own.
-func jsCodec(pkg *ir.Package, p *ir.CodecPlan) string {
-	if len(p.Named) == 0 {
-		return jsCodecNode(p.Root)
-	}
+// CodecDecls declares each codec pkg's calls hand CodecHelperJS, and the
+// function that makes a request's Result of what it answered. names is what it
+// declares.
+func CodecDecls(pkg *ir.Package) (src string, names []string) {
+	c := codegen.CodecsOf(pkg)
 	var b strings.Builder
-	b.WriteString("(() => { ")
-	for _, n := range p.Named {
-		if n.Kind == ir.CodecEnum {
-			wires := make([]string, len(n.Members))
-			names := make([]string, len(n.Members))
-			for i, m := range n.Members {
-				wires[i] = strconv.Quote(m.WireName())
-				names[i] = strconv.Quote(m.Name)
+	for _, g := range c.Groups {
+		for _, n := range g.Nodes {
+			name := jsCodecName(pkg, n)
+			names = append(names, name)
+			if n.Kind == ir.CodecEnum {
+				wires := make([]string, len(n.Members))
+				members := make([]string, len(n.Members))
+				for i, m := range n.Members {
+					wires[i], members[i] = strconv.Quote(m.WireName()), strconv.Quote(m.Name)
+				}
+				fmt.Fprintf(&b, "const %s = {k: \"e\", w: [%s], n: [%s]};\n", name, strings.Join(wires, ", "), strings.Join(members, ", "))
+				continue
 			}
-			fmt.Fprintf(&b, "const c%d = {k: \"e\", w: [%s], n: [%s]}; ", n.ID, strings.Join(wires, ", "), strings.Join(names, ", "))
-			continue
+			if g.Recursive {
+				fmt.Fprintf(&b, "const %s = {k: \"s\"};\n", name)
+				continue
+			}
+			fmt.Fprintf(&b, "const %s = {k: \"s\", f: %s};\n", name, jsCodecFields(pkg, n))
 		}
-		fmt.Fprintf(&b, "const c%d = {k: \"s\"}; ", n.ID)
+		if g.Recursive {
+			for _, n := range g.Nodes {
+				fmt.Fprintf(&b, "%s.f = %s;\n", jsCodecName(pkg, n), jsCodecFields(pkg, n))
+			}
+		}
 	}
-	for _, n := range p.Named {
-		if n.Kind != ir.CodecStruct {
-			continue
-		}
-		sd, _ := n.Type.Decl.In(pkg).(*ir.StructDef)
-		fields := make([]string, len(n.Fields))
-		for i, f := range n.Fields {
-			fields[i] = fmt.Sprintf("[%s, %s, %s]", strconv.Quote(jsFieldKey(sd, f.Name)), strconv.Quote(f.Wire), jsCodecNode(f.Codec))
-		}
-		fmt.Fprintf(&b, "c%d.f = [%s]; ", n.ID, strings.Join(fields, ", "))
+	if c.Response != nil {
+		jc := NewIRContext(codegen.NewExprCtx(pkg))
+		t := c.Response
+		st, ht, bt := codegen.ResponseFieldTypes(t)
+		msg := codegen.HostValue("r.m", ir.TypString)
+		failed := func(kind string) string { return jc.EvalExpr(codegen.ResultFailed(pkg, t, kind, msg)) }
+		ok := codegen.CodecResponse(pkg, t, codegen.HostValue("r.s", st), codegen.HostValue("r.h", ht), codegen.HostValue("r.b", bt))
+		names = append(names, "_snglResponse")
+		fmt.Fprintf(&b, "function _snglResponse(r) {\n  if (!r.f) return %s;\n  if (r.c) return %s;\n  if (r.t) return %s;\n  return %s;\n}\n",
+			jc.EvalExpr(codegen.ResultOK(t, ok)), failed("cancelled"), failed("timeout"), failed("transport"))
 	}
-	fmt.Fprintf(&b, "return %s; })()", jsCodecNode(p.Root))
+	return b.String(), names
+}
+
+func jsCodecName(pkg *ir.Package, n *ir.Codec) string {
+	if n.Format == ir.CodecQuery {
+		return "_snglQuery_" + codegen.CodecName(pkg, n)
+	}
+	return "_snglCodec_" + codegen.CodecName(pkg, n)
+}
+
+func jsCodecFields(pkg *ir.Package, n *ir.Codec) string {
+	if len(n.Fields) == 0 {
+		return "[]"
+	}
+	sd, _ := n.Type.Decl.In(pkg).(*ir.StructDef)
+	var b strings.Builder
+	b.WriteString("[\n")
+	for _, f := range n.Fields {
+		fmt.Fprintf(&b, "  [%s, %s, %s],\n", strconv.Quote(jsFieldKey(sd, f.Name)), strconv.Quote(f.Wire), jsCodecNode(pkg, f.Codec))
+	}
+	b.WriteString("]")
 	return b.String()
 }
 
-func jsCodecNode(c *ir.Codec) string {
+func jsCodecNode(pkg *ir.Package, c *ir.Codec) string {
 	switch c.Kind {
 	case ir.CodecStruct, ir.CodecEnum:
-		return "c" + strconv.Itoa(c.ID)
+		return jsCodecName(pkg, c)
 	case ir.CodecOption, ir.CodecList, ir.CodecMap:
-		return fmt.Sprintf("{k: %q, e: %s}", jsCodecKind[c.Kind], jsCodecNode(c.Elem))
+		return fmt.Sprintf("{k: %q, e: %s}", jsCodecKind[c.Kind], jsCodecNode(pkg, c.Elem))
 	}
 	return fmt.Sprintf("{k: %q}", jsCodecKind[c.Kind])
 }

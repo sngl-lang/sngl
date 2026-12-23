@@ -52,6 +52,11 @@ func (t *Translator) CompileHTTP(req *codegen.HTTPRequest) ([]*codegen.OutputFil
 	var routeBody bytes.Buffer
 	writeHandler(&routeBody, req)
 	declared := writeRouteParamTypes(gc.Ctx.Pkg, &routeBody, req)
+	if codecs := codegen.CodecsOf(req.Pkg); !hasActions && (len(codecs.Groups) > 0 || codecs.Response != nil) {
+		var decls strings.Builder
+		writeProgramDecls(&decls, gc, req.Pkg, declared)
+		routeBody.WriteString(decls.String())
+	}
 	if hasActions {
 		if actionsCatch(req) && !req.Pkg.UsesErrorHandling {
 			routeBody.WriteString(ErrorEventDecl)

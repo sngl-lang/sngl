@@ -153,6 +153,15 @@ func (r *Reached) decl(sym Symbol) {
 	case *Context:
 		r.typ(d.Typ)
 		r.expr(d.Default)
+		// The lowering writes what a test answers until it sets another, which
+		// nothing in the program names.
+		if d.Builtin == BuiltinHTTPAnswer && d.Pkg != nil {
+			for _, f := range d.Pkg.Funcs {
+				if f != nil && f.Builtin == BuiltinHTTPClosed {
+					r.add(f)
+				}
+			}
+		}
 	}
 }
 

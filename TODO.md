@@ -166,7 +166,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [X] A pure, argument-less function returning a constant becomes one package-level value,
   not a literal spliced in at each call: calculator's `rows()` (20 `Key`s) appears 5 times
   on bubbletea and twice on android, rebuilt in `View` and in handlers.
-- [ ] JSON codecs are rebuilt per request: 21 `&sngljson.Codec{}` per call in Go
+- [X] JSON codecs are rebuilt per request: 21 `&sngljson.Codec{}` per call in Go
   (`codegen/lang/golang/codec.go`), one 12,129-character line in Kotlin
   (`codegen/lang/kotlin/codec.go:122`). Emit one package-level codec per type with shared
   sub-codecs, written over several lines. Move the HTTP failure mapping copied into all 14

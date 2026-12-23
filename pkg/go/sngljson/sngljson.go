@@ -57,6 +57,25 @@ type Field struct {
 	Codec *Codec
 }
 
+// The codecs of the types with no parts.
+var (
+	BoolCodec     = &Codec{Kind: Bool}
+	IntCodec      = &Codec{Kind: Int}
+	FloatCodec    = &Codec{Kind: Float}
+	StringCodec   = &Codec{Kind: String}
+	DateCodec     = &Codec{Kind: Date}
+	DatetimeCodec = &Codec{Kind: Datetime}
+)
+
+// OptionOf is the codec of an option of c's type.
+func OptionOf(c *Codec) *Codec { return &Codec{Kind: Option, Elem: c} }
+
+// ListOf is the codec of a list of c's type.
+func ListOf(c *Codec) *Codec { return &Codec{Kind: List, Elem: c} }
+
+// MapOf is the codec of a map from strings to c's type.
+func MapOf(c *Codec) *Codec { return &Codec{Kind: Map, Elem: c} }
+
 const (
 	dateLayout     = "2006-01-02"
 	datetimeLayout = time.RFC3339Nano

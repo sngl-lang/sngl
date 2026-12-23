@@ -66,6 +66,8 @@ type HelperSet struct {
 	// Proto are the messages and enums a grpc.call reaches, each written as
 	// code of its own (proto.go).
 	Proto protoMessages
+	// Codecs are what the json and http calls hand their runtimes (codec.go).
+	Codecs codegen.Codecs
 }
 
 // needUnitString records that ud is rendered as a string somewhere, ignoring
@@ -193,6 +195,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 		}
 	}
 	h.NeedSeq = packageBuildsASequence(pkg)
+	h.Codecs = codegen.CodecsOf(pkg)
 	return h
 }
 
@@ -235,6 +238,12 @@ func (h HelperSet) Imports() []string {
 	}
 	if len(h.Proto.nodes) > 0 {
 		imps = append(imps, protowire, grpcRuntime, "strconv")
+	}
+	if len(h.Codecs.Groups) > 0 {
+		imps = append(imps, jsonRuntime)
+	}
+	if h.Codecs.Response != nil {
+		imps = append(imps, httpRuntime)
 	}
 	if len(h.UnitStrings) > 0 {
 		imps = append(imps, "fmt")
@@ -447,6 +456,7 @@ func (h HelperSet) Emit() string {
 	}
 	b.WriteString(h.EmitUnitStringFuncs())
 	b.WriteString(h.Proto.emit(h.pkg))
+	b.WriteString(emitCodecs(h.pkg, h.Codecs))
 	return b.String()
 }
 

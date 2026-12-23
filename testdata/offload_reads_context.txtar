@@ -64,18 +64,30 @@ func snglSome[T any](v T) *T {
 	return &v
 }
 
+func snglResponse(r snglhttp.Response, f *snglhttp.Failure) ResultResponse {
+	switch {
+	case f == nil:
+		return ResultResponse{tag: 0, Ok: Response{Status: r.Status, Headers: r.Headers, Body: r.Body}}
+	case f.Cancelled:
+		return ResultResponse{tag: 1, Failed: Failure{Kind: "cancelled", Message: f.Message}}
+	case f.Timeout:
+		return ResultResponse{tag: 1, Failed: Failure{Kind: "timeout", Message: f.Message}}
+	}
+	return ResultResponse{tag: 1, Failed: Failure{Kind: "transport", Message: f.Message}}
+}
+
 type ErrorEvent struct {
 	Message string
 	Kind    string
 }
 
-type Result__string struct {
+type ResultString struct {
 	tag    int
 	Ok     string
 	Failed Failure
 }
 
-type Result__Response struct {
+type ResultResponse struct {
 	tag    int
 	Ok     Response
 	Failed Failure
@@ -97,33 +109,33 @@ type Failure struct {
 	Code    string
 }
 
-type __anon_key_n_a1dba7 struct {
+type KeyN struct {
 	Key string
 	N   int
 }
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	on__inst0      bool
-	where__inst0   string
-	visible__inst0 bool
+	on             bool
+	where          string
+	visible        bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
 	__inst0_live   []*AskerInstance
 	__rendering0   bool
 	__renderAgain0 bool
 
-	__n1    *fynelayout.Toplevel
-	__n3    *fynelayout.Button
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
 	__built bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.on__inst0 = true
-	m.where__inst0 = "https://pokeapi.co"
-	m.visible__inst0 = true
+	m.on = true
+	m.where = "https://pokeapi.co"
+	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
 	m.__inst0_live = []*AskerInstance{}
@@ -144,31 +156,19 @@ func __snglDo(f func()) {
 	fyne.Do(f)
 }
 
-func Lookup(key string, life Lifetime, __ctx_server string) Result__string {
-	__match0 := func() Result__Response {
-		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", __ctx_server+"/"+key, nil, nil)
-		if __snglF != nil {
-			if __snglF.Cancelled {
-				return Result__Response{tag: 1, Failed: Failure{Kind: "cancelled", Message: __snglF.Message}}
-			}
-			if __snglF.Timeout {
-				return Result__Response{tag: 1, Failed: Failure{Kind: "timeout", Message: __snglF.Message}}
-			}
-			return Result__Response{tag: 1, Failed: Failure{Kind: "transport", Message: __snglF.Message}}
-		}
-		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
-	}()
+func lookup(key string, life Lifetime, __ctx_server string) ResultString {
+	__match0 := snglResponse(snglhttp.Send(snglasync.Context(life._id), "GET", __ctx_server+"/"+key, nil, nil))
 	switch {
 	case __match0.tag == 0:
 		r := __match0.Ok
-		return Result__string{tag: 0, Ok: r.Body}
+		return ResultString{tag: 0, Ok: r.Body}
 	default:
 		r := __match0.Failed
-		return Result__string{tag: 1, Failed: r}
+		return ResultString{tag: 1, Failed: r}
 	}
 }
 
-func LifetimeEnd(life Lifetime) {
+func lifetimeEnd(life Lifetime) {
 	snglasync.End(life._id)
 }
 
@@ -190,25 +190,25 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				__inst0_next := []*AskerInstance{}
-				var __inst0_i int = 0
-				if m.on__inst0 {
-					var __n2 *AskerInstance
+				__inst0_i := 0
+				if m.on {
+					var asker1 *AskerInstance
 					if len(m.__inst0_live) > __inst0_i {
-						__n2 = m.__inst0_live[__inst0_i]
-						__n2.SetKey("one")
-						__n2.Set__ctx_server(m.where__inst0)
+						asker1 = m.__inst0_live[__inst0_i]
+						asker1.SetKey("one")
+						asker1.Set__ctx_server(m.where)
 					} else {
-						__n2__made := newAskerInstance(m, "one", m.where__inst0)
-						__n2 = __n2__made
+						asker1__made := newAskerInstance(m, "one", m.where)
+						asker1 = asker1__made
 					}
-					__inst0_next = append(__inst0_next, __n2)
+					__inst0_next = append(__inst0_next, asker1)
 					__inst0_i = __inst0_i + 1
-					__n2__el := __n2.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__el)
-					m.__slot0 = append(m.__slot0, __n2__el)
+					asker1__el := asker1.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, asker1__el)
+					m.__slot0 = append(m.__slot0, asker1__el)
 				}
 				for __inst0_i_d, _ := range m.__inst0_live {
-					var __inst0_i_j int = len(m.__inst0_live) - 1 - __inst0_i_d
+					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
 					if __inst0_i_j >= __inst0_i {
 						m.__inst0_live[__inst0_i_j].Destroy()
 					}
@@ -221,49 +221,25 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 
 func (m *Model) __snglTeardown() {
 	for __inst0_live_di, _ := range m.__inst0_live {
-		var __inst0_live_dj int = len(m.__inst0_live) - 1 - __inst0_live_di
+		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
 		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
 	m.__inst0_live = []*AskerInstance{}
 }
 
-func (m *Model) __n1_closed_handler() {
+func (m *Model) app1_closed_handler() {
 }
 
-func (m *Model) __n1_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n1.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n3_click_handler() {
-	m.where__inst0 = "https://elsewhere.example"
+func (m *Model) button1_click_handler() {
+	m.where = "https://elsewhere.example"
 	for __inst0_live_ui, _ := range m.__inst0_live {
-		m.__inst0_live[__inst0_live_ui].Set__ctx_server(m.where__inst0)
+		m.__inst0_live[__inst0_live_ui].Set__ctx_server(m.where)
 	}
-}
-
-func (m *Model) On__inst0() bool {
-	return m.on__inst0
-}
-
-func (m *Model) SetOn__inst0(v bool) {
-	m.on__inst0 = v
-}
-
-func (m *Model) Where__inst0() string {
-	return m.where__inst0
-}
-
-func (m *Model) SetWhere__inst0(v string) {
-	m.where__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
 }
 
 // __snglBuilding is how deep the page's builds are, and __snglAfterBuild the
@@ -297,22 +273,22 @@ func __snglEndBuild() {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n1.Container
+		return m.app1.Container
 	}
 	m.__built = true
 	__snglBuilding++
-	m.__n1 = fynelayout.NewToplevel()
-	m.__n1.SetVisible(m.visible__inst0)
-	m.__n1.OnClosed = m.__n1_closed_handler
-	m.__n1.OnVisible = m.__n1_visible_handler
-	m.__renderSlot0(m.__n1.Container)
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("Move")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n1.Add(m.__n3)
-	fynelayout.AppAttach(m.__n1)
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnClosed = m.app1_closed_handler
+	m.app1.OnVisible = m.app1_visible_handler
+	m.__renderSlot0(m.app1.Container)
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("Move")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	fynelayout.AppAttach(m.app1)
 	__snglEndBuild()
-	return m.__n1.Container
+	return m.app1.Container
 }
 
 // AskerInstance is one live instance of the asker component.
@@ -322,20 +298,20 @@ type AskerInstance struct {
 	__prop_key          string
 	__prop___ctx_server string
 	got                 *string
-	pending__inst0      bool
-	failure__inst0      *Failure
-	attempt__inst0      int
-	refreshes__inst0    int
-	asked__inst0        int
-	life__inst0         Lifetime
-	__effect0_key       __anon_key_n_a1dba7
-	__effect0_live      []__anon_key_n_a1dba7
-	__effect0_desired   []__anon_key_n_a1dba7
+	pending             bool
+	failure             *Failure
+	attempt             int
+	refreshes           int
+	asked               int
+	life                Lifetime
+	__effect0_key       KeyN
+	__effect0_live      []KeyN
+	__effect0_desired   []KeyN
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
 	__effects0_steps    int
-	__n0                *widget.Label
+	text1               *widget.Label
 }
 
 func newAskerInstance(__model *Model, __a_key string, __a___ctx_server string) *AskerInstance {
@@ -344,15 +320,15 @@ func newAskerInstance(__model *Model, __a_key string, __a___ctx_server string) *
 	c.__prop_key = __a_key
 	c.__prop___ctx_server = __a___ctx_server
 	c.got = nil
-	c.pending__inst0 = false
-	c.failure__inst0 = nil
-	c.attempt__inst0 = 0
-	c.refreshes__inst0 = 0
-	c.asked__inst0 = -1
-	c.life__inst0 = Lifetime{}
-	c.__effect0_key = __anon_key_n_a1dba7{}
-	c.__effect0_live = []__anon_key_n_a1dba7{}
-	c.__effect0_desired = []__anon_key_n_a1dba7{}
+	c.pending = false
+	c.failure = nil
+	c.attempt = 0
+	c.refreshes = 0
+	c.asked = -1
+	c.life = Lifetime{}
+	c.__effect0_key = KeyN{}
+	c.__effect0_live = []KeyN{}
+	c.__effect0_desired = []KeyN{}
 	c.__effects0_settling = false
 	c.__effects0_pending = false
 	c.__effects0_torn = false
@@ -363,38 +339,38 @@ func newAskerInstance(__model *Model, __a_key string, __a___ctx_server string) *
 	} else {
 		__lt1 = "…"
 	}
-	c.__n0 = widget.NewLabel("")
-	c.__n0.SetText(__lt1)
+	c.text1 = widget.NewLabel("")
+	c.text1.SetText(__lt1)
 	__snglMountAfterBuild(c.__effects0_settle)
-	c.Root = c.__n0
+	c.Root = c.text1
 	return c
 }
 
-func (c *AskerInstance) refresh__inst0() {
-	c.refreshes__inst0 += 1
+func (c *AskerInstance) refresh() {
+	c.refreshes++
 	c.__effects0_settle()
 }
 
 func (c *AskerInstance) __effect0_mount() {
 	__effect0_mount_key := c.__effect0_key
-	c.attempt__inst0 += 1
-	var mine int = c.attempt__inst0
-	if __effect0_mount_key.N == c.asked__inst0 {
-		c.failure__inst0 = nil
+	c.attempt++
+	mine := c.attempt
+	if __effect0_mount_key.N == c.asked {
+		c.failure = nil
 	}
-	c.asked__inst0 = __effect0_mount_key.N
-	c.pending__inst0 = true
-	c.life__inst0 = Lifetime{_id: snglasync.Begin()}
+	c.asked = __effect0_mount_key.N
+	c.pending = true
+	c.life = Lifetime{_id: snglasync.Begin()}
 	__async_arg0 := __effect0_mount_key.Key
-	__async_arg1 := c.life__inst0
+	__async_arg1 := c.life
 	__async_read0 := c.__prop___ctx_server
 	go func() {
-		r := Lookup(__async_arg0, __async_arg1, __async_read0)
+		r := lookup(__async_arg0, __async_arg1, __async_read0)
 		__snglDo(func() {
-			if mine != c.attempt__inst0 || __effect0_mount_key.Key != c.__prop_key || __effect0_mount_key.N != c.refreshes__inst0 {
+			if mine != c.attempt || __effect0_mount_key.Key != c.__prop_key || __effect0_mount_key.N != c.refreshes {
 				return
 			}
-			c.pending__inst0 = false
+			c.pending = false
 			switch {
 			case r.tag == 0:
 				got__l0 := r.Ok
@@ -406,8 +382,8 @@ func (c *AskerInstance) __effect0_mount() {
 				} else {
 					__lt0 = "…"
 				}
-				c.__n0.SetText(__lt0)
-				c.failure__inst0 = nil
+				c.text1.SetText(__lt0)
+				c.failure = nil
 			default:
 				got__l1 := r.Failed
 				__held_failure := func(_p1 *Failure) *Failure {
@@ -417,22 +393,22 @@ func (c *AskerInstance) __effect0_mount() {
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got__l1))
-				c.failure__inst0 = __held_failure
+				c.failure = __held_failure
 			}
 		})
 	}()
 }
 
 func (c *AskerInstance) __effect0_unmount() {
-	c.attempt__inst0 += 1
-	LifetimeEnd(c.life__inst0)
+	c.attempt++
+	lifetimeEnd(c.life)
 }
 
 func (c *AskerInstance) __effect0_down() {
-	c.__effect0_desired = []__anon_key_n_a1dba7{}
-	c.__effect0_desired = append(c.__effect0_desired, __anon_key_n_a1dba7{Key: c.__prop_key, N: c.refreshes__inst0})
+	c.__effect0_desired = []KeyN{}
+	c.__effect0_desired = append(c.__effect0_desired, KeyN{Key: c.__prop_key, N: c.refreshes})
 	for __effect0_i, _ := range c.__effect0_live {
-		var __effect0_j int = len(c.__effect0_live) - 1 - __effect0_i
+		__effect0_j := len(c.__effect0_live) - 1 - __effect0_i
 		if __effect0_j >= len(c.__effect0_desired) {
 			c.__effect0_key = c.__effect0_live[__effect0_j]
 			c.__effect0_unmount()
@@ -461,7 +437,7 @@ func (c *AskerInstance) __effect0_teardown() {
 		c.__effect0_key = c.__effect0_live[len(c.__effect0_live)-1-__effect0_ti]
 		c.__effect0_unmount()
 	}
-	c.__effect0_live = []__anon_key_n_a1dba7{}
+	c.__effect0_live = []KeyN{}
 }
 
 func (c *AskerInstance) __effects0_settle() {
@@ -515,4 +491,4 @@ func main() {
 	m.__snglTeardown()
 }
 -- run/go/fyne --
-pass sha256:2acf7efff3ed8efe5bfd67a56b3eb724
+pass sha256:e0794714389e6a2b8a7c5cb3e226426b

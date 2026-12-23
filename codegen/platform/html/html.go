@@ -2655,10 +2655,12 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	// page, which finds the runtime on window.
 	testCodec := g.testsCallCodec()
 	if g.ctx.Helpers[javascript.CodecHelper] || testCodec {
-		b.WriteString(javascript.CodecHelperJS + "\n")
-	}
-	if testCodec {
-		b.WriteString("if (typeof window !== 'undefined') { Object.assign(window, { _snglJSONDecode, _snglJSONEncode, _snglWithQuery, _snglHTTPSend, _snglBegin, _snglEnd, _snglEnded }); }\n\n")
+		decls, names := javascript.CodecDecls(g.pkg)
+		b.WriteString(javascript.CodecHelperJS + "\n" + decls)
+		if testCodec {
+			names = append([]string{"_snglJSONDecode", "_snglJSONEncode", "_snglWithQuery", "_snglHTTPSend", "_snglBegin", "_snglEnd", "_snglEnded"}, names...)
+			fmt.Fprintf(b, "if (typeof window !== 'undefined') { Object.assign(window, { %s }); }\n\n", strings.Join(names, ", "))
+		}
 	}
 
 	// Before the refs below, which is where a handler's binding for the
