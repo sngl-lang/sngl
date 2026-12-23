@@ -364,7 +364,7 @@ it was spliced per copy and its call named a handle every copy shared
 (`cmd/sngl/testdata/handle_call_in_built_block_runs.txt`,
 `handle_call_runtime_instance.txt`).
 
-**A render asked for while it runs runs after it** (`renderOnce`): a render
+**A render asked for while it runs runs after it** (`guardRender`): a render
 builds its instances, a query's mount runs in the constructor, and a fetch
 that answers at once runs the call site's `@load` there. One writing what the
 slot renders asked for the render it was inside; re-entered, that render built
@@ -379,6 +379,15 @@ re-entry and drew nothing
 `finally` to say it with; it is a field of `If` beside `Catch`, its condition
 the literal true, so the optimizer's fold, which runs after lowering too,
 leaves a guarded `if` alone (`If.Guarded`).
+
+**A slot nothing renders again is written as the one render it has**
+(`settleSlotRenders`): its nodes made and appended where they are written, with
+no list of them, no instance looked up and no guard. The instances it makes are
+still held, since a prop's setter and the teardown reach them there. Which slots
+these are is known only once every update is injected -- a var nothing writes
+drives a slot in the reverse index all the same -- so each body is lowered as
+one that runs again, noting which of its statements serve only that, and settled
+last by counting its calls (`testdata/slot_rendered_once.txtar`).
 A reused instance is handed its function props first: each setter settles
 it, and a key written first mounted with the handler the last render handed
 over, so an `@load` reading its loop variable wrote under the last key

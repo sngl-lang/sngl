@@ -362,19 +362,20 @@ func varRef(v *ir.Var) *ir.Ident {
 	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
 }
 
-// open is the bookkeeping a render starts with: somewhere to describe into,
-// and the cursor or the claim counts that go with it.
-func (si *slotInstance) open() []ir.Stmt {
+// openSlotInstance is the bookkeeping a render starts with: somewhere to
+// describe into, and the cursor or the claim counts that go with it.
+func (st *reactivityState) openSlotInstance(si *slotInstance) []ir.Stmt {
 	out := []ir.Stmt{
 		&ir.LocalVar{Name: si.next.Name, Type: si.next.Type, Sym: si.next, Init: emptyOf(si.next.Type)},
 	}
 	if !si.keyed() {
-		out = append(out, &ir.LocalVar{Name: si.idx.Name, Type: ir.TypInt, Sym: si.idx, Init: intLiteralLit(0)})
+		out = append(out, st.rendering.unlessOnce(&ir.LocalVar{Name: si.idx.Name, Type: ir.TypInt, Sym: si.idx, Init: intLiteralLit(0)})...)
 	} else {
 		out = append(out, &ir.LocalVar{Name: si.seen.Name, Type: si.seen.Type, Sym: si.seen, Init: emptyOf(si.seen.Type)})
 	}
 	for _, cp := range si.ctor {
-		out = append(out, &ir.LocalVar{Name: cp.next.Name, Type: cp.next.Type, Sym: cp.next, Init: emptyOf(cp.next.Type)})
+		st.rendering.again = append(st.rendering.again, cp.live)
+		out = append(out, st.rendering.unlessOnce(&ir.LocalVar{Name: cp.next.Name, Type: cp.next.Type, Sym: cp.next, Init: emptyOf(cp.next.Type)})...)
 	}
 	return out
 }
@@ -482,7 +483,7 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 	cur := &ir.Var{Name: id, Type: si.elem, Synthesized: true}
 	curRef := func() *ir.Ident { return varRef(cur) }
 
-	out := []ir.Stmt{&ir.LocalVar{Name: cur.Name, Type: si.elem, Sym: cur, Init: &ir.Literal{Type: ir.TypNull}}}
+	out := st.rendering.unlessOnce(&ir.LocalVar{Name: cur.Name, Type: si.elem, Sym: cur, Init: &ir.Literal{Type: ir.TypNull}})
 
 	// The identity this position is looked up under, and the two questions
 	// asked of it: whether one is held, and which one. A registry entry is
@@ -562,13 +563,9 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 	// Not `<id>__new`, which is the constructor of a record placement makes
 	// of a component named like the instance (placeRecords).
 	fresh := &ir.Var{Name: id + "__made", Type: si.elem, Synthesized: true}
+	made := &ir.LocalVar{Name: fresh.Name, Type: si.elem, Sym: fresh, Init: declSt.componentCreateCall(n)}
 	create := []ir.Stmt{
-		&ir.LocalVar{
-			Name: fresh.Name,
-			Type: si.elem,
-			Sym:  fresh,
-			Init: declSt.componentCreateCall(n),
-		},
+		made,
 		&ir.Assign{Target: curRef(), Op: ast.AssignSet, Value: varRef(fresh)},
 	}
 	// An instance the position still holds but can no longer describe goes
@@ -587,11 +584,15 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 		}}, create...)
 	}
 
-	out = append(out, &ir.If{
+	keep := &ir.If{
 		Cond: si.reusable(st.pkg, has, entry),
 		Body: reuse,
 		Else: create,
-	})
+	}
+	st.rendering.once[keep] = func() []ir.Stmt {
+		return []ir.Stmt{&ir.LocalVar{Name: cur.Name, Type: si.elem, Sym: cur, Init: made.Init}}
+	}
+	out = append(out, keep)
 
 	// What this render leaves for the next one: the instance at this identity,
 	// and what each construct prop built it from.
@@ -602,19 +603,19 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 			Value:  curRef(),
 		})
 		for _, cp := range si.ctor {
-			out = append(out, &ir.Assign{
+			out = append(out, st.rendering.unlessOnce(&ir.Assign{
 				Target: entry(cp.next),
 				Op:     ast.AssignSet,
 				Value:  deepCloneExpr(cp.value),
-			})
+			})...)
 		}
 		return out
 	}
 	out = append(out, callListPush(varRef(si.next), curRef(), si.elem))
 	for _, cp := range si.ctor {
-		out = append(out, callListPush(varRef(cp.next), deepCloneExpr(cp.value), cp.next.Type.Elems[0]))
+		out = append(out, st.rendering.unlessOnce(callListPush(varRef(cp.next), deepCloneExpr(cp.value), cp.next.Type.Elems[0]))...)
 	}
-	return append(out, &ir.Assign{
+	return append(out, st.rendering.unlessOnce(&ir.Assign{
 		Target: varRef(si.idx),
 		Op:     ast.AssignSet,
 		Value: &ir.Binary{
@@ -622,7 +623,7 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 			Left:  varRef(si.idx),
 			Right: intLiteralLit(1),
 		},
-	})
+	})...)
 }
 
 // isFuncValued reports whether a prop is handed a function: a handler.
@@ -812,7 +813,8 @@ func (st *reactivityState) closeSlotInstance(si *slotInstance) []ir.Stmt {
 		},
 		&ir.Assign{Target: varRef(si.live), Op: ast.AssignSet, Value: varRef(si.next)},
 	}
-	return append(out, si.retainCtor()...)
+	st.rendering.unlessOnce(out[0])
+	return append(out, st.rendering.unlessOnce(si.retainCtor()...)...)
 }
 
 // retainCtor carries each construct prop's memory across the render, beside
@@ -865,7 +867,8 @@ func (st *reactivityState) closeKeyedSlotInstance(si *slotInstance) []ir.Stmt {
 		},
 		&ir.Assign{Target: varRef(si.live), Op: ast.AssignSet, Value: varRef(si.next)},
 	}
-	return append(out, si.retainCtor()...)
+	st.rendering.unlessOnce(out[0])
+	return append(out, st.rendering.unlessOnce(si.retainCtor()...)...)
 }
 
 // componentAbsorbs reports whether the component carries a setter for a prop,

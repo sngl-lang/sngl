@@ -113,7 +113,7 @@ hello/android.
 - [X] html i18n: keep only the exports used (`html/i18n.go:51` hard-codes all 14;
   hello-i18n uses 2), import through the bundle instead of the
   `globalThis.__SNGL_I18N_MANIFEST__` bridge, and drop the esbuild CommonJS shim.
-- [ ] html: emit a render slot only when something re-renders it. 10 of showcase's 12 are
+- [X] html: emit a render slot only when something re-renders it. 10 of showcase's 12 are
   rendered once, at init (slot 10 builds a static `<span>AB</span>` in JS with an empty
   click listener).
 
