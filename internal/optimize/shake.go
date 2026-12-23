@@ -710,7 +710,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool, held *heldTypes) (used,
 		switch s := sym.(type) {
 		case calledFunc:
 			if held != nil && s.call != nil {
-				held.called(held.facts(nil), s.call)
+				held.called(held.outside, s.call)
 			}
 			sym = s.Func
 		case *ir.Func:
@@ -901,7 +901,7 @@ func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 }
 
 func nameVisitor(pkg *ir.Package, walk func(ir.Symbol)) func(ir.Node) error {
-	records := map[*ir.StructLit]bool{}
+	var records map[*ir.StructLit]bool
 	return func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
@@ -914,6 +914,9 @@ func nameVisitor(pkg *ir.Package, walk func(ir.Symbol)) func(ir.Node) error {
 			}
 			if i := ir.RecordArg(x.Func.In(pkg)); i >= 0 && i < len(x.Args) {
 				if lit, ok := x.Args[i].Value.(*ir.StructLit); ok {
+					if records == nil {
+						records = map[*ir.StructLit]bool{}
+					}
 					records[lit] = true
 				}
 			}

@@ -39,6 +39,8 @@ func (f fact) each() []string {
 	return strings.Split(string(f), "\n")
 }
 
+func (f fact) several() bool { return strings.Contains(string(f), "\n") }
+
 func (f fact) or(g fact) fact {
 	switch {
 	case f == factNone || g == factNone:
@@ -99,7 +101,12 @@ func (f fact) converted(t *ir.Type) fact {
 	return factNone
 }
 
+// computed is nothing where either side may be more than one constant: a
+// counter would otherwise be read once more for each value it counts to.
 func (f fact) computed(op ast.BinaryOp, g fact) fact {
+	if f.several() || g.several() {
+		return factNone
+	}
 	return f.mapped(func(x float64, tag string) fact {
 		return g.mapped(func(y float64, other string) fact {
 			switch {
@@ -138,9 +145,12 @@ func factNumber(one string) (v float64, tag string, ok bool) {
 // compared is what `f op g` comes to where every pair of the constants the
 // two may be answers alike.
 func (f fact) compared(op ast.BinaryOp, g fact) fact {
+	if f == factNone || g == factNone {
+		return factNone
+	}
 	var out fact
-	for _, a := range f.each() {
-		for _, b := range g.each() {
+	for a := range strings.SplitSeq(string(f), "\n") {
+		for b := range strings.SplitSeq(string(g), "\n") {
 			one := comparedOne(op, a, b)
 			if one == factNone || out != factNone && out != one {
 				return factNone
@@ -295,7 +305,7 @@ func (h *heldTypes) field(t *ir.Type, name string) fact {
 func (h *heldTypes) initial(t *ir.Type, f *ir.StructField) fact {
 	zero := zeroFact(f.Type)
 	if d := ir.FieldZero(t, f); d != nil {
-		return zero.or(h.facts(nil).known(d))
+		return zero.or(h.outside.known(d))
 	}
 	return zero
 }

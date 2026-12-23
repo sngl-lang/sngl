@@ -1110,7 +1110,10 @@ is a number or a flag and not a type -- gtk4's `_LookState.grid`, win32's
 of a platform package's struct and handed to each parameter of a function only
 calls reach (`internal/optimize/stored.go`), and a test every one of them
 answers alike is settled. The walk repeats until nothing is added, so a store
-inside a branch is counted only once that branch can run. A field is unknown as
+inside a branch is counted only once that branch can run. Arithmetic is known
+only of one constant and another: a counter adding one to itself took a walk of
+the whole program for each value up to the limit, 22 of them on gtk4, and
+doubled what a compile there allocates. A field is unknown as
 soon as something unread may write it: its address taken, a native building the
 struct, a conversion from another. A program's own structs are left alone,
 since a decoder or a host may build one. It runs after the bodies are folded,

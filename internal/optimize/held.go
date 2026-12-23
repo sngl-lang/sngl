@@ -20,6 +20,7 @@ import (
 // itself behind a test for tabs, and would keep itself alive.
 func settleUnheld(pkg *ir.Package, documents bool) (settled []*ir.Func) {
 	h := &heldTypes{pkg: pkg, held: map[*ast.StructDef]bool{}, stored: newStored()}
+	h.outside = h.facts(nil)
 	var used map[ir.Symbol]bool
 	for {
 		h.bodies = map[*ir.Func]*bodyFacts{}
@@ -56,11 +57,13 @@ type heldTypes struct {
 	// of a platform's own struct at all.
 	reads  bool
 	stored *stored
+	// outside reads what stands in no function, where no local is known.
+	outside *bodyFacts
 }
 
 // noteLoose records what the package stores outside its functions.
 func (h *heldTypes) noteLoose(used map[ir.Symbol]bool) {
-	b := h.facts(nil)
+	b := h.outside
 	note := func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			if _, call := n.(*ir.Call); !call {
