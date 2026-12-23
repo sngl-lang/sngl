@@ -5679,7 +5679,7 @@ func (m *Model) __effect0_mount() {
 	_ = __async_arg0
 	__async_arg1 := m.life__inst0
 	_ = __async_arg1
-	go func() {
+	snglasync.Go(func() {
 		r := Lookup(__async_arg0, __async_arg1)
 		__snglDo(func() {
 			if ((mine != m.attempt__inst0) || (__effect0_mount_key.Key != m.key__inst0)) || (__effect0_mount_key.N != m.refreshes__inst0) {
@@ -5717,7 +5717,7 @@ func (m *Model) __effect0_mount() {
 				m.failure__inst0 = __held_failure
 			}
 		})
-	}()
+	}, __async_arg1._id)
 }
 
 func (m *Model) __effect0_unmount() {
@@ -7168,7 +7168,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/c/gtk4 --
 pass sha256:66a4dfe7d242044fa701cdcb0440f10e
 -- run/go/fyne --
-pass sha256:b3f35e6104da379729f5b88fdaa2da38
+pass sha256:e913be134db37099eca1dbeead33a84a
 -- run/kotlin/android --
 pass sha256:e42fe5c9b5f8f11fd31b751de92edbf6
 -- run/none/html --

@@ -3,6 +3,8 @@ package snglasync
 import (
 	"bytes"
 	"runtime"
+	"slices"
+	"sync"
 	"sync/atomic"
 )
 
@@ -18,64 +20,64 @@ func Loop() {
 	mu.Unlock()
 }
 
+// lives holds, by goroutine, the lifetimes Go started it under.
+var lives sync.Map
+
+// Go runs f on a goroutine of its own, for the requests made under ids. Once
+// every one has ended, what f reads through Run may be gone: a fault there ends
+// the goroutine rather than the program. Run does the same, without reading,
+// where one of ids was begun before the last Loop and so is an earlier test's.
+func Go(f func(), ids ...int) {
+	go func() {
+		id := goroutine()
+		lives.Store(id, ids)
+		defer lives.Delete(id)
+		f()
+	}()
+}
+
 // Run hands f to post, which runs it on the program's loop, and returns once
 // it has run. What f panics with, Run does. Called from the loop, it runs f.
 func Run(post func(func()), f func()) {
-	if onLoop() {
+	id := goroutine()
+	if l := loop.Load(); l != nil && *l == id {
 		f()
 		return
 	}
+	var ids []int
+	if v, ok := lives.Load(id); ok {
+		ids = v.([]int)
+	}
+	over := false
 	done := make(chan any, 1)
 	post(func() {
-		defer func() { done <- recover() }()
-		f()
+		defer func() {
+			r := recover()
+			if _, fault := r.(runtime.Error); fault && givenUp(ids) {
+				over, r = true, nil
+			}
+			done <- r
+		}()
+		if over = earlier(ids); !over {
+			f()
+		}
 	})
 	if r := <-done; r != nil {
 		panic(r)
 	}
-}
-
-// RunFor is Run for a request made under life. Where the request has been
-// given up, what it reads may be gone: a fault in f then ends the goroutine
-// rather than the program. So does a life begun before the last Loop, which
-// is an earlier test's; its f is not run.
-func RunFor(life int, post func(func()), f func()) {
-	if onLoop() {
-		f()
-		return
-	}
-	over := false
-	Run(post, func() {
-		if life != 0 && before(life) {
-			over = true
-			return
-		}
-		defer func() {
-			r := recover()
-			if r == nil {
-				return
-			}
-			if _, fault := r.(runtime.Error); !fault || !Ended(life) {
-				panic(r)
-			}
-			over = true
-		}()
-		f()
-	})
 	if over {
 		runtime.Goexit()
 	}
 }
 
-func onLoop() bool {
-	id := loop.Load()
-	return id != nil && *id == goroutine()
+func givenUp(ids []int) bool {
+	return len(ids) > 0 && !slices.ContainsFunc(ids, func(id int) bool { return !Ended(id) })
 }
 
-func before(life int) bool {
+func earlier(ids []int) bool {
 	mu.Lock()
 	defer mu.Unlock()
-	return life < first
+	return slices.ContainsFunc(ids, func(id int) bool { return id != 0 && id < first })
 }
 
 // goroutine is the calling goroutine's number, which only its stack says.

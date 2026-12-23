@@ -154,13 +154,10 @@ func (st *offloadState) runOnLoop(fn *ir.Func) {
 		return
 	}
 	st.ranOnLoop[fn] = true
-	returns, life := st.returns, st.life
+	returns := st.returns
 	st.returns = fn.Return
-	if i := slices.IndexFunc(fn.Params, func(p *ir.Param) bool { return ir.IsLifetime(st.pkg, p.Type) }); i >= 0 {
-		st.life = fn.Params[i]
-	}
 	fn.Block = st.onLoop(fn.Block)
-	st.returns, st.life = returns, life
+	st.returns = returns
 }
 
 func (st *offloadState) onLoopWithin(s ir.Stmt) ir.Stmt {
@@ -258,12 +255,7 @@ func (st *offloadState) runHeld(stmts, rest []ir.Stmt) []ir.Stmt {
 		ex.answer()
 	}
 	out = append(out, ex.decls...)
-	run := callStmt(AsyncRunIntrinsic, closure(body))
-	if st.life != nil {
-		life := &ir.Ident{Name: st.life.Name, Type: st.life.Type, Sym: ir.SymRef(st.life), Synthesized: true}
-		run.Call.Args = append(run.Call.Args, ir.CallArg{Value: &ir.Select{Operand: life, Field: "_id", Type: ir.TypInt}})
-	}
-	out = append(out, run)
+	out = append(out, callStmt(AsyncRunIntrinsic, closure(body)))
 	out = append(out, ex.after...)
 	if ends {
 		out = append(out, &ir.Return{Value: ex.value})

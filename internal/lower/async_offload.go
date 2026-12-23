@@ -10,8 +10,9 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// AsyncStartIntrinsic runs its one argument, a no-argument closure, without
-// waiting for it. The host language answers it -- in Go a `go func(){…}()`.
+// AsyncStartIntrinsic runs its first argument, a no-argument closure, without
+// waiting for it. The host language answers it -- in Go a `go func(){…}()`. The
+// rest are the ids of the lifetimes it runs for (offloadState.lives).
 //
 // AsyncDoIntrinsic runs its one argument back on the thread the target
 // draws on. The *platform* answers that one, because there is no such thread
@@ -743,7 +744,6 @@ type offloadState struct {
 	onlyOff   map[*ir.Func]bool
 	ranOnLoop map[*ir.Func]bool
 	returns   *ir.Type
-	life      *ir.Param
 
 	workOnLoop bool
 	props      map[*ir.Param]bool
@@ -915,8 +915,8 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	if len(post) > 0 {
 		bg = append(bg, callStmt(AsyncDoIntrinsic, closure(post)))
 	}
-	out = append(out, st.bindArgs(block[i])...)
-	return append(out, callStmt(AsyncStartIntrinsic, closure(bg))), nil
+	pre := st.bindArgs(block[i])
+	return append(append(out, pre...), st.start(bg, pre)), nil
 }
 
 func (st *offloadState) startsFromState(s ir.Stmt) bool {
@@ -1143,7 +1143,7 @@ func (st *offloadState) startWhole(out []ir.Stmt, s ir.Stmt, rest []ir.Stmt, the
 	if len(tail) > 0 {
 		bg = append(bg, callStmt(AsyncDoIntrinsic, closure(tail)))
 	}
-	return append(out, callStmt(AsyncStartIntrinsic, closure(bg))), nil
+	return append(out, st.start(bg, nil)), nil
 }
 
 func neverEnds(block []ir.Stmt) bool {

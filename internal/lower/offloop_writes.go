@@ -43,7 +43,7 @@ func lowerOffLoopWrites(pkg *ir.Package, caps Features, _ Options) error {
 	w := &offLoopWrites{pkg: pkg, state: programVars(pkg)}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) != 1 {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) == 0 {
 			return nil
 		}
 		if fn := callbackFunc(pkg, c.Args[0].Value); fn != nil {

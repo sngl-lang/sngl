@@ -428,7 +428,7 @@ func (c *__query_state0Instance) __effect0_mount() {
 	_ = __async_arg1
 	__async_arg2 := c.life__inst0
 	_ = __async_arg2
-	go func() {
+	snglasync.Go(func() {
 		r := __async_arg0(__async_arg1, __async_arg2)
 		__snglDo(func() {
 			if ((mine != c.attempt__inst0) || (__effect0_mount_key.Key != c.__prop_on)) || (__effect0_mount_key.N != c.refreshes__inst0) {
@@ -453,7 +453,7 @@ func (c *__query_state0Instance) __effect0_mount() {
 				c.failure = __held_failure
 			}
 		})
-	}()
+	}, __async_arg2._id)
 }
 
 func (c *__query_state0Instance) __effect0_unmount() {
@@ -3855,7 +3855,7 @@ func __query_state0__effect0_mount(__self *__query_state0__inst) {
 	_ = __async_arg1
 	__async_arg2 := __self.Life__inst0
 	_ = __async_arg2
-	go func() {
+	snglasync.Go(func() {
 		r := __async_arg0(__async_arg1, __async_arg2)
 		snglPost(func() {
 			if ((mine != __self.Attempt__inst0) || (__effect0_mount_key.Key != __self.__prop_on)) || (__effect0_mount_key.N != __self.Refreshes__inst0) {
@@ -3880,7 +3880,7 @@ func __query_state0__effect0_mount(__self *__query_state0__inst) {
 				__self.Failure = __held_failure
 			}
 		})
-	}()
+	}, __async_arg2._id)
 }
 
 func __query_state0__effect0_unmount(__self *__query_state0__inst) {
@@ -4122,6 +4122,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:3f7ee29bbd62c3c4bf44f91a6081fd80
+pass sha256:3784712eea49af25f727e8ab4e977f51
 -- run/go/gtk4 --
-pass sha256:5b9d1ed276a22d2373109f2cc019de98
+pass sha256:bbaf72a8bbfdabdc2c7e0300f6219f06

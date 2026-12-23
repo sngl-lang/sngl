@@ -1221,7 +1221,7 @@ const RunPostsFunc = "__snglRunPosts"
 // evalPost spells a post made off the loop: its closure writes the live
 // Model, not the snapshot the code around it reads.
 func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
-	if gc.OffLoop == nil || gc.LiveModel == "" || !lower.IsPost(n.Func.In(gc.Ctx.Pkg)) || len(n.Args) == 0 {
+	if gc.OffLoop == nil || gc.LiveModel == "" || !lower.IsPost(n.Func.In(gc.Ctx.Pkg)) || len(n.Args) != 1 {
 		return "", false
 	}
 	l, ok := n.Args[0].Value.(*ir.Lambda)
@@ -1244,11 +1244,7 @@ func (gc *GoIRContext) post(n *ir.Call, f string) string {
 		return PostFunc + "(" + f + ")"
 	}
 	gc.RequireImport(asyncRuntime)
-	var life []ir.Expr
-	for _, a := range n.Args[1:] {
-		life = append(life, a.Value)
-	}
-	return runPosted(PostFunc, f, life, gc.EvalExpr)
+	return runPosted(PostFunc, f)
 }
 
 func (gc *GoIRContext) evalCall(n *ir.Call) string {

@@ -87,7 +87,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 // startWork is the function an `async.start` statement runs, or nil.
 func startWork(pkg *ir.Package, s ir.Stmt) *ir.Func {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) == 0 {
 		return nil
 	}
 	lam, ok := cs.Call.Args[0].Value.(*ir.Lambda)

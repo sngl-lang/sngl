@@ -398,7 +398,7 @@ func (c *AskerInstance) __effect0_mount() {
 	_ = __async_arg1
 	__async_read0 := c.__prop___ctx_server
 	_ = __async_read0
-	go func() {
+	snglasync.Go(func() {
 		r := Lookup(__async_arg0, __async_arg1, __async_read0)
 		__snglDo(func() {
 			if ((mine != c.attempt__inst0) || (__effect0_mount_key.Key != c.__prop_key)) || (__effect0_mount_key.N != c.refreshes__inst0) {
@@ -430,7 +430,7 @@ func (c *AskerInstance) __effect0_mount() {
 				c.failure__inst0 = __held_failure
 			}
 		})
-	}()
+	}, __async_arg1._id)
 }
 
 func (c *AskerInstance) __effect0_unmount() {
@@ -530,4 +530,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:59da7fe90731a4d2b745c27aabad11df
+pass sha256:7c8c94754fb6fe9a589fcbb1553bef6c

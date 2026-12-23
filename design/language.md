@@ -1062,14 +1062,16 @@ The general things it needed, each of its own:
   (`colorAsyncSlots`): C's lifted literal split itself and Kotlin's opened a
   coroutine of its own, so neither was waited for
   (`cmd/sngl/testdata/dialog_confirm_func_value_runs.txt`).
-- **What a request reads may be gone by the time it reads it** (`RunFor`). Its
-  first reads are posted, so a page opened and closed again before the drawing
-  thread is idle left them reading through a guard, `about != null`, that no
-  longer held, and the program died. A function handed a `Lifetime` passes it
-  with what it posts: once it has ended, a Go fault there ends the goroutine
-  and not the program, while a raise still reaches its handler. A test's
-  leftover request is dropped the same way by the next one, which starts from
-  fresh state
+- **What a request reads may be gone by the time it reads it** (`snglasync.Go`).
+  Its first reads are posted, so a page opened and closed again before the
+  drawing thread is idle left them reading through a guard, `about != null`,
+  that no longer held, and the program died. The goroutine is started under the
+  lifetimes its requests are handed (`offloadState.lives`), so what reads need
+  not be handed one itself. Once every one has ended, a Go fault in a read ends
+  the goroutine and not the program, while a raise still reaches its handler.
+  A test's leftover request is dropped the same way by the next one, which
+  starts from fresh state. Work started under no lifetime, or `async.forever`,
+  has neither
   (`cmd/sngl/testdata/query_left_before_it_asks_runs.txt`).
 - **Where a wait can hide is one walk** (`ir.StmtWaits`), which each question
   about waiting asks with its own test of a call. The offload's own copy of

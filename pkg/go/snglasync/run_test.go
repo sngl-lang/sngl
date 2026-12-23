@@ -43,12 +43,12 @@ func TestRunFromTheLoop(t *testing.T) {
 
 func runFor(life int, f func()) (returned bool, panicked any) {
 	posts, done := make(chan func()), make(chan struct{})
-	go func() {
+	Go(func() {
 		defer close(done)
 		defer func() { panicked = recover() }()
-		RunFor(life, func(f func()) { posts <- f }, f)
+		Run(func(f func()) { posts <- f }, f)
 		returned = true
-	}()
+	}, life)
 	(<-posts)()
 	select {
 	case <-done:
@@ -63,7 +63,7 @@ func fault() {
 	*p = 1
 }
 
-func TestRunForDropsAFaultOfWhatWasGivenUp(t *testing.T) {
+func TestRunDropsAFaultOfWhatWasGivenUp(t *testing.T) {
 	life := Begin()
 	if returned, p := runFor(life, fault); returned || p == nil {
 		t.Errorf("a live request's fault: returned %v, panic %v", returned, p)
@@ -80,7 +80,7 @@ func TestRunForDropsAFaultOfWhatWasGivenUp(t *testing.T) {
 	}
 }
 
-func TestRunForLeavesAnEarlierTestsRequest(t *testing.T) {
+func TestRunLeavesAnEarlierTestsRequest(t *testing.T) {
 	defer loop.Store(nil)
 	life := Begin()
 	Loop()
@@ -94,5 +94,21 @@ func TestRunForLeavesAnEarlierTestsRequest(t *testing.T) {
 	defer End(now)
 	if returned, _ := runFor(now, func() {}); !returned {
 		t.Error("this test's request did not go on")
+	}
+}
+
+func TestRunKeepsAFaultWhileOneLifetimeIsLive(t *testing.T) {
+	over, live := Begin(), Begin()
+	End(over)
+	defer End(live)
+	for _, ids := range [][]int{nil, {0}, {over, 0}, {over, live}} {
+		faulted := make(chan any)
+		Go(func() {
+			defer func() { faulted <- recover() }()
+			Run(func(f func()) { f() }, fault)
+		}, ids...)
+		if p := <-faulted; p == nil {
+			t.Errorf("%v: the fault was dropped", ids)
+		}
 	}
 }

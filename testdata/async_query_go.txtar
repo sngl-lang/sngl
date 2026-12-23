@@ -248,7 +248,7 @@ func (m *Model) __effect0_mount() {
 	_ = __async_arg0
 	__async_arg1 := m.life__inst0
 	_ = __async_arg1
-	go func() {
+	snglasync.Go(func() {
 		r := Lookup(__async_arg0, __async_arg1)
 		__snglDo(func() {
 			if ((mine != m.attempt__inst0) || (__effect0_mount_key.Key != m.name__inst0)) || (__effect0_mount_key.N != m.refreshes__inst0) {
@@ -294,7 +294,7 @@ func (m *Model) __effect0_mount() {
 				m.__n4.SetText(__lt3)
 			}
 		})
-	}()
+	}, __async_arg1._id)
 }
 
 func (m *Model) __effect0_unmount() {
@@ -700,7 +700,7 @@ func (c *CardInstance) __effect1_mount() {
 	_ = __async_arg2
 	__async_arg3 := c.life__inst1
 	_ = __async_arg3
-	go func() {
+	snglasync.Go(func() {
 		r := Lookup(__async_arg2, __async_arg3)
 		__snglDo(func() {
 			if ((mine != c.attempt__inst1) || (__effect1_mount_key.Key != c.__prop_name)) || (__effect1_mount_key.N != c.refreshes__inst1) {
@@ -732,7 +732,7 @@ func (c *CardInstance) __effect1_mount() {
 				c.failure__inst1 = __held_failure
 			}
 		})
-	}()
+	}, __async_arg3._id)
 }
 
 func (c *CardInstance) __effect1_unmount() {
@@ -4066,7 +4066,7 @@ func __effect0_mount() {
 	_ = __async_arg0
 	__async_arg1 := m.life__inst0
 	_ = __async_arg1
-	go func() {
+	snglasync.Go(func() {
 		r := Lookup(__async_arg0, __async_arg1)
 		snglPost(func() {
 			if ((mine != m.attempt__inst0) || (__effect0_mount_key.Key != m.name__inst0)) || (__effect0_mount_key.N != m.refreshes__inst0) {
@@ -4112,7 +4112,7 @@ func __effect0_mount() {
 				cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n4)), __lt3)
 			}
 		})
-	}()
+	}, __async_arg1._id)
 }
 
 func __effect0_unmount() {
@@ -4373,7 +4373,7 @@ func Card__effect1_mount(__self *Card__inst) {
 	_ = __async_arg2
 	__async_arg3 := __self.Life__inst1
 	_ = __async_arg3
-	go func() {
+	snglasync.Go(func() {
 		r := Lookup(__async_arg2, __async_arg3)
 		snglPost(func() {
 			if ((mine != __self.Attempt__inst1) || (__effect1_mount_key.Key != __self.__prop_name)) || (__effect1_mount_key.N != __self.Refreshes__inst1) {
@@ -4405,7 +4405,7 @@ func Card__effect1_mount(__self *Card__inst) {
 				__self.Failure__inst1 = __held_failure
 			}
 		})
-	}()
+	}, __async_arg3._id)
 }
 
 func Card__effect1_unmount(__self *Card__inst) {
@@ -4666,6 +4666,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:647f9cfa1ce8e18be0e1bfed1a9c7845
+pass sha256:54d37063869fdf7e8f537464f2087a94
 -- run/go/gtk4 --
-pass sha256:771a091085d1af0c4ac59d7e0c85f7e4
+pass sha256:fe8f303a8a402ce36d41a9296ed3a6f4
