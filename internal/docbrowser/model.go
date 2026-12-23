@@ -80,22 +80,18 @@ func (m Model) entry() lookup.Entry {
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
-	} else if m.__focusID == 1 {
-		m.__focusID = 2
-	} else if m.__focusID == 2 {
+	if m.__focusID == 2 {
 		m.__focusID = 0
+	} else {
+		m.__focusID++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 2
-	} else if m.__focusID == 1 {
-		m.__focusID = 0
-	} else if m.__focusID == 2 {
-		m.__focusID = 1
+	} else {
+		m.__focusID--
 	}
 }
 
@@ -120,47 +116,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
-			if m.__focusID == 0 {
-				m.widget0.Focus()
-			} else {
-				m.widget0.Blur()
-			}
-			if m.__focusID == 1 {
-				m.widget1.Focus()
-			} else {
-				m.widget1.Blur()
-			}
-			if m.__focusID == 2 {
-				m.widget2.Focus()
-			} else {
-				m.widget2.Blur()
-			}
+			m.__syncFocus()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
-			if m.__focusID == 0 {
-				m.widget0.Focus()
-			} else {
-				m.widget0.Blur()
-			}
-			if m.__focusID == 1 {
-				m.widget1.Focus()
-			} else {
-				m.widget1.Blur()
-			}
-			if m.__focusID == 2 {
-				m.widget2.Focus()
-			} else {
-				m.widget2.Blur()
-			}
+			m.__syncFocus()
 		}
 	}
 	if m.__focusID == 0 {
@@ -181,11 +144,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-// __press is a click on s: focus moves to it and s's key is pressed there,
-// as a key pressed on the stop Tab reached is. A stop Tab passes over gives
-// focus back once it is pressed.
-func (m Model) __press(s snglStop) tea.Cmd {
-	m.__focusID = s.slot
+// __syncFocus focuses the widget __focusID names and blurs the others.
+func (m *Model) __syncFocus() {
 	if m.__focusID == 0 {
 		m.widget0.Focus()
 	} else {
@@ -201,6 +161,14 @@ func (m Model) __press(s snglStop) tea.Cmd {
 	} else {
 		m.widget2.Blur()
 	}
+}
+
+// __press is a click on s: focus moves to it and s's key is pressed there,
+// as a key pressed on the stop Tab reached is. A stop Tab passes over gives
+// focus back once it is pressed.
+func (m Model) __press(s snglStop) tea.Cmd {
+	m.__focusID = s.slot
+	m.__syncFocus()
 	var cmd tea.Cmd
 	if s.press {
 		_, cmd = m.Update(s.key)
@@ -215,16 +183,13 @@ func (m Model) View() tea.View {
 		var contentChildren []string
 		var content_0 string
 		var content_0Children []string
-		var content_0_0 string
-		content_0_0 = m.widget0.View()
+		content_0_0 := m.widget0.View()
 		content_0_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_0_0)
 		content_0Children = append(content_0Children, content_0_0)
-		var content_0_1 string
-		content_0_1 = m.widget1.View()
+		content_0_1 := m.widget1.View()
 		content_0_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_0_1)
 		content_0Children = append(content_0Children, content_0_1)
-		var content_0_2 string
-		content_0_2 = m.widget2.View()
+		content_0_2 := m.widget2.View()
 		content_0_2 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_0_2)
 		content_0Children = append(content_0Children, content_0_2)
 		content_0 = lipgloss.JoinHorizontal(lipgloss.Top, content_0Children...)

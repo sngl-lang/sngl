@@ -57,11 +57,7 @@ func New() Model {
 	m.widget0.SetValue(m.newTodo)
 	m.resizeWidgets()
 	m.__focusSettle()
-	if m.__focusID == 0 {
-		m.widget0.Focus()
-	} else {
-		m.widget0.Blur()
-	}
+	m.__syncFocus()
 	return m
 }
 
@@ -90,11 +86,7 @@ func (m *Model) SetTodos(value []Todo) {
 }
 
 func (m *Model) __focusLoop2_len() int {
-	var __focusCount int = 0
-	for range m.todos {
-		__focusCount = __focusCount + 1
-	}
-	return __focusCount
+	return len(m.todos)
 }
 
 func (m *Model) __focusShown() bool {
@@ -105,64 +97,56 @@ func (m *Model) __focusShown() bool {
 }
 
 func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
+	switch m.__focusID {
+	case 0:
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	case 1:
 		m.__focusID = 2
 		m.__focusLoop2_cursor = 0
-	} else if m.__focusID == 2 {
-		var __focusLen int = m.__focusLoop2_len()
-		if m.__focusLoop2_cursor+1 < __focusLen {
-			m.__focusLoop2_cursor = m.__focusLoop2_cursor + 1
+	case 2:
+		if m.__focusLoop2_cursor+1 < m.__focusLoop2_len() {
+			m.__focusLoop2_cursor++
 		} else {
 			m.__focusID = 3
 		}
-	} else if m.__focusID == 3 {
+	default:
 		m.__focusID = 0
 	}
 }
 
 func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
+	switch m.__focusID {
+	case 0:
 		m.__focusID = 3
-	} else if m.__focusID == 1 {
+	case 1:
 		m.__focusID = 0
-	} else if m.__focusID == 2 {
+	case 2:
 		if m.__focusLoop2_cursor > 0 {
-			m.__focusLoop2_cursor = m.__focusLoop2_cursor - 1
+			m.__focusLoop2_cursor--
 		} else {
 			m.__focusID = 1
 		}
-	} else if m.__focusID == 3 {
-		var __focusLen int = m.__focusLoop2_len()
+	default:
 		m.__focusID = 2
-		m.__focusLoop2_cursor = __focusLen - 1
+		m.__focusLoop2_cursor = m.__focusLoop2_len() - 1
 	}
 }
 
 func (m *Model) __focusNext() {
 	m.__focusStepNext()
-	if !m.__focusShown() {
+	tries := 1
+	for tries < 4 && !m.__focusShown() {
 		m.__focusStepNext()
-	}
-	if !m.__focusShown() {
-		m.__focusStepNext()
-	}
-	if !m.__focusShown() {
-		m.__focusStepNext()
+		tries++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	m.__focusStepPrev()
-	if !m.__focusShown() {
+	tries := 1
+	for tries < 4 && !m.__focusShown() {
 		m.__focusStepPrev()
-	}
-	if !m.__focusShown() {
-		m.__focusStepPrev()
-	}
-	if !m.__focusShown() {
-		m.__focusStepPrev()
+		tries++
 	}
 }
 
@@ -195,42 +179,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
-			if m.__focusID == 0 {
-				m.widget0.Focus()
-			} else {
-				m.widget0.Blur()
-			}
+			m.__syncFocus()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
-			if m.__focusID == 0 {
-				m.widget0.Focus()
-			} else {
-				m.widget0.Blur()
-			}
+			m.__syncFocus()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			m.todos = append(m.todos, Todo{Text: m.newTodo})
 			m.newTodo = ""
 			m.widget0.SetValue(m.newTodo)
 		case msg.Code == tea.KeySpace && m.__focusID == 2 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos2 := 0
-				for __forIdx0, _ := range m.todos {
-					if m.__focusLoop2_cursor == __focusPos2 {
-						m.todos[__forIdx0].Done = !m.todos[__forIdx0].Done
-						return
-					}
-					__focusPos2++
-				}
-			}()
+			if __forIdx0 := m.__focusLoop2_cursor; __forIdx0 < len(m.todos) {
+				m.todos[__forIdx0].Done = !m.todos[__forIdx0].Done
+			}
 		case msg.Code == tea.KeyEnter && m.__focusID == 3 && (m.__pressing || m.__focusShown()):
 			if __i := len(m.todos) - 1; __i >= 0 && __i < len(m.todos) {
 				m.todos = append(m.todos[:__i], m.todos[__i+1:]...)
@@ -243,13 +207,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.newTodo = m.widget0.Value()
 	}
 	if m.__focusSettle() {
-		if m.__focusID == 0 {
-			m.widget0.Focus()
-		} else {
-			m.widget0.Blur()
-		}
+		m.__syncFocus()
 	}
 	return m, tea.Batch(cmds...)
+}
+
+// __syncFocus focuses the widget __focusID names and blurs the others.
+func (m *Model) __syncFocus() {
+	if m.__focusID == 0 {
+		m.widget0.Focus()
+	} else {
+		m.widget0.Blur()
+	}
 }
 
 // __press is a click on s: focus moves to it and s's key is pressed there,
@@ -263,11 +232,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 		m.__focusLoop2_cursor = s.pos
 	}
 	tabbed := m.__focusShown()
-	if m.__focusID == 0 {
-		m.widget0.Focus()
-	} else {
-		m.widget0.Blur()
-	}
+	m.__syncFocus()
 	var cmd tea.Cmd
 	if s.press {
 		m.__pressing = true
@@ -277,11 +242,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 	if !tabbed {
 		m.__focusID = prev[0]
 		m.__focusLoop2_cursor = prev[1]
-		if m.__focusID == 0 {
-			m.widget0.Focus()
-		} else {
-			m.widget0.Blur()
-		}
+		m.__syncFocus()
 	}
 	return cmd
 }
@@ -299,8 +260,7 @@ func (m Model) View() tea.View {
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
 		var content_1Children []string
-		var content_1_0 string
-		content_1_0 = m.widget0.View()
+		content_1_0 := m.widget0.View()
 		content_1_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_1_0)
 		content_1Children = append(content_1Children, content_1_0)
 		var content_1_1 string
@@ -321,7 +281,7 @@ func (m Model) View() tea.View {
 		var content_2_0 string
 		__focusPos2 := 0
 		var content_2_0Items []string
-		for __forIdx0, _ := range m.todos {
+		for __forIdx0 := range m.todos {
 			var content_2_0Item string
 			var __lt0 string
 			if m.todos[__forIdx0].Done {
@@ -330,9 +290,7 @@ func (m Model) View() tea.View {
 				__lt0 = "[ ]"
 			}
 			var __lt1 string
-			if m.todos[__forIdx0].Text == "" {
-				__lt1 = ""
-			} else {
+			if m.todos[__forIdx0].Text != "" {
 				__lt1 = " " + m.todos[__forIdx0].Text
 			}
 			content_2_0ItemFocused := m.__focusID == 2 && m.__focusLoop2_cursor == __focusPos2 && m.__focusShown()
