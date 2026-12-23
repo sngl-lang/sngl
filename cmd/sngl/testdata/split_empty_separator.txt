@@ -28,9 +28,12 @@ func chars(s string) list[string] {
 }
 
 component main node {
-    var n = chars("abc").length()
+    var word = "abc"
 
-    text(value="{n}")
+    vbox {
+        text(value="{chars(word).length()}")
+        button(text="more", @click { word += "d" })
+    }
 }
 
 func testEmptySeparatorGivesTheCharacters(t Test) {
@@ -51,7 +54,7 @@ app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:ed875932f55d21475e4f628fc4dc9db2
+sha256:6f9202489b231bafda9c008658d3bf00
 {
   "results": [
     {
