@@ -425,7 +425,7 @@ sha256:9b9e98871db3ede7eb6ddc000007a0a0
   ]
 }
 -- testrun/gobuild/.../1 --
-sha256:152d815e951529b053aaa0e0fd93b46f
+sha256:d22e98edf469a410843ff8a5baf7b32e
 {}
 -- testrun/gtk4/c/app.sngl/page/1 --
 sha256:2f721cc23242ed64436e84d094c1eac6
