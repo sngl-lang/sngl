@@ -1021,7 +1021,7 @@ func (st *offloadState) hearAfter(s ir.Stmt) []ir.Stmt {
 	}
 	fn := *c.ErrorHandler
 	c.ErrorHandler = &fn
-	body := fn.Block
+	body := deepCloneStmts(fn.Block)
 	decl, raised := st.bindLocal(&ir.Literal{Type: ir.TypBool, Value: "false"})
 	pre := []ir.Stmt{decl}
 	fn.Block = []ir.Stmt{&ir.Assign{Target: raised, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}}}

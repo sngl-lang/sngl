@@ -7,20 +7,10 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// passPlaceOnce binds each index of a place a statement writes, where
-// evaluating one waits for an answer or writes state:
-//
-//	votes[ask()] += 1
-//
-// is, once lowered,
-//
-//	var __at0 = ask()
-//	votes[__at0] += 1
-//
-// A target spells a written place more than once -- html's Map is got and
-// set, a toggle reads what it writes -- and each spelling asked again. What
-// is assigned is bound first, as it is evaluated first.
-//
+const placePrefix = "__at"
+
+// passPlaceOnce binds each index of a written place where evaluating one, or
+// what is assigned, writes state or waits: a target may spell the place twice.
 // Before Toggle, the first pass to write a place twice.
 var passPlaceOnce = pass{
 	name:    "PlaceOnce",
@@ -31,7 +21,7 @@ var passPlaceOnce = pass{
 func lowerPlaceOnce(pkg *ir.Package, _ Features, _ Options) error {
 	temps := newDeclCounter(pkg)
 	bind := func(e *ir.Expr) ir.Stmt {
-		sym := &ir.Var{Name: "__at" + strconv.Itoa(temps.next()), Type: (*e).ExprType(), Synthesized: true}
+		sym := &ir.Var{Name: placePrefix + strconv.Itoa(temps.next()), Type: (*e).ExprType(), Synthesized: true}
 		decl := &ir.LocalVar{Name: sym.Name, Type: sym.Type, Init: *e, Sym: sym}
 		*e = identOf(sym)
 		return decl
@@ -80,13 +70,14 @@ func placeOnce(pkg *ir.Package, s ir.Stmt, bind func(*ir.Expr) ir.Stmt) []ir.Stm
 	}
 	acts := func(e *ir.Expr) bool { return actsWhenRead(pkg, *e) }
 	call, _ := s.(*ir.CallStmt)
-	if !slices.ContainsFunc(indexes, acts) &&
+	assign, _ := s.(*ir.Assign)
+	if !slices.ContainsFunc(indexes, acts) && (assign == nil || !writesWhenRead(pkg, assign.Value)) &&
 		(call == nil || !slices.ContainsFunc(call.Call.Args[1:], func(a ir.CallArg) bool { return actsWhenRead(pkg, a.Value) })) {
 		return nil
 	}
 	var out []ir.Stmt
-	if a, ok := s.(*ir.Assign); ok && !isConstLeaf(a.Value) {
-		out = append(out, bind(&a.Value))
+	if assign != nil && !isConstLeaf(assign.Value) {
+		out = append(out, bind(&assign.Value))
 	}
 	for _, e := range slices.Backward(indexes) {
 		if !isConstLeaf(*e) {
@@ -96,11 +87,15 @@ func placeOnce(pkg *ir.Package, s ir.Stmt, bind func(*ir.Expr) ir.Stmt) []ir.Stm
 	return out
 }
 
-// actsWhenRead reports whether evaluating e waits, or writes state as an
-// untracked function may.
 func actsWhenRead(pkg *ir.Package, e ir.Expr) bool {
-	return ir.ExprHasAsyncCall(e) || ir.ExprWaits(e, func(c *ir.Call) bool {
+	return ir.ExprHasAsyncCall(e) || writesWhenRead(pkg, e)
+}
+
+// writesWhenRead reports a call in e that writes state, as an untracked
+// function's may.
+func writesWhenRead(pkg *ir.Package, e ir.Expr) bool {
+	return ir.ExprWaits(e, func(c *ir.Call) bool {
 		fn := c.Func.In(pkg)
-		return fn != nil && fn.Purity == ir.PurityMutates
+		return fn != nil && (fn.Purity == ir.PurityMutates || fn.WritesUntracked)
 	})
 }
