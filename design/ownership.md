@@ -1112,7 +1112,7 @@ calls reach (`internal/optimize/stored.go`), and a test every one of them
 answers alike is settled. The walk repeats until nothing is added, so a store
 inside a branch is counted only once that branch can run. Arithmetic is known
 only of one constant and another: a counter adding one to itself took a walk of
-the whole program for each value up to the limit, 22 of them on gtk4, and
+the whole program for each value up to the limit, 22 on gtk4 where 5 do, and
 doubled what a compile there allocates. A field is unknown as
 soon as something unread may write it: its address taken, a native building the
 struct, a conversion from another. A program's own structs are left alone,
