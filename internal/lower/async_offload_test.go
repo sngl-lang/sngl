@@ -51,7 +51,7 @@ func TestABlockingCallSplitsTheBodyInThree(t *testing.T) {
 	if _, ok := handler.Block[0].(*ir.Assign); !ok {
 		t.Errorf("first statement is %T; the write before the blocking call must stay where it was written", handler.Block[0])
 	}
-	spawn := intrinsicClosure(pkg, t, handler.Block[1], AsyncStartIntrinsic)
+	spawn := intrinsicClosure(pkg, t, handler.Block[1], AsyncSpawnIntrinsic)
 
 	// Inside the goroutine: the call bound to a temp, then the post.
 	if len(spawn) != 2 {
@@ -121,12 +121,12 @@ func TestAStatementBetweenTwoBlockingCallsRunsBetweenThem(t *testing.T) {
 	if err := applyAsyncOffload(pkg, withAsyncPost("asyncCalls"), Options{Platform: "fyne"}); err != nil {
 		t.Fatal(err)
 	}
-	first := intrinsicClosure(pkg, t, h.Block[0], AsyncStartIntrinsic)
+	first := intrinsicClosure(pkg, t, h.Block[0], AsyncSpawnIntrinsic)
 	back := intrinsicClosure(pkg, t, first[len(first)-1], AsyncDoIntrinsic)
 	if len(back) != 3 {
 		t.Fatalf("the first answer posts back %d statements, want its write, the one between and the second call's goroutine", len(back))
 	}
-	intrinsicClosure(pkg, t, back[2], AsyncStartIntrinsic)
+	intrinsicClosure(pkg, t, back[2], AsyncSpawnIntrinsic)
 }
 
 // Whether a branch's blocking call happens is decided on the drawing thread,
@@ -147,7 +147,7 @@ func TestABlockingCallInABranchHoldsWhatFollowsIt(t *testing.T) {
 	if !ok || len(branch.Else) != 1 {
 		t.Fatalf("the branch not taken does not run what follows it: %#v", h.Block[1])
 	}
-	intrinsicClosure(pkg, t, branch.Body[0], AsyncStartIntrinsic)
+	intrinsicClosure(pkg, t, branch.Body[0], AsyncSpawnIntrinsic)
 }
 
 func TestABlockingCallInALoopRunsTheLoopWhole(t *testing.T) {
@@ -156,7 +156,7 @@ func TestABlockingCallInALoopRunsTheLoopWhole(t *testing.T) {
 	if err := applyAsyncOffload(pkg, withAsyncPost("asyncCalls"), Options{Platform: "fyne"}); err != nil {
 		t.Fatal(err)
 	}
-	work := intrinsicClosure(pkg, t, h.Block[0], AsyncStartIntrinsic)
+	work := intrinsicClosure(pkg, t, h.Block[0], AsyncSpawnIntrinsic)
 	loop, ok := work[0].(*ir.For)
 	if !ok || len(work) != 1 {
 		t.Fatalf("the goroutine runs %#v, want the loop alone", work)

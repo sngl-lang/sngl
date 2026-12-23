@@ -998,10 +998,9 @@ and mounted the request only while it was not that one
 
 The general things it needed, each of its own:
 
-- **An effect's handler is started, not awaited** (`ir.Call.Detached`, written
-  by `startOf` in the effect lowering). A call marked so colors nothing async
-  (`ExprHasAsyncCall`, `exprHasFuncvarAsyncCall`, passAsyncOffload's
-  `callWaits`) and JavaScript writes it without `await`, so a mount runs to
+- **An effect's handler is started, not awaited**: `startOf` in the effect
+  lowering writes the `async.start` a program would. The call stands in the
+  literal it is handed, so it colors nothing async, and a mount runs to
   its first wait and the settle goes on. Awaited, the settle held every other
   bracket and the next key's mount until a request answered, so a stale answer
   landed first and an unmounted query's answer landed at all
@@ -1049,7 +1048,7 @@ The general things it needed, each of its own:
   room for what follows it, so its caller waits on the goroutine. Each run of
   its statements that touches the program's state is an `async.run`: a closure
   the drawing thread runs while the goroutine blocks (`snglasync.Run`, over
-  what the platform's `async.do` calls). A later read sees the write, and no
+  what the platform's post calls). A later read sees the write, and no
   read is off the thread that owns it. The drawing thread never waits for the
   goroutine, so the two cannot deadlock. A local read after such a closure is
   declared ahead of it, a `return`, `break` or `continue` in it sets a flag the
@@ -1100,8 +1099,8 @@ The general things it needed, each of its own:
 - **`sngl test` cannot show either fault**: a test holds the drawing thread
   and answers in the user's place. `cmd/sngl/testdata/async_real_program_runs.txt`
   drives a built program on its own loop under the race detector.
-- **C hands nothing back** (`#[gen.can(workOnLoop)]`). What its `async.start`
-  runs is on the loop's own thread, on a stack of its own (`sngl_work.c`), so
+- **C hands nothing back** (`#[gen.can(workOnLoop)]`). The work a wait is moved
+  to is on the loop's own thread, on a stack of its own (`sngl_work.c`), so
   such a body touches the state where it stands.
 - **A waiting call may stand in any expression** (`waitLifter`): each is bound
   to a local, with what the expression evaluates before it, and one in a
@@ -1197,8 +1196,13 @@ The general things it needed, each of its own:
   its requests out under no `if` to get around it
   (`cmd/sngl/testdata/effect_copy_dropped_by_if_runs.txt`).
 
+- **A `go.select` waits** (`selectArms`). It is an async native, so the loop
+  around it runs whole on a goroutine and each arm's body is handed to the
+  drawing thread, its `return` leaving the goroutine as one written there does.
+  fyne's timer is one, and names no thread.
+
 On bubbletea the mount's tail is posted back through Update like any other
-`async.do` (see the bubbletea platform), so a fetch that waits runs there too
+(see the bubbletea platform), so a fetch that waits runs there too
 (`testdata/async_query_bubbletea.txtar`,
 `cmd/sngl/testdata/async_query_bubbletea_runs.txt`), and so does a query in a
 component built per copy of a loop, its effect keyed on the copy and its own

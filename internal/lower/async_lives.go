@@ -5,7 +5,7 @@ import "duckfam.us/sngl/ir"
 // start runs bg off the loop, handing the runtime the lifetimes its requests
 // are made under, which bound declares ahead of it.
 func (st *offloadState) start(bg, bound []ir.Stmt) ir.Stmt {
-	s := callStmt(AsyncStartIntrinsic, closure(bg))
+	s := callStmt(AsyncSpawnIntrinsic, closure(bg))
 	if !st.workOnLoop {
 		for _, life := range st.lives(bg, bound) {
 			s.Call.Args = append(s.Call.Args, ir.CallArg{Value: &ir.Select{Operand: life, Field: "_id", Type: ir.TypInt}})

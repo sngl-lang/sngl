@@ -10,9 +10,15 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// AsyncStartIntrinsic runs its first argument, a no-argument closure, without
-// waiting for it. The host language answers it -- in Go a `go func(){…}()`. The
-// rest are the ids of the lifetimes it runs for (offloadState.lives).
+// AsyncStartIntrinsic is sngl:async's `start`: it calls its argument, a
+// no-argument closure, and does not wait for it. The closure runs where it is
+// started up to its first wait, as an event handler does, so what follows a
+// wait is split as a handler's is and passAsyncStart leaves a plain call.
+//
+// AsyncSpawnIntrinsic runs its first argument, a no-argument closure, off the
+// thread that called it. The host language answers it -- in Go a
+// `go func(){…}()`. The rest are the ids of the lifetimes it runs for
+// (offloadState.lives).
 //
 // AsyncDoIntrinsic runs its one argument back on the thread the target
 // draws on. The *platform* answers that one, because there is no such thread
@@ -20,18 +26,11 @@ import (
 // the driver, gtk4 onto a GLib idle tick, and Bubble Tea, which lets nothing
 // outside Update touch the model, sends the closure to Update as a message.
 //
-// Both are declared in sngl:async, which is what separates them from
-// ir.NodeOps: those name nobody's contract, and these name a platform
-// package's. fyne's timer hands its tick to a host scheduler and has to reach
-// the drawing thread again before it touches a widget.
-//
-// So this pass is no longer the only writer of either, and passAsyncCapable
-// runs ahead of it to refuse a program that names one its target cannot emit.
-// The calls this pass goes on to synthesize are past that check by then, which
-// is deliberate: it may write a post for a target whose own program never
-// could.
+// Neither of those two is declared: only lowering writes them, so no program
+// or platform package reaches the drawing thread by hand.
 const (
 	AsyncStartIntrinsic = "async.start"
+	AsyncSpawnIntrinsic = "async.spawn"
 	AsyncDoIntrinsic    = "async.do"
 )
 
@@ -70,6 +69,9 @@ func applyAsyncOffload(pkg *ir.Package, caps Features, opts Options) error {
 	if pkg == nil {
 		return nil
 	}
+	if caps.AsyncPost && !caps.WorkOnLoop {
+		literalCallbacks(pkg)
+	}
 	recolorAsync(pkg)
 	st := &offloadState{pkg: pkg, pts: pkg.PointsTo, platform: opts.Platform, thens: map[*ir.Func]*ir.Func{}, waits: map[*ir.Func]*ir.Func{}, offs: map[*ir.Func]*ir.Func{}, ranOnLoop: map[*ir.Func]bool{}, onlyOff: map[*ir.Func]bool{}, props: componentProps(pkg), workOnLoop: caps.WorkOnLoop}
 	if !caps.AsyncPost {
@@ -84,8 +86,23 @@ func applyAsyncOffload(pkg *ir.Package, caps Features, opts Options) error {
 		}
 		fn.Block = block
 	}
+	// The copies made above hold starts of their own, and splitting one may
+	// make another copy.
+	for len(st.started) > 0 {
+		fn := st.started[0]
+		st.started = st.started[1:]
+		block, err := st.transform(fn.Block, nil)
+		if err != nil {
+			return err
+		}
+		fn.Block = block
+		entries = append(entries, fn)
+	}
 	if !caps.Ref {
 		boxAcrossWaits(pkg, append(entries, st.copies...))
+	}
+	if !caps.WorkOnLoop {
+		postCallbacks(pkg)
 	}
 	return nil
 }
@@ -202,7 +219,7 @@ func refuseAsyncOffload(pkg *ir.Package, opts Options, st *offloadState) error {
 func waitingCallPos(pkg *ir.Package, s ir.Stmt) ast.Pos {
 	var at ast.Pos
 	_ = ir.Walk(s, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && at.Line == 0 && c.AST != nil && !c.Detached && c.Func.In(pkg) != nil && c.Func.In(pkg).IsAsync {
+		if c, ok := n.(*ir.Call); ok && at.Line == 0 && c.AST != nil && c.Func.In(pkg) != nil && c.Func.In(pkg).IsAsync {
 			at = c.AST.Pos
 		}
 		return nil
@@ -409,7 +426,7 @@ func (st *offloadState) callsOf(block []ir.Stmt, set map[*ir.Func]bool, f func(*
 		case *ir.Lambda:
 			return ir.SkipDir
 		case *ir.Call:
-			if fn := x.Func.In(st.pkg); fn != nil && set[fn] && !x.Detached {
+			if fn := x.Func.In(st.pkg); fn != nil && set[fn] {
 				if _, declared := st.owners[fn]; declared {
 					f(x)
 				}
@@ -462,6 +479,7 @@ func (st *offloadState) copyOf(fn *ir.Func, suffix string) *ir.Func {
 	if suffix != waitSuffix {
 		st.awaitedIn(cp.Block)
 	}
+	startedIn(st.pkg, cp.Block, func(fn *ir.Func) { st.started = append(st.started, fn) })
 	if caps, ok := st.pkg.LiftedCaptures[fn]; ok {
 		st.pkg.LiftedCaptures[&cp] = caps
 	}
@@ -628,23 +646,22 @@ func handedToInstance(c *ir.Call, add func(*ir.Func)) {
 // from the loop the platform owns, which is the same thread a native scheduler
 // calls back on.
 //
-// AttachHandler is the third: an instance built at run time attaches its
+// AsyncStartIntrinsic is another: nothing waits for what it calls.
+//
+// AttachHandler is the last: an instance built at run time attaches its
 // handlers with it, where the view walk finds none.
 //
-// Named here rather than flagged, because the id has no one declaration to flag
-// -- this pass synthesizes calls to it, and a platform package may declare its
-// own (fyne.sngl does, to post a self-rearming timer's tick). Only the calls
-// standing before this pass runs are read, so the posts it goes on to generate
-// are not candidates.
+// Only the calls standing before this pass runs are read, so the posts it goes
+// on to generate are not candidates.
 func schedulesItsCallback(fn *ir.Func) bool {
-	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic || fn.Intrinsic == ir.NodeOpAttachHandler
+	return fn.NativeSchedules || fn.Intrinsic == AsyncStartIntrinsic || fn.Intrinsic == AsyncDoIntrinsic || fn.Intrinsic == ir.NodeOpAttachHandler
 }
 
 // LeavesTheLoop reports whether a call of fn runs a function it is handed
-// somewhere other than the code that made the call: async.start's work, or a
+// somewhere other than the code that made the call: a goroutine's work, or a
 // native that says it schedules its callback.
 func LeavesTheLoop(fn *ir.Func) bool {
-	return fn != nil && (fn.Intrinsic == AsyncStartIntrinsic || fn.NativeSchedules)
+	return fn != nil && (fn.Intrinsic == AsyncSpawnIntrinsic || fn.NativeSchedules)
 }
 
 // callbackFunc is the body behind a callback argument, through whatever the
@@ -738,6 +755,7 @@ type offloadState struct {
 	answers   map[*ir.Func]bool
 	bodies    map[*ir.Func][]ir.Stmt
 	copies    []*ir.Func
+	started   []*ir.Func
 	thens     map[*ir.Func]*ir.Func
 	waits     map[*ir.Func]*ir.Func
 	offs      map[*ir.Func]*ir.Func
@@ -870,6 +888,9 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 		called, err := st.answerCall(n, c, rest, then)
 		return append(out, called...), err
 	case *ir.CallStmt:
+		if st.selectArms(n.Call) != nil {
+			return st.startWhole(out, n, rest, then)
+		}
 		if pre := st.settleArgs(n.Call); len(pre) > 0 {
 			return again(append(pre, n)...)
 		}
@@ -1230,12 +1251,8 @@ func (st *offloadState) exprWaits(e ir.Expr) bool { return ir.ExprWaits(e, st.ca
 
 // callWaits is whether x itself waits -- a call of an async function, or
 // through a func value an async function may flow into -- leaving aside what
-// its operands wait on. A detached call starts its callee and waits on
-// nothing (ir.Call.Detached).
+// its operands wait on.
 func (st *offloadState) callWaits(x *ir.Call) bool {
-	if x.Detached {
-		return false
-	}
 	if x.Func.In(st.pkg) != nil && x.Func.In(st.pkg).IsAsync || ir.CallsAsyncValue(x) {
 		return true
 	}

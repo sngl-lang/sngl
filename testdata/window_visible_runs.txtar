@@ -73,6 +73,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -158,29 +159,36 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen__inst0__inst0 != mine {
+						__async_got0 = true
 						return
 					}
-					m.ticks += 1
-					m.__n0.SetText(fmt.Sprint(m.ticks))
-					fmt.Println(((("shown=" + fmt.Sprint(m.shown)) + " other=") + fmt.Sprint(m.visible__inst0)))
-					if m.ticks == 1 {
-						m.shown = false
-						m.details.SetVisible(m.shown)
-						m.visible__inst0 = false
-						m.other.SetVisible(m.visible__inst0)
-					}
-					if m.ticks == 2 {
-						m.shown = true
-						m.details.SetVisible(m.shown)
-						m.visible__inst0 = true
-						m.other.SetVisible(m.visible__inst0)
-					}
-					if m.ticks == 3 {
-						os.Exit(0)
-					}
+					func() {
+						m.ticks += 1
+						m.__n0.SetText(fmt.Sprint(m.ticks))
+						fmt.Println(((("shown=" + fmt.Sprint(m.shown)) + " other=") + fmt.Sprint(m.visible__inst0)))
+						if m.ticks == 1 {
+							m.shown = false
+							m.details.SetVisible(m.shown)
+							m.visible__inst0 = false
+							m.other.SetVisible(m.visible__inst0)
+						}
+						if m.ticks == 2 {
+							m.shown = true
+							m.details.SetVisible(m.shown)
+							m.visible__inst0 = true
+							m.other.SetVisible(m.visible__inst0)
+						}
+						if m.ticks == 3 {
+							os.Exit(0)
+						}
+					}()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -3510,6 +3518,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:918cd0b4c05a8d5b121b31aa7bfe821d
+pass sha256:8f3245883166f7485deecf6ca9cfc03f
 -- run/go/gtk4 --
 pass sha256:da657c160002543adf9d52f60d0f6365

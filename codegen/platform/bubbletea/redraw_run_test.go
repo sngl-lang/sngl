@@ -89,13 +89,20 @@ func TestSpinnersSleepWhileNotDrawn(t *testing.T) {
 
 // drainRunSrc posts back to the loop, so the program listens for posts.
 const drainRunSrc = `
-import async "sngl:async"
+import go "sngl:language/go"
 import ui "sngl:ui"
+
+#[go.native("time", "time.Sleep")]
+#[go.async]
+func sleep(ns int)
 
 var n = 0
 
 ui.app {
-    ui.button(text="go", @click { async.start(func() { async.do(func() { n += 1 }) }) })
+    ui.button(text="go", @click {
+        sleep(1)
+        n += 1
+    })
 }
 `
 

@@ -6,10 +6,10 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// SnapshotOffloadedReads reads, before each `async.start`, the state its
+// SnapshotOffloadedReads reads, before each `async.spawn`, the state its
 // work reads -- a component's var or prop, or the package's -- into a local
 // the work reads instead, so the goroutine reads no cell the drawing thread
-// writes. What the work hands back through `async.do` runs on the drawing
+// writes. What the work hands back through a post runs on the drawing
 // thread, and reads the state there.
 //
 // It runs after the build's second optimize, which is where it has to: the
@@ -84,10 +84,10 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 	})
 }
 
-// startWork is the function an `async.start` statement runs, or nil.
+// startWork is the function an `async.spawn` statement runs, or nil.
 func startWork(pkg *ir.Package, s ir.Stmt) *ir.Func {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) == 0 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncSpawnIntrinsic || len(cs.Call.Args) == 0 {
 		return nil
 	}
 	lam, ok := cs.Call.Args[0].Value.(*ir.Lambda)
@@ -129,7 +129,7 @@ func offloadedReads(pkg *ir.Package, block []ir.Stmt, shared func(ir.Symbol) boo
 }
 
 // readCopies points block's reads of each copied cell at its copy, leaving
-// what an `async.do` runs on the drawing thread reading the cell. A read is
+// what a post runs on the drawing thread reading the cell. A read is
 // replaced, not renamed: an updater's copy of a prop shares its leaf Idents
 // with the build path, which renamed in place read the work's local.
 func readCopies(pkg *ir.Package, block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {

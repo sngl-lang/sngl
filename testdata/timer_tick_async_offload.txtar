@@ -18,11 +18,9 @@ that *says* it schedules -- the `schedules` flag on its native mark -- because a
 host scheduler calls its callback from the loop it owns, which is the thread the
 target draws on.
 
-`async.do` is the second thing that is true of, and on fyne it is the one that
-matters here: a self-rearming `AfterFunc` hands its whole body over with a post,
-so the tick is a lambda inside *that* lambda and the outer one's `schedules`
-flag does not reach it. The id has no declaration to carry a flag on, so the
-pass names it.
+`async.start` is the second thing that is true of, and on fyne it is the one
+that matters here: the ticker's goroutine starts each tick, on the drawing
+thread and without waiting for it, so a tick that waits does not hold the next.
 
 The flag is asked for rather than read off the call, which is the rule the whole
 of #[foreign] follows: a foreign declaration describes an identifier and does
@@ -78,6 +76,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
@@ -158,8 +157,10 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen__inst0__inst0 != mine {
+						__async_got0 = true
 						return
 					}
 					go func() {
@@ -185,6 +186,9 @@ func (m *Model) __effect0_mount() {
 						}()
 					}()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -3487,6 +3491,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:f5e29915d9e2e97a9226c4005d5e67d8
+pass sha256:4a0ad205c6b48c84d3972bb02176a018
 -- run/go/gtk4 --
 pass sha256:6599ddb86bfbf3d7ecf07efd4b566cec

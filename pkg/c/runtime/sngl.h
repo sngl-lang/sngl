@@ -253,7 +253,7 @@ void sngl_async_end(int64_t id);
 bool sngl_async_ended(int64_t id);
 
 /* sngl_post runs fn with ctx once, from the platform's loop after the turn
- * that posted it, and releases ctx after: what async.do is on a program in
+ * that posted it, and releases ctx after: what a post is on a program in
  * C, whose work all runs on the loop's thread. The platform's runtime
  * defines it. */
 void sngl_post(void (*fn)(void *ctx), void *ctx, void (*release)(void *ctx));

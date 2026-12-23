@@ -1,4 +1,4 @@
-# bubbletea answers async.do by posting the closure back through Update
+# bubbletea posts what follows a wait back through Update
 # (#272), so a query whose fetch waits runs there: the wait is on a goroutine,
 # and what the mount writes after it lands in the Model the loop owns. The
 # latest attempt wins and an unmounted query's answer lands nowhere, as on

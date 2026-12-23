@@ -60,6 +60,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -373,12 +374,17 @@ func (c *TimerInstance) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if c.gen != mine {
+						__async_got0 = true
 						return
 					}
 					c.__prop_tick()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -4196,6 +4202,7 @@ body { font-family: system-ui, sans-serif; }
               });
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
@@ -4251,8 +4258,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:abda5ec747ea10f52ff54e8d4f4dfd34
+pass sha256:6d95a433bd56066f357c899d1241292a
 -- run/go/gtk4 --
 pass sha256:3856b766ca2430b07378db36aa5fb39e
 -- run/none/html --
-pass sha256:ae6d66c74021de687b9b654a1b2b1afe
+pass sha256:0deacc4ed2867a75ce0c67f9fadf3ef8

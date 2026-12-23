@@ -141,7 +141,7 @@ targets in parallel) is not a saving.
   so did each derived function built on it: an answer of the Pokédex's Moves
   tab, 237 of Mew's moves, built them six times. One taking no parameter but
   the instance and scalars, reading only vars and what pure calls answer,
-  and called by no var's initializer and no work `async.start` begins (a
+  and called by no var's initializer and no goroutine the offload begins (a
   goroutine in Go, which would write the cell beside the drawing thread)
   keeps its answer with the count of writes it was computed at, and each
   write of a var it reads moves the count. A parameter -- the locale

@@ -689,6 +689,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -1083,12 +1084,17 @@ func (c *TimerInstance) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if c.gen != mine {
+						__async_got0 = true
 						return
 					}
 					c.__prop_tick()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -5002,6 +5008,7 @@ body { font-family: system-ui, sans-serif; }
               });
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
@@ -5074,6 +5081,7 @@ body { font-family: system-ui, sans-serif; }
                 });
               } else {
                 if (__inst3_live.has(__key4)) {
+                  ;
                   (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
                 }
                 let __n3__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
@@ -5139,8 +5147,8 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:f1f23219eab0507c0fee4a78ef4d3a17
 -- run/go/fyne --
-pass sha256:a24c24ca13033fe0afe6604378ee0b53
+pass sha256:188cd7d143f04b6ea2b5b27f8df7a4cc
 -- run/go/gtk4 --
 pass sha256:0bf446702bc2fd85f3f668e5a2fb93e2
 -- run/none/html --
-pass sha256:9ecd39b0fe9f07c3a5ab325a8bced56f
+pass sha256:ae5cdf8c54ea0b07f9777a7afb606dca

@@ -170,13 +170,13 @@ func visitCoveredCalls(block []ir.Stmt, f func(*ir.Call)) {
 	}
 }
 
-// spawnedBlocks is the lambda bodies passAsyncOffload handed to async.start:
+// spawnedBlocks is the lambda bodies passAsyncOffload handed to async.spawn:
 // the half of a handler that runs off the thread the target draws on.
 func spawnedBlocks(pkg *ir.Package) map[*[]ir.Stmt]bool {
 	out := map[*[]ir.Stmt]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncSpawnIntrinsic {
 			return nil
 		}
 		for _, a := range c.Args {

@@ -575,6 +575,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -659,25 +660,32 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen__inst0__inst0 != mine {
+						__async_got0 = true
 						return
 					}
-					var __lt0 float64
-					if m.level__inst0 >= 1.0 {
-						__lt0 = 0.0
-					} else {
-						__lt0 = (m.level__inst0 + 0.01)
-					}
-					m.level__inst0 = __lt0
-					m.__n1.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
-					var __iterIdx0 int = -1
-					for x := range slices.Values([]int{0, 1, 2}) {
-						__iterIdx0 += 1
-						m.rung__inst0 = (m.rung__inst0 + (__iterIdx0 * x))
+					func() {
+						var __lt0 float64
+						if m.level__inst0 >= 1.0 {
+							__lt0 = 0.0
+						} else {
+							__lt0 = (m.level__inst0 + 0.01)
+						}
+						m.level__inst0 = __lt0
 						m.__n1.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
-					}
+						var __iterIdx0 int = -1
+						for x := range slices.Values([]int{0, 1, 2}) {
+							__iterIdx0 += 1
+							m.rung__inst0 = (m.rung__inst0 + (__iterIdx0 * x))
+							m.__n1.SetText(((fmt.Sprint(m.level__inst0) + " ") + fmt.Sprint(m.rung__inst0)))
+						}
+					}()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -867,4 +875,4 @@ func main() {
 -- run/go/bubbletea --
 pass sha256:5f80bc61c5183f9cfe0ea6361670eed0
 -- run/go/fyne --
-pass sha256:3fc2f03eba31f451c9d50b6d5e5123f4
+pass sha256:517b02b9a2969e0a8d16c3c5eef036d7

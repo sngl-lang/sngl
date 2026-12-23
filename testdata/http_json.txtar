@@ -6886,11 +6886,15 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
-        __effect0_mount();
+        (async () => {
+          await __effect0_mount();
+        })();
       } else {
         if (__effect0_live[__effect0_i].key !== __effect0_k.key || __effect0_live[__effect0_i].n !== __effect0_k.n) {
           __effect0_key = __effect0_k;
-          __effect0_mount();
+          (async () => {
+            await __effect0_mount();
+          })();
         }
       }
     }
@@ -7172,4 +7176,4 @@ pass sha256:e913be134db37099eca1dbeead33a84a
 -- run/kotlin/android --
 pass sha256:e42fe5c9b5f8f11fd31b751de92edbf6
 -- run/none/html --
-pass sha256:a47971a48c8f796a374f0aee88caceca
+pass sha256:5443832f2dc536cc71db8f24eae04616

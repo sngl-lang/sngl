@@ -577,7 +577,7 @@ before it leaves, and one in a handler inlined at its call is a `goto` past it. 
   ran and the click went on, into whatever raised next
   (`error_catch_fails_native.txtar`). A catch block in the half
   `passAsyncOffload` spawned recovers off the drawing thread, so its handler is
-  posted back through `async.do` (`error_catch_async_offload.txtar`). The interpreter's `dispatchRaise` returns
+  posted back (`error_catch_async_offload.txtar`). The interpreter's `dispatchRaise` returns
   a marked `returnSignal`, which `invokeHandler` and an emitted event's
   handler pass on, so a raise caught from inside either ends the handler it
   was run from too.

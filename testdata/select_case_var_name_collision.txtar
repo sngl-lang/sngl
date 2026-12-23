@@ -32,6 +32,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -113,13 +114,20 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen__inst0 != mine {
+						__async_got0 = true
 						return
 					}
-					m.at += 1
-					m.__n1.SetText(fmt.Sprint(m.at))
+					func() {
+						m.at += 1
+						m.__n1.SetText(fmt.Sprint(m.at))
+					}()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -299,4 +307,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:941d9491fe10b893e065efc8f31b7f3a
+pass sha256:0fad79db936fa7b27031dabfa3c324ab

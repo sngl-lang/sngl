@@ -1,0 +1,160 @@
+# async.start calls what it is handed and goes on without waiting for it: a
+# literal, a function by name, one held in state, and a timer's tick that
+# waits. What each writes after its wait lands where the program shows it, and
+# one that waits for nothing has run by the next statement.
+
+sngl test --platform=none app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '5 tests, 0 failures'
+
+-- app.sngl --
+import async "sngl:async"
+import http "sngl:http"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+component page ui.node {
+    var items list[string] = []
+    var log = ""
+    var n = 0
+    var ticking = false
+    var held func() = func() {}
+
+    func load(what string) {
+        n += 1
+        match var r = http.get(url="http://x.test/{what}{n}") {
+            ok { items.push(r.body) }
+            failed { items.push("lost") }
+        }
+        log += "{items.length()}"
+    }
+
+    func work() {
+        load("w")
+    }
+
+    ui.button #literal(text="b", @click {
+        async.start(func() {
+            load("a")
+            load("b")
+            log += "."
+        })
+        n += 10
+    })
+    ui.button #named(text="b", @click {
+        async.start(work)
+        n += 10
+    })
+    ui.button #stored(text="b", @click {
+        held = func() {
+            load("h")
+            log += "."
+        }
+        async.start(held)
+        n += 10
+    })
+    ui.button #plain(text="b", @click {
+        async.start(func() {
+            n += 1
+            items.push("{n}")
+        })
+        log = "{n} {items.length()}"
+    })
+    ui.button #tick(text="b", @click {
+        ticking = true
+    })
+    time.timer(interval=10ms, enabled=ticking, @tick {
+        ticking = false
+        load("t")
+        log += "!"
+    })
+    ui.text(value="{n} {log} {items.length()}")
+}
+
+func answer(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body=r.url.replace("http://x.test/", "")}
+}
+
+func testALiteral(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.literal.click()
+    t.wait(func() => c.log == "12.", 5000)
+    t.assert(c.log == "12.")
+    t.assert(c.items[0] == "a1")
+    t.assert(c.n == 12)
+}
+
+func testAFunctionByName(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.named.click()
+    t.wait(func() => c.log == "1", 5000)
+    t.assert(c.items == ["w1"])
+    t.assert(c.n == 11)
+}
+
+func testAFunctionHeldInState(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.stored.click()
+    t.wait(func() => c.log == "1.", 5000)
+    t.assert(c.log == "1.")
+    t.assert(c.n == 11)
+}
+
+func testWhatWaitsForNothingHasRun(t test.Test, c page) {
+    c.plain.click()
+    t.assert(c.log == "1 1")
+}
+
+func testATickThatWaits(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.tick.click()
+    t.wait(func() => c.log == "1!", 5000)
+    t.assert(c.items == ["t1"])
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}

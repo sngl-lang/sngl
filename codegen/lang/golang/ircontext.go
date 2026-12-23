@@ -89,7 +89,7 @@ type GoIRContext struct {
 
 	// LiveModel, inside an off-loop literal's body, names the Model the
 	// literal was made from -- the one the event loop owns -- where `m` is
-	// the snapshot. An async.do there posts a closure that runs against it.
+	// the snapshot. A post there takes a closure that runs against it.
 	LiveModel string
 
 	// ExtraParam is appended verbatim to the signature EmitFuncDef writes, for
@@ -1210,7 +1210,7 @@ func (gc *GoIRContext) withLiveModel(n *ir.Lambda) (string, string) {
 }
 
 // PostFunc is what a platform whose event loop owns the Model
-// (OffLoopSnapshots) declares to answer async.do: it hands a closure to the
+// (OffLoopSnapshots) declares to answer a post: it hands a closure to the
 // loop, which runs it there.
 const PostFunc = "__snglPost"
 

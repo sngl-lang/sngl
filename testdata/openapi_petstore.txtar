@@ -7044,11 +7044,15 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
-        __effect0_mount();
+        (async () => {
+          await __effect0_mount();
+        })();
       } else {
         if (__effect0_live[__effect0_i].key.limit === null && __effect0_k.key.limit !== null || __effect0_live[__effect0_i].key.limit !== null && (__effect0_k.key.limit === null || __effect0_live[__effect0_i].key.limit !== __effect0_k.key.limit) || (__effect0_live[__effect0_i].key.offset === null && __effect0_k.key.offset !== null || __effect0_live[__effect0_i].key.offset !== null && (__effect0_k.key.offset === null || __effect0_live[__effect0_i].key.offset !== __effect0_k.key.offset)) || __effect0_live[__effect0_i].n !== __effect0_k.n) {
           __effect0_key = __effect0_k;
-          __effect0_mount();
+          (async () => {
+            await __effect0_mount();
+          })();
         }
       }
     }
@@ -7081,11 +7085,15 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
       if (__effect1_i >= __effect1_live.length) {
         __effect1_key = __effect1_k;
-        __effect1_mount();
+        (async () => {
+          await __effect1_mount();
+        })();
       } else {
         if (__effect1_live[__effect1_i].key !== __effect1_k.key || __effect1_live[__effect1_i].n !== __effect1_k.n) {
           __effect1_key = __effect1_k;
-          __effect1_mount();
+          (async () => {
+            await __effect1_mount();
+          })();
         }
       }
     }
@@ -7830,4 +7838,4 @@ pass sha256:9399514650a1d527f72098f151dab5ef
 -- run/kotlin/android --
 pass sha256:b7d244bb1d6831a248a92d54c628529a
 -- run/none/html --
-pass sha256:0073b9cf5ec70d72f9be7400d22d9010
+pass sha256:c2929c0019f6678cf6d9e7d522ae8864

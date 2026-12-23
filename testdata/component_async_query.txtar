@@ -298,11 +298,15 @@ window.__sngl_boot = () => {
     for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
-        __effect0_mount();
+        (async () => {
+          await __effect0_mount();
+        })();
       } else {
         if (__effect0_live[__effect0_i].key !== __effect0_k.key || __effect0_live[__effect0_i].n !== __effect0_k.n) {
           __effect0_key = __effect0_k;
-          __effect0_mount();
+          (async () => {
+            await __effect0_mount();
+          })();
         }
       }
     }
@@ -357,11 +361,15 @@ window.__sngl_boot = () => {
     for (const [__effect2_i, __effect2_k] of __effect2_desired.entries()) {
       if (__effect2_i >= __effect2_live.length) {
         __effect2_key = __effect2_k;
-        __effect2_mount();
+        (async () => {
+          await __effect2_mount();
+        })();
       } else {
         if (__effect2_live[__effect2_i].key !== __effect2_k.key || __effect2_live[__effect2_i].n !== __effect2_k.n) {
           __effect2_key = __effect2_k;
-          __effect2_mount();
+          (async () => {
+            await __effect2_mount();
+          })();
         }
       }
     }
@@ -637,7 +645,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:2da1e12f3edeef1418ac6c69aefbf91c
+pass sha256:4b23269e9bd771fbf26df2fa9056e1f7
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
 sha256:71b5bbcb026f1f7ab8313dfe5fc2f3e6
 {

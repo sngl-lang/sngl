@@ -78,6 +78,7 @@ package main
 import (
 	snglcanvas "duckfam.us/sngl/pkg/go/canvas"
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
@@ -214,16 +215,23 @@ func (m *Model) __effect1_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen__inst0 != mine {
+						__async_got0 = true
 						return
 					}
-					m.frame = (m.frame + 1)
-					m.__n1Ctx = snglcanvas.New(40, 40)
-					m._canvasDraw0(m.__n1Ctx)
-					m.__n1.Image = m.__n1Ctx.Result()
-					m.__n1.Refresh()
+					func() {
+						m.frame = (m.frame + 1)
+						m.__n1Ctx = snglcanvas.New(40, 40)
+						m._canvasDraw0(m.__n1Ctx)
+						m.__n1.Image = m.__n1Ctx.Result()
+						m.__n1.Refresh()
+					}()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -597,6 +605,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:1f209ce0177d4bbfd35d28c4bbc5545b
+pass sha256:c05b58e651e97a95c78cd0e165fd8326
 -- run/none/html --
 pass sha256:e7adf0ea6452b395784dbaed407169d8

@@ -1,25 +1,13 @@
 import marks "sngl:internal/marks"
 
-// Runs f without waiting for it, on whatever the host gives for work that must
-// not block the caller: a goroutine in Go, a microtask in JavaScript, a
-// coroutine in Kotlin.
+// Runs f, and does not wait for it: the statement after goes on while f waits
+// for an answer.
 //
-// Answered on the language axis, because none of those is a property of the
-// surface being drawn on.
-//
-// Pair it with `do`. Whatever f touches, it touches from somewhere that does
-// not own the widgets, so a UI program that starts work and then writes state
-// has written a data race rather than a background task.
+// f runs as an event handler does. What it does before its first wait is done
+// by the time `start` returns, and whatever it does to the program's state,
+// before a wait or after one, is done on the thread the target draws on.
 #[marks.intrinsic("async.start")]
 func start(f func())
-
-// Runs f back on the thread the target draws on.
-//
-// Answered on the platform axis, because there is no such thread in general
-// and no two toolkits reach theirs the same way: fyne queues onto the driver,
-// gtk4 onto a GLib idle tick.
-#[marks.intrinsic("async.do")]
-func do(f func())
 
 // A span of time requests belong to. A request handed one stops when it ends,
 // and answers a `Failure` of kind `cancelled`: what to do with that is the

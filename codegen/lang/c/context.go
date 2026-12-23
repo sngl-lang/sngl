@@ -710,7 +710,7 @@ func (c *Context) Call(n *ir.Call) string {
 		return out
 	}
 	switch n.Func.In(c.Ctx.Pkg).Intrinsic {
-	case lower.AsyncStartIntrinsic, lower.AsyncDoIntrinsic:
+	case lower.AsyncSpawnIntrinsic, lower.AsyncDoIntrinsic:
 		// C has no thread of its own to start work on: the work runs on the
 		// loop's, once the turn that started it is done, on a stack of its
 		// own (sngl_work_start), and its `do` through what the platform's
@@ -720,7 +720,7 @@ func (c *Context) Call(n *ir.Call) string {
 		}
 		fn, ctx := c.Callback(ir.FuncOf(nil, ir.TypVoid).Sig, n.Args[0].Value)
 		post := "sngl_post"
-		if n.Func.In(c.Ctx.Pkg).Intrinsic == lower.AsyncStartIntrinsic {
+		if n.Func.In(c.Ctx.Pkg).Intrinsic == lower.AsyncSpawnIntrinsic {
 			post = "sngl_work_start"
 			c.file.works = true
 		}

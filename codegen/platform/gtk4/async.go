@@ -7,7 +7,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// A Go program's `async.do` posts its closure to the main loop through the
+// A Go program's post hands its closure to the main loop through the
 // runtime's sngl_post (snglPost, shimFile), as C's does itself: GTK owns its widgets from the
 // loop's thread, and the goroutine the work ran on is another.
 func init() {

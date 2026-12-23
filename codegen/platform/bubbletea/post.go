@@ -9,7 +9,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// Bubble Tea lets nothing outside Update touch the Model, so async.do is a
+// Bubble Tea lets nothing outside Update touch the Model, so a post is a
 // message: the closure goes into a channel the program listens on with a
 // tea.Cmd, and Update runs it when it arrives. The closure carries the Model
 // it writes -- the one the event loop owns, never the snapshot work off the
@@ -53,7 +53,7 @@ func init() {
 }
 
 // usesPosts reports whether anything in the lowered program posts back to
-// the loop -- a program's own async.do, or the tail passAsyncOffload moved
+// the loop -- the tail passAsyncOffload moved
 // after a blocking call -- or a test waits, which runs what was posted
 // whether or not anything can be. A catch block in spawned work posts its
 // handler, which only If.Catch reaches.
@@ -89,7 +89,7 @@ func usesPosts(pkg *ir.Package) bool {
 func emitPostDecls(b *strings.Builder, confirms bool) {
 	b.WriteString(`
 // ` + postsVar + ` holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
+// it, each carrying the Model it writes.
 var ` + postsVar + ` = make(chan func(), 64)
 `)
 	if confirms {

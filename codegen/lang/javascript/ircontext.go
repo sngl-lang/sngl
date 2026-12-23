@@ -283,7 +283,13 @@ func (jc *JsIRContext) CallStmtLines(n *ir.CallStmt) []string {
 			return []string{line}
 		}
 	}
-	return []string{jc.EvalExpr(n.Call)}
+	line := jc.EvalExpr(n.Call)
+	if strings.HasPrefix(line, "(") || strings.HasPrefix(line, "[") {
+		// A line opening with either continues the one before it where that
+		// one ends in no semicolon.
+		line = ";" + line
+	}
+	return []string{line}
 }
 
 // raiseFailure turns a bubbling `fails` native's exception into a raise, so the
@@ -820,7 +826,7 @@ func (jc *JsIRContext) evalCall(n *ir.Call) string {
 		args := jc.evalCallArgs(n.Args)
 		codegen.RequireIntrinsicFallback(jc.Ctx.Pkg, langJS, n)
 		call := fname + "(" + strings.Join(args, ", ") + ")"
-		if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+		if n.Func.In(jc.Ctx.Pkg).IsAsync {
 			call = "await " + call
 		}
 		return call
@@ -870,7 +876,7 @@ func (jc *JsIRContext) evalNativeCall(n *ir.Call) string {
 	default:
 		call = name + "(" + strings.Join(args, ", ") + ")"
 	}
-	if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+	if n.Func.In(jc.Ctx.Pkg).IsAsync {
 		call = "await " + call
 	}
 	return call
@@ -898,9 +904,6 @@ func (jc *JsIRContext) evalFuncvarCall(n *ir.Call) string {
 	args := jc.evalCallArgs(n.Args)
 	call := calleeJS + "(" + strings.Join(args, ", ") + ")"
 
-	if n.Detached {
-		return call
-	}
 	if ir.CallsAsyncValue(n) {
 		return "await " + call
 	}
@@ -975,7 +978,7 @@ func (jc *JsIRContext) evalQualifiedCall(n *ir.Call) (string, bool) {
 	// A native import JavaScript does not call here: named through its alias.
 	codegen.RequireIntrinsicFallback(jc.Ctx.Pkg, langJS, n)
 	call := qualName + "(" + strings.Join(args, ", ") + ")"
-	if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+	if n.Func.In(jc.Ctx.Pkg).IsAsync {
 		call = "await " + call
 	}
 	return call, true
@@ -1022,7 +1025,7 @@ func (jc *JsIRContext) evalNamespaceCall(n *ir.Call) string {
 		} else {
 			call = receiver + "." + fname + "(" + strings.Join(args, ", ") + ")"
 		}
-		if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+		if n.Func.In(jc.Ctx.Pkg).IsAsync {
 			call = "await " + call
 		}
 		return call
@@ -1075,7 +1078,7 @@ func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
 	if jc.Ctx != nil && jc.Ctx.ClosureMethods && jc.Ctx.Component != nil &&
 		slices.Contains(jc.Ctx.Component.Funcs, n.Func.In(jc.Ctx.Pkg)) && len(args) > 0 {
 		call := method + "(" + strings.Join(args[1:], ", ") + ")"
-		if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+		if n.Func.In(jc.Ctx.Pkg).IsAsync {
 			call = "await " + call
 		}
 		return call
@@ -1105,7 +1108,7 @@ func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
 	if jc.Ctx != nil {
 		if _, ok := codegen.OwnerMethod(jc.Ctx.Pkg, receiverName, method); ok {
 			call := receiverName + "_" + method + "(" + strings.Join(args, ", ") + ")"
-			if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+			if n.Func.In(jc.Ctx.Pkg).IsAsync {
 				call = "await " + call
 			}
 			return call

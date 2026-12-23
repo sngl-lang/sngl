@@ -1410,16 +1410,16 @@ const component time.timer[platform](interval, enabled, tick) {
                     for {
                         go.select([
                             go.recv(ticker.C, func(at time.datetime) {
-                                async.do(func() {
-                                    // A post queued before an unmount runs
-                                    // after it. `gen` is what it finds:
-                                    // without it a stale tick writes state
-                                    // the unmount has finished with.
-                                    if gen != mine {
-                                        return
-                                    }
-                                    tick()
-                                })
+                                // A tick taken before an unmount may run
+                                // after it. `gen` is what it finds: without
+                                // it a stale tick writes state the unmount
+                                // has finished with.
+                                if gen != mine {
+                                    return
+                                }
+                                // Started, so a tick that waits does not
+                                // hold the next.
+                                async.start(tick)
                             }),
                             go.recv(stopped, func(b bool) {
                                 return

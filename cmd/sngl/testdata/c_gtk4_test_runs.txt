@@ -149,8 +149,7 @@ env SNGL_UPDATE_SNAPSHOTS=
 sngl test --platform=gtk4 snap.sngl
 stdout 'ok +2 tests, 0 failures'
 
-# async.do runs its work on the loop, after the turn that posted it, through
-# the sngl_post the runtime defines as a GLib idle.
+# async.start runs what it is handed, and what that writes shows.
 
 sngl test --target cgtk4 async.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -1170,7 +1169,7 @@ component main ui.node {
     ui.vbox {
         ui.button #go(text="go", @click {
             var n = 6 * 7
-            async.do(func() {
+            async.start(func() {
                 got = n
             })
             log = "posted"

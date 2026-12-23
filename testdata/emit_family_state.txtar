@@ -60,6 +60,7 @@ struct Scanner {}
 func newScanner(f File) Scanner
 
 #[go.native("bufio", "bufio.Scanner.Scan", method)]
+#[go.async]
 func Scanner.scan() bool
 
 #[go.native("bufio", "bufio.Scanner.Text", method)]
@@ -88,17 +89,13 @@ func readClicks(members func() list[Entry]) {
     var in = newScanner(stdin)
     for in.scan() {
         var fields = in.text().trim().split(" ")
-        async.do(func() {
-            var ms = members()
-            var i = int.parse(fields[0]).or(-1)
-            if i < ms.length {
-                ms[i].click(int.parse(fields[1]).or(0))
-            }
-        })
+        var ms = members()
+        var i = int.parse(fields[0]).or(-1)
+        if i < ms.length {
+            ms[i].click(int.parse(fields[1]).or(0))
+        }
     }
-    async.do(func() {
-        exit(0)
-    })
+    exit(0)
 }
 
 component block[go.language] {
@@ -145,6 +142,7 @@ package main
 import (
 	"bufio"
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"duckfam.us/sngl/pkg/go/snglopt"
 	"duckfam.us/sngl/pkg/go/snglparse"
 	"fmt"
@@ -233,19 +231,30 @@ func Encode(members []Entry) string {
 
 func ReadClicks(members func() []Entry) {
 	in := bufio.NewScanner(os.Stdin)
-	for in.Scan() {
-		fields := strings.Split(strings.TrimSpace(in.Text()), " ")
-		__snglDo(func() {
-			ms := slices.Clone(members())
-			var i int = snglopt.Or(snglparse.Int(fields[0], 10), -1)
-			if i < len(ms) {
-				ms[i].Click(snglopt.Or(snglparse.Int(fields[1], 10), 0))
+	go func() {
+		for {
+			__async_got0 := in.Scan()
+			__async_got1 := false
+			snglasync.Run(__snglDo, func() {
+				if !__async_got0 {
+					__async_got1 = true
+					return
+				}
+				fields := strings.Split(strings.TrimSpace(in.Text()), " ")
+				ms := slices.Clone(members())
+				var i int = snglopt.Or(snglparse.Int(fields[0], 10), -1)
+				if i < len(ms) {
+					ms[i].Click(snglopt.Or(snglparse.Int(fields[1], 10), 0))
+				}
+			})
+			if __async_got1 {
+				break
 			}
+		}
+		__snglDo(func() {
+			os.Exit(0)
 		})
-	}
-	__snglDo(func() {
-		os.Exit(0)
-	})
+	}()
 }
 
 func (m *Model) __bar_members() []Entry {
@@ -274,9 +283,7 @@ func (m *Model) __bar_members() []Entry {
 
 func (m *Model) __effect0_mount() {
 	fmt.Print("start\n")
-	go func() {
-		ReadClicks(m.__bar_members)
-	}()
+	ReadClicks(m.__bar_members)
 }
 
 func (m *Model) __effect0_down() {
@@ -410,6 +417,7 @@ package main
 import (
 	"bufio"
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"duckfam.us/sngl/pkg/go/snglopt"
 	"duckfam.us/sngl/pkg/go/snglparse"
 	"fmt"
@@ -643,19 +651,30 @@ func Encode(members []Entry) string {
 
 func ReadClicks(members func() []Entry) {
 	in := bufio.NewScanner(os.Stdin)
-	for in.Scan() {
-		fields := strings.Split(strings.TrimSpace(in.Text()), " ")
-		snglPost(func() {
-			ms := slices.Clone(members())
-			var i int = snglopt.Or(snglparse.Int(fields[0], 10), -1)
-			if i < len(ms) {
-				ms[i].Click(snglopt.Or(snglparse.Int(fields[1], 10), 0))
+	go func() {
+		for {
+			__async_got0 := in.Scan()
+			__async_got1 := false
+			snglasync.Run(snglPost, func() {
+				if !__async_got0 {
+					__async_got1 = true
+					return
+				}
+				fields := strings.Split(strings.TrimSpace(in.Text()), " ")
+				ms := slices.Clone(members())
+				var i int = snglopt.Or(snglparse.Int(fields[0], 10), -1)
+				if i < len(ms) {
+					ms[i].Click(snglopt.Or(snglparse.Int(fields[1], 10), 0))
+				}
+			})
+			if __async_got1 {
+				break
 			}
+		}
+		snglPost(func() {
+			os.Exit(0)
 		})
-	}
-	snglPost(func() {
-		os.Exit(0)
-	})
+	}()
 }
 
 func __bar_members() []Entry {
@@ -3358,9 +3377,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 
 func __effect0_mount() {
 	fmt.Print("start\n")
-	go func() {
-		ReadClicks(__bar_members)
-	}()
+	ReadClicks(__bar_members)
 }
 
 func __effect0_down() {
@@ -3568,6 +3585,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:3cf054ff0a86d77c356360baba6dfa04
+pass sha256:f9766190860098ead2d07a593aaccb33
 -- run/go/gtk4 --
-pass sha256:713971effe4e27963050e3bdbe116f02
+pass sha256:24d78fc605b7276c1684e680cdaf4aec

@@ -86,9 +86,8 @@ var passes = []pass{
 	passViewForElse,
 	passBoundaryFailed,
 	passUnit,
-	// Before passAsyncOffload, which synthesizes calls to the two ids this
-	// reads, and before anything rewrites a body out from under a position.
-	passAsyncCapable,
+	// Before anything reads what a literal calls.
+	passStartedValues,
 	passAsyncReactive,
 	passOwnedState,
 	passComputed,
@@ -178,6 +177,8 @@ var passes = []pass{
 	// and all. Before the three always-on passes below, which reach a lambda
 	// body and so still see inside the two closures it leaves.
 	passAsyncOffload,
+	// After AsyncOffload, which splits what is started at its first wait.
+	passAsyncStart,
 	// After AsyncOffload, which starts the work whose writes it posts.
 	passOffLoopWrites,
 	passIndexedIter,
