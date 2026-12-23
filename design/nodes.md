@@ -1136,8 +1136,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`markManifestElement`, `Component.ManifestTag`), whose every prop is a
   const string, bool or int; `ir.NoteReachedMarks` reads them off each
   instance as it reads a library's (`ManifestElement`, a declaration written
-  in another being its child and not an entry of its own), a prop handed down
-  sets `UnreadManifest` and a child that is no declaration
+  in another being its child and not an entry of its own), a prop no const
+  reader reads sets `UnreadManifest` and a child that is no declaration
   `UnheldManifestChild`, each for the build to decline saying which, and passInlinePure drops the node.
   A child that is a *wrapper* -- a component of no tag whose body is one node
   or more, each of a declaration or of another wrapper (`manifestWrapper`) --
@@ -1148,16 +1148,18 @@ declaration itself. Two things about the name that are easy to get wrong:
   prop to that value, through every wrapper between; a bool prop the
   wrapper's node did not write is unset, as one a declaration does not write
   is (no filter child nor `<meta-data>` has a bool column, so nothing reaches
-  that case yet). The wrapper's node is `nested`, and the walk does not go
-  into its component there (nor mark it seen), so the same wrapper rendered
-  outside any declaration is still walked where it is, its props unbound:
-  binding per instance is only possible where the walk descends from the
-  node, which inside a declaration it does (M11). The nodes of a wrapper's
-  body are never `nested`: the body is every instance's, and marking them
-  from one inside a declaration dropped the entries of one outside, or not,
-  by which was written first (`key_held_first.sngl`, `key_loose_first.sngl`,
-  `boot_held_first.sngl`, `boot_loose_first.sngl`). An intent filter a
-  wrapper walked there holds is declined as one written outside any
+  that case yet). The declarations are read
+  in a walk of their own (`manifestReach.visit`), made only where one is
+  reached, which goes into a component once per *instance*, under the props
+  its node binds, and stops at a declaration, whose children are its own. So
+  a component handing a prop to a declaration declares an entry for each of
+  its nodes (`handed.sngl`), and what a caller writes in its slot is read
+  under the caller's props. `reaches` skips a component holding no
+  declaration, so the walk costs what declares and no more. It was one walk
+  of each component, once, with its props unbound: a prop handed down was
+  declined, and which of a wrapper's two renders was walked hung on
+  bookkeeping of the nodes inside declarations. An intent filter a
+  wrapper holds outside any is declined as one written outside any
   declaration: `manifestElements` checks the shape of what was reached ahead
   of `UnreadManifest`, so the decline names where the filter stands rather
   than the props it leaves unbound. A component of no body

@@ -27,8 +27,15 @@ stderr '<service android:name="x.S">: exported is "false" declared by #\[android
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c loose.sngl
 stderr 'loose.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
 
-# A prop handed down is no constant where the node is written.
-! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c handed.sngl
+# A component's props are what its node gives them, wherever the declaration
+# reading one stands in it: rendered twice, it declares an entry for each, a
+# declaration in its caller's slot reads the caller's props, and a bool its
+# node leaves out says nothing of a library's.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=h handed.sngl
+cmp h/app/src/main/AndroidManifest.xml want_handed.xml
+
+# What the build cannot read where the node is written is declined.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c computed.sngl
 stderr 'a manifest declaration''s props are constants the build reads where the node is written; write them out, or name a const that does'
 
 # What a declaration holds is other declarations, and nothing that is shown:
@@ -150,12 +157,37 @@ ui.app {
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
-const component brings(who const string) ui.node {
-    manifest.receiver(name=who)
+const component brings(who const string, guard const string = "") ui.node {
+    manifest.receiver(name=who, permission=guard)
+}
+
+const component around(who const string, children ...component ui.node) ui.node {
+    brings(who="{who}.Around")
+    children
+}
+
+const component both(who const string) ui.node {
+    around(who="x.In") {
+        manifest.receiver(name=who)
+    }
 }
 
 ui.app {
     brings(who="x.R")
+    brings(who="x.S", guard="x.P")
+    both(who="x.Caller")
+    ui.text(value="x")
+}
+-- computed.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const func named(n int) string {
+    return n > 1 ? "x.Many" : "x.One"
+}
+
+ui.app {
+    manifest.receiver(name=named(2))
     ui.text(value="x")
 }
 -- shown.sngl --
@@ -625,5 +657,41 @@ ui.app {
             </intent-filter>
         </receiver>
         <meta-data android:name="k" android:value="v" />
+    </application>
+</manifest>
+-- want_handed.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="x.Caller"
+            android:exported="false" />
+        <receiver
+            android:name="x.In.Around"
+            android:exported="false" />
+        <receiver
+            android:name="x.R"
+            android:exported="false" />
+        <receiver
+            android:name="x.S"
+            android:exported="false"
+            android:permission="x.P" />
     </application>
 </manifest>

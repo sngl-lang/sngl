@@ -80,7 +80,7 @@ A hand-written `android.activity` writes `android.launcher()` itself. `ui.app`, 
 
 Each is fixtures first, then code, then `design/` and the spec.
 
-- [ ] 1. A wrapper's props reach a manifest node that stands outside any declaration (`handed.sngl` in `android_manifest_nodes.txt` declines today).
+- [X] 1. A wrapper's props reach a manifest node that stands outside any declaration (`handed.sngl` in `android_manifest_nodes.txt`).
 - [ ] 2. A `for` over a const list feeds a const prop; a const map is a constant.
 - [ ] 3. A service's and an application's body may hold nodes that draw nothing.
 - [ ] 4. `manifest.self`; the nearest class. First fixture: a service inside an activity's window.

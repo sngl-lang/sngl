@@ -177,9 +177,9 @@ func NoteReachedMarks(pkg *Package) {
 			}
 		}
 	}
-	// The manifest declarations a walk reads, and the ones written in
-	// another (nested).
-	mr := manifestReach{pkg: pkg}
+	// Whether a node reached is a manifest declaration, which are then read an
+	// instance at a time.
+	declares := false
 	visit = func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
@@ -229,15 +229,8 @@ func NoteReachedMarks(pkg *Package) {
 					pkg.Reached.Libraries = append(pkg.Reached.Libraries, lib)
 				}
 			}
-			if c.ManifestTag != "" && !mr.nested[x] {
-				e := mr.element(x, c, nil, nil)
-				if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
-					pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
-				}
-			}
-			// A wrapper in a declaration was read there, its props bound;
-			// rendered elsewhere, it is walked there.
-			if !seen[c] && !(mr.nested[x] && c.ManifestTag == "") {
+			declares = declares || c.ManifestTag != ""
+			if !seen[c] {
 				seen[c] = true
 				note(&c.DeclInfo)
 				// A service component is its own manifest entry, where it is
@@ -256,30 +249,99 @@ func NoteReachedMarks(pkg *Package) {
 		}
 		return nil
 	}
-	_ = Walk(pkg.Body, visit)
-	if root := pkg.RootDecl(); root != nil {
-		_ = Walk(root.Stmts, visit)
+	from := func(visit func(Node) error) {
+		_ = Walk(pkg.Body, visit)
+		if root := pkg.RootDecl(); root != nil {
+			_ = Walk(root.Stmts, visit)
+		}
+		for _, v := range pkg.Vars {
+			_ = Walk(v.Init, visit)
+		}
 	}
-	for _, v := range pkg.Vars {
-		_ = Walk(v.Init, visit)
+	from(visit)
+	if declares {
+		mr := manifestReach{pkg: pkg, holds: map[*Component]bool{}, called: map[*Func]bool{}}
+		from(mr.visit(nil))
 	}
 }
 
-// manifestReach reads the manifest declarations of a walk.
+// manifestReach reads the manifest declarations a program reaches, once per
+// instance of the component each is written in: a component's props are what
+// the node rendering it gives them, so one rendered twice may declare two
+// entries.
 type manifestReach struct {
 	pkg *Package
-	// nested are the nodes written in a declaration: each is its parent's,
-	// and not an entry of its own when the walk comes to it. A node of a
-	// wrapper's body is not among them: the body is every instance's, and
-	// one rendered outside any declaration is walked there. Made at the
-	// first, as most programs write none.
-	nested map[*NodeInst]bool
+	// holds memoizes reaches; a component being asked about is there as
+	// false, which ends a cycle.
+	holds map[*Component]bool
+	// called are the funcs walked: a call binds nothing a declaration reads.
+	called map[*Func]bool
+}
+
+// visit is the callback of a walk of statements whose props in binds. A
+// declaration holds its children, so the walk does not descend into one; a
+// component is walked under what its node binds; and what a caller writes in
+// a component's slot is the caller's, read under in.
+func (mr *manifestReach) visit(in *manifestScope) func(Node) error {
+	pkg := mr.pkg
+	var visit func(n Node) error
+	visit = func(n Node) error {
+		switch x := n.(type) {
+		case *Call:
+			if fn := x.Func.In(pkg); fn != nil && !mr.called[fn] {
+				mr.called[fn] = true
+				return Walk(fn.Block, mr.visit(nil))
+			}
+		case *NodeInst:
+			c := x.Component.In(pkg)
+			switch {
+			case c == nil:
+			case c.ManifestTag != "":
+				e := mr.element(x, c, nil, in)
+				if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
+					pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
+				}
+				return SkipDir
+			case !in.expanding(c) && mr.reaches(c):
+				return Walk(c.Stmts, mr.visit(in.bind(pkg, x, c)))
+			}
+		}
+		return nil
+	}
+	return visit
+}
+
+// reaches reports whether c's body reaches a manifest declaration, through
+// the components it renders and the funcs it calls.
+func (mr *manifestReach) reaches(c *Component) bool {
+	if held, ok := mr.holds[c]; ok {
+		return held
+	}
+	mr.holds[c] = false
+	called := map[*Func]bool{}
+	var visit func(n Node) error
+	visit = func(n Node) error {
+		switch x := n.(type) {
+		case *Call:
+			if fn := x.Func.In(mr.pkg); fn != nil && !called[fn] {
+				called[fn] = true
+				return Walk(fn.Block, visit)
+			}
+		case *NodeInst:
+			if cc := x.Component.In(mr.pkg); cc != nil && (cc.ManifestTag != "" || mr.reaches(cc)) {
+				mr.holds[c] = true
+				return SkipAll
+			}
+		}
+		return nil
+	}
+	_ = Walk(c.Stmts, visit)
+	return mr.holds[c]
 }
 
 // held appends to e the declarations of the nodes in stmts, read under in:
-// a declaration's own children where own, which are nested, or a wrapper's
-// body, which is not.
-func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScope, own bool) {
+// a declaration's own children, or the body of a wrapper among them.
+func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScope) {
 	pkg := mr.pkg
 	for _, s := range stmts {
 		child, ok := s.(*NodeInst)
@@ -292,26 +354,12 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 			e.Children = append(e.Children, mr.element(child, cc, e, in))
 		case cc != nil && !in.expanding(cc) && manifestWrapper(pkg, cc, nil):
 			// What the wrapper holds is e's, its props what child gives them.
-			bound := make(map[*Param]boundProp, len(cc.Props))
-			for p := range cc.ValueProps() {
-				if p.Sym != nil {
-					bound[p.Sym] = boundProp{value: child.PropValue(p), written: propWritten(child, p.Name)}
-				}
-			}
-			mr.held(e, cc.Stmts, &manifestScope{wrapper: cc, bound: bound, outer: in}, false)
+			mr.held(e, cc.Stmts, in.bind(pkg, child, cc))
 		default:
 			// A wrapper already being read, written in itself, is a cycle:
 			// no manifest holds it.
 			pkg.Reached.UnheldManifestChild = true
-			continue
 		}
-		if !own {
-			continue
-		}
-		if mr.nested == nil {
-			mr.nested = map[*NodeInst]bool{}
-		}
-		mr.nested[child] = true
 	}
 }
 
@@ -364,7 +412,7 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 			e.Attrs = append(e.Attrs, ManifestAttr{Name: p.Name, Value: value})
 		}
 	}
-	mr.held(&e, x.Children, in, true)
+	mr.held(&e, x.Children, in)
 	return e
 }
 
@@ -393,14 +441,27 @@ func propWritten(x *NodeInst, name string) bool {
 	return false
 }
 
-// manifestScope binds the props of a wrapper a manifest declaration is
-// written in to what the wrapper's node gives them, within the wrappers it
-// is itself written in (outer). nil is outside any wrapper.
+// manifestScope binds the props of a component a manifest declaration is
+// written in, a wrapper of one or any other, to what the component's node
+// gives them, within the components that node is itself written in (outer).
+// nil is outside any.
 type manifestScope struct {
 	// wrapper is the component whose props are bound.
 	wrapper *Component
 	bound   map[*Param]boundProp
 	outer   *manifestScope
+}
+
+// bind is the scope c's body is read in where x, a node of c read under in,
+// renders it.
+func (in *manifestScope) bind(pkg *Package, x *NodeInst, c *Component) *manifestScope {
+	bound := make(map[*Param]boundProp, len(c.Props))
+	for p := range c.ValueProps() {
+		if p.Sym != nil {
+			bound[p.Sym] = boundProp{value: x.PropValue(p), written: propWritten(x, p.Name)}
+		}
+	}
+	return &manifestScope{wrapper: c, bound: bound, outer: in}
 }
 
 // expanding reports whether c is a wrapper being read, in or around in: a
