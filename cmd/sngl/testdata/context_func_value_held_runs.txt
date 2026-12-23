@@ -4,8 +4,9 @@
 # them, and its own provider's value where another provider stands over the call.
 # The C targets read what the context held when the value was made.
 #
-# changes.sngl changes the provider's value after the function is made. The
-# interpreter is left out: a value there keeps what the context held.
+# changes.sngl changes the provider's value after the function is made.
+# made.sngl makes one in each place: a handler's reads the value as it is, one
+# made in a called function keeps what the call was given.
 
 sngl test --platform=none app.sngl
 stdout '^ok +3 tests, 0 failures$'
@@ -34,6 +35,9 @@ stdout '^ok +3 tests, 0 failures$'
 sngl test --platform=android app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
+sngl test --platform=none changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
 sngl test --platform=html changes.sngl
 stdout '^ok +2 tests, 0 failures$'
 
@@ -57,6 +61,24 @@ stdout '^ok +2 tests, 0 failures$'
 
 sngl test --platform=android changes.sngl
 stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=none made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=html made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=bubbletea made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=fyne made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --target cgtk4 made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=android made.sngl
+stdout '^ok +5 tests, 0 failures$'
 
 -- app.sngl --
 import dialog "sngl:dialog"
@@ -364,6 +386,119 @@ c.main #cwin32 {
         }
     }
 }
+-- made.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component var tone = "plain"
+
+component speaker(said ref[string] = "") ui.node {
+    var inner = "in"
+
+    func show() {
+        *said = tone
+    }
+
+    func idle() {}
+
+    var held = show
+    var late = idle
+    var lit = idle
+
+    func take() {
+        late = show
+        lit = func() { *said = tone }
+    }
+
+    ui.button #direct(text="d", @click { show() })
+    ui.button #byVar(text="v", @click { held() })
+    ui.button #inHandler(text="h", @click {
+        late = show
+        lit = func() { *said = tone }
+    })
+    ui.button #inFunc(text="f", @click { take() })
+    ui.button #byLate(text="l", @click { late() })
+    ui.button #byLit(text="w", @click { lit() })
+    tone(inner) {
+        ui.button #underDirect(text="ud", @click { show() })
+        ui.button #underTake(text="ut", @click { late = show })
+    }
+    ui.button #flip(text="x", @click { inner = "out" })
+}
+
+component page ui.node {
+    var said = ""
+    var mode = "calm"
+    tone(mode) {
+        speaker #one(said=&said)
+    }
+    ui.button #loud(text="loud", @click { mode = "loud" })
+}
+
+func testInit(t test.Test, c page) {
+    c.mode = "loud"
+    c.one.direct.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byVar.click()
+    t.assert(c.said == "loud")
+    c.mode = "soft"
+    c.one.byVar.click()
+    t.assert(c.said == "soft")
+}
+
+func testMadeInHandler(t test.Test, c page) {
+    c.one.inHandler.click()
+    c.loud.click()
+    c.one.byLate.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byLit.click()
+    t.assert(c.said == "loud")
+}
+
+func testMadeInFunc(t test.Test, c page) {
+    c.one.inFunc.click()
+    c.loud.click()
+    c.one.byLate.click()
+    t.assert(c.said == "calm")
+    c.said = ""
+    c.one.byLit.click()
+    t.assert(c.said == "calm")
+}
+
+func testMadeUnderOwnProvider(t test.Test, c page) {
+    c.one.underTake.click()
+    c.one.byLate.click()
+    t.assert(c.said == "in")
+    c.one.flip.click()
+    c.one.underDirect.click()
+    t.assert(c.said == "out")
+    c.said = ""
+    c.one.byLate.click()
+    t.assert(c.said == "out")
+}
+
+func testInATest(t test.Test) {
+    t.setContext(tone, "a")
+    var f = func() => tone
+    t.setContext(tone, "b")
+    t.assert(f() == "a")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
 -- testrun/android/kotlin/app.sngl/both/1 --
 sha256:03cbb677e99988ae6308c107cb3206c9
 {
@@ -392,6 +527,38 @@ sha256:49cd9b0bf662da7f723b319a508c1851
     },
     {
       "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/made.sngl/_/1 --
+sha256:53d071b207307aac71f1a213e7ae2609
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/made.sngl/page/1 --
+sha256:99e6899d1cb96c1c5b311dd646be87f7
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
       "Passed": true
     }
   ]
@@ -428,6 +595,38 @@ sha256:84af02284c06149d07bf698c317baefa
     }
   ]
 }
+-- testrun/bubbletea/go/made.sngl/_/1 --
+sha256:bbbae092246c552c7f29b3f049520e03
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/made.sngl/page/1 --
+sha256:21c0f07b2638b9c0b7c2ea0c29469fd0
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/app.sngl/both/1 --
 sha256:ad683b7c99eb1db9c9651af7696db9f4
 {
@@ -460,6 +659,38 @@ sha256:7ea75bd2c790a5abef033c89057640bd
     }
   ]
 }
+-- testrun/fyne/go/made.sngl/_/1 --
+sha256:6e3f8d3c6fd6ff598d21ab716a1de79c
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/made.sngl/page/1 --
+sha256:18ecc91a45a0f1396d107b027bec5b2c
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/c/app.sngl/both/1 --
 sha256:c2bf06ee32009dd19ae6847f9766f0ce
 {
@@ -488,6 +719,38 @@ sha256:fe501260d509d01e42560cf6b265d10c
     },
     {
       "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/made.sngl/_/1 --
+sha256:4cba660c3a89bb6f4e9fa7b155a4ad0a
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/made.sngl/page/1 --
+sha256:81fd863b33667e4e1fa277019a264832
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
       "Passed": true
     }
   ]
@@ -552,6 +815,38 @@ sha256:e68cfd2f086a4d1cacbc676e9863c581
     },
     {
       "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/made.sngl/_/1 --
+sha256:e110e6383bab5d1d8acec562b032b90d
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/made.sngl/page/1 --
+sha256:45eab40da858666853a85b898cbfbeff
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
       "Passed": true
     }
   ]

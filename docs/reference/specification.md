@@ -2934,6 +2934,10 @@ compile-time context has no run-time value, so `t.setContext` cannot set one.
 A context may not be assigned, and may not be captured into a `var`, which
 would freeze the value and miss later changes; read it where it is used.
 
+A function kept as a value reads a context from the providers over the place it
+was made, wherever it is called, and reads what they provide at the call. One
+made inside a function that was called keeps the value that call was given.
+
 ### Timers
 
 `time.timer` (from `sngl:time`) fires its `@tick` handler every `interval`

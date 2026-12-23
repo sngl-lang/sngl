@@ -1,0 +1,43 @@
+import test "sngl:test"
+import ui "sngl:ui"
+
+component var tone = "plain"
+
+component holder ui.node {
+    var said = ""
+
+    func show() {
+        said = tone
+    }
+
+    var held = show
+
+    tone("{tone}!") {
+        var mine = func() { said = tone }
+        ui.button #own(text="o", @click { mine() })
+        for var i = [1, 2] {
+            var kept = func() { said = tone }
+            ui.button #each(text="{i}", @click { kept() })
+        }
+    }
+    ui.button #go(text="g", @click { held() })
+}
+
+func testSetTwice(t test.Test, c holder) {
+    t.setContext(tone, "a")
+    c.go.click()
+    t.assert(c.said == "a")
+    c.own.click()
+    t.assert(c.said == "a!")
+    t.setContext(tone, "b")
+    c.go.click()
+    t.assert(c.said == "b")
+    c.own.click()
+    t.assert(c.said == "b!")
+    c.each[1].click()
+    t.assert(c.said == "b!")
+}
+
+ui.app {
+    holder
+}

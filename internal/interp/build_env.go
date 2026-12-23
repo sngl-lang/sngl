@@ -154,12 +154,7 @@ func newPackageEnv(pkg *ir.Package, language string) *Env {
 			if ctx.Default != nil {
 				v, err := env.Eval(ctx.Default)
 				if err == nil {
-					env.ContextVals[ctx] = v
-					if ctx.Name == "locale" {
-						if s, ok := v.(string); ok {
-							env.Locale = s
-						}
-					}
+					env.SetContext(ctx, v)
 				}
 			}
 		}

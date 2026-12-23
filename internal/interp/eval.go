@@ -24,10 +24,12 @@ const maxCallDepth = 100
 type LambdaValue struct {
 	fn  *ir.Func
 	env *Env
-	// ctx is the provided values where the function value was made, which its
-	// body reads wherever it is later called -- the answer passContext gives,
-	// since a call through a value cannot know what to pass.
-	ctx map[*ir.Context]any
+	// ctx is the provided values where the function value was made, whose
+	// providers its body reads wherever it is later called (liveContext) --
+	// the answer passContext gives, since a call through a value cannot know
+	// what to pass.
+	ctx    map[*ir.Context]any
+	ctxGen int
 	// site is the function whose code the body is, for the build host to ask
 	// a host call in it of: the function a lambda was written in, or a named
 	// function taken as a value. Nil is the root's code.
@@ -39,12 +41,14 @@ type LambdaValue struct {
 
 // newLambda is a lambda written where env is running.
 func newLambda(fn *ir.Func, env *Env) *LambdaValue {
-	return &LambdaValue{fn: fn, env: env, ctx: capturedContext(env), site: env.runningFunc()}
+	ctx, gen := env.heldContext()
+	return &LambdaValue{fn: fn, env: env, ctx: ctx, ctxGen: gen, site: env.runningFunc()}
 }
 
 // funcValue is the named function fn taken as a value.
 func funcValue(fn *ir.Func, env *Env) *LambdaValue {
-	return &LambdaValue{fn: fn, env: env, ctx: capturedContext(env), site: fn}
+	ctx, gen := env.heldContext()
+	return &LambdaValue{fn: fn, env: env, ctx: ctx, ctxGen: gen, site: fn}
 }
 
 // call invokes the lambda with the given values.
@@ -89,7 +93,7 @@ func (lv *LambdaValue) Call(args []any) (any, error) {
 		}
 	}
 	defer child.enterFrame(lv.site)()
-	res, err := child.underContext(lv.ctx, func() (any, error) { return child.execBlockForResult(lv.fn.Block) })
+	res, err := child.underContext(liveContext(lv.ctx, lv.ctxGen), func() (any, error) { return child.execBlockForResult(lv.fn.Block) })
 	lv.env.RebindFrom(child)
 	if ended {
 		lv.env.writeBack()
@@ -131,7 +135,7 @@ func (lv *LambdaValue) CallWithEnv(env *Env, args []any) (any, error) {
 		}
 	}
 	defer env.enterFrame(lv.site)()
-	return env.underContext(lv.ctx, func() (any, error) { return env.execBlockForResult(lv.fn.Block) })
+	return env.underContext(liveContext(lv.ctx, lv.ctxGen), func() (any, error) { return env.execBlockForResult(lv.fn.Block) })
 }
 
 // nullResult is what calling null gives: the zero of its result type.
@@ -497,6 +501,7 @@ type Env struct {
 	// ContextVals holds runtime overrides for context values keyed by *ir.Context.
 	// Set by t.setContext(); read by Eval(*ir.ContextRead).
 	ContextVals map[*ir.Context]any
+	ctxEntry    *contextEntry
 	// childEnvs caches child component envs so state persists across
 	// ResolveElementRef calls and re-renders.
 	childEnvs map[childKey]*Env
@@ -790,6 +795,17 @@ func (env *Env) writeBack() {
 // If ctx is named "locale" its value is also applied to env.Locale for i18n
 // compat, until the i18n stack reads context throughout.
 func (env *Env) SetContext(ctx *ir.Context, val any) {
+	env.setContext(ctx, val)
+	src := contextSourceOf(env.ContextVals)
+	if src == nil {
+		src = &contextSource{entry: &contextEntry{vals: map[*ir.Context]any{}}}
+		env.ContextVals[contextOrigin] = src
+	}
+	src.entry.vals[ctx] = val
+	src.entry.gen++
+}
+
+func (env *Env) setContext(ctx *ir.Context, val any) {
 	if env.ContextVals == nil {
 		env.ContextVals = make(map[*ir.Context]any)
 	}
@@ -3547,8 +3563,16 @@ func (env *Env) pushContext(ctx *ir.Context, value ir.Expr) (func(), error) {
 	}
 	prev, had := env.ContextVals[ctx]
 	prevLocale := env.Locale
-	env.SetContext(ctx, v)
+	origin, sourced := env.ContextVals[contextOrigin]
+	outer := maps.Clone(env.ContextVals)
+	env.setContext(ctx, v)
+	env.provideContext(ctx, value, outer)
 	return func() {
+		if sourced {
+			env.ContextVals[contextOrigin] = origin
+		} else {
+			delete(env.ContextVals, contextOrigin)
+		}
 		if had {
 			env.ContextVals[ctx] = prev
 		} else {
@@ -3578,7 +3602,7 @@ func (env *Env) underContext(vals map[*ir.Context]any, fn func() (any, error)) (
 	prev, prevLocale := env.ContextVals, env.Locale
 	env.ContextVals = maps.Clone(prev)
 	for ctx, v := range vals {
-		env.SetContext(ctx, v)
+		env.setContext(ctx, v)
 	}
 	defer func() { env.ContextVals, env.Locale = prev, prevLocale }()
 	return fn()

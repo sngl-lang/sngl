@@ -1255,7 +1255,7 @@ parameters named afresh (`__ctxArgN`), since spliced into a component with a
 prop named like one the lambda read the prop for its argument
 (`cmd/sngl/testdata/context_func_value_param_runs.txt`) -- and a lambda's
 body is lowered where it is written. The interpreter agrees by capturing the
-provided values when a `LambdaValue` is made. Passing the invoker's values
+providers when a `LambdaValue` is made. Passing the invoker's values
 instead would need every function type to carry the contexts, which a host
 callback cannot supply. So **taking a function is reading what it reads**:
 `callsIn` counts an `ir.Ident` naming a function as an edge beside a call,
@@ -1270,9 +1270,11 @@ without lambdas has to keep that read: `passLambda` leaves a lambda reading a
 context, itself or through a function it calls (`readsContext`), for the target
 to lift, as it does one that emits. Lifted before `passContext`, its state held a
 copy, and a function in a list asked for `http.answer` after a test had set one
-answered from the default. The interpreter still keeps the value a context held
-when the function was made
-(`cmd/sngl/testdata/context_func_value_held_runs.txt`).
+answered from the default. The interpreter keeps with a scope's values where they came from
+(`contextSource`) and asks again at the call. One made in a called function
+keeps what the call was given, on every target
+(`cmd/sngl/testdata/context_func_value_held_runs.txt`,
+`testdata/context_held_func_reads_now.sngl`).
 
 **An effect handler with no statements is a function that returns**
 (`handlerFunc`): still declared, since `@update {}` decides which handler a

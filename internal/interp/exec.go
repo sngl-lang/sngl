@@ -132,7 +132,7 @@ type raiseFrame struct {
 func (env *Env) pushRaiseScope(h *ir.Func) func() {
 	prev, had := env.ContextVals[raiseScope]
 	frames, _ := prev.([]raiseFrame)
-	env.SetContext(raiseScope, append([]raiseFrame{{handler: h, env: env}}, frames...))
+	env.setContext(raiseScope, append([]raiseFrame{{handler: h, env: env}}, frames...))
 	return func() {
 		if had {
 			env.ContextVals[raiseScope] = prev
