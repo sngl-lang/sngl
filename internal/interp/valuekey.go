@@ -72,7 +72,7 @@ func AppendValueKey(b []byte, v any, pin func(any)) ([]byte, bool) {
 		pin(x.Table)
 		b = appendKeyString(fmt.Appendf(append(b, 'U'), "%p.", x.Table), x.Suffix)
 		for _, base := range slices.Sorted(maps.Keys(x.Amounts)) {
-			b = strconv.AppendFloat(appendKeyString(append(b, ','), base), x.Amounts[base], 'g', -1, 64)
+			b = fmt.Append(appendKeyString(append(b, ','), base), x.Amounts[base])
 		}
 		return append(b, ')'), true
 	}

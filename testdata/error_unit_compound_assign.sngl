@@ -1,0 +1,16 @@
+import "sngl:time"
+import ui "sngl:ui"
+
+unit storage { b int, kb = 1024b }
+
+func compound(d time.duration, s storage, f float) {
+    d += 1s
+    d *= 2
+    d *= f  // ERROR(check) "operator * not defined for duration and float: ms counts in int, so convert the float"
+    d += s  // ERROR(check) "operator + not defined for duration and storage"
+    d += 5  // ERROR(check) "operator + not defined for duration and int"
+    d /= 2s // ERROR(check) "cannot assign float to duration"
+}
+
+ui.app {
+}

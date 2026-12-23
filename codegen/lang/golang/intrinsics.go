@@ -78,7 +78,9 @@ func init() {
 	// drops the monotonic reading, which this is documented as not needing.
 	regImp("time.now", []string{"time"}, func(a []string) string { return "time.Now().UTC()" })
 	reg("datetime.add", func(a []string) string { return "(" + a[0] + ").Add(" + a[1] + ")" })
-	reg("time.between", func(a []string) string { return "(" + a[1] + ").Sub(" + a[0] + ")" })
+	regImp("time.between", []string{"time"}, func(a []string) string {
+		return "(" + a[1] + ").Sub(" + a[0] + ").Truncate(time.Millisecond)"
+	})
 
 	// --- float math --- (Math{Floor,Ceil,Round} return int)
 	regImp("float.floor", []string{"math"}, func(a []string) string { return "math.Floor(" + a[0] + ")" })

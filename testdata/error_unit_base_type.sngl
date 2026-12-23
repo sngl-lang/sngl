@@ -1,0 +1,27 @@
+import ui "sngl:ui"
+
+// A base counts in a number type, and a suffix with a factor in what its base
+// does.
+unit named { a string } // ERROR(check) "base a counts in a number type, not string"
+
+unit flagged { a bool } // ERROR(check) "base a counts in a number type, not bool"
+
+unit twice { a int, b int = 5a } // ERROR(check) "suffix b counts in what its base does, so it takes no type"
+
+// One of a suffix is a whole number of an int base, so a whole number of it
+// always converts.
+unit part { a int, b = 0.5a } // ERROR(check) "1b is not a whole number of a, which counts in int"
+
+unit parts { a int, b = 2.5a, c = 4b } // ERROR(check) "1b is not a whole number of a, which counts in int"
+
+unit fine { a int, b = 10a, c = 2.5b }
+
+unit loose { a float, b = 0.5a }
+
+// One of a suffix is a value of its base's type.
+unit tiny { a int8, b = 100a, c = 2b } // ERROR(check) "1c is more a than int8 holds"
+
+unit wide { w uint64, near = 9007199254740993w } // ERROR(check) "1near is a number of w past 2^53 that a float does not hold exactly"
+
+ui.app {
+}

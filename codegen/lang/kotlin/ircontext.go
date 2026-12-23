@@ -2,6 +2,7 @@ package kotlin
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -271,14 +272,22 @@ func (kc *KtIRContext) Literal(n *ir.Literal) string { return ktLiteral(kc.Ctx.P
 func (kc *KtIRContext) Ident(n *ir.Ident) string     { return kc.evalIdent(n) }
 
 func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := multiBaseUnitBinaryKt(kc.Ctx.Pkg, n, left, right); ok {
+	if out, ok := kc.multiBaseUnitBinary(n, left, right); ok {
 		return out
 	}
 	// unit / unit is the dimensionless float the two magnitudes divide to, and
-	// a duration is carried as a Long here -- so the bare `/` is Kotlin's
-	// integer division and yields a Long where a Double is declared.
+	// one counting in int divides as an integer where a Double is declared.
 	if ir.IsUnitRatio(n) {
 		return "(" + left + ".toDouble() / " + right + ".toDouble())"
+	}
+	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.ExprType()); ud != nil {
+		b := ud.Bases()[0]
+		if n.Op != ast.BinAdd && n.Op != ast.BinSub {
+			left, right = scalarKt(b, n.Left, left), scalarKt(b, n.Right, right)
+		}
+		if b.CountType().IsSized() {
+			n = b.Counted(n)
+		}
 	}
 	if n.Op == ast.BinEq || n.Op == ast.BinNeq {
 		left, right = comparableList(n.Left, left), comparableList(n.Right, right)
@@ -379,7 +388,11 @@ func (kc *KtIRContext) Select(n *ir.Select, operand string) string {
 	if t := n.Operand.ExprType(); ir.PayloadEnum(kc.Ctx.Pkg, t) != nil {
 		return "(" + operand + " as? " + enumVariant(kc.Ctx.Pkg, t, n.Field) + ")?.value"
 	}
-	return operand + "." + selectField(n)
+	read := operand + "." + selectField(n)
+	if isMultiBaseUnitKt(kc.Ctx.Pkg, n.Operand.ExprType()) && n.Type.Equal(ir.TypInt) {
+		return read + ".toInt()"
+	}
+	return read
 }
 
 func (kc *KtIRContext) Index(n *ir.Index, operand, idx string) string {
@@ -1243,6 +1256,10 @@ func ktLiteral(pkg *ir.Package, n *ir.Literal) string {
 		// Nor is it a Long: a literal is an Int wherever its type is
 		// inferred, as `mutableStateOf(3)` infers a holder's.
 		if n.Type.Bits == 64 && !n.Type.Unsigned {
+			// Kotlin reads the minus as an operator on a Long out of range.
+			if n.Value == strconv.FormatInt(math.MinInt64, 10) {
+				return "Long.MIN_VALUE"
+			}
 			return n.Value + "L"
 		}
 		if narrowInt(n.Type) {
@@ -1868,9 +1885,12 @@ func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 	}
 	// The checker lets only a literal 0 become a unit; one of several bases
 	// is a data class, and its zero is the one built with none.
-	if isMultiBaseUnitKt(kc.Ctx.Pkg, n.Type) {
+	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.Type); ud != nil {
 		if src := n.Operand.ExprType(); src != nil && src.Kind == ir.TypeInt {
-			return exportName(ir.UnitDeclOf(kc.Ctx.Pkg, n.Type).Name) + "()"
+			if ud.IsSingleBase() {
+				return zeroKt(ud.Bases()[0])
+			}
+			return exportName(ud.Name) + "()"
 		}
 	}
 	if n.Type != nil {

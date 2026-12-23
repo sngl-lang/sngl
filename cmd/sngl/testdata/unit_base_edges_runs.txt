@@ -1,0 +1,266 @@
+# What a unit's base type is easy to get wrong in, on every target: the literal
+# 0 of a 64-bit base, a literal scaling bases of two types, a 32-bit product
+# and quotient, a float32 folded and at run time, a unit compared in a test's
+# own code, and one unit written in place in each of two packages.
+
+sngl test --platform=none app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+import sizes "./sizes"
+
+unit wide { w uint64 }
+unit id { i int64 }
+unit octet { o uint8 }
+unit s32 { a int32 }
+unit u32 { x uint32 }
+unit narrow { f float32, kf = 1000f }
+unit mix {
+    o uint8
+    v float
+}
+unit floats {
+    f float32
+    v float
+}
+
+const (
+    folded narrow = 0.1f * 0.1
+    rest narrow = 1.5kf % 0.7
+)
+
+func plus(v id) => v + 1i
+
+component page ui.node {
+    var z wide = 0
+    var y wide = 5w
+    var o option[id] = null
+    var m map[id, string] = {0i="zero"}
+    var least id = -9223372036854775808i
+    var a mix = 3o + 1.5v
+    var d floats = 1v
+    var s s32 = 2147483647a
+    var x u32 = 4000000000x
+    var p32 int32 = 2147483647
+    var n narrow = 0.1f
+    var k narrow = 1.5kf
+    var e octet = 1o
+    var loc unit { m int8, k = 10m } = 4k
+    var r sizes.Row = {}
+
+    effect(@mount {
+        y = 0
+        d *= 0.1
+        loc += 1m
+        r.v += 1m
+    })
+
+    ui.text #zeros(value="{z + 1w} {y + 2w} {plus(0)} {o.or(0) + 3i} {m.get(0, "none")} {least} {least - 1i}")
+    ui.text #scaled(value="{a * 2} {2 * a} {a / 2} {a % 2} {d.v == 0.1}")
+    ui.text #widths(value="{s / 1 + s} {x / 1 + x} {x + 4000000000x} {s * 2147483647} {p32 * p32}")
+    ui.text #singles(value="{folded == n * 0.1} {rest == k % 0.7}")
+    ui.text #matched(value=e == 1o ? "one" : "other")
+    ui.text #placed(value="{loc} {r.v}")
+}
+
+func testZeros(t test.Test, p page) {
+    t.assert(p.zeros.value == "1w 2w 1i 3i zero -9223372036854775808i 9223372036854775807i")
+}
+
+func testScaled(t test.Test, p page) {
+    t.assert(p.scaled.value == "6o + 3v 6o + 3v 1o + 0.75v 1o + 1.5v true")
+}
+
+func testWidths(t test.Test, p page) {
+    t.assert(p.widths.value == "-2a 3705032704x 3705032704x 1a 1")
+}
+
+func testSingles(t test.Test, p page) {
+    t.assert(p.singles.value == "true true")
+}
+
+func testMatched(t test.Test, p page) {
+    t.assert(p.matched.value == "one")
+    t.assert(p.e == 1o)
+    t.assert(p.a == 3o + 1.5v)
+}
+
+func testPlaced(t test.Test, p page) {
+    t.assert(p.placed.value == "41m 21m")
+}
+
+ui.app { page }
+c.main #cgtk4 { gtk4.app { ui.window { page } } }
+-- sizes/sizes.sngl --
+struct Row {
+    v unit { m int8, k = 10m } = 2k
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:4abf130e848ec0821994cf9279bd3378
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:a5611f24037cbf317bf81ce01810ab18
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:6aa669fb5fe285d72a74a8ef2ac24bbb
+{
+  "results": [
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:8abc1a59a1d1c0ee7cf76f017c818cf5
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:5d37d3f8fc327240a31ccf4230a9e354
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}

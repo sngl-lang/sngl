@@ -8,6 +8,7 @@ import (
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/lower"
+	"duckfam.us/sngl/internal/opeval"
 	"duckfam.us/sngl/ir"
 )
 
@@ -678,11 +679,39 @@ func scaledUnitLiteral(x *ir.Binary) *ir.Literal {
 	} else {
 		amount *= factor
 	}
+	if _, base, ok := ir.UnitAmount(unit); ok && base.Type != nil {
+		return countedLiteral(x.Op, unit, num)
+	}
 	text := strconv.FormatFloat(amount, 'g', -1, 64)
 	if amount == math.Trunc(amount) && !math.IsInf(amount, 0) {
 		text = strconv.FormatInt(int64(amount), 10)
 	}
 	return &ir.Literal{Type: unit.Type, Value: text, Suffix: unit.Suffix}
+}
+
+// countedLiteral is left op right, a literal of a base that names its type and
+// another of the base or a number, at that type. A suffix of an int base holds
+// no count that is not whole of it -- 1s / 7 is 142ms -- so the literal is
+// stated in the base.
+func countedLiteral(op ast.BinaryOp, left, right *ir.Literal) *ir.Literal {
+	l, base, ok := ir.UnitAmount(left)
+	if !ok {
+		return nil
+	}
+	r, _, ok := ir.UnitAmount(right)
+	if !ok {
+		r = parseLiteral(nil, right, nil)
+	}
+	t := base.CountType()
+	kind := numKindOf(t)
+	if t.Equal(ir.TypInt) && !countFits(op, l, r) {
+		kind = opeval.NumKind{Float: true}
+	}
+	v, err := opeval.Arith(op, l, r, kind)
+	if err != nil {
+		return nil
+	}
+	return &ir.Literal{Type: left.Type, Value: ir.FormatUnitAmount(v, t), Suffix: base.Name}
 }
 
 // combinedUnitLiteral folds `3px + 4px` into `7px` and `1rem + 2em` into
@@ -710,6 +739,9 @@ func combinedUnitLiteral(x *ir.Binary) *ir.Literal {
 	rm, rbase, ok := ir.UnitMagnitude(right)
 	if !ok || lbase != rbase || !left.Type.SameUnitType(right.Type) {
 		return nil
+	}
+	if base := ir.UnitDeclOf(nil, left.Type).SuffixByName(lbase); base.Type != nil {
+		return countedLiteral(x.Op, left, right)
 	}
 	sum := lm + rm
 	if x.Op == ast.BinSub {

@@ -166,7 +166,17 @@ module.exports = grammar({
       )),
 
     unit_declaration: ($) =>
-      seq("unit", optional(field("name", $.identifier)), choice(seq("{", optional($._arg_list), "}"), $._alias)),
+      seq("unit", optional(field("name", $.identifier)), choice($._unit_body, $._alias)),
+
+    _unit_body: ($) =>
+      seq("{", optional(seq($.unit_suffix, repeat(seq(choice(",", $._terminator), $.unit_suffix)), optional(choice(",", $._terminator)))), "}"),
+
+    unit_suffix: ($) =>
+      prec.right(seq(
+        field("name", $.identifier),
+        optional(field("type", $.type_identifier)),
+        optional(seq("=", field("factor", $._expression))),
+      )),
 
     const_declaration: ($) =>
       choice(

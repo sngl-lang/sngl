@@ -299,8 +299,12 @@ EnumBodyDecl = FuncDecl | kw_const FuncDecl | EnumMember .
 # comma list every member has a type or none does.
 EnumMember = ident [ Type ] [ assign Expr ] .
 
-# Unit suffixes use the same brace list: unit Length{px, em, rem=16}
-UnitDecl = kw_unit [ ident ] ( lbrace [ ArgList ] rbrace | assign Type ) .
+# A suffix is a base, which may name the type it counts in, or a factor of one
+# declared before it. In a comma list the bases sharing a type write it once,
+# after the last, as a StructField's names do.
+UnitDecl = kw_unit [ ident ] ( lbrace [ UnitSuffix { (comma | semi) UnitSuffix } [ comma | semi ] ] rbrace | assign Type ) .
+
+UnitSuffix = ident [ Type ] [ assign Expr ] .
 
 # ── Style ─────────────────────────────────────────────────────────────────────
 

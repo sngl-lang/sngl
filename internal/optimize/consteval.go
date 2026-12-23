@@ -220,7 +220,13 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 				}
 			}
 		}
-		return evalBinaryOp(x.Op, left, right, numKindOf(x.Type))
+		kind := numKindOf(x.Type)
+		if t := ir.UnitDeclOf(ctx.pkg, x.Type).CountType(); t != nil {
+			if kind = numKindOf(t); t.Equal(ir.TypInt) && !countFits(x.Op, left, right) {
+				return nil, false
+			}
+		}
+		return evalBinaryOp(x.Op, left, right, kind)
 	case *ir.Unary:
 		operand, ok := evalExpr(x.Operand, ctx)
 		if !ok {
@@ -352,10 +358,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 			}
 		}
 		// A base of a multi-base unit; one the value does not carry is zero.
-		if amounts, ok := interp.UnitAmounts(recv); ok {
-			return amounts[x.Field], true
-		}
-		return nil, false
+		return interp.UnitAmount(recv, x.Field)
 	case *ir.Index:
 		operand, ok := evalExpr(x.Operand, ctx)
 		if !ok {
@@ -842,6 +845,9 @@ func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 		if err != nil {
 			return 0.0
 		}
+		if lit.Type.Bits == 32 {
+			return float64(float32(f))
+		}
 		return f
 	case ir.TypeString:
 		return lit.Value
@@ -870,11 +876,8 @@ func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 			v, _ := interp.UnitLiteralValue(lit, &cache.units)
 			return v
 		}
-		mag, _, ok := ir.UnitMagnitude(lit)
-		if !ok {
-			return nil
-		}
-		return mag
+		n, _, _ := ir.UnitAmount(lit)
+		return n
 	}
 	return nil
 }
@@ -925,20 +928,12 @@ func unitLiteral(pkg *ir.Package, val any, typ *ir.Type) *ir.Literal {
 	if ud == nil || !ud.IsSingleBase() {
 		return nil
 	}
-	var mag float64
-	switch v := val.(type) {
-	case float64:
-		mag = v
-	case int:
-		mag = float64(v)
-	default:
-		return nil
+	switch val.(type) {
+	case float64, int, uint64:
+		base := ud.Bases()[0]
+		return &ir.Literal{Type: typ, Value: ir.FormatUnitAmount(val, base.CountType()), Suffix: base.Name}
 	}
-	bases := ud.Bases()
-	if len(bases) != 1 {
-		return nil
-	}
-	return &ir.Literal{Type: typ, Value: ir.FormatUnitMagnitude(mag), Suffix: bases[0].Name}
+	return nil
 }
 
 // intLitType returns typ when it is an integer type (preserving a sized
@@ -968,6 +963,17 @@ func numKindOf(t *ir.Type) opeval.NumKind {
 		return opeval.NumKind{}
 	}
 	return opeval.NumKind{Bits: t.Bits, Unsigned: t.Unsigned, Float: t.Kind == ir.TypeFloat}
+}
+
+// countFits reports whether left op right, a value of an int unit, is a count
+// every target holds. An int's own arithmetic would wrap it.
+func countFits(op ast.BinaryOp, left, right any) bool {
+	v, err := opeval.Arith(op, left, right, opeval.NumKind{Float: true})
+	if err != nil {
+		return false
+	}
+	f, ok := v.(float64)
+	return ok && math.Abs(f) <= ir.MaxUnitCount
 }
 
 func evalBinaryOp(op ast.BinaryOp, left, right any, kind opeval.NumKind) (any, bool) {
@@ -1369,16 +1375,11 @@ func unitConversionString(ctx *evalCtx, conv *ir.Conversion, operand any) (strin
 	if ud == nil || !ud.IsSingleBase() {
 		return "", false
 	}
-	var mag float64
-	switch v := operand.(type) {
-	case float64:
-		mag = v
-	case int:
-		mag = float64(v)
-	default:
-		return "", false
+	switch operand.(type) {
+	case float64, int, uint64:
+		return opeval.UnitText(operand, ud.Bases()[0], ctx.textLanguage()), true
 	}
-	return opeval.UnitText(mag, ud.Bases()[0].Name, ctx.textLanguage()), true
+	return "", false
 }
 
 // multiBaseUnitString displays a constant multi-base unit value, which
@@ -1389,49 +1390,24 @@ func multiBaseUnitString(ctx *evalCtx, e ir.Expr) (string, bool) {
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
-	amounts := map[string]float64{}
-	if !unitAmounts(ctx.pkg, e, 1, amounts, map[*ir.Var]bool{}) {
+	v, ok := evalExpr(e, ctx)
+	if !ok {
+		return "", false
+	}
+	amounts, ok := interp.UnitAmounts(v)
+	if !ok {
 		return "", false
 	}
 	var terms []string
 	for _, b := range ud.Bases() {
-		if m := amounts[b.Name]; m != 0 {
-			terms = append(terms, opeval.UnitText(m, b.Name, ctx.textLanguage()))
+		if n, ok := amounts[b.Name]; ok {
+			terms = append(terms, opeval.UnitText(n, b, ctx.textLanguage()))
 		}
 	}
 	if len(terms) == 0 {
 		return ir.FormatUnitZero(ud), true
 	}
 	return strings.Join(terms, ir.UnitTermSep), true
-}
-
-// unitAmounts adds sign times e's magnitude per base into out, for the
-// literals, consts, sums and differences a constant unit value is written as.
-func unitAmounts(pkg *ir.Package, e ir.Expr, sign float64, out map[string]float64, seen map[*ir.Var]bool) bool {
-	switch x := e.(type) {
-	case *ir.Literal:
-		mag, base, ok := ir.UnitMagnitude(x)
-		if ok {
-			out[base] += sign * mag
-		}
-		return ok
-	case *ir.Ident:
-		v, ok := x.Sym.In(pkg).(*ir.Var)
-		if !ok || !v.IsConst || v.Init == nil || seen[v] {
-			return false
-		}
-		seen[v] = true
-		defer delete(seen, v)
-		return unitAmounts(pkg, v.Init, sign, out, seen)
-	case *ir.Binary:
-		switch x.Op {
-		case ast.BinAdd:
-			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, sign, out, seen)
-		case ast.BinSub:
-			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, -sign, out, seen)
-		}
-	}
-	return false
 }
 
 // foldNavHref is `nav.href(to, params)` where both are known: the page's href

@@ -1,13 +1,12 @@
-// A unit's suffix is a name, or a name and its factor. The brace list is an
-// argument list, which parses a number or a call too; the builder used to read
-// one of those as a suffix with no name, which checked clean.
+// A unit's suffix is a name, what it counts in and its factor. The brace list
+// was an argument list once, and a number in one was read as a suffix with no
+// name, which checked clean.
 import ui "sngl:ui"
 
 unit Len {
     px
     em = 16px
-    0 // ERROR(parse) "a unit's suffix is a name, or a name = its factor"
-    pt(3) // ERROR(parse) "a unit's suffix is a name, or a name = its factor"
+    0 // ERROR(parse) "unexpected number, expected \"}\", identifier"
 }
 
 ui.app {

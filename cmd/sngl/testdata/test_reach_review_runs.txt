@@ -1629,7 +1629,7 @@ sha256:5c268624d4c3d04eb564b9b2ce3c8c42
   ]
 }
 -- testrun/gtk4/c/sitecall.sngl/main/1 --
-sha256:e1273f5565c61b7aef427d4e70ec0a46
+sha256:80ef8c6b92037799df106313945fa30e
 {
   "results": [
     {
@@ -1993,7 +1993,7 @@ sha256:35151f7be7625ad6c2902f115a8065b4
   ]
 }
 -- testrun/win32/c/sitecall.sngl/main/1 --
-sha256:46b98d05b4f9e98856b9e53081f61db2
+sha256:35818e4bfb90859a213bcca3d4ec5236
 {
   "results": [
     {

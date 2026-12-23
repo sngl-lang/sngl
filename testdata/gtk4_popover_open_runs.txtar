@@ -128,7 +128,7 @@ typedef struct s___ref_int s___ref_int;
 typedef struct sngl_list_GtkWidget_p sngl_list_GtkWidget_p;
 typedef struct s_platform_gtk4___HeardState s_platform_gtk4___HeardState;
 typedef struct sngl_fn_void__void sngl_fn_void__void;
-typedef struct sngl_list_int sngl_list_int;
+typedef struct sngl_list_duration sngl_list_duration;
 typedef struct sngl_lambda5_env sngl_lambda5_env;
 typedef struct sngl_lambda6_env sngl_lambda6_env;
 typedef struct sngl_fn_bool__void sngl_fn_bool__void;
@@ -175,6 +175,7 @@ typedef struct s_platform_gtk4___ImageSourceState s_platform_gtk4___ImageSourceS
 typedef struct sngl_fn_cairo_t_p__void sngl_fn_cairo_t_p__void;
 typedef struct sngl_opt__ImageSourceState sngl_opt__ImageSourceState;
 typedef struct s_platform_gtk4___FlexSizes s_platform_gtk4___FlexSizes;
+typedef struct sngl_list_int sngl_list_int;
 typedef struct s__measureWidget__result s__measureWidget__result;
 typedef struct s_platform_gtk4___GridRows s_platform_gtk4___GridRows;
 typedef struct s__classMeasure__result s__classMeasure__result;
@@ -221,11 +222,11 @@ typedef struct s_platform_gtk4___HeardState {
 	sngl_fn_void__void then;
 } s_platform_gtk4___HeardState;
 
-typedef struct sngl_list_int {
+typedef struct sngl_list_duration {
 	int64_t *data;
 	int64_t len;
 	int64_t cap;
-} sngl_list_int;
+} sngl_list_duration;
 
 typedef struct sngl_lambda5_env {
 	sngl_env hdr;
@@ -517,6 +518,12 @@ typedef struct sngl_opt__ImageSourceState {
 	s_platform_gtk4___ImageSourceState value;
 } sngl_opt__ImageSourceState;
 
+typedef struct sngl_list_int {
+	int64_t *data;
+	int64_t len;
+	int64_t cap;
+} sngl_list_int;
+
 typedef struct s_platform_gtk4___FlexSizes {
 	sngl_list_int sizes;
 	int64_t spare;
@@ -779,9 +786,9 @@ static void s___effect0_mount(void);
 static void sngl_lambda25(void *env_);
 static void s___effect0_unmount(void);
 static void s___effect0_down(void);
-static sngl_list_int sngl_list_int__keep(sngl_list_int v);
-static void sngl_list_int__drop(sngl_list_int v);
-static void sngl_list_int__unshare(sngl_list_int *l);
+static sngl_list_duration sngl_list_duration__keep(sngl_list_duration v);
+static void sngl_list_duration__drop(sngl_list_duration v);
+static void sngl_list_duration__unshare(sngl_list_duration *l);
 static void s___effect0_up(void);
 static void s___effect0_teardown(void);
 static void s___effects0_settle(void);
@@ -1637,7 +1644,7 @@ static void sngl_dispatch_void__void(void *ctx) {
 	sngl_call_leave(m);
 }
 
-static sngl_list_int sngl_list_int__keep(sngl_list_int v) {
+static sngl_list_duration sngl_list_duration__keep(sngl_list_duration v) {
 	if (!sngl_share(v.data, v.len)) {
 		int64_t *data = sngl_keep_alloc(sizeof(int64_t) * (size_t)(v.len + 1));
 		if (v.len > 0) {
@@ -1650,17 +1657,17 @@ static sngl_list_int sngl_list_int__keep(sngl_list_int v) {
 	return v;
 }
 
-static void sngl_list_int__drop(sngl_list_int v) {
+static void sngl_list_duration__drop(sngl_list_duration v) {
 	if (!sngl_let_go_shared(v.data)) {
 		sngl_drop(v.data);
 	}
 }
 
-static void sngl_list_int__unshare(sngl_list_int *l) {
+static void sngl_list_duration__unshare(sngl_list_duration *l) {
 	if (!sngl_shared(l->data)) {
 		return;
 	}
-	sngl_list_int v = *l;
+	sngl_list_duration v = *l;
 	sngl_let_go_shared(v.data);
 	int64_t *data = sngl_keep_alloc(sizeof(int64_t) * (size_t)(v.len + 1));
 	if (v.len > 0) {
@@ -1672,7 +1679,7 @@ static void sngl_list_int__unshare(sngl_list_int *l) {
 	*l = v;
 }
 
-static void sngl_list_int_grow_kept(sngl_list_int *l, int64_t n) {
+static void sngl_list_duration_grow_kept(sngl_list_duration *l, int64_t n) {
 	if (l->len + n <= l->cap) {
 		return;
 	}
@@ -1692,11 +1699,18 @@ static void sngl_list_int_grow_kept(sngl_list_int *l, int64_t n) {
 	l->cap = cap;
 }
 
-static void sngl_list_int_push_kept(sngl_list_int *l, int64_t v) {
-	sngl_list_int__unshare(l);
-	sngl_list_int_grow_kept(l, 1);
+static void sngl_list_duration_push_kept(sngl_list_duration *l, int64_t v) {
+	sngl_list_duration__unshare(l);
+	sngl_list_duration_grow_kept(l, 1);
 	l->data[l->len++] = v;
 	sngl_kept_len(l->data, l->len);
+}
+
+static int64_t *sngl_list_duration_at(sngl_list_duration l, int64_t i) {
+	if (i < 0 || i >= l.len) {
+		sngl_panic("index out of range");
+	}
+	return &l.data[i];
 }
 
 static void s___ref_bool__release(void *p) {
@@ -1876,8 +1890,8 @@ static s_platform_gtk4___HeardState s_platform_gtk4___heard;
 static bool s_platform_gtk4___holding;
 static bool s_platform_gtk4___started;
 static int64_t s___effect0_key;
-static sngl_list_int s___effect0_live;
-static sngl_list_int s___effect0_desired;
+static sngl_list_duration s___effect0_live;
+static sngl_list_duration s___effect0_desired;
 static bool s___effects0_settling;
 static bool s___effects0_pending;
 static bool s___effects0_torn;
@@ -4176,7 +4190,7 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 }
 
 static void s___effect0_mount(void) {
-	s_handle__inst0__inst0 = sngl_every((int)(s___effect0_key), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda25, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
+	s_handle__inst0__inst0 = sngl_every((int)((int64_t)(s___effect0_key)), (SnglFn)(void (*)(void))sngl_dispatch_void__void, (void *)sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda25, NULL}))}, sizeof(sngl_fn_void__void)), (GDestroyNotify)(void (*)(void))sngl_release);
 }
 
 static void s___effect0_unmount(void) {
@@ -4185,20 +4199,20 @@ static void s___effect0_unmount(void) {
 
 static void s___effect0_down(void) {
 	{
-	sngl_list_int __kept26 = sngl_list_int__keep(((sngl_list_int){0}));
-	sngl_list_int *__slot26 = &(s___effect0_desired);
-	sngl_list_int__drop(*__slot26);
+	sngl_list_duration __kept26 = sngl_list_duration__keep(((sngl_list_duration){0}));
+	sngl_list_duration *__slot26 = &(s___effect0_desired);
+	sngl_list_duration__drop(*__slot26);
 	*__slot26 = __kept26;
 }
-	sngl_list_int_push_kept(&(s___effect0_desired), 100);
-	for (struct { sngl_list_int l; int64_t i; } __loop27 = {s___effect0_live, 0}; __loop27.i < __loop27.l.len; __loop27.i++) { int64_t __effect0_i = __loop27.i; int64_t _ = __loop27.l.data[__loop27.i];
+	sngl_list_duration_push_kept(&(s___effect0_desired), 100);
+	for (struct { sngl_list_duration l; int64_t i; } __loop27 = {s___effect0_live, 0}; __loop27.i < __loop27.l.len; __loop27.i++) { int64_t __effect0_i = __loop27.i; int64_t _ = __loop27.l.data[__loop27.i];
 		int64_t __effect0_j = (((s___effect0_live).len - 1) - __effect0_i);
 		if (__effect0_j >= (s___effect0_desired).len) {
-			s___effect0_key = (*sngl_list_int_at(s___effect0_live, __effect0_j));
+			s___effect0_key = (*sngl_list_duration_at(s___effect0_live, __effect0_j));
 			s___effect0_unmount();
 		} else {
-			if ((*sngl_list_int_at(s___effect0_desired, __effect0_j)) != (*sngl_list_int_at(s___effect0_live, __effect0_j))) {
-				s___effect0_key = (*sngl_list_int_at(s___effect0_live, __effect0_j));
+			if ((*sngl_list_duration_at(s___effect0_desired, __effect0_j)) != (*sngl_list_duration_at(s___effect0_live, __effect0_j))) {
+				s___effect0_key = (*sngl_list_duration_at(s___effect0_live, __effect0_j));
 				s___effect0_unmount();
 			}
 		}
@@ -4206,34 +4220,34 @@ static void s___effect0_down(void) {
 }
 
 static void s___effect0_up(void) {
-	for (struct { sngl_list_int l; int64_t i; } __loop28 = {s___effect0_desired, 0}; __loop28.i < __loop28.l.len; __loop28.i++) { int64_t __effect0_i = __loop28.i; int64_t __effect0_k = __loop28.l.data[__loop28.i];
+	for (struct { sngl_list_duration l; int64_t i; } __loop28 = {s___effect0_desired, 0}; __loop28.i < __loop28.l.len; __loop28.i++) { int64_t __effect0_i = __loop28.i; int64_t __effect0_k = __loop28.l.data[__loop28.i];
 		if (__effect0_i >= (s___effect0_live).len) {
 			s___effect0_key = __effect0_k;
 			s___effect0_mount();
 		} else {
-			if ((*sngl_list_int_at(s___effect0_live, __effect0_i)) != __effect0_k) {
+			if ((*sngl_list_duration_at(s___effect0_live, __effect0_i)) != __effect0_k) {
 				s___effect0_key = __effect0_k;
 				s___effect0_mount();
 			}
 		}
 	}
 	{
-	sngl_list_int __kept29 = sngl_list_int__keep(s___effect0_desired);
-	sngl_list_int *__slot29 = &(s___effect0_live);
-	sngl_list_int__drop(*__slot29);
+	sngl_list_duration __kept29 = sngl_list_duration__keep(s___effect0_desired);
+	sngl_list_duration *__slot29 = &(s___effect0_live);
+	sngl_list_duration__drop(*__slot29);
 	*__slot29 = __kept29;
 }
 }
 
 static void s___effect0_teardown(void) {
-	for (struct { sngl_list_int l; int64_t i; } __loop30 = {s___effect0_live, 0}; __loop30.i < __loop30.l.len; __loop30.i++) { int64_t __effect0_ti = __loop30.i; int64_t _ = __loop30.l.data[__loop30.i];
-		s___effect0_key = (*sngl_list_int_at(s___effect0_live, (((s___effect0_live).len - 1) - __effect0_ti)));
+	for (struct { sngl_list_duration l; int64_t i; } __loop30 = {s___effect0_live, 0}; __loop30.i < __loop30.l.len; __loop30.i++) { int64_t __effect0_ti = __loop30.i; int64_t _ = __loop30.l.data[__loop30.i];
+		s___effect0_key = (*sngl_list_duration_at(s___effect0_live, (((s___effect0_live).len - 1) - __effect0_ti)));
 		s___effect0_unmount();
 	}
 	{
-	sngl_list_int __kept31 = sngl_list_int__keep(((sngl_list_int){0}));
-	sngl_list_int *__slot31 = &(s___effect0_live);
-	sngl_list_int__drop(*__slot31);
+	sngl_list_duration __kept31 = sngl_list_duration__keep(((sngl_list_duration){0}));
+	sngl_list_duration *__slot31 = &(s___effect0_live);
+	sngl_list_duration__drop(*__slot31);
 	*__slot31 = __kept31;
 }
 }
@@ -4400,8 +4414,8 @@ static void sngl_init(void) {
 	s_platform_gtk4___holding = false;
 	s_platform_gtk4___started = false;
 	s___effect0_key = 0;
-	s___effect0_live = sngl_list_int__keep(((sngl_list_int){0}));
-	s___effect0_desired = sngl_list_int__keep(((sngl_list_int){0}));
+	s___effect0_live = sngl_list_duration__keep(((sngl_list_duration){0}));
+	s___effect0_desired = sngl_list_duration__keep(((sngl_list_duration){0}));
 	s___effects0_settling = false;
 	s___effects0_pending = false;
 	s___effects0_torn = false;
@@ -7699,6 +7713,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:9903f786f7ff3882cb04a332d66fae81
+pass sha256:62692b85297dadff8f0f72404b15e740
 -- run/go/gtk4 --
 pass sha256:3be34a999cda99008805a95cfccfca67

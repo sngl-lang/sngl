@@ -515,14 +515,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case setVisible__inst0Msg:
 		m = m.SetVisible__inst0(msg.value)
 	case timerTickMsg0:
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			if p.Id == msg.key && m.__timer0[msg.key] == msg.gen && true {
 				m.n = (m.n + 1)
 				cmds = append(cmds, tea.Tick(p.Elem, func(time.Time) tea.Msg { return timerTickMsg0{msg.key, msg.gen} }))
 			}
 		}
 	case timerTickMsg1:
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			if p.Id == msg.key && m.__timer1[msg.key] == msg.gen && (true && m.shown) {
 				m.n = (m.n + 1)
 				cmds = append(cmds, tea.Tick(p.Elem, func(time.Time) tea.Msg { return timerTickMsg1{msg.key, msg.gen} }))
@@ -575,7 +575,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) __timer0Sync() []tea.Cmd {
 	var cmds []tea.Cmd
 	seen := map[string]bool{}
-	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 		key := p.Id
 		if true {
 			seen[key] = true
@@ -598,7 +598,7 @@ func (m *Model) __timer0Sync() []tea.Cmd {
 func (m *Model) __timer1Sync() []tea.Cmd {
 	var cmds []tea.Cmd
 	seen := map[string]bool{}
-	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 		key := p.Id
 		if true && m.shown {
 			seen[key] = true
@@ -625,7 +625,7 @@ func (m Model) View() tea.View {
 		var contentParts []string
 		var contentPart_0 string
 		var contentPart_0Items []string
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			_ = p
 			var contentPart_0Item string
 			if contentPart_0Item != "" {
@@ -638,7 +638,7 @@ func (m Model) View() tea.View {
 		}
 		var contentPart_1 string
 		var contentPart_1Items []string
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			_ = p
 			var contentPart_1Item string
 			if m.shown {
@@ -785,7 +785,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				__inst0_next := map[string]*TimerInstance{}
 				__inst0_seen := map[string]int{}
 				__inst0_now_interval := map[string]time.Duration{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					var __n2 *TimerInstance
 					__key1 := fmt.Sprint(p.Id)
 					var __key1_n int = func() int {
@@ -862,7 +862,7 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 				__inst1_next := map[string]*TimerInstance{}
 				__inst1_seen := map[string]int{}
 				__inst1_now_interval := map[string]time.Duration{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					if m.shown {
 						var __n3 *TimerInstance
 						__key2 := fmt.Sprint(p.Id)
@@ -4392,7 +4392,7 @@ func __renderSlot0(parent cgo.Widget) {
 				__inst1_next := map[string]*Timer__inst{}
 				__inst1_seen := map[string]int{}
 				__inst1_now_interval := map[string]time.Duration{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					var __n2 *Timer__inst
 					__key2 := fmt.Sprint(p.Id)
 					var __key2_n int = func() int {
@@ -4485,7 +4485,7 @@ func __renderSlot1(parent cgo.Widget) {
 				__inst3_next := map[string]*Timer__inst{}
 				__inst3_seen := map[string]int{}
 				__inst3_now_interval := map[string]time.Duration{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					if m.shown {
 						var __n3 *Timer__inst
 						__key4 := fmt.Sprint(p.Id)
@@ -4986,7 +4986,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst1_next = /* @__PURE__ */ new Map([]);
           let __inst1_seen = /* @__PURE__ */ new Map([]);
           let __inst1_now_interval = /* @__PURE__ */ new Map([]);
-          for (const p of [{ id: "100", elem: 100 }, { id: "250", elem: 250 }]) {
+          for (const p of [{ id: "100ms", elem: 100 }, { id: "250ms", elem: 250 }]) {
             let __n2 = null;
             let __key2 = String(p.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
@@ -5057,7 +5057,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst3_next = /* @__PURE__ */ new Map([]);
           let __inst3_seen = /* @__PURE__ */ new Map([]);
           let __inst3_now_interval = /* @__PURE__ */ new Map([]);
-          for (const p of [{ id: "100", elem: 100 }, { id: "250", elem: 250 }]) {
+          for (const p of [{ id: "100ms", elem: 100 }, { id: "250ms", elem: 250 }]) {
             if (state.shown) {
               let __n3 = null;
               let __key4 = String(p.id);
@@ -5137,10 +5137,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f1f23219eab0507c0fee4a78ef4d3a17
+pass sha256:ee606c861e8f7ea7008f4c7ee30106c3
 -- run/go/fyne --
-pass sha256:a24c24ca13033fe0afe6604378ee0b53
+pass sha256:160317ce8fedf3016c7de96745c87c69
 -- run/go/gtk4 --
-pass sha256:0bf446702bc2fd85f3f668e5a2fb93e2
+pass sha256:6a1f6a751c58bbde03fdd0065fbd3ea4
 -- run/none/html --
-pass sha256:9ecd39b0fe9f07c3a5ab325a8bced56f
+pass sha256:016120037710366d0f13d65207c63ec7

@@ -832,6 +832,12 @@ sngl_string sngl_int_format(int64_t v) {
 	return sngl_string_bytes(buf, (size_t)n);
 }
 
+sngl_string sngl_uint_format(uint64_t v) {
+	char buf[32];
+	int n = snprintf(buf, sizeof buf, "%" PRIu64, v);
+	return sngl_string_bytes(buf, (size_t)n);
+}
+
 /* The point the C library writes and reads in a number under the program's
  * locale, which a string SNGL makes or reads has as a dot. */
 static char sngl_point(void) {
@@ -1066,6 +1072,20 @@ int64_t sngl_mod(int64_t a, int64_t b) {
 	}
 	if (b == -1) {
 		return 0;
+	}
+	return a % b;
+}
+
+uint64_t sngl_udiv(uint64_t a, uint64_t b) {
+	if (b == 0) {
+		sngl_panic("division by zero");
+	}
+	return a / b;
+}
+
+uint64_t sngl_umod(uint64_t a, uint64_t b) {
+	if (b == 0) {
+		sngl_panic("division by zero");
 	}
 	return a % b;
 }

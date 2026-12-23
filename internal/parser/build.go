@@ -858,7 +858,7 @@ func (b *builder) buildEnumMember(it nodeIter) *ast.EnumMember {
 // --- Unit declaration ---
 
 func (b *builder) buildUnitDecl(it nodeIter) *ast.UnitDef {
-	// UnitDecl = kw_unit [ ident ] ( lbrace [ ArgList ] rbrace | assign Type ) .
+	// UnitDecl = kw_unit [ ident ] ( lbrace [ UnitSuffix { (comma | semi) UnitSuffix } [ comma | semi ] ] rbrace | assign Type ) .
 	pos := b.posFromToken(it.shift()) // kw_unit
 	u := &ast.UnitDef{Pos: pos}
 	if !it.done() && !it.isNonTerminal() && it.tokenType() == IDENT {
@@ -876,18 +876,31 @@ func (b *builder) buildUnitDecl(it nodeIter) *ast.UnitDef {
 		lbraceLine = it.token().Line
 	}
 	it.skip() // lbrace
+	var list []*ast.UnitSuffix
+	endList := func() {
+		b.shareUnitTypes(list)
+		list = nil
+	}
 	for !it.done() {
-		if it.isNonTerminal() && it.symbol() == ArgList {
-			for _, s := range b.buildUnitSuffixes(it.enter(), &u.IsMultiline) {
+		if it.isNonTerminal() && it.symbol() == UnitSuffix {
+			if s := b.buildUnitSuffix(it.enter()); s.Name != "" {
+				list = append(list, s)
 				u.Body = append(u.Body, s)
 			}
-		} else {
-			if !it.isNonTerminal() && it.tokenType() == RBRACE {
-				rbraceLine = it.token().Line
-			}
-			it.skip() // rbrace
+			continue
 		}
+		if !it.isNonTerminal() {
+			switch tok := it.token(); tok.Type {
+			case SEMICOLON:
+				u.IsMultiline = true
+				endList()
+			case RBRACE:
+				rbraceLine = tok.Line
+			}
+		}
+		it.skip() // comma or semi or rbrace
 	}
+	endList()
 	u.Body = interleaveComments(b, lbraceLine, rbraceLine, u.Body,
 		func(i ast.UnitBodyItem) int { return bodyItemLine(i) },
 		func(c *ast.Comment) ast.UnitBodyItem { return c })
@@ -900,57 +913,42 @@ func (b *builder) buildUnitDecl(it nodeIter) *ast.UnitDef {
 	return u
 }
 
-func (b *builder) buildUnitSuffixes(it nodeIter, multiline *bool) []*ast.UnitSuffix {
-	var suffixes []*ast.UnitSuffix
-	for !it.done() {
-		if it.isNonTerminal() && it.symbol() == Arg {
-			sub := it.enter()
-			if s := b.buildUnitSuffix(sub); s != nil {
-				suffixes = append(suffixes, s)
-			}
-		} else {
-			if !it.isNonTerminal() && it.tokenType() == SEMICOLON {
-				*multiline = true
-			}
-			it.skip() // comma or semi
+func (b *builder) shareUnitTypes(list []*ast.UnitSuffix) {
+	if !slices.ContainsFunc(list, func(s *ast.UnitSuffix) bool { return s.Type != nil }) {
+		return
+	}
+	var typ ast.TypeExpr
+	for _, s := range slices.Backward(list) {
+		switch {
+		case s.Factor != nil:
+			typ = nil
+		case s.Type != nil:
+			typ = s.Type
+		case typ == nil:
+			b.errorf(s.Pos, "base %s has no type in a list where others do: write `%s float`, or put it on its own line or after a `;`", s.Name, s.Name)
+		default:
+			s.Type, s.SharesType = typ, true
 		}
 	}
-	return suffixes
 }
 
 func (b *builder) buildUnitSuffix(it nodeIter) *ast.UnitSuffix {
-	start := firstToken(it)
-	bad := func() *ast.UnitSuffix {
-		b.errorf(b.posFromToken(start), "a unit's suffix is a name, or a name = its factor")
-		return nil
+	s := &ast.UnitSuffix{}
+	if !it.done() && !it.isNonTerminal() && it.tokenType() == IDENT {
+		nameTok := it.shift()
+		s.Pos = b.posFromToken(nameTok)
+		s.Name = nameTok.Literal
 	}
-	if it.done() || it.isNonTerminal() || it.tokenType() != IDENT {
-		return bad()
+	if !it.done() && it.isNonTerminal() && it.symbol() == Type {
+		s.Type = b.buildType(it.enter())
 	}
-	nameTok := it.shift()
-	s := &ast.UnitSuffix{Pos: b.posFromToken(nameTok), Name: nameTok.Literal}
-	if !it.done() && it.isNonTerminal() && it.symbol() == IdentArgCont {
-		sub := it.enter()
-		if sub.done() || sub.isNonTerminal() || sub.tokenType() != ASSIGN {
-			return bad()
+	if !it.done() && !it.isNonTerminal() && it.tokenType() == ASSIGN {
+		it.skip() // assign
+		if !it.done() && it.isNonTerminal() {
+			s.Factor = b.buildExpr(it.enter())
 		}
-		sub.skip() // assign
-		if !sub.done() && sub.isNonTerminal() {
-			s.Factor = b.buildExpr(sub.enter())
-		}
-	}
-	if !it.done() {
-		return bad()
 	}
 	return s
-}
-
-// firstToken is the first token under it.
-func firstToken(it nodeIter) Token {
-	for it.isNonTerminal() {
-		it = it.enter()
-	}
-	return it.token()
 }
 
 // --- Style declaration ---

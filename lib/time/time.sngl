@@ -91,7 +91,7 @@ func datetime.appendFormat(x datetime, out ref[builder]) { out.add(datetime.form
 // The mark lets a foreign-type importer hand out this type where it has no
 // scope to resolve the name in — a Go `time.Duration` maps to it.
 #[marks.builtin("duration")]
-unit duration { ms, s = 1000ms, m = 60s, h = 60m }
+unit duration { ms int, s = 1000ms, m = 60s, h = 60m }
 
 // Periodic callback. Fires `@tick` every `interval` while `enabled`
 // is true. Toggling `enabled` is the idiomatic way to start and stop

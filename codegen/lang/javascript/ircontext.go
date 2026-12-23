@@ -53,7 +53,7 @@ func (jc *JsIRContext) Literal(n *ir.Literal) string { return jc.evalLiteral(n) 
 func (jc *JsIRContext) Ident(n *ir.Ident) string     { return jc.evalIdent(n) }
 
 func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
-	if out, ok := multiBaseUnitBinaryJS(jc.Ctx.Pkg, n, left, right); ok {
+	if out, ok := jc.multiBaseUnitBinary(n, left, right); ok {
 		return out
 	}
 	if out, ok := colorEqualJS(jc.Ctx.Pkg, n, left, right); ok {
@@ -62,6 +62,30 @@ func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
 	if out, ok := enumEqualJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
+	if ir.IsUnitRatio(n) {
+		number := func(e ir.Expr, v string) string {
+			if jsIsBigInt(ir.NumberType(jc.Ctx.Pkg, e.ExprType())) {
+				return "Number(" + v + ")"
+			}
+			return v
+		}
+		return "(" + number(n.Left, left) + " / " + number(n.Right, right) + ")"
+	}
+	if ud, scalar, unitLeft := scaledSingleBaseJS(jc.Ctx.Pkg, n); ud != nil {
+		b := ud.Bases()[0]
+		if unitLeft {
+			right = scalarJS(b, scalar, right)
+		} else {
+			left = scalarJS(b, scalar, left)
+		}
+		if b.CountType().IsSized() {
+			return jc.Binary(b.Counted(n), left, right)
+		}
+		return scaleBaseJS(b, n.Op, left, right)
+	}
+	if t := ir.UnitDeclOf(jc.Ctx.Pkg, n.Type).CountType(); t != nil && t.IsSized() {
+		return jsWrapArith("("+left+" "+binaryOpStr(n.Op)+" "+right+")", t)
+	}
 	if n.Op == ast.BinDiv && isIntIR(n.Left) && isIntIR(n.Right) {
 		// BigInt division truncates toward zero natively; Number division needs
 		// an explicit Math.trunc to match integer semantics.
@@ -69,6 +93,10 @@ func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
 			return jsWrapArith("("+left+" / "+right+")", n.Type)
 		}
 		return jsWrapArith("Math.trunc("+left+" / "+right+")", n.Type)
+	}
+	// A product of 32-bit ints is past what a double holds exactly.
+	if n.Op == ast.BinMul && n.Type != nil && n.Type.Kind == ir.TypeInt && n.Type.Bits == 32 {
+		return jsWrapInt("Math.imul("+left+", "+right+")", n.Type)
 	}
 	return jsWrapArith("("+left+" "+binaryOpStr(n.Op)+" "+right+")", n.Type)
 }
@@ -1139,7 +1167,7 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 	if n.Type != nil {
 		switch n.Type.Kind {
 		case ir.TypeInt, ir.TypeFloat:
-			return jsConvert(operand, n.Operand.ExprType(), n.Type)
+			return jsConvert(operand, ir.NumberType(jc.Ctx.Pkg, n.Operand.ExprType()), n.Type)
 		case ir.TypeString:
 			// Flag the String() helper for emission, mirroring legacy
 			// translateIRConversion. The plain-call string(x) path flags it
@@ -1205,9 +1233,10 @@ func jsZeroFor(t *ir.Type) string {
 	if t == nil {
 		return "null"
 	}
+	if s, ok := NumericLiteral(&ir.Literal{Type: ir.NumberType(nil, t), Value: "0"}); ok {
+		return s
+	}
 	switch t.Kind {
-	case ir.TypeInt, ir.TypeFloat:
-		return "0"
 	case ir.TypeBool:
 		return "false"
 	case ir.TypeString:

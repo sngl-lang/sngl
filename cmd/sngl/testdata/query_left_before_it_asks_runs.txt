@@ -417,7 +417,7 @@ sha256:0bf374669bf61c4788445b1cd096b200
   ]
 }
 -- testrun/gtk4/c/bare.sngl/main/1 --
-sha256:6fbd702b3aa59b2bcde2f090b546f103
+sha256:78197f686ee1c7a6746a1c652f0354dc
 {
   "results": [
     {
@@ -555,7 +555,7 @@ sha256:b25d6181062e7fb4972850bae88f03e2
   ]
 }
 -- testrun/win32/c/bare.sngl/main/1 --
-sha256:4f01cf41a45d7cea6f8133d8b458f769
+sha256:662c19ba3f8185c7c3b482484b3f6f9b
 {
   "results": [
     {

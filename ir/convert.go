@@ -195,10 +195,13 @@ func (c *converter) convertUnitDef(u *UnitDef) *ast.UnitDef {
 	}
 	for _, s := range u.Suffixes {
 		us := &ast.UnitSuffix{Name: s.Name}
+		if s.IsBase() && s.Type != nil {
+			us.Type = c.convertType(s.Type)
+		}
 		if !s.IsBase() {
-			us.Factor = &ast.LiteralExpr{
-				Kind: ast.LiteralFloat,
-				Raw:  formatFloat(s.Factor),
+			us.Factor = &ast.UnitLiteral{
+				Kind: ast.LiteralUnit, Raw: FormatUnitMagnitude(s.Factor) + s.BaseName,
+				Suffix: s.BaseName,
 			}
 		}
 		def.Body = append(def.Body, us)
@@ -1210,6 +1213,11 @@ func (c *converter) convertType(t *Type) ast.TypeExpr {
 		if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.Anon {
 			return c.convertAnonStructType(sd)
 		}
+		if ud, ok := t.Decl.Raw.(*UnitDef); ok && ud.Anon {
+			def := c.convertUnitDef(ud)
+			def.Name = ""
+			return def
+		}
 		// Bare `component` carries no declaration — it is the widest component
 		// type, not an unresolved one, so it has a spelling of its own.
 		name := "<invalid>" // anonymous/unresolved declaration, which no source names
@@ -1351,13 +1359,6 @@ func literalKindFromType(t *Type) ast.LiteralKind {
 	default:
 		return ast.LiteralInt
 	}
-}
-
-func formatFloat(f float64) string {
-	if f == float64(int64(f)) {
-		return fmt.Sprintf("%d", int64(f))
-	}
-	return fmt.Sprintf("%g", f)
 }
 
 // binaryPrec returns the operator precedence used for paren insertion when

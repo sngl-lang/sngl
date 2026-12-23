@@ -585,13 +585,7 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 	}
 	switch n := e.(type) {
 	case *ir.Binary:
-		left := lowerTestExpr(n.Left, surf, compRecvs)
-		right := lowerTestExpr(n.Right, surf, compRecvs)
-		if n.Op == ast.BinEq || n.Op == ast.BinNeq {
-			left, right = comparableList(n.Left, left), comparableList(n.Right, right)
-		}
-		left, right = literalAs(surf.Pkg, n.Left, n.Right, left), literalAs(surf.Pkg, n.Right, n.Left, right)
-		return arith(n, "("+left+" "+n.Op.String()+" "+right+")")
+		return surf.translator().Binary(n, lowerTestExpr(n.Left, surf, compRecvs), lowerTestExpr(n.Right, surf, compRecvs))
 	case *ir.Unary:
 		if n.Op == ast.UnaryNot {
 			return "!" + lowerTestExpr(n.Operand, surf, compRecvs)
@@ -608,7 +602,7 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 			return Quote(n.Value)
 		case ir.TypeNull:
 			return "null"
-		case ir.TypeInt, ir.TypeFloat:
+		case ir.TypeInt, ir.TypeFloat, ir.TypeUnit:
 			return ktLiteral(surf.Pkg, n)
 		}
 		return n.Value

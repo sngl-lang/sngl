@@ -2425,6 +2425,7 @@ type EnumMember struct {
 type UnitDef struct {
 	AST *ast.UnitDef
 	DeclInfo
+	Anon     bool `json:",omitempty"` // written in place; Name is the compiler's
 	Suffixes []*UnitSuffix
 	// Fields are the unit's members, looked up the way a struct's are: one per
 	// base suffix, because a unit value is a magnitude per base and that is
@@ -2455,6 +2456,7 @@ type UnitSuffix struct {
 	Name     string
 	Factor   float64 // multiplier reducing this suffix into BaseName (1.0 for bases)
 	BaseName string  // the base suffix this one reduces to (== Name when this *is* a base)
+	Type     *Type   `json:",omitempty"` // what its base counts in; nil is float
 }
 
 // IsBase reports whether this suffix is itself a base of its unit

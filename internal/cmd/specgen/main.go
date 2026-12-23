@@ -179,7 +179,7 @@ var sections = []section{
 	{"type-declarations", []string{
 		"StructDecl", "StructBodyItem", "StructBodyDecl", "StructField",
 		"EnumDecl", "EnumBodyItem", "EnumBodyDecl", "EnumMember",
-		"UnitDecl",
+		"UnitDecl", "UnitSuffix",
 	}},
 	{"constants-variables", []string{
 		"ConstDecl", "ConstSpec", "IdentList",

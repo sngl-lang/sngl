@@ -31,6 +31,13 @@ func AnonStructBaseName(canon []*StructField) string {
 	return b.String()
 }
 
+// AnonUnitBaseName is AnonStructBaseName for a unit written in place, in the
+// package at pkgPath: each is its own type, so two packages' differ.
+func AnonUnitBaseName(pkgPath string, ud *UnitDef) string {
+	sum := sha256.Sum256([]byte(pkgPath + " " + anonUnitString(ud)))
+	return AnonStructPrefix + "unit_" + hex.EncodeToString(sum[:])[:6]
+}
+
 // AnonTypeKey spells a type for an anonymous struct's signature. String()
 // alone would not: it prints a named type unqualified, so a program's own
 // `Style` and `sngl:ui`'s read alike.

@@ -531,7 +531,7 @@ body { font-family: system-ui, sans-serif; }
   var state = { held: { px: 16, em: 0, rem: 0 }, visible__inst0: true };
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
-    __n1.textContent = "C " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.held) + " D";
+    __n1.textContent = "C " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] != 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.held) + " D";
   }
   __sngl_init();
 })();
@@ -540,4 +540,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:9fbd8c88857e3fb94bc3171c5bd8e47a
 -- run/none/html --
-pass sha256:ee67021f405c0e02a1adeb7228b030b1
+pass sha256:0db81472040a4ec7be586e61668aeb57

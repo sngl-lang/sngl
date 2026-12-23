@@ -9260,7 +9260,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:090453043d225748c42897b6dc3c41d7
+pass sha256:1a7c3420596d63cb25d3199e17abba6e
 -- run/go/bubbletea --
 pass sha256:70c9eae368036e501b7452dd79c9e7db
 -- run/go/fyne --

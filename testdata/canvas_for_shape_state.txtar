@@ -16022,9 +16022,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:0bfaa77d80810939fed8c0d564f7ed3e
+pass sha256:f5807f99ac22b69b3cf560f5699ed3ae
 -- run/c/win32 --
-pass sha256:a5c449f96ec7ec52106b9966b0830099
+pass sha256:933b21e35dc4d11391e2ffda615bdb58
 -- run/go/bubbletea --
 pass sha256:9ec19add087ce0aba079986ab9aa4639
 -- run/go/fyne --

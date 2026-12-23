@@ -1,0 +1,241 @@
+# A unit where a target once refused it: compound assignment and unary minus,
+# an option's initial value (Go built a value for a pointer), a unit written in
+# place (Go declared a type with no name), a spread over a field of several
+# bases (C compared two structs with ==), a struct with a lowercase name
+# spread at all (Go and Kotlin called a function under another name), and
+# references to two units (every unit's was one struct).
+
+sngl test --platform=none app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+unit storage { b int, kb = 1024b }
+
+unit cell {
+    col int
+    row int
+    em float
+}
+
+struct job {
+    name  string
+    width cell = 2col
+    size  storage = 1kb
+}
+
+component page ui.node {
+    var d time.duration = 1s
+    var x cell = 2col
+    var u time.duration = -5ms
+    var n = 3
+
+    var o option[storage] = 2kb
+    var p option[time.duration] = 2s
+    var q option[cell] = 2col
+
+    var a unit { p int, q = 12p } = 1.5q
+    var b unit { x, y float } = 2x
+
+    var j job = {name="a"}
+    var k job = {name="z"}
+
+    var z storage = 0
+    var zc cell = 0
+
+    effect(@mount {
+        d += 1s
+        d -= 200ms
+        x += 1row
+        d *= 2
+        d /= 7
+        d %= 100
+        u = -d
+        k = job{...j, name="b"}
+        raise(&z, &zc)
+    })
+
+    ui.text #compound(value="{d} {x} {u} {-x} {-d == 0ms - d} {n == n}")
+    ui.text #options(value="{o.or(1b)} {p.or(1ms)} {q.or(1row)}")
+    ui.text #places(value="{a} {a * 2} {b}")
+    ui.text #spread(value="{k.name} {k.width} {k.size} {j == k}")
+    ui.text #refs(value="{z} {zc} {zc == 0col} {zc == 1col}")
+}
+
+func raise(s ref[storage], c ref[cell]) {
+    *s += 1kb
+    *c += 1col
+}
+
+func testCompound(t test.Test, p page) {
+    t.assert(p.compound.value == "14ms 2col + 1row -14ms -2col + -1row true true")
+}
+
+func testOptions(t test.Test, p page) {
+    t.assert(p.options.value == "2048b 2000ms 2col")
+}
+
+func testPlaces(t test.Test, p page) {
+    t.assert(p.places.value == "18p 36p 2x")
+}
+
+func testSpread(t test.Test, p page) {
+    t.assert(p.spread.value == "b 2col 1024b false")
+}
+
+func testRefs(t test.Test, p page) {
+    t.assert(p.refs.value == "1024b 1col false true")
+}
+
+ui.app { page }
+c.main #cgtk4 { gtk4.app { ui.window { page } } }
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:968ebcb488a0cb3938b483ac212e9ce6
+{
+  "results": [
+    {
+      "Desc": "Compound",
+      "Passed": true
+    },
+    {
+      "Desc": "Options",
+      "Passed": true
+    },
+    {
+      "Desc": "Places",
+      "Passed": true
+    },
+    {
+      "Desc": "Refs",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:ddf58bc7d456f549e021387a14b87b57
+{
+  "results": [
+    {
+      "Desc": "Compound",
+      "Passed": true
+    },
+    {
+      "Desc": "Options",
+      "Passed": true
+    },
+    {
+      "Desc": "Places",
+      "Passed": true
+    },
+    {
+      "Desc": "Refs",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:53f7d55aa8727db94ebd4306c142586b
+{
+  "results": [
+    {
+      "Desc": "Compound",
+      "Passed": true
+    },
+    {
+      "Desc": "Options",
+      "Passed": true
+    },
+    {
+      "Desc": "Places",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    },
+    {
+      "Desc": "Refs",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:44cf7de00d266557f453fb81aef1ab37
+{
+  "results": [
+    {
+      "Desc": "Compound",
+      "Passed": true
+    },
+    {
+      "Desc": "Options",
+      "Passed": true
+    },
+    {
+      "Desc": "Places",
+      "Passed": true
+    },
+    {
+      "Desc": "Refs",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:42c7c6a845df1fd47c624f4b120a2515
+{
+  "results": [
+    {
+      "Desc": "Compound",
+      "Passed": true
+    },
+    {
+      "Desc": "Options",
+      "Passed": true
+    },
+    {
+      "Desc": "Places",
+      "Passed": true
+    },
+    {
+      "Desc": "Refs",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    }
+  ]
+}
