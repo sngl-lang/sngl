@@ -1,11 +1,18 @@
 package bubbletea
 
-import "duckfam.us/sngl/ir"
+import (
+	"duckfam.us/sngl/internal/lower"
+	"duckfam.us/sngl/ir"
+)
 
 // handlerLines is a handler's body written where Update runs it. A return
-// in it ends the handler, so a body holding one is a closure called in
-// place: inline, the return was Update's, which answers two values.
+// in it ends the handler, so a body holding one no branch can stand for is a
+// closure called in place: inline, the return was Update's, which answers two
+// values.
 func handlerLines(gc goEvaluator, block []ir.Stmt) []string {
+	if straight, ok := lower.WithoutReturns(block); ok {
+		block = straight
+	}
 	var lines []string
 	for _, s := range block {
 		lines = append(lines, gc.EvalStmt(s)...)

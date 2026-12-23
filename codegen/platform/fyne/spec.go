@@ -69,6 +69,15 @@ type fyneHandler struct {
 	// window and then delivered to what is focused. Empty has the trigger run
 	// Field.
 	Press fyneNative
+	// Report says the host only tells of the event, so an empty handler is
+	// attached nowhere.
+	Report bool
+}
+
+// ignores reports whether a handler of the event with this body is left off
+// the widget.
+func (h fyneHandler) ignores(body []ir.Stmt) bool {
+	return (h.Report || h.Set.Name != "") && len(body) == 0
 }
 
 // fyneSpec is one widget's construction, decoded from the SNGL `Spec` record

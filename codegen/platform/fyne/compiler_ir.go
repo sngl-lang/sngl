@@ -1135,8 +1135,8 @@ func emitIRPromotedHandler(pkg *ir.Package, b *strings.Builder, fn *ir.Func, gc 
 	// One parse, shared with the Spec decode that validated it -- two
 	// readings of one signature is how a parameter got dropped from a
 	// signature the decoder had just accepted.
-	if binding.Set.Name != "" && len(fn.Block) == 0 {
-		// Attached nowhere (OnAttachHandler), and naming a type nothing
+	if binding.ignores(fn.Block) {
+		// Attached nowhere (OnAttachHandler), and a key's names a type nothing
 		// declares.
 		return
 	}

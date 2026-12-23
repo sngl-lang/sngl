@@ -31,8 +31,8 @@ func toplevelSpec(pkg *ir.Package, props map[string]ir.Expr) *fyneSpec {
 		Setters:   map[string]string{"title": "SetTitle", "visible": "SetVisible"},
 		Currents:  map[string]string{},
 		Handlers: map[string]fyneHandler{
-			"closed":  {Field: "OnClosed", Signature: "func()"},
-			"visible": {Field: "OnVisible", Signature: "func(visible bool)"},
+			"closed":  {Field: "OnClosed", Signature: "func()", Report: true},
+			"visible": {Field: "OnVisible", Signature: "func(visible bool)", Report: true},
 			"key": {
 				Field:     "OnKey",
 				Signature: "func(e " + golang.TypeName(pkg, "KeyPress") + ", stop func())",

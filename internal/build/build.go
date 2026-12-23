@@ -265,6 +265,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		return Result{}, err
 	}
 	lower.SettleTemps(tpkg)
+	lower.SpliceCalledLambdas(tpkg)
 	if err := lower.DropUnreadLocals(tpkg, feats); err != nil {
 		return Result{}, inDir(o.Dir, err)
 	}

@@ -11,7 +11,9 @@ import (
 // SettleTemps removes the temps the lowering held values in and the fold
 // after it left without a use: one nothing reads, whose value does nothing to
 // evaluate, one that only names another local neither is written again, and one
-// whose only read is the whole of what the next statement stores or passes.
+// whose only read is the whole of what the next statement stores or passes. A
+// struct of names is read as those names, and a function called in one place is
+// moved there, for SpliceCalledLambdas to write out.
 //
 // It runs after the build's second optimize, since a temp loses its last read
 // when the lambda it was handed to is folded away.
@@ -38,6 +40,14 @@ func SettleTemps(pkg *ir.Package) {
 			case !stored[lv.Name] && movesIntoNext(rest, lv):
 				rest = slices.Clone(rest)
 				rest[0] = withRead(rest[0], lv.Name, lv.Init)
+			case !stored[lv.Name] && readsFieldwise(pkg, rest, lv, fixed, stored):
+				rest = withoutBlankReads(rest, lv.Name)
+				renameFields(rest, lv.Name, lv.Init.(*ir.StructLit))
+				stmts = append(stmts[:i:i], rest...)
+				i = -1
+				continue
+			case !stored[lv.Name] && calledOnce(rest, lv):
+				rest = renameReads(withoutBlankReads(rest, lv.Name), lv.Name, lv.Init)
 			default:
 				continue
 			}
@@ -46,6 +56,95 @@ func SettleTemps(pkg *ir.Package) {
 		}
 		return stmts
 	})
+}
+
+// readsFieldwise reports whether lv holds a struct built of names nothing
+// writes and rest reads only its fields, so each read can name what the field
+// was built from.
+func readsFieldwise(pkg *ir.Package, rest []ir.Stmt, lv *ir.LocalVar, fixed map[ir.Symbol]bool, stored map[string]bool) bool {
+	lit, ok := lv.Init.(*ir.StructLit)
+	if !ok || ir.CopiedStruct(pkg, lv.Type) == nil {
+		return false
+	}
+	for _, f := range lit.Fields {
+		id, ok := f.Value.(*ir.Ident)
+		if f.Spread || !ok || !fixed[id.Sym.In(pkg)] || stored[id.Name] || rebinds(pkg, rest, id) {
+			return false
+		}
+	}
+	reads, fields := 0, 0
+	_ = ir.Walk(rest, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Ident:
+			if x.Name == lv.Name {
+				reads++
+			}
+		case *ir.Select:
+			if id, ok := x.Operand.(*ir.Ident); ok && id.Name == lv.Name && x.Type.Equal(fieldType(lit, x.Field)) {
+				fields++
+			}
+		}
+		return nil
+	})
+	return reads == fields
+}
+
+func fieldType(lit *ir.StructLit, name string) *ir.Type {
+	if v := lit.Field(name); v != nil {
+		return v.ExprType()
+	}
+	return nil
+}
+
+func renameFields(stmts []ir.Stmt, name string, lit *ir.StructLit) {
+	_ = ir.Rewrite(stmts, func(n ir.Node) (ir.Node, error) {
+		if sel, ok := n.(*ir.Select); ok {
+			if id, ok := sel.Operand.(*ir.Ident); ok && id.Name == name {
+				return deepCloneExpr(lit.Field(sel.Field)), nil
+			}
+		}
+		return n, nil
+	})
+}
+
+// calledOnce reports whether lv holds a function that takes and answers
+// nothing, rest does nothing with it but call it in one statement, and each
+// name the function reads means the same there.
+func calledOnce(rest []ir.Stmt, lv *ir.LocalVar) bool {
+	l, ok := lv.Init.(*ir.Lambda)
+	if !ok || l.Func == nil || len(l.Func.Params) > 0 || !returnsNothing(l.Func) {
+		return false
+	}
+	named := map[string]bool{}
+	_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
+		if id, ok := n.(*ir.Ident); ok {
+			named[id.Name] = true
+		}
+		return nil
+	})
+	reads, calls, hidden := 0, 0, false
+	_ = ir.Walk(rest, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Ident:
+			if x.Name == lv.Name {
+				reads++
+			}
+		case *ir.CallStmt:
+			if id, ok := x.Call.Callee.(*ir.Ident); ok && id.Name == lv.Name {
+				calls++
+			}
+		case *ir.LocalVar:
+			hidden = hidden || named[x.Name]
+		case *ir.For:
+			hidden = hidden || named[x.Key] || named[x.Value]
+		case *ir.Lambda:
+			for _, p := range x.Func.Params {
+				hidden = hidden || named[p.Name]
+			}
+		}
+		return nil
+	})
+	return reads == 1 && calls == 1 && !hidden
 }
 
 // movesIntoNext reports whether the first of rest is the only reader of lv and
@@ -181,6 +280,12 @@ func fixedLocals(pkg *ir.Package) map[ir.Symbol]bool {
 		case *ir.Lambda:
 			for _, p := range x.Func.Params {
 				out[p] = true
+			}
+		case *ir.NodeInst:
+			for h := range x.Handlers() {
+				for _, p := range h.Func().Params {
+					out[p] = true
+				}
 			}
 		}
 		return nil

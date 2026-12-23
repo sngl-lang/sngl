@@ -329,7 +329,13 @@ parameter -- is settled the same way by `pruneHeld` at the end of
 passInlinePure and passNoInlineComponents. Folding after the lowering can
 take a temp's last read as well, by folding away the lambda it was handed to,
 and leaves a chain where one held temp only names the next (`var a2 = got; var a1 = a2`), so `lower.SettleTemps` settles both once more after the build's
-second optimize. Substituted, the argument was
+second optimize. It also reads a held struct of names as those names, which is what
+a second wrapper's hold of the first's leaves (`ui.app`'s key over
+`ui.window`'s), and moves a held function to the one place that calls it.
+`lower.SpliceCalledLambdas` then writes a function called where it stands as
+its statements, with a guard's early `return` as the branch it skips
+(`called_callback_spliced.txtar`); html asks the same of a loop's element
+callback, which it only has once it has unrolled the loop. Substituted, the argument was
 read again at each read: after the handler's own writes, once per read for one
 that does something (`pick(bump())`), and as the place a write to the
 parameter stored to (`at = 5` wrote `items[0].n`). A temp nothing reads is

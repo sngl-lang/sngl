@@ -21,6 +21,7 @@ import (
 	snglI18n "duckfam.us/sngl/codegen/i18n"
 	"duckfam.us/sngl/codegen/lang/javascript"
 	"duckfam.us/sngl/internal/asset"
+	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/internal/optimize"
 	"duckfam.us/sngl/ir"
 )
@@ -2331,7 +2332,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		if event == "" {
 			continue
 		}
-		if len(h.Func().Block) == 0 && g.testMode {
+		if g.testMode && len(handled(h.Func())) == 0 {
 			if g.triggered == nil {
 				g.triggered = codegen.TriggeredEvents(g.pkg)
 			}
@@ -3691,9 +3692,10 @@ func (g *htmlGen) collectLoweredRefs(s ir.Stmt) {
 // DOM's event, which an element declares as `Event`; whether it has one
 // decides the listener's signature.
 func (g *htmlGen) addEventHandler(elemID, event string, fn *ir.Func) {
-	if fn == nil || len(fn.Block) == 0 {
+	if fn == nil || len(handled(fn)) == 0 {
 		return
 	}
+	block := handled(fn)
 	// The parameter is a local; what it stands for is EventParam's job.
 	// Renaming by name as well would replace a lambda parameter spelled the
 	// same, emitting `e2.target` where the lambda's own value was meant.
@@ -3709,10 +3711,10 @@ func (g *htmlGen) addEventHandler(elemID, event string, fn *ir.Func) {
 	if len(fn.Params) > 0 {
 		g.ctx.EventParam = fn.Params[0]
 	}
-	lines := g.translateBlockJC(fn.Block)
+	lines := g.translateBlockJC(block)
 	g.ctx = outer
 	mutated := make(map[string]bool)
-	for _, s := range fn.Block {
+	for _, s := range block {
 		for v := range codegen.MutatedFields(g.currentComp, g.dt, s) {
 			mutated[v.SymName()] = true
 		}
@@ -3726,8 +3728,19 @@ func (g *htmlGen) addEventHandler(elemID, event string, fn *ir.Func) {
 		// event, so the listener takes none either.
 		hasParam: len(fn.Params) > 0,
 		mutated:  mutated,
-		isAsync:  ir.BlockHasFuncvarAsyncCall(fn.Block, g.pts()),
+		isAsync:  ir.BlockHasFuncvarAsyncCall(block, g.pts()),
 	})
+}
+
+// handled is what the handler fn runs. A loop unrolled here puts its element's
+// callback where the body called it.
+func handled(fn *ir.Func) []ir.Stmt {
+	if len(fn.Block) == 1 {
+		if called, ok := lower.CalledBody(fn.Block[0]); ok {
+			return called
+		}
+	}
+	return fn.Block
 }
 
 func (g *htmlGen) buildCSSStyle(n *ir.NodeInst) string {

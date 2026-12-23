@@ -2241,15 +2241,9 @@ func emitScreenKeyMethod(b *strings.Builder, info *irAnalysis, gc *golang.GoIRCo
 		hgc = hgc.WithLocal(ps[1].Name)
 		fmt.Fprintf(b, "\t%s := func() { __stopped = true }\n\t_ = %s\n", ps[1].Name, ps[1].Name)
 	}
-	// The body is a closure's, so a return in it ends the handler and not
-	// the method, which answers whether it stopped the key.
-	b.WriteString("\tfunc() {\n")
-	for _, stmt := range h.Block {
-		for _, line := range hgc.EvalStmt(stmt) {
-			fmt.Fprintf(b, "\t\t%s\n", line)
-		}
+	for _, line := range handlerLines(hgc, h.Block) {
+		fmt.Fprintf(b, "\t%s\n", line)
 	}
-	b.WriteString("\t}()\n")
 	syncMutatedInputs(b, h.Block, info)
 	b.WriteString("\treturn __stopped\n")
 	b.WriteString("}\n\n")

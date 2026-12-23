@@ -785,7 +785,8 @@ func (t *fyneTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 	// A window whose call site hears no key has a handler that hears
 	// nothing, naming a KeyPress the program declares only where a test
 	// presses one.
-	unheard := h.Set.Name != "" && emptyHandler(t.gc.Ctx.Pkg, handler)
+	body, known := handlerBody(t.gc.Ctx.Pkg, handler)
+	unheard := known && h.ignores(body)
 	for _, e := range codegen.TriggerEventNames(t.gc.Ctx.Pkg, handler, event) {
 		t.recordInvoker(bareID, e, h, unheard)
 	}
@@ -813,17 +814,19 @@ func (t *fyneTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 	}}
 }
 
-// emptyHandler reports whether handler, a promoted handler's func or a
-// lambda, has no body.
-func emptyHandler(pkg *ir.Package, handler ir.Expr) bool {
+// handlerBody is what handler, a promoted handler's func or a lambda, runs.
+func handlerBody(pkg *ir.Package, handler ir.Expr) ([]ir.Stmt, bool) {
 	switch h := handler.(type) {
 	case *ir.Lambda:
-		return h.Func != nil && len(h.Func.Block) == 0
+		if h.Func != nil {
+			return h.Func.Block, true
+		}
 	case *ir.Ident:
-		fn, ok := h.Sym.In(pkg).(*ir.Func)
-		return ok && len(fn.Block) == 0
+		if fn, ok := h.Sym.In(pkg).(*ir.Func); ok {
+			return fn.Block, true
+		}
 	}
-	return false
+	return nil, false
 }
 
 // fyneCallbackLambda gives a handler written in place -- in an instance
