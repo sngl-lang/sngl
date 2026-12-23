@@ -513,9 +513,8 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 	})
 }
 
-// loopElemKey is what two reads of one field path down from an `&` loop's
-// element share, and false for any other read: one past an option or an index
-// the program wrote may stand under a test the site does not make.
+// loopElemKey is false for a read past an option or an index the program
+// wrote, which may stand under a test the site does not make.
 func loopElemKey(pkg *ir.Package, n any) (string, bool) {
 	switch x := n.(type) {
 	case *ir.Select:

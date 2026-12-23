@@ -1,0 +1,238 @@
+# A component's own function handed on as a value -- an argument, a var, a
+# struct's field -- writes the two-way prop where it is called. The write was
+# lost under the one before it, and on gtk4 and win32 the value named a function
+# the instance's record had to be handed to.
+
+sngl test --platform=none app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct job {
+    run func()
+}
+
+component row(:n int) ui.node {
+    func inc() {
+        n += 1
+    }
+    func twice(f func()) {
+        f()
+        f()
+    }
+    ui.button #named(text="named", @click {
+        n = 10
+        twice(inc)
+        n += 1
+    })
+    ui.button #held(text="held", @click {
+        var f = inc
+        n = 10
+        f()
+        n += 1
+    })
+    ui.button #field(text="field", @click {
+        var j = job{run=inc}
+        n = 10
+        j.run()
+        n += 1
+    })
+}
+
+struct box {
+    n int
+}
+
+component page ui.node {
+    var v = 0
+    var bs = [box{}, box{}]
+    ui.text(value="{v}")
+    row #r(:n=v)
+    for var &b = bs {
+        row #p(:n=b.n)
+    }
+}
+
+func testNamed(t test.Test, c page) {
+    c.r.named.click()
+    t.assert(c.v == 13)
+    c.p[1].named.click()
+    t.assert(c.bs[1].n == 13)
+}
+
+func testHeld(t test.Test, c page) {
+    c.r.held.click()
+    t.assert(c.v == 12)
+    c.p[1].held.click()
+    t.assert(c.bs[1].n == 12)
+}
+
+func testField(t test.Test, c page) {
+    c.r.field.click()
+    t.assert(c.v == 12)
+    c.p[1].field.click()
+    t.assert(c.bs[1].n == 12)
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:1448564b99a5c35c7c91d7d0c14351a2
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:5d31cb83f13642a5b92a4c8c128606aa
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:5a333c241040ba62f6c335d0622767a5
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:dc37d11bd49c02f11e5d1701f7a2637d
+{
+  "results": [
+    {
+      "Desc": "Named",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Field",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:264ca52bf85694d485b366321687208d
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:144305d9ba1e75ecdca3ce4e9d07a2df
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:0640e433abb01e81c51fce58f5e5732d
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}

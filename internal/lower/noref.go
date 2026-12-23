@@ -303,7 +303,7 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 			return r.rewriteExpr(x.Operand)
 		case ast.UnaryDeref:
 			inner := r.rewriteExpr(x.Operand)
-			// A test's read of an `&` loop's element, which is the element.
+			// A test reads an `&` loop's element through one.
 			if t := x.Operand.ExprType(); t != nil && t.Kind != ir.TypeRef && t.Equal(x.Type) {
 				return inner
 			}

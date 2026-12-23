@@ -1,0 +1,241 @@
+# What a component's caller writes to a two-way prop's place between two writes
+# of the prop is what the second starts from: a handler of an event the
+# component raises, or another of its props bound to the same place. The first
+# write was held in a local the second read, and android's parameter held the
+# old value either way.
+#
+# The interpreter is left out: it reads the component's own copy until the
+# handler is over.
+
+sngl test --platform=html app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component row(:a int, @done(x int)) ui.node {
+    ui.button #after(text="after", @click {
+        a = 5
+        done(a)
+        a += 1
+    })
+    ui.button #bare(text="bare", @click {
+        done(a)
+        a += 1
+    })
+}
+
+component pair(:a int, :b int) ui.node {
+    ui.button #both(text="both", @click {
+        a = 1
+        b += 1
+        a += 1
+    })
+}
+
+component through(:a int, @done(x int)) ui.node {
+    var taps = 0
+    row #in(:a=a, @done(x) { done(x) })
+    ui.button #tap(text="{taps}", @click { taps += 1 })
+}
+
+struct box {
+    n int
+}
+
+component page ui.node {
+    var v = 3
+    var bs = [box{n=3}, box{n=3}]
+    ui.text(value="{v}")
+    row #r(:a=v, @done(x) { v = x * 2 })
+    pair #q(:a=v, :b=v)
+    for var &b = bs {
+        row #p(:a=b.n, @done(x) { b.n = x * 2 })
+        pair #o(:a=b.n, :b=b.n)
+        through #h(:a=b.n, @done(x) { b.n = x * 2 })
+    }
+}
+
+func testAnEventBetween(t test.Test, c page) {
+    c.r.after.click()
+    t.assert(c.v == 11)
+    c.p[1].after.click()
+    t.assert(c.bs[1].n == 11)
+    c.h[0].in.after.click()
+    t.assert(c.bs[0].n == 11)
+}
+
+func testAnEventFirst(t test.Test, c page) {
+    c.r.bare.click()
+    t.assert(c.v == 7)
+    c.p[1].bare.click()
+    t.assert(c.bs[1].n == 7)
+    c.h[0].in.bare.click()
+    t.assert(c.bs[0].n == 7)
+}
+
+func testTwoPropsOfOneVar(t test.Test, c page) {
+    c.q.both.click()
+    t.assert(c.v == 3)
+    c.o[1].both.click()
+    t.assert(c.bs[1].n == 3)
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:0cf5b97fcc1a60bc0807abc2f53a233a
+{
+  "results": [
+    {
+      "Desc": "AnEventBetween",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEventFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoPropsOfOneVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:f55f22b17c64bd4ed465bfb47cf4c06b
+{
+  "results": [
+    {
+      "Desc": "AnEventBetween",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEventFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoPropsOfOneVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:adc17d0abea06168942d0f1a6b0b6c7a
+{
+  "results": [
+    {
+      "Desc": "AnEventBetween",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEventFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoPropsOfOneVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:77b5a1b8312a7d05dba117b9eab1466a
+{
+  "results": [
+    {
+      "Desc": "AnEventBetween",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEventFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoPropsOfOneVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:8c1b14f0efaa47860ea24d6ff5c7e349
+{
+  "results": [
+    {
+      "Desc": "AnEventBetween",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEventFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoPropsOfOneVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:3944f79d9850e1ebe52b79ced4223ce3
+{
+  "results": [
+    {
+      "Desc": "AnEventBetween",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEventFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoPropsOfOneVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:63a0229fa4ffe87bbd15bbcca938d6aa
+{
+  "results": [
+    {
+      "Desc": "AnEventBetween",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEventFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoPropsOfOneVar",
+      "Passed": true
+    }
+  ]
+}

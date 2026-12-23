@@ -1444,6 +1444,9 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	}
 	params = append(params, slotParams(ctx.Pkg, cc.Component, kc.Name(ktComposable), scoped)...)
 	params = append(params, eventParams(ctx.Pkg, cc.Component)...)
+	for _, p := range held {
+		params = append(params, liveParam(p.Name)+": (() -> "+kotlin.IRTypeToKt(ctx.Pkg, p.Type)+")? = null")
+	}
 	own := readsOf(reads, cc.Component)
 	if len(own) > 0 {
 		params = append(params, kotlin.InstanceKeyParam+`: String = ""`)
@@ -1452,7 +1455,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		params = append(params, testTagParam+`: String = ""`)
 	}
 	fmt.Fprintf(b, "fun %s(%s) {\n", exportName(cc.Component.Name), strings.Join(params, ", "))
-	emitHeldProps(b, ctx.Pkg, held, kc)
+	emitHeldProps(b, held, kc)
 
 	// Its signature is written outside it, and what it holds inside, where
 	// a read of the activity is of the one it is composed in (composedKC).
@@ -1552,16 +1555,15 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	b.WriteString("}\n")
 }
 
-// emitHeldProps shadows each held prop with a cell set to the parameter at
-// every composition, and its write-back with one that writes the cell first.
-func emitHeldProps(b *strings.Builder, pkg *ir.Package, held []*ir.Prop, kc *kotlin.KtIRContext) {
+// liveParam names the parameter a call site hands a held prop's live value by.
+func liveParam(prop string) string { return "__live_" + prop }
+
+// The fallback is for a copy whose place its caller has removed.
+func emitHeldProps(b *strings.Builder, held []*ir.Prop, kc *kotlin.KtIRContext) {
 	for _, p := range held {
 		stateDelegate(kc)
-		t, on, cell := kotlin.IRTypeToKt(pkg, p.Type), eventParamName(p.Name), "__held_"+p.Name
-		fmt.Fprintf(b, "    val %s = %s { %s<%s>(%s) }\n", cell, kc.Name(ktRemember), kc.Name(ktMutableStateOf), t, p.Name)
-		fmt.Fprintf(b, "    %s.value = %s\n", cell, p.Name)
-		fmt.Fprintf(b, "    val %s by %s\n", p.Name, cell)
-		fmt.Fprintf(b, "    val %s: ((%s) -> Unit)? = { __v ->\n        %s.value = __v\n        %s?.invoke(__v)\n    }\n", on, t, cell, on)
+		live := liveParam(p.Name)
+		fmt.Fprintf(b, "    val %s by %s { if (%s == null) %[1]s else runCatching(%[3]s).getOrDefault(%[1]s) }\n", p.Name, kc.Name(ktDerivedStateOf), live)
 	}
 }
 

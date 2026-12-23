@@ -48,8 +48,37 @@ var passInstancePlaces = pass{
 				}
 			}
 		}
+		holdForwarded(pkg)
 		return nil
 	},
+}
+
+// holdForwarded holds each two-way prop a call site binds to a held one, whose
+// live value is read through it.
+func holdForwarded(pkg *ir.Package) {
+	for grown := len(pkg.HeldProps) > 0; grown; {
+		grown = false
+		for _, c := range pkg.Components {
+			_ = ir.Walk(c.Stmts, func(n ir.Node) error {
+				inst, ok := n.(*ir.NodeInst)
+				if !ok || inst.Component.In(pkg) == nil {
+					return nil
+				}
+				for _, a := range inst.Props {
+					p := findBidiProp(inst.Component.In(pkg), a.Name)
+					if p == nil || !pkg.HeldProps[p.Sym] {
+						continue
+					}
+					for _, own := range c.Props {
+						if own.Bidirectional && !pkg.HeldProps[own.Sym] && (propRef{pkg: pkg, name: own.Name, sym: own.Sym}).is(placeRoot(a.Value)) {
+							pkg.HeldProps[own.Sym], grown = true, true
+						}
+					}
+				}
+				return nil
+			})
+		}
+	}
 }
 
 func goRecord(pkg *ir.Package, t *ir.Type) bool {
@@ -268,6 +297,9 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 				at = outer
 			}
 			out = append(out, rewriteStmtPropMutation(s, walk))
+			if prop.writtenByCaller(s) {
+				wrote = nil
+			}
 		}
 		return out
 	}
@@ -403,12 +435,13 @@ type propRef struct {
 	pkg  *ir.Package
 	name string
 	sym  *ir.Param
-	// writers and readers are the component's funcs that write the prop or
-	// read it, themselves or through one they call.
+	// siblings are the component's other two-way props, any of which may be
+	// bound to the same place.
+	siblings []propRef
+	// writers and readers include what a func does through one it calls.
 	writers, readers map[*ir.Func]bool
-	// lambdaWrites says a lambda of the component writes it, so a call of a
-	// func value may.
-	lambdaWrites bool
+	// valueWrites and valueReads say a call of a func value may.
+	valueWrites, valueReads bool
 }
 
 func (p propRef) is(e ir.Expr) bool {
@@ -424,32 +457,54 @@ func (p propRef) is(e ir.Expr) bool {
 
 func (p *propRef) callees(comp *ir.Component) {
 	p.writers, p.readers = map[*ir.Func]bool{}, map[*ir.Func]bool{}
-	_ = ir.Walk(comp, func(n ir.Node) error {
-		if l, ok := n.(*ir.Lambda); ok && l.Func != nil && !p.lambdaWrites {
-			_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
-				p.lambdaWrites = p.lambdaWrites || p.written(n)
-				return nil
-			})
+	for _, o := range comp.Props {
+		if o.Bidirectional && o.Name != p.name {
+			p.siblings = append(p.siblings, propRef{pkg: p.pkg, name: o.Name, sym: o.Sym})
 		}
-		return nil
-	})
+	}
 	for grown := true; grown; {
 		grown = false
-		for _, fn := range comp.Funcs {
-			_ = ir.Walk(fn.Block, func(n ir.Node) error {
-				if !p.writers[fn] && p.writes(n) {
-					p.writers[fn], grown = true, true
-				}
-				if !p.readers[fn] && p.reads(n) {
-					p.readers[fn], grown = true, true
-				}
-				return nil
-			})
+		mark := func(done *bool, does bool) {
+			if does && !*done {
+				*done, grown = true, true
+			}
 		}
+		for _, fn := range comp.Funcs {
+			writes, reads := p.does(fn.Block)
+			if writes && !p.writers[fn] {
+				p.writers[fn], grown = true, true
+			}
+			if reads && !p.readers[fn] {
+				p.readers[fn], grown = true, true
+			}
+		}
+		_ = ir.Walk(comp, func(n ir.Node) error {
+			switch x := n.(type) {
+			case *ir.Lambda:
+				if x.Func != nil {
+					writes, reads := p.does(x.Func.Block)
+					mark(&p.valueWrites, writes)
+					mark(&p.valueReads, reads)
+				}
+			case *ir.Ident:
+				if fn, ok := x.Sym.In(p.pkg).(*ir.Func); ok {
+					mark(&p.valueWrites, p.writers[fn])
+					mark(&p.valueReads, p.readers[fn])
+				}
+			}
+			return nil
+		})
 	}
 }
 
-// written reports whether n itself writes the prop, or a place inside it.
+func (p propRef) does(root any) (writes, reads bool) {
+	_ = ir.Walk(root, func(n ir.Node) error {
+		writes, reads = writes || p.writes(n), reads || p.reads(n)
+		return nil
+	})
+	return writes, reads
+}
+
 func (p propRef) written(n ir.Node) bool {
 	place := placeWritten(n)
 	switch x := n.(type) {
@@ -461,25 +516,48 @@ func (p propRef) written(n ir.Node) bool {
 	return place != nil && p.is(placeRoot(place))
 }
 
-func (p propRef) writes(n ir.Node) bool {
-	if c, ok := n.(*ir.Call); ok && (p.writers[c.Func.In(p.pkg)] || c.Callee != nil && p.lambdaWrites) {
-		return true
+// writtenByCaller reports whether n hands control to the caller, or writes a
+// place the caller may have bound the prop to as well.
+func (p propRef) writtenByCaller(n ir.Node) bool {
+	if e, ok := n.(*ir.Emit); ok {
+		return e.Name != p.name
 	}
-	return p.written(n)
+	if cs, ok := n.(*ir.CallStmt); ok {
+		n = cs.Call
+	}
+	return slices.ContainsFunc(p.siblings, func(o propRef) bool { return o.written(n) })
+}
+
+func (p propRef) writes(n ir.Node) bool {
+	switch x := n.(type) {
+	case *ir.Call:
+		if fn := x.Func.In(p.pkg); fn != nil {
+			if p.writers[fn] || fn.Intrinsic == "" && fn.Purity == ir.PurityMutates && !fn.OnComponent() {
+				return true
+			}
+		} else if x.Callee != nil && (p.valueWrites || x.Type == nil || x.Type.Kind == ir.TypeVoid) {
+			return true
+		}
+	case *ir.Ident:
+		if fn, ok := x.Sym.In(p.pkg).(*ir.Func); ok && p.writers[fn] {
+			return true
+		}
+	}
+	return p.written(n) || p.writtenByCaller(n)
 }
 
 func (p propRef) reads(n ir.Node) bool {
 	switch x := n.(type) {
 	case *ir.Call:
-		return p.readers[x.Func.In(p.pkg)]
+		return p.readers[x.Func.In(p.pkg)] || x.Callee != nil && p.valueReads
 	case *ir.Ident:
-		return p.is(x)
+		fn, ok := x.Sym.In(p.pkg).(*ir.Func)
+		return p.is(x) || ok && p.readers[fn]
 	}
 	return false
 }
 
-// writtenUnder reports whether running s may write the prop other than as s
-// itself does: in a block or a lambda it holds, by a call, or while it waits.
+// writtenUnder leaves out the write s itself is.
 func (p propRef) writtenUnder(s ir.Stmt) bool {
 	if ir.StmtHasAsyncCall(s) {
 		return true
@@ -499,22 +577,15 @@ func (p propRef) writtenUnder(s ir.Stmt) bool {
 	return found
 }
 
-// readAfterWrite reports whether a body of comp may read the prop after
-// writing it: later in the body, in the next round of a loop or the next call
-// of a lambda, or once a wait is over.
 func (p propRef) readAfterWrite(comp *ir.Component) bool {
 	found := false
 	both := func(n ir.Node) bool {
-		var reads, writes bool
-		_ = ir.Walk(n, func(n ir.Node) error {
-			reads, writes = reads || p.reads(n), writes || p.writes(n)
-			return nil
-		})
+		writes, reads := p.does(n)
 		return reads && writes
 	}
 	body := func(stmts []ir.Stmt) {
 		// A write reads what it is made from first, so it counts from the
-		// next statement on.
+		// next statement on, and a call's from the call.
 		wrote, writing := false, false
 		_ = ir.Walk(stmts, func(n ir.Node) error {
 			if _, ok := n.(ir.Stmt); ok {
@@ -528,6 +599,9 @@ func (p propRef) readAfterWrite(comp *ir.Component) bool {
 			}
 			found = found || wrote && p.reads(n)
 			writing = writing || p.writes(n)
+			if _, ok := n.(*ir.Call); ok && !p.written(n) {
+				wrote = wrote || p.writes(n)
+			}
 			return nil
 		})
 	}

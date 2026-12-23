@@ -8,15 +8,21 @@ import (
 )
 
 // Only a call of a `#[go.native]` declaration is emitted; its bare name is not.
+// Nor is a component's own function a value where it is emitted as one taking
+// the instance.
 var passNativeValues = pass{
 	name:    "NativeValues",
 	enabled: func(Features) bool { return true },
 	apply:   lowerNativeValues,
 }
 
-func lowerNativeValues(pkg *ir.Package, _ Features, _ Options) error {
+func lowerNativeValues(pkg *ir.Package, caps Features, _ Options) error {
 	if pkg == nil {
 		return nil
+	}
+	var owned map[*ir.Func]bool
+	if caps.Placement {
+		owned = ownedFuncs(pkg)
 	}
 	return ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		id, ok := e.(*ir.Ident)
@@ -24,7 +30,7 @@ func lowerNativeValues(pkg *ir.Package, _ Features, _ Options) error {
 			return e, nil
 		}
 		fn, ok := id.Sym.In(pkg).(*ir.Func)
-		if !ok || fn.Foreign.Scheme == "" || fn.Foreign.Marked {
+		if !ok || !owned[fn] && (fn.Foreign.Scheme == "" || fn.Foreign.Marked) {
 			return e, nil
 		}
 		return callingLambda(id, fn), nil
@@ -40,7 +46,13 @@ func callingLambda(id *ir.Ident, fn *ir.Func) *ir.Lambda {
 		call.AST = &ast.CallExpr{Pos: id.AST.Pos, Func: id.AST}
 	}
 	for i, p := range fn.Params {
+		if p.Receiver {
+			continue
+		}
 		wp := &ir.Param{Name: "__arg" + strconv.Itoa(i), Type: p.Type}
+		if fn.Receiver != nil {
+			wp.Name = p.Name
+		}
 		wrapper.Params = append(wrapper.Params, wp)
 		call.Args = append(call.Args, ir.CallArg{Value: &ir.Ident{Name: wp.Name, Type: wp.Type, Sym: ir.SymRef(wp)}})
 	}

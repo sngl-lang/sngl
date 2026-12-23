@@ -325,6 +325,9 @@ func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 			propVal := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, p.Name+" = "+cc.kc.EvalExpr(propVal))
+				if cc.kc.Ctx.Pkg.HeldProps[p.Sym] {
+					args = append(args, liveParam(p.Name)+" = { "+cc.kc.EvalExpr(propVal)+" }")
+				}
 			}
 		}
 	}
