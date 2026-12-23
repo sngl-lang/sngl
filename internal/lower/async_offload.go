@@ -861,6 +861,9 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 				*value = lifted
 				return again(append(pre, n)...)
 			}
+			if pre := st.liftOutOfState(value); len(pre) > 0 {
+				return again(append(pre, n)...)
+			}
 			break
 		}
 		if pre := st.settleArgs(c); len(pre) > 0 {
@@ -932,6 +935,28 @@ func (st *offloadState) startsFromState(s ir.Stmt) bool {
 		return nil
 	})
 	return found
+}
+
+// liftOutOfState binds the calls value waits on ahead of it where it reads
+// state besides, which only the drawing thread may.
+func (st *offloadState) liftOutOfState(value *ir.Expr) []ir.Stmt {
+	reads := false
+	_ = ir.WalkExprs(*value, func(e ir.Expr) error {
+		if c, ok := e.(*ir.Call); ok && st.callWaits(c) {
+			return ir.SkipDir
+		}
+		reads = reads || len(st.useOf(e).reads) > 0 && !st.exprWaits(e)
+		return nil
+	})
+	if !reads || !st.exprWaits(*value) {
+		return nil
+	}
+	pre, lifted := (&waitLifter{st: st, is: func(e ir.Expr) bool {
+		c, ok := e.(*ir.Call)
+		return ok && st.callWaits(c)
+	}}).lift(*value)
+	*value = lifted
+	return pre
 }
 
 func (st *offloadState) flat(s ir.Stmt) bool {

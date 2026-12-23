@@ -1086,6 +1086,10 @@ The general things it needed, each of its own:
   to a local, with what the expression evaluates before it, and one in a
   ternary's or a `match`'s arm makes the arm a branch
   (`cmd/sngl/testdata/dialog_confirm_answer_in_expression_runs.txt`).
+- **A goroutine makes the call and reads nothing else** (`liftOutOfState`):
+  `last = names[key()]` moved whole off the loop raced with a handler writing
+  `names`, so a waiting call standing in an expression that reads state is
+  bound ahead of it (`testdata/async_index_on_loop.txtar`).
 - **A function kept in a container is waited for through its class**
   (`internal/checker/held_funcs.go`). A list's `*Type` is rebuilt at each
   literal, copy and loop, so points-to never tied `for var f = stored` to what
