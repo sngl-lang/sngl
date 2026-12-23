@@ -54,7 +54,7 @@ func testCanGoBackFollowsTheStack(t Test, c site) {
     t.assert(c.shown.value == "0")
 }
 -- testrun/android/kotlin/app.sngl/site/1 --
-sha256:dbfbb8c45d2911f7d973601a06a8a96f
+sha256:1f35f54407e4501eb3774737f30b5708
 {
   "results": [
     {

@@ -221,7 +221,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -278,7 +277,6 @@ internal object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
@@ -545,8 +543,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="$0" data-sngl-id="o">
-  </span>
+  <span id="$0" data-sngl-id="o"></span>
   <button id="$1" data-sngl-id="go">
     <span>go</span>
   </button>
@@ -570,7 +567,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { m: null, n: 2 };
+  var state = {
+    m: null,
+    n: 2
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("m" in __snglPre)) state.m = "calm";
@@ -628,6 +628,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:6a374c46231fff329cc29ee67d4ff2e4
 -- run/kotlin/android --
-pass sha256:2e1a8c737c0fe61708cad54373a45d6d
+pass sha256:5ea2fbbd15862d27e15f547611b4abe5
 -- run/none/html --
-pass sha256:a0984df6dce60e4fae340e3d35c31c82
+pass sha256:a6907b654806804f1db57b9b5addd64d

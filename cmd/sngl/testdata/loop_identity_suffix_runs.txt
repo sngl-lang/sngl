@@ -97,7 +97,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/hash.sngl/page/1 --
-sha256:fa19e705193387c7ebace36a686fcee9
+sha256:361fa4483d2a46d7d2da09b458ecae2b
 {
   "results": [
     {
@@ -107,7 +107,7 @@ sha256:fa19e705193387c7ebace36a686fcee9
   ]
 }
 -- testrun/android/kotlin/tilde.sngl/page/1 --
-sha256:b14d3529fc78e21fa48efac30693eb7e
+sha256:58e08c0d2f7e66a8d2920f8ed1a9f252
 {
   "results": [
     {
@@ -117,7 +117,7 @@ sha256:b14d3529fc78e21fa48efac30693eb7e
   ]
 }
 -- testrun/bubbletea/go/hash.sngl/page/1 --
-sha256:c248b8cbf7d908aff1bfdee755146c33
+sha256:d15778ed0b56265e06b8c48b816e151e
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:c248b8cbf7d908aff1bfdee755146c33
   ]
 }
 -- testrun/bubbletea/go/tilde.sngl/page/1 --
-sha256:9eea6f2323e2b1bc513629d8c8ac50ff
+sha256:8e780f921cfc93b12e67413bbabd9117
 {
   "results": [
     {
@@ -137,7 +137,7 @@ sha256:9eea6f2323e2b1bc513629d8c8ac50ff
   ]
 }
 -- testrun/fyne/go/hash.sngl/page/1 --
-sha256:c3b9e6956c8d075d6c90ccfb4abc78a3
+sha256:3016da9f459ef4472a01774540568930
 {
   "results": [
     {
@@ -147,7 +147,7 @@ sha256:c3b9e6956c8d075d6c90ccfb4abc78a3
   ]
 }
 -- testrun/fyne/go/tilde.sngl/page/1 --
-sha256:3d086c323039f40efc46e532ec9260bf
+sha256:b5cf02ddf7bb816d9e667bc93314cd33
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:3d086c323039f40efc46e532ec9260bf
   ]
 }
 -- testrun/gtk4/go/hash.sngl/page/1 --
-sha256:afa24e2bb0f92b13a213b1835c9bce51
+sha256:5fe6afcd1799e8ece8123bf3f418b088
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:afa24e2bb0f92b13a213b1835c9bce51
   ]
 }
 -- testrun/gtk4/go/tilde.sngl/page/1 --
-sha256:a68e2ccfc1897da7ca2f2c58c373412e
+sha256:29b7c1bf59cce54e1b14844b9dfe688a
 {
   "results": [
     {
@@ -177,7 +177,7 @@ sha256:a68e2ccfc1897da7ca2f2c58c373412e
   ]
 }
 -- testrun/html/none/hash.sngl/page/1 --
-sha256:23666b14579474cec26af4ceeb87d18d
+sha256:19b7d053a187baea85137d7ea21c968d
 {
   "results": [
     {
@@ -187,7 +187,7 @@ sha256:23666b14579474cec26af4ceeb87d18d
   ]
 }
 -- testrun/html/none/tilde.sngl/page/1 --
-sha256:a47b4089c9c69bfa2d8014768c9d1415
+sha256:30d8b72cb2b7b65eed837141a742a4d5
 {
   "results": [
     {

@@ -54,7 +54,7 @@ func testABadgeOfAnOptionIsRead(t test.Test, c held) {
     t.assert(c.inner.kind[1].value == "STONE")
 }
 -- testrun/android/kotlin/app.sngl/held/1 --
-sha256:2b8c75469da5758b668354f301567ee1
+sha256:ffb5a37bf35b13c15f3041907b6b235f
 {
   "results": [
     {
@@ -64,7 +64,7 @@ sha256:2b8c75469da5758b668354f301567ee1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/held/1 --
-sha256:c2334c3e459c2f7873b848745387b2a5
+sha256:ab44ab8b4354267218779a360b54ccc1
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:c2334c3e459c2f7873b848745387b2a5
   ]
 }
 -- testrun/fyne/go/app.sngl/held/1 --
-sha256:13b9cd2001b05e37dd91d2d69cabcd8b
+sha256:7441035b86cf3699a4e7f8ac42365cb2
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:13b9cd2001b05e37dd91d2d69cabcd8b
   ]
 }
 -- testrun/gtk4/go/app.sngl/held/1 --
-sha256:2ac6077866416a3965b66e71ff107225
+sha256:0eeb87319bc256596930d27a0e728222
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:2ac6077866416a3965b66e71ff107225
   ]
 }
 -- testrun/html/none/app.sngl/held/1 --
-sha256:134779225d6ac0aadfa14370e39ba740
+sha256:fc0eb08fab8f953eafd91523954f0180
 {
   "results": [
     {

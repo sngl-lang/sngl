@@ -49,10 +49,10 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	__ctx_locale__inst0 string
-	greeting__inst0     string
-	user__inst0         string
-	hello__inst0        string
-	visible__inst0      bool
+	greeting            string
+	user                string
+	hello               string
+	visible             bool
 
 	width, height int
 }
@@ -61,10 +61,10 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.__ctx_locale__inst0 = i18n.DefaultLocale()
-	m.greeting__inst0 = i18n.Translate(m.__ctx_locale__inst0, "Login", "Login", map[string]any{})
-	m.user__inst0 = "alice"
-	m.hello__inst0 = i18n.Translate(m.__ctx_locale__inst0, "Hello, {user}!", "Hello, {user}!", map[string]any{"user": m.user__inst0})
-	m.visible__inst0 = true
+	m.greeting = i18n.TrIn(m.__ctx_locale__inst0, "Login")
+	m.user = "alice"
+	m.hello = i18n.TrIn(m.__ctx_locale__inst0, "Hello, {user}!", map[string]any{"user": m.user})
+	m.visible = true
 	return m
 }
 
@@ -72,66 +72,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Greeting__inst0() string {
-	return m.greeting__inst0
-}
-
-func (m Model) SetGreeting__inst0(v string) Model {
-	m.greeting__inst0 = v
-	return m
-}
-
-type setGreeting__inst0Msg struct{ value string }
-
-func SetGreeting__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setGreeting__inst0Msg{value: v} }
-}
-
-func (m Model) User__inst0() string {
-	return m.user__inst0
-}
-
-func (m Model) SetUser__inst0(v string) Model {
-	m.user__inst0 = v
-	return m
-}
-
-type setUser__inst0Msg struct{ value string }
-
-func SetUser__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setUser__inst0Msg{value: v} }
-}
-
-func (m Model) Hello__inst0() string {
-	return m.hello__inst0
-}
-
-func (m Model) SetHello__inst0(v string) Model {
-	m.hello__inst0 = v
-	return m
-}
-
-type setHello__inst0Msg struct{ value string }
-
-func SetHello__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setHello__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -143,27 +83,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setGreeting__inst0Msg:
-		m = m.SetGreeting__inst0(msg.value)
-	case setUser__inst0Msg:
-		m = m.SetUser__inst0(msg.value)
-	case setHello__inst0Msg:
-		m = m.SetHello__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -171,14 +98,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := m.greeting__inst0
+		contentPart_0Text := m.greeting
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := m.hello__inst0
+		contentPart_1Text := m.hello
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -197,4 +124,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:91ced01200fceabd6d350aedd2625465
+pass sha256:ca3b770423410450f527557a3d6ccaec

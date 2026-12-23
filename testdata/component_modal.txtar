@@ -76,21 +76,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) Open() bool {
-	return m.open
-}
-
-func (m Model) SetOpen(v bool) Model {
-	m.open = v
-	return m
-}
-
-type setOpenMsg struct{ value bool }
-
-func SetOpenCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOpenMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -101,8 +86,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	_ = cmd
 	overlayOpen := m.open
 	switch msg := msg.(type) {
-	case setOpenMsg:
-		m = m.SetOpen(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -127,8 +110,7 @@ func (m Model) View() tea.View {
 	var content string
 	if m.open {
 		var overlay0Children []string
-		var overlay0_0 string
-		overlay0_0 = lipgloss.NewStyle().Render("body")
+		overlay0_0 := lipgloss.NewStyle().Render("body")
 		overlay0Children = append(overlay0Children, overlay0_0)
 		overlay0 = lipgloss.JoinVertical(lipgloss.Left, overlay0Children...)
 	}
@@ -189,8 +171,8 @@ type Test struct {
 type Model struct {
 	open bool
 
-	__n0 *fyne.Container
-	__n1 *widget.Label
+	modal1 *fyne.Container
+	text1  *widget.Label
 }
 
 // New creates a Model with default values.
@@ -206,21 +188,13 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func (m *Model) Open() bool {
-	return m.open
-}
-
-func (m *Model) SetOpen(v bool) {
-	m.open = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n0 = fynelayout.NewVBox()
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText("body")
-	m.__n0.Add(m.__n1)
-	content := fyne.CanvasObject(m.__n0)
+	m.modal1 = fynelayout.NewVBox()
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText("body")
+	m.modal1.Add(m.text1)
+	content := fyne.CanvasObject(m.modal1)
 	return content
 }
 
@@ -272,7 +246,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.Dialog
@@ -283,8 +256,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -296,12 +267,12 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
     var open by mutableStateOf(__snglPre(__pre, "open") { false })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -317,15 +288,14 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.open) {
         Dialog(onDismissRequest = {}) {
             Surface(shape = MaterialTheme.shapes.medium) {
                 Column(modifier = Modifier.padding(Dp(16.0f), Dp(16.0f), Dp(16.0f), Dp(16.0f))) {
-                    Text(text = "Hello", modifier = Modifier)
-                    Text(text = "body", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = "Hello")
+                    Text(text = "body")
                 }
             }
         }
@@ -405,17 +375,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
+        org.junit.Assert.assertTrue("(c.open == false)", c.open == false)
         composeTestRule.runOnUiThread {
             c.open = true
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.open == true)", (c.open == true))
+        org.junit.Assert.assertTrue("(c.open == true)", c.open == true)
         composeTestRule.runOnUiThread {
             c.open = false
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
+        org.junit.Assert.assertTrue("(c.open == false)", c.open == false)
     }
 
 }
@@ -432,7 +402,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n0" data-sngl-id="__n0" class="modal-overlay" style="align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080">
+<div data-sngl-id="modal1" class="modal-overlay" style="align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080">
   <div class="modal-content" style="padding:24px;background-color:#ffffff;border-radius:8px">
     <h3 style="margin-top:0px;margin-right:0px;margin-bottom:16px;margin-left:0px">Hello</h3>
     <span>body</span>
@@ -457,24 +427,26 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { open: false };
+  var state = {
+    open: false
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
   function __wrote_open() {
-    __n0.hidden = state.open === false;
-    __n0.setAttribute("style", "align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080");
-    __n0.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
+    modal1.hidden = state.open === false;
+    modal1.setAttribute("style", "align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080");
+    modal1.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { __wrote_open });
   }
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var modal1 = document.querySelector('[data-sngl-id="modal1"]');
   function __sngl_init() {
-    __n0.hidden = state.open === false;
-    __n0.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
+    modal1.hidden = state.open === false;
+    modal1.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
   __sngl_init();
 })();
@@ -482,15 +454,15 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:286c5034fc9fff26408f2fe4e74a62ea
+pass sha256:feb883bdf5480ce11d6c732953b6f0de
 -- run/go/fyne --
-pass sha256:7c41de1941213e8e7ef948e9239dcfe6
+pass sha256:4d3c23ac4869fda6c71dc9fb7a2785e7
 -- run/kotlin/android --
-pass sha256:c8f0ae87642fb070acfb6d486784a1a0
+pass sha256:bd64d44ff7bd1a0ab8e0ec871105f5b1
 -- run/none/html --
-pass sha256:89d50576b0fd44dbbaa6049170f6245e
+pass sha256:de7314e64b795a88359ccc28cd8df026
 -- testrun/html/none/component_modal.sngl/main/1 --
-sha256:20a2d89888c0e78628cd72eb5eb6232b
+sha256:3ad9c9f045e57cfed4d09e3e110fad85
 {
   "results": [
     {

@@ -67,9 +67,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	visible__inst0 bool
-	calls          int
-	__focusID      int
+	visible   bool
+	calls     int
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -78,7 +78,7 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.visible__inst0 = true
+	m.visible = true
 	m.calls = 0
 	m.__focusID = 0
 	return m
@@ -91,38 +91,8 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) bump() int {
-	m.calls += 1
+	m.calls++
 	return m.calls
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
-func (m Model) Calls() int {
-	return m.calls
-}
-
-func (m Model) SetCalls(v int) Model {
-	m.calls = v
-	return m
-}
-
-type setCallsMsg struct{ value int }
-
-func SetCallsCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCallsMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -134,10 +104,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
-	case setCallsMsg:
-		m = m.SetCalls(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -150,13 +116,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.bump()
 		}
@@ -179,7 +140,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		content_0Focused := m.__focusID == 0
@@ -227,80 +188,60 @@ import (
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
-	calls          int
+	visible bool
+	calls   int
 
-	__n0    *fynelayout.Toplevel
-	__n2    *fyne.Container
-	__n3    *fynelayout.Button
-	__n1    *widget.Label
-	__built bool
+	app1     *fynelayout.Toplevel
+	article1 *fyne.Container
+	button1  *fynelayout.Button
+	text1    *widget.Label
+	__built  bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
+	m.visible = true
 	m.calls = 0
 	return m
 }
 
 func (m *Model) bump() int {
-	m.calls += 1
-	m.__n1.SetText("calls " + fmt.Sprint(m.calls))
+	m.calls++
+	m.text1.SetText("calls " + fmt.Sprint(m.calls))
 	return m.calls
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n3_click_handler() {
+func (m *Model) button1_click_handler() {
 	m.bump()
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
-func (m *Model) Calls() int {
-	return m.calls
-}
-
-func (m *Model) SetCalls(v int) {
-	m.calls = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("t")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n2 = fynelayout.NewVBox()
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("b")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n2.Add(m.__n3)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText("calls " + fmt.Sprint(m.calls))
-	m.__n2.Add(m.__n1)
-	m.__n0.Add(m.__n2)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("t")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.article1 = fynelayout.NewVBox()
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("b")
+	m.button1.OnTapped = m.button1_click_handler
+	m.article1.Add(m.button1)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText("calls " + fmt.Sprint(m.calls))
+	m.article1.Add(m.text1)
+	m.app1.Add(m.article1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -327,34 +268,31 @@ body { font-family: system-ui, sans-serif; }
   <button id="$1">
     <span>b</span>
   </button>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1">calls 0</span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true, calls: 0 };
+  var state = {
+    calls: 0
+  };
   function bump() {
     state.calls += 1;
-    __n1.textContent = "calls " + String(state.calls);
+    text1.textContent = "calls " + String(state.calls);
     return state.calls;
   }
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
     bump();
   });
-  function __sngl_init() {
-    __n1.textContent = "calls " + String(state.calls);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:bd49915df2755dc1175dc157baeaa57b
+pass sha256:f5177800c165fced697360f4b7490e71
 -- run/go/fyne --
-pass sha256:42df90d54b8359010963fc67c8f08221
+pass sha256:e090014357a3719b1007be8918a58a30
 -- run/none/html --
-pass sha256:393e2789bd3550fbb34d32aa4a36d1cd
+pass sha256:228921524f33edde17ad63433ed2ba75

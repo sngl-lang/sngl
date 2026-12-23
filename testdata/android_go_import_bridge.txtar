@@ -64,7 +64,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -74,8 +73,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -101,8 +98,6 @@ internal class MainScreenState {
     var __effect0_dirty by mutableStateOf(false)
     var __effects0_settling by mutableStateOf(false)
     var __effects0_pending by mutableStateOf(false)
-    var __effects0_torn by mutableStateOf(false)
-    var __effects0_steps by mutableStateOf(0)
     var __live_self: ComponentActivity? = null
     val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun created(saved: android.os.Bundle?) {
@@ -113,27 +108,25 @@ internal class MainScreenState {
         gostore.Save(__effect0_key)
     }
     fun __effects0_settle() {
-        if (!__effects0_torn) {
-        	if (__effects0_settling) {
-        		__effects0_pending = true
-        	} else {
-        		__effects0_settling = true
-        		__effects0_pending = true
-        		__effects0_steps = 0
-        		while ((__effects0_pending && (__effects0_steps < 512))) {
-        			__effects0_pending = false
-        			__effects0_steps = (__effects0_steps + 1)
-        			if (__effect0_dirty) {
-        				__effect0_dirty = false
-        				(todos).let { __v -> __effect0_key.clear(); __effect0_key.addAll(__v) }
-        				__effect0_update()
-        			}
-        		}
-        		__effects0_settling = false
-        		if (__effects0_pending) {
-        			throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
-        		}
-        	}
+        if (__effects0_settling) {
+            __effects0_pending = true
+            return
+        }
+        __effects0_settling = true
+        __effects0_pending = true
+        var __effects0_steps = 0
+        while (__effects0_pending && __effects0_steps < 512) {
+            __effects0_pending = false
+            __effects0_steps = __effects0_steps + 1
+            if (__effect0_dirty) {
+                __effect0_dirty = false
+                todos.let { __v -> __effect0_key.clear(); __effect0_key.addAll(__v) }
+                __effect0_update()
+            }
+        }
+        __effects0_settling = false
+        if (__effects0_pending) {
+            throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
         }
     }
 }
@@ -177,22 +170,20 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
@@ -206,25 +197,25 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = gostore.Greet("you", 2), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = gostore.Me().name, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = gostore.Greet("you", 2), modifier = Modifier.safeDrawingPadding())
+            Text(text = gostore.Me().name, modifier = Modifier.safeDrawingPadding())
             Button(onClick = {
                 state.todos.add(gostore.Todo(text = "eggs"))
                 state.__effect0_dirty = true
                 state.top = Pinned(todo = state.todos[0])
                 state.__effects0_settle()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = ("Add " + state.top.todo.text), modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Add " + state.top.todo.text)
             }
-            for ((__forIdx0, _) in state.todos.withIndex()) {
+            for (__forIdx0 in state.todos.indices) {
                 Row(modifier = Modifier.safeDrawingPadding(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = state.todos[__forIdx0].done, onCheckedChange = { on ->
                         state.todos[__forIdx0] = state.todos[__forIdx0].copy(done = on)
                         state.__effect0_dirty = true
                         state.__effects0_settle()
                     })
-                    if ((state.todos[__forIdx0].text != "")) {
-                        Text(text = state.todos[__forIdx0].text, modifier = Modifier)
+                    if (state.todos[__forIdx0].text != "") {
+                        Text(text = state.todos[__forIdx0].text)
                     }
                 }
             }
@@ -560,4 +551,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:4df09ffbab6d7d8116ae5864ab32cd1a
+pass sha256:c9b4298c33cc75333243a1a076f9ca9f

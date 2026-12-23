@@ -74,13 +74,13 @@ func snglSome[T any](v T) *T {
 type Test struct {
 }
 
-type __anon_base_width_pad_d16e3f struct {
+type BaseWidthPad struct {
 	Base  int
 	Width int
 	Pad   string
 }
 
-type __anon_e3b0c4 struct {
+type Empty struct {
 }
 
 // Model holds the state for this SNGL UI.
@@ -113,15 +113,15 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func Joined(xs []int, hs []string) string {
+func joined(xs []int, hs []string) string {
 	b := []byte(nil)
-	b = __list_appendFormat__list_int(xs, b, "-", __anon_base_width_pad_d16e3f{Base: 10, Width: 2, Pad: "0"})
+	b = __list_appendFormat__list_int(xs, b, "-", BaseWidthPad{Base: 10, Width: 2, Pad: "0"})
 	b = append(b, "|"...)
-	b = __list_appendFormat__list_Hue(hs, b, "/", __anon_e3b0c4{})
+	b = __list_appendFormat__list_Hue(hs, b, "/", Empty{})
 	return string(b)
 }
 
-func __list_appendFormat__list_int(this []int, out []byte, sep string, _item __anon_base_width_pad_d16e3f) []byte {
+func __list_appendFormat__list_int(this []int, out []byte, sep string, _item BaseWidthPad) []byte {
 	out__own := append([]byte(nil), out...)
 	for i, x := range this {
 		if i > 0 {
@@ -132,7 +132,7 @@ func __list_appendFormat__list_int(this []int, out []byte, sep string, _item __a
 	return out__own
 }
 
-func __list_appendFormat__list_Hue(this []string, out []byte, sep string, _item __anon_e3b0c4) []byte {
+func __list_appendFormat__list_Hue(this []string, out []byte, sep string, _item Empty) []byte {
 	out__own := append([]byte(nil), out...)
 	for i, x := range this {
 		if i > 0 {
@@ -163,41 +163,35 @@ func _baseText(x int, base int) string {
 		return "0"
 	}
 	out := ""
-	var m__l0 int = func(x int) int {
+	m__l0 := func(x int) int {
 		if x < 0 {
 			return -x
 		}
 		return x
 	}(x)
 	for m__l0 > 0 {
-		var d int = m__l0 % base
+		d := m__l0 % base
 		out = string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:d+1]) + out
 		m__l0 = m__l0 / base
 	}
-	var __lt0 string
 	if x < 0 {
-		__lt0 = "-" + out
-	} else {
-		__lt0 = out
+		return "-" + out
 	}
-	return __lt0
+	return out
 }
 
 func _fixedText(x float64, places int) string {
-	var scale int = 1
-	var i int = 0
+	scale := 1
+	i := 0
 	for i < places {
 		scale = scale * 10
 		i = i + 1
 	}
-	var r int = int(math.Round(math.Abs(x) * float64(scale)))
-	var __lt0 string
+	r := int(math.Round(math.Abs(x) * float64(scale)))
+	var sign string
 	if x < 0.0 && r != 0 {
-		__lt0 = "-"
-	} else {
-		__lt0 = ""
+		sign = "-"
 	}
-	sign := __lt0
 	if places == 0 {
 		return sign + fmt.Sprint(r)
 	}
@@ -205,23 +199,17 @@ func _fixedText(x float64, places int) string {
 }
 
 func _padded(text string, width int, pad string) string {
-	var __lt0 string
 	if width == 0 {
-		__lt0 = text
-	} else {
-		__lt0 = _fill(text, width, pad)
+		return text
 	}
-	return __lt0
+	return _fill(text, width, pad)
 }
 
 func _fill(text string, width int, pad string) string {
-	var __lt0 string
+	var sign string
 	if pad == "0" && string([]rune(text)[0:1]) == "-" {
-		__lt0 = "-"
-	} else {
-		__lt0 = ""
+		sign = "-"
 	}
-	sign := __lt0
 	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
 	fill := ""
 	for pad != "" && utf8.RuneCountInString(sign)+utf8.RuneCountInString(fill)+utf8.RuneCountInString(digits) < width {
@@ -235,66 +223,58 @@ func (m *Model) grow_click_handler() {
 	m.out.SetText(strings.Join(func() []string {
 		__src := m.xs
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
+		for __i, x := range __src {
+			__out[__i] = _baseText(x, 16)
 		}
 		return __out
 	}(), "; ") + " " + strings.Join(func() []string {
 		__src := m.ys
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x *float64) string {
-				var __lt0 string
-				if x == nil {
-					__lt0 = "-"
-				} else {
-					__lt0 = _fixedText(*x, 2)
-				}
-				return __lt0
-			}(__item)
+		for __i, x := range __src {
+			if x == nil {
+				__out[__i] = "-"
+				continue
+			}
+			__out[__i] = _fixedText(*x, 2)
 		}
 		return __out
 	}(), ", ") + " " + strings.Join(func() []string {
 		__src := m.hs
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x string) string { return x }(__item)
+		for __i, x := range __src {
+			__out[__i] = x
 		}
 		return __out
 	}(), ", "))
-	m.built.SetText(Joined(m.xs, m.hs))
+	m.built.SetText(joined(m.xs, m.hs))
 	m.hs = append(m.hs, "green")
 	m.out.SetText(strings.Join(func() []string {
 		__src := m.xs
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
+		for __i, x := range __src {
+			__out[__i] = _baseText(x, 16)
 		}
 		return __out
 	}(), "; ") + " " + strings.Join(func() []string {
 		__src := m.ys
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x *float64) string {
-				var __lt0 string
-				if x == nil {
-					__lt0 = "-"
-				} else {
-					__lt0 = _fixedText(*x, 2)
-				}
-				return __lt0
-			}(__item)
+		for __i, x := range __src {
+			if x == nil {
+				__out[__i] = "-"
+				continue
+			}
+			__out[__i] = _fixedText(*x, 2)
 		}
 		return __out
 	}(), ", ") + " " + strings.Join(func() []string {
 		__src := m.hs
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x string) string { return x }(__item)
+		for __i, x := range __src {
+			__out[__i] = x
 		}
 		return __out
 	}(), ", "))
-	m.built.SetText(Joined(m.xs, m.hs))
+	m.built.SetText(joined(m.xs, m.hs))
 }
 
 // growClick invokes the OnTapped callback on the #grow widget; for tests.
@@ -304,65 +284,37 @@ func (m *Model) growClick() {
 	}
 }
 
-func (m *Model) Xs() []int {
-	return m.xs
-}
-
-func (m *Model) SetXs(v []int) {
-	m.xs = v
-}
-
-func (m *Model) Ys() []*float64 {
-	return m.ys
-}
-
-func (m *Model) SetYs(v []*float64) {
-	m.ys = v
-}
-
-func (m *Model) Hs() []string {
-	return m.hs
-}
-
-func (m *Model) SetHs(v []string) {
-	m.hs = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.out = widget.NewLabel("")
 	m.out.SetText(strings.Join(func() []string {
 		__src := m.xs
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
+		for __i, x := range __src {
+			__out[__i] = _baseText(x, 16)
 		}
 		return __out
 	}(), "; ") + " " + strings.Join(func() []string {
 		__src := m.ys
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x *float64) string {
-				var __lt0 string
-				if x == nil {
-					__lt0 = "-"
-				} else {
-					__lt0 = _fixedText(*x, 2)
-				}
-				return __lt0
-			}(__item)
+		for __i, x := range __src {
+			if x == nil {
+				__out[__i] = "-"
+				continue
+			}
+			__out[__i] = _fixedText(*x, 2)
 		}
 		return __out
 	}(), ", ") + " " + strings.Join(func() []string {
 		__src := m.hs
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x string) string { return x }(__item)
+		for __i, x := range __src {
+			__out[__i] = x
 		}
 		return __out
 	}(), ", "))
 	m.built = widget.NewLabel("")
-	m.built.SetText(Joined(m.xs, m.hs))
+	m.built.SetText(joined(m.xs, m.hs))
 	m.grow = fynelayout.NewButton("", nil)
 	m.grow.SetText("grow")
 	m.grow.OnTapped = m.grow_click_handler
@@ -394,50 +346,46 @@ func TestLists(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	__list0 := []string{}
-	for _, __item0 := range c.xs {
-		__list0 = append(__list0, _baseText(__item0, 16))
+	for _, x := range c.xs {
+		__list0 = append(__list0, _baseText(x, 16))
 	}
 	__list1 := []string{}
-	for _, __item1 := range c.ys {
-		__list1 = append(__list1, func(x *float64) string {
+	for _, x := range c.ys {
 		var __lt0 string
 		if (x == nil) {
 			__lt0 = "-"
 		} else {
 			__lt0 = _fixedText((*(x)), 2)
 		}
-		return __lt0
-	}(__item1))
+		__list1 = append(__list1, __lt0)
 	}
 	__list2 := []string{}
-	for _, __item2 := range c.hs {
-		__list2 = append(__list2, __item2)
+	for _, x := range c.hs {
+		__list2 = append(__list2, x)
 	}
 	if !((((((strings.Join(__list0, "; ") + " ") + strings.Join(__list1, ", ")) + " ") + strings.Join(__list2, ", ")) == "a; b; c 1.50, - red, green")) { t.Errorf("assert failed: %s", "(((((strings.Join(__list0, \"; \") + \" \") + strings.Join(__list1, \", \")) + \" \") + strings.Join(__list2, \", \")) == \"a; b; c 1.50, - red, green\")") }
-	if !((Joined(c.xs, c.hs) == "10-11-12|red/green")) { t.Errorf("assert failed: %s", "(Joined(c.xs, c.hs) == \"10-11-12|red/green\")") }
+	if !((joined(c.xs, c.hs) == "10-11-12|red/green")) { t.Errorf("assert failed: %s", "(joined(c.xs, c.hs) == \"10-11-12|red/green\")") }
 	c.growClick()
 	__list3 := []string{}
-	for _, __item3 := range c.xs {
-		__list3 = append(__list3, _baseText(__item3, 16))
+	for _, x := range c.xs {
+		__list3 = append(__list3, _baseText(x, 16))
 	}
 	__list4 := []string{}
-	for _, __item4 := range c.ys {
-		__list4 = append(__list4, func(x *float64) string {
+	for _, x := range c.ys {
 		var __lt1 string
 		if (x == nil) {
 			__lt1 = "-"
 		} else {
 			__lt1 = _fixedText((*(x)), 2)
 		}
-		return __lt1
-	}(__item4))
+		__list4 = append(__list4, __lt1)
 	}
 	__list5 := []string{}
-	for _, __item5 := range c.hs {
-		__list5 = append(__list5, __item5)
+	for _, x := range c.hs {
+		__list5 = append(__list5, x)
 	}
 	if !((((((strings.Join(__list3, "; ") + " ") + strings.Join(__list4, ", ")) + " ") + strings.Join(__list5, ", ")) == "a; b; c; ff 1.50, - red, green, green")) { t.Errorf("assert failed: %s", "(((((strings.Join(__list3, \"; \") + \" \") + strings.Join(__list4, \", \")) + \" \") + strings.Join(__list5, \", \")) == \"a; b; c; ff 1.50, - red, green, green\")") }
-	if !((Joined(c.xs, c.hs) == "10-11-12-255|red/green/green")) { t.Errorf("assert failed: %s", "(Joined(c.xs, c.hs) == \"10-11-12-255|red/green/green\")") }
+	if !((joined(c.xs, c.hs) == "10-11-12-255|red/green/green")) { t.Errorf("assert failed: %s", "(joined(c.xs, c.hs) == \"10-11-12-255|red/green/green\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -463,7 +411,6 @@ package test.sngl.app
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -471,8 +418,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -483,16 +428,16 @@ class Test {
     override fun toString() = "Test()"
 }
 
-data class __anon_base_width_pad_d16e3f(
+data class BaseWidthPad(
     var base: Int = 0,
     var width: Int = 0,
     var pad: String = ""
 )
 
-class __anon_e3b0c4 {
-    override fun equals(other: Any?) = other is __anon_e3b0c4
+class Empty {
+    override fun equals(other: Any?) = other is Empty
     override fun hashCode() = 0
-    override fun toString() = "__anon_e3b0c4()"
+    override fun toString() = "Empty()"
 }
 
 class Builder {
@@ -512,13 +457,13 @@ enum class Hue(private val sngl: String) {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val xs = if ("xs" in __pre) (__pre["xs"] as List<Int>).toMutableStateList() else mutableStateListOf(10, 11, 12)
     val ys = if ("ys" in __pre) (__pre["ys"] as List<Double?>).toMutableStateList() else mutableStateListOf(1.5, null)
     val hs = if ("hs" in __pre) (__pre["hs"] as List<Hue>).toMutableStateList() else mutableStateListOf(Hue.RED, Hue.GREEN)
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -534,99 +479,98 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
-        Text(text = ((((state.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + state.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + state.hs.map({ x: Hue -> x.toString() }).joinToString(", ")), modifier = Modifier.testTag("out").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-        Text(text = joined(state.xs, state.hs), modifier = Modifier.testTag("built").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = state.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " " + state.ys.map({ x: Double? -> if (x == null) "-" else _fixedText(x, 2) }).joinToString(", ") + " " + state.hs.map({ x: Hue -> x.toString() }).joinToString(", "), modifier = Modifier.testTag("out").safeDrawingPadding())
+        Text(text = joined(state.xs, state.hs), modifier = Modifier.testTag("built").safeDrawingPadding())
         Button(onClick = {
             state.xs.add(255)
             state.hs.add(Hue.GREEN)
-        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-            Text(text = "grow", modifier = Modifier)
+        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+            Text(text = "grow")
         }
     }
 }
 
 fun joined(xs: List<Int>, hs: List<Hue>): String {
     var b = StringBuilder()
-    b = __list_appendFormat__list_int(xs, b, "-", __anon_base_width_pad_d16e3f(base = 10, width = 2, pad = "0"))
+    b = __list_appendFormat__list_int(xs, b, "-", BaseWidthPad(base = 10, width = 2, pad = "0"))
     b.append("|")
-    b = __list_appendFormat__list_Hue(hs, b, "/", __anon_e3b0c4())
+    b = __list_appendFormat__list_Hue(hs, b, "/", Empty())
     return b.toString()
 }
 
-fun __list_appendFormat__list_int(this__l0: List<Int>, out: StringBuilder, sep: String, _item: __anon_base_width_pad_d16e3f): StringBuilder {
+fun __list_appendFormat__list_int(this__l0: List<Int>, out: StringBuilder, sep: String, _item: BaseWidthPad): StringBuilder {
     var out__own = StringBuilder(out)
     for ((i, x) in this__l0.withIndex()) {
-    	if ((i > 0)) {
-    		out__own.append(sep)
-    	}
-    	out__own = __int_appendFormat(x, out__own, _item.base, _item.width, _item.pad)
+        if (i > 0) {
+            out__own.append(sep)
+        }
+        out__own = __int_appendFormat(x, out__own, _item.base, _item.width, _item.pad)
     }
     return out__own
 }
 
-fun __list_appendFormat__list_Hue(this__l0: List<Hue>, out: StringBuilder, sep: String, _item: __anon_e3b0c4): StringBuilder {
-    var out__own = StringBuilder(out)
+fun __list_appendFormat__list_Hue(this__l0: List<Hue>, out: StringBuilder, sep: String, _item: Empty): StringBuilder {
+    val out__own = StringBuilder(out)
     for ((i, x) in this__l0.withIndex()) {
-    	if ((i > 0)) {
-    		out__own.append(sep)
-    	}
-    	out__own.append(x.toString())
+        if (i > 0) {
+            out__own.append(sep)
+        }
+        out__own.append(x.toString())
     }
     return out__own
 }
 
 fun __int_appendFormat(x: Int, out: StringBuilder, base: Int, width: Int, pad: String): StringBuilder {
-    var out__own = StringBuilder(out)
-    out__own.append(_padded((if ((base == 10)) x.toString() else _baseText(x, base)), width, pad))
+    val out__own = StringBuilder(out)
+    out__own.append(_padded(if (base == 10) x.toString() else _baseText(x, base), width, pad))
     return out__own
 }
 
 fun _baseText(x: Int, base: Int): String {
-    if (((base < 2) || (base > 36))) {
-    	return x.toString()
+    if (base < 2 || base > 36) {
+        return x.toString()
     }
-    if ((x == 0)) {
-    	return "0"
+    if (x == 0) {
+        return "0"
     }
     var out = ""
     var m = kotlin.math.abs(x)
-    while ((m > 0)) {
-    	var d = (m % base)
-    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".substring(d, (d + 1)) + out)
-    	m = (m / base)
+    while (m > 0) {
+        val d = m % base
+        out = "0123456789abcdefghijklmnopqrstuvwxyz".substring(d, d + 1) + out
+        m = m / base
     }
-    return (if ((x < 0)) ("-" + out) else out)
+    return if (x < 0) ("-" + out) else out
 }
 
 fun _fixedText(x: Double, places: Int): String {
     var scale = 1
     var i = 0
-    while ((i < places)) {
-    	scale = (scale * 10)
-    	i = (i + 1)
+    while (i < places) {
+        scale = scale * 10
+        i = i + 1
     }
-    var r = Math.round((kotlin.math.abs(x) * scale.toDouble())).toDouble().toInt()
-    var sign = (if (((x < 0.0) && (r != 0))) "-" else "")
-    if ((places == 0)) {
-    	return (sign + r.toString())
+    val r = Math.round(kotlin.math.abs(x) * scale.toDouble()).toDouble().toInt()
+    val sign = if (x < 0.0 && r != 0) "-" else ""
+    if (places == 0) {
+        return sign + r.toString()
     }
-    return (((sign + (r / scale).toString()) + ".") + _fill((r % scale).toString(), places, "0"))
+    return sign + (r / scale).toString() + "." + _fill((r % scale).toString(), places, "0")
 }
 
-fun _padded(text: String, width: Int, pad: String): String = (if ((width == 0)) text else _fill(text, width, pad))
+fun _padded(text: String, width: Int, pad: String): String = if (width == 0) text else _fill(text, width, pad)
 
 fun _fill(text: String, width: Int, pad: String): String {
-    var sign = (if (((pad == "0") && (text.substring(0, 1) == "-"))) "-" else "")
-    var digits = text.substring(sign.length, text.length)
+    val sign = if (pad == "0" && text.substring(0, 1) == "-") "-" else ""
+    val digits = text.substring(sign.length, text.length)
     var fill = ""
-    while (((pad != "") && (((sign.length + fill.length) + digits.length) < width))) {
-    	fill = (fill + pad)
+    while (pad != "" && sign.length + fill.length + digits.length < width) {
+        fill = fill + pad
     }
-    return ((sign + fill) + digits)
+    return sign + fill + digits
 }
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -680,11 +624,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString(\"; \") + \" \") + c.ys.map({ x: Double? -> (if ((x == null)) \"-\" else _fixedText(x!!, 2)) }).joinToString(\", \")) + \" \") + c.hs.map({ x: Hue -> x.toString() }).joinToString(\", \")) == \"a; b; c 1.50, - red, green\")", (((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ")) == "a; b; c 1.50, - red, green"))
-        org.junit.Assert.assertTrue("(joined(c.xs, c.hs) == \"10-11-12|red/green\")", (joined(c.xs, c.hs) == "10-11-12|red/green"))
+        org.junit.Assert.assertTrue("(((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString(\"; \") + \" \") + c.ys.map({ x: Double? -> (if ((x == null)) \"-\" else _fixedText(x!!, 2)) }).joinToString(\", \")) + \" \") + c.hs.map({ x: Hue -> x.toString() }).joinToString(\", \")) == \"a; b; c 1.50, - red, green\")", c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " " + c.ys.map({ x: Double? -> if (x == null) "-" else _fixedText(x, 2) }).joinToString(", ") + " " + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ") == "a; b; c 1.50, - red, green")
+        org.junit.Assert.assertTrue("(joined(c.xs, c.hs) == \"10-11-12|red/green\")", joined(c.xs, c.hs) == "10-11-12|red/green")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("grow")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString(\"; \") + \" \") + c.ys.map({ x: Double? -> (if ((x == null)) \"-\" else _fixedText(x!!, 2)) }).joinToString(\", \")) + \" \") + c.hs.map({ x: Hue -> x.toString() }).joinToString(\", \")) == \"a; b; c; ff 1.50, - red, green, green\")", (((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ")) == "a; b; c; ff 1.50, - red, green, green"))
-        org.junit.Assert.assertTrue("(joined(c.xs, c.hs) == \"10-11-12-255|red/green/green\")", (joined(c.xs, c.hs) == "10-11-12-255|red/green/green"))
+        org.junit.Assert.assertTrue("(((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString(\"; \") + \" \") + c.ys.map({ x: Double? -> (if ((x == null)) \"-\" else _fixedText(x!!, 2)) }).joinToString(\", \")) + \" \") + c.hs.map({ x: Hue -> x.toString() }).joinToString(\", \")) == \"a; b; c; ff 1.50, - red, green, green\")", c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " " + c.ys.map({ x: Double? -> if (x == null) "-" else _fixedText(x, 2) }).joinToString(", ") + " " + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ") == "a; b; c; ff 1.50, - red, green, green")
+        org.junit.Assert.assertTrue("(joined(c.xs, c.hs) == \"10-11-12-255|red/green/green\")", joined(c.xs, c.hs) == "10-11-12-255|red/green/green")
     }
 
 }
@@ -701,10 +645,8 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0" data-sngl-id="out">
-</span>
-<span id="$1" data-sngl-id="built">
-</span>
+<span id="$0" data-sngl-id="out"></span>
+<span id="$1" data-sngl-id="built"></span>
 <button id="$2" data-sngl-id="grow">
   <span>grow</span>
 </button>
@@ -727,7 +669,11 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { xs: [10, 11, 12], ys: null, hs: null };
+  var state = {
+    xs: [10, 11, 12],
+    ys: null,
+    hs: null
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("ys" in __snglPre)) state.ys = [1.5, null];
@@ -834,8 +780,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:ef06c8a5193abe0394167bf6f52ded6e
+pass sha256:f071de16965360b11ba775f6761e38a6
 -- run/kotlin/android --
-pass sha256:bda55e19e10cfbe85947cf872eb5030e
+pass sha256:e67268480d83343e7f37bd4b3d0abc08
 -- run/none/html --
-pass sha256:578dd7402a9a63f16f121a6eee8bc22e
+pass sha256:426430b2d878b99a8b59c99f51d3ef72

@@ -85,10 +85,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	n__inst0       int
-	keep__inst0    Step__mark
-	visible__inst0 bool
-	__focusID      int
+	n         int
+	keep      Step__mark
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -97,9 +97,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.n__inst0 = 0
-	m.keep__inst0 = Step__mark{A: 1}
-	m.visible__inst0 = true
+	m.n = 0
+	m.keep = Step__mark{A: 1}
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -110,56 +110,11 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Step__mark2(k int) int {
+func step__mark2(k int) int {
 	if k <= 0 {
 		return 0
 	}
-	return Step__mark2(k-1) + k
-}
-
-func (m Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m Model) SetN__inst0(v int) Model {
-	m.n__inst0 = v
-	return m
-}
-
-type setN__inst0Msg struct{ value int }
-
-func SetN__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst0Msg{value: v} }
-}
-
-func (m Model) Keep__inst0() Step__mark {
-	return m.keep__inst0
-}
-
-func (m Model) SetKeep__inst0(v Step__mark) Model {
-	m.keep__inst0 = v
-	return m
-}
-
-type setKeep__inst0Msg struct{ value Step__mark }
-
-func SetKeep__inst0Cmd(v Step__mark) tea.Cmd {
-	return func() tea.Msg { return setKeep__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
+	return step__mark2(k-1) + k
 }
 
 func (m Model) Init() tea.Cmd {
@@ -171,12 +126,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setN__inst0Msg:
-		m = m.SetN__inst0(msg.value)
-	case setKeep__inst0Msg:
-		m = m.SetKeep__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -189,15 +138,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.n__inst0 = Step__mark2(m.n__inst0) + m.keep__inst0.A
+			m.n = step__mark2(m.n) + m.keep.A
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -218,10 +162,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := fmt.Sprint(m.n__inst0) + fmt.Sprint(m.keep__inst0.A)
+		contentPart_0Text := fmt.Sprint(m.n) + fmt.Sprint(m.keep.A)
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -252,4 +196,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:704641132e35f56b9f15817064a7cf55
+pass sha256:2bf5436c77794604db5e84ff55cbc6ae

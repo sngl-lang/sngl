@@ -44,7 +44,7 @@ func where() string {
     return server
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:3677cb975ed2ef7b16c9aef9dde29424
+sha256:bc7e423e6691d86ed40d75b49ace6130
 {
   "results": [
     {
@@ -54,7 +54,7 @@ sha256:3677cb975ed2ef7b16c9aef9dde29424
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:39191ede1feb1a38c6a5ecd0fe59b72e
+sha256:e3da96db589eed78bad9703f102ed231
 {
   "results": [
     {

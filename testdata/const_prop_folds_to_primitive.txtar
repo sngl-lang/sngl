@@ -76,9 +76,6 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) app1_closed_handler() {
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
@@ -92,7 +89,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__built = true
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.vbox1 = fynelayout.NewVBox()
 	m.shown1 = widget.NewLabel("…")
@@ -110,4 +106,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:06935b59777cf722dfbad459a308b765
+pass sha256:e9c4942fdf9dd272da9e5fd2f194df60

@@ -100,8 +100,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -128,8 +126,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -156,8 +152,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -195,8 +189,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -219,8 +211,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -243,12 +233,10 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
 -- run/go/html --
-pass sha256:d0f953e4bd216c0d300338e27c626693
+pass sha256:9341ce233a03305d150d0a73ba201ad4
 -- run/none/html --
-pass sha256:255a70cf29b6486b2f6ef88112d20963
+pass sha256:6125fd641ff6174d7e4564adb66930fd

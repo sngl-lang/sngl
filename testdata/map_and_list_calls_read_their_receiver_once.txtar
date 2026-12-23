@@ -124,36 +124,6 @@ func (m *Model) who() string {
 	return "ann"
 }
 
-func (m Model) Calls() int {
-	return m.calls
-}
-
-func (m Model) SetCalls(v int) Model {
-	m.calls = v
-	return m
-}
-
-type setCallsMsg struct{ value int }
-
-func SetCallsCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCallsMsg{value: v} }
-}
-
-func (m Model) Said() string {
-	return m.said
-}
-
-func (m Model) SetSaid(v string) Model {
-	m.said = v
-	return m
-}
-
-type setSaidMsg struct{ value string }
-
-func SetSaidCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSaidMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -163,10 +133,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCallsMsg:
-		m = m.SetCalls(msg.value)
-	case setSaidMsg:
-		m = m.SetSaid(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -182,8 +148,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			__list0 := []int{}
-			for _, __item0 := range m.numbers() {
-				__list0 = append(__list0, __item0*2)
+			for _, n := range m.numbers() {
+				__list0 = append(__list0, n*2)
 			}
 			doubled := __list0
 			names := func() []string {
@@ -202,7 +168,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 				return __vs
 			}()
-			var age int = m.ages()[m.who()]
+			age := m.ages()[m.who()]
 			m.said = fmt.Sprint(doubled[1]) + " " + names[0] + " " + fmt.Sprint(years[0]) + " " + fmt.Sprint(age) + " in " + fmt.Sprint(m.calls)
 		}
 	}
@@ -308,8 +274,8 @@ type Model struct {
 	calls int
 	said  string
 
-	read *fynelayout.Button
-	__n0 *widget.Label
+	read  *fynelayout.Button
+	text1 *widget.Label
 }
 
 // New creates a Model with default values.
@@ -345,8 +311,8 @@ func (m *Model) who() string {
 
 func (m *Model) read_click_handler() {
 	__list0 := []int{}
-	for _, __item0 := range m.numbers() {
-		__list0 = append(__list0, __item0*2)
+	for _, n := range m.numbers() {
+		__list0 = append(__list0, n*2)
 	}
 	doubled := __list0
 	names := func() []string {
@@ -365,9 +331,9 @@ func (m *Model) read_click_handler() {
 		}
 		return __vs
 	}()
-	var age int = m.ages()[m.who()]
+	age := m.ages()[m.who()]
 	m.said = fmt.Sprint(doubled[1]) + " " + names[0] + " " + fmt.Sprint(years[0]) + " " + fmt.Sprint(age) + " in " + fmt.Sprint(m.calls)
-	m.__n0.SetText(m.said)
+	m.text1.SetText(m.said)
 }
 
 // readClick invokes the OnTapped callback on the #read widget; for tests.
@@ -377,32 +343,16 @@ func (m *Model) readClick() {
 	}
 }
 
-func (m *Model) Calls() int {
-	return m.calls
-}
-
-func (m *Model) SetCalls(v int) {
-	m.calls = v
-}
-
-func (m *Model) Said() string {
-	return m.said
-}
-
-func (m *Model) SetSaid(v string) {
-	m.said = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.read = fynelayout.NewButton("", nil)
 	m.read.SetText("read")
 	m.read.OnTapped = m.read_click_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.said)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.said)
 	var parts []fyne.CanvasObject
 	parts = append(parts, m.read)
-	parts = append(parts, m.__n0)
+	parts = append(parts, m.text1)
 	return container.NewVBox(parts...)
 }
 
@@ -458,8 +408,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0" data-sngl-id="read">
   <span>read</span>
 </button>
-<span id="__n0" data-sngl-id="__n0">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -479,7 +428,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { calls: 0, said: "" };
+  var state = {
+    calls: 0,
+    said: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.readClick = () => $0.click();
@@ -492,7 +444,7 @@ window.__sngl_boot = () => {
   }
   function main_ages(state2) {
     state2.calls = state2.calls + 1;
-    return /* @__PURE__ */ new Map([["ann", 3]]);
+    return new Map([["ann", 3]]);
   }
   function main_who(state2) {
     state2.calls = state2.calls + 1;
@@ -502,17 +454,17 @@ window.__sngl_boot = () => {
     Object.assign(window, { main_numbers, main_ages, main_who });
   }
   var $0 = document.getElementById("$0");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     let doubled = main_numbers(state).map((n) => n * 2);
     let names = Array.from(main_ages(state).keys());
     let years = Array.from(main_ages(state).values());
     let age = ((__m, __k) => __m.has(__k) ? __m.get(__k) : 0)(main_ages(state), main_who(state));
     state.said = String(doubled[1]) + " " + names[0] + " " + String(years[0]) + " " + String(age) + " in " + String(state.calls);
-    __n0.textContent = state.said;
+    text1.textContent = state.said;
   });
   function __sngl_init() {
-    __n0.textContent = state.said;
+    text1.textContent = state.said;
   }
   __sngl_init();
 })();
@@ -520,8 +472,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6d7ebdfcf55ab009b667dd48630309a7
+pass sha256:2159bdb3acdcde4d136d7b0e29b500ab
 -- run/go/fyne --
-pass sha256:545c1fe1f6ba0cf6b22c930fdd200f25
+pass sha256:93f8fd92ae195dcafb270a0735c43cd5
 -- run/none/html --
-pass sha256:838039699469c2a71d57ebeba248a5a9
+pass sha256:ff23951d09a3768f78830182ceb8ce88

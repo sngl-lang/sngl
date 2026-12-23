@@ -39,8 +39,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>add</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">0</span>
 
 <script>
 (() => {
@@ -50,19 +49,17 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { n__inst0: 0, visible__inst0: true };
+  var state = {
+    n: 0
+  };
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
-    state.n__inst0 = add(2, 3);
-    __n1.textContent = String(state.n__inst0);
+    state.n = add(2, 3);
+    text1.textContent = String(state.n);
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.n__inst0);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:f422878ccab4c2e15b74e67188e8d4f2
+pass sha256:6d0e90525ef967d0968937ca78254f99

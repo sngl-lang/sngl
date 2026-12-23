@@ -65,10 +65,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	n              int
-	names          []string
-	visible__inst0 bool
-	__focusID      int
+	n         int
+	names     []string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -79,7 +79,7 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.n = 1
 	m.names = []string{"z"}
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -90,7 +90,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) blank__string() []string {
+func (m Model) blank() []string {
 	out := []string{}
 	if m.n < 0 {
 		return out
@@ -98,56 +98,11 @@ func (m Model) blank__string() []string {
 	return out
 }
 
-func (m *Model) second__int_string(a int, b string) string {
+func (m *Model) second(a int, b string) string {
 	if m.n < 0 {
 		return b
 	}
 	return b
-}
-
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) Names() []string {
-	return m.names
-}
-
-func (m Model) SetNames(v []string) Model {
-	m.names = v
-	return m
-}
-
-type setNamesMsg struct{ value []string }
-
-func SetNamesCmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setNamesMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -159,12 +114,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setNamesMsg:
-		m = m.SetNames(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -177,15 +126,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.names = slices.Clone(m.blank__string())
+			m.names = slices.Clone(m.blank())
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -206,10 +150,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := fmt.Sprint(len(m.names)) + " " + m.second__int_string(m.n, "s")
+		contentPart_0Text := fmt.Sprint(len(m.names)) + " " + m.second(m.n, "s")
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -253,7 +197,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -263,40 +206,38 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
+internal class MainScreenState {
     var n by mutableStateOf(1)
     val names = mutableStateListOf("z")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    val blank__string: List<String> get() {
-        var out = mutableListOf<String>()
-        if ((n < 0)) {
-        	return out
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    val blank: List<String> get() {
+        val out = mutableListOf<String>()
+        if (n < 0) {
+            return out
         }
         return out
     }
-    fun second__int_string(a: Int, b: String): String {
-        if ((n < 0)) {
-        	return b
+    fun second(a: Int, b: String): String {
+        if (n < 0) {
+            return b
         }
         return b
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -316,8 +257,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -328,33 +269,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -364,11 +303,11 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = ((state.names.size.toString() + " ") + state.second__int_string(state.n, "s")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.names.size.toString() + " " + state.second(state.n, "s"), modifier = Modifier.safeDrawingPadding())
             Button(onClick = {
-                (state.blank__string.toMutableList()).let { __v -> state.names.clear(); state.names.addAll(__v) }
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "go", modifier = Modifier)
+                state.blank.toMutableList().let { __v -> state.names.clear(); state.names.addAll(__v) }
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "go")
             }
         }
     }
@@ -391,8 +330,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1"></span>
 <button id="$0">
   <span>go</span>
 </button>
@@ -400,7 +338,10 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n: 1, names: ["z"], visible__inst0: true };
+  var state = {
+    n: 1,
+    names: ["z"]
+  };
   function blank() {
     if (__memoAt_blank === __memoEpoch) {
       return __memo_blank;
@@ -425,21 +366,21 @@ body { font-family: system-ui, sans-serif; }
   var __memo_blank = [];
   var __memoAt_blank = -1;
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     state.names = [...blank()];
-    __n1.textContent = String(state.names.length) + " " + second(state.n, "s");
+    text1.textContent = String(state.names.length) + " " + second(state.n, "s");
   });
   function __sngl_init() {
-    __n1.textContent = String(state.names.length) + " " + second(state.n, "s");
+    text1.textContent = String(state.names.length) + " " + second(state.n, "s");
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:62445b4fe8152c3086cc25f2265c0ef3
+pass sha256:9aeb5102f9675f96ea737f4e0510df39
 -- run/kotlin/android --
-pass sha256:fe26b672de22d99ac4153c4d77a03293
+pass sha256:aaea574d13e66d922b581ed5921eb791
 -- run/none/html --
-pass sha256:bc69a69b57d9a98fad99cbb075eeb534
+pass sha256:581c2c22e55b8d4d7b167b50800cf801

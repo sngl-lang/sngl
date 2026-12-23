@@ -42,7 +42,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -69,20 +68,20 @@ data class Color(
         if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
 }
 
-val typeColors: Map<String, Color> = mapOf("grass" to Color(r = 122.toUByte(), g = 199.toUByte(), b = 76.toUByte()), "fire" to Color(r = 238.toUByte(), g = 129.toUByte(), b = 48.toUByte()))
+val typeColors: Map<String, Color> = mapOf("grass" to Color(r = 122u, g = 199u, b = 76u), "fire" to Color(r = 238u, g = 129u, b = 48u))
 
-class MainScreenState {
-    var kind__inst0 by mutableStateOf("grass")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var kind by mutableStateOf("grass")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -102,8 +101,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -114,33 +113,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -151,26 +148,26 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         Column {
             Button(onClick = {
-                state.kind__inst0 = "fire"
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Fire", modifier = Modifier)
+                state.kind = "fire"
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Fire")
             }
-            Badge(modifier = Modifier.safeDrawingPadding(), containerColor = androidx.compose.ui.graphics.Color(red = typeColors.getOrDefault(state.kind__inst0, Color(r = 104.toUByte(), g = 160.toUByte(), b = 144.toUByte())).r.toInt(), green = typeColors.getOrDefault(state.kind__inst0, Color(r = 104.toUByte(), g = 160.toUByte(), b = 144.toUByte())).g.toInt(), blue = typeColors.getOrDefault(state.kind__inst0, Color(r = 104.toUByte(), g = 160.toUByte(), b = 144.toUByte())).b.toInt(), alpha = typeColors.getOrDefault(state.kind__inst0, Color(r = 104.toUByte(), g = 160.toUByte(), b = 144.toUByte())).a.toInt()), contentColor = androidx.compose.ui.graphics.Color(red = typeInk(state.kind__inst0).r.toInt(), green = typeInk(state.kind__inst0).g.toInt(), blue = typeInk(state.kind__inst0).b.toInt(), alpha = typeInk(state.kind__inst0).a.toInt())) {
-                Text(text = state.kind__inst0, modifier = Modifier)
+            Badge(modifier = Modifier.safeDrawingPadding(), containerColor = androidx.compose.ui.graphics.Color(red = typeColors.getOrDefault(state.kind, Color(r = 104u, g = 160u, b = 144u)).r.toInt(), green = typeColors.getOrDefault(state.kind, Color(r = 104u, g = 160u, b = 144u)).g.toInt(), blue = typeColors.getOrDefault(state.kind, Color(r = 104u, g = 160u, b = 144u)).b.toInt(), alpha = typeColors.getOrDefault(state.kind, Color(r = 104u, g = 160u, b = 144u)).a.toInt()), contentColor = androidx.compose.ui.graphics.Color(red = typeInk(state.kind).r.toInt(), green = typeInk(state.kind).g.toInt(), blue = typeInk(state.kind).b.toInt(), alpha = typeInk(state.kind).a.toInt())) {
+                Text(text = state.kind)
             }
         }
     }
 }
 
 fun typeInk(kind: String): Color {
-    if ((kind == "electric")) {
-    	return Color(r = 34.toUByte(), g = 34.toUByte(), b = 34.toUByte())
+    if (kind == "electric") {
+        return Color(r = 34u, g = 34u, b = 34u)
     }
-    return Color(r = 255.toUByte(), g = 255.toUByte(), b = 255.toUByte())
+    return Color(r = 255u, g = 255u, b = 255u)
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:7a404154163fe1411e05b7d54364c351
+pass sha256:e321f470ef8ff1b9ac32ddb6eebf1788

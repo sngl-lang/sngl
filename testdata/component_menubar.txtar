@@ -53,7 +53,7 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	visible__inst0 bool
+	visible bool
 
 	width, height int
 }
@@ -61,7 +61,7 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -69,21 +69,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -95,21 +80,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -117,7 +95,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		content = lipgloss.JoinHorizontal(lipgloss.Top, contentChildren...)
 	}
@@ -147,50 +125,38 @@ import (
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__built bool
+	app1     *fynelayout.Toplevel
+	menubar1 *fyne.Container
+	__built  bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func (m *Model) __n0_closed_handler() {
-}
-
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1 = fynelayout.NewHBox()
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.menubar1 = fynelayout.NewHBox()
+	m.app1.Add(m.menubar1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -212,7 +178,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -224,17 +189,17 @@ import androidx.compose.ui.Modifier
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -254,8 +219,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -266,33 +231,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -323,61 +286,47 @@ body { font-family: system-ui, sans-serif; }
 
 <nav style="gap:4px;display:flex" role="menubar">
   <details style="position:relative">
-    <summary id="$2" style="padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none" role="menuitem">File</summary>
+    <summary class="style1" role="menuitem">File</summary>
     <div style="border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px" role="menu">
       <button id="$4" style="border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer" aria-checked="false" role="menuitemcheckbox">Open</button>
     </div>
   </details>
   <details style="position:relative">
-    <summary id="$6" style="padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none" role="menuitem">Edit</summary>
+    <summary id="$6" class="style1" role="menuitem">Edit</summary>
   </details>
   <details style="position:relative">
-    <summary id="$8" style="padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none" role="menuitem">View</summary>
+    <summary class="style1" role="menuitem">View</summary>
   </details>
   <details style="position:relative">
-    <summary id="$10" style="padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none" role="menuitem">Help</summary>
+    <summary class="style1" role="menuitem">Help</summary>
   </details>
 </nav>
+<style>
+.style1 { padding-top:4px; padding-right:8px; padding-bottom:4px; padding-left:8px; cursor:pointer; list-style-type:none; }
+</style>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { last__inst0: "", visible__inst0: true };
-  var $2 = document.getElementById("$2");
+  var state = {
+    last: ""
+  };
   var $4 = document.getElementById("$4");
   var $6 = document.getElementById("$6");
-  var $8 = document.getElementById("$8");
-  var $10 = document.getElementById("$10");
-  $2.addEventListener("click", function() {
-    /* @__PURE__ */ (() => {
-    })();
-  });
   $4.addEventListener("click", function() {
-    (() => {
-      state.last__inst0 = "open";
-    })();
+    state.last = "open";
   });
   $6.addEventListener("click", function() {
-    (() => {
-      state.last__inst0 = "edit";
-    })();
-  });
-  $8.addEventListener("click", function() {
-    /* @__PURE__ */ (() => {
-    })();
-  });
-  $10.addEventListener("click", function() {
-    /* @__PURE__ */ (() => {
-    })();
+    state.last = "edit";
   });
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:c5ca21e0a1b1fa52df70a2e2e0eb54d2
+pass sha256:4c9d365c778c659a98d845b2be848180
 -- run/go/fyne --
-pass sha256:142bfb0f9fa6f2d9a7ca44bebdb15527
+pass sha256:57a4c6674e5664d5a26c3ce6685b97f2
 -- run/kotlin/android --
-pass sha256:45283cbf5b93648d030e07659205eaa2
+pass sha256:43a00a9dd110bf12c9927a75409bf014
 -- run/none/html --
-pass sha256:1d58c47b904e150ddd71bc987b059380
+pass sha256:960991fa5aafdeaaa455e94c4e9f989a

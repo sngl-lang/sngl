@@ -90,21 +90,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) Count() int {
-	return m.count
-}
-
-func (m Model) SetCount(v int) Model {
-	m.count = v
-	return m
-}
-
-type setCountMsg struct{ value int }
-
-func SetCountCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCountMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -114,8 +99,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCountMsg:
-		m = m.SetCount(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -130,7 +113,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
 			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.count += 1
+			m.count++
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -202,4 +185,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:a04c8102210f06160d8929ef3f413342
+pass sha256:539c2a641b2723c1613c21113209de35

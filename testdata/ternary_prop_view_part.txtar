@@ -63,10 +63,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	on__inst0      bool
-	label__inst0   string
-	visible__inst0 bool
-	__focusID      int
+	on        bool
+	label     string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -75,9 +75,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.on__inst0 = false
-	m.label__inst0 = ""
-	m.visible__inst0 = true
+	m.on = false
+	m.label = ""
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -86,51 +86,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) On__inst0() bool {
-	return m.on__inst0
-}
-
-func (m Model) SetOn__inst0(v bool) Model {
-	m.on__inst0 = v
-	return m
-}
-
-type setOn__inst0Msg struct{ value bool }
-
-func SetOn__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOn__inst0Msg{value: v} }
-}
-
-func (m Model) Label__inst0() string {
-	return m.label__inst0
-}
-
-func (m Model) SetLabel__inst0(v string) Model {
-	m.label__inst0 = v
-	return m
-}
-
-type setLabel__inst0Msg struct{ value string }
-
-func SetLabel__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setLabel__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -142,12 +97,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setOn__inst0Msg:
-		m = m.SetOn__inst0(msg.value)
-	case setLabel__inst0Msg:
-		m = m.SetLabel__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -160,15 +109,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.on__inst0 = !m.on__inst0
+			m.on = !m.on
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -189,10 +133,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var __lt0 string
-		if m.on__inst0 {
+		if m.on {
 			__lt0 = "yes"
 		} else {
 			__lt0 = "no"
@@ -212,7 +156,7 @@ func (m Model) View() tea.View {
 		content_3 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_3)
 		contentChildren = append(contentChildren, content_3)
 		var content_4 string
-		content_4Text := m.label__inst0
+		content_4Text := m.label
 		content_4 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_4Text).Render(content_4Text)
 		contentChildren = append(contentChildren, content_4)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
@@ -233,4 +177,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:4e53135f668ee5272b1a968e20342097
+pass sha256:2ed674431950841b258a1f836949b730

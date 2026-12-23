@@ -71,8 +71,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -93,18 +91,16 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0">
-</span>
+<span id="$0"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { p: null, visible: true };
+  var state = {
+    p: null
+  };
   state.p = ((__m) => __m ? { ...{ name: "" }, name: decodeURIComponent(__m[1]) } : { name: "" })(location.pathname.match(/^\/items\/([^/]*)$/));
   document.title = "Item " + state.p.name;
-  function Item(name) {
-    return { name };
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     $0.textContent = state.p.name;
@@ -129,4 +125,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:f5d5a2baf15fa84bac86223cf5246268
+pass sha256:9d3849dc0a97c31e53f5fc53c2d9625b

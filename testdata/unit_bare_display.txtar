@@ -140,12 +140,12 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	mix__inst0     Measurement
-	reduced__inst0 Measurement
-	ticks__inst0   Tick
-	half__inst0    time.Duration
-	over__inst0    time.Duration
-	visible__inst0 bool
+	mix     Measurement
+	reduced Measurement
+	ticks   Tick
+	half    time.Duration
+	over    time.Duration
+	visible bool
 
 	width, height int
 }
@@ -153,12 +153,12 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.mix__inst0 = Measurement{Px: Measurement{Px: 3}.Px + Measurement{Em: 2}.Px, Em: Measurement{Px: 3}.Em + Measurement{Em: 2}.Em, Rem: Measurement{Px: 3}.Rem + Measurement{Em: 2}.Rem}
-	m.reduced__inst0 = Measurement{Rem: 2}
-	m.ticks__inst0 = Tick(4)
-	m.half__inst0 = time.Duration(500) * time.Millisecond
-	m.over__inst0 = time.Duration(1100) * time.Millisecond
-	m.visible__inst0 = true
+	m.mix = Measurement{Px: Measurement{Px: 3}.Px + Measurement{Em: 2}.Px, Em: Measurement{Px: 3}.Em + Measurement{Em: 2}.Em, Rem: Measurement{Px: 3}.Rem + Measurement{Em: 2}.Rem}
+	m.reduced = Measurement{Rem: 2}
+	m.ticks = Tick(4)
+	m.half = time.Duration(500) * time.Millisecond
+	m.over = time.Duration(1100) * time.Millisecond
+	m.visible = true
 	return m
 }
 
@@ -166,96 +166,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Mix__inst0() Measurement {
-	return m.mix__inst0
-}
-
-func (m Model) SetMix__inst0(v Measurement) Model {
-	m.mix__inst0 = v
-	return m
-}
-
-type setMix__inst0Msg struct{ value Measurement }
-
-func SetMix__inst0Cmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setMix__inst0Msg{value: v} }
-}
-
-func (m Model) Reduced__inst0() Measurement {
-	return m.reduced__inst0
-}
-
-func (m Model) SetReduced__inst0(v Measurement) Model {
-	m.reduced__inst0 = v
-	return m
-}
-
-type setReduced__inst0Msg struct{ value Measurement }
-
-func SetReduced__inst0Cmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setReduced__inst0Msg{value: v} }
-}
-
-func (m Model) Ticks__inst0() Tick {
-	return m.ticks__inst0
-}
-
-func (m Model) SetTicks__inst0(v Tick) Model {
-	m.ticks__inst0 = v
-	return m
-}
-
-type setTicks__inst0Msg struct{ value Tick }
-
-func SetTicks__inst0Cmd(v Tick) tea.Cmd {
-	return func() tea.Msg { return setTicks__inst0Msg{value: v} }
-}
-
-func (m Model) Half__inst0() time.Duration {
-	return m.half__inst0
-}
-
-func (m Model) SetHalf__inst0(v time.Duration) Model {
-	m.half__inst0 = v
-	return m
-}
-
-type setHalf__inst0Msg struct{ value time.Duration }
-
-func SetHalf__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setHalf__inst0Msg{value: v} }
-}
-
-func (m Model) Over__inst0() time.Duration {
-	return m.over__inst0
-}
-
-func (m Model) SetOver__inst0(v time.Duration) Model {
-	m.over__inst0 = v
-	return m
-}
-
-type setOver__inst0Msg struct{ value time.Duration }
-
-func SetOver__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setOver__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -267,31 +177,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setMix__inst0Msg:
-		m = m.SetMix__inst0(msg.value)
-	case setReduced__inst0Msg:
-		m = m.SetReduced__inst0(msg.value)
-	case setTicks__inst0Msg:
-		m = m.SetTicks__inst0(msg.value)
-	case setHalf__inst0Msg:
-		m = m.SetHalf__inst0(msg.value)
-	case setOver__inst0Msg:
-		m = m.SetOver__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -299,26 +192,26 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := "mix " + snglStrMeasurement(m.mix__inst0)
+		contentPart_0Text := "mix " + snglStrMeasurement(m.mix)
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := "reduced " + snglStrMeasurement(m.reduced__inst0)
+		contentPart_1Text := "reduced " + snglStrMeasurement(m.reduced)
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Text := "ticks " + snglStrTick(m.ticks__inst0)
+		contentPart_2Text := "ticks " + snglStrTick(m.ticks)
 		contentPart_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
-		contentPart_3Text := "half " + snglStrDuration(m.half__inst0)
+		contentPart_3Text := "half " + snglStrDuration(m.half)
 		contentPart_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
 		contentParts = append(contentParts, contentPart_3)
 		var contentPart_4 string
-		contentPart_4Text := "over " + snglStrDuration(m.over__inst0)
+		contentPart_4Text := "over " + snglStrDuration(m.over)
 		contentPart_4 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentParts = append(contentParts, contentPart_4)
 		var contentPart_5 string
@@ -353,7 +246,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -363,8 +255,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -374,22 +264,22 @@ data class Measurement(
     val rem: Double = 0.0
 )
 
-class MainScreenState {
-    var mix__inst0 by mutableStateOf(Measurement(px = (Measurement(px = 3.0)).px + (Measurement(em = 2.0)).px, em = (Measurement(px = 3.0)).em + (Measurement(em = 2.0)).em, rem = (Measurement(px = 3.0)).rem + (Measurement(em = 2.0)).rem))
-    var reduced__inst0 by mutableStateOf(Measurement(rem = 2.0))
-    var ticks__inst0 by mutableStateOf(4.0)
-    var half__inst0 by mutableStateOf(500L)
-    var over__inst0 by mutableStateOf(1100L)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var mix by mutableStateOf(Measurement(px = Measurement(px = 3.0).px + Measurement(em = 2.0).px, em = Measurement(px = 3.0).em + Measurement(em = 2.0).em, rem = Measurement(px = 3.0).rem + Measurement(em = 2.0).rem))
+    var reduced by mutableStateOf(Measurement(rem = 2.0))
+    var ticks by mutableStateOf(4.0)
+    var half by mutableStateOf(500L)
+    var over by mutableStateOf(1100L)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -409,8 +299,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -421,33 +311,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -457,12 +345,12 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = ("mix " + ((state.mix__inst0).let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } })), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("reduced " + ((state.reduced__inst0).let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } })), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("ticks " + (_snglFloatStr((state.ticks__inst0)) + "tk")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("half " + ((state.half__inst0).toString() + "ms")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("over " + ((state.over__inst0).toString() + "ms")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = "fixed 250ms", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "mix " + state.mix.let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } }, modifier = Modifier.safeDrawingPadding())
+            Text(text = "reduced " + state.reduced.let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } }, modifier = Modifier.safeDrawingPadding())
+            Text(text = "ticks " + (_snglFloatStr(state.ticks) + "tk"), modifier = Modifier.safeDrawingPadding())
+            Text(text = "half " + (state.half.toString() + "ms"), modifier = Modifier.safeDrawingPadding())
+            Text(text = "over " + (state.over.toString() + "ms"), modifier = Modifier.safeDrawingPadding())
+            Text(text = "fixed 250ms", modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -486,42 +374,26 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
-<span id="__n2" data-sngl-id="__n2">
-</span>
-<span id="__n3" data-sngl-id="__n3">
-</span>
-<span id="__n4" data-sngl-id="__n4">
-</span>
-<span id="__n5" data-sngl-id="__n5">
-</span>
+<span data-sngl-id="text1">mix 3px + 2em</span>
+<span data-sngl-id="text2">reduced 2rem</span>
+<span data-sngl-id="text3">ticks 4tk</span>
+<span data-sngl-id="text4">half 500ms</span>
+<span data-sngl-id="text5">over 1100ms</span>
 <span>fixed 250ms</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { mix__inst0: null, reduced__inst0: { px: 0, em: 0, rem: 2 }, ticks__inst0: 4, half__inst0: 500, over__inst0: 1100, visible__inst0: true };
-  state.mix__inst0 = { px: { px: 3, em: 0, rem: 0 }.px + { px: 0, em: 2, rem: 0 }.px, em: { px: 3, em: 0, rem: 0 }.em + { px: 0, em: 2, rem: 0 }.em, rem: { px: 3, em: 0, rem: 0 }.rem + { px: 0, em: 2, rem: 0 }.rem };
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
-  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
-  function __sngl_init() {
-    __n1.textContent = "mix " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.mix__inst0);
-    __n2.textContent = "reduced " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.reduced__inst0);
-    __n3.textContent = "ticks " + (String(state.ticks__inst0) + "tk");
-    __n4.textContent = "half " + (String(state.half__inst0) + "ms");
-    __n5.textContent = "over " + (String(state.over__inst0) + "ms");
-  }
-  __sngl_init();
+  var state = {
+    mix: null
+  };
+  state.mix = { px: { px: 3, em: 0, rem: 0 }.px + { px: 0, em: 2, rem: 0 }.px, em: { px: 3, em: 0, rem: 0 }.em + { px: 0, em: 2, rem: 0 }.em, rem: { px: 3, em: 0, rem: 0 }.rem + { px: 0, em: 2, rem: 0 }.rem };
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2e3300c77ed4c02d4f026992ad6a1b88
+pass sha256:cc216d2286387ef214464099e22c0bae
 -- run/kotlin/android --
-pass sha256:c41f5d49a893a7b4172032774d2eb164
+pass sha256:32adeedfe2092e81fc8a09478a45a505
 -- run/none/html --
-pass sha256:137d13a2b6e571346941e62341caa698
+pass sha256:a5be3f488179081cbed66c85ef839202

@@ -59,14 +59,15 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<canvas id="$0" height="100" width="100">
-</canvas>
+<canvas id="$0" height="100" width="100"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { c__inst0: null, visible__inst0: true };
-  state.c__inst0 = { x: 50, y: 50 };
+  var state = {
+    c: null
+  };
+  state.c = { x: 50, y: 50 };
   function paintStyle(ctx, style) {
     ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(style.fill.a / 255) + ")";
     ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(style.stroke.a / 255) + ")";
@@ -76,47 +77,45 @@ body { font-family: system-ui, sans-serif; }
     ctx.save();
     ctx.strokeStyle = "rgba(255,0,0,1)";
     ctx.lineWidth = 2;
-    ctx.lineCap = "butt";
-    ctx.lineJoin = "miter";
     ctx.beginPath();
-    ctx.moveTo(state.c__inst0.x, state.c__inst0.y);
-    ctx.lineTo(state.c__inst0.x + 21.61209223472559, state.c__inst0.y + 33.65883939231586);
+    ctx.moveTo(state.c.x, state.c.y);
+    ctx.lineTo(state.c.x + 21.61209223472559, state.c.y + 33.65883939231586);
     ctx.stroke();
     ctx.restore();
     ctx.save();
     paintStyle(ctx, { fill: { r: 0, g: 0, b: 255, a: 255 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
     ctx.beginPath();
-    ctx.arc(state.c__inst0.x + 45, state.c__inst0.y + 0, 2, 0, 6.283185307179586);
+    ctx.arc(state.c.x + 45, state.c.y + 0, 2, 0, 6.283185307179586);
     ctx.fill();
     ctx.restore();
     ctx.save();
     paintStyle(ctx, { fill: { r: 0, g: 0, b: 255, a: 255 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
     ctx.beginPath();
-    ctx.arc(state.c__inst0.x + 22.500000000000004, state.c__inst0.y + 38.97114317029974, 2, 0, 6.283185307179586);
+    ctx.arc(state.c.x + 22.500000000000004, state.c.y + 38.97114317029974, 2, 0, 6.283185307179586);
     ctx.fill();
     ctx.restore();
     ctx.save();
     paintStyle(ctx, { fill: { r: 0, g: 0, b: 255, a: 255 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
     ctx.beginPath();
-    ctx.arc(state.c__inst0.x + -22.49999999999999, state.c__inst0.y + 38.97114317029975, 2, 0, 6.283185307179586);
+    ctx.arc(state.c.x + -22.49999999999999, state.c.y + 38.97114317029975, 2, 0, 6.283185307179586);
     ctx.fill();
     ctx.restore();
     ctx.save();
     paintStyle(ctx, { fill: { r: 0, g: 0, b: 255, a: 255 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
     ctx.beginPath();
-    ctx.arc(state.c__inst0.x + -45, state.c__inst0.y + 5510910596163082e-30, 2, 0, 6.283185307179586);
+    ctx.arc(state.c.x + -45, state.c.y + 5510910596163082e-30, 2, 0, 6.283185307179586);
     ctx.fill();
     ctx.restore();
     ctx.save();
     paintStyle(ctx, { fill: { r: 0, g: 0, b: 255, a: 255 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
     ctx.beginPath();
-    ctx.arc(state.c__inst0.x + -22.50000000000002, state.c__inst0.y + -38.971143170299726, 2, 0, 6.283185307179586);
+    ctx.arc(state.c.x + -22.50000000000002, state.c.y + -38.971143170299726, 2, 0, 6.283185307179586);
     ctx.fill();
     ctx.restore();
     ctx.save();
     paintStyle(ctx, { fill: { r: 0, g: 0, b: 255, a: 255 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
     ctx.beginPath();
-    ctx.arc(state.c__inst0.x + 22.5, state.c__inst0.y + -38.97114317029974, 2, 0, 6.283185307179586);
+    ctx.arc(state.c.x + 22.5, state.c.y + -38.97114317029974, 2, 0, 6.283185307179586);
     ctx.fill();
     ctx.restore();
   }
@@ -144,17 +143,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 100, 100, "", _canvasDraw0);
@@ -164,4 +152,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:28f5981cee9524b8ab4e97de0f21ac6a
+pass sha256:2a6fed058b313c90d959988fa6a7aac2

@@ -77,7 +77,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -90,8 +89,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -166,12 +163,10 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible) {
@@ -186,10 +181,10 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
         Column {
             Button(onClick = {
                 state.n = state.n + 1
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "more", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "more")
             }
-            Text(text = greeting(if (state.n > 2) "you" else null) + " " + area(Shape.Circle(state.n)).toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = greeting(if (state.n > 2) "you" else null) + " " + area(Shape.Circle(state.n)).toString(), modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -215,7 +210,6 @@ fun area(s: Shape): Int {
             return 0
         }
     }
-    return 0
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -283,4 +277,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:c1538ddadb831d39ae653cfb072f748c
+pass sha256:b861a8948c716b065b980e22783eab23

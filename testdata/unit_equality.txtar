@@ -75,15 +75,15 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	a__inst0       Measurement
-	b__inst0       Measurement
-	wide__inst0    Measurement
-	d__inst0       time.Duration
-	e__inst0       time.Duration
-	same__inst0    bool
-	apart__inst0   bool
-	single__inst0  bool
-	visible__inst0 bool
+	a        Measurement
+	b        Measurement
+	wide     Measurement
+	d        time.Duration
+	e__inst0 time.Duration
+	same     bool
+	apart    bool
+	single   bool
+	visible  bool
 
 	width, height int
 }
@@ -91,15 +91,15 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.a__inst0 = Measurement{Px: 3}
-	m.b__inst0 = Measurement{Px: 3}
-	m.wide__inst0 = Measurement{Px: Measurement{Px: 3}.Px + Measurement{Em: 2}.Px, Em: Measurement{Px: 3}.Em + Measurement{Em: 2}.Em, Rem: Measurement{Px: 3}.Rem + Measurement{Em: 2}.Rem}
-	m.d__inst0 = time.Duration(500) * time.Millisecond
+	m.a = Measurement{Px: 3}
+	m.b = Measurement{Px: 3}
+	m.wide = Measurement{Px: Measurement{Px: 3}.Px + Measurement{Em: 2}.Px, Em: Measurement{Px: 3}.Em + Measurement{Em: 2}.Em, Rem: Measurement{Px: 3}.Rem + Measurement{Em: 2}.Rem}
+	m.d = time.Duration(500) * time.Millisecond
 	m.e__inst0 = time.Duration(1000) * time.Millisecond
-	m.same__inst0 = m.a__inst0 == m.b__inst0
-	m.apart__inst0 = m.wide__inst0 != m.a__inst0
-	m.single__inst0 = m.d__inst0 == m.e__inst0
-	m.visible__inst0 = true
+	m.same = m.a == m.b
+	m.apart = m.wide != m.a
+	m.single = m.d == m.e__inst0
+	m.visible = true
 	return m
 }
 
@@ -107,141 +107,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) A__inst0() Measurement {
-	return m.a__inst0
-}
-
-func (m Model) SetA__inst0(v Measurement) Model {
-	m.a__inst0 = v
-	return m
-}
-
-type setA__inst0Msg struct{ value Measurement }
-
-func SetA__inst0Cmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setA__inst0Msg{value: v} }
-}
-
-func (m Model) B__inst0() Measurement {
-	return m.b__inst0
-}
-
-func (m Model) SetB__inst0(v Measurement) Model {
-	m.b__inst0 = v
-	return m
-}
-
-type setB__inst0Msg struct{ value Measurement }
-
-func SetB__inst0Cmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setB__inst0Msg{value: v} }
-}
-
-func (m Model) Wide__inst0() Measurement {
-	return m.wide__inst0
-}
-
-func (m Model) SetWide__inst0(v Measurement) Model {
-	m.wide__inst0 = v
-	return m
-}
-
-type setWide__inst0Msg struct{ value Measurement }
-
-func SetWide__inst0Cmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setWide__inst0Msg{value: v} }
-}
-
-func (m Model) D__inst0() time.Duration {
-	return m.d__inst0
-}
-
-func (m Model) SetD__inst0(v time.Duration) Model {
-	m.d__inst0 = v
-	return m
-}
-
-type setD__inst0Msg struct{ value time.Duration }
-
-func SetD__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setD__inst0Msg{value: v} }
-}
-
-func (m Model) E__inst0() time.Duration {
-	return m.e__inst0
-}
-
-func (m Model) SetE__inst0(v time.Duration) Model {
-	m.e__inst0 = v
-	return m
-}
-
-type setE__inst0Msg struct{ value time.Duration }
-
-func SetE__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setE__inst0Msg{value: v} }
-}
-
-func (m Model) Same__inst0() bool {
-	return m.same__inst0
-}
-
-func (m Model) SetSame__inst0(v bool) Model {
-	m.same__inst0 = v
-	return m
-}
-
-type setSame__inst0Msg struct{ value bool }
-
-func SetSame__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setSame__inst0Msg{value: v} }
-}
-
-func (m Model) Apart__inst0() bool {
-	return m.apart__inst0
-}
-
-func (m Model) SetApart__inst0(v bool) Model {
-	m.apart__inst0 = v
-	return m
-}
-
-type setApart__inst0Msg struct{ value bool }
-
-func SetApart__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setApart__inst0Msg{value: v} }
-}
-
-func (m Model) Single__inst0() bool {
-	return m.single__inst0
-}
-
-func (m Model) SetSingle__inst0(v bool) Model {
-	m.single__inst0 = v
-	return m
-}
-
-type setSingle__inst0Msg struct{ value bool }
-
-func SetSingle__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setSingle__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -253,37 +118,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setA__inst0Msg:
-		m = m.SetA__inst0(msg.value)
-	case setB__inst0Msg:
-		m = m.SetB__inst0(msg.value)
-	case setWide__inst0Msg:
-		m = m.SetWide__inst0(msg.value)
-	case setD__inst0Msg:
-		m = m.SetD__inst0(msg.value)
-	case setE__inst0Msg:
-		m = m.SetE__inst0(msg.value)
-	case setSame__inst0Msg:
-		m = m.SetSame__inst0(msg.value)
-	case setApart__inst0Msg:
-		m = m.SetApart__inst0(msg.value)
-	case setSingle__inst0Msg:
-		m = m.SetSingle__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -291,8 +133,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
-		contentText := fmt.Sprint(m.same__inst0) + " " + fmt.Sprint(m.apart__inst0) + " " + fmt.Sprint(m.single__inst0)
+	if m.visible {
+		contentText := fmt.Sprint(m.same) + " " + fmt.Sprint(m.apart) + " " + fmt.Sprint(m.single)
 		content = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentText).Render(contentText)
 	}
 	v := tea.NewView(content)
@@ -321,7 +163,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -330,8 +171,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -341,25 +180,25 @@ data class Measurement(
     val rem: Double = 0.0
 )
 
-class MainScreenState {
-    var a__inst0 by mutableStateOf(Measurement(px = 3.0))
-    var b__inst0 by mutableStateOf(Measurement(px = 3.0))
-    var wide__inst0 by mutableStateOf(Measurement(px = (Measurement(px = 3.0)).px + (Measurement(em = 2.0)).px, em = (Measurement(px = 3.0)).em + (Measurement(em = 2.0)).em, rem = (Measurement(px = 3.0)).rem + (Measurement(em = 2.0)).rem))
-    var d__inst0 by mutableStateOf(500L)
+internal class MainScreenState {
+    var a by mutableStateOf(Measurement(px = 3.0))
+    var b by mutableStateOf(Measurement(px = 3.0))
+    var wide by mutableStateOf(Measurement(px = Measurement(px = 3.0).px + Measurement(em = 2.0).px, em = Measurement(px = 3.0).em + Measurement(em = 2.0).em, rem = Measurement(px = 3.0).rem + Measurement(em = 2.0).rem))
+    var d by mutableStateOf(500L)
     var e__inst0 by mutableStateOf(1000L)
-    var same__inst0 by mutableStateOf((a__inst0 == b__inst0))
-    var apart__inst0 by mutableStateOf((wide__inst0 != a__inst0))
-    var single__inst0 by mutableStateOf((d__inst0 == e__inst0))
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var same by mutableStateOf(a == b)
+    var apart by mutableStateOf(wide != a)
+    var single by mutableStateOf(d == e__inst0)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -379,8 +218,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -391,33 +230,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -426,7 +263,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        Text(text = ((((state.same__inst0.toString() + " ") + state.apart__inst0.toString()) + " ") + state.single__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = state.same.toString() + " " + state.apart.toString() + " " + state.single.toString(), modifier = Modifier.safeDrawingPadding())
     }
 }
 
@@ -446,28 +283,36 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { a__inst0: { px: 3, em: 0, rem: 0 }, b__inst0: { px: 3, em: 0, rem: 0 }, wide__inst0: null, d__inst0: 500, e__inst0: 1e3, same__inst0: null, apart__inst0: null, single__inst0: null, visible__inst0: true };
-  state.wide__inst0 = { px: { px: 3, em: 0, rem: 0 }.px + { px: 0, em: 2, rem: 0 }.px, em: { px: 3, em: 0, rem: 0 }.em + { px: 0, em: 2, rem: 0 }.em, rem: { px: 3, em: 0, rem: 0 }.rem + { px: 0, em: 2, rem: 0 }.rem };
-  state.same__inst0 = state.a__inst0.px === state.b__inst0.px && state.a__inst0.em === state.b__inst0.em && state.a__inst0.rem === state.b__inst0.rem;
-  state.apart__inst0 = !(state.wide__inst0.px === state.a__inst0.px && state.wide__inst0.em === state.a__inst0.em && state.wide__inst0.rem === state.a__inst0.rem);
-  state.single__inst0 = state.d__inst0 === state.e__inst0;
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var state = {
+    a: { px: 3, em: 0, rem: 0 },
+    b: { px: 3, em: 0, rem: 0 },
+    wide: null,
+    d: 500,
+    e__inst0: 1e3,
+    same: null,
+    apart: null,
+    single: null
+  };
+  state.wide = { px: { px: 3, em: 0, rem: 0 }.px + { px: 0, em: 2, rem: 0 }.px, em: { px: 3, em: 0, rem: 0 }.em + { px: 0, em: 2, rem: 0 }.em, rem: { px: 3, em: 0, rem: 0 }.rem + { px: 0, em: 2, rem: 0 }.rem };
+  state.same = state.a.px === state.b.px && state.a.em === state.b.em && state.a.rem === state.b.rem;
+  state.apart = !(state.wide.px === state.a.px && state.wide.em === state.a.em && state.wide.rem === state.a.rem);
+  state.single = state.d === state.e__inst0;
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   function __sngl_init() {
-    __n1.textContent = String(state.same__inst0) + " " + String(state.apart__inst0) + " " + String(state.single__inst0);
+    text1.textContent = String(state.same) + " " + String(state.apart) + " " + String(state.single);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:06f752e301060e165d851eaae157bca9
+pass sha256:9d63532081e935a9005400f498fd1fe5
 -- run/kotlin/android --
-pass sha256:a68efb3f91a2215682823e536903d874
+pass sha256:3d528d2e8361cb9bf3e605a969366f85
 -- run/none/html --
-pass sha256:cfa0683e9606ecf2af6b04450972e403
+pass sha256:89b340fc4e91ab5088b45c48745c8079

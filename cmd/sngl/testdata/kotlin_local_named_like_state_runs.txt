@@ -46,7 +46,7 @@ func testALocalIsNotThePagesVar(t test.Test, c page) {
     t.assert(c.count == 2)
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:ed45311bd6c728598baa1bc911823aac
+sha256:e41ecaafcda2297559066701b4c30c7a
 {
   "results": [
     {
@@ -56,7 +56,7 @@ sha256:ed45311bd6c728598baa1bc911823aac
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:6f1cba351d21ad447b680e7c0eb9033d
+sha256:a03f8a2d5ca0a26cf8fce2bf83b76c17
 {
   "results": [
     {
@@ -66,7 +66,7 @@ sha256:6f1cba351d21ad447b680e7c0eb9033d
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:b4bba59018e309e501cefc699de9f5a0
+sha256:9ec4ef9b500d73beffcab9ecf64a64c2
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:b4bba59018e309e501cefc699de9f5a0
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:506fbb2ca0ade22d690b17e0f79cc9ab
+sha256:16ad62693fe3b14107799b286a0c0ffa
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:506fbb2ca0ade22d690b17e0f79cc9ab
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:63ef124de58d1a403777fa82225a15f6
+sha256:6d49f0e8c4415c5b1e9eb0e4467ba3c2
 {
   "results": [
     {

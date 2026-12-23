@@ -171,9 +171,9 @@ type Item struct {
 type Test struct {
 }
 
-type SendItem__result struct {
+type SendItemResult struct {
 	Result int
-	Out2   Item
+	Item   Item
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -221,33 +221,18 @@ func (m *Model) SetTerminalSize(w, h int) {
 
 func (m Model) items() string {
 	item := Item{N: 21}
-	__ref0 := func() SendItem__result {
+	__ref0 := func() SendItemResult {
 		__snglOut2 := func(v Item) C.test_item { return C.test_item{n: C.int(v.N), m: C.int(v.M)} }(item)
 		__snglResult := int(C.snglP_sendItem(C.int(3), C.test_param(0), &__snglOut2))
-		return SendItem__result{Result: __snglResult, Out2: func(c C.test_item) Item { return Item{N: int(c.n), M: int(c.m)} }(__snglOut2)}
+		return SendItemResult{Result: __snglResult, Item: func(c C.test_item) Item { return Item{N: int(c.n), M: int(c.m)} }(__snglOut2)}
 	}()
-	item = __ref0.Out2
-	var r int = __ref0.Result
+	item = __ref0.Item
+	r := __ref0.Result
 	return fmt.Sprint(r) + " " + fmt.Sprint(item.N) + " " + fmt.Sprint(item.M)
 }
 
-func Free(s *C.char) {
+func free(s *C.char) {
 	C.free(unsafe.Pointer(s))
-}
-
-func (m Model) Said() string {
-	return m.said
-}
-
-func (m Model) SetSaid(v string) Model {
-	m.said = v
-	return m
-}
-
-type setSaidMsg struct{ value string }
-
-func SetSaidCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSaidMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -259,8 +244,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSaidMsg:
-		m = m.SetSaid(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -283,7 +266,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 				return nil
 			}()))) + " " + fmt.Sprint(int(C.snglP_sendThing(C.int(4), C.test_param(0), nil))) + " " + fmt.Sprint(int(C.snglF_code(C.snglP_asThing(C.test_param(C.test_param(int(C.test_notified())))))))
-			Free(__rel0)
+			free(__rel0)
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -391,4 +374,4 @@ static inline test_thing * snglP_asThing(test_param a0) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:4f3f154094bc0e311431d1bb14db940a
+pass sha256:cc57e6ddea85cfaaebe1065f58358069

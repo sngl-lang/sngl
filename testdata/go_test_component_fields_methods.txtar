@@ -87,21 +87,6 @@ func (m *Model) bump() {
 	m.count = m.count + 1
 }
 
-func (m Model) Count() int {
-	return m.count
-}
-
-func (m Model) SetCount(v int) Model {
-	m.count = v
-	return m
-}
-
-type setCountMsg struct{ value int }
-
-func SetCountCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCountMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -111,8 +96,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCountMsg:
-		m = m.SetCount(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -186,7 +169,7 @@ type Test struct {
 type Model struct {
 	count int
 
-	__n0 *widget.Label
+	text1 *widget.Label
 }
 
 // New creates a Model with default values.
@@ -208,26 +191,18 @@ func (m *Model) label() string {
 
 func (m *Model) bump() {
 	m.count = m.count + 1
-	m.__n0.SetText(m.label())
+	m.text1.SetText(m.label())
 }
 
 func (m *Model) __wrote_count() {
-	m.__n0.SetText(m.label())
-}
-
-func (m *Model) Count() int {
-	return m.count
-}
-
-func (m *Model) SetCount(v int) {
-	m.count = v
+	m.text1.SetText(m.label())
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.label())
-	content := fyne.CanvasObject(m.__n0)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.label())
+	content := fyne.CanvasObject(m.text1)
 	return content
 }
 
@@ -273,6 +248,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:70bdd61451cf7667a4f09259b7703868
+pass sha256:d77521cd8fcce8826e384c8a53ba5aec
 -- run/go/fyne --
-pass sha256:b0361b0ce5605e5304b5eadd7072e80f
+pass sha256:5b6299353384f8d2afc1f5f4f91c206d

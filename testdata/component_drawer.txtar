@@ -76,21 +76,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) Open() bool {
-	return m.open
-}
-
-func (m Model) SetOpen(v bool) Model {
-	m.open = v
-	return m
-}
-
-type setOpenMsg struct{ value bool }
-
-func SetOpenCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOpenMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -101,8 +86,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	_ = cmd
 	overlayOpen := m.open
 	switch msg := msg.(type) {
-	case setOpenMsg:
-		m = m.SetOpen(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -127,8 +110,7 @@ func (m Model) View() tea.View {
 	var content string
 	if m.open {
 		var overlay0Children []string
-		var overlay0_0 string
-		overlay0_0 = lipgloss.NewStyle().Render("drawer content")
+		overlay0_0 := lipgloss.NewStyle().Render("drawer content")
 		overlay0Children = append(overlay0Children, overlay0_0)
 		overlay0 = lipgloss.JoinVertical(lipgloss.Left, overlay0Children...)
 	}
@@ -189,8 +171,8 @@ type Test struct {
 type Model struct {
 	open bool
 
-	__n0 *fyne.Container
-	__n1 *widget.Label
+	drawer1 *fyne.Container
+	text1   *widget.Label
 }
 
 // New creates a Model with default values.
@@ -206,21 +188,13 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func (m *Model) Open() bool {
-	return m.open
-}
-
-func (m *Model) SetOpen(v bool) {
-	m.open = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n0 = fynelayout.NewVBox()
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText("drawer content")
-	m.__n0.Add(m.__n1)
-	content := fyne.CanvasObject(m.__n0)
+	m.drawer1 = fynelayout.NewVBox()
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText("drawer content")
+	m.drawer1.Add(m.text1)
+	content := fyne.CanvasObject(m.drawer1)
 	return content
 }
 
@@ -272,14 +246,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -291,11 +262,11 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var open by mutableStateOf(__snglPre(__pre, "open") { false })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -311,11 +282,10 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     SnglDrawer(open = state.open, side = "right", size = "medium", modifier = Modifier.safeDrawingPadding(), onClose = {}) {
-        Text(text = "drawer content", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = "drawer content")
     }
 }
 fun _snglFloatStr(v: Double): String =
@@ -377,7 +347,7 @@ fun SnglDrawer(
     open: Boolean,
     side: String,
     size: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -439,17 +409,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
+        org.junit.Assert.assertTrue("(c.open == false)", c.open == false)
         composeTestRule.runOnUiThread {
             c.open = true
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.open == true)", (c.open == true))
+        org.junit.Assert.assertTrue("(c.open == true)", c.open == true)
         composeTestRule.runOnUiThread {
             c.open = false
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
+        org.junit.Assert.assertTrue("(c.open == false)", c.open == false)
     }
 
 }
@@ -488,7 +458,9 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { open: false };
+  var state = {
+    open: false
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (typeof window !== "undefined") {
@@ -499,15 +471,15 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0424ba4019e6bfe65701c56ebc184f97
+pass sha256:f19b7a88b28ef3c29964f6953f787540
 -- run/go/fyne --
-pass sha256:f8ff9e75c787b0b0142b21dcffbd813b
+pass sha256:9e350a0f455e1c5f548a5d1e20314a6e
 -- run/kotlin/android --
-pass sha256:52d3b6257c92adbe6aba8d99b1ad49be
+pass sha256:acb2108c29a70987b1a60bac81ac4dca
 -- run/none/html --
-pass sha256:9405c3a9ae0f67e51991543697312c21
+pass sha256:58410d04a59df056911a8c20fea7354a
 -- testrun/html/none/component_drawer.sngl/main/1 --
-sha256:8edba4589d59174a84a2b5e11a98f5ef
+sha256:13df3a468c6d1faeedee60a2d8d9e7be
 {
   "results": [
     {

@@ -87,10 +87,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	n__inst0       int
-	log__inst0     string
-	visible__inst0 bool
-	__focusID      int
+	n         int
+	log       string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -99,9 +99,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.n__inst0 = 0
-	m.log__inst0 = ""
-	m.visible__inst0 = true
+	m.n = 0
+	m.log = ""
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -112,28 +112,28 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) step__mark__inst0(k int) int {
-	m.log__inst0 = m.log__inst0 + "!"
+func (m *Model) step__mark(k int) int {
+	m.log = m.log + "!"
 	return k * 2
 }
 
-func (m *Model) step__inst0(a int) int {
-	return m.step__mark__inst0(a) + 1
+func (m *Model) step(a int) int {
+	return m.step__mark(a) + 1
 }
 
-func (m *Model) reset__mark__inst0(k int) int {
-	m.log__inst0 = ""
+func (m *Model) reset__mark(k int) int {
+	m.log = ""
 	return k - 1
 }
 
-func (m *Model) reset__inst0(a int) int {
-	return m.reset__mark__inst0(a)
+func (m *Model) reset(a int) int {
+	return m.reset__mark(a)
 }
 
 func (m *Model) __focusNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
 }
@@ -141,54 +141,9 @@ func (m *Model) __focusNext() {
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
-}
-
-func (m Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m Model) SetN__inst0(v int) Model {
-	m.n__inst0 = v
-	return m
-}
-
-type setN__inst0Msg struct{ value int }
-
-func SetN__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst0Msg{value: v} }
-}
-
-func (m Model) Log__inst0() string {
-	return m.log__inst0
-}
-
-func (m Model) SetLog__inst0(v string) Model {
-	m.log__inst0 = v
-	return m
-}
-
-type setLog__inst0Msg struct{ value string }
-
-func SetLog__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setLog__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -200,12 +155,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setN__inst0Msg:
-		m = m.SetN__inst0(msg.value)
-	case setLog__inst0Msg:
-		m = m.SetLog__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -218,21 +167,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.n__inst0 = m.step__inst0(m.n__inst0)
+			m.n = m.step(m.n)
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.n__inst0 = m.reset__inst0(m.n__inst0)
+			m.n = m.reset(m.n)
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -253,10 +197,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := fmt.Sprint(m.n__inst0) + m.log__inst0
+		contentPart_0Text := fmt.Sprint(m.n) + m.log
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -309,7 +253,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -319,37 +262,35 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var n__inst0 by mutableStateOf(0)
-    var log__inst0 by mutableStateOf("")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun step__mark__inst0(k: Int): Int {
-        log__inst0 = (log__inst0 + "!")
-        return (k * 2)
+internal class MainScreenState {
+    var n by mutableStateOf(0)
+    var log by mutableStateOf("")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun step__mark(k: Int): Int {
+        log = log + "!"
+        return k * 2
     }
-    fun step__inst0(a: Int): Int = (step__mark__inst0(a) + 1)
-    fun reset__mark__inst0(k: Int): Int {
-        log__inst0 = ""
-        return (k - 1)
+    fun step(a: Int): Int = step__mark(a) + 1
+    fun reset__mark(k: Int): Int {
+        log = ""
+        return k - 1
     }
-    fun reset__inst0(a: Int): Int = reset__mark__inst0(a)
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun reset(a: Int): Int = reset__mark(a)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -369,8 +310,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -381,33 +322,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -417,16 +356,16 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = (state.n__inst0.toString() + state.log__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.n.toString() + state.log, modifier = Modifier.safeDrawingPadding())
             Button(onClick = {
-                state.n__inst0 = state.step__inst0(state.n__inst0)
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "step", modifier = Modifier)
+                state.n = state.step(state.n)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "step")
             }
             Button(onClick = {
-                state.n__inst0 = state.reset__inst0(state.n__inst0)
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "reset", modifier = Modifier)
+                state.n = state.reset(state.n)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "reset")
             }
         }
     }
@@ -448,8 +387,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">0</span>
 <button id="$0">
   <span>step</span>
 </button>
@@ -460,44 +398,46 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n__inst0: 0, log__inst0: "", visible__inst0: true };
-  function step__mark__inst0(k) {
-    state.log__inst0 = state.log__inst0 + "!";
-    __n1.textContent = String(state.n__inst0) + state.log__inst0;
+  var state = {
+    n: 0,
+    log: ""
+  };
+  function step__mark(k) {
+    state.log = state.log + "!";
+    updateLogN();
     return k * 2;
   }
-  function step__inst0(a) {
-    return step__mark__inst0(a) + 1;
+  function step(a) {
+    return step__mark(a) + 1;
   }
-  function reset__mark__inst0(k) {
-    state.log__inst0 = "";
-    __n1.textContent = String(state.n__inst0) + state.log__inst0;
+  function reset__mark(k) {
+    state.log = "";
+    updateLogN();
     return k - 1;
   }
-  function reset__inst0(a) {
-    return reset__mark__inst0(a);
+  function reset(a) {
+    return reset__mark(a);
+  }
+  function updateLogN() {
+    text1.textContent = String(state.n) + state.log;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
-    state.n__inst0 = step__inst0(state.n__inst0);
-    __n1.textContent = String(state.n__inst0) + state.log__inst0;
+    state.n = step(state.n);
+    updateLogN();
   });
   $1.addEventListener("click", function() {
-    state.n__inst0 = reset__inst0(state.n__inst0);
-    __n1.textContent = String(state.n__inst0) + state.log__inst0;
+    state.n = reset(state.n);
+    updateLogN();
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.n__inst0) + state.log__inst0;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:515bcedc75887a77e072fe89d4e64d58
+pass sha256:1e03a16588d596d02652034c53f00f0e
 -- run/kotlin/android --
-pass sha256:f2dbd55e9e6428cd1eecf7e7f5641400
+pass sha256:d1ce4dc23c5198a61073a273a59be9f5
 -- run/none/html --
-pass sha256:bb11baf870f97b794157f17781b63c89
+pass sha256:f98595ef1ec4dae90cd5b1d6499985cd

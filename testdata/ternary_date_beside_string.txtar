@@ -65,9 +65,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	picked__inst0  *time.Time
-	visible__inst0 bool
-	__focusID      int
+	picked    *time.Time
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -76,8 +76,8 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.picked__inst0 = nil
-	m.visible__inst0 = true
+	m.picked = nil
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -86,36 +86,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Picked__inst0() *time.Time {
-	return m.picked__inst0
-}
-
-func (m Model) SetPicked__inst0(v *time.Time) Model {
-	m.picked__inst0 = v
-	return m
-}
-
-type setPicked__inst0Msg struct{ value *time.Time }
-
-func SetPicked__inst0Cmd(v *time.Time) tea.Cmd {
-	return func() tea.Msg { return setPicked__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -127,10 +97,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setPicked__inst0Msg:
-		m = m.SetPicked__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -143,15 +109,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.picked__inst0 = snglSome(mustParseDate("2021-02-03"))
+			m.picked = snglSome(mustParseDate("2021-02-03"))
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -172,11 +133,11 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var __lt0 time.Time
-		if m.picked__inst0 != nil {
-			__lt0 = *m.picked__inst0
+		if m.picked != nil {
+			__lt0 = *m.picked
 		} else {
 			__lt0 = mustParseDate("2020-01-01")
 		}
@@ -185,10 +146,10 @@ func (m Model) View() tea.View {
 		content_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2Text).Render(content_2Text)
 		contentChildren = append(contentChildren, content_2)
 		var __lt1 string
-		if m.picked__inst0 == nil {
+		if m.picked == nil {
 			__lt1 = "none"
 		} else {
-			__lt1 = (*m.picked__inst0).Format("2006-01-02")
+			__lt1 = (*m.picked).Format("2006-01-02")
 		}
 		var content_5 string
 		content_5Text := __lt1
@@ -236,10 +197,8 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
-  <span id="__n2" data-sngl-id="__n2">
-  </span>
+  <span data-sngl-id="text1"></span>
+  <span data-sngl-id="text2">none</span>
   <button id="$1">
     <span>pick</span>
   </button>
@@ -248,24 +207,25 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { picked__inst0: null, visible__inst0: true };
+  var state = {
+    picked: null
+  };
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $1.addEventListener("click", function() {
-    state.picked__inst0 = "2021-02-03";
-    __n1.textContent = String(state.picked__inst0 !== null ? state.picked__inst0 : "2020-01-01");
-    __n2.textContent = state.picked__inst0 === null ? "none" : String(state.picked__inst0);
+    state.picked = "2021-02-03";
+    text1.textContent = String(state.picked !== null ? state.picked : "2020-01-01");
+    text2.textContent = state.picked === null ? "none" : String(state.picked);
   });
   function __sngl_init() {
-    __n1.textContent = String(state.picked__inst0 !== null ? state.picked__inst0 : "2020-01-01");
-    __n2.textContent = state.picked__inst0 === null ? "none" : String(state.picked__inst0);
+    text1.textContent = String(state.picked !== null ? state.picked : "2020-01-01");
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:67e18b5e94eaf8587bc29014f6e904c2
+pass sha256:599ec4ae535c03b752163f81665652a0
 -- run/none/html --
-pass sha256:a73306c267be1306974d57ea2c758c77
+pass sha256:e13853ba6411d282bce8400536f505ed

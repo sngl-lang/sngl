@@ -48,9 +48,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	name           string
-	visible__inst0 bool
-	__focusID      int
+	name      string
+	visible   bool
+	__focusID int
 
 	widget0 textinput.Model
 
@@ -62,7 +62,7 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.name = "World"
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	m.widget0 = textinput.New()
 	m.widget0.SetValue(m.name)
@@ -83,37 +83,6 @@ func (m *Model) resizeWidgets() {
 	m.widget0.SetWidth(tui.WidgetWidth(m.width))
 }
 
-func (m Model) Name() string {
-	return m.name
-}
-
-func (m Model) SetName(v string) Model {
-	m.name = v
-	m.widget0.SetValue(m.name)
-	return m
-}
-
-type setNameMsg struct{ value string }
-
-func SetNameCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setNameMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return textinput.Blink
 }
@@ -122,10 +91,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
 	var cmd tea.Cmd
 	switch msg := msg.(type) {
-	case setNameMsg:
-		m = m.SetName(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -139,13 +104,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	if m.__focusID == 0 {
@@ -156,16 +116,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-// __press is a click on s: focus moves to it and s's key is pressed there,
-// as a key pressed on the stop Tab reached is. A stop Tab passes over gives
-// focus back once it is pressed.
-func (m Model) __press(s snglStop) tea.Cmd {
-	m.__focusID = s.slot
+// __syncFocus focuses the widget __focusID names and blurs the others.
+func (m *Model) __syncFocus() {
 	if m.__focusID == 0 {
 		m.widget0.Focus()
 	} else {
 		m.widget0.Blur()
 	}
+}
+
+// __press is a click on s: focus moves to it and s's key is pressed there,
+// as a key pressed on the stop Tab reached is. A stop Tab passes over gives
+// focus back once it is pressed.
+func (m Model) __press(s snglStop) tea.Cmd {
+	m.__focusID = s.slot
+	m.__syncFocus()
 	var cmd tea.Cmd
 	if s.press {
 		_, cmd = m.Update(s.key)
@@ -176,12 +141,11 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		contentLook := lipgloss.NewStyle().PaddingTop(1).PaddingRight(2).PaddingBottom(1).PaddingLeft(2)
 		contentW, _ := tui.Inner(contentLook, tui.Avail(m.width), m.height)
 		var contentChildren []string
-		var content_0 string
-		content_0 = m.widget0.View()
+		content_0 := m.widget0.View()
 		content_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_0)
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
@@ -220,121 +184,96 @@ import (
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	name           string
-	edited__inst0  bool
-	visible__inst0 bool
+	name    string
+	edited  bool
+	visible bool
 
-	__n0      *fynelayout.Toplevel
-	__n3      *fyne.Container
-	__n3__box *fynelayout.Box
-	__n1      *fynelayout.Entry
-	__n2      *widget.Label
-	__n2__box *fynelayout.Box
-	__built   bool
+	app1       *fynelayout.Toplevel
+	vbox1      *fyne.Container
+	vbox1__box *fynelayout.Box
+	input1     *fynelayout.Entry
+	text1      *widget.Label
+	text1__box *fynelayout.Box
+	__built    bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
 	m.name = "World"
-	m.edited__inst0 = false
-	m.visible__inst0 = true
+	m.edited = false
+	m.visible = true
 	return m
 }
 
-func (m *Model) commit__inst0(v string) {
+func (m *Model) commit(v string) {
 	m.name = v
-	m.__n1.SetText(m.name)
-	m.__n2.SetText("Hello, " + m.name)
-	m.edited__inst0 = false
+	m.updateName()
+	m.edited = false
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n1_input_handler(v string) {
+func (m *Model) input1_input_handler(v string) {
 	if v != m.name {
 		m.name = v
-		m.__n1.SetText(m.name)
-		m.__n2.SetText("Hello, " + m.name)
-		m.edited__inst0 = true
+		m.updateName()
+		m.edited = true
 	}
 }
 
-func (m *Model) __n1_change_handler(v string) {
-	m.commit__inst0(v)
+func (m *Model) input1_change_handler(v string) {
+	m.commit(v)
 }
 
-func (m *Model) __n1_submit_handler(v string) {
-	if m.edited__inst0 {
-		m.commit__inst0(v)
+func (m *Model) input1_submit_handler(v string) {
+	if m.edited {
+		m.commit(v)
 	}
 }
 
-func (m *Model) __n1_leave_handler() {
-	if m.edited__inst0 {
-		m.commit__inst0(m.name)
+func (m *Model) input1_leave_handler() {
+	if m.edited {
+		m.commit(m.name)
 	}
 }
 
-func (m *Model) Name() string {
-	return m.name
-}
-
-func (m *Model) SetName(v string) {
-	m.name = v
-}
-
-func (m *Model) Edited__inst0() bool {
-	return m.edited__inst0
-}
-
-func (m *Model) SetEdited__inst0(v bool) {
-	m.edited__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) updateName() {
+	m.input1.SetText(m.name)
+	m.text1.SetText("Hello, " + m.name)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n3 = fynelayout.NewVBox()
-	m.__n3__box = fynelayout.NewBox(m.__n3)
-	m.__n3__box.SetLook(fynelayout.Look{PaddingTop: 16.0, PaddingRight: 16.0, PaddingBottom: 16.0, PaddingLeft: 16.0, Gap: 8.0})
-	m.__n1 = fynelayout.NewEntry()
-	m.__n1.SetText(m.name)
-	m.__n1.SetPlaceHolder("")
-	m.__n1.OnChanged = m.__n1_input_handler
-	m.__n1.OnCommit = m.__n1_change_handler
-	m.__n1.OnSubmitted = m.__n1_submit_handler
-	m.__n1.OnFocusLost = m.__n1_leave_handler
-	m.__n3.Add(m.__n1)
-	m.__n2 = widget.NewLabel("")
-	m.__n2__box = fynelayout.NewBox(m.__n2)
-	m.__n2.SetText("Hello, " + m.name)
-	m.__n2__box.SetLook(fynelayout.Look{Bold: true})
-	m.__n3.Add(m.__n2__box)
-	m.__n0.Add(m.__n3__box)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.vbox1 = fynelayout.NewVBox()
+	m.vbox1__box = fynelayout.NewBox(m.vbox1)
+	m.vbox1__box.SetLook(fynelayout.Look{PaddingTop: 16.0, PaddingRight: 16.0, PaddingBottom: 16.0, PaddingLeft: 16.0, Gap: 8.0})
+	m.input1 = fynelayout.NewEntry()
+	m.input1.SetText(m.name)
+	m.input1.SetPlaceHolder("")
+	m.input1.OnChanged = m.input1_input_handler
+	m.input1.OnCommit = m.input1_change_handler
+	m.input1.OnSubmitted = m.input1_submit_handler
+	m.input1.OnFocusLost = m.input1_leave_handler
+	m.vbox1.Add(m.input1)
+	m.text1 = widget.NewLabel("")
+	m.text1__box = fynelayout.NewBox(m.text1)
+	m.text1.SetText("Hello, " + m.name)
+	m.text1__box.SetLook(fynelayout.Look{Bold: true})
+	m.vbox1.Add(m.text1__box)
+	m.app1.Add(m.vbox1__box)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -344,6 +283,6 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/bubbletea --
-pass sha256:0e978d76c32d255623f82128e0f6590f
+pass sha256:a150c9ba4593ca31096289cfe9ff5d84
 -- run/go/fyne --
-pass sha256:63654ca3928715678f6dcdf780fed378
+pass sha256:67d1864d753ea1955129eb28e3f8fcd2

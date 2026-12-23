@@ -74,7 +74,7 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	visible__inst0 bool
+	visible bool
 
 	width, height int
 }
@@ -82,7 +82,7 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -113,21 +113,6 @@ func (m Model) __canvasTransmit() tea.Cmd {
 	return tea.Raw(__ctb.String())
 }
 
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return tea.Batch(nil, m.__canvasTransmit())
 }
@@ -137,21 +122,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	cmds = append(cmds, m.__canvasTransmit())
@@ -160,7 +138,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		content = tui.RenderTerminal(40, 10, 1, func() image.Image {
 			__c := _canvasSurface0.Begin(40, 20, 0, 0, "")
 			m._canvasDraw0(__c)
@@ -193,18 +171,16 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<canvas id="$0" height="20" width="40">
-</canvas>
+<canvas id="$0" height="20" width="40"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function _canvasDraw0(ctx) {
     _snglDrawImage(ctx, "logo.png", 1, 2, 8, 4);
   }
   function _snglDrawImage(ctx, src, x, y, w, h) {
-    const cache = _snglDrawImage.cache || (_snglDrawImage.cache = /* @__PURE__ */ new Map());
+    const cache = _snglDrawImage.cache || (_snglDrawImage.cache = new Map());
     let img = cache.get(src);
     if (img && img.complete && img.naturalWidth > 0) {
       ctx.drawImage(img, x, y, w, h);
@@ -243,17 +219,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 40, 20, "", _canvasDraw0);
@@ -263,6 +228,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:5e27c92d7357d4a7c1a7decb4e741164
+pass sha256:87e064321713b7508850d476db648116
 -- run/none/html --
-pass sha256:c058555c64d5cf850d825d767895d013
+pass sha256:5ccccbd442b0750ebc3a9afbac2066c2

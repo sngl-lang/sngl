@@ -109,13 +109,13 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	d__inst0       time.Time
-	t__inst0       time.Time
-	dt__inst0      time.Time
-	d__inst1       time.Time
-	t__inst1       time.Time
-	dt__inst1      time.Time
-	visible__inst0 bool
+	d         time.Time
+	t__inst0  time.Time
+	dt        time.Time
+	d__inst1  time.Time
+	t__inst1  time.Time
+	dt__inst1 time.Time
+	visible   bool
 
 	width, height int
 }
@@ -123,13 +123,13 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.d__inst0 = mustParseDate("2026-05-09")
+	m.d = mustParseDate("2026-05-09")
 	m.t__inst0 = mustParseTime("14:30:00")
-	m.dt__inst0 = mustParseDateTime("2026-05-09T14:30:00")
+	m.dt = mustParseDateTime("2026-05-09T14:30:00")
 	m.d__inst1 = mustParseDate("2026-05-09")
 	m.t__inst1 = mustParseTime("14:30:00")
 	m.dt__inst1 = mustParseDateTime("2026-05-09T14:30:00")
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -137,111 +137,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) D__inst0() time.Time {
-	return m.d__inst0
-}
-
-func (m Model) SetD__inst0(v time.Time) Model {
-	m.d__inst0 = v
-	return m
-}
-
-type setD__inst0Msg struct{ value time.Time }
-
-func SetD__inst0Cmd(v time.Time) tea.Cmd {
-	return func() tea.Msg { return setD__inst0Msg{value: v} }
-}
-
-func (m Model) T__inst0() time.Time {
-	return m.t__inst0
-}
-
-func (m Model) SetT__inst0(v time.Time) Model {
-	m.t__inst0 = v
-	return m
-}
-
-type setT__inst0Msg struct{ value time.Time }
-
-func SetT__inst0Cmd(v time.Time) tea.Cmd {
-	return func() tea.Msg { return setT__inst0Msg{value: v} }
-}
-
-func (m Model) Dt__inst0() time.Time {
-	return m.dt__inst0
-}
-
-func (m Model) SetDt__inst0(v time.Time) Model {
-	m.dt__inst0 = v
-	return m
-}
-
-type setDt__inst0Msg struct{ value time.Time }
-
-func SetDt__inst0Cmd(v time.Time) tea.Cmd {
-	return func() tea.Msg { return setDt__inst0Msg{value: v} }
-}
-
-func (m Model) D__inst1() time.Time {
-	return m.d__inst1
-}
-
-func (m Model) SetD__inst1(v time.Time) Model {
-	m.d__inst1 = v
-	return m
-}
-
-type setD__inst1Msg struct{ value time.Time }
-
-func SetD__inst1Cmd(v time.Time) tea.Cmd {
-	return func() tea.Msg { return setD__inst1Msg{value: v} }
-}
-
-func (m Model) T__inst1() time.Time {
-	return m.t__inst1
-}
-
-func (m Model) SetT__inst1(v time.Time) Model {
-	m.t__inst1 = v
-	return m
-}
-
-type setT__inst1Msg struct{ value time.Time }
-
-func SetT__inst1Cmd(v time.Time) tea.Cmd {
-	return func() tea.Msg { return setT__inst1Msg{value: v} }
-}
-
-func (m Model) Dt__inst1() time.Time {
-	return m.dt__inst1
-}
-
-func (m Model) SetDt__inst1(v time.Time) Model {
-	m.dt__inst1 = v
-	return m
-}
-
-type setDt__inst1Msg struct{ value time.Time }
-
-func SetDt__inst1Cmd(v time.Time) tea.Cmd {
-	return func() tea.Msg { return setDt__inst1Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -253,33 +148,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setD__inst0Msg:
-		m = m.SetD__inst0(msg.value)
-	case setT__inst0Msg:
-		m = m.SetT__inst0(msg.value)
-	case setDt__inst0Msg:
-		m = m.SetDt__inst0(msg.value)
-	case setD__inst1Msg:
-		m = m.SetD__inst1(msg.value)
-	case setT__inst1Msg:
-		m = m.SetT__inst1(msg.value)
-	case setDt__inst1Msg:
-		m = m.SetDt__inst1(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -287,10 +163,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := m.d__inst0.Format("2006-01-02")
+		contentPart_0Text := m.d.Format("2006-01-02")
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -303,7 +179,7 @@ func (m Model) View() tea.View {
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Text := m.dt__inst0.Format(time.RFC3339)
+		contentPart_2Text := m.dt.Format(time.RFC3339)
 		contentPart_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
@@ -351,7 +227,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -361,28 +236,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var d__inst0 by mutableStateOf("2026-05-09")
-    var t__inst0 by mutableStateOf("14:30:00")
-    var dt__inst0 by mutableStateOf("2026-05-09T14:30:00")
+internal class MainScreenState {
+    var d by mutableStateOf("2026-05-09")
+    var t by mutableStateOf("14:30:00")
+    var dt by mutableStateOf("2026-05-09T14:30:00")
     var d__inst1 by mutableStateOf("2026-05-09")
     var t__inst1 by mutableStateOf("14:30:00")
     var dt__inst1 by mutableStateOf("2026-05-09T14:30:00")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -402,8 +275,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -414,33 +287,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -450,12 +321,12 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = state.d__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.t__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.dt__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.d__inst1.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.t__inst1.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.dt__inst1.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.d.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = state.t.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = state.dt.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = state.d__inst1.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = state.t__inst1.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = state.dt__inst1.toString(), modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -476,44 +347,45 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
-<span id="__n2" data-sngl-id="__n2">
-</span>
-<span id="__n3" data-sngl-id="__n3">
-</span>
-<span id="__n4" data-sngl-id="__n4">
-</span>
-<span id="__n5" data-sngl-id="__n5">
-</span>
-<span id="__n6" data-sngl-id="__n6">
-</span>
+<span data-sngl-id="text1"></span>
+<span data-sngl-id="text2"></span>
+<span data-sngl-id="text3"></span>
+<span data-sngl-id="text4"></span>
+<span data-sngl-id="text5"></span>
+<span data-sngl-id="text6"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { d__inst0: "2026-05-09", t__inst0: "14:30:00", dt__inst0: "2026-05-09T14:30:00", d__inst1: "2026-05-09", t__inst1: "14:30:00", dt__inst1: "2026-05-09T14:30:00", visible__inst0: true };
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
-  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
-  var __n6 = document.querySelector('[data-sngl-id="__n6"]');
+  var state = {
+    d: "2026-05-09",
+    t: "14:30:00",
+    dt: "2026-05-09T14:30:00",
+    d__inst1: "2026-05-09",
+    t__inst1: "14:30:00",
+    dt__inst1: "2026-05-09T14:30:00"
+  };
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
+  var text3 = document.querySelector('[data-sngl-id="text3"]');
+  var text4 = document.querySelector('[data-sngl-id="text4"]');
+  var text5 = document.querySelector('[data-sngl-id="text5"]');
+  var text6 = document.querySelector('[data-sngl-id="text6"]');
   function __sngl_init() {
-    __n1.textContent = String(state.d__inst0);
-    __n2.textContent = String(state.t__inst0);
-    __n3.textContent = String(state.dt__inst0);
-    __n4.textContent = String(state.d__inst1);
-    __n5.textContent = String(state.t__inst1);
-    __n6.textContent = String(state.dt__inst1);
+    text1.textContent = String(state.d);
+    text2.textContent = String(state.t);
+    text3.textContent = String(state.dt);
+    text4.textContent = String(state.d__inst1);
+    text5.textContent = String(state.t__inst1);
+    text6.textContent = String(state.dt__inst1);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2eec2c5b8f73f0b04407c8e6772704a7
+pass sha256:9b118d233db4a5bf711e4841b9478799
 -- run/kotlin/android --
-pass sha256:a989cf2c35b8bec8a41a6512512ab6ae
+pass sha256:b393b9ca242eca74718475310743df30
 -- run/none/html --
-pass sha256:afe327943a4cf74999e63ad1919ee71c
+pass sha256:2d7971920e9178f4aa04ba3cc306e3ca

@@ -186,13 +186,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			go func() func() {
 				__live := m
@@ -258,4 +253,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:68414d717bda5366225961f436245116
+pass sha256:f2a93e73fbf32311a0a5cfb79868bbed

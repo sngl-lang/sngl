@@ -538,7 +538,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -789,7 +788,6 @@ internal object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
@@ -948,4 +946,4 @@ pass sha256:707d3967961668962141fb94a2f752cb
 -- run/go/fyne --
 pass sha256:8a38bd84e294f4e5d3165802090fe4b3
 -- run/kotlin/android --
-pass sha256:9da49aa37911677f68d9d560b422e1a0
+pass sha256:58d1ebcea5e27850b2b1fd6aab4ed5f8

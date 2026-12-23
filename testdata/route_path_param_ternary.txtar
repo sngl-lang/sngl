@@ -73,7 +73,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { active: true, visible: true };
+  var state = {
+    active: true
+  };
   var a1 = document.querySelector('[data-sngl-id="a1"]');
   function __sngl_init() {
     a1.setAttribute("class", state.active ? "on" : "off");
@@ -116,7 +118,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { active: true, visible: true };
+  var state = {
+    active: true
+  };
   var a1 = document.querySelector('[data-sngl-id="a1"]');
   function __sngl_init() {
     a1.setAttribute("class", state.active ? "on" : "off");
@@ -126,6 +130,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/html --
-pass sha256:c5fd67bfb7fc926bca40a4b616f14161
+pass sha256:b85ff7edc62c8c4b3e7c1eeb78b3befa
 -- run/none/html --
-pass sha256:4da9cc2b6b62771403ba4b3629ae0fa8
+pass sha256:1e5a7a07484fb544be7adf181687a8f4

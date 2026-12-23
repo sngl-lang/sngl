@@ -59,76 +59,56 @@ import (
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	t__inst0       *time.Ticker
-	visible__inst0 bool
+	t       *time.Ticker
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *fynelayout.Button
-	__n2    *fynelayout.Button
+	window1 *fynelayout.Toplevel
+	button1 *fynelayout.Button
+	button2 *fynelayout.Button
 	__built bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.t__inst0 = nil
-	m.visible__inst0 = true
+	m.t = nil
+	m.visible = true
 	return m
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) window1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.window1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) button1_click_handler() {
+	m.t = time.NewTicker(5)
 }
 
-func (m *Model) __n1_click_handler() {
-	m.t__inst0 = time.NewTicker(5)
-}
-
-func (m *Model) __n2_click_handler() {
-	m.t__inst0.Stop()
-}
-
-func (m *Model) T__inst0() *time.Ticker {
-	return m.t__inst0
-}
-
-func (m *Model) SetT__inst0(v *time.Ticker) {
-	m.t__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) button2_click_handler() {
+	m.t.Stop()
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.window1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("zero")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1 = fynelayout.NewButton("", nil)
-	m.__n1.SetText("arm")
-	m.__n1.OnTapped = m.__n1_click_handler
-	m.__n0.Add(m.__n1)
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("stop")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n0.Add(m.__n2)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.window1 = fynelayout.NewToplevel()
+	m.window1.SetTitle("zero")
+	m.window1.SetVisible(m.visible)
+	m.window1.OnVisible = m.window1_visible_handler
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("arm")
+	m.button1.OnTapped = m.button1_click_handler
+	m.window1.Add(m.button1)
+	m.button2 = fynelayout.NewButton("", nil)
+	m.button2.SetText("stop")
+	m.button2.OnTapped = m.button2_click_handler
+	m.window1.Add(m.button2)
+	fynelayout.AppAttach(m.window1)
+	return m.window1.Container
 }
 
 func main() {
@@ -138,4 +118,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:dbc61c19f2c76873239be9b3b6e2116e
+pass sha256:fe75c344ab36fd0874c0f92dc222af28

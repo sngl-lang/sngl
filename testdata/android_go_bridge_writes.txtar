@@ -87,7 +87,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -97,8 +96,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -166,22 +163,20 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
@@ -195,27 +190,27 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = ((state.top.todo.done.toString() + " ") + state.box.top.tags.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.top.todo.done.toString() + " " + state.box.top.tags.size.toString(), modifier = Modifier.safeDrawingPadding())
             Button(onClick = {
                 state.todos.add(fresh(state.todos.size.toString()))
                 state.top = state.top.copy(todo = state.top.todo.copy(done = true))
                 state.todos[0] = state.todos[0].copy(done = true)
                 state.box = state.box.copy(top = state.box.top.copy(tags = state.box.top.tags.toMutableList().also { it.add("x") }))
                 state.grid[0] = state.grid[0].toMutableList().also { it[0] = state.grid[0][0].copy(done = true) }
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Write", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Write")
             }
-            for ((__forIdx0, _) in state.box.items.withIndex()) {
+            for (__forIdx0 in state.box.items.indices) {
                 Row_2(modifier = Modifier.safeDrawingPadding(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = state.box.items[__forIdx0].done, onCheckedChange = { on ->
                         state.box = state.box.copy(items = state.box.items.toMutableList().also { it[__forIdx0] = state.box.items[__forIdx0].copy(done = on) })
                     })
-                    if ((state.box.items[__forIdx0].text != "")) {
-                        Text(text = state.box.items[__forIdx0].text, modifier = Modifier)
+                    if (state.box.items[__forIdx0].text != "") {
+                        Text(text = state.box.items[__forIdx0].text)
                     }
                 }
             }
-            for ((__forIdx1, _) in state.todos.withIndex()) {
+            for (__forIdx1 in state.todos.indices) {
                 Row(todo = state.todos[__forIdx1], onTodo = { __todo ->
                     state.todos[__forIdx1] = __todo
                 })
@@ -231,8 +226,8 @@ fun Row(todo: records.Todo = records.Todo(), onTodo: ((records.Todo) -> Unit)? =
     Button(onClick = {
         taps += 1
         onTodo?.invoke(todo.copy(done = true))
-    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-        Text(text = ((todo.text + " ") + taps.toString()), modifier = Modifier)
+    }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+        Text(text = todo.text + " " + taps.toString())
     }
 }
 
@@ -533,4 +528,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:b321f96b6e6469b6be1cf2b03061f9c2
+pass sha256:d8ce81cfa9ddbd8b095bd0cd358ba907

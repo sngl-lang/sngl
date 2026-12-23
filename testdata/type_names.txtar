@@ -160,16 +160,16 @@ func (m *Model) pick(a int, b int) int {
 }
 
 func split(total int, half int, rest int) SplitResult {
-	var half__own int = half
-	var rest__own int = rest
+	half__own := half
+	rest__own := rest
 	half__own = total / 2
 	rest__own = total - half__own
 	return SplitResult{Result: rest__own == half__own, Half: half__own, Rest: rest__own}
 }
 
 func parts__r0(total int) string {
-	var half int = 0
-	var rest int = 0
+	half := 0
+	rest := 0
 	__ref0 := split(total, half, rest)
 	half = __ref0.Half
 	rest = __ref0.Rest
@@ -200,13 +200,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.n = m.n + 1
 			m.held.N = m.held.N + 1
@@ -335,14 +330,15 @@ type Model struct {
 	visible        bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
+	__inst0_live   []*AppWidgetInstance
 	__rendering0   bool
 	__renderAgain0 bool
 
 	app1    *fynelayout.Toplevel
 	vbox1   *fyne.Container
-	text1   *widget.Label
 	text2   *widget.Label
 	text3   *widget.Label
+	text4   *widget.Label
 	button1 *fynelayout.Button
 	__built bool
 }
@@ -358,6 +354,7 @@ func New() *Model {
 	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
+	m.__inst0_live = []*AppWidgetInstance{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	return m
@@ -371,16 +368,16 @@ func (m *Model) pick(a int, b int) int {
 }
 
 func split(total int, half int, rest int) SplitResult {
-	var half__own int = half
-	var rest__own int = rest
+	half__own := half
+	rest__own := rest
 	half__own = total / 2
 	rest__own = total - half__own
 	return SplitResult{Result: rest__own == half__own, Half: half__own, Rest: rest__own}
 }
 
 func parts__r0(total int) string {
-	var half int = 0
-	var rest int = 0
+	half := 0
+	rest := 0
 	__ref0 := split(total, half, rest)
 	half = __ref0.Half
 	rest = __ref0.Rest
@@ -402,23 +399,43 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain0 {
 				m.__renderAgain0 = false
-				for _, __entry := range m.__slot0 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot0
 				m.__slot0 = nil
-				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
+				__inst0_next := []*AppWidgetInstance{}
+				__inst0_i := 0
 				for _, r := range m.rows {
-					text4 := widget.NewLabel("")
-					text4.SetText(fmt.Sprint(r.Id) + " " + r.Name)
-					fynelayout.InsertBefore(__parent, m.__slot0_at, text4)
-					m.__slot0 = append(m.__slot0, text4)
+					var node1 *AppWidgetInstance
+					if len(m.__inst0_live) > __inst0_i {
+						node1 = m.__inst0_live[__inst0_i]
+						node1.SetR(r)
+					} else {
+						node1__made := newAppWidgetInstance(m, r)
+						node1 = node1__made
+					}
+					__inst0_next = append(__inst0_next, node1)
+					__inst0_i = __inst0_i + 1
+					node1__el := node1.Root
+					m.__slot0 = append(m.__slot0, node1__el)
 				}
+				for __inst0_i_d := range m.__inst0_live {
+					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
+					if __inst0_i_j >= __inst0_i {
+						m.__inst0_live[__inst0_i_j].Destroy()
+					}
+				}
+				m.__inst0_live = __inst0_next
+				m.__slot0_at = fynelayout.Place(__parent, m.__slot0_at, __placed, m.__slot0)
 			}
 		}()
 	}
 }
 
-func (m *Model) app1_closed_handler() {
+func (m *Model) __snglTeardown() {
+	for __inst0_live_di := range m.__inst0_live {
+		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
+		m.__inst0_live[__inst0_live_dj].Destroy()
+	}
+	m.__inst0_live = []*AppWidgetInstance{}
 }
 
 func (m *Model) app1_visible_handler(__visible bool) {
@@ -428,16 +445,20 @@ func (m *Model) app1_visible_handler(__visible bool) {
 
 func (m *Model) button1_click_handler() {
 	m.n = m.n + 1
-	m.text1.SetText(fmt.Sprint(m.pick(m.held.Inner, m.held.N)))
-	m.text3.SetText(parts__r0(m.n))
+	m.text2.SetText(fmt.Sprint(m.pick(m.held.Inner, m.held.N)))
+	m.text4.SetText(parts__r0(m.n))
 	m.held.N = m.held.N + 1
-	m.text1.SetText(fmt.Sprint(m.pick(m.held.Inner, m.held.N)))
+	m.text2.SetText(fmt.Sprint(m.pick(m.held.Inner, m.held.N)))
 	m.ints.A = m.ints.A + 1
-	m.text2.SetText(fmt.Sprint(m.ints.A) + " " + m.strs.B)
+	m.updateIntsStrs()
 	m.strs.B += "!"
-	m.text2.SetText(fmt.Sprint(m.ints.A) + " " + m.strs.B)
+	m.updateIntsStrs()
 	m.rows = append(m.rows, IdName{Id: m.n, Name: "new"})
 	m.__renderSlot0(m.vbox1)
+}
+
+func (m *Model) updateIntsStrs() {
+	m.text3.SetText(fmt.Sprint(m.ints.A) + " " + m.strs.B)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -448,19 +469,18 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__built = true
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.vbox1 = fynelayout.NewVBox()
 	m.__renderSlot0(m.vbox1)
-	m.text1 = widget.NewLabel("")
-	m.text1.SetText(fmt.Sprint(m.pick(m.held.Inner, m.held.N)))
-	m.vbox1.Add(m.text1)
 	m.text2 = widget.NewLabel("")
-	m.text2.SetText(fmt.Sprint(m.ints.A) + " " + m.strs.B)
+	m.text2.SetText(fmt.Sprint(m.pick(m.held.Inner, m.held.N)))
 	m.vbox1.Add(m.text2)
 	m.text3 = widget.NewLabel("")
-	m.text3.SetText(parts__r0(m.n))
+	m.text3.SetText(fmt.Sprint(m.ints.A) + " " + m.strs.B)
 	m.vbox1.Add(m.text3)
+	m.text4 = widget.NewLabel("")
+	m.text4.SetText(parts__r0(m.n))
+	m.vbox1.Add(m.text4)
 	m.button1 = fynelayout.NewButton("", nil)
 	m.button1.SetText("more")
 	m.button1.OnTapped = m.button1_click_handler
@@ -470,11 +490,40 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	return m.app1.Container
 }
 
+// AppWidgetInstance is one live instance of the appWidget component.
+type AppWidgetInstance struct {
+	Root     fyne.CanvasObject
+	__model  *Model
+	__prop_r IdName
+	text1    *widget.Label
+}
+
+func newAppWidgetInstance(__model *Model, __a_r IdName) *AppWidgetInstance {
+	c := &AppWidgetInstance{}
+	c.__model = __model
+	c.__prop_r = __a_r
+	c.text1 = widget.NewLabel("")
+	c.text1.SetText(fmt.Sprint(c.__prop_r.Id) + " " + c.__prop_r.Name)
+	c.Root = c.text1
+	return c
+}
+
+func (c *AppWidgetInstance) SetR(__v IdName) {
+	if c.__prop_r == __v {
+		return
+	}
+	c.__prop_r = __v
+	c.text1.SetText(fmt.Sprint(c.__prop_r.Id) + " " + c.__prop_r.Name)
+}
+
+func (c *AppWidgetInstance) Destroy() {}
+
 func main() {
 	a := app.New()
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
+	m.__snglTeardown()
 }
 -- out/kotlin/android/MainScreen.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
@@ -490,7 +539,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -500,8 +548,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -544,8 +590,8 @@ internal class MainScreenState {
     var __live_self: ComponentActivity? = null
     val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun pick(a: Int, b: Int): Int {
-        if ((n > 0)) {
-        	return a
+        if (n > 0) {
+            return a
         }
         return b
     }
@@ -594,22 +640,20 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
@@ -624,19 +668,19 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             for (r in state.rows) {
-                Text(text = ((r.id.toString() + " ") + r.name), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = r.id.toString() + " " + r.name)
             }
-            Text(text = state.pick(state.held.inner, state.held.n).toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((state.ints.a.toString() + " ") + state.strs.b), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = parts(state.n), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.pick(state.held.inner, state.held.n).toString())
+            Text(text = state.ints.a.toString() + " " + state.strs.b)
+            Text(text = parts(state.n))
             Button(onClick = {
-                state.n = (state.n + 1)
-                state.held = state.held.copy(n = (state.held.n + 1))
-                state.ints = state.ints.copy(a = (state.ints.a + 1))
-                state.strs = state.strs.copy(b = state.strs.b + ("!"))
+                state.n = state.n + 1
+                state.held = state.held.copy(n = state.held.n + 1)
+                state.ints = state.ints.copy(a = state.ints.a + 1)
+                state.strs = state.strs.copy(b = state.strs.b + "!")
                 state.rows.add(IdName(id = state.n, name = "new"))
-            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "more", modifier = Modifier)
+            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "more")
             }
         }
     }
@@ -645,21 +689,21 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
 fun split(total: Int, half: Int, rest: Int): SplitResult {
     var half__own = half
     var rest__own = rest
-    half__own = (total / 2)
-    rest__own = (total - half__own)
-    return SplitResult(result = (rest__own == half__own), half = half__own, rest = rest__own)
+    half__own = total / 2
+    rest__own = total - half__own
+    return SplitResult(result = rest__own == half__own, half = half__own, rest = rest__own)
 }
 
 fun parts(total: Int): String {
     var half = 0
     var rest = 0
-    var __ref0 = split(total, half, rest)
+    val __ref0 = split(total, half, rest)
     half = __ref0.half
     rest = __ref0.rest
     if (__ref0.result) {
-    	return "even"
+        return "even"
     }
-    return ((half.toString() + " and ") + rest.toString())
+    return half.toString() + " and " + rest.toString()
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -804,12 +848,9 @@ body { font-family: system-ui, sans-serif; }
 
 <div data-sngl-id="vbox1" style="display:flex;flex-direction:column">
   <span data-sngl-slot="0" style="display:contents"></span>
-  <span data-sngl-id="text2">
-  </span>
-  <span data-sngl-id="text3">
-  </span>
-  <span data-sngl-id="text4">
-  </span>
+  <span data-sngl-id="text2"></span>
+  <span data-sngl-id="text3">1 y</span>
+  <span data-sngl-id="text4"></span>
   <button id="$0">
     <span>more</span>
   </button>
@@ -818,7 +859,13 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n: 0, rows: null, held: null, ints: null, strs: null, visible: true };
+  var state = {
+    n: 0,
+    rows: null,
+    held: null,
+    ints: null,
+    strs: null
+  };
   state.rows = [{ id: 1, name: "one" }, { id: 2, name: "two" }];
   state.held = { inner: 1, n: 2 };
   state.ints = { a: 1, b: 2 };
@@ -848,11 +895,11 @@ body { font-family: system-ui, sans-serif; }
     return String(half) + " and " + String(rest);
   }
   function __snglTeardown() {
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
     }
-    __inst1_live = [];
+    __inst0_live = [];
   }
   function __cf_appElement(props) {
     const __root = document.createElement("div");
@@ -877,9 +924,28 @@ body { font-family: system-ui, sans-serif; }
     };
   }
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst0_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n__l0 of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n__l0) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n__l0, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -889,56 +955,45 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
+          let __inst0_next = [];
+          let __inst0_i = 0;
           for (const r of state.rows) {
             let node1 = null;
-            if (__inst1_live.length > __inst1_i) {
-              node1 = __inst1_live[__inst1_i];
+            if (__inst0_live.length > __inst0_i) {
+              node1 = __inst0_live[__inst0_i];
               node1.__set_r(r);
             } else {
               let node1__made = __cf_appElement({ r });
               node1 = node1__made;
             }
-            __inst1_next.push(node1);
-            __inst1_i = __inst1_i + 1;
+            __inst0_next.push(node1);
+            __inst0_i = __inst0_i + 1;
             let node1__el = node1.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === node1__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(node1__el, __place0_i_ref0);
-            }
             __slot0.push(node1__el);
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const __inst0_i_d of __inst0_live.keys()) {
+            let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
+            if (__inst0_i_j >= __inst0_i) {
+              __inst0_live[__inst0_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
       }
     }
   }
+  function updateIntsStrs() {
+    text3.textContent = String(state.ints.a) + " " + state.strs.b;
+  }
   var $0 = document.getElementById("$0");
   var text2 = document.querySelector('[data-sngl-id="text2"]');
-  var text3 = document.querySelector('[data-sngl-id="text3"]');
   var text4 = document.querySelector('[data-sngl-id="text4"]');
+  var text3 = document.querySelector('[data-sngl-id="text3"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
@@ -948,15 +1003,14 @@ body { font-family: system-ui, sans-serif; }
     state.held.n = state.held.n + 1;
     text2.textContent = String(pick(state.held.inner, state.held.n));
     state.ints.a = state.ints.a + 1;
-    text3.textContent = String(state.ints.a) + " " + state.strs.b;
+    updateIntsStrs();
     state.strs.b += "!";
-    text3.textContent = String(state.ints.a) + " " + state.strs.b;
+    updateIntsStrs();
     state.rows.push({ id: state.n, name: "new" });
     __renderSlot0(__slotAnchor_0);
   });
   function __sngl_init() {
     text2.textContent = String(pick(state.held.inner, state.held.n));
-    text3.textContent = String(state.ints.a) + " " + state.strs.b;
     text4.textContent = parts(state.n);
   }
   __sngl_init();
@@ -965,10 +1019,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1e0c105031518b97a92203cd9d78e85f
+pass sha256:0051ca19ac5f639543c676e9279e3dd5
 -- run/go/fyne --
-pass sha256:734992bce09072f621ceb99bd1cec5c9
+pass sha256:56d48110d0439763a44158e470d5a5aa
 -- run/kotlin/android --
-pass sha256:5cebf0db4235d52668fabe8bd0b3466a
+pass sha256:da6dae8aece27455f1c1f97b1d6df072
 -- run/none/html --
-pass sha256:bd5c016df75e109798c41359db30ce06
+pass sha256:bee23d5b700b0605b37e0726a31579e9

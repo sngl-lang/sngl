@@ -152,7 +152,7 @@ app {
     noRaise()
 }
 -- testrun/bubbletea/go/app.sngl/argument/1 --
-sha256:12cc80a1bd8484a9bdf3c92ffc47703d
+sha256:5b36c1eb1422d3a912618db2cdb00c85
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:12cc80a1bd8484a9bdf3c92ffc47703d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/direct/1 --
-sha256:4a1832df9da1f85dddc0debb31c9d2fb
+sha256:3d8bdaec627861aa85439bc63359e67c
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:4a1832df9da1f85dddc0debb31c9d2fb
   ]
 }
 -- testrun/bubbletea/go/app.sngl/noRaise/1 --
-sha256:5a1a2d1c67f52876fb859561c54c7773
+sha256:5847575fd89273ef2dcf9ac58a3b8413
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:5a1a2d1c67f52876fb859561c54c7773
   ]
 }
 -- testrun/bubbletea/go/app.sngl/perCall/1 --
-sha256:5a93b08f5ff1376b3a7e01d25e029060
+sha256:4eb561d471107cb209db0afb3febc528
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:5a93b08f5ff1376b3a7e01d25e029060
   ]
 }
 -- testrun/bubbletea/go/app.sngl/throughCalls/1 --
-sha256:4db781fec90f82475be8783e85350917
+sha256:d0df40730f9df3cf0d7e7d9a32d2d625
 {
   "results": [
     {
@@ -202,7 +202,7 @@ sha256:4db781fec90f82475be8783e85350917
   ]
 }
 -- testrun/html/none/app.sngl/argument/1 --
-sha256:9cacd30414f3eb12c24bee0ffb8ac2ed
+sha256:a994a854065ea0ac58bef089e63c7a69
 {
   "results": [
     {
@@ -212,7 +212,7 @@ sha256:9cacd30414f3eb12c24bee0ffb8ac2ed
   ]
 }
 -- testrun/html/none/app.sngl/direct/1 --
-sha256:a72a7d0f4f80f871441e50db0c751d81
+sha256:627d8f3ece06f8aa913cfaa47d43d812
 {
   "results": [
     {
@@ -222,7 +222,7 @@ sha256:a72a7d0f4f80f871441e50db0c751d81
   ]
 }
 -- testrun/html/none/app.sngl/noRaise/1 --
-sha256:e717b217871aa5e5438d8ce43529c765
+sha256:10108c75eb5fabfb61880f431688c4c4
 {
   "results": [
     {
@@ -232,7 +232,7 @@ sha256:e717b217871aa5e5438d8ce43529c765
   ]
 }
 -- testrun/html/none/app.sngl/perCall/1 --
-sha256:f164136577466f8585665a837488287d
+sha256:4dca34b244cd0e7623c243a0f6512069
 {
   "results": [
     {
@@ -242,7 +242,7 @@ sha256:f164136577466f8585665a837488287d
   ]
 }
 -- testrun/html/none/app.sngl/throughCalls/1 --
-sha256:9fcd9769d35599b8958ad2db040e08c2
+sha256:56f27a1f0acfc2f23a3452ed2f0d137b
 {
   "results": [
     {

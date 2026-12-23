@@ -59,24 +59,21 @@ body { font-family: system-ui, sans-serif; }
   <button id="$1">
     <span>Inc</span>
   </button>
-  <span data-sngl-id="text1">
-  </span>
+  <span data-sngl-id="text1">count 0</span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { count: 0, visible: true };
+  var state = {
+    count: 0
+  };
   var $1 = document.getElementById("$1");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
     state.count = state.count + 1;
     text1.textContent = "count " + String(state.count);
   });
-  function __sngl_init() {
-    text1.textContent = "count " + String(state.count);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
@@ -96,4 +93,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:730365dc51b02de893bc9a30db11bf2b
+pass sha256:2485ff2593305f7f0bd7b3a3df30aac3

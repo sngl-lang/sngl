@@ -98,21 +98,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) Shown() string {
-	return m.shown
-}
-
-func (m Model) SetShown(v string) Model {
-	m.shown = v
-	return m
-}
-
-type setShownMsg struct{ value string }
-
-func SetShownCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setShownMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -122,8 +107,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setShownMsg:
-		m = m.SetShown(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -242,7 +225,7 @@ type Model struct {
 	shown string
 
 	go__r0 *fynelayout.Button
-	__n0   *widget.Label
+	text1  *widget.Label
 }
 
 // New creates a Model with default values.
@@ -260,7 +243,7 @@ func (m *Model) __init(preset map[string]bool) {
 
 func (m *Model) go__r0_click_handler() {
 	m.shown = "ab"
-	m.__n0.SetText(m.shown)
+	m.text1.SetText(m.shown)
 }
 
 // go__r0Click invokes the OnTapped callback on the #go__r0 widget; for tests.
@@ -270,24 +253,16 @@ func (m *Model) go__r0Click() {
 	}
 }
 
-func (m *Model) Shown() string {
-	return m.shown
-}
-
-func (m *Model) SetShown(v string) {
-	m.shown = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.go__r0 = fynelayout.NewButton("", nil)
 	m.go__r0.SetText("Go")
 	m.go__r0.OnTapped = m.go__r0_click_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.shown)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.shown)
 	var parts []fyne.CanvasObject
 	parts = append(parts, m.go__r0)
-	parts = append(parts, m.__n0)
+	parts = append(parts, m.text1)
 	return container.NewVBox(parts...)
 }
 
@@ -328,6 +303,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:a37e80df3b69d780ae6e0c6208392496
+pass sha256:dc159ca84c78111462c81e3b684c003a
 -- run/go/fyne --
-pass sha256:1760c3959c58f8dc1d56d4befec9d652
+pass sha256:2df86493d79bcab13349bcf2ab95fd88

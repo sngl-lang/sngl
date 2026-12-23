@@ -31,13 +31,11 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<canvas id="$0" height="60" width="400">
-</canvas>
+<canvas id="$0" height="60" width="400"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function _canvasDraw0(ctx) {
     ctx.save();
     ctx.fillStyle = "rgba(200,0,0,1)";
@@ -68,17 +66,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 400, 60, "", _canvasDraw0);
@@ -88,4 +75,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:43a0614787a86b2a321480f06e3df8bf
+pass sha256:d642887a9063121dca17adeefec58dd6

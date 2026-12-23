@@ -137,51 +137,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) First() string {
-	return m.first
-}
-
-func (m Model) SetFirst(v string) Model {
-	m.first = v
-	return m
-}
-
-type setFirstMsg struct{ value string }
-
-func SetFirstCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setFirstMsg{value: v} }
-}
-
-func (m Model) Second() string {
-	return m.second
-}
-
-func (m Model) SetSecond(v string) Model {
-	m.second = v
-	return m
-}
-
-type setSecondMsg struct{ value string }
-
-func SetSecondCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSecondMsg{value: v} }
-}
-
-func (m Model) Odd() bool {
-	return m.odd
-}
-
-func (m Model) SetOdd(v bool) Model {
-	m.odd = v
-	return m
-}
-
-type setOddMsg struct{ value bool }
-
-func SetOddCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOddMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -191,12 +146,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setFirstMsg:
-		m = m.SetFirst(msg.value)
-	case setSecondMsg:
-		m = m.SetSecond(msg.value)
-	case setOddMsg:
-		m = m.SetOdd(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -292,4 +241,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:cf7304308b254a20b2c78c05d0aa6017
+pass sha256:24dce1132d9ab5decb7c9475cce59580

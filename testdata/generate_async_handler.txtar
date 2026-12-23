@@ -38,8 +38,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>Go</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
@@ -49,19 +48,17 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { greeting__inst0: "", visible__inst0: true };
+  var state = {
+    greeting: ""
+  };
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", async function() {
-    state.greeting__inst0 = await fetchHello("world");
-    __n1.textContent = state.greeting__inst0;
+    state.greeting = await fetchHello("world");
+    text1.textContent = state.greeting;
   });
-  function __sngl_init() {
-    __n1.textContent = state.greeting__inst0;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:94059d6b2e0fc57cef7eaf02bcb45dae
+pass sha256:a5068f4856327e5f8ebe6e1a4c93c9bf

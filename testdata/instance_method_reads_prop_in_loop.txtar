@@ -53,14 +53,16 @@ import (
 	"strings"
 )
 
-type __anon_id_elem_c6a818 struct {
-	Id   string
-	Elem string
+func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
+	if v, ok := m[key]; ok {
+		return v
+	}
+	return or
 }
 
-type ErrorEvent struct {
-	Message string
-	Kind    string
+type IdElem struct {
+	Id   string
+	Elem string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -79,18 +81,15 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	items               []string
-	hits__inst0         map[string]int
-	visible__inst0      bool
+	hits                map[string]int
+	visible             bool
 	__effect0_live      []string
 	__effect0_desired   []string
 	__effect0_paths     []string
 	__effect0_livePaths []string
 	__effect0_pathAt    map[string]int
 	__effect0_liveAt    map[string]int
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	__effect0_left      []string
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -103,21 +102,17 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.items = []string{"a", "b"}
-	m.hits__inst0 = map[string]int{}
-	m.visible__inst0 = true
+	m.hits = map[string]int{}
+	m.visible = true
 	m.__effect0_live = []string{}
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
 	m.__effect0_livePaths = []string{}
 	m.__effect0_pathAt = map[string]int{}
 	m.__effect0_liveAt = map[string]int{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
+	m.__effect0_left = []string{}
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
-	m.__focusSettle()
 	m.__effects0_settle()
 	return m
 }
@@ -128,23 +123,30 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func __identified0(__xs []string) []__anon_id_elem_c6a818 {
+func __identified0(__xs []string) []IdElem {
 	__seen := map[string]int{}
-	__out := []__anon_id_elem_c6a818{}
+	__out := []IdElem{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		var __n int = __seen[__id]
+		__n := __seen[__id]
 		__seen[__id] = __n + 1
 		if __n > 0 {
 			__id = __id + "#" + fmt.Sprint(__n)
 		}
-		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+		__out = append(__out, IdElem{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func (m *Model) describe__inst0(__copy string, it __anon_id_elem_c6a818) string {
-	return it.Elem + ":" + fmt.Sprint(m.hits__inst0[__copy])
+func (m *Model) describe(__copy string, it IdElem) string {
+	return it.Elem + ":" + fmt.Sprint(m.hits[__copy])
+}
+
+func (m *Model) __effect0_forget() {
+	for _, __effect0_gone := range m.__effect0_left {
+		delete(m.hits, __effect0_gone)
+	}
+	m.__effect0_left = []string{}
 }
 
 func (m *Model) __effect0_enter() {
@@ -153,21 +155,21 @@ func (m *Model) __effect0_enter() {
 	m.__effect0_pathAt = map[string]int{}
 	for _, it := range __identified0(m.items) {
 		__effect0_fresh := true
-		var __effect0_at int = func() int {
-			if __v, __ok := m.__effect0_liveAt[it.Id]; __ok {
-				return __v
-			}
-			return -1
-		}()
+		__effect0_at := snglMapGet(m.__effect0_liveAt, it.Id, -1)
 		if __effect0_at >= 0 {
 			__effect0_fresh = m.__effect0_live[__effect0_at] != it.Id
 		}
 		m.__effect0_pathAt[it.Id] = len(m.__effect0_paths)
 		m.__effect0_paths = append(m.__effect0_paths, it.Id)
 		if __effect0_fresh {
-			m.hits__inst0[it.Id] = 0
+			m.hits[it.Id] = 0
 		}
 		m.__effect0_desired = append(m.__effect0_desired, it.Id)
+	}
+	for _, __effect0_path := range m.__effect0_livePaths {
+		if _, ok := m.__effect0_pathAt[__effect0_path]; !ok {
+			m.__effect0_left = append(m.__effect0_left, __effect0_path)
+		}
 	}
 	m.__effect0_live = m.__effect0_desired
 	m.__effect0_livePaths = m.__effect0_paths
@@ -175,124 +177,32 @@ func (m *Model) __effect0_enter() {
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_enter()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_enter()
+	m.__effect0_forget()
 }
 
 func (m *Model) __focusLoop0_len() int {
-	var __focusCount int = 0
-	for range __identified0(m.items) {
-		__focusCount = __focusCount + 1
-	}
-	return __focusCount
+	return len(__identified0(m.items))
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return m.__focusLoop0_len() > 0
-	}
-	return true
-}
-
-func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		var __focusLen int = m.__focusLoop0_len()
-		if m.__focusLoop0_cursor+1 < __focusLen {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor + 1
-		} else {
-			m.__focusID = 0
-			m.__focusLoop0_cursor = 0
-		}
-	}
-}
-
-func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		if m.__focusLoop0_cursor > 0 {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor - 1
-		} else {
-			var __focusLen int = m.__focusLoop0_len()
-			m.__focusID = 0
-			m.__focusLoop0_cursor = __focusLen - 1
-		}
-	}
+	return m.__focusLoop0_len() > 0
 }
 
 func (m *Model) __focusNext() {
-	m.__focusStepNext()
+	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
+		m.__focusLoop0_cursor++
+	} else {
+		m.__focusLoop0_cursor = 0
+	}
 }
 
 func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
+	if m.__focusLoop0_cursor > 0 {
+		m.__focusLoop0_cursor--
+	} else {
+		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
-	return false
-}
-
-func (m Model) Items() []string {
-	return m.items
-}
-
-func (m Model) SetItems(v []string) Model {
-	m.items = v
-	return m
-}
-
-type setItemsMsg struct{ value []string }
-
-func SetItemsCmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setItemsMsg{value: v} }
-}
-
-func (m Model) Hits__inst0() map[string]int {
-	return m.hits__inst0
-}
-
-func (m Model) SetHits__inst0(v map[string]int) Model {
-	m.hits__inst0 = v
-	return m
-}
-
-type setHits__inst0Msg struct{ value map[string]int }
-
-func SetHits__inst0Cmd(v map[string]int) tea.Cmd {
-	return func() tea.Msg { return setHits__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -304,12 +214,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setItemsMsg:
-		m = m.SetItems(msg.value)
-	case setHits__inst0Msg:
-		m = m.SetHits__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -322,31 +226,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos0 := 0
-				for _, it := range __identified0(m.items) {
-					if m.__focusLoop0_cursor == __focusPos0 {
-						m.hits__inst0[it.Id] = m.hits__inst0[it.Id] + 1
-						return
-					}
-					__focusPos0++
-				}
-			}()
+			if __list := __identified0(m.items); m.__focusLoop0_cursor < len(__list) {
+				it := __list[m.__focusLoop0_cursor]
+				m.hits[it.Id] = m.hits[it.Id] + 1
+			}
 		}
 	}
-	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -378,7 +270,7 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		var part0Children []string
 		var part0_0 string
 		__focusPos0 := 0
@@ -390,7 +282,7 @@ func (m Model) View() tea.View {
 			if part0_0ItemFocused {
 				part0_0ItemPrefix = ">"
 			}
-			part0_0ItemText := part0_0ItemPrefix + " " + m.describe__inst0(it.Id, it)
+			part0_0ItemText := part0_0ItemPrefix + " " + m.describe(it.Id, it)
 			part0_0Item = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_0ItemFocused), tui.Avail(m.width), part0_0ItemText).Render(part0_0ItemText)
 			part0_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_0Item)
 			__focusPos0++
@@ -432,16 +324,18 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n3" data-sngl-id="__n3" style="display:flex;flex-direction:column">
+<div data-sngl-id="vbox1" style="display:flex;flex-direction:column">
   <span data-sngl-slot="0" style="display:contents"></span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { items: ["a", "b"], visible__inst0: true };
+  var state = {
+    items: ["a", "b"]
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
       let __id = __x.replaceAll("#", "##");
@@ -455,10 +349,10 @@ body { font-family: system-ui, sans-serif; }
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      __inst1_live_dv.__destroy();
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
     }
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst0_live = new Map([]);
   }
   function __cf_row(props) {
     const __root = document.createElement("div");
@@ -480,13 +374,13 @@ body { font-family: system-ui, sans-serif; }
     b.disabled = false;
     b.addEventListener("click", () => {
       hits = hits + 1;
-      __n0.textContent = describe();
+      span1.textContent = describe();
     });
     b.addEventListener("contextmenu", () => {
     });
-    let __n0 = document.createElement("span");
-    __n0.textContent = describe();
-    b.appendChild(__n0);
+    let span1 = document.createElement("span");
+    span1.textContent = describe();
+    b.appendChild(span1);
     __root.appendChild(b);
     return {
       __root,
@@ -495,68 +389,23 @@ body { font-family: system-ui, sans-serif; }
       __set_label
     };
   }
-  var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
-  var __rendering0 = false;
-  var __renderAgain0 = false;
+  var __inst0_live = new Map([]);
   function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const it of __identified0(state.items)) {
-            let __n2 = null;
-            let __key2 = String(it.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
-            }
-            if (__inst1_live.has(__key2)) {
-              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n2.__set_label(it.elem);
-            } else {
-              let __n2__made = __cf_row({ label: it.elem });
-              __n2 = __n2__made;
-            }
-            __inst1_next.set(__key2, __n2);
-            let __n2__el = __n2.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n2__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
-            }
-            __slot0.push(__n2__el);
-          }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
-            }
-          }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
+    let __inst0_next = new Map([]);
+    let __inst0_seen = new Map([]);
+    for (const it of __identified0(state.items)) {
+      let __key1 = String(it.id);
+      let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+      __inst0_seen.set(__key1, __key1_n + 1);
+      if (__key1_n > 0) {
+        __key1 = __key1 + "#" + String(__key1_n);
       }
+      let row1 = __cf_row({ label: it.elem });
+      __inst0_next.set(__key1, row1);
+      let row1__el = row1.__root;
+      parent.appendChild(row1__el);
     }
+    __inst0_live = __inst0_next;
   }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
@@ -565,6 +414,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:511db8c1e3d76db8841f682eac73dfb9
+pass sha256:6602faeee94504752795ba02595679b7
 -- run/none/html --
-pass sha256:c0efc31b67974c1e83937c5aac19f438
+pass sha256:cfaadf925fd613018c881f98bf68a65f

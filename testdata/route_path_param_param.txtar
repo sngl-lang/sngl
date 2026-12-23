@@ -83,13 +83,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<a id="$0">
-</a>
+<a id="$0"></a>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { v: null, visible: true };
+  var state = {
+    v: null
+  };
   state.v = ((__m) => __m ? { ...{ pkg: "" }, pkg: decodeURIComponent(__m[1]) } : { pkg: "" })(location.pathname.match(/^\/p\/([^/]*)$/));
   var $0 = document.getElementById("$0");
   function __sngl_init() {
@@ -116,4 +117,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:519e1a12e2347f5f3a6fd4d708985a3d
+pass sha256:a37e2e74e929334845d370d13e35171b

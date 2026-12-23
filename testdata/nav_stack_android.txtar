@@ -93,7 +93,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
@@ -112,8 +111,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.navigation.compose.composable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import kotlin.reflect.typeOf
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -131,7 +128,13 @@ data class Meta(
     var label: String = ""
 )
 
-data class _page__value(
+class Empty {
+    override fun equals(other: Any?) = other is Empty
+    override fun hashCode() = 0
+    override fun toString() = "Empty()"
+}
+
+data class PageValue(
     var id: Int = 0,
     var href: String = "",
     var title: String = "",
@@ -150,37 +153,37 @@ inline fun <reified T> snglNavType(): NavType<T> = object : NavType<T>(isNullabl
 val __navType_Pkg = snglNavType<Pkg>()
 
 @Serializable
-class _page__valueRoute0
+class PageValueRoute0
 
 @Serializable
-class _page__valueRoute1
+class PageValueRoute1
 
 @Serializable
-data class _page__valueRoute2(val params: Pkg = Pkg(name = "first"))
+data class PageValueRoute2(val params: Pkg = Pkg(name = "first"))
 
-fun _page__valueOf(entry: NavBackStackEntry?): _page__value? {
+fun PageValueOf(entry: NavBackStackEntry?): PageValue? {
     val destination = entry?.destination ?: return null
     return when {
-        destination.hasRoute<_page__valueRoute0>() -> _page__value(href = "/", title = "Home", meta = Meta(label = "home"))
-        destination.hasRoute<_page__valueRoute1>() -> _page__value(id = 1, href = "/about", title = "About", meta = Meta(label = "about"))
-        destination.hasRoute<_page__valueRoute2>() -> _page__value(id = 2, href = "/p/{name}", title = "Package", meta = Meta(label = "pkg"))
+        destination.hasRoute<PageValueRoute0>() -> PageValue(href = "/", title = "Home", meta = Meta(label = "home"))
+        destination.hasRoute<PageValueRoute1>() -> PageValue(id = 1, href = "/about", title = "About", meta = Meta(label = "about"))
+        destination.hasRoute<PageValueRoute2>() -> PageValue(id = 2, href = "/p/{name}", title = "Package", meta = Meta(label = "pkg"))
         else -> null
     }
 }
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
     lateinit var pages__nav: androidx.navigation.NavHostController
-    val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Home", meta = Meta(label = "home"))
+    val pages__current: PageValue get() = PageValueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: PageValue(href = "/", title = "Home", meta = Meta(label = "home"))
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -200,8 +203,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -212,38 +215,36 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val pages__nav = rememberNavController()
     val pages__entry by pages__nav.currentBackStackEntryAsState()
-    val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Home", meta = Meta(label = "home"))
+    val pages__current = PageValueOf(pages__entry) ?: PageValue(href = "/", title = "Home", meta = Meta(label = "home"))
     state.pages__nav = pages__nav
 
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -253,41 +254,41 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
-                composable<_page__valueRoute0> {
+            NavHost(navController = pages__nav, startDestination = PageValueRoute0(), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
+                composable<PageValueRoute0> {
                     Counter(__ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 }
-                composable<_page__valueRoute1> {
-                    Text(text = "about", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                composable<PageValueRoute1> {
+                    Text(text = "about")
                 }
-                composable<_page__valueRoute2>(typeMap = mapOf(typeOf<Pkg>() to __navType_Pkg)) { __entry ->
-                    val p = __entry.toRoute<_page__valueRoute2>().params
-                    Text(text = p.name, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                composable<PageValueRoute2>(typeMap = mapOf(typeOf<Pkg>() to __navType_Pkg)) { __entry ->
+                    val p = __entry.toRoute<PageValueRoute2>().params
+                    Text(text = p.name)
                 }
             }
-            Text(text = pages__current.meta.label, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = pages__current.meta.label)
             Button(onClick = {
-                pages__nav.navigate(_page__valueRoute1())
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                pages__nav.navigate(PageValueRoute1())
+            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
                 Text(text = "About")
             }
             Button(onClick = {
-                pages__nav.navigate(_page__valueRoute2(params = Pkg(name = "sngl")))
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                pages__nav.navigate(PageValueRoute2(params = Pkg(name = "sngl")))
+            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
                 Text(text = "sngl")
             }
             Button(onClick = {
-                pages__nav.navigate(_page__valueRoute2())
-            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "First", modifier = Modifier)
+                pages__nav.navigate(PageValueRoute2())
+            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "First")
             }
             Button(onClick = {
                 run { if (pages__nav.previousBackStackEntry != null) pages__nav.popBackStack() }
-            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Back", modifier = Modifier)
+            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Back")
             }
-            if ((pages__current.id == 1)) {
-                Text(text = "on about", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            if (pages__current.id == 1) {
+                Text(text = "on about")
             }
         }
     }
@@ -299,8 +300,8 @@ fun Counter(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexS
 
     Button(onClick = {
         hits += 1
-    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-        Text(text = ("hits " + hits.toString()), modifier = Modifier)
+    }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+        Text(text = "hits " + hits.toString())
     }
 }
 
@@ -456,4 +457,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:feff939e96e1e1556fd51e50212d66bb
+pass sha256:495c0cc68044b9c5c22865babab3bbd3

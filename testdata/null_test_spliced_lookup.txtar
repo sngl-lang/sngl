@@ -88,12 +88,11 @@ type Model struct {
 	asked               []string
 	about               About
 	__effect0_key       string
-	__effect0_live      []string
-	__effect0_desired   []string
+	__effect0_live      bool
+	__effect0_want      bool
+	__effect0_next      string
 	__effects0_settling bool
 	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
 
 	habitat *widget.Label
 	found   *fynelayout.Button
@@ -117,22 +116,19 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__effect0_key = ""
 	}
 	if !preset["__effect0_live"] {
-		m.__effect0_live = []string{}
+		m.__effect0_live = false
 	}
-	if !preset["__effect0_desired"] {
-		m.__effect0_desired = []string{}
+	if !preset["__effect0_want"] {
+		m.__effect0_want = false
+	}
+	if !preset["__effect0_next"] {
+		m.__effect0_next = ""
 	}
 	if !preset["__effects0_settling"] {
 		m.__effects0_settling = false
 	}
 	if !preset["__effects0_pending"] {
 		m.__effects0_pending = false
-	}
-	if !preset["__effects0_torn"] {
-		m.__effects0_torn = false
-	}
-	if !preset["__effects0_steps"] {
-		m.__effects0_steps = 0
 	}
 }
 
@@ -145,47 +141,36 @@ func (m *Model) __effect0_mount() {
 	m.__effects0_settle()
 }
 
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []string{}
-	if m.about.Habitat != nil {
-		if m.wanted("habitat/" + (*m.about.Habitat).Name) {
-			m.__effect0_desired = append(m.__effect0_desired, (*m.about.Habitat).Name)
-		}
-	}
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		} else if m.__effect0_live[__effect0_i] != __effect0_k {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		m.__effect0_want = false
+		if m.about.Habitat != nil {
+			if m.wanted("habitat/" + (*m.about.Habitat).Name) {
+				m.__effect0_want = true
+				m.__effect0_next = (*m.about.Habitat).Name
 			}
 		}
+		if m.__effect0_live && (!m.__effect0_want || m.__effect0_key != m.__effect0_next) {
+			m.__effect0_live = false
+		}
+		if m.__effect0_want && !m.__effect0_live {
+			m.__effect0_live = true
+			m.__effect0_key = m.__effect0_next
+			m.__effect0_mount()
+		}
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -206,22 +191,6 @@ func (m *Model) foundClick() {
 	if m.found.OnTapped != nil {
 		m.found.OnTapped()
 	}
-}
-
-func (m *Model) Asked() []string {
-	return m.asked
-}
-
-func (m *Model) SetAsked(v []string) {
-	m.asked = v
-}
-
-func (m *Model) About() About {
-	return m.about
-}
-
-func (m *Model) SetAbout(v About) {
-	m.about = v
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
@@ -306,7 +275,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -315,8 +283,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -339,13 +305,13 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val asked = if ("asked" in __pre) (__pre["asked"] as List<String>).toMutableStateList() else mutableStateListOf<String>()
     var about by mutableStateOf(__snglPre(__pre, "about") { About() })
-    fun wanted(key: String): Boolean = (asked.indexOf(key) < 0)
+    fun wanted(key: String): Boolean = asked.indexOf(key) < 0
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -361,28 +327,27 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
-        if ((state.about.habitat != null)) {
-            if (state.wanted(("habitat/" + state.about.habitat!!.name))) {
+        if (state.about.habitat != null) {
+            if (state.wanted("habitat/" + state.about.habitat!!.name)) {
                 val __snglEffectKey1 = state.about.habitat!!.name
                 DisposableEffect(__snglEffectKey1) {
                     run {
                         val s = __snglEffectKey1
-                        state.asked.add(("habitat/" + s))
+                        state.asked.add("habitat/" + s)
                     }
                     onDispose {
                     }
                 }
             }
         }
-        Text(text = (if ((state.about.habitat != null)) state.about.habitat!!.name else "Unknown"), modifier = Modifier.testTag("habitat").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = if (state.about.habitat != null) state.about.habitat!!.name else "Unknown", modifier = Modifier.testTag("habitat").safeDrawingPadding())
         Button(onClick = {
             state.about = About(habitat = Place(name = "forest"))
-        }, modifier = Modifier.testTag("found").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-            Text(text = "Found", modifier = Modifier)
+        }, modifier = Modifier.testTag("found").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+            Text(text = "Found")
         }
     }
 }
@@ -438,11 +403,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("((if ((c.about.habitat != null)) c.about.habitat!!.name else \"Unknown\") == \"Unknown\")", ((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown") == "Unknown"))
-        org.junit.Assert.assertTrue("(c.asked.size == 0)", (c.asked.size == 0))
+        org.junit.Assert.assertTrue("((if ((c.about.habitat != null)) c.about.habitat!!.name else \"Unknown\") == \"Unknown\")", (if (c.about.habitat != null) c.about.habitat!!.name else "Unknown") == "Unknown")
+        org.junit.Assert.assertTrue("(c.asked.size == 0)", c.asked.size == 0)
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("found")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("((if ((c.about.habitat != null)) c.about.habitat!!.name else \"Unknown\") == \"forest\")", ((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown") == "forest"))
-        org.junit.Assert.assertTrue("((c.asked.size == 1) && (c.asked[0] == \"habitat/forest\"))", ((c.asked.size == 1) && (c.asked[0] == "habitat/forest")))
+        org.junit.Assert.assertTrue("((if ((c.about.habitat != null)) c.about.habitat!!.name else \"Unknown\") == \"forest\")", (if (c.about.habitat != null) c.about.habitat!!.name else "Unknown") == "forest")
+        org.junit.Assert.assertTrue("((c.asked.size == 1) && (c.asked[0] == \"habitat/forest\"))", c.asked.size == 1 && c.asked[0] == "habitat/forest")
     }
 
 }
@@ -459,8 +424,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0" data-sngl-id="habitat">
-</span>
+<span id="$0" data-sngl-id="habitat"></span>
 <button id="$1" data-sngl-id="found">
   <span>Found</span>
 </button>
@@ -483,7 +447,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { asked: [], about: null };
+  var state = {
+    asked: [],
+    about: null
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("about" in __snglPre)) state.about = { habitat: null };
@@ -502,51 +469,41 @@ window.__sngl_boot = () => {
     Object.assign(window, { wanted, __effect0_mount });
   }
   var __effect0_key = "";
-  var __effect0_live = [];
-  var __effect0_desired = [];
+  var __effect0_live = false;
+  var __effect0_want = false;
+  var __effect0_next = "";
   var __effects0_settling = false;
   var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    if (state.about.habitat !== null) {
-      if (wanted("habitat/" + state.about.habitat.name)) {
-        __effect0_desired.push(state.about.habitat.name);
-      }
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
+    if (__effects0_settling) {
+      __effects0_pending = true;
+      return;
+    }
+    __effects0_settling = true;
+    __effects0_pending = true;
+    let __effects0_steps = 0;
+    while (__effects0_pending && __effects0_steps < 512) {
+      __effects0_pending = false;
+      __effects0_steps = __effects0_steps + 1;
+      __effect0_want = false;
+      if (state.about.habitat !== null) {
+        if (wanted("habitat/" + state.about.habitat.name)) {
+          __effect0_want = true;
+          __effect0_next = state.about.habitat.name;
         }
       }
+      if (__effect0_live && (!__effect0_want || __effect0_key !== __effect0_next)) {
+        __effect0_live = false;
+      }
+      if (__effect0_want && !__effect0_live) {
+        __effect0_live = true;
+        __effect0_key = __effect0_next;
+        __effect0_mount();
+      }
+    }
+    __effects0_settling = false;
+    if (__effects0_pending) {
+      throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
     }
   }
   var $0 = document.getElementById("$0");
@@ -566,8 +523,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:095d6ae01b52af08f0034748861f5747
+pass sha256:6eda996de0eec7125df32736a7370379
 -- run/kotlin/android --
-pass sha256:4a3785f67d0a1c5d64fa1e765dc341b7
+pass sha256:0fa61018e892976bf14e0390488854ef
 -- run/none/html --
-pass sha256:89a08ad57b489fdfcd59da9f6392dc3f
+pass sha256:0de5ccf5faca5d1f777c3a243a2d6583

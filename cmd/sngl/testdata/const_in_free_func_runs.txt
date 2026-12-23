@@ -48,7 +48,7 @@ func testRanks(t test.Test, c main) {
     t.assert(rank("kiwi") == 3)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:4cfc171d82055e85659f7bc5fb65213e
+sha256:a8bc5c51d51fa20128abc22b66428ed2
 {
   "results": [
     {
@@ -58,7 +58,7 @@ sha256:4cfc171d82055e85659f7bc5fb65213e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:37b7462b009991b0d9e5b88aa83d81cd
+sha256:851b8d38d3e58f97a026fe4167f3c0e4
 {
   "results": [
     {
@@ -68,7 +68,7 @@ sha256:37b7462b009991b0d9e5b88aa83d81cd
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:30ce1a219e1c3ab24a9ecd62d114ddc5
+sha256:8e36b087c5c528302b114a96c8855089
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:30ce1a219e1c3ab24a9ecd62d114ddc5
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:abc8e2bdcc393aa5cc86cf98b5a1249f
+sha256:2c628f813b03f803811cefdcf37ee5e3
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:abc8e2bdcc393aa5cc86cf98b5a1249f
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:7e6a9383f9871e8d6e80ba7d9630ffdb
+sha256:5a5ae6eccac9de68e278d4316d58dcd6
 {
   "results": [
     {

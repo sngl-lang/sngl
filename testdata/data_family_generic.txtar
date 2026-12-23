@@ -54,7 +54,7 @@ import (
 	"slices"
 )
 
-type Pick__record__Method struct {
+type PickRecord struct {
 	Label string
 	Value string
 }
@@ -75,8 +75,8 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	m__inst0            string
-	changed__inst0      []string
-	visible__inst0      bool
+	changed             []string
+	visible             bool
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -89,11 +89,10 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.m__inst0 = "levelUp"
-	m.changed__inst0 = []string{}
-	m.visible__inst0 = true
+	m.changed = []string{}
+	m.visible = true
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
-	m.__focusSettle()
 	return m
 }
 
@@ -104,110 +103,27 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) __focusLoop0_len() int {
-	var __focusCount int = 0
-	for range slices.Concat(func() []Pick__record__Method {
-		__src := []string{"levelUp", "machine", "egg"}
-		__out := make([]Pick__record__Method, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(x string) Pick__record__Method { return Pick__record__Method{Label: x, Value: x} }(__item)
-		}
-		return __out
-	}()) {
-		__focusCount = __focusCount + 1
-	}
-	return __focusCount
+	return 1
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return m.__focusLoop0_len() > 0
-	}
-	return true
-}
-
-func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		var __focusLen int = m.__focusLoop0_len()
-		if m.__focusLoop0_cursor+1 < __focusLen {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor + 1
-		} else {
-			m.__focusID = 0
-			m.__focusLoop0_cursor = 0
-		}
-	}
-}
-
-func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		if m.__focusLoop0_cursor > 0 {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor - 1
-		} else {
-			var __focusLen int = m.__focusLoop0_len()
-			m.__focusID = 0
-			m.__focusLoop0_cursor = __focusLen - 1
-		}
-	}
+	return m.__focusLoop0_len() > 0
 }
 
 func (m *Model) __focusNext() {
-	m.__focusStepNext()
+	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
+		m.__focusLoop0_cursor++
+	} else {
+		m.__focusLoop0_cursor = 0
+	}
 }
 
 func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
+	if m.__focusLoop0_cursor > 0 {
+		m.__focusLoop0_cursor--
+	} else {
+		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
-	return false
-}
-
-func (m Model) M__inst0() string {
-	return m.m__inst0
-}
-
-func (m Model) SetM__inst0(v string) Model {
-	m.m__inst0 = v
-	return m
-}
-
-type setM__inst0Msg struct{ value string }
-
-func SetM__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setM__inst0Msg{value: v} }
-}
-
-func (m Model) Changed__inst0() []string {
-	return m.changed__inst0
-}
-
-func (m Model) SetChanged__inst0(v []string) Model {
-	m.changed__inst0 = v
-	return m
-}
-
-type setChanged__inst0Msg struct{ value []string }
-
-func SetChanged__inst0Cmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setChanged__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -219,12 +135,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setM__inst0Msg:
-		m = m.SetM__inst0(msg.value)
-	case setChanged__inst0Msg:
-		m = m.SetChanged__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -237,41 +147,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos0 := 0
-				for _, o := range slices.Concat(func() []Pick__record__Method {
-					__src := []string{"levelUp", "machine", "egg"}
-					__out := make([]Pick__record__Method, len(__src))
-					for __i, __item := range __src {
-						__out[__i] = func(x string) Pick__record__Method { return Pick__record__Method{Label: x, Value: x} }(__item)
-					}
-					return __out
-				}()) {
-					if m.__focusLoop0_cursor == __focusPos0 {
-						__held_value := o.Value
-						m.m__inst0 = __held_value
-						__held_v := o.Value
-						m.changed__inst0 = append(m.changed__inst0, __held_v)
-						return
-					}
-					__focusPos0++
+			if __list := slices.Concat(func() []PickRecord {
+				__src := []string{"levelUp", "machine", "egg"}
+				__out := make([]PickRecord, len(__src))
+				for __i, x := range __src {
+					__out[__i] = PickRecord{Label: x, Value: x}
 				}
-			}()
+				return __out
+			}()); m.__focusLoop0_cursor < len(__list) {
+				o := __list[m.__focusLoop0_cursor]
+				m.m__inst0 = o.Value
+				m.changed = append(m.changed, o.Value)
+			}
 		}
 	}
-	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -302,14 +198,14 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		__focusPos0 := 0
 		var contentItems []string
-		for _, o := range slices.Concat(func() []Pick__record__Method {
+		for _, o := range slices.Concat(func() []PickRecord {
 			__src := []string{"levelUp", "machine", "egg"}
-			__out := make([]Pick__record__Method, len(__src))
-			for __i, __item := range __src {
-				__out[__i] = func(x string) Pick__record__Method { return Pick__record__Method{Label: x, Value: x} }(__item)
+			__out := make([]PickRecord, len(__src))
+			for __i, x := range __src {
+				__out[__i] = PickRecord{Label: x, Value: x}
 			}
 			return __out
 		}()) {
@@ -356,7 +252,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -372,7 +267,7 @@ import androidx.compose.material3.Text
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class Pick__record__Method(
+data class PickRecord(
     var label: String = "",
     var value: Method = Method.LEVELUP
 )
@@ -385,19 +280,19 @@ enum class Method(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-class MainScreenState {
-    var m__inst0 by mutableStateOf(Method.LEVELUP)
-    val changed__inst0 = mutableStateListOf<Method>()
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var m by mutableStateOf(Method.LEVELUP)
+    val changed = mutableStateListOf<Method>()
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -417,8 +312,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -429,33 +324,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -464,14 +357,12 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        for (o in listOf(*listOf(Method.LEVELUP, Method.MACHINE, Method.EGG).map({ x: Method -> Pick__record__Method(label = x.toString(), value = x) }).toTypedArray())) {
+        for (o in listOf(*listOf(Method.LEVELUP, Method.MACHINE, Method.EGG).map({ x: Method -> PickRecord(label = x.toString(), value = x) }).toTypedArray())) {
             Button(onClick = {
-                var __held_value = o.value
-                state.m__inst0 = __held_value
-                var __held_v = o.value
-                state.changed__inst0.add(__held_v)
-            }, modifier = Modifier.testTag("ch").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = o.label, modifier = Modifier)
+                state.m = o.value
+                state.changed.add(o.value)
+            }, modifier = Modifier.testTag("ch").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = o.label)
             }
         }
     }
@@ -506,35 +397,32 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { m__inst0: null, changed__inst0: [], visible__inst0: true };
-  state.m__inst0 = "levelUp";
+  var state = {
+    m: null,
+    changed: []
+  };
+  state.m = "levelUp";
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   $0.addEventListener("click", function() {
-    let __held_value = "levelUp";
-    state.m__inst0 = __held_value;
-    let __held_v = "levelUp";
-    state.changed__inst0.push(__held_v);
+    state.m = "levelUp";
+    state.changed.push("levelUp");
   });
   $1.addEventListener("click", function() {
-    let __held_value = "machine";
-    state.m__inst0 = __held_value;
-    let __held_v = "machine";
-    state.changed__inst0.push(__held_v);
+    state.m = "machine";
+    state.changed.push("machine");
   });
   $2.addEventListener("click", function() {
-    let __held_value = "egg";
-    state.m__inst0 = __held_value;
-    let __held_v = "egg";
-    state.changed__inst0.push(__held_v);
+    state.m = "egg";
+    state.changed.push("egg");
   });
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9671302e2f73c36df18cfb4d3cc91cd6
+pass sha256:e85ecd2809b13c176bef4770593a713f
 -- run/kotlin/android --
-pass sha256:917f3ccf551a737c7adfef8d947836e4
+pass sha256:7734e036f1a98f4ad80a46d1fc3370e6
 -- run/none/html --
-pass sha256:c0501d5c25581e3e5c28a6ed9b1b2bb5
+pass sha256:5f86ad7759ab86e507f834cae1d973af

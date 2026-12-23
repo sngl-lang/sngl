@@ -44,10 +44,8 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
-<span data-sngl-id="text2">
-</span>
+<span data-sngl-id="text1">World</span>
+<span data-sngl-id="text2">0</span>
 <button id="$0">
   <span>Update</span>
 </button>
@@ -55,7 +53,10 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { name: "World", count: 0, visible: true };
+  var state = {
+    name: "World",
+    count: 0
+  };
   function update(newName, newCount) {
     state.name = newName;
     text1.textContent = state.name;
@@ -68,13 +69,8 @@ body { font-family: system-ui, sans-serif; }
   $0.addEventListener("click", function() {
     update("Hello", 5);
   });
-  function __sngl_init() {
-    text1.textContent = state.name;
-    text2.textContent = String(state.count);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:cc71a8645978dd652be3182370b7eb10
+pass sha256:46ba1caf6d2253f0ddfe84fa2aac1c00

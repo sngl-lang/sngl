@@ -50,7 +50,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
@@ -74,46 +73,46 @@ import androidx.compose.material3.Text
 import androidx.activity.enableEdgeToEdge
 import us.x.nav.ui.theme.appBarStyle
 
-class __anon_e3b0c4 {
-    override fun equals(other: Any?) = other is __anon_e3b0c4
+class Empty {
+    override fun equals(other: Any?) = other is Empty
     override fun hashCode() = 0
-    override fun toString() = "__anon_e3b0c4()"
+    override fun toString() = "Empty()"
 }
 
-data class _page__value(
+data class PageValue(
     var id: Int = 0,
     var href: String = "",
     var title: String = "",
-    var meta: __anon_e3b0c4 = __anon_e3b0c4()
+    var meta: Empty = Empty()
 )
 
 @Serializable
-class _page__valueRoute0
+class PageValueRoute0
 
-fun _page__valueOf(entry: NavBackStackEntry?): _page__value? {
+fun PageValueOf(entry: NavBackStackEntry?): PageValue? {
     val destination = entry?.destination ?: return null
     return when {
-        destination.hasRoute<_page__valueRoute0>() -> _page__value(href = "/", title = "Home")
+        destination.hasRoute<PageValueRoute0>() -> PageValue(href = "/", title = "Home")
         else -> null
     }
 }
 
-class MainScreenState {
-    var n__inst0 by mutableStateOf(0)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    val shown__inst0: Int get() = (if ((screens__entry != null && screens__nav.previousBackStackEntry != null)) 1 else n__inst0)
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var n by mutableStateOf(0)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    val shown: Int get() = if (screens__entry != null && screens__nav.previousBackStackEntry != null) 1 else n
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
     lateinit var screens__nav: androidx.navigation.NavHostController
     var screens__entry: NavBackStackEntry? by mutableStateOf(null)
-    val screens__current: _page__value get() = _page__valueOf(if (::screens__nav.isInitialized) screens__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Home")
+    val screens__current: PageValue get() = PageValueOf(if (::screens__nav.isInitialized) screens__nav.currentBackStackEntry else null) ?: PageValue(href = "/", title = "Home")
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -133,8 +132,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -145,24 +144,22 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val screens__nav = rememberNavController()
     val screens__entry by screens__nav.currentBackStackEntryAsState()
-    val screens__current = _page__valueOf(screens__entry) ?: _page__value(href = "/", title = "Home")
+    val screens__current = PageValueOf(screens__entry) ?: PageValue(href = "/", title = "Home")
     state.screens__nav = screens__nav
     DisposableEffect(screens__nav) {
         val screens__onEntry = NavController.OnDestinationChangedListener { c, _, _ -> state.screens__entry = c.currentBackStackEntry }
@@ -174,17 +171,17 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
     }
 
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -193,12 +190,12 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        NavHost(navController = screens__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("screens"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
-            composable<_page__valueRoute0> {
+        NavHost(navController = screens__nav, startDestination = PageValueRoute0(), modifier = Modifier.testTag("screens"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
+            composable<PageValueRoute0> {
                 Button(onClick = {
-                    state.n__inst0 += 1
-                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "go", modifier = Modifier)
+                    state.n += 1
+                }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "go")
                 }
             }
         }
@@ -209,4 +206,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:0bbb3c681d5e219749972932abac2c65
+pass sha256:812f435e1467c6f2ec784236fb3081e3

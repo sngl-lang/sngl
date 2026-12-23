@@ -73,9 +73,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	caught__inst0  string
-	visible__inst0 bool
-	__focusID      int
+	caught    string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -84,8 +84,8 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.caught__inst0 = ""
-	m.visible__inst0 = true
+	m.caught = ""
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -94,36 +94,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Caught__inst0() string {
-	return m.caught__inst0
-}
-
-func (m Model) SetCaught__inst0(v string) Model {
-	m.caught__inst0 = v
-	return m
-}
-
-type setCaught__inst0Msg struct{ value string }
-
-func SetCaught__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCaught__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -135,10 +105,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCaught__inst0Msg:
-		m = m.SetCaught__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -151,13 +117,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			func() {
 				defer func() {
@@ -170,7 +131,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						panic(__r)
 					}
 					_ = e
-					m.caught__inst0 = "light"
+					m.caught = "light"
 				}()
 				panic(ErrorEvent{Message: "boom", Kind: ""})
 			}()
@@ -194,7 +155,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		contentPart_0Focused := m.__focusID == 0
@@ -207,7 +168,7 @@ func (m Model) View() tea.View {
 		contentPart_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_0)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := m.caught__inst0
+		contentPart_1Text := m.caught
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -240,7 +201,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -254,8 +214,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -263,18 +221,18 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
-    var caught__inst0 by mutableStateOf("")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var caught by mutableStateOf("")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -294,8 +252,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -306,33 +264,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -344,15 +300,15 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         Column {
             Button(onClick = {
                 try {
-                	throw SnglRaise(ErrorEvent("boom", ""))
+                    throw SnglRaise(ErrorEvent("boom", ""))
                 } catch (__e: SnglRaise) {
-                	val e = __e.event
-                	state.caught__inst0 = "light"
+                    val e = __e.event
+                    state.caught = "light"
                 }
-            }, modifier = Modifier.testTag("go").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Go", modifier = Modifier)
+            }, modifier = Modifier.testTag("go").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Go")
             }
-            Text(text = state.caught__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.caught, modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -376,15 +332,15 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>Go</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { caught__inst0: "", visible__inst0: true };
+  var state = {
+    caught: ""
+  };
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
     try {
       throw Object.assign(new Error("boom"), { kind: "" });
@@ -392,20 +348,16 @@ body { font-family: system-ui, sans-serif; }
       if (__e?.kind === void 0) throw __e;
       let e = { message: __e.message, kind: __e.kind };
       void e;
-      state.caught__inst0 = "light";
-      __n1.textContent = state.caught__inst0;
+      state.caught = "light";
+      text1.textContent = state.caught;
     }
   });
-  function __sngl_init() {
-    __n1.textContent = state.caught__inst0;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:79053b66889fa0ec8b3b71af71f0431a
+pass sha256:9d53739b992e08ee8463f4cff29ea4a2
 -- run/kotlin/android --
-pass sha256:f5252d759a0904cf328007dbe623349e
+pass sha256:84e51c2d275605e5f02224fe2424dc09
 -- run/none/html --
-pass sha256:7191bcb6bbbeb380fec1c75172db30a0
+pass sha256:aa4b6ca4ed74178ce0e14a49a57a75e8

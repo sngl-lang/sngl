@@ -190,14 +190,14 @@ type Item struct {
 type Test struct {
 }
 
-type ByRef__result struct {
+type ByRefResult struct {
 	Result int
-	Out0   Item
+	Item   Item
 }
 
-type Send__result struct {
+type SendResult struct {
 	Result int
-	Out1   Item
+	Item   Item
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -243,28 +243,25 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func ItemFunc(n int) Item {
-	var __lt0 string
+func itemFunc(n int) Item {
+	var text string
 	if n > 0 {
-		__lt0 = "abc"
-	} else {
-		__lt0 = ""
+		text = "abc"
 	}
-	text := __lt0
 	return Item{Mask: 1, Text: text, Wide: "héllo", Win: C.test_win_new(C.int(7)), Parent: snglSome(C.test_win_new(C.int(3))), N: n}
 }
 
-func Shown(it Item) string {
-	var parent int = 0
+func shown(it Item) string {
+	parent := 0
 	if it.Parent != nil {
 		parent = int(C.snglF_code(*it.Parent))
 	}
 	return it.Text + " " + it.Wide + " " + fmt.Sprint(int(C.snglF_code(it.Win))) + " " + fmt.Sprint(parent) + " " + fmt.Sprint(it.N)
 }
 
-func Run(n int) string {
-	it := ItemFunc(n)
-	var v__l0 int = func() int {
+func runFunc(n int) string {
+	it := itemFunc(n)
+	v__l0 := func() int {
 		var __snglPins cbind.Pins
 		defer __snglPins.Unpin()
 		return int(C.test_by_value(func(v Item) C.test_item {
@@ -283,7 +280,7 @@ func Run(n int) string {
 			return c
 		}(it)))
 	}()
-	__ref0 := func() ByRef__result {
+	__ref0 := func() ByRefResult {
 		var __snglPins cbind.Pins
 		defer __snglPins.Unpin()
 		__snglIn0 := it
@@ -303,7 +300,7 @@ func Run(n int) string {
 			return c
 		}(__snglIn0)
 		__snglResult := int(C.test_by_ref(&__snglOut0))
-		return ByRef__result{Result: __snglResult, Out0: func(c C.test_item, o Item) Item {
+		return ByRefResult{Result: __snglResult, Item: func(c C.test_item, o Item) Item {
 			return Item{Mask: int(c.mask), Text: o.Text, Wide: o.Wide, Win: c.win, Parent: func(p *C.test_win) **C.test_win {
 				if p == nil {
 					return nil
@@ -312,10 +309,10 @@ func Run(n int) string {
 			}(c.parent), N: int(c.n)}
 		}(__snglOut0, __snglIn0)}
 	}()
-	it = __ref0.Out0
-	var r int = __ref0.Result
-	it2 := ItemFunc(n)
-	__ref1 := func() Send__result {
+	it = __ref0.Item
+	r := __ref0.Result
+	it2 := itemFunc(n)
+	__ref1 := func() SendResult {
 		var __snglPins cbind.Pins
 		defer __snglPins.Unpin()
 		__snglIn1 := it2
@@ -335,7 +332,7 @@ func Run(n int) string {
 			return c
 		}(__snglIn1)
 		__snglResult := int(C.snglP_send(C.int(1), &__snglOut1))
-		return Send__result{Result: __snglResult, Out1: func(c C.test_item, o Item) Item {
+		return SendResult{Result: __snglResult, Item: func(c C.test_item, o Item) Item {
 			return Item{Mask: int(c.mask), Text: o.Text, Wide: o.Wide, Win: c.win, Parent: func(p *C.test_win) **C.test_win {
 				if p == nil {
 					return nil
@@ -344,24 +341,9 @@ func Run(n int) string {
 			}(c.parent), N: int(c.n)}
 		}(__snglOut1, __snglIn1)}
 	}()
-	it2 = __ref1.Out1
-	var s int = __ref1.Result
-	return fmt.Sprint(v__l0) + " " + fmt.Sprint(r) + " " + Shown(it) + " " + fmt.Sprint(s) + " " + Shown(it2)
-}
-
-func (m Model) Said() string {
-	return m.said
-}
-
-func (m Model) SetSaid(v string) Model {
-	m.said = v
-	return m
-}
-
-type setSaidMsg struct{ value string }
-
-func SetSaidCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSaidMsg{value: v} }
+	it2 = __ref1.Item
+	s := __ref1.Result
+	return fmt.Sprint(v__l0) + " " + fmt.Sprint(r) + " " + shown(it) + " " + fmt.Sprint(s) + " " + shown(it2)
 }
 
 func (m Model) Init() tea.Cmd {
@@ -373,8 +355,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSaidMsg:
-		m = m.SetSaid(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -389,7 +369,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
 			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.said = Run(1)
+			m.said = runFunc(1)
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -481,4 +461,4 @@ static inline test_param snglP_send(int a0, test_item * a1) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:e7376b5c31429c5595bd6443ad2576c2
+pass sha256:74b0a9adedce368379395d624e39d3ec

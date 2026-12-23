@@ -54,6 +54,13 @@ import (
 	"time"
 )
 
+func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
+	if v, ok := m[key]; ok {
+		return v
+	}
+	return or
+}
+
 type ResultString struct {
 	tag    int
 	Ok     string
@@ -72,15 +79,6 @@ type Failure struct {
 	Code    string
 }
 
-type KeyPress struct {
-	Key     string
-	Ctrl    bool
-	Alt     bool
-	Shift   bool
-	Meta    bool
-	Editing bool
-}
-
 type Empty struct {
 }
 
@@ -92,6 +90,15 @@ type SepItem struct {
 type IdElem struct {
 	Id   string
 	Elem string
+}
+
+type KeyPress struct {
+	Key     string
+	Ctrl    bool
+	Alt     bool
+	Shift   bool
+	Meta    bool
+	Editing bool
 }
 
 type ErrorEvent struct {
@@ -130,10 +137,9 @@ type modelState struct {
 	__effect0_livePaths []string
 	__effect0_pathAt    map[string]int
 	__effect0_liveAt    map[string]int
+	__effect0_left      []string
 	__effects0_settling bool
 	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -164,10 +170,9 @@ func New() Model {
 	m.__effect0_livePaths = []string{}
 	m.__effect0_pathAt = map[string]int{}
 	m.__effect0_liveAt = map[string]int{}
+	m.__effect0_left = []string{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
 	m.widget0 = map[string]textinput.Model{}
@@ -210,19 +215,16 @@ func pick(r ResultString) ResultListString {
 }
 
 func __option_format__option_list_string(this *[]string, none string, _item SepItem) string {
-	var __lt0 string
 	if this == nil {
-		__lt0 = none
-	} else {
-		__lt0 = __list_format__list_string(*this, _item.Sep, _item._item)
+		return none
 	}
-	return __lt0
+	return __list_format__list_string(*this, _item.Sep, _item._item)
 }
 
 func __list_format__list_string(this []string, sep string, _item Empty) string {
 	__list0 := []string{}
-	for _, __item0 := range this {
-		__list0 = append(__list0, __item0)
+	for _, x := range this {
+		__list0 = append(__list0, x)
 	}
 	return strings.Join(__list0, sep)
 }
@@ -242,18 +244,20 @@ func __identified0(__xs []string) []IdElem {
 	return __out
 }
 
+func (m *Model) __effect0_forget() {
+	for _, __effect0_gone := range m.__effect0_left {
+		delete(m.value, __effect0_gone)
+	}
+	m.__effect0_left = []string{}
+}
+
 func (m *Model) __effect0_enter() {
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
 	m.__effect0_pathAt = map[string]int{}
 	for _, name := range __identified0(m.names) {
 		__effect0_fresh := true
-		__effect0_at := func() int {
-			if __v, __ok := m.__effect0_liveAt[name.Id]; __ok {
-				return __v
-			}
-			return -1
-		}()
+		__effect0_at := snglMapGet(m.__effect0_liveAt, name.Id, -1)
 		if __effect0_at >= 0 {
 			__effect0_fresh = m.__effect0_live[__effect0_at] != name.Id
 		}
@@ -264,29 +268,33 @@ func (m *Model) __effect0_enter() {
 		}
 		m.__effect0_desired = append(m.__effect0_desired, name.Id)
 	}
+	for _, __effect0_path := range m.__effect0_livePaths {
+		if _, ok := m.__effect0_pathAt[__effect0_path]; !ok {
+			m.__effect0_left = append(m.__effect0_left, __effect0_path)
+		}
+	}
 	m.__effect0_live = m.__effect0_desired
 	m.__effect0_livePaths = m.__effect0_paths
 	m.__effect0_liveAt = m.__effect0_pathAt
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_enter()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		m.__effect0_enter()
+		m.__effect0_forget()
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -394,13 +402,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 			m.__syncFocus()
@@ -417,13 +420,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			for i, name := range __identified0(m.names) {
 				if m.__focusLoop0_cursor == __focusPos0 {
 					__key := name.Id
-					w := m.widget0Copy(name.Id)
-					w.Focus()
-					__prev := w.Value()
-					w, cmd = w.Update(msg)
+					__w := m.widget0Copy(name.Id)
+					__w.Focus()
+					__prev := __w.Value()
+					__w, cmd = __w.Update(msg)
 					cmds = append(cmds, cmd)
-					m.widget0[__key] = w
-					if __v := w.Value(); __v != __prev {
+					m.widget0[__key] = __w
+					if __v := __w.Value(); __v != __prev {
 						__value := __v
 						m.names[i] = __value
 						m.__effects0_settle()
@@ -442,13 +445,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				__focusPos0++
 				if m.__focusLoop0_cursor == __focusPos0 {
 					__key := name.Id
-					w := m.widget1Copy(name.Id, m.value[name.Id])
-					w.Focus()
-					__prev := w.Value()
-					w, cmd = w.Update(msg)
+					__w := m.widget1Copy(name.Id, m.value[name.Id])
+					__w.Focus()
+					__prev := __w.Value()
+					__w, cmd = __w.Update(msg)
 					cmds = append(cmds, cmd)
-					m.widget1[__key] = w
-					if __v := w.Value(); __v != __prev {
+					m.widget1[__key] = __w
+					if __v := __w.Value(); __v != __prev {
 						__value := __v
 						m.value[name.Id] = __value
 					}
@@ -504,12 +507,9 @@ func (m *Model) __windowKey(e KeyPress) bool {
 	__stopped := false
 	stop := func() { __stopped = true }
 	_ = stop
-	func() {
-		__held_e1 := e
-		if __held_e1.Key == "q" {
-			m.on = false
-		}
-	}()
+	if e.Key == "q" {
+		m.on = false
+	}
 	return __stopped
 }
 
@@ -536,13 +536,13 @@ func (m *Model) widget0Count() int {
 
 // widget0FocusSync focuses the copy of widget0 the cursor is on and blurs the rest.
 func (m *Model) widget0FocusSync() {
-	focused := ""
+	__focused := ""
 	if m.__focusID == 0 {
 		func() {
 			__focusPos0 := 0
 			for _, name := range __identified0(m.names) {
 				if m.__focusLoop0_cursor == __focusPos0 {
-					focused = name.Id
+					__focused = name.Id
 					return
 				}
 				__focusPos0++
@@ -551,7 +551,7 @@ func (m *Model) widget0FocusSync() {
 		}()
 	}
 	for key, w := range m.widget0 {
-		if key == focused && m.__focusID == 0 {
+		if key == __focused && m.__focusID == 0 {
 			w.Focus()
 		} else {
 			w.Blur()
@@ -586,14 +586,14 @@ func (m *Model) widget1Count() int {
 
 // widget1FocusSync focuses the copy of widget1 the cursor is on and blurs the rest.
 func (m *Model) widget1FocusSync() {
-	focused := ""
+	__focused := ""
 	if m.__focusID == 0 {
 		func() {
 			__focusPos0 := 0
 			for _, name := range __identified0(m.names) {
 				__focusPos0++
 				if m.__focusLoop0_cursor == __focusPos0 {
-					focused = name.Id
+					__focused = name.Id
 					return
 				}
 				__focusPos0++
@@ -601,7 +601,7 @@ func (m *Model) widget1FocusSync() {
 		}()
 	}
 	for key, w := range m.widget1 {
-		if key == focused && m.__focusID == 0 {
+		if key == __focused && m.__focusID == 0 {
 			w.Focus()
 		} else {
 			w.Blur()
@@ -641,13 +641,11 @@ func (m Model) View() tea.View {
 		__focusPos0 := 0
 		var part0Part_0Items []string
 		for _, name := range __identified0(m.names) {
-			var part0Part_0Item_0 string
-			part0Part_0Item_0 = m.widget0Copy(name.Id).View()
+			part0Part_0Item_0 := m.widget0Copy(name.Id).View()
 			part0Part_0Item_0 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: false, key: tea.KeyPressMsg{}}, part0Part_0Item_0)
 			__focusPos0++
 			part0Part_0Items = append(part0Part_0Items, part0Part_0Item_0)
-			var part0Part_0Item_1 string
-			part0Part_0Item_1 = m.widget1Copy(name.Id, m.value[name.Id]).View()
+			part0Part_0Item_1 := m.widget1Copy(name.Id, m.value[name.Id]).View()
 			part0Part_0Item_1 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: false, key: tea.KeyPressMsg{}}, part0Part_0Item_1)
 			__focusPos0++
 			part0Part_0Items = append(part0Part_0Items, part0Part_0Item_1)
@@ -703,4 +701,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:49544455085f46de0121e1dcdacd2f42
+pass sha256:0bb90290570c1d03467effde61c77c0f

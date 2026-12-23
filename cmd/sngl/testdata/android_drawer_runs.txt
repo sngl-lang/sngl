@@ -63,7 +63,7 @@ func testClosed(t test.Test, c app) {
     t.snapshot("closed")
 }
 -- testrun/android/kotlin/plain.sngl/app/1 --
-sha256:69927e9ff0133f614417f7ac0066bdc7
+sha256:6197e5595601ad1ef8074cf86c12a3e5
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:69927e9ff0133f614417f7ac0066bdc7
   }
 }
 -- testrun/android/kotlin/sheet.sngl/app/1 --
-sha256:06e19daa64f8b2c91e62029fcf0424ac
+sha256:6bcbe9097e58fb5d8f9d8e54fec26e7d
 {
   "results": [
     {

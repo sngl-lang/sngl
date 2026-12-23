@@ -46,15 +46,19 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<input id="__n1" data-sngl-id="__n1" placeholder="" type="text"/>
-<span id="__n2" data-sngl-id="__n2">
-</span>
+<input data-sngl-id="input1" placeholder="" type="text"/>
+<span data-sngl-id="text1">0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { xs__inst0: [1, 2, 3], n__inst0: 0, name__inst0: "", visible__inst0: true, value__inst0: null };
-  state.value__inst0 = state.name__inst0;
+  var state = {
+    xs: [1, 2, 3],
+    n: 0,
+    name: "",
+    value: null
+  };
+  state.value = state.name;
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -66,38 +70,37 @@ body { font-family: system-ui, sans-serif; }
   function _snglCommitEdit(el) {
     if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
   }
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  __n1.addEventListener("input", function(e) {
+  var input1 = document.querySelector('[data-sngl-id="input1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  input1.addEventListener("input", function(e) {
     let __input_value_wrote0 = e.currentTarget.value;
-    state.value__inst0 = __input_value_wrote0;
-    __n1.value = state.value__inst0;
+    state.value = __input_value_wrote0;
+    input1.value = state.value;
     _snglMarkEdited(e.currentTarget);
-    state.name__inst0 = __input_value_wrote0;
-    state.n__inst0 = state.xs__inst0.filter((e2) => e2 > 1).length;
-    __n2.textContent = String(state.n__inst0);
+    state.name = __input_value_wrote0;
+    state.n = state.xs.filter((e2) => e2 > 1).length;
+    text1.textContent = String(state.n);
   });
-  __n1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value__inst0) {
-      state.value__inst0 = e.currentTarget.value;
-      __n1.value = state.value__inst0;
+  input1.addEventListener("change", function(e) {
+    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value) {
+      state.value = e.currentTarget.value;
+      input1.value = state.value;
     }
   });
-  __n1.addEventListener("keydown", function(e) {
+  input1.addEventListener("keydown", function(e) {
     if (e.key === "Enter") {
       _snglCommitEdit(e.currentTarget);
     }
   });
-  __n1.addEventListener("blur", function(e) {
+  input1.addEventListener("blur", function(e) {
     _snglCommitEdit(e.currentTarget);
   });
   function __sngl_init() {
-    __n1.value = state.value__inst0;
-    __n2.textContent = String(state.n__inst0);
+    input1.value = state.value;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:13b0dff50b4d8a6aed29de485872bee6
+pass sha256:e6104cf51744ec63138ad7e387f1e74b

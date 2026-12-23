@@ -72,11 +72,11 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	d__inst0       time.Duration
-	one__inst0     time.Duration
-	n__inst0       int
-	half__inst0    float64
-	visible__inst0 bool
+	d       time.Duration
+	one     time.Duration
+	n       int
+	half    float64
+	visible bool
 
 	width, height int
 }
@@ -84,11 +84,11 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.d__inst0 = time.Duration(500) * time.Millisecond
-	m.one__inst0 = time.Duration(1) * time.Millisecond
-	m.n__inst0 = 3
-	m.half__inst0 = 0.5
-	m.visible__inst0 = true
+	m.d = time.Duration(500) * time.Millisecond
+	m.one = time.Duration(1) * time.Millisecond
+	m.n = 3
+	m.half = 0.5
+	m.visible = true
 	return m
 }
 
@@ -96,81 +96,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) D__inst0() time.Duration {
-	return m.d__inst0
-}
-
-func (m Model) SetD__inst0(v time.Duration) Model {
-	m.d__inst0 = v
-	return m
-}
-
-type setD__inst0Msg struct{ value time.Duration }
-
-func SetD__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setD__inst0Msg{value: v} }
-}
-
-func (m Model) One__inst0() time.Duration {
-	return m.one__inst0
-}
-
-func (m Model) SetOne__inst0(v time.Duration) Model {
-	m.one__inst0 = v
-	return m
-}
-
-type setOne__inst0Msg struct{ value time.Duration }
-
-func SetOne__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setOne__inst0Msg{value: v} }
-}
-
-func (m Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m Model) SetN__inst0(v int) Model {
-	m.n__inst0 = v
-	return m
-}
-
-type setN__inst0Msg struct{ value int }
-
-func SetN__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst0Msg{value: v} }
-}
-
-func (m Model) Half__inst0() float64 {
-	return m.half__inst0
-}
-
-func (m Model) SetHalf__inst0(v float64) Model {
-	m.half__inst0 = v
-	return m
-}
-
-type setHalf__inst0Msg struct{ value float64 }
-
-func SetHalf__inst0Cmd(v float64) tea.Cmd {
-	return func() tea.Msg { return setHalf__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -182,29 +107,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setD__inst0Msg:
-		m = m.SetD__inst0(msg.value)
-	case setOne__inst0Msg:
-		m = m.SetOne__inst0(msg.value)
-	case setN__inst0Msg:
-		m = m.SetN__inst0(msg.value)
-	case setHalf__inst0Msg:
-		m = m.SetHalf__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -212,34 +122,34 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := "i " + fmt.Sprint(int(m.d__inst0/time.Millisecond))
+		contentPart_0Text := "i " + fmt.Sprint(int(m.d/time.Millisecond))
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := "f " + fmt.Sprint(float64(m.d__inst0)/float64(time.Millisecond))
+		contentPart_1Text := "f " + fmt.Sprint(float64(m.d)/float64(time.Millisecond))
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Text := "sum " + fmt.Sprint(int((m.d__inst0+time.Duration(100)*time.Millisecond)/time.Millisecond))
+		contentPart_2Text := "sum " + fmt.Sprint(int((m.d+time.Duration(100)*time.Millisecond)/time.Millisecond))
 		contentPart_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
-		contentPart_3Text := "secs " + fmt.Sprint(int((m.d__inst0+time.Duration(1000)*time.Millisecond)/time.Millisecond))
+		contentPart_3Text := "secs " + fmt.Sprint(int((m.d+time.Duration(1000)*time.Millisecond)/time.Millisecond))
 		contentPart_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
 		contentParts = append(contentParts, contentPart_3)
 		var contentPart_4 string
-		contentPart_4Text := "scaled " + fmt.Sprint(int(m.d__inst0*2/time.Millisecond))
+		contentPart_4Text := "scaled " + fmt.Sprint(int(m.d*2/time.Millisecond))
 		contentPart_4 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentParts = append(contentParts, contentPart_4)
 		var contentPart_5 string
-		contentPart_5Text := "built " + fmt.Sprint(int(m.one__inst0*time.Duration(m.n__inst0)/time.Millisecond))
+		contentPart_5Text := "built " + fmt.Sprint(int(m.one*time.Duration(m.n)/time.Millisecond))
 		contentPart_5 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
 		contentParts = append(contentParts, contentPart_5)
 		var contentPart_6 string
-		contentPart_6Text := "halved " + fmt.Sprint(float64(time.Duration(float64(m.one__inst0)*m.half__inst0))/float64(time.Millisecond)) + " " + fmt.Sprint(float64(time.Duration(float64(m.d__inst0)*1.5))/float64(time.Millisecond))
+		contentPart_6Text := "halved " + fmt.Sprint(float64(time.Duration(float64(m.one)*m.half))/float64(time.Millisecond)) + " " + fmt.Sprint(float64(time.Duration(float64(m.d)*1.5))/float64(time.Millisecond))
 		contentPart_6 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_6Text).Render(contentPart_6Text)
 		contentParts = append(contentParts, contentPart_6)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -270,7 +180,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -280,26 +189,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var d__inst0 by mutableStateOf(500L)
-    var one__inst0 by mutableStateOf(1L)
-    var n__inst0 by mutableStateOf(3)
-    var half__inst0 by mutableStateOf(0.5)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var d by mutableStateOf(500L)
+    var one by mutableStateOf(1L)
+    var n by mutableStateOf(3)
+    var half by mutableStateOf(0.5)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -319,8 +226,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -331,33 +238,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -367,13 +272,13 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = ("i " + state.d__inst0.toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("f " + _snglFloatStr(state.d__inst0.toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("sum " + (state.d__inst0 + 100L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("secs " + (state.d__inst0 + 1000L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("scaled " + (state.d__inst0 * 2).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("built " + (state.one__inst0 * state.n__inst0).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((("halved " + _snglFloatStr((state.one__inst0 * state.half__inst0).toDouble())) + " ") + _snglFloatStr((state.d__inst0 * 1.5).toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "i " + state.d.toInt().toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = "f " + _snglFloatStr(state.d.toDouble()), modifier = Modifier.safeDrawingPadding())
+            Text(text = "sum " + (state.d + 100L).toInt().toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = "secs " + (state.d + 1000L).toInt().toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = "scaled " + (state.d * 2).toInt().toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = "built " + (state.one * state.n).toInt().toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = "halved " + _snglFloatStr((state.one * state.half).toDouble()) + " " + _snglFloatStr((state.d * 1.5).toDouble()), modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -397,48 +302,22 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
-<span id="__n2" data-sngl-id="__n2">
-</span>
-<span id="__n3" data-sngl-id="__n3">
-</span>
-<span id="__n4" data-sngl-id="__n4">
-</span>
-<span id="__n5" data-sngl-id="__n5">
-</span>
-<span id="__n6" data-sngl-id="__n6">
-</span>
-<span id="__n7" data-sngl-id="__n7">
-</span>
+<span data-sngl-id="text1">i 500</span>
+<span data-sngl-id="text2">f 500</span>
+<span data-sngl-id="text3">sum 600</span>
+<span data-sngl-id="text4">secs 1500</span>
+<span data-sngl-id="text5">scaled 1000</span>
+<span data-sngl-id="text6">built 3</span>
+<span data-sngl-id="text7">halved 0.5 750</span>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { d__inst0: 500, one__inst0: 1, n__inst0: 3, half__inst0: 0.5, visible__inst0: true };
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
-  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
-  var __n6 = document.querySelector('[data-sngl-id="__n6"]');
-  var __n7 = document.querySelector('[data-sngl-id="__n7"]');
-  function __sngl_init() {
-    __n1.textContent = "i " + String(Math.trunc(state.d__inst0));
-    __n2.textContent = "f " + String(parseFloat(state.d__inst0));
-    __n3.textContent = "sum " + String(Math.trunc(state.d__inst0 + 100));
-    __n4.textContent = "secs " + String(Math.trunc(state.d__inst0 + 1e3));
-    __n5.textContent = "scaled " + String(Math.trunc(state.d__inst0 * 2));
-    __n6.textContent = "built " + String(Math.trunc(state.one__inst0 * state.n__inst0));
-    __n7.textContent = "halved " + String(parseFloat(state.one__inst0 * state.half__inst0)) + " " + String(parseFloat(state.d__inst0 * 1.5));
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:35547a7edfd28d4419f28a740c6899de
+pass sha256:df60a28ebc0ea51c422375303179a841
 -- run/kotlin/android --
-pass sha256:431a20ce7cafc6c4e5e3bfb59b994450
+pass sha256:e69bb7a944adbc535d6f1518ea0101d1
 -- run/none/html --
-pass sha256:430ed3f4d1418f5da7d9d031913c14b5
+pass sha256:65d0fcb93e567b526329dfffbf857f45

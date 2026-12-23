@@ -42,13 +42,11 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <span>b is 5</span>
-<canvas id="$1" height="10" width="10">
-</canvas>
+<canvas id="$1" height="10" width="10"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function paintStyle(ctx, style) {
     ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(style.fill.a / 255) + ")";
     ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(style.stroke.a / 255) + ")";
@@ -90,17 +88,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
   var $1 = document.getElementById("$1");
   function __sngl_init() {
     _snglCanvasDraw($1, 10, 10, "", _canvasDraw0);
@@ -110,4 +97,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:82c2c9bd38da87b031004225b2c49a6c
+pass sha256:84319d013d7aa9217a2f7ff35764f1d8

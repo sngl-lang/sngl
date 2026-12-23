@@ -70,8 +70,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -91,4 +89,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:920aa1b7a97ddd7e5eefe953a8971df7
+pass sha256:9dbc9480d8dd85116ceba0a95f3446c4

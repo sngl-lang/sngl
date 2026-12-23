@@ -50,7 +50,7 @@ func testOrigin(t test.Test, c origin) {
     t.snapshot("origin")
 }
 -- testrun/android/kotlin/app.sngl/moved/1 --
-sha256:6041956f7baeabf295ba34fe64afe83e
+sha256:1813474596f8c921faf5505878690d69
 {
   "results": [
     {
@@ -63,7 +63,7 @@ sha256:6041956f7baeabf295ba34fe64afe83e
   }
 }
 -- testrun/android/kotlin/app.sngl/origin/1 --
-sha256:6fc5cd9afddcb5652a93cb47b2240196
+sha256:b97ffde7b06bf317fa874e8acdb3717c
 {
   "results": [
     {

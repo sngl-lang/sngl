@@ -326,34 +326,35 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>flip</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1">0 false</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n: 0, flag: false, visible: true };
+  var state = {
+    n: 0,
+    flag: false
+  };
   function __effect0_mount() {
     state.n = 5;
-    text1.textContent = String(state.n) + " " + String(state.flag);
+    updateNFlag();
     state.n = state.n + 1;
-    text1.textContent = String(state.n) + " " + String(state.flag);
+    updateNFlag();
   }
   function __effects0_settle() {
     __effect0_mount();
+  }
+  function updateNFlag() {
+    text1.textContent = String(state.n) + " " + String(state.flag);
   }
   var $0 = document.getElementById("$0");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     state.flag = !state.flag;
-    text1.textContent = String(state.n) + " " + String(state.flag);
+    updateNFlag();
     state.n = state.n + 1;
-    text1.textContent = String(state.n) + " " + String(state.flag);
+    updateNFlag();
   });
-  function __sngl_init() {
-    text1.textContent = String(state.n) + " " + String(state.flag);
-  }
-  __sngl_init();
   __effects0_settle();
 })();
 </script>
@@ -363,4 +364,4 @@ pass sha256:066074904f4b0ecaa8c9a5027e05f664
 -- run/kotlin/android --
 pass sha256:ae44a1cf5b5318f9039fb79f88a51e53
 -- run/none/html --
-pass sha256:104db2ca70eeafcedffe6d84380b1d79
+pass sha256:bfac1abaf56b0b550bedb8a603b83345

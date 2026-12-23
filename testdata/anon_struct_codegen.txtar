@@ -96,11 +96,6 @@ type AB struct {
 type Empty struct {
 }
 
-type ErrorEvent struct {
-	Message string
-	Kind    string
-}
-
 // Model is the Bubble Tea model for this SNGL UI.
 type Model struct {
 	*modelState
@@ -108,21 +103,15 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	empty               Empty
-	pair                AB
-	swapped             AB
-	shorthand           AB
-	written             AB
-	total               int
-	mounts              int
-	visible             bool
-	__effect0_key       Empty
-	__effect0_live      []Empty
-	__effect0_desired   []Empty
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	empty         Empty
+	pair          AB
+	swapped       AB
+	shorthand     AB
+	written       AB
+	total         int
+	mounts        int
+	visible       bool
+	__effect0_key Empty
 
 	width, height int
 }
@@ -139,12 +128,6 @@ func New() Model {
 	m.mounts = 0
 	m.visible = true
 	m.__effect0_key = Empty{}
-	m.__effect0_live = []Empty{}
-	m.__effect0_desired = []Empty{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__effects0_settle()
 	return m
 }
@@ -159,41 +142,9 @@ func (m *Model) __effect0_mount() {
 	m.mounts = m.mounts + 1
 }
 
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []Empty{}
-	m.__effect0_desired = append(m.__effect0_desired, m.empty)
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_key = m.empty
+	m.__effect0_mount()
 }
 
 func (m Model) Init() tea.Cmd {
@@ -211,13 +162,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -274,7 +220,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -285,8 +230,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -307,7 +250,7 @@ internal class MainScreenState {
     var swapped by mutableStateOf(AB(a = 3, b = 4))
     var shorthand by mutableStateOf(AB(a = 1, b = 2))
     var written by mutableStateOf(AB(a = 5, b = 6))
-    var total by mutableStateOf(((((pair.a + pair.b) + (swapped.a + swapped.b)) + (shorthand.a + shorthand.b)) + (written.a + written.b)))
+    var total by mutableStateOf(pair.a + pair.b + (swapped.a + swapped.b) + (shorthand.a + shorthand.b) + (written.a + written.b))
     var mounts by mutableStateOf(0)
     var visible by mutableStateOf(true)
     var __live_self: ComponentActivity? = null
@@ -357,22 +300,20 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
@@ -390,15 +331,15 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             DisposableEffect(__snglEffectKey1) {
                 run {
                     val v = __snglEffectKey1
-                    state.mounts = (state.mounts + 1)
+                    state.mounts = state.mounts + 1
                 }
                 onDispose {
                 }
             }
-            Text(text = state.total.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.pair.a.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((state.pair.a + state.pair.b) + 0).toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.mounts.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.total.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = state.pair.a.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = (state.pair.a + state.pair.b + 0).toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = state.mounts.toString(), modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -419,19 +360,23 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
-<span data-sngl-id="text2">
-</span>
-<span data-sngl-id="text3">
-</span>
-<span data-sngl-id="text4">
-</span>
+<span data-sngl-id="text1"></span>
+<span data-sngl-id="text2">1</span>
+<span data-sngl-id="text3">3</span>
+<span data-sngl-id="text4">0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { empty: null, pair: null, swapped: null, shorthand: null, written: null, total: null, mounts: 0, visible: true };
+  var state = {
+    empty: null,
+    pair: null,
+    swapped: null,
+    shorthand: null,
+    written: null,
+    total: null,
+    mounts: 0
+  };
   state.empty = {};
   state.pair = { a: 1, b: 2 };
   state.swapped = { a: 3, b: 4 };
@@ -443,55 +388,14 @@ body { font-family: system-ui, sans-serif; }
     text4.textContent = String(state.mounts);
   }
   var __effect0_key = {};
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(state.empty);
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_key = state.empty;
+    __effect0_mount();
   }
   var text1 = document.querySelector('[data-sngl-id="text1"]');
-  var text2 = document.querySelector('[data-sngl-id="text2"]');
-  var text3 = document.querySelector('[data-sngl-id="text3"]');
   var text4 = document.querySelector('[data-sngl-id="text4"]');
   function __sngl_init() {
     text1.textContent = String(state.total);
-    text2.textContent = String(state.pair.a);
-    text3.textContent = String(state.pair.a + state.pair.b + 0);
-    text4.textContent = String(state.mounts);
   }
   __sngl_init();
   __effects0_settle();
@@ -499,8 +403,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:803e379145f24a3abe371c48a50e3696
+pass sha256:a1e61a3fbc4657208973afdac781f938
 -- run/kotlin/android --
-pass sha256:24ecc91bcdb50feda6409de1e2f4b46b
+pass sha256:3e1217bd49016b9ab602b091cc3e2987
 -- run/none/html --
-pass sha256:2aa86e70afb8d6457a768e47c5eca66f
+pass sha256:ab213c912cc09830b69783d16eb369d6

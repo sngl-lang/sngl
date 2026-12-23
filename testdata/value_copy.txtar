@@ -154,6 +154,13 @@ import (
 	"slices"
 )
 
+func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
+	if v, ok := m[key]; ok {
+		return v
+	}
+	return or
+}
+
 type Row struct {
 	N     int
 	Items []int
@@ -275,7 +282,7 @@ func (m *Model) literal() {
 }
 
 func (m *Model) referenced() {
-	for __forIdx0, _ := range m.xs {
+	for __forIdx0 := range m.xs {
 		m.ys = append(m.ys, func(_s1 Row) Row { _s1.Items = slices.Clone(_s1.Items); return _s1 }(m.xs[__forIdx0]))
 		m.xs[__forIdx0].N = 9
 	}
@@ -316,12 +323,7 @@ func (m *Model) maps() {
 		return _out2
 	}(m.m__inst0)
 	m.m__inst0["a"] = Row{N: 7, Items: []int{}}
-	m.out = fmt.Sprint(func() Row {
-		if __v, __ok := m.mm["a"]; __ok {
-			return __v
-		}
-		return Row{Items: []int{}}
-	}().N)
+	m.out = fmt.Sprint(snglMapGet(m.mm, "a", Row{Items: []int{}}).N)
 }
 
 func (m *Model) params() {
@@ -370,13 +372,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
@@ -534,7 +531,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -545,8 +541,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -603,7 +597,7 @@ internal class MainScreenState {
         out = ys[0].n.toString()
     }
     fun referenced() {
-        for ((__forIdx0, _) in xs.withIndex()) {
+        for (__forIdx0 in xs.indices) {
             ys.add(xs[__forIdx0].let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })
             xs[__forIdx0] = xs[__forIdx0].copy(n = 9)
         }
@@ -672,12 +666,10 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
@@ -701,46 +693,46 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = state.out, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.out, modifier = Modifier.testTag("o").safeDrawingPadding())
             Button(onClick = {
                 state.pushed()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "pushed", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "pushed")
             }
             Button(onClick = {
                 state.assigned()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "assigned", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "assigned")
             }
             Button(onClick = {
                 state.local()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "local", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "local")
             }
             Button(onClick = {
                 state.literal()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "literal", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "literal")
             }
             Button(onClick = {
                 state.referenced()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "referenced", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "referenced")
             }
             Button(onClick = {
                 state.tree()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "tree", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "tree")
             }
             Button(onClick = {
                 state.maps()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "maps", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "maps")
             }
             Button(onClick = {
                 state.params()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "params", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "params")
             }
         }
     }
@@ -786,8 +778,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0">
-</span>
+<span></span>
 <button id="$1">
   <span>pushed</span>
 </button>
@@ -816,14 +807,26 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { xs: null, ys: [], a: [1, 2], b: [], p: null, q: null, t: null, u: null, m: null, mm: null, out: "", visible: true };
+  var state = {
+    xs: null,
+    ys: [],
+    a: [1, 2],
+    b: [],
+    p: null,
+    q: null,
+    t: null,
+    u: null,
+    m: null,
+    mm: null,
+    out: ""
+  };
   state.xs = [{ n: 1, items: [1] }];
   state.p = { n: 1, items: [1] };
   state.q = { n: 0, items: [] };
   state.t = { label: "a", kids: [{ label: "b", kids: [] }] };
   state.u = { label: "x", kids: [] };
-  state.m = /* @__PURE__ */ new Map([["a", { n: 1, items: [] }]]);
-  state.mm = /* @__PURE__ */ new Map([["b", { n: 0, items: [] }]]);
+  state.m = new Map([["a", { n: 1, items: [] }]]);
+  state.mm = new Map([["b", { n: 0, items: [] }]]);
   function bumped(r) {
     let r__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(r);
     r__own.n = 5;
@@ -873,7 +876,7 @@ body { font-family: system-ui, sans-serif; }
     $0.textContent = state.out;
   }
   function referenced() {
-    for (const [__forIdx0, _] of state.xs.entries()) {
+    for (const __forIdx0 of state.xs.keys()) {
       state.ys.push(((_s1) => ({ ..._s1, items: [..._s1.items] }))(state.xs[__forIdx0]));
       state.xs[__forIdx0].n = 9;
     }
@@ -903,7 +906,6 @@ body { font-family: system-ui, sans-serif; }
     state.out = String(state.p.n) + " " + String(state.p.items.length) + " " + String(bv) + " " + String(sv) + " " + String(rv) + " " + String(lv) + " " + String(state.a.length);
     $0.textContent = state.out;
   }
-  var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
@@ -936,16 +938,12 @@ body { font-family: system-ui, sans-serif; }
   $8.addEventListener("click", function() {
     params();
   });
-  function __sngl_init() {
-    $0.textContent = state.out;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:44b38aaf7cb97600190cd5c58628e5f8
+pass sha256:62b901b64cf97ddefec34e7816170da9
 -- run/kotlin/android --
-pass sha256:a5f78c9090c08dcf8d44a88cfcd24880
+pass sha256:8b1fdcecfd1662f2f4642f3df1734685
 -- run/none/html --
-pass sha256:b05acd3c2b56f54b0ec5df3b2b64c5c0
+pass sha256:611c161f547c6000d5e7701458da80de

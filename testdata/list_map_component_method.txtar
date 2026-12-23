@@ -70,9 +70,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	shown      bool
-	got__inst0 string
-	__focusID  int
+	shown     bool
+	got       string
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -87,8 +87,8 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["shown"] {
 		m.shown = true
 	}
-	if !preset["got__inst0"] {
-		m.got__inst0 = ""
+	if !preset["got"] {
+		m.got = ""
 	}
 	if !preset["__focusID"] {
 		m.__focusID = 0
@@ -102,38 +102,8 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) tag__inst0(x int) string {
+func (m *Model) tag(x int) string {
 	return "<" + fmt.Sprint(x) + ">"
-}
-
-func (m Model) Shown() bool {
-	return m.shown
-}
-
-func (m Model) SetShown(v bool) Model {
-	m.shown = v
-	return m
-}
-
-type setShownMsg struct{ value bool }
-
-func SetShownCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setShownMsg{value: v} }
-}
-
-func (m Model) Got__inst0() string {
-	return m.got__inst0
-}
-
-func (m Model) SetGot__inst0(v string) Model {
-	m.got__inst0 = v
-	return m
-}
-
-type setGot__inst0Msg struct{ value string }
-
-func SetGot__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setGot__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -145,10 +115,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setShownMsg:
-		m = m.SetShown(msg.value)
-	case setGot__inst0Msg:
-		m = m.SetGot__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -167,7 +133,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			for _, __item0 := range []int{4, 5} {
 				__list0 = append(__list0, "<"+fmt.Sprint(__item0)+">")
 			}
-			m.got__inst0 = strings.Join(__list0, ",")
+			m.got = strings.Join(__list0, ",")
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -210,7 +176,7 @@ func (m Model) View() tea.View {
 	part0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0)
 	parts = append(parts, part0)
 	var part1 string
-	part1Text := m.got__inst0
+	part1Text := m.got
 	part1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part1Text).Render(part1Text)
 	parts = append(parts, part1)
 	content := lipgloss.JoinVertical(lipgloss.Left, parts...)
@@ -269,11 +235,11 @@ type Test struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	shown      bool
-	got__inst0 string
+	shown bool
+	got   string
 
-	run  *fynelayout.Button
-	__n0 *widget.Label
+	run   *fynelayout.Button
+	text1 *widget.Label
 }
 
 // New creates a Model with default values.
@@ -287,22 +253,22 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["shown"] {
 		m.shown = true
 	}
-	if !preset["got__inst0"] {
-		m.got__inst0 = ""
+	if !preset["got"] {
+		m.got = ""
 	}
 }
 
-func (m *Model) tag__inst0(x int) string {
+func (m *Model) tag(x int) string {
 	return "<" + fmt.Sprint(x) + ">"
 }
 
 func (m *Model) run_click_handler() {
 	__list0 := []string{}
 	for _, __item0 := range []int{4, 5} {
-		__list0 = append(__list0, m.tag__inst0(__item0))
+		__list0 = append(__list0, m.tag(__item0))
 	}
-	m.got__inst0 = strings.Join(__list0, ",")
-	m.__n0.SetText(m.got__inst0)
+	m.got = strings.Join(__list0, ",")
+	m.text1.SetText(m.got)
 }
 
 // runClick invokes the OnTapped callback on the #run widget; for tests.
@@ -312,32 +278,16 @@ func (m *Model) runClick() {
 	}
 }
 
-func (m *Model) Shown() bool {
-	return m.shown
-}
-
-func (m *Model) SetShown(v bool) {
-	m.shown = v
-}
-
-func (m *Model) Got__inst0() string {
-	return m.got__inst0
-}
-
-func (m *Model) SetGot__inst0(v string) {
-	m.got__inst0 = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.run = fynelayout.NewButton("", nil)
 	m.run.SetText("run")
 	m.run.OnTapped = m.run_click_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.got__inst0)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.got)
 	var parts []fyne.CanvasObject
 	parts = append(parts, m.run)
-	parts = append(parts, m.__n0)
+	parts = append(parts, m.text1)
 	return container.NewVBox(parts...)
 }
 
@@ -385,7 +335,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -396,8 +345,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -409,13 +356,13 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var shown by mutableStateOf(__snglPre(__pre, "shown") { true })
-    var got__inst0 by mutableStateOf(__snglPre(__pre, "got__inst0") { "" })
-    fun tag__inst0(x: Int): String = (("<" + x.toString()) + ">")
+    var got by mutableStateOf(__snglPre(__pre, "got") { "" })
+    fun tag(x: Int): String = "<" + x.toString() + ">"
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -431,16 +378,15 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
-            state.got__inst0 = listOf(4, 5).map(state::tag__inst0).joinToString(",")
-        }, modifier = Modifier.testTag("run").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-            Text(text = "run", modifier = Modifier)
+            state.got = listOf(4, 5).map(state::tag).joinToString(",")
+        }, modifier = Modifier.testTag("run").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+            Text(text = "run")
         }
-        Text(text = state.got__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = state.got, modifier = Modifier.safeDrawingPadding())
     }
 }
 fun _snglFloatStr(v: Double): String =
@@ -513,8 +459,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0" data-sngl-id="run">
   <span>run</span>
 </button>
-<span id="__n0" data-sngl-id="__n0">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -534,27 +479,30 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { shown: true, got__inst0: "" };
+  var state = {
+    shown: true,
+    got: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.runClick = () => $0.click();
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function main_tag__inst0(state2, x) {
+  function main_tag(state2, x) {
     return "<" + String(x) + ">";
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { main_tag__inst0 });
+    Object.assign(window, { main_tag });
   }
   var $0 = document.getElementById("$0");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
-    state.got__inst0 = [4, 5].map(tag__inst0).join(",");
-    __n0.textContent = state.got__inst0;
+    state.got = [4, 5].map(tag).join(",");
+    text1.textContent = state.got;
   });
   function __sngl_init() {
-    __n0.textContent = state.got__inst0;
+    text1.textContent = state.got;
   }
   __sngl_init();
 })();
@@ -562,10 +510,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:463e668953670dd076c59b32d27b7517
+pass sha256:9a7cc0f1811812370b7a6604e82346fa
 -- run/go/fyne --
-pass sha256:6ee2b47d191d9742ce43b2625dcb951e
+pass sha256:d30afeb3cff588c5ca0f1bf779ee7f08
 -- run/kotlin/android --
-pass sha256:f558f16343edf3bce37bf044a7ed8050
+pass sha256:5aedeac4cdb8e0ae4bd8a5ca921024f2
 -- run/none/html --
-pass sha256:96ab9c5d288849c0e3f18a6cf11182d8
+pass sha256:3d721b7d0e38716ab833833cf4c00142

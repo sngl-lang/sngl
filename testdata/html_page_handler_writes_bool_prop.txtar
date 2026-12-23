@@ -54,9 +54,8 @@ body { font-family: system-ui, sans-serif; }
 
 <div>
   <input id="$0" type="search"/>
-  <div id="__n3" data-sngl-id="__n3">
-    <span id="__n4" data-sngl-id="__n4">
-    </span>
+  <div data-sngl-id="div2">
+    <span data-sngl-id="span2"></span>
   </div>
 </div>
 <span>a</span>
@@ -64,18 +63,20 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { typed__inst0: "", typed__inst1: "", visible__inst0: true };
+  var state = {
+    typed__inst1: ""
+  };
   var $0 = document.getElementById("$0");
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
+  var div2 = document.querySelector('[data-sngl-id="div2"]');
+  var span2 = document.querySelector('[data-sngl-id="span2"]');
   $0.addEventListener("input", function(e) {
     state.typed__inst1 = e.currentTarget.value;
-    __n3.hidden = state.typed__inst1 === "";
-    __n4.innerText = state.typed__inst1;
+    div2.hidden = state.typed__inst1 === "";
+    span2.innerText = state.typed__inst1;
   });
   function __sngl_init() {
-    __n4.innerText = state.typed__inst1;
-    __n3.hidden = state.typed__inst1 === "";
+    span2.innerText = state.typed__inst1;
+    div2.hidden = state.typed__inst1 === "";
   }
   __sngl_init();
 })();
@@ -97,9 +98,8 @@ body { font-family: system-ui, sans-serif; }
 
 <div>
   <input id="$0" type="search"/>
-  <div id="__n1" data-sngl-id="__n1">
-    <span id="__n2" data-sngl-id="__n2">
-    </span>
+  <div data-sngl-id="div1">
+    <span data-sngl-id="span1"></span>
   </div>
 </div>
 <span>home</span>
@@ -107,22 +107,24 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { typed__inst0: "", typed__inst1: "", visible__inst0: true };
+  var state = {
+    typed: ""
+  };
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var div1 = document.querySelector('[data-sngl-id="div1"]');
+  var span1 = document.querySelector('[data-sngl-id="span1"]');
   $0.addEventListener("input", function(e) {
-    state.typed__inst0 = e.currentTarget.value;
-    __n1.hidden = state.typed__inst0 === "";
-    __n2.innerText = state.typed__inst0;
+    state.typed = e.currentTarget.value;
+    div1.hidden = state.typed === "";
+    span1.innerText = state.typed;
   });
   function __sngl_init() {
-    __n2.innerText = state.typed__inst0;
-    __n1.hidden = state.typed__inst0 === "";
+    span1.innerText = state.typed;
+    div1.hidden = state.typed === "";
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:9dc2a8821adb55689f987c54496f81be
+pass sha256:2301d2bf2411a325f620f7fcb8e1c9a8

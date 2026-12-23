@@ -104,7 +104,7 @@ ui.app(title="Flex") {
     }
 }
 -- testrun/android/kotlin/built.sngl/_/1 --
-sha256:86cac8926c63b644996d289ccfd748ad
+sha256:f25776ae2dc4f8af492bcc06084dca9d
 {
   "results": [
     {
@@ -117,7 +117,7 @@ sha256:86cac8926c63b644996d289ccfd748ad
   }
 }
 -- testrun/android/kotlin/shown.sngl/_/1 --
-sha256:52dc9b68dac887b2ab8c3642b39dd208
+sha256:60e04b5c3a305d515b9cf0b765e3df18
 {
   "results": [
     {
@@ -130,7 +130,7 @@ sha256:52dc9b68dac887b2ab8c3642b39dd208
   }
 }
 -- testrun/android/kotlin/spliced.sngl/_/1 --
-sha256:d65b58e591c3aba375a8231bb0c13339
+sha256:60e04b5c3a305d515b9cf0b765e3df18
 {
   "results": [
     {

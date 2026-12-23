@@ -95,10 +95,31 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { open: false, visible: true };
+  var state = {
+    open: false
+  };
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -108,8 +129,7 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
           if (state.open) {
             let paragraph1 = document.createElement("p");
@@ -125,15 +145,6 @@ body { font-family: system-ui, sans-serif; }
             let text3 = document.createElement("span");
             text3.textContent = " word";
             paragraph1.appendChild(text3);
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === paragraph1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(paragraph1, __place0_i_ref0);
-            }
             __slot0.push(paragraph1);
             let codeBlock1 = document.createElement("pre");
             codeBlock1.setAttribute("class", "sngl-code");
@@ -143,22 +154,9 @@ body { font-family: system-ui, sans-serif; }
             text4.textContent = "sngl run";
             monospace1.appendChild(text4);
             codeBlock1.appendChild(monospace1);
-            let __place0_i_ref1 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref1 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref1 === codeBlock1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(codeBlock1, __place0_i_ref1);
-            }
             __slot0.push(codeBlock1);
           }
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -218,10 +216,31 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { open: false, visible: true };
+  var state = {
+    open: false
+  };
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -231,8 +250,7 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
           if (state.open) {
             let paragraph1 = document.createElement("p");
@@ -248,15 +266,6 @@ body { font-family: system-ui, sans-serif; }
             let text3 = document.createElement("span");
             text3.textContent = " word";
             paragraph1.appendChild(text3);
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === paragraph1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(paragraph1, __place0_i_ref0);
-            }
             __slot0.push(paragraph1);
             let codeBlock1 = document.createElement("pre");
             codeBlock1.setAttribute("class", "sngl-code");
@@ -266,22 +275,9 @@ body { font-family: system-ui, sans-serif; }
             text4.textContent = "sngl run";
             monospace1.appendChild(text4);
             codeBlock1.appendChild(monospace1);
-            let __place0_i_ref1 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref1 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref1 === codeBlock1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(codeBlock1, __place0_i_ref1);
-            }
             __slot0.push(codeBlock1);
           }
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -299,6 +295,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/html --
-pass sha256:f8f6e36ba4a26b0e32dcc860520e1d79
+pass sha256:856c72d5702795a907431cfbcbf4a376
 -- run/none/html --
-pass sha256:921b795c0e5929420778a3dc7cfd9e48
+pass sha256:ef807e044a5816e01701b63cf4c14a54

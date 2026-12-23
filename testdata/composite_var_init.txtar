@@ -61,10 +61,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	first          Node
-	second         Node
-	pair           []int
-	visible__inst0 bool
+	first   Node
+	second  Node
+	pair    []int
+	visible bool
 
 	width, height int
 }
@@ -75,7 +75,7 @@ func New() Model {
 	m.first = Node{Value: 1, Label: "one"}
 	m.second = Node{Value: m.first.Value, Label: m.first.Label}
 	m.pair = []int{m.first.Value, m.second.Value}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -83,66 +83,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) First() Node {
-	return m.first
-}
-
-func (m Model) SetFirst(v Node) Model {
-	m.first = v
-	return m
-}
-
-type setFirstMsg struct{ value Node }
-
-func SetFirstCmd(v Node) tea.Cmd {
-	return func() tea.Msg { return setFirstMsg{value: v} }
-}
-
-func (m Model) Second() Node {
-	return m.second
-}
-
-func (m Model) SetSecond(v Node) Model {
-	m.second = v
-	return m
-}
-
-type setSecondMsg struct{ value Node }
-
-func SetSecondCmd(v Node) tea.Cmd {
-	return func() tea.Msg { return setSecondMsg{value: v} }
-}
-
-func (m Model) Pair() []int {
-	return m.pair
-}
-
-func (m Model) SetPair(v []int) Model {
-	m.pair = v
-	return m
-}
-
-type setPairMsg struct{ value []int }
-
-func SetPairCmd(v []int) tea.Cmd {
-	return func() tea.Msg { return setPairMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -154,27 +94,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setFirstMsg:
-		m = m.SetFirst(msg.value)
-	case setSecondMsg:
-		m = m.SetSecond(msg.value)
-	case setPairMsg:
-		m = m.SetPair(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -182,7 +109,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		content_0Text := m.second.Label
@@ -221,7 +148,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -231,8 +157,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -241,20 +165,20 @@ data class Node(
     var label: String = ""
 )
 
-class MainScreenState {
+internal class MainScreenState {
     var first by mutableStateOf(Node(value = 1, label = "one"))
     var second by mutableStateOf(Node(value = first.value, label = first.label))
     val pair = mutableStateListOf(first.value, second.value)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -274,8 +198,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -286,33 +210,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -322,8 +244,8 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            Text(text = state.second.label, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = state.pair.size.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.second.label)
+            Text(text = state.pair.size.toString())
         }
     }
 }
@@ -456,6 +378,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:5c96d07c592b8167b7b706e3ca4a8bfc
+pass sha256:e2b0922ee7031deb1d0fd3691d890b81
 -- run/kotlin/android --
-pass sha256:db6e3a6b32022312c2a9e4d298d2de83
+pass sha256:ad91a2a260aab1e2afed62303edbff93

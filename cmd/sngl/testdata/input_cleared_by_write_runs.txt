@@ -34,7 +34,7 @@ func testSendingClearsTheField(t test.Test, c app) {
     t.assert(c.name == "b")
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:2add8e53a8aa42c41800eb2ba655cc27
+sha256:b5a71a074d09ffe544bdc53682554aa2
 {
   "results": [
     {

@@ -46,7 +46,9 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { handler: null, visible__inst0: true };
+  var state = {
+    handler: null
+  };
   state.handler = fetchHello;
   var $0 = document.getElementById("$0");
   $0.addEventListener("click", async function() {
@@ -56,4 +58,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:f25903de175c8238dec5f68a4d869b13
+pass sha256:e7a1eb1fcc7b4fa15ca3b4894f33272c

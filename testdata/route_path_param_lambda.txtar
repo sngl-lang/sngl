@@ -58,13 +58,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="span1">
-</span>
+<span data-sngl-id="span1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { nums: [1, 2, 3], visible: true };
+  var state = {
+    nums: [1, 2, 3]
+  };
   var span1 = document.querySelector('[data-sngl-id="span1"]');
   function __sngl_init() {
     span1.innerText = String(state.nums.filter((n) => n > 1).length);
@@ -89,4 +90,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:8b047599434fe1e6ffbfd0ef7aa08e85
+pass sha256:88f689e2ad62f7a59c6d8dfbb33bdaf9

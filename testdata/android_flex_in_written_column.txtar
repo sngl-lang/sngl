@@ -48,15 +48,12 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.navigation.compose.NavHost
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
@@ -73,43 +70,43 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class __anon_e3b0c4 {
-    override fun equals(other: Any?) = other is __anon_e3b0c4
+class Empty {
+    override fun equals(other: Any?) = other is Empty
     override fun hashCode() = 0
-    override fun toString() = "__anon_e3b0c4()"
+    override fun toString() = "Empty()"
 }
 
-data class _page__value(
+data class PageValue(
     var id: Int = 0,
     var href: String = "",
     var title: String = "",
-    var meta: __anon_e3b0c4 = __anon_e3b0c4()
+    var meta: Empty = Empty()
 )
 
 @Serializable
-class _page__valueRoute0
+class PageValueRoute0
 
-fun _page__valueOf(entry: NavBackStackEntry?): _page__value? {
+fun PageValueOf(entry: NavBackStackEntry?): PageValue? {
     val destination = entry?.destination ?: return null
     return when {
-        destination.hasRoute<_page__valueRoute0>() -> _page__value(href = "/", title = "Home")
+        destination.hasRoute<PageValueRoute0>() -> PageValue(href = "/", title = "Home")
         else -> null
     }
 }
 
-class MainScreenState {
+internal class MainScreenState {
     var details by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
     lateinit var pages__nav: androidx.navigation.NavHostController
-    val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Home")
+    val pages__current: PageValue get() = PageValueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: PageValue(href = "/", title = "Home")
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -129,8 +126,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -141,45 +138,43 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val pages__nav = rememberNavController()
     val pages__entry by pages__nav.currentBackStackEntryAsState()
-    val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Home")
+    val pages__current = PageValueOf(pages__entry) ?: PageValue(href = "/", title = "Home")
     state.pages__nav = pages__nav
 
     if (state.details) {
         __window_state0(title = "Flex", slotContent = {
-            Text(text = "top", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
-                composable<_page__valueRoute0> {
+            Text(text = "top")
+            NavHost(navController = pages__nav, startDestination = PageValueRoute0(), modifier = Modifier.testTag("pages"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
+                composable<PageValueRoute0> {
                     Column {
                         CompositionLocalProvider(LocalFlexShare provides { w: Float -> Modifier.weight(w).fillMaxWidth() }) {
-                            Text(text = "head", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-                            SnglScroll(modifier = Modifier.then(snglFlexShare(1.0f)), direction = "vertical", onReachEnd = {}) {
-                                Text(text = "page grows", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                            Text(text = "head")
+                            SnglScroll(modifier = snglFlexShare(1.0f), direction = "vertical", onReachEnd = {}) {
+                                Text(text = "page grows")
                             }
                         }
                     }
                 }
             }
-            SnglScroll(modifier = Modifier.then(snglFlexShare(1.0f)), direction = "vertical", onReachEnd = {}) {
-                Text(text = "window grows", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            SnglScroll(modifier = snglFlexShare(1.0f), direction = "vertical", onReachEnd = {}) {
+                Text(text = "window grows")
             }
-            Text(text = "bottom", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "bottom")
         })
     }
 }
@@ -189,7 +184,7 @@ fun Stack__struct(slotContent: (@Composable () -> Unit)? = null) {
 }
 
 @Composable
-fun Page__struct_struct(href: String, title: String, meta: __anon_e3b0c4 = __anon_e3b0c4(), params: __anon_e3b0c4 = __anon_e3b0c4(), titleOf: ((__anon_e3b0c4) -> String)? = null, slotContent: (@Composable (__anon_e3b0c4) -> Unit)? = null) {
+fun Page__struct_struct(href: String, title: String, meta: Empty = Empty(), params: Empty = Empty(), titleOf: ((Empty) -> String)? = null, slotContent: (@Composable (Empty) -> Unit)? = null) {
 }
 
 @Composable
@@ -393,7 +388,7 @@ import androidx.compose.ui.layout.onSizeChanged
 // the scroll, where it is the whole of it rather than the viewport.
 @Composable
 fun SnglScroll(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     direction: String = "vertical",
     onReachEnd: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -416,4 +411,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:cab493e5888544ee4d68b211fadc9e59
+pass sha256:05df793470acfcbacab890e8a231d2ea

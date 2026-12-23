@@ -136,13 +136,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.on = !m.on
 			m.n = m.n + 1
@@ -273,9 +268,6 @@ func labelOf(on bool, n int) string {
 	return "off " + fmt.Sprint(n)
 }
 
-func (m *Model) app1_closed_handler() {
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
@@ -297,7 +289,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetTitle("t")
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.button1 = fynelayout.NewButton("", nil)
 	m.button1.SetText("flip")
@@ -344,6 +335,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:8fa83f99cbaa80c958883044a93e5afd
+pass sha256:792f4df134fd3505fc4c826a7401d0ac
 -- run/go/fyne --
-pass sha256:0d735c6fe53fb8ad4b50934dda83a3ad
+pass sha256:aa9792271ce6ce9e6b916ae81677f4e4

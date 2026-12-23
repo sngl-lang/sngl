@@ -48,8 +48,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0">
-</span>
+<span id="$0"></span>
 
 <script>
 (() => {
@@ -59,7 +58,9 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { __async_greeting: "", visible__inst0: true };
+  var state = {
+    __async_greeting: ""
+  };
   function greeting() {
     return state.__async_greeting;
   }
@@ -76,4 +77,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:997051f40772525c5322907aae7ecfc4
+pass sha256:0a2aaf4073b0edf988d0bc12bb7e8b4e

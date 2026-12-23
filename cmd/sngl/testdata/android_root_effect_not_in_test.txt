@@ -35,7 +35,7 @@ func testSecond(t test.Test) {
     t.assert(log == "none")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:e7276c02b4711334dc10c134463b12fc
+sha256:4b1c83ffbb02a0fdbe41be55a94a3eec
 {
   "results": [
     {

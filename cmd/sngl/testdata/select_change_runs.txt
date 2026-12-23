@@ -84,7 +84,7 @@ func testChangeReachesThroughAnInstance(t test.Test, c wrapped) {
     t.assert(c.inner.chosen == Fruit.cherry)
 }
 -- testrun/android/kotlin/app.sngl/chooser/1 --
-sha256:fab868af62ad399c529737c9459e50d2
+sha256:a949b5a65c0caeac3ad01e29ff979e4f
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:fab868af62ad399c529737c9459e50d2
   ]
 }
 -- testrun/android/kotlin/app.sngl/wrapped/1 --
-sha256:ea43b9cd3a08a016c8da6076fcc9600c
+sha256:583cacc0dfe173c4dc2d88e5a17f72fe
 {
   "results": [
     {
@@ -108,7 +108,7 @@ sha256:ea43b9cd3a08a016c8da6076fcc9600c
   ]
 }
 -- testrun/bubbletea/go/app.sngl/chooser/1 --
-sha256:f21b01c4084a165a857eeb6ccb2173f3
+sha256:48eb12fc892a3b4370558ad032de6ad5
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:f21b01c4084a165a857eeb6ccb2173f3
   ]
 }
 -- testrun/bubbletea/go/app.sngl/wrapped/1 --
-sha256:2c6c05c97819b19e9276538e8817c89d
+sha256:dcde60b979be9a16a37f6f164ce560db
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:2c6c05c97819b19e9276538e8817c89d
   ]
 }
 -- testrun/fyne/go/app.sngl/chooser/1 --
-sha256:75ef09953651dd075c9599190d7d9d95
+sha256:eccb5a61db1860ac93356e4046e565c5
 {
   "results": [
     {
@@ -146,7 +146,7 @@ sha256:75ef09953651dd075c9599190d7d9d95
   ]
 }
 -- testrun/fyne/go/app.sngl/wrapped/1 --
-sha256:4269898df2ca5afeca30ef83288f7f35
+sha256:df695bd50d05eefc62abcbb27eb2ee13
 {
   "results": [
     {
@@ -156,7 +156,7 @@ sha256:4269898df2ca5afeca30ef83288f7f35
   ]
 }
 -- testrun/gtk4/go/app.sngl/chooser/1 --
-sha256:414d31766a916a656e7777e6f7442a11
+sha256:f16a4373721480da74af4d0ecf874101
 {
   "results": [
     {
@@ -170,7 +170,7 @@ sha256:414d31766a916a656e7777e6f7442a11
   ]
 }
 -- testrun/gtk4/go/app.sngl/wrapped/1 --
-sha256:e43713d3fc51d06a32df706ab8a0fbcc
+sha256:1f8990e5894e0fe5b72746ad63d6fcc3
 {
   "results": [
     {
@@ -180,7 +180,7 @@ sha256:e43713d3fc51d06a32df706ab8a0fbcc
   ]
 }
 -- testrun/html/none/app.sngl/chooser/1 --
-sha256:e122bde36a898b572f0f5f785c49c36f
+sha256:a4bfe93317decc7a4195c77949717ec3
 {
   "results": [
     {
@@ -194,7 +194,7 @@ sha256:e122bde36a898b572f0f5f785c49c36f
   ]
 }
 -- testrun/html/none/app.sngl/wrapped/1 --
-sha256:e4509a43a89cb10c822ab61d96d2e15b
+sha256:28950cb87b82847b3b1b222ddea96653
 {
   "results": [
     {

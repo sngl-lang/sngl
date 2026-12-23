@@ -47,9 +47,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	count__inst0   int
-	visible__inst0 bool
-	__focusID      int
+	count     int
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -58,8 +58,8 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.count__inst0 = 0
-	m.visible__inst0 = true
+	m.count = 0
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -68,36 +68,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Count__inst0() int {
-	return m.count__inst0
-}
-
-func (m Model) SetCount__inst0(v int) Model {
-	m.count__inst0 = v
-	return m
-}
-
-type setCount__inst0Msg struct{ value int }
-
-func SetCount__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCount__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -109,10 +79,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCount__inst0Msg:
-		m = m.SetCount__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -125,15 +91,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.count__inst0 = m.count__inst0 + 1
+			m.count = m.count + 1
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -154,7 +115,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		contentPart_0Focused := m.__focusID == 0
@@ -167,7 +128,7 @@ func (m Model) View() tea.View {
 		contentPart_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_0)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := fmt.Sprint(m.count__inst0)
+		contentPart_1Text := fmt.Sprint(m.count)
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -203,27 +164,24 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>inc</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { count__inst0: 0, visible__inst0: true };
+  var state = {
+    count: 0
+  };
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
-    state.count__inst0 = state.count__inst0 + 1;
-    __n1.textContent = String(state.count__inst0);
+    state.count = state.count + 1;
+    text1.textContent = String(state.count);
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.count__inst0);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4f1a25f793f83f8a25955adaa2eaaf89
+pass sha256:52fbc561f763de5b47038ca09dea6b89
 -- run/none/html --
-pass sha256:4604680bf8f52ee07de7fa3cfef290a2
+pass sha256:b210d44998610490748f81d172558cca

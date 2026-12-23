@@ -38,7 +38,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -48,8 +47,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.activity.enableEdgeToEdge
@@ -257,18 +254,18 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-class MainScreenState {
+internal class MainScreenState {
     var wide by mutableStateOf(false)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -288,8 +285,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -300,33 +297,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -336,11 +331,11 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            Text(text = "a title long enough to want clamping at two lines", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default), overflow = TextOverflow.Ellipsis, maxLines = 2)
-            Text(text = "a tag that stays on one line", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default), softWrap = false)
-            Text(text = "written as it is", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default), softWrap = false)
-            Text(text = "held", modifier = modifierOf(Style(whiteSpace = (if (state.wide) SnglWhiteSpace.NOWRAP else SnglWhiteSpace.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle.Default), softWrap = (when ((if (state.wide) SnglWhiteSpace.NOWRAP else SnglWhiteSpace.NORMAL)) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }))
-            Text(text = "plain", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "a title long enough to want clamping at two lines", overflow = TextOverflow.Ellipsis, maxLines = 2)
+            Text(text = "a tag that stays on one line", softWrap = false)
+            Text(text = "written as it is", softWrap = false)
+            Text(text = "held", modifier = modifierOf(Style(whiteSpace = if (state.wide) SnglWhiteSpace.NOWRAP else SnglWhiteSpace.NORMAL), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), softWrap = when (if (state.wide) SnglWhiteSpace.NOWRAP else SnglWhiteSpace.NORMAL) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true })
+            Text(text = "plain")
         }
     }
 }
@@ -349,60 +344,60 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = flexed((if ((s == Style())) Modifier else styleModifier(s, true)), s.flex, share)
+fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = flexed(if (s == Style()) Modifier else styleModifier(s, true), s.flex, share)
 
-fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = (if (((flex == null) || (flex!! <= 0.0))) m else m.then(share(flex!!.toFloat())))
+fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = if (flex == null || flex <= 0.0) m else m.then(share(flex.toFloat()))
 
 fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     var m: androidx.compose.ui.Modifier = Modifier
-    var top: Measurement? = (if ((s.marginTop != null)) s.marginTop else (if ((s.marginY != null)) s.marginY else s.margin))
-    var right: Measurement? = (if ((s.marginRight != null)) s.marginRight else (if ((s.marginX != null)) s.marginX else s.margin))
-    var bottom: Measurement? = (if ((s.marginBottom != null)) s.marginBottom else (if ((s.marginY != null)) s.marginY else s.margin))
-    var left: Measurement? = (if ((s.marginLeft != null)) s.marginLeft else (if ((s.marginX != null)) s.marginX else s.margin))
-    if (((((top != null) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + 0.0).toFloat()))
+    var top: Measurement? = if (s.marginTop != null) s.marginTop else if (s.marginY != null) s.marginY else s.margin
+    var right: Measurement? = if (s.marginRight != null) s.marginRight else if (s.marginX != null) s.marginX else s.margin
+    var bottom: Measurement? = if (s.marginBottom != null) s.marginBottom else if (s.marginY != null) s.marginY else s.margin
+    var left: Measurement? = if (s.marginLeft != null) s.marginLeft else if (s.marginX != null) s.marginX else s.margin
+    if (top != null || right != null || bottom != null || left != null) {
+        m = m.padding(Dp((nonNegative(if (left == null) 0.0 else left!!.px + 16.0 * (left!!.em + left!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (top == null) 0.0 else top!!.px + 16.0 * (top!!.em + top!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (right == null) 0.0 else right!!.px + 16.0 * (right!!.em + right!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (bottom == null) 0.0 else bottom!!.px + 16.0 * (bottom!!.em + bottom!!.rem)) + 0.0).toFloat()))
     }
-    if ((s.zIndex != null)) {
-    	m = m.zIndex(s.zIndex!!.toFloat())
+    if (s.zIndex != null) {
+        m = m.zIndex(s.zIndex!!.toFloat())
     }
-    if (((s.minWidth != null) || (s.maxWidth != null))) {
-    	m = m.widthIn((if ((s.minWidth != null)) Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat()) else Dp.Unspecified), (if ((s.maxWidth != null)) Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat()) else Dp.Unspecified))
+    if (s.minWidth != null || s.maxWidth != null) {
+        m = m.widthIn(if (s.minWidth != null) Dp((s.minWidth!!.px + 16.0 * (s.minWidth!!.em + s.minWidth!!.rem)).toFloat()) else Dp.Unspecified, if (s.maxWidth != null) Dp((s.maxWidth!!.px + 16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem)).toFloat()) else Dp.Unspecified)
     }
-    if ((s.maxHeight != null)) {
-    	m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
+    if (s.maxHeight != null) {
+        m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + 16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem)).toFloat()))
     }
-    if ((s.width != null)) {
-    	m = m.width(Dp((s.width!!.px + (16.0 * (s.width!!.em + s.width!!.rem))).toFloat()))
+    if (s.width != null) {
+        m = m.width(Dp((s.width!!.px + 16.0 * (s.width!!.em + s.width!!.rem)).toFloat()))
     }
-    if ((s.height != null)) {
-    	m = m.height(Dp((s.height!!.px + (16.0 * (s.height!!.em + s.height!!.rem))).toFloat()))
+    if (s.height != null) {
+        m = m.height(Dp((s.height!!.px + 16.0 * (s.height!!.em + s.height!!.rem)).toFloat()))
     }
-    if ((s.opacity != null)) {
-    	m = m.alpha(s.opacity!!.toFloat())
+    if (s.opacity != null) {
+        m = m.alpha(s.opacity!!.toFloat())
     }
-    var shape: androidx.compose.ui.graphics.Shape = (if ((s.borderRadius == null)) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat())))
-    if ((s.borderRadius != null)) {
-    	m = m.clip(shape)
+    val shape: androidx.compose.ui.graphics.Shape = if (s.borderRadius == null) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + 16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem)).toFloat()))
+    if (s.borderRadius != null) {
+        m = m.clip(shape)
     }
     var edge = 0.0
-    if ((s.borderWidth != null)) {
-    	edge = (s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)))
-    	m = m.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), composeOf((if ((s.borderColor != null)) s.borderColor!! else (if ((s.color != null)) s.color!! else Color()))), shape)
+    if (s.borderWidth != null) {
+        edge = s.borderWidth!!.px + 16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)
+        m = m.border(Dp((s.borderWidth!!.px + 16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)).toFloat()), composeOf(if (s.borderColor != null) s.borderColor!! else if (s.color != null) s.color!! else Color()), shape)
     }
-    if ((paints && (s.background != null))) {
-    	m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
+    if (paints && s.background != null) {
+        m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
     }
-    top = (if ((s.paddingTop != null)) s.paddingTop else (if ((s.paddingY != null)) s.paddingY else s.padding))
-    right = (if ((s.paddingRight != null)) s.paddingRight else (if ((s.paddingX != null)) s.paddingX else s.padding))
-    bottom = (if ((s.paddingBottom != null)) s.paddingBottom else (if ((s.paddingY != null)) s.paddingY else s.padding))
-    left = (if ((s.paddingLeft != null)) s.paddingLeft else (if ((s.paddingX != null)) s.paddingX else s.padding))
-    if ((((((edge != 0.0) || (top != null)) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + edge).toFloat()))
+    top = if (s.paddingTop != null) s.paddingTop else if (s.paddingY != null) s.paddingY else s.padding
+    right = if (s.paddingRight != null) s.paddingRight else if (s.paddingX != null) s.paddingX else s.padding
+    bottom = if (s.paddingBottom != null) s.paddingBottom else if (s.paddingY != null) s.paddingY else s.padding
+    left = if (s.paddingLeft != null) s.paddingLeft else if (s.paddingX != null) s.paddingX else s.padding
+    if (edge != 0.0 || top != null || right != null || bottom != null || left != null) {
+        m = m.padding(Dp((nonNegative(if (left == null) 0.0 else left!!.px + 16.0 * (left!!.em + left!!.rem)) + edge).toFloat()), Dp((nonNegative(if (top == null) 0.0 else top!!.px + 16.0 * (top!!.em + top!!.rem)) + edge).toFloat()), Dp((nonNegative(if (right == null) 0.0 else right!!.px + 16.0 * (right!!.em + right!!.rem)) + edge).toFloat()), Dp((nonNegative(if (bottom == null) 0.0 else bottom!!.px + 16.0 * (bottom!!.em + bottom!!.rem)) + edge).toFloat()))
     }
     return m
 }
 
-fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+fun nonNegative(v: Double): Double = if (v < 0.0) 0.0 else v
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexible.kt --
@@ -530,4 +525,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:579f3a2a1b8135897167449146a4d12f
+pass sha256:e1ec1b60ec23431e85c4c6e87b7e1961

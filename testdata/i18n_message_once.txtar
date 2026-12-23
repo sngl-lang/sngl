@@ -93,9 +93,6 @@ func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetLineStyle(style.LineCap, style.LineJoin)
 }
 
-func (m *Model) app1_closed_handler() {
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
@@ -129,7 +126,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetTitle("t")
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.vbox1 = fynelayout.NewVBox()
 	m.title = widget.NewLabel("")
@@ -1164,15 +1160,12 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="$0">
-  </span>
-  <span id="$1">
-  </span>
+  <span id="$0"></span>
+  <span id="$1"></span>
   <button id="$2">
     <span>more</span>
   </button>
-  <canvas id="$4" height="20" width="20">
-  </canvas>
+  <canvas id="$4" height="20" width="20"></canvas>
 </div>
 
 <script>
@@ -1627,7 +1620,9 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { guests: 2, visible: true };
+  var state = {
+    guests: 2
+  };
   var __ctx_locale__inst0 = defaultLocale();
   function _canvasDraw0(ctx) {
     ctx.save();
@@ -1681,8 +1676,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:6764e9b5e161bf9321a6c18147cb9b01
+pass sha256:8b2ecb43e27a486b3115264a8bb6c836
 -- run/kotlin/android --
 pass sha256:54647c3c2a6853b71ecdaa541a50c78d
 -- run/none/html --
-pass sha256:0fa65fdd19c92c9b7e63572c4f64cc95
+pass sha256:0a655c9a978a3814cda84db1b12ff53c

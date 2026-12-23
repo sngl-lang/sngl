@@ -57,18 +57,21 @@ body { font-family: system-ui, sans-serif; }
 
 <img id="$0" src="x.png"/>
 <input id="$1"/>
-<button id="$2">
-</button>
-<div id="$3">
-</div>
+<button id="$2"></button>
+<div id="$3"></div>
 <span data-sngl-slot="0" style="display:contents"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { msg: "", txt: "", hits: 0, rows: ["a"], visible__inst0: true };
+  var state = {
+    msg: "",
+    txt: "",
+    hits: 0,
+    rows: ["a"]
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
       let __id = __x.replaceAll("#", "##");
@@ -82,110 +85,62 @@ body { font-family: system-ui, sans-serif; }
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      __inst1_live_dv.__destroy();
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
     }
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst0_live = new Map([]);
   }
-  function __cf___child0(props) {
+  function __cf_appElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __on0 = props.__on0 ?? (() => {
+    let r = props.r;
+    let elementMouseover = props.elementMouseover ?? (() => {
     });
-    let __prop___p0 = __p0;
-    let __prop___on0 = __on0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let __prop_r = r;
+    let __prop_elementMouseover = elementMouseover;
+    function __set_r(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_r, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n0.textContent = __prop___p0.elem;
+      __prop_r = __v;
+      li1.textContent = __prop_r.elem;
     }
-    function __set___on0(__v) {
-      __prop___on0 = __v;
+    function __set_elementMouseover(__v) {
+      __prop_elementMouseover = __v;
     }
-    let __n0 = document.createElement("li");
-    __n0.textContent = __prop___p0.elem;
-    __n0.addEventListener("mouseover", () => {
-      __prop___on0();
+    let li1 = document.createElement("li");
+    li1.textContent = __prop_r.elem;
+    li1.addEventListener("mouseover", () => {
+      __prop_elementMouseover();
     });
-    __root.appendChild(__n0);
+    __root.appendChild(li1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___on0
+      __set_r,
+      __set_elementMouseover
     };
   }
-  var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
-  var __rendering0 = false;
-  var __renderAgain0 = false;
+  var __inst0_live = new Map([]);
   function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const r of __identified0(state.rows)) {
-            let __n2 = null;
-            let __key2 = String(r.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
-            }
-            if (__inst1_live.has(__key2)) {
-              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n2.__set___on0(() => {
-                state.hits = state.hits + 1;
-              });
-              __n2.__set___p0(r);
-            } else {
-              let __n2__made = __cf___child0({ __p0: r, __on0: () => {
-                state.hits = state.hits + 1;
-              } });
-              __n2 = __n2__made;
-            }
-            __inst1_next.set(__key2, __n2);
-            let __n2__el = __n2.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n2__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
-            }
-            __slot0.push(__n2__el);
-          }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
-            }
-          }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
+    let __inst0_next = new Map([]);
+    let __inst0_seen = new Map([]);
+    for (const r of __identified0(state.rows)) {
+      let __key1 = String(r.id);
+      let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+      __inst0_seen.set(__key1, __key1_n + 1);
+      if (__key1_n > 0) {
+        __key1 = __key1 + "#" + String(__key1_n);
       }
+      let node1 = __cf_appElement({ r, elementMouseover: () => {
+        state.hits = state.hits + 1;
+      } });
+      __inst0_next.set(__key1, node1);
+      let node1__el = node1.__root;
+      parent.appendChild(node1__el);
     }
+    __inst0_live = __inst0_next;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
@@ -210,4 +165,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:a36c92786a66dfb634e2551eed60ce24
+pass sha256:240c76d4eae0e2612e293d9643421337

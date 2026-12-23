@@ -44,8 +44,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	visible__inst0 bool
-	failed__inst1  bool
+	visible bool
+	failed  bool
 
 	width, height int
 }
@@ -53,8 +53,8 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.visible__inst0 = true
-	m.failed__inst1 = false
+	m.visible = true
+	m.failed = false
 	return m
 }
 
@@ -62,36 +62,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
-func (m Model) Failed__inst1() bool {
-	return m.failed__inst1
-}
-
-func (m Model) SetFailed__inst1(v bool) Model {
-	m.failed__inst1 = v
-	return m
-}
-
-type setFailed__inst1Msg struct{ value bool }
-
-func SetFailed__inst1Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setFailed__inst1Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -103,23 +73,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
-	case setFailed__inst1Msg:
-		m = m.SetFailed__inst1(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -127,14 +88,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		content_0Text := "JD"
 		content_0 = tui.Within(lipgloss.NewStyle().Background(lipgloss.Color("#cccccc")).AlignHorizontal(lipgloss.Center).Width(5).Height(2), tui.Avail(m.width), content_0Text).Render(content_0Text)
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
-		if m.failed__inst1 {
+		if m.failed {
 			content_1Text := "AB"
 			content_1 = tui.Within(lipgloss.NewStyle().Background(lipgloss.Color("#cccccc")).AlignHorizontal(lipgloss.Center).Width(5).Height(2), tui.Avail(m.width), content_1Text).Render(content_1Text)
 		} else {
@@ -185,27 +146,27 @@ import (
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
-	failed__inst1  bool
+	visible        bool
+	failed         bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
 	__rendering0   bool
 	__renderAgain0 bool
 
-	__n0      *fynelayout.Toplevel
-	__n4      *fyne.Container
-	__n5      *widget.Label
-	__n5__box *fynelayout.Box
-	__n6      *widget.Label
-	__n6__box *fynelayout.Box
-	__built   bool
+	app1         *fynelayout.Toplevel
+	hbox1        *fyne.Container
+	avatar2      *widget.Label
+	avatar2__box *fynelayout.Box
+	avatar3      *widget.Label
+	avatar3__box *fynelayout.Box
+	__built      bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
-	m.failed__inst1 = false
+	m.visible = true
+	m.failed = false
 	m.__slot0 = nil
 	m.__slot0_at = nil
 	m.__rendering0 = false
@@ -225,153 +186,73 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain0 {
 				m.__renderAgain0 = false
-				for _, __entry := range m.__slot0 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot0
 				m.__slot0 = nil
-				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				__n1 := widget.NewLabel("")
-				__n1__box := fynelayout.NewBox(__n1)
-				__n1.SetText("JD")
-				__n1__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Radius: 20.0, TextAlign: 2})
-				fynelayout.InsertBefore(__parent, m.__slot0_at, __n1__box)
-				m.__slot0 = append(m.__slot0, __n1__box)
-			}
-		}()
-	}
-}
-
-func (m *Model) __renderSlot1(__parent *fyne.Container) {
-	if m.__rendering1 {
-		m.__renderAgain1 = true
-	} else {
-		m.__rendering1 = true
-		m.__renderAgain1 = true
-		func() {
-			defer func() {
-				m.__rendering1 = false
-			}()
-			for m.__renderAgain1 {
-				m.__renderAgain1 = false
-				for _, __entry := range m.__slot1 {
-					fynelayout.Remove(__parent, __entry)
-				}
-				m.__slot1 = nil
-				m.__slot1_at = fynelayout.SlotAnchor(__parent, m.__slot1_at)
-				if m.failed__inst1 {
-					__n3 := widget.NewLabel("")
-					__n3__box := fynelayout.NewBox(__n3)
-					__n3.SetText("AB")
-					__n3__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Radius: 4.0, TextAlign: 2})
-					fynelayout.InsertBefore(__parent, m.__slot1_at, __n3__box)
-					m.__slot1 = append(m.__slot1, __n3__box)
+				if m.failed {
+					avatar1 := widget.NewLabel("")
+					avatar1__box := fynelayout.NewBox(avatar1)
+					avatar1.SetText("AB")
+					avatar1__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Radius: 4.0, TextAlign: 2})
+					m.__slot0 = append(m.__slot0, avatar1__box)
 				} else {
-					__n4 := fynelayout.NewImage()
-					__n4__box := fynelayout.NewBox(__n4)
-					__n4.SetFit("cover")
-					__n4__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Radius: 4.0})
-					__n4.OnTapped = func() {
+					image1 := fynelayout.NewImage()
+					image1__box := fynelayout.NewBox(image1)
+					image1.SetFit("cover")
+					image1__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Radius: 4.0})
+					image1.OnTapped = func() {
 					}
-					__n2.OnLoad = func() {
+					image1.OnLoad = func() {
 					}
-					__n2.OnError = func(m__l0 string) {
-						m.failed__inst1 = true
-						m.__renderSlot0(m.__n4)
+					image1.OnError = func(m__l0 string) {
+						m.failed = true
+						m.__renderSlot0(m.hbox1)
 					}
-					__n3 := fynelayout.NewImageSource()
-					__n3.SetURL("https://example.com/a.png")
-					__n2.Add(__n3)
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__box)
-					m.__slot0 = append(m.__slot0, __n2__box)
+					remote1 := fynelayout.NewImageSource()
+					remote1.SetURL("https://example.com/a.png")
+					image1.Add(remote1)
+					m.__slot0 = append(m.__slot0, image1__box)
 				}
+				m.__slot0_at = fynelayout.Place(__parent, m.__slot0_at, __placed, m.__slot0)
 			}
 		}()
 	}
 }
 
-func (m *Model) __renderSlot2(__parent *fyne.Container) {
-	if m.__rendering2 {
-		m.__renderAgain2 = true
-	} else {
-		m.__rendering2 = true
-		m.__renderAgain2 = true
-		func() {
-			defer func() {
-				m.__rendering2 = false
-			}()
-			for m.__renderAgain2 {
-				m.__renderAgain2 = false
-				for _, __entry := range m.__slot2 {
-					fynelayout.Remove(__parent, __entry)
-				}
-				m.__slot2 = nil
-				m.__slot2_at = fynelayout.SlotAnchor(__parent, m.__slot2_at)
-				__n6 := widget.NewLabel("")
-				__n6__box := fynelayout.NewBox(__n6)
-				__n6.SetText("XY")
-				__n6__box.SetLook(fynelayout.Look{Width: 64.0, Height: 64.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Radius: 32.0, TextAlign: 2})
-				fynelayout.InsertBefore(__parent, m.__slot2_at, __n6__box)
-				m.__slot2 = append(m.__slot2, __n6__box)
-			}
-		}()
-	}
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) avatar2_click_handler() {
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n5_click_handler() {
-}
-
-func (m *Model) __n6_click_handler() {
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
-func (m *Model) Failed__inst1() bool {
-	return m.failed__inst1
-}
-
-func (m *Model) SetFailed__inst1(v bool) {
-	m.failed__inst1 = v
+func (m *Model) avatar3_click_handler() {
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n4 = fynelayout.NewHBox()
-	m.__n5 = widget.NewLabel("")
-	m.__n5__box = fynelayout.NewBox(m.__n5)
-	m.__n5.SetText("JD")
-	m.__n5__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 20.0, TextColor: color.NRGBA{}, TextAlign: 2})
-	m.__n4.Add(m.__n5__box)
-	m.__renderSlot0(m.__n4)
-	m.__n6 = widget.NewLabel("")
-	m.__n6__box = fynelayout.NewBox(m.__n6)
-	m.__n6.SetText("XY")
-	m.__n6__box.SetLook(fynelayout.Look{Width: 64.0, Height: 64.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 32.0, TextColor: color.NRGBA{}, TextAlign: 2})
-	m.__n4.Add(m.__n6__box)
-	m.__n0.Add(m.__n4)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.hbox1 = fynelayout.NewHBox()
+	m.avatar2 = widget.NewLabel("")
+	m.avatar2__box = fynelayout.NewBox(m.avatar2)
+	m.avatar2.SetText("JD")
+	m.avatar2__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Radius: 20.0, TextAlign: 2})
+	m.hbox1.Add(m.avatar2__box)
+	m.__renderSlot0(m.hbox1)
+	m.avatar3 = widget.NewLabel("")
+	m.avatar3__box = fynelayout.NewBox(m.avatar3)
+	m.avatar3.SetText("XY")
+	m.avatar3__box.SetLook(fynelayout.Look{Width: 64.0, Height: 64.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Radius: 32.0, TextAlign: 2})
+	m.hbox1.Add(m.avatar3__box)
+	m.app1.Add(m.hbox1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -393,7 +274,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -416,18 +296,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var failed__inst1 by mutableStateOf(false)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var failed by mutableStateOf(false)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -448,8 +328,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -460,33 +340,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -496,17 +374,17 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
-            Text(text = "JD", modifier = Modifier.width(Dp(40.0f)).height(Dp(40.0f)).clip(RoundedCornerShape(Dp(20.0f))).background(androidx.compose.ui.graphics.Color(red = 204, green = 204, blue = 204, alpha = 255), RoundedCornerShape(Dp(20.0f))), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
-            if (state.failed__inst1) {
-                Text(text = "AB", modifier = Modifier.width(Dp(40.0f)).height(Dp(40.0f)).clip(RoundedCornerShape(Dp(4.0f))).background(androidx.compose.ui.graphics.Color(red = 204, green = 204, blue = 204, alpha = 255), RoundedCornerShape(Dp(4.0f))), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
+            Text(text = "JD", modifier = Modifier.width(Dp(40.0f)).height(Dp(40.0f)).clip(RoundedCornerShape(Dp(20.0f))).background(androidx.compose.ui.graphics.Color(red = 204, green = 204, blue = 204, alpha = 255), RoundedCornerShape(Dp(20.0f))), style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Center)))
+            if (state.failed) {
+                Text(text = "AB", modifier = Modifier.width(Dp(40.0f)).height(Dp(40.0f)).clip(RoundedCornerShape(Dp(4.0f))).background(androidx.compose.ui.graphics.Color(red = 204, green = 204, blue = 204, alpha = 255), RoundedCornerShape(Dp(4.0f))), style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Center)))
             } else {
                 SnglImage(modifier = Modifier.width(Dp(40.0f)).height(Dp(40.0f)).clip(RoundedCornerShape(Dp(4.0f))), fit = "cover", onLoad = {}, onError = { _ ->
-                    state.failed__inst1 = true
+                    state.failed = true
                 }) {
                     SnglRemoteImage(url = "https://example.com/a.png")
                 }
             }
-            Text(text = "XY", modifier = Modifier.width(Dp(64.0f)).height(Dp(64.0f)).clip(RoundedCornerShape(Dp(32.0f))).background(androidx.compose.ui.graphics.Color(red = 204, green = 204, blue = 204, alpha = 255), RoundedCornerShape(Dp(32.0f))), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
+            Text(text = "XY", modifier = Modifier.width(Dp(64.0f)).height(Dp(64.0f)).clip(RoundedCornerShape(Dp(32.0f))).background(androidx.compose.ui.graphics.Color(red = 204, green = 204, blue = 204, alpha = 255), RoundedCornerShape(Dp(32.0f))), style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Center)))
         }
     }
 }
@@ -824,7 +702,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n4" data-sngl-id="__n4" style="display:flex;flex-direction:row">
+<div data-sngl-id="hbox1" style="display:flex;flex-direction:row">
   <span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:20px">JD</span>
   <span data-sngl-slot="0" style="display:contents"></span>
   <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;text-align:center;background-color:#cccccc;border-radius:32px">XY</span>
@@ -841,10 +719,31 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true, failed__inst1: false };
+  var state = {
+    failed: false
+  };
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -854,57 +753,34 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          if (state.failed__inst1) {
-            let __n1 = document.createElement("span");
-            __n1.textContent = "AB";
-            __n1.setAttribute("style", "display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:4px");
-            __n1.addEventListener("click", () => {
+          if (state.failed) {
+            let avatar1 = document.createElement("span");
+            avatar1.textContent = "AB";
+            avatar1.setAttribute("style", "display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:4px");
+            avatar1.addEventListener("click", () => {
             });
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n1, __place0_i_ref0);
-            }
-            __slot0.push(__n1);
+            __slot0.push(avatar1);
           } else {
-            let __n2 = document.createElement("span");
-            __n2.setAttribute("class", "sngl-image sngl-image-cover");
-            __n2.setAttribute("role", "img");
-            __n2.setAttribute("aria-label", "");
-            __n2.setAttribute("style", "display:inline-block;width:40px;height:40px;border-radius:4px");
-            __n2.addEventListener("click", () => {
+            let image1 = document.createElement("span");
+            image1.setAttribute("class", "sngl-image sngl-image-cover");
+            image1.setAttribute("role", "img");
+            image1.setAttribute("aria-label", "");
+            image1.setAttribute("style", "display:inline-block;width:40px;height:40px;border-radius:4px");
+            image1.addEventListener("click", () => {
             });
-            __n2.addEventListener("error", (e) => {
-              state.failed__inst1 = true;
+            image1.addEventListener("error", (e) => {
+              state.failed = true;
               __renderSlot0(__slotAnchor_0);
             });
-            let __n3 = document.createElement("img");
-            __n3.setAttribute("alt", "");
-            __n3.src = "https://example.com/a.png";
-            __n2.appendChild(__n3);
-            let __place0_i_ref1 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref1 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref1 === __n2) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n2, __place0_i_ref1);
-            }
-            __slot0.push(__n2);
+            let remote1 = document.createElement("img");
+            remote1.setAttribute("alt", "");
+            remote1.src = "https://example.com/a.png";
+            image1.appendChild(remote1);
+            __slot0.push(image1);
           }
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -917,10 +793,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cd9440b5158d7bec2aeee86e97f82d93
+pass sha256:37c3173db6d8e4b8bc3dd665c58b3322
 -- run/go/fyne --
-pass sha256:8fd6b7d4bb7133aab236a3a85924f331
+pass sha256:e7d06c5e793ec58cb0625ea2081d3dad
 -- run/kotlin/android --
-pass sha256:dc8cc5685f07c750a592e8345cd91501
+pass sha256:ccf8a7cc6f03d53df412cd1c055e718e
 -- run/none/html --
-pass sha256:7c1ee6f97a02c66302cf3235cfd93b3b
+pass sha256:5e33e1cc0ad09d60e2efd37bb450ccb5

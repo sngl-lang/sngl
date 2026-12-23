@@ -90,7 +90,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/bubbletea/go/app.sngl/Greeter/1 --
-sha256:529a274b5c7bc4b9ad7b031b0c773b2e
+sha256:475dc6cbaf138d55e8b4fbb6f7e386d8
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:529a274b5c7bc4b9ad7b031b0c773b2e
   ]
 }
 -- testrun/gtk4/c/app.sngl/Greeter/1 --
-sha256:f642faa110b15853c2ec27ed7c84310c
+sha256:b9a1fb2396d1780d260a8134f8b76306
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:f642faa110b15853c2ec27ed7c84310c
   ]
 }
 -- testrun/html/none/app.sngl/Greeter/1 --
-sha256:c73cf209e52f1910488e29af90694620
+sha256:3810c619a36d3d40cec315bd159a7060
 {
   "results": [
     {
@@ -156,7 +156,7 @@ sha256:c73cf209e52f1910488e29af90694620
   ]
 }
 -- testrun/win32/c/app.sngl/Greeter/1 --
-sha256:7c1e2d1455e561d0ca3e31ba5bbea412
+sha256:26e89f4efdb16b01ef167968a7ec56c9
 {
   "results": [
     {

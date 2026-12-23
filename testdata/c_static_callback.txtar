@@ -225,100 +225,22 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Mode(of int) int {
+func modeFunc(of int) int {
 	return of + 2
 }
 
-func Measure(forSize int) Size {
+func measureFunc(forSize int) Size {
 	return Size{Minimum: forSize, Natural: forSize * 2}
 }
 
-func Hear(name string, loud bool) int {
-	var __lt0 int
+func hearFunc(name string, loud bool) int {
 	if loud {
-		__lt0 = utf8.RuneCountInString(name) * 10
-	} else {
-		__lt0 = utf8.RuneCountInString(name)
+		return utf8.RuneCountInString(name) * 10
 	}
-	return __lt0
+	return utf8.RuneCountInString(name)
 }
 
-func Ignore() {
-}
-
-func (m Model) Laid() int {
-	return m.laid
-}
-
-func (m Model) SetLaid(v int) Model {
-	m.laid = v
-	return m
-}
-
-type setLaidMsg struct{ value int }
-
-func SetLaidCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setLaidMsg{value: v} }
-}
-
-func (m Model) Heard() int {
-	return m.heard
-}
-
-func (m Model) SetHeard(v int) Model {
-	m.heard = v
-	return m
-}
-
-type setHeardMsg struct{ value int }
-
-func SetHeardCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setHeardMsg{value: v} }
-}
-
-func (m Model) Sum() int {
-	return m.sum
-}
-
-func (m Model) SetSum(v int) Model {
-	m.sum = v
-	return m
-}
-
-type setSumMsg struct{ value int }
-
-func SetSumCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setSumMsg{value: v} }
-}
-
-func (m Model) Ran() int {
-	return m.ran
-}
-
-func (m Model) SetRan(v int) Model {
-	m.ran = v
-	return m
-}
-
-type setRanMsg struct{ value int }
-
-func SetRanCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setRanMsg{value: v} }
-}
-
-func (m Model) Nulled() int {
-	return m.nulled
-}
-
-func (m Model) SetNulled(v int) Model {
-	m.nulled = v
-	return m
-}
-
-type setNulledMsg struct{ value int }
-
-func SetNulledCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNulledMsg{value: v} }
+func ignore() {
 }
 
 func (m Model) Init() tea.Cmd {
@@ -330,16 +252,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setLaidMsg:
-		m = m.SetLaid(msg.value)
-	case setHeardMsg:
-		m = m.SetHeard(msg.value)
-	case setSumMsg:
-		m = m.SetSum(msg.value)
-	case setRanMsg:
-		m = m.SetRan(msg.value)
-	case setNulledMsg:
-		m = m.SetNulled(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -354,10 +266,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
 			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.laid = int(C.sngl_layout(func() *[0]byte { snglStatic_ModeFn = Mode; return snglStatic_ModePtr() }(), func() *[0]byte { snglStatic_MeasureFn = Measure; return snglStatic_MeasurePtr() }()))
-			m.heard = int(C.sngl_greet(func() *[0]byte { snglStatic_HearFn = Hear; return snglStatic_HearPtr() }()))
+			m.laid = int(C.sngl_layout(func() *[0]byte { snglStatic_ModeFn = modeFunc; return snglStatic_ModePtr() }(), func() *[0]byte { snglStatic_MeasureFn = measureFunc; return snglStatic_MeasurePtr() }()))
+			m.heard = int(C.sngl_greet(func() *[0]byte { snglStatic_HearFn = hearFunc; return snglStatic_HearPtr() }()))
 			m.sum = int(C.snglV_sum3(C.int(3), C.int(1), C.int(2), C.int(3)))
-			m.ran = int(C.sngl_then(func() *[0]byte { snglStatic_IgnoreFn = Ignore; return snglStatic_IgnorePtr() }()))
+			m.ran = int(C.sngl_then(func() *[0]byte { snglStatic_IgnoreFn = ignore; return snglStatic_IgnorePtr() }()))
 			m.nulled = int(C.sngl_maybe(nil))
 		}
 	}
@@ -522,4 +434,4 @@ static inline int snglV_sum3(int a0, int a1, int a2, int a3) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:8a83c6128a6171cb7b6b4626ce38acb2
+pass sha256:28ed72d90d651c9e4ae175eb68bf30fd

@@ -86,7 +86,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -101,9 +100,7 @@ import androidx.compose.ui.Alignment as Alignment_2
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle as TextStyle_2
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.window.Dialog as Dialog_2
 import androidx.compose.material3.Surface
@@ -126,26 +123,21 @@ data class TextStyle(
     var size: Int = 0
 )
 
-data class __anon_id_elem_c6a818(
-    var id: String = "",
-    var elem: String = ""
-)
-
-class MainScreenState {
+internal class MainScreenState {
     var checked by mutableStateOf(false)
     var shown by mutableStateOf(false)
     var a by mutableStateOf(Alignment(x = 1))
     var t by mutableStateOf(TextStyle(size = 2))
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -165,8 +157,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -177,33 +169,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -214,27 +204,25 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         SnglScroll(modifier = Modifier_2.safeDrawingPadding(), direction = "vertical", onReachEnd = {}) {
             Column(modifier = Modifier_2.then(Modifier_2.fillMaxSize())) {
-                Row(modifier = Modifier_2, verticalAlignment = Alignment_2.CenterVertically) {
+                Row(verticalAlignment = Alignment_2.CenterVertically) {
                     Checkbox(checked = state.checked, onCheckedChange = { on ->
                         state.checked = on
                     })
-                    Text(text = "check", modifier = Modifier_2)
+                    Text(text = "check")
                 }
-                SnglLink(text = "docs", href = "https://example.com", enabled = true, style = LocalTextStyle.current.merge(TextStyle_2.Default), color = MaterialTheme.colorScheme.primary, modifier = Modifier_2, onClick = {})
-                Text(text = ((state.a.x.toString() + " ") + state.t.size.toString()), modifier = Modifier_2, style = LocalTextStyle.current.merge(TextStyle_2.Default))
-                for (l in listOf(__anon_id_elem_c6a818(id = "a", elem = "a"), __anon_id_elem_c6a818(id = "b", elem = "b"))) {
-                    key(l.id) {
-                        Dialog(__ctx_flexShare = { w: Float -> Modifier_2.weight(w).fillMaxWidth().snglFlexed() }, content = {
-                            Modifier(label = l.elem, __ctx_flexShare = { w: Float -> Modifier_2.fillMaxSize() })
-                        })
-                    }
+                SnglLink(text = "docs", href = "https://example.com", enabled = true, style = LocalTextStyle.current, color = MaterialTheme.colorScheme.primary, onClick = {})
+                Text(text = state.a.x.toString() + " " + state.t.size.toString())
+                for (l in listOf("a", "b")) {
+                    Dialog(__ctx_flexShare = { w: Float -> Modifier_2.weight(w).fillMaxWidth().snglFlexed() }, content = {
+                        Modifier(label = l, __ctx_flexShare = { w: Float -> Modifier_2.fillMaxSize() })
+                    })
                 }
                 if (state.shown) {
                     Dialog_2(onDismissRequest = {}) {
                         Surface(shape = MaterialTheme.shapes.medium) {
                             Column(modifier = Modifier_2.padding(Dp(16.0f), Dp(16.0f), Dp(16.0f), Dp(16.0f))) {
-                                Text(text = "m", modifier = Modifier_2)
-                                Text(text = "inside", modifier = Modifier_2, style = LocalTextStyle.current.merge(TextStyle_2.Default))
+                                Text(text = "m")
+                                Text(text = "inside")
                             }
                         }
                     }
@@ -249,9 +237,9 @@ fun Modifier(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui
     var taps by remember { mutableStateOf(0) }
 
     Button(onClick = {
-        taps = (taps + 1)
-    }, modifier = Modifier_2, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-        Text(text = ((label + " ") + taps.toString()), modifier = Modifier_2)
+        taps = taps + 1
+    }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+        Text(text = label + " " + taps.toString())
     }
 }
 
@@ -260,8 +248,8 @@ fun Dialog(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexSh
     var open by remember { mutableStateOf(true) }
 
     if (open) {
-        Card(modifier = Modifier_2) {
-            Column(modifier = Modifier_2) {
+        Card() {
+            Column() {
                 content?.invoke(this)
             }
         }
@@ -435,7 +423,7 @@ import androidx.compose.ui.text.TextStyle
 // onClick, by the system's handler for it (a web address opens the browser).
 // A press while disabled does nothing.
 @Composable
-fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, color: Color, modifier: Modifier, onClick: () -> Unit) {
+fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val uris = LocalUriHandler.current
     Text(
         text = text,
@@ -478,7 +466,7 @@ import androidx.compose.ui.layout.onSizeChanged
 // the scroll, where it is the whole of it rather than the viewport.
 @Composable
 fun SnglScroll(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     direction: String = "vertical",
     onReachEnd: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -501,4 +489,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:85713bde2054a6ae197df92efc9c7a14
+pass sha256:e154bbee586e338040c27ffd83c1933e

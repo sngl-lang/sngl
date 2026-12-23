@@ -103,7 +103,7 @@ ui.app {
     many()
 }
 -- testrun/android/kotlin/app.sngl/many/1 --
-sha256:577c6e012fcce17ab6d473d3583eaafc
+sha256:ff859cd9613f378a20159d19cb8f9238
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:577c6e012fcce17ab6d473d3583eaafc
   ]
 }
 -- testrun/android/kotlin/app.sngl/one/1 --
-sha256:0fca1eb8582e9251db2dcc69937257d3
+sha256:87668bc4d9366c4817959eb2b9e6db82
 {
   "results": [
     {
@@ -123,7 +123,7 @@ sha256:0fca1eb8582e9251db2dcc69937257d3
   ]
 }
 -- testrun/bubbletea/go/app.sngl/many/1 --
-sha256:c3017dd23bcb61e0db40631851dc7ae9
+sha256:d019841ec27619c00c0d1880ca54122b
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:c3017dd23bcb61e0db40631851dc7ae9
   ]
 }
 -- testrun/bubbletea/go/app.sngl/one/1 --
-sha256:2dd26f15da282e11d89cb40682e30ec5
+sha256:05bfd2b5443d63cd5130b325aadd993e
 {
   "results": [
     {
@@ -143,7 +143,7 @@ sha256:2dd26f15da282e11d89cb40682e30ec5
   ]
 }
 -- testrun/fyne/go/app.sngl/many/1 --
-sha256:2be6e471ee0cc83e647d1cb695d25e86
+sha256:6f5a5323f966cb012aaf1100fd735b96
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:2be6e471ee0cc83e647d1cb695d25e86
   ]
 }
 -- testrun/fyne/go/app.sngl/one/1 --
-sha256:611de807cf001cc6db3d73b79b5fa070
+sha256:5b9d5b5f525fdf96afd93e28c8bcd542
 {
   "results": [
     {
@@ -163,7 +163,7 @@ sha256:611de807cf001cc6db3d73b79b5fa070
   ]
 }
 -- testrun/gtk4/go/app.sngl/many/1 --
-sha256:bb727670fab7ead51cda36b997a9167b
+sha256:d81f9ad07ffbe019756a5189c3e21d66
 {
   "results": [
     {
@@ -173,7 +173,7 @@ sha256:bb727670fab7ead51cda36b997a9167b
   ]
 }
 -- testrun/gtk4/go/app.sngl/one/1 --
-sha256:173df932534083f4a808ada14b34f7d0
+sha256:9f7bf2d5ac65205e1d77f71ffd5106a2
 {
   "results": [
     {
@@ -183,7 +183,7 @@ sha256:173df932534083f4a808ada14b34f7d0
   ]
 }
 -- testrun/html/none/app.sngl/many/1 --
-sha256:1822d88f104fdfa8702fd075e8561973
+sha256:3a044d8e73d1305b0bef6fa5de7130da
 {
   "results": [
     {
@@ -193,7 +193,7 @@ sha256:1822d88f104fdfa8702fd075e8561973
   ]
 }
 -- testrun/html/none/app.sngl/one/1 --
-sha256:94f48335b0be88cbb72e309bb9fa52b6
+sha256:77a4c4ac2c9ae303f3f09112fe3075b1
 {
   "results": [
     {

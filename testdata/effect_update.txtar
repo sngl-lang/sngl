@@ -192,7 +192,7 @@ func (m *Model) __effect1_update() {
 func (m *Model) __effect1_down() {
 	m.__effect1_desired = []int{}
 	m.__effect1_desired = append(m.__effect1_desired, m.n)
-	for __effect1_i, _ := range m.__effect1_live {
+	for __effect1_i := range m.__effect1_live {
 		__effect1_j := len(m.__effect1_live) - 1 - __effect1_i
 		if __effect1_j >= len(m.__effect1_desired) {
 			m.__effect1_key = m.__effect1_live[__effect1_j]
@@ -218,7 +218,7 @@ func (m *Model) __effect1_up() {
 }
 
 func (m *Model) __effect1_teardown() {
-	for __effect1_ti, _ := range m.__effect1_live {
+	for __effect1_ti := range m.__effect1_live {
 		m.__effect1_key = m.__effect1_live[len(m.__effect1_live)-1-__effect1_ti]
 		m.__effect1_unmount()
 	}
@@ -484,7 +484,7 @@ func (m *Model) __effect1_update() {
 func (m *Model) __effect1_down() {
 	m.__effect1_desired = []int{}
 	m.__effect1_desired = append(m.__effect1_desired, m.n)
-	for __effect1_i, _ := range m.__effect1_live {
+	for __effect1_i := range m.__effect1_live {
 		__effect1_j := len(m.__effect1_live) - 1 - __effect1_i
 		if __effect1_j >= len(m.__effect1_desired) {
 			m.__effect1_key = m.__effect1_live[__effect1_j]
@@ -510,7 +510,7 @@ func (m *Model) __effect1_up() {
 }
 
 func (m *Model) __effect1_teardown() {
-	for __effect1_ti, _ := range m.__effect1_live {
+	for __effect1_ti := range m.__effect1_live {
 		m.__effect1_key = m.__effect1_live[len(m.__effect1_live)-1-__effect1_ti]
 		m.__effect1_unmount()
 	}
@@ -819,18 +819,21 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>add</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1">0</span>
 <button id="$1">
   <span>bump</span>
 </button>
-<span data-sngl-id="text2">
-</span>
+<span data-sngl-id="text2"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { todos: [], saved: 0, n: 0, log: [], visible: true };
+  var state = {
+    todos: [],
+    saved: 0,
+    n: 0,
+    log: []
+  };
   function addTwo() {
     state.todos.push({ title: "a" });
     __effect0_dirty = true;
@@ -870,7 +873,7 @@ body { font-family: system-ui, sans-serif; }
   function __effect1_down() {
     __effect1_desired = [];
     __effect1_desired.push(state.n);
-    for (const [__effect1_i, _] of __effect1_live.entries()) {
+    for (const __effect1_i of __effect1_live.keys()) {
       let __effect1_j = __effect1_live.length - 1 - __effect1_i;
       if (__effect1_j >= __effect1_desired.length) {
         __effect1_key = __effect1_live[__effect1_j];
@@ -894,7 +897,7 @@ body { font-family: system-ui, sans-serif; }
     __effect1_live = __effect1_desired;
   }
   function __effect1_teardown() {
-    for (const [__effect1_ti, _] of __effect1_live.entries()) {
+    for (const __effect1_ti of __effect1_live.keys()) {
       __effect1_key = __effect1_live[__effect1_live.length - 1 - __effect1_ti];
       __effect1_unmount();
     }
@@ -944,21 +947,16 @@ body { font-family: system-ui, sans-serif; }
     __effect1_dirty = true;
     __effects0_settle();
   });
-  function __sngl_init() {
-    text1.textContent = String(state.saved);
-    text2.textContent = state.log.join(",");
-  }
-  __sngl_init();
   __effects0_settle();
   window.addEventListener("pagehide", __snglTeardown);
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:5c63a25c19d89abf96c2c4d5b09dfecf
+pass sha256:c8a99ded736cbc48b8f4fb7f3a2a59d3
 -- run/go/fyne --
-pass sha256:cd5b19f5660ad3342a441e7014c44484
+pass sha256:dd3b91623bf58455189b0a77080b3039
 -- run/kotlin/android --
 pass sha256:96963535e5940976fd25ed53eee1fd01
 -- run/none/html --
-pass sha256:cd7bdfd81700303e684320035e82a284
+pass sha256:6efe6c095044927bfd78d8ba86b77a12

@@ -36,28 +36,26 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>sum</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { scores__inst0: null, total__inst0: 0, visible__inst0: true };
-  state.scores__inst0 = /* @__PURE__ */ new Map([["alice", 10], ["bob", 20]]);
+  var state = {
+    scores: null,
+    total: 0
+  };
+  state.scores = new Map([["alice", 10], ["bob", 20]]);
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
-    for (const [k, v] of state.scores__inst0.entries()) {
-      state.total__inst0 = state.total__inst0 + v;
-      __n1.textContent = String(state.total__inst0);
+    for (const [k, v] of state.scores.entries()) {
+      state.total = state.total + v;
+      text1.textContent = String(state.total);
     }
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.total__inst0);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:96a41969b7d0b55741da0d7b01b7643a
+pass sha256:8279218f4eeb5d794b8aa30a8f9fcb4c

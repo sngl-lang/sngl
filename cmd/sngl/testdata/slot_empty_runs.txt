@@ -151,7 +151,7 @@ app {
     main
 }
 -- testrun/android/kotlin/entry.sngl/main/1 --
-sha256:336b4cacb554ce10c0fbff47a4995fa7
+sha256:8f46d5fd5255e4275a51a18da224654a
 {
   "results": [
     {
@@ -161,7 +161,7 @@ sha256:336b4cacb554ce10c0fbff47a4995fa7
   ]
 }
 -- testrun/android/kotlin/fallback.sngl/main/1 --
-sha256:fc50c6cc0d75177d178c908145aade10
+sha256:8779b26ab2c2ccc576893adf08dbb785
 {
   "results": [
     {
@@ -171,7 +171,7 @@ sha256:fc50c6cc0d75177d178c908145aade10
   ]
 }
 -- testrun/bubbletea/go/entry.sngl/main/1 --
-sha256:c15938fe78ef1d46721a69e8b3ff2477
+sha256:da3c1c1a5b10a90e12c097d0e97e1b9c
 {
   "results": [
     {
@@ -181,7 +181,7 @@ sha256:c15938fe78ef1d46721a69e8b3ff2477
   ]
 }
 -- testrun/bubbletea/go/fallback.sngl/main/1 --
-sha256:40532795abfadbeed49ec998ce15fc53
+sha256:8d49e9d40fd3dfc1256b820498b9d848
 {
   "results": [
     {
@@ -191,7 +191,7 @@ sha256:40532795abfadbeed49ec998ce15fc53
   ]
 }
 -- testrun/fyne/go/entry.sngl/main/1 --
-sha256:0b671f3e60d207b7c10856053b1eaf54
+sha256:5ea55d5d4905075c3af30131f7ddae0d
 {
   "results": [
     {
@@ -201,7 +201,7 @@ sha256:0b671f3e60d207b7c10856053b1eaf54
   ]
 }
 -- testrun/fyne/go/fallback.sngl/main/1 --
-sha256:22a336da0b761b31f2938b3a637c3b56
+sha256:e784e3d48579948a57b05f84bff42b82
 {
   "results": [
     {
@@ -211,7 +211,7 @@ sha256:22a336da0b761b31f2938b3a637c3b56
   ]
 }
 -- testrun/gtk4/go/entry.sngl/main/1 --
-sha256:85abff9207b2acd26dcce82297616015
+sha256:c94fc6542769df70b84f26421a082da7
 {
   "results": [
     {
@@ -221,7 +221,7 @@ sha256:85abff9207b2acd26dcce82297616015
   ]
 }
 -- testrun/gtk4/go/fallback.sngl/main/1 --
-sha256:780425548bf03d62f873e762690dc909
+sha256:80cc437bb88ae156cb752991fed5c46d
 {
   "results": [
     {
@@ -231,7 +231,7 @@ sha256:780425548bf03d62f873e762690dc909
   ]
 }
 -- testrun/html/none/entry.sngl/main/1 --
-sha256:e4152cb2b7c275b4e7ff0129eeb94ad4
+sha256:c4cb1e0ca4567912f4595b8173b51f23
 {
   "results": [
     {
@@ -241,7 +241,7 @@ sha256:e4152cb2b7c275b4e7ff0129eeb94ad4
   ]
 }
 -- testrun/html/none/fallback.sngl/main/1 --
-sha256:35c9a568f8ce680ebdcc1a14c9fc950a
+sha256:529cfaeea52549a1612a052f04bd1c5b
 {
   "results": [
     {

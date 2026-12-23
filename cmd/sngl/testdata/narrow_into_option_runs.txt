@@ -52,7 +52,7 @@ func testAComponentOptionTakesTheProduct(t test.Test, c main) {
     t.assert(c.total == 21)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:b38706a9de531fa1900b3d5faff05075
+sha256:0e502e31a7ee1c0956a73dcb64cb1519
 {
   "results": [
     {
@@ -66,7 +66,7 @@ sha256:b38706a9de531fa1900b3d5faff05075
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:394a31bde1a3e70b762d45a95b5aab0a
+sha256:01bd82a37489ffdbd849b6a1383289f5
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:394a31bde1a3e70b762d45a95b5aab0a
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:b59d9913b8b77390a55701d52fecd042
+sha256:cd6f515c4d794b8bee3a2241538b1d8d
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:b59d9913b8b77390a55701d52fecd042
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:f661903e40fff49e479124088415d0f7
+sha256:d7d1355f14183de2c6f1e4eff5f00403
 {
   "results": [
     {
@@ -108,7 +108,7 @@ sha256:f661903e40fff49e479124088415d0f7
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:15a587f83b86be4d2529c261b69a0937
+sha256:16e73e614f5f58a07ee3d29b2878d19c
 {
   "results": [
     {

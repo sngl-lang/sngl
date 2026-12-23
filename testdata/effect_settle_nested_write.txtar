@@ -65,8 +65,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span data-sngl-id="text1">
-  </span>
+  <span data-sngl-id="text1">3 s</span>
   <button id="$1">
     <span>start</span>
   </button>
@@ -75,7 +74,11 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { seconds: 3, running: false, handle: 0, visible: true };
+  var state = {
+    seconds: 3,
+    running: false,
+    handle: 0
+  };
   function __effect0_mount() {
     state.handle = setInterval(() => {
       state.seconds -= 1;
@@ -137,21 +140,16 @@ body { font-family: system-ui, sans-serif; }
     }
   }
   var $1 = document.getElementById("$1");
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
     if (state.seconds > 0) {
       state.running = !state.running;
     }
     __effects0_settle();
   });
-  function __sngl_init() {
-    text1.textContent = String(state.seconds) + " s";
-  }
-  __sngl_init();
   __effects0_settle();
   window.addEventListener("pagehide", __snglTeardown);
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:09810530369a468a6a3b5b28ef19231a
+pass sha256:5a49fe1fee3cee5d86c52c6fdac016d4

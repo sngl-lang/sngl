@@ -73,7 +73,9 @@ dialog { margin: auto; padding: 1em; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible: true, visible__inst1: true };
+  var state = {
+    visible__inst1: true
+  };
   var $0 = document.getElementById("$0");
   var $2 = document.getElementById("$2");
   $2.addEventListener("click", function() {
@@ -103,4 +105,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:f838beda3c79bb78ec8bd00de7cb239c
+pass sha256:6048dd738300adb559c56675dc829beb

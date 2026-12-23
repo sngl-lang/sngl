@@ -105,7 +105,7 @@ func testAWriteOutsideAsksTheQueryAgain(t test.Test, c app) {
     t.assert(asked.format(",") == "0,0,0,1,1,1")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:30980204e81e8e5157fcb9889f7018e8
+sha256:b3011d50ad26f47bb82f312b64258441
 {
   "results": [
     {
@@ -123,7 +123,7 @@ sha256:30980204e81e8e5157fcb9889f7018e8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:3f85fe67185d40d305e20e53ae5d87a3
+sha256:a111e179c6ffb2194a7eb7a3b0e4d538
 {
   "results": [
     {
@@ -141,7 +141,7 @@ sha256:3f85fe67185d40d305e20e53ae5d87a3
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:27589ab4c4aea638b07b33c71d8a3054
+sha256:2501b611468f0c325a7b3218e6d328ba
 {
   "results": [
     {
@@ -159,7 +159,7 @@ sha256:27589ab4c4aea638b07b33c71d8a3054
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:05d1e9d1b28ffd6ea8b2e7446b84d6f3
+sha256:1aeb31053f800396337fafab8f9e8076
 {
   "results": [
     {
@@ -177,7 +177,7 @@ sha256:05d1e9d1b28ffd6ea8b2e7446b84d6f3
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:9240a352687d88162e14d983db1126a4
+sha256:49130a0bcdd2615f3bfa06ca655f472e
 {
   "results": [
     {

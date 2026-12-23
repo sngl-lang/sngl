@@ -48,19 +48,22 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<details id="__n2" data-sngl-id="__n2">
-  <input id="__n3" data-sngl-id="__n3"/>
+<details data-sngl-id="details1">
+  <input data-sngl-id="input1"/>
 </details>
-<my-widget role="main">
-</my-widget>
+<my-widget role="main"></my-widget>
 <span data-sngl-slot="0" style="display:contents"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { shown: false, locked: true, rows: ["a"], visible__inst0: true };
+  var state = {
+    shown: false,
+    locked: true,
+    rows: ["a"]
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
       let __id = __x.replaceAll("#", "##");
@@ -74,115 +77,69 @@ body { font-family: system-ui, sans-serif; }
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      __inst1_live_dv.__destroy();
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
     }
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst0_live = new Map([]);
   }
-  function __cf___child0(props) {
+  function __cf_appElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let r = props.r;
+    let shown = props.shown;
+    let __prop_r = r;
+    let __prop_shown = shown;
+    function __set_r(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_r, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n0.textContent = __prop___p0.elem;
+      __prop_r = __v;
+      li1.textContent = __prop_r.elem;
     }
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    function __set_shown(__v) {
+      if (__prop_shown === __v) {
         return;
       }
-      __prop___p1 = __v;
-      __n0.hidden = __prop___p1;
+      __prop_shown = __v;
+      li1.hidden = __prop_shown;
     }
-    let __n0 = document.createElement("li");
-    __n0.textContent = __prop___p0.elem;
-    __n0.hidden = __prop___p1;
-    __root.appendChild(__n0);
+    let li1 = document.createElement("li");
+    li1.textContent = __prop_r.elem;
+    li1.hidden = __prop_shown;
+    __root.appendChild(li1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1
+      __set_r,
+      __set_shown
     };
   }
-  var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
-  var __rendering0 = false;
-  var __renderAgain0 = false;
+  var __inst0_live = new Map([]);
   function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const r of __identified0(state.rows)) {
-            let __n4 = null;
-            let __key2 = String(r.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
-            }
-            if (__inst1_live.has(__key2)) {
-              __n4 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n4.__set___p0(r);
-              __n4.__set___p1(state.shown);
-            } else {
-              let __n4__made = __cf___child0({ __p0: r, __p1: state.shown });
-              __n4 = __n4__made;
-            }
-            __inst1_next.set(__key2, __n4);
-            let __n4__el = __n4.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n4__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n4__el, __place0_i_ref0);
-            }
-            __slot0.push(__n4__el);
-          }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
-            }
-          }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
+    let __inst0_next = new Map([]);
+    let __inst0_seen = new Map([]);
+    for (const r of __identified0(state.rows)) {
+      let __key1 = String(r.id);
+      let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+      __inst0_seen.set(__key1, __key1_n + 1);
+      if (__key1_n > 0) {
+        __key1 = __key1 + "#" + String(__key1_n);
       }
+      let node1 = __cf_appElement({ r, shown: state.shown });
+      __inst0_next.set(__key1, node1);
+      let node1__el = node1.__root;
+      parent.appendChild(node1__el);
     }
+    __inst0_live = __inst0_next;
   }
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
+  var details1 = document.querySelector('[data-sngl-id="details1"]');
+  var input1 = document.querySelector('[data-sngl-id="input1"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   function __sngl_init() {
-    __n3.readOnly = state.locked;
-    __n2.open = state.shown;
+    input1.readOnly = state.locked;
+    details1.open = state.shown;
   }
   __sngl_init();
   window.addEventListener("pagehide", __snglTeardown);
@@ -190,4 +147,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:51491522bb6dad5083c76be0a4559bf5
+pass sha256:2cbc51a5b047773698eb5b592140ddee

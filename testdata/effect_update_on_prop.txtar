@@ -57,14 +57,10 @@ type ErrorEvent struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	shown          bool
-	n              int
-	visible        bool
-	__slot0        []fyne.CanvasObject
-	__slot0_at     fyne.CanvasObject
-	__inst0_live   []*ChildInstance
-	__rendering0   bool
-	__renderAgain0 bool
+	shown        bool
+	n            int
+	visible      bool
+	__inst0_live []*ChildInstance
 
 	app1    *fynelayout.Toplevel
 	button1 *fynelayout.Button
@@ -77,62 +73,23 @@ func New() *Model {
 	m.shown = true
 	m.n = 1
 	m.visible = true
-	m.__slot0 = nil
-	m.__slot0_at = nil
 	m.__inst0_live = []*ChildInstance{}
-	m.__rendering0 = false
-	m.__renderAgain0 = false
 	return m
 }
 
 func (m *Model) __renderSlot0(__parent *fyne.Container) {
-	if m.__rendering0 {
-		m.__renderAgain0 = true
-	} else {
-		m.__rendering0 = true
-		m.__renderAgain0 = true
-		func() {
-			defer func() {
-				m.__rendering0 = false
-			}()
-			for m.__renderAgain0 {
-				m.__renderAgain0 = false
-				for _, __entry := range m.__slot0 {
-					fynelayout.Remove(__parent, __entry)
-				}
-				m.__slot0 = nil
-				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				__inst0_next := []*ChildInstance{}
-				__inst0_i := 0
-				if m.shown {
-					var child1 *ChildInstance
-					if len(m.__inst0_live) > __inst0_i {
-						child1 = m.__inst0_live[__inst0_i]
-						child1.SetN(m.n)
-					} else {
-						child1__made := newChildInstance(m, m.n)
-						child1 = child1__made
-					}
-					__inst0_next = append(__inst0_next, child1)
-					__inst0_i = __inst0_i + 1
-					child1__el := child1.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, child1__el)
-					m.__slot0 = append(m.__slot0, child1__el)
-				}
-				for __inst0_i_d, _ := range m.__inst0_live {
-					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
-					if __inst0_i_j >= __inst0_i {
-						m.__inst0_live[__inst0_i_j].Destroy()
-					}
-				}
-				m.__inst0_live = __inst0_next
-			}
-		}()
+	__inst0_next := []*ChildInstance{}
+	if m.shown {
+		child1 := newChildInstance(m, m.n)
+		__inst0_next = append(__inst0_next, child1)
+		child1__el := child1.Root
+		__parent.Add(child1__el)
 	}
+	m.__inst0_live = __inst0_next
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst0_live_di, _ := range m.__inst0_live {
+	for __inst0_live_di := range m.__inst0_live {
 		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
 		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
@@ -146,8 +103,8 @@ func (m *Model) app1_visible_handler(__visible bool) {
 
 func (m *Model) button1_click_handler() {
 	m.n++
-	for __inst0_live_ui, _ := range m.__inst0_live {
-		m.__inst0_live[__inst0_live_ui].SetN(m.n)
+	for _, __inst0_live_uv := range m.__inst0_live {
+		__inst0_live_uv.SetN(m.n)
 	}
 }
 
@@ -441,13 +398,16 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { shown: true, n: 1, visible: true };
+  var state = {
+    shown: true,
+    n: 1
+  };
   function __snglTeardown() {
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
     }
-    __inst1_live = [];
+    __inst0_live = [];
   }
   function __cf_child(props) {
     const __root = document.createElement("div");
@@ -503,72 +463,24 @@ body { font-family: system-ui, sans-serif; }
       __set_n
     };
   }
-  var __slot0 = [];
-  var __inst1_live = [];
-  var __rendering0 = false;
-  var __renderAgain0 = false;
+  var __inst0_live = [];
   function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
-          if (state.shown) {
-            let child1 = null;
-            if (__inst1_live.length > __inst1_i) {
-              child1 = __inst1_live[__inst1_i];
-              child1.__set_n(state.n);
-            } else {
-              let child1__made = __cf_child({ n: state.n });
-              child1 = child1__made;
-            }
-            __inst1_next.push(child1);
-            __inst1_i = __inst1_i + 1;
-            let child1__el = child1.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === child1__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(child1__el, __place0_i_ref0);
-            }
-            __slot0.push(child1__el);
-          }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
-            }
-          }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
-      }
+    let __inst0_next = [];
+    if (state.shown) {
+      let child1 = __cf_child({ n: state.n });
+      __inst0_next.push(child1);
+      let child1__el = child1.__root;
+      parent.appendChild(child1__el);
     }
+    __inst0_live = __inst0_next;
   }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
     state.n += 1;
-    for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-      __inst1_live[__inst1_live_ui].__set_n(state.n);
+    for (const __inst0_live_uv of __inst0_live) {
+      __inst0_live_uv.__set_n(state.n);
     }
   });
   window.addEventListener("pagehide", __snglTeardown);
@@ -576,8 +488,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:42ce5f0e932906bca2ad26a7b7ce5617
+pass sha256:e6baa5451c1577bbef2c414447b17be9
 -- run/kotlin/android --
 pass sha256:0568cd247c1fb4cc5f7bf03db038fc6d
 -- run/none/html --
-pass sha256:f8ecdee782b9b170a57d5e8e808323d3
+pass sha256:3f7804eb5ca310ecfa8e43b42a34733c

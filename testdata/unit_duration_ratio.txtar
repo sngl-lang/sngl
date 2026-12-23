@@ -83,9 +83,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	span__inst0    time.Duration
-	period__inst0  time.Duration
-	visible__inst0 bool
+	span    time.Duration
+	period  time.Duration
+	visible bool
 
 	width, height int
 }
@@ -93,9 +93,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.span__inst0 = time.Duration(1500) * time.Millisecond
-	m.period__inst0 = time.Duration(250) * time.Millisecond
-	m.visible__inst0 = true
+	m.span = time.Duration(1500) * time.Millisecond
+	m.period = time.Duration(250) * time.Millisecond
+	m.visible = true
 	return m
 }
 
@@ -105,61 +105,16 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) ratio__inst0() float64 {
-	return float64(m.span__inst0) / float64(m.period__inst0)
+func (m Model) ratio() float64 {
+	return float64(m.span) / float64(m.period)
 }
 
-func (m Model) fraction__inst0() float64 {
-	return float64(m.period__inst0) / float64(m.span__inst0)
+func (m Model) fraction() float64 {
+	return float64(m.period) / float64(m.span)
 }
 
-func (m Model) half__inst0() time.Duration {
-	return m.span__inst0 / 2
-}
-
-func (m Model) Span__inst0() time.Duration {
-	return m.span__inst0
-}
-
-func (m Model) SetSpan__inst0(v time.Duration) Model {
-	m.span__inst0 = v
-	return m
-}
-
-type setSpan__inst0Msg struct{ value time.Duration }
-
-func SetSpan__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setSpan__inst0Msg{value: v} }
-}
-
-func (m Model) Period__inst0() time.Duration {
-	return m.period__inst0
-}
-
-func (m Model) SetPeriod__inst0(v time.Duration) Model {
-	m.period__inst0 = v
-	return m
-}
-
-type setPeriod__inst0Msg struct{ value time.Duration }
-
-func SetPeriod__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setPeriod__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
+func (m Model) half() time.Duration {
+	return m.span / 2
 }
 
 func (m Model) Init() tea.Cmd {
@@ -171,25 +126,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSpan__inst0Msg:
-		m = m.SetSpan__inst0(msg.value)
-	case setPeriod__inst0Msg:
-		m = m.SetPeriod__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -197,8 +141,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
-		contentText := fmt.Sprint(m.ratio__inst0()) + "/" + fmt.Sprint(m.fraction__inst0()) + "/" + snglStrDuration(m.half__inst0())
+	if m.visible {
+		contentText := fmt.Sprint(m.ratio()) + "/" + fmt.Sprint(m.fraction()) + "/" + snglStrDuration(m.half())
 		content = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentText).Render(contentText)
 	}
 	v := tea.NewView(content)
@@ -227,7 +171,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -236,27 +179,25 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var span__inst0 by mutableStateOf(1500L)
-    var period__inst0 by mutableStateOf(250L)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    val ratio__inst0: Double get() = (span__inst0.toDouble() / period__inst0.toDouble())
-    val fraction__inst0: Double get() = (period__inst0.toDouble() / span__inst0.toDouble())
-    val half__inst0: Long get() = (span__inst0 / 2)
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var span by mutableStateOf(1500L)
+    var period by mutableStateOf(250L)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    val ratio: Double get() = span.toDouble() / period.toDouble()
+    val fraction: Double get() = period.toDouble() / span.toDouble()
+    val half: Long get() = span / 2
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -276,8 +217,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -288,33 +229,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -323,7 +262,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        Text(text = ((((_snglFloatStr(state.ratio__inst0) + "/") + _snglFloatStr(state.fraction__inst0)) + "/") + ((state.half__inst0).toString() + "ms")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = _snglFloatStr(state.ratio) + "/" + _snglFloatStr(state.fraction) + "/" + (state.half.toString() + "ms"), modifier = Modifier.safeDrawingPadding())
     }
 }
 
@@ -346,33 +285,35 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { span__inst0: 1500, period__inst0: 250, visible__inst0: true };
-  function ratio__inst0() {
-    return state.span__inst0 / state.period__inst0;
+  var state = {
+    span: 1500,
+    period: 250
+  };
+  function ratio() {
+    return state.span / state.period;
   }
-  function fraction__inst0() {
-    return state.period__inst0 / state.span__inst0;
+  function fraction() {
+    return state.period / state.span;
   }
-  function half__inst0() {
-    return state.span__inst0 / 2;
+  function half() {
+    return state.span / 2;
   }
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   function __sngl_init() {
-    __n1.textContent = String(ratio__inst0()) + "/" + String(fraction__inst0()) + "/" + (String(half__inst0()) + "ms");
+    text1.textContent = String(ratio()) + "/" + String(fraction()) + "/" + (String(half()) + "ms");
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1bc217793a3005db536d40a09fe744ae
+pass sha256:3c9e21b2c7648c23d61a5c78243b02a8
 -- run/kotlin/android --
-pass sha256:5b4cf3e462b1b4cef38a3dc7531e0407
+pass sha256:73c57c775e6ac6ae944601b65b9c8993
 -- run/none/html --
-pass sha256:f85685fe055b743ca9a881c856d45651
+pass sha256:0e994a4dd4c259e8f79f50711322f4da

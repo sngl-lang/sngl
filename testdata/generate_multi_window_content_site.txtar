@@ -84,23 +84,20 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1">
   <span>press beta</span>
 </button>
-<span id="__n2" data-sngl-id="__n2">
-</span>
+<span data-sngl-id="text2">beta shows 0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { alphaCount: 0, betaCount: 0, gammaCount: 0, visible__inst0: true };
+  var state = {
+    betaCount: 0
+  };
   var $1 = document.getElementById("$1");
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $1.addEventListener("click", function() {
     state.betaCount += 1;
-    __n2.textContent = "beta shows " + String(state.betaCount);
+    text2.textContent = "beta shows " + String(state.betaCount);
   });
-  function __sngl_init() {
-    __n2.textContent = "beta shows " + String(state.betaCount);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
@@ -122,8 +119,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { alphaCount: 0, betaCount: 0, gammaCount: 0, visible__inst0: true };
 })();
 </script>
 </body></html>
@@ -145,23 +140,20 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1">
   <span>press gamma</span>
 </button>
-<span id="__n3" data-sngl-id="__n3">
-</span>
+<span data-sngl-id="text3">gamma shows 0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { alphaCount: 0, betaCount: 0, gammaCount: 0, visible__inst0: true };
+  var state = {
+    gammaCount: 0
+  };
   var $1 = document.getElementById("$1");
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
+  var text3 = document.querySelector('[data-sngl-id="text3"]');
   $1.addEventListener("click", function() {
     state.gammaCount += 1;
-    __n3.textContent = "gamma shows " + String(state.gammaCount);
+    text3.textContent = "gamma shows " + String(state.gammaCount);
   });
-  function __sngl_init() {
-    __n3.textContent = "gamma shows " + String(state.gammaCount);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
@@ -183,25 +175,22 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1">
   <span>press alpha</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">alpha shows 0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { alphaCount: 0, betaCount: 0, gammaCount: 0, visible__inst0: true };
+  var state = {
+    alphaCount: 0
+  };
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
     state.alphaCount += 1;
-    __n1.textContent = "alpha shows " + String(state.alphaCount);
+    text1.textContent = "alpha shows " + String(state.alphaCount);
   });
-  function __sngl_init() {
-    __n1.textContent = "alpha shows " + String(state.alphaCount);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:b20b72e662eaeb604e93dfb04f45c383
+pass sha256:3a32657e70f0fb296fc568f031f54da5

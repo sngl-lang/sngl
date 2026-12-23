@@ -87,6 +87,7 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"cmp"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
@@ -190,10 +191,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	on             bool
-	n              int
-	visible__inst0 bool
-	__focusID      int
+	on        bool
+	n         int
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -204,7 +205,7 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.on = false
 	m.n = 1
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -215,37 +216,35 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func SeedOf(s Style) SpanStyle {
+func seedOf(s Style) SpanStyle {
 	var __lt0 color.NRGBA
-	if s.Color == nil {
-		__lt0 = color.NRGBA{}
-	} else {
+	if s.Color != nil {
 		__lt0 = *s.Color
 	}
-	var __lt1 string
+	var fontWeight string
 	switch s.FontWeight {
 	case "bold", "bolder":
-		__lt1 = "bold"
+		fontWeight = "bold"
 	case "lighter":
-		__lt1 = "lighter"
+		fontWeight = "lighter"
 	case "normal":
-		__lt1 = "normal"
+		fontWeight = "normal"
 	default:
-		__lt1 = "inherit"
+		fontWeight = "inherit"
 	}
-	var __lt2 string
+	var fontStyle string
 	switch s.FontStyle {
 	case "italic", "oblique":
-		__lt2 = "italic"
+		fontStyle = "italic"
 	case "normal":
-		__lt2 = "normal"
+		fontStyle = "normal"
 	default:
-		__lt2 = "inherit"
+		fontStyle = "inherit"
 	}
-	return SpanStyle{Color: __lt0, FontSize: Measurement{Px: 0}, FontWeight: __lt1, FontStyle: __lt2}
+	return SpanStyle{Color: __lt0, FontSize: Measurement{Px: 0}, FontWeight: fontWeight, FontStyle: fontStyle}
 }
 
-func BoxLook(s Style, words bool) lipgloss.Style {
+func boxLook(s Style, words bool) lipgloss.Style {
 	if func(_a1, _b2 Style) bool {
 		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && _a1.FlexDirection == _b2.FlexDirection && _a1.AlignItems == _b2.AlignItems && _a1.JustifyContent == _b2.JustifyContent && _a1.Position == _b2.Position && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && _a1.FontFamily == _b2.FontFamily && _a1.FontWeight == _b2.FontWeight && _a1.FontStyle == _b2.FontStyle && _a1.TextAlign == _b2.TextAlign && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && _a1.WhiteSpace == _b2.WhiteSpace && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && _a1.Border == _b2.Border && _a1.BorderBottom == _b2.BorderBottom && _a1.BorderLeft == _b2.BorderLeft && _a1.BorderCollapse == _b2.BorderCollapse && _a1.BorderStyle == _b2.BorderStyle && snglOptEqual(_a1.Opacity, _b2.Opacity) && _a1.Cursor == _b2.Cursor && _a1.Display == _b2.Display && _a1.ListStyleType == _b2.ListStyleType
 	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
@@ -282,9 +281,7 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 	var __lt2 bool
 	if s.BorderWidth != nil {
 		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
+		if s.BorderWidth != nil {
 			__lt1 = (*s.BorderWidth).Px + 16.0*((*s.BorderWidth).Em+(*s.BorderWidth).Rem)
 		}
 		__lt2 = __lt1 > 0.0
@@ -292,278 +289,118 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		__lt2 = s.BorderStyle == "solid" || s.BorderStyle == "dashed" || s.BorderStyle == "dotted" || s.BorderStyle == "double"
 	}
 	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
+		l = l.Border(borderOf(s))
 		if s.BorderColor != nil {
 			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex(*s.BorderColor)))
 		}
 	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	var marginTop__l0 int = int(PxOf(__lt6)/16.0 + 0.5)
+	marginTop__l0 := int(pxOf(cmp.Or(s.MarginTop, s.MarginY, s.Margin))/16.0 + 0.5)
 	if marginTop__l0 != 0 {
 		l = l.MarginTop(marginTop__l0)
 	}
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	var marginRight__l0 int = int(PxOf(__lt8)/8.0 + 0.5)
+	marginRight__l0 := int(pxOf(cmp.Or(s.MarginRight, s.MarginX, s.Margin))/8.0 + 0.5)
 	if marginRight__l0 != 0 {
 		l = l.MarginRight(marginRight__l0)
 	}
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	var marginBottom__l0 int = int(PxOf(__lt10)/16.0 + 0.5)
+	marginBottom__l0 := int(pxOf(cmp.Or(s.MarginBottom, s.MarginY, s.Margin))/16.0 + 0.5)
 	if marginBottom__l0 != 0 {
 		l = l.MarginBottom(marginBottom__l0)
 	}
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	var marginLeft__l0 int = int(PxOf(__lt12)/8.0 + 0.5)
+	marginLeft__l0 := int(pxOf(cmp.Or(s.MarginLeft, s.MarginX, s.Margin))/8.0 + 0.5)
 	if marginLeft__l0 != 0 {
 		l = l.MarginLeft(marginLeft__l0)
 	}
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	var paddingTop__l0 int = int(PxOf(__lt14)/16.0 + 0.5)
+	paddingTop__l0 := int(pxOf(cmp.Or(s.PaddingTop, s.PaddingY, s.Padding))/16.0 + 0.5)
 	if paddingTop__l0 != 0 {
 		l = l.PaddingTop(paddingTop__l0)
 	}
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	var paddingRight__l0 int = int(PxOf(__lt16)/8.0 + 0.5)
+	paddingRight__l0 := int(pxOf(cmp.Or(s.PaddingRight, s.PaddingX, s.Padding))/8.0 + 0.5)
 	if paddingRight__l0 != 0 {
 		l = l.PaddingRight(paddingRight__l0)
 	}
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	var paddingBottom__l0 int = int(PxOf(__lt18)/16.0 + 0.5)
+	paddingBottom__l0 := int(pxOf(cmp.Or(s.PaddingBottom, s.PaddingY, s.Padding))/16.0 + 0.5)
 	if paddingBottom__l0 != 0 {
 		l = l.PaddingBottom(paddingBottom__l0)
 	}
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	var paddingLeft__l0 int = int(PxOf(__lt20)/8.0 + 0.5)
+	paddingLeft__l0 := int(pxOf(cmp.Or(s.PaddingLeft, s.PaddingX, s.Padding))/8.0 + 0.5)
 	if paddingLeft__l0 != 0 {
 		l = l.PaddingLeft(paddingLeft__l0)
 	}
 	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
+		l = l.Width(cellsOf(s.Width))
 	}
 	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
+		l = l.Height(rowsOf(s.Height))
 	}
 	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
+		l = l.MaxWidth(cellsOf(s.MaxWidth))
 	}
 	if s.MaxHeight != nil || s.MaxLines != nil {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = *s.MaxLines + l.GetVerticalFrameSize()
+		var __lt19 int
+		if s.MaxLines != nil {
+			__lt19 = *s.MaxLines + l.GetVerticalFrameSize()
 		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
+		l = l.MaxHeight(lineCap(rowsOf(s.MaxHeight), __lt19))
 	}
 	return l
 }
 
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = (*m__l0).Px + 16.0*((*m__l0).Em+(*m__l0).Rem)
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = (*m__l0).Px + 16.0*((*m__l0).Em+(*m__l0).Rem)
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, int(px)/8)
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = (*m__l0).Px + 16.0*((*m__l0).Em+(*m__l0).Rem)
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, int(px)/16)
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
+func borderOf(s Style) lipgloss.Border {
+	switch s.BorderStyle {
+	case "double":
+		return lipgloss.DoubleBorder()
+	case "dashed", "dotted":
+		return tui.DashedBorder()
+	default:
+		var __lt1 lipgloss.Border
+		if s.BorderRadius != nil {
+			__lt1 = lipgloss.RoundedBorder()
 		} else {
-			__lt0 = min(height__l0, lines)
+			__lt1 = lipgloss.NormalBorder()
 		}
-		__lt1 = __lt0
+		return __lt1
 	}
-	return __lt1
 }
 
-func (m Model) On() bool {
-	return m.on
+func pxOf(m__l0 *Measurement) float64 {
+	if m__l0 == nil {
+		return 0.0
+	}
+	return (*m__l0).Px + 16.0*((*m__l0).Em+(*m__l0).Rem)
 }
 
-func (m Model) SetOn(v bool) Model {
-	m.on = v
-	return m
+func cellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 != nil {
+		__lt0 = (*m__l0).Px + 16.0*((*m__l0).Em+(*m__l0).Rem)
+	}
+	var px float64 = __lt0
+	if px <= 0.0 {
+		return 0
+	}
+	return max(1, int(px)/8)
 }
 
-type setOnMsg struct{ value bool }
-
-func SetOnCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOnMsg{value: v} }
+func rowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 != nil {
+		__lt0 = (*m__l0).Px + 16.0*((*m__l0).Em+(*m__l0).Rem)
+	}
+	var px float64 = __lt0
+	if px <= 0.0 {
+		return 0
+	}
+	return max(1, int(px)/16)
 }
 
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
+func lineCap(height__l0 int, lines int) int {
+	if height__l0 == 0 {
+		return lines
+	}
+	if lines == 0 {
+		return height__l0
+	}
+	return min(height__l0, lines)
 }
 
 func (m Model) Init() tea.Cmd {
@@ -575,12 +412,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setOnMsg:
-		m = m.SetOn(msg.value)
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -593,16 +424,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.on = !m.on
-			m.n += 1
+			m.n++
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -623,7 +449,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		content_0Focused := m.__focusID == 0
@@ -635,31 +461,31 @@ func (m Model) View() tea.View {
 		content_0 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), content_0Focused), tui.Avail(m.width), content_0Text).Render(content_0Text)
 		content_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0)
 		contentChildren = append(contentChildren, content_0)
-		var __lt0 string
+		var fontWeight string
 		if m.on {
-			__lt0 = "bold"
+			fontWeight = "bold"
 		} else {
-			__lt0 = "normal"
+			fontWeight = "normal"
 		}
 		var content_3 string
 		content_3Text := "weight"
-		content_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
+		content_3 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: fontWeight, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
 		contentChildren = append(contentChildren, content_3)
-		var __lt1 string
+		var fontStyle string
 		if m.on {
-			__lt1 = "italic"
+			fontStyle = "italic"
 		} else {
-			__lt1 = "normal"
+			fontStyle = "normal"
 		}
-		var __lt2 string
+		var textAlign string
 		if m.on {
-			__lt2 = "center"
+			textAlign = "center"
 		} else {
-			__lt2 = "right"
+			textAlign = "right"
 		}
 		var content_8 string
 		content_8Text := "slant"
-		content_8 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: __lt1, TextAlign: __lt2, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_8Text).Render(content_8Text)
+		content_8 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: fontStyle, TextAlign: textAlign, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_8Text).Render(content_8Text)
 		contentChildren = append(contentChildren, content_8)
 		var content_9 string
 		content_9Text := "still"
@@ -676,30 +502,19 @@ func (m Model) View() tea.View {
 		var __lt4 string
 		if m.on {
 			__lt4 = "center"
+		} else if m.n > 2 {
+			__lt4 = "left"
 		} else {
-			var __lt3 string
-			if m.n > 2 {
-				__lt3 = "left"
-			} else {
-				__lt3 = "right"
-			}
-			__lt4 = __lt3
+			__lt4 = "right"
 		}
 		var content_14 string
 		content_14Text := "nested"
-		content_14 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: __lt4, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_14Text).Render(content_14Text)
+		content_14 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: __lt4, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_14Text).Render(content_14Text)
 		contentChildren = append(contentChildren, content_14)
-		var __lt5 Measurement
-		_ = __lt5
-		if m.on {
-			__lt5 = Measurement{Px: 20}
-		} else {
-			__lt5 = Measurement{Px: 10}
-		}
-		var content_17 string
-		content_17Text := "grown"
-		content_17 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_17Text).Render(content_17Text)
-		contentChildren = append(contentChildren, content_17)
+		var content_15 string
+		content_15Text := "grown"
+		content_15 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_15Text).Render(content_15Text)
+		contentChildren = append(contentChildren, content_15)
 		var __lt6 Measurement
 		if m.on {
 			__lt6 = Measurement{Px: 16}
@@ -736,28 +551,14 @@ func (m Model) View() tea.View {
 		} else {
 			__lt11 = color.NRGBA{G: 255, A: 255}
 		}
-		var content_30 string
-		content_30Text := "box"
-		content_30 = tui.Within(BoxLook(Style{Padding: snglSome(__lt6), Width: snglSome(__lt7), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt11), FontSize: snglSome(__lt8), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderWidth: snglSome(__lt10), BorderStyle: "unset", Opacity: snglSome(__lt9), Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_30Text).Render(content_30Text)
-		contentChildren = append(contentChildren, content_30)
-		var content_31 string
-		content_31Text := "scaled"
-		content_31 = tui.Within(BoxLook(Style{PaddingLeft: snglSome(Measurement{Px: Measurement{Px: 8}.Px * float64(m.n), Em: Measurement{Px: 8}.Em * float64(m.n), Rem: Measurement{Px: 8}.Rem * float64(m.n)}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_31Text).Render(content_31Text)
-		contentChildren = append(contentChildren, content_31)
-		var __lt12 string
-		_ = __lt12
-		if m.on {
-			__lt12 = "bold"
-		} else {
-			__lt12 = "normal"
-		}
-		var __lt13 Measurement
-		_ = __lt13
-		if m.on {
-			__lt13 = Measurement{Px: 20}
-		} else {
-			__lt13 = Measurement{Px: 12}
-		}
+		var content_28 string
+		content_28Text := "box"
+		content_28 = tui.Within(boxLook(Style{Padding: snglSome(__lt6), Width: snglSome(__lt7), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt11), FontSize: snglSome(__lt8), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderWidth: snglSome(__lt10), BorderStyle: "unset", Opacity: snglSome(__lt9), Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_28Text).Render(content_28Text)
+		contentChildren = append(contentChildren, content_28)
+		var content_29 string
+		content_29Text := "scaled"
+		content_29 = tui.Within(boxLook(Style{PaddingLeft: snglSome(Measurement{Px: Measurement{Px: 8}.Px * float64(m.n), Em: Measurement{Px: 8}.Em * float64(m.n), Rem: Measurement{Px: 8}.Rem * float64(m.n)}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_29Text).Render(content_29Text)
+		contentChildren = append(contentChildren, content_29)
 		var __lt14 string
 		if m.on {
 			__lt14 = "bold"
@@ -770,10 +571,10 @@ func (m Model) View() tea.View {
 		} else {
 			__lt15 = Measurement{Px: 12}
 		}
-		var content_40 string
-		content_40Seed := SeedOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt15), FontWeight: __lt14, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
-		content_40 = ""
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold(content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder").Italic(content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique").Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint(content_40Seed.FontWeight == "lighter").Render("flow ")
+		var content_34 string
+		content_34Seed := seedOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt15), FontWeight: __lt14, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+		content_34 = ""
+		content_34 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_34Seed.Color, ""))).Bold(content_34Seed.FontWeight == "bold" || content_34Seed.FontWeight == "bolder").Italic(content_34Seed.FontStyle == "italic" || content_34Seed.FontStyle == "oblique").Underline(content_34Seed.Underline).Strikethrough(content_34Seed.Strike).Faint(content_34Seed.FontWeight == "lighter").Render("flow ")
 		var __lt16 string
 		if m.on {
 			__lt16 = "inherit"
@@ -793,7 +594,7 @@ func (m Model) View() tea.View {
 			__lt18 = Measurement{Px: 0}
 		}
 		_ = __lt18
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold(__lt16 == "bold" || __lt16 == "bolder" || __lt16 != "normal" && (content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic(__lt17 == "italic" || __lt17 == "oblique" || __lt17 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline || m.on).Strikethrough(content_40Seed.Strike).Faint(__lt16 == "lighter" || __lt16 != "normal" && content_40Seed.FontWeight == "lighter").Render("run")
+		content_34 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_34Seed.Color, ""))).Bold(__lt16 == "bold" || __lt16 == "bolder" || __lt16 != "normal" && (content_34Seed.FontWeight == "bold" || content_34Seed.FontWeight == "bolder")).Italic(__lt17 == "italic" || __lt17 == "oblique" || __lt17 != "normal" && (content_34Seed.FontStyle == "italic" || content_34Seed.FontStyle == "oblique")).Underline(content_34Seed.Underline || m.on).Strikethrough(content_34Seed.Strike).Faint(__lt16 == "lighter" || __lt16 != "normal" && content_34Seed.FontWeight == "lighter").Render("run")
 		if m.on {
 			var __lt19 string
 			if m.n > 2 {
@@ -801,16 +602,14 @@ func (m Model) View() tea.View {
 			} else {
 				__lt19 = "normal"
 			}
-			content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold(content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder").Italic(__lt19 == "italic" || __lt19 == "oblique" || __lt19 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint(content_40Seed.FontWeight == "lighter").Render(" gated")
+			content_34 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_34Seed.Color, ""))).Bold(content_34Seed.FontWeight == "bold" || content_34Seed.FontWeight == "bolder").Italic(__lt19 == "italic" || __lt19 == "oblique" || __lt19 != "normal" && (content_34Seed.FontStyle == "italic" || content_34Seed.FontStyle == "oblique")).Underline(content_34Seed.Underline).Strikethrough(content_34Seed.Strike).Faint(content_34Seed.FontWeight == "lighter").Render(" gated")
 		}
 		var __lt20 color.NRGBA
-		if m.on {
-			__lt20 = color.NRGBA{}
-		} else {
+		if !m.on {
 			__lt20 = color.NRGBA{R: 255, A: 255}
 		}
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(__lt20, snglcolor.Or(content_40Seed.Color, "")))).Bold(content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder").Italic(content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique").Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint(content_40Seed.FontWeight == "lighter").Render(" tinted")
-		contentChildren = append(contentChildren, content_40)
+		content_34 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(__lt20, snglcolor.Or(content_34Seed.Color, "")))).Bold(content_34Seed.FontWeight == "bold" || content_34Seed.FontWeight == "bolder").Italic(content_34Seed.FontStyle == "italic" || content_34Seed.FontStyle == "oblique").Underline(content_34Seed.Underline).Strikethrough(content_34Seed.Strike).Faint(content_34Seed.FontWeight == "lighter").Render(" tinted")
+		contentChildren = append(contentChildren, content_34)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
 	}
 	content = m.__clicks.Scan(content, 0, 0)
@@ -841,7 +640,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -1073,19 +871,19 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-class MainScreenState {
+internal class MainScreenState {
     var on by mutableStateOf(false)
     var n by mutableStateOf(1)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1105,8 +903,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -1117,33 +915,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -1156,32 +952,32 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             Button(onClick = {
                 state.on = !state.on
                 state.n += 1
-            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "toggle", modifier = Modifier)
+            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "toggle")
             }
-            Text(text = "weight", modifier = modifierOf(Style(fontWeight = (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) == SnglFontWeight.UNSET)) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = (when ((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified))))
-            Text(text = "slant", modifier = modifierOf(Style(fontStyle = (if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL), textAlign = (if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!(((if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) != SnglFontStyle.UNSET) || ((if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = (when ((if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL)) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = null, textAlign = (when ((if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT)) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))))
-            Text(text = "still", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
-            Text(text = "left", modifier = Modifier.alpha(1.0f).border(Dp(0.0f), androidx.compose.ui.graphics.Color(red = 0, green = 0, blue = 0, alpha = 255), RectangleShape), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Start)))
-            Text(text = "justified", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Justify)))
-            Text(text = "nested", modifier = modifierOf(Style(textAlign = (if (state.on) SnglTextAlign.CENTER else (if ((state.n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT))), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (((if (state.on) SnglTextAlign.CENTER else (if ((state.n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT)) == SnglTextAlign.UNSET)) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = (when ((if (state.on) SnglTextAlign.CENTER else (if ((state.n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT))) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))))
-            Text(text = "grown", modifier = modifierOf(Style(fontSize = Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit((Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).px + (16.0 * (Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).em + Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).rem))).toFloat(), TextUnitType.Sp), fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
-            Text(text = "box", modifier = modifierOf(Style(padding = (if (state.on) Measurement(px = 16.0) else Measurement(px = 8.0)), width = (if (state.on) Measurement(px = 160.0) else Measurement(px = 80.0)), color = (if (state.on) Color(r = 255.toUByte()) else Color(g = 255.toUByte())), fontSize = (if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0)), borderWidth = (if (state.on) Measurement(px = 1.0) else Measurement(px = 0.0)), opacity = (if (state.on) 0.5 else 1.0)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color(red = (if (state.on) 255.toUByte() else 0.toUByte()).toInt(), green = (if (state.on) 0.toUByte() else 255.toUByte()).toInt(), blue = 0, alpha = 255), fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
-            Text(text = "scaled", modifier = Modifier.padding(Dp((nonNegative((Measurement(px = (Measurement(px = 8.0)).px * state.n, em = (Measurement(px = 8.0)).em * state.n, rem = (Measurement(px = 8.0)).rem * state.n).px + (16.0 * (Measurement(px = (Measurement(px = 8.0)).px * state.n, em = (Measurement(px = 8.0)).em * state.n, rem = (Measurement(px = 8.0)).rem * state.n).em + Measurement(px = (Measurement(px = 8.0)).px * state.n, em = (Measurement(px = 8.0)).em * state.n, rem = (Measurement(px = 8.0)).rem * state.n).rem)))) + 0.0).toFloat()), Dp(0.0f), Dp(0.0f), Dp(0.0f)), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "weight", modifier = modifierOf(Style(fontWeight = if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = if ((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) == SnglFontWeight.UNSET) LocalTextStyle.current else LocalTextStyle.current.merge(TextStyle(fontWeight = when (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold })))
+            Text(text = "slant", modifier = modifierOf(Style(fontStyle = if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL, textAlign = if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = if (!((if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) != SnglFontStyle.UNSET || (if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) != SnglTextAlign.UNSET)) LocalTextStyle.current else LocalTextStyle.current.merge(TextStyle(fontStyle = when (if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }, textAlign = when (if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))
+            Text(text = "still", style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Center)))
+            Text(text = "left", modifier = Modifier.alpha(1.0f).border(Dp(0.0f), androidx.compose.ui.graphics.Color(red = 0, green = 0, blue = 0, alpha = 255), RectangleShape), style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Start)))
+            Text(text = "justified", style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Justify)))
+            Text(text = "nested", modifier = modifierOf(Style(textAlign = if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = if ((if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT) == SnglTextAlign.UNSET) LocalTextStyle.current else LocalTextStyle.current.merge(TextStyle(textAlign = when (if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))
+            Text(text = "grown", modifier = modifierOf(Style(fontSize = Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(fontSize = TextUnit((Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2).px + 16.0 * (Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2).em + Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2).rem)).toFloat(), TextUnitType.Sp))))
+            Text(text = "box", modifier = modifierOf(Style(padding = if (state.on) Measurement(px = 16.0) else Measurement(px = 8.0), width = if (state.on) Measurement(px = 160.0) else Measurement(px = 80.0), color = if (state.on) Color(r = 255u) else Color(g = 255u), fontSize = if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0), borderWidth = if (state.on) Measurement(px = 1.0) else Measurement(px = 0.0), opacity = if (state.on) 0.5 else 1.0), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color(red = (if (state.on) 255.toUByte() else 0.toUByte()).toInt(), green = (if (state.on) 0.toUByte() else 255.toUByte()).toInt(), blue = 0, alpha = 255), fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp))))
+            Text(text = "scaled", modifier = Modifier.padding(Dp((nonNegative(Measurement(px = Measurement(px = 8.0).px * state.n, em = Measurement(px = 8.0).em * state.n, rem = Measurement(px = 8.0).rem * state.n).px + 16.0 * (Measurement(px = Measurement(px = 8.0).px * state.n, em = Measurement(px = 8.0).em * state.n, rem = Measurement(px = 8.0).rem * state.n).em + Measurement(px = Measurement(px = 8.0).px * state.n, em = Measurement(px = 8.0).em * state.n, rem = Measurement(px = 8.0).rem * state.n).rem)) + 0.0).toFloat()), Dp(0.0f), Dp(0.0f), Dp(0.0f)))
             Text(text = buildAnnotatedString {
                 append("flow ")
-                withStyle(SpanStyle(fontWeight = (if (state.on) null else FontWeight.Light), fontStyle = (if (state.on) FontStyle.Italic else null), fontSize = ((((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0))).px + 16*(((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0))).em + ((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0))).rem))).let { if (it > 0) it.sp else TextUnit.Unspecified }, textDecoration = TextDecoration.combine(listOfNotNull(if (state.on) TextDecoration.Underline else null)))) {
+                withStyle(SpanStyle(fontWeight = if (state.on) null else FontWeight.Light, fontStyle = if (state.on) FontStyle.Italic else null, fontSize = ((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0)).px + 16*((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0)).em + (if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0)).rem)).let { if (it > 0) it.sp else TextUnit.Unspecified }, textDecoration = TextDecoration.combine(listOfNotNull(if (state.on) TextDecoration.Underline else null)))) {
                     append("run")
                 }
                 if (state.on) {
-                    withStyle(SpanStyle(fontStyle = (if ((state.n > 2)) FontStyle.Italic else FontStyle.Normal))) {
+                    withStyle(SpanStyle(fontStyle = if (state.n > 2) FontStyle.Italic else FontStyle.Normal)) {
                         append(" gated")
                     }
                 }
-                withStyle(SpanStyle(color = (if (state.on) ComposeColor.Unspecified else ComposeColor(red = 255, green = 0, blue = 0, alpha = 255)))) {
+                withStyle(SpanStyle(color = if (state.on) ComposeColor.Unspecified else ComposeColor(red = 255, green = 0, blue = 0, alpha = 255))) {
                     append(" tinted")
                 }
-            }, modifier = modifierOf(Style(fontSize = (if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0)), fontWeight = (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = (when ((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
+            }, modifier = modifierOf(Style(fontSize = if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0), fontWeight = if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = when (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold })))
         }
     }
 }
@@ -1190,60 +986,60 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = flexed((if ((s == Style())) Modifier else styleModifier(s, true)), s.flex, share)
+fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = flexed(if (s == Style()) Modifier else styleModifier(s, true), s.flex, share)
 
-fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = (if (((flex == null) || (flex!! <= 0.0))) m else m.then(share(flex!!.toFloat())))
+fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = if (flex == null || flex <= 0.0) m else m.then(share(flex.toFloat()))
 
 fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     var m: androidx.compose.ui.Modifier = Modifier
-    var top: Measurement? = (if ((s.marginTop != null)) s.marginTop else (if ((s.marginY != null)) s.marginY else s.margin))
-    var right: Measurement? = (if ((s.marginRight != null)) s.marginRight else (if ((s.marginX != null)) s.marginX else s.margin))
-    var bottom: Measurement? = (if ((s.marginBottom != null)) s.marginBottom else (if ((s.marginY != null)) s.marginY else s.margin))
-    var left: Measurement? = (if ((s.marginLeft != null)) s.marginLeft else (if ((s.marginX != null)) s.marginX else s.margin))
-    if (((((top != null) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + 0.0).toFloat()))
+    var top: Measurement? = if (s.marginTop != null) s.marginTop else if (s.marginY != null) s.marginY else s.margin
+    var right: Measurement? = if (s.marginRight != null) s.marginRight else if (s.marginX != null) s.marginX else s.margin
+    var bottom: Measurement? = if (s.marginBottom != null) s.marginBottom else if (s.marginY != null) s.marginY else s.margin
+    var left: Measurement? = if (s.marginLeft != null) s.marginLeft else if (s.marginX != null) s.marginX else s.margin
+    if (top != null || right != null || bottom != null || left != null) {
+        m = m.padding(Dp((nonNegative(if (left == null) 0.0 else left!!.px + 16.0 * (left!!.em + left!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (top == null) 0.0 else top!!.px + 16.0 * (top!!.em + top!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (right == null) 0.0 else right!!.px + 16.0 * (right!!.em + right!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (bottom == null) 0.0 else bottom!!.px + 16.0 * (bottom!!.em + bottom!!.rem)) + 0.0).toFloat()))
     }
-    if ((s.zIndex != null)) {
-    	m = m.zIndex(s.zIndex!!.toFloat())
+    if (s.zIndex != null) {
+        m = m.zIndex(s.zIndex!!.toFloat())
     }
-    if (((s.minWidth != null) || (s.maxWidth != null))) {
-    	m = m.widthIn((if ((s.minWidth != null)) Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat()) else Dp.Unspecified), (if ((s.maxWidth != null)) Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat()) else Dp.Unspecified))
+    if (s.minWidth != null || s.maxWidth != null) {
+        m = m.widthIn(if (s.minWidth != null) Dp((s.minWidth!!.px + 16.0 * (s.minWidth!!.em + s.minWidth!!.rem)).toFloat()) else Dp.Unspecified, if (s.maxWidth != null) Dp((s.maxWidth!!.px + 16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem)).toFloat()) else Dp.Unspecified)
     }
-    if ((s.maxHeight != null)) {
-    	m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
+    if (s.maxHeight != null) {
+        m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + 16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem)).toFloat()))
     }
-    if ((s.width != null)) {
-    	m = m.width(Dp((s.width!!.px + (16.0 * (s.width!!.em + s.width!!.rem))).toFloat()))
+    if (s.width != null) {
+        m = m.width(Dp((s.width!!.px + 16.0 * (s.width!!.em + s.width!!.rem)).toFloat()))
     }
-    if ((s.height != null)) {
-    	m = m.height(Dp((s.height!!.px + (16.0 * (s.height!!.em + s.height!!.rem))).toFloat()))
+    if (s.height != null) {
+        m = m.height(Dp((s.height!!.px + 16.0 * (s.height!!.em + s.height!!.rem)).toFloat()))
     }
-    if ((s.opacity != null)) {
-    	m = m.alpha(s.opacity!!.toFloat())
+    if (s.opacity != null) {
+        m = m.alpha(s.opacity!!.toFloat())
     }
-    var shape: androidx.compose.ui.graphics.Shape = (if ((s.borderRadius == null)) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat())))
-    if ((s.borderRadius != null)) {
-    	m = m.clip(shape)
+    val shape: androidx.compose.ui.graphics.Shape = if (s.borderRadius == null) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + 16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem)).toFloat()))
+    if (s.borderRadius != null) {
+        m = m.clip(shape)
     }
     var edge = 0.0
-    if ((s.borderWidth != null)) {
-    	edge = (s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)))
-    	m = m.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), composeOf((if ((s.borderColor != null)) s.borderColor!! else (if ((s.color != null)) s.color!! else Color()))), shape)
+    if (s.borderWidth != null) {
+        edge = s.borderWidth!!.px + 16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)
+        m = m.border(Dp((s.borderWidth!!.px + 16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)).toFloat()), composeOf(if (s.borderColor != null) s.borderColor!! else if (s.color != null) s.color!! else Color()), shape)
     }
-    if ((paints && (s.background != null))) {
-    	m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
+    if (paints && s.background != null) {
+        m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
     }
-    top = (if ((s.paddingTop != null)) s.paddingTop else (if ((s.paddingY != null)) s.paddingY else s.padding))
-    right = (if ((s.paddingRight != null)) s.paddingRight else (if ((s.paddingX != null)) s.paddingX else s.padding))
-    bottom = (if ((s.paddingBottom != null)) s.paddingBottom else (if ((s.paddingY != null)) s.paddingY else s.padding))
-    left = (if ((s.paddingLeft != null)) s.paddingLeft else (if ((s.paddingX != null)) s.paddingX else s.padding))
-    if ((((((edge != 0.0) || (top != null)) || (right != null)) || (bottom != null)) || (left != null))) {
-    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + edge).toFloat()))
+    top = if (s.paddingTop != null) s.paddingTop else if (s.paddingY != null) s.paddingY else s.padding
+    right = if (s.paddingRight != null) s.paddingRight else if (s.paddingX != null) s.paddingX else s.padding
+    bottom = if (s.paddingBottom != null) s.paddingBottom else if (s.paddingY != null) s.paddingY else s.padding
+    left = if (s.paddingLeft != null) s.paddingLeft else if (s.paddingX != null) s.paddingX else s.padding
+    if (edge != 0.0 || top != null || right != null || bottom != null || left != null) {
+        m = m.padding(Dp((nonNegative(if (left == null) 0.0 else left!!.px + 16.0 * (left!!.em + left!!.rem)) + edge).toFloat()), Dp((nonNegative(if (top == null) 0.0 else top!!.px + 16.0 * (top!!.em + top!!.rem)) + edge).toFloat()), Dp((nonNegative(if (right == null) 0.0 else right!!.px + 16.0 * (right!!.em + right!!.rem)) + edge).toFloat()), Dp((nonNegative(if (bottom == null) 0.0 else bottom!!.px + 16.0 * (bottom!!.em + bottom!!.rem)) + edge).toFloat()))
     }
     return m
 }
 
-fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+fun nonNegative(v: Double): Double = if (v < 0.0) 0.0 else v
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexible.kt --
@@ -1371,6 +1167,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:31b99612338d9b16b694f7e23983c54e
+pass sha256:ac8cea38d332825c44983d50b3361dc4
 -- run/kotlin/android --
-pass sha256:916d1703b424fe3c4903dffc1d9dd835
+pass sha256:425919d2de1369d80300dcd3c684a853

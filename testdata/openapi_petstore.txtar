@@ -537,8 +537,6 @@ type Model struct {
 	failure__inst0      *Failure
 	from                string
 	visible             bool
-	pending             bool
-	failure__inst1      *Failure
 	attempt             int
 	refreshes           int
 	asked               int
@@ -548,17 +546,17 @@ type Model struct {
 	asked__inst1        int
 	life__inst1         Lifetime
 	__effect0_key       KeyN
-	__effect0_live      []KeyN
-	__effect0_desired   []KeyN
+	__effect0_live      bool
 	__effect1_key       KeyN2
-	__effect1_live      []KeyN2
-	__effect1_desired   []KeyN2
+	__effect1_live      bool
+	__effect0_next      KeyN
+	__effect1_next      KeyN2
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 	__slot0             []fyne.CanvasObject
 	__slot0_at          fyne.CanvasObject
+	__inst0_live        []*AppWidget3Instance
 	__rendering0        bool
 	__renderAgain0      bool
 	__slot1             []fyne.CanvasObject
@@ -567,19 +565,20 @@ type Model struct {
 	__renderAgain1      bool
 	__slot2             []fyne.CanvasObject
 	__slot2_at          fyne.CanvasObject
-	__inst0_live        []*AppWidgetInstance
+	__inst1_live        []*AppWidgetInstance
 	__rendering2        bool
 	__renderAgain2      bool
 	__slot3             []fyne.CanvasObject
 	__slot3_at          fyne.CanvasObject
-	__inst1_live        []*AppWidget2Instance
+	__inst2_live        []*AppWidget2Instance
+	__inst3_live        []*AppWidget4Instance
 	__rendering3        bool
 	__renderAgain3      bool
 
 	app1    *fynelayout.Toplevel
 	button1 *fynelayout.Button
 	button2 *fynelayout.Button
-	text3   *widget.Label
+	text4   *widget.Label
 	__built bool
 }
 
@@ -593,8 +592,6 @@ func New() *Model {
 	m.failure__inst0 = nil
 	m.from = "-"
 	m.visible = true
-	m.pending = false
-	m.failure__inst1 = nil
 	m.attempt = 0
 	m.refreshes = 0
 	m.asked = -1
@@ -604,17 +601,17 @@ func New() *Model {
 	m.asked__inst1 = -1
 	m.life__inst1 = Lifetime{}
 	m.__effect0_key = KeyN{}
-	m.__effect0_live = []KeyN{}
-	m.__effect0_desired = []KeyN{}
+	m.__effect0_live = false
 	m.__effect1_key = KeyN2{}
-	m.__effect1_live = []KeyN2{}
-	m.__effect1_desired = []KeyN2{}
+	m.__effect1_live = false
+	m.__effect0_next = KeyN{}
+	m.__effect1_next = KeyN2{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__slot0 = nil
 	m.__slot0_at = nil
+	m.__inst0_live = []*AppWidget3Instance{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	m.__slot1 = nil
@@ -623,12 +620,13 @@ func New() *Model {
 	m.__renderAgain1 = false
 	m.__slot2 = nil
 	m.__slot2_at = nil
-	m.__inst0_live = []*AppWidgetInstance{}
+	m.__inst1_live = []*AppWidgetInstance{}
 	m.__rendering2 = false
 	m.__renderAgain2 = false
 	m.__slot3 = nil
 	m.__slot3_at = nil
-	m.__inst1_live = []*AppWidget2Instance{}
+	m.__inst2_live = []*AppWidget2Instance{}
+	m.__inst3_live = []*AppWidget4Instance{}
 	m.__rendering3 = false
 	m.__renderAgain3 = false
 	return m
@@ -734,12 +732,7 @@ func (m *Model) __effect0_mount() {
 	__effect0_mount_key := m.__effect0_key
 	m.attempt__inst1++
 	mine := m.attempt__inst1
-	if __effect0_mount_key.N == m.asked__inst1 {
-		var __held_failure *Failure
-		m.failure__inst1 = __held_failure
-	}
 	m.asked__inst1 = __effect0_mount_key.N
-	m.pending = true
 	m.life__inst1 = Lifetime{_id: snglasync.Begin()}
 	__async_arg0 := __effect0_mount_key.Key
 	__async_arg1 := m.life__inst1
@@ -751,25 +744,12 @@ func (m *Model) __effect0_mount() {
 			}(__effect0_mount_key.Key, LimitOffset{Limit: snglSome(20), Offset: snglSome(m.offset)})) || __effect0_mount_key.N != m.refreshes__inst1 {
 				return
 			}
-			m.pending = false
 			switch {
 			case r.tag == 0:
 				got := r.Ok
-				__held_value2 := snglSome(got)
-				m.page = __held_value2
+				m.page = snglSome(got)
 				m.__renderSlot0(m.app1.Container)
-				var __held_failure1 *Failure
-				m.failure__inst1 = __held_failure1
 			default:
-				got := r.Failed
-				__held_failure3 := func(_p1 *Failure) *Failure {
-					if _p1 == nil {
-						return nil
-					}
-					_v2 := *_p1
-					return &_v2
-				}(snglSome(got))
-				m.failure__inst1 = __held_failure3
 			}
 		})
 	}()
@@ -780,40 +760,11 @@ func (m *Model) __effect0_unmount() {
 	lifetimeEnd(m.life__inst1)
 }
 
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []KeyN{}
-	m.__effect0_desired = append(m.__effect0_desired, KeyN{Key: LimitOffset{Limit: snglSome(20), Offset: snglSome(m.offset)}, N: m.refreshes__inst1})
-	for __effect0_i, _ := range m.__effect0_live {
-		__effect0_j := len(m.__effect0_live) - 1 - __effect0_i
-		if __effect0_j >= len(m.__effect0_desired) {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			m.__effect0_unmount()
-		} else if m.__effect0_desired[__effect0_j].Key.Limit == nil && m.__effect0_live[__effect0_j].Key.Limit != nil || m.__effect0_desired[__effect0_j].Key.Limit != nil && (m.__effect0_live[__effect0_j].Key.Limit == nil || *m.__effect0_desired[__effect0_j].Key.Limit != *m.__effect0_live[__effect0_j].Key.Limit) || (m.__effect0_desired[__effect0_j].Key.Offset == nil && m.__effect0_live[__effect0_j].Key.Offset != nil || m.__effect0_desired[__effect0_j].Key.Offset != nil && (m.__effect0_live[__effect0_j].Key.Offset == nil || *m.__effect0_desired[__effect0_j].Key.Offset != *m.__effect0_live[__effect0_j].Key.Offset)) || m.__effect0_desired[__effect0_j].N != m.__effect0_live[__effect0_j].N {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			m.__effect0_unmount()
-		}
-	}
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		} else if m.__effect0_live[__effect0_i].Key.Limit == nil && __effect0_k.Key.Limit != nil || m.__effect0_live[__effect0_i].Key.Limit != nil && (__effect0_k.Key.Limit == nil || *m.__effect0_live[__effect0_i].Key.Limit != *__effect0_k.Key.Limit) || (m.__effect0_live[__effect0_i].Key.Offset == nil && __effect0_k.Key.Offset != nil || m.__effect0_live[__effect0_i].Key.Offset != nil && (__effect0_k.Key.Offset == nil || *m.__effect0_live[__effect0_i].Key.Offset != *__effect0_k.Key.Offset)) || m.__effect0_live[__effect0_i].N != __effect0_k.N {
-			m.__effect0_key = __effect0_k
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func (m *Model) __effect0_teardown() {
-	for __effect0_ti, _ := range m.__effect0_live {
-		m.__effect0_key = m.__effect0_live[len(m.__effect0_live)-1-__effect0_ti]
+	if m.__effect0_live {
+		m.__effect0_live = false
 		m.__effect0_unmount()
 	}
-	m.__effect0_live = []KeyN{}
 }
 
 func (m *Model) __effect1_mount() {
@@ -821,18 +772,16 @@ func (m *Model) __effect1_mount() {
 	m.attempt++
 	mine := m.attempt
 	if __effect1_mount_key.N == m.asked {
-		var __held_failure *Failure
-		m.failure__inst0 = __held_failure
+		m.failure__inst0 = nil
 		m.__renderSlot2(m.app1.Container)
 	}
 	m.asked = __effect1_mount_key.N
 	m.loading = true
 	m.__renderSlot1(m.app1.Container)
 	m.life = Lifetime{_id: snglasync.Begin()}
-	__async_arg2 := __effect1_mount_key.Key
 	__async_arg3 := m.life
 	go func() {
-		r := petRetrieveCall(__async_arg2, __async_arg3, "https://mirror.example")
+		r := petRetrieveCall(__effect1_mount_key.Key, __async_arg3, "https://mirror.example")
 		__snglDo(func() {
 			if mine != m.attempt || __effect1_mount_key.Key != "rex" || __effect1_mount_key.N != m.refreshes {
 				return
@@ -842,22 +791,19 @@ func (m *Model) __effect1_mount() {
 			switch {
 			case r.tag == 0:
 				got := r.Ok
-				__held_value1 := snglSome(got)
-				m.pet__inst0 = __held_value1
+				m.pet__inst0 = snglSome(got)
 				m.__renderSlot3(m.app1.Container)
-				var __held_failure1 *Failure
-				m.failure__inst0 = __held_failure1
+				m.failure__inst0 = nil
 				m.__renderSlot2(m.app1.Container)
 			default:
 				got := r.Failed
-				__held_failure3 := func(_p1 *Failure) *Failure {
+				m.failure__inst0 = func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
-				m.failure__inst0 = __held_failure3
 				m.__renderSlot2(m.app1.Container)
 			}
 		})
@@ -869,77 +815,75 @@ func (m *Model) __effect1_unmount() {
 	lifetimeEnd(m.life)
 }
 
-func (m *Model) __effect1_down() {
-	m.__effect1_desired = []KeyN2{}
-	m.__effect1_desired = append(m.__effect1_desired, KeyN2{Key: "rex", N: m.refreshes})
-	for __effect1_i, _ := range m.__effect1_live {
-		__effect1_j := len(m.__effect1_live) - 1 - __effect1_i
-		if __effect1_j >= len(m.__effect1_desired) {
-			m.__effect1_key = m.__effect1_live[__effect1_j]
-			m.__effect1_unmount()
-		} else if m.__effect1_desired[__effect1_j].Key != m.__effect1_live[__effect1_j].Key || m.__effect1_desired[__effect1_j].N != m.__effect1_live[__effect1_j].N {
-			m.__effect1_key = m.__effect1_live[__effect1_j]
-			m.__effect1_unmount()
-		}
-	}
-}
-
-func (m *Model) __effect1_up() {
-	for __effect1_i, __effect1_k := range m.__effect1_desired {
-		if __effect1_i >= len(m.__effect1_live) {
-			m.__effect1_key = __effect1_k
-			m.__effect1_mount()
-		} else if m.__effect1_live[__effect1_i].Key != __effect1_k.Key || m.__effect1_live[__effect1_i].N != __effect1_k.N {
-			m.__effect1_key = __effect1_k
-			m.__effect1_mount()
-		}
-	}
-	m.__effect1_live = m.__effect1_desired
-}
-
 func (m *Model) __effect1_teardown() {
-	for __effect1_ti, _ := range m.__effect1_live {
-		m.__effect1_key = m.__effect1_live[len(m.__effect1_live)-1-__effect1_ti]
+	if m.__effect1_live {
+		m.__effect1_live = false
 		m.__effect1_unmount()
 	}
-	m.__effect1_live = []KeyN2{}
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect1_down()
-				m.__effect0_down()
-				m.__effect0_up()
-				m.__effect1_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if m.__effects0_torn {
+		return
+	}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		m.__effect1_next = KeyN2{Key: "rex", N: m.refreshes}
+		if m.__effect1_live && (m.__effect1_key.Key != m.__effect1_next.Key || m.__effect1_key.N != m.__effect1_next.N) {
+			m.__effect1_live = false
+			m.__effect1_unmount()
 		}
+		m.__effect0_next = KeyN{Key: LimitOffset{Limit: snglSome(20), Offset: snglSome(m.offset)}, N: m.refreshes__inst1}
+		if m.__effect0_live && (m.__effect0_key.Key.Limit == nil && m.__effect0_next.Key.Limit != nil || m.__effect0_key.Key.Limit != nil && (m.__effect0_next.Key.Limit == nil || *m.__effect0_key.Key.Limit != *m.__effect0_next.Key.Limit) || (m.__effect0_key.Key.Offset == nil && m.__effect0_next.Key.Offset != nil || m.__effect0_key.Key.Offset != nil && (m.__effect0_next.Key.Offset == nil || *m.__effect0_key.Key.Offset != *m.__effect0_next.Key.Offset)) || m.__effect0_key.N != m.__effect0_next.N) {
+			m.__effect0_live = false
+			m.__effect0_unmount()
+		}
+		if !m.__effect0_live {
+			m.__effect0_live = true
+			m.__effect0_key = m.__effect0_next
+			m.__effect0_mount()
+		}
+		if !m.__effect1_live {
+			m.__effect1_live = true
+			m.__effect1_key = m.__effect1_next
+			m.__effect1_mount()
+		}
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst1_live_di, _ := range m.__inst1_live {
+	for __inst3_live_di := range m.__inst3_live {
+		__inst3_live_dj := len(m.__inst3_live) - 1 - __inst3_live_di
+		m.__inst3_live[__inst3_live_dj].Destroy()
+	}
+	m.__inst3_live = []*AppWidget4Instance{}
+	for __inst2_live_di := range m.__inst2_live {
+		__inst2_live_dj := len(m.__inst2_live) - 1 - __inst2_live_di
+		m.__inst2_live[__inst2_live_dj].Destroy()
+	}
+	m.__inst2_live = []*AppWidget2Instance{}
+	for __inst1_live_di := range m.__inst1_live {
 		__inst1_live_dj := len(m.__inst1_live) - 1 - __inst1_live_di
 		m.__inst1_live[__inst1_live_dj].Destroy()
 	}
-	m.__inst1_live = []*AppWidget2Instance{}
-	for __inst0_live_di, _ := range m.__inst0_live {
+	m.__inst1_live = []*AppWidgetInstance{}
+	for __inst0_live_di := range m.__inst0_live {
 		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
 		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
-	m.__inst0_live = []*AppWidgetInstance{}
+	m.__inst0_live = []*AppWidget3Instance{}
 	m.__effects0_torn = true
 	m.__effect1_teardown()
 	m.__effect0_teardown()
@@ -957,19 +901,34 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain0 {
 				m.__renderAgain0 = false
-				for _, __entry := range m.__slot0 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot0
 				m.__slot0 = nil
-				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
+				__inst0_next := []*AppWidget3Instance{}
+				__inst0_i := 0
 				if m.page != nil {
 					for _, p := range (*m.page).Results {
-						text4 := widget.NewLabel("")
-						text4.SetText(p.Name)
-						fynelayout.InsertBefore(__parent, m.__slot0_at, text4)
-						m.__slot0 = append(m.__slot0, text4)
+						var node1 *AppWidget3Instance
+						if len(m.__inst0_live) > __inst0_i {
+							node1 = m.__inst0_live[__inst0_i]
+							node1.SetP(p)
+						} else {
+							node1__made := newAppWidget3Instance(m, p)
+							node1 = node1__made
+						}
+						__inst0_next = append(__inst0_next, node1)
+						__inst0_i = __inst0_i + 1
+						node1__el := node1.Root
+						m.__slot0 = append(m.__slot0, node1__el)
 					}
 				}
+				for __inst0_i_d := range m.__inst0_live {
+					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
+					if __inst0_i_j >= __inst0_i {
+						m.__inst0_live[__inst0_i_j].Destroy()
+					}
+				}
+				m.__inst0_live = __inst0_next
+				m.__slot0_at = fynelayout.Place(__parent, m.__slot0_at, __placed, m.__slot0)
 			}
 		}()
 	}
@@ -987,17 +946,14 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain1 {
 				m.__renderAgain1 = false
-				for _, __entry := range m.__slot1 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot1
 				m.__slot1 = nil
-				m.__slot1_at = fynelayout.SlotAnchor(__parent, m.__slot1_at)
 				if m.loading {
 					spinner1 := widget.NewLabel("")
 					spinner1.SetText("")
-					fynelayout.InsertBefore(__parent, m.__slot1_at, spinner1)
 					m.__slot1 = append(m.__slot1, spinner1)
 				}
+				m.__slot1_at = fynelayout.Place(__parent, m.__slot1_at, __placed, m.__slot1)
 			}
 		}()
 	}
@@ -1015,35 +971,32 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain2 {
 				m.__renderAgain2 = false
-				for _, __entry := range m.__slot2 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot2
 				m.__slot2 = nil
-				m.__slot2_at = fynelayout.SlotAnchor(__parent, m.__slot2_at)
-				__inst0_next := []*AppWidgetInstance{}
-				__inst0_i := 0
+				__inst1_next := []*AppWidgetInstance{}
+				__inst1_i := 0
 				if m.failure__inst0 != nil {
-					var node1 *AppWidgetInstance
-					if len(m.__inst0_live) > __inst0_i {
-						node1 = m.__inst0_live[__inst0_i]
-						node1.SetFailure(m.failure__inst0)
+					var node2 *AppWidgetInstance
+					if len(m.__inst1_live) > __inst1_i {
+						node2 = m.__inst1_live[__inst1_i]
+						node2.SetFailure(m.failure__inst0)
 					} else {
-						node1__made := newAppWidgetInstance(m, m.failure__inst0)
-						node1 = node1__made
+						node2__made := newAppWidgetInstance(m, m.failure__inst0)
+						node2 = node2__made
 					}
-					__inst0_next = append(__inst0_next, node1)
-					__inst0_i = __inst0_i + 1
-					node1__el := node1.Root
-					fynelayout.InsertBefore(__parent, m.__slot2_at, node1__el)
-					m.__slot2 = append(m.__slot2, node1__el)
+					__inst1_next = append(__inst1_next, node2)
+					__inst1_i = __inst1_i + 1
+					node2__el := node2.Root
+					m.__slot2 = append(m.__slot2, node2__el)
 				}
-				for __inst0_i_d, _ := range m.__inst0_live {
-					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
-					if __inst0_i_j >= __inst0_i {
-						m.__inst0_live[__inst0_i_j].Destroy()
+				for __inst1_i_d := range m.__inst1_live {
+					__inst1_i_j := len(m.__inst1_live) - 1 - __inst1_i_d
+					if __inst1_i_j >= __inst1_i {
+						m.__inst1_live[__inst1_i_j].Destroy()
 					}
 				}
-				m.__inst0_live = __inst0_next
+				m.__inst1_live = __inst1_next
+				m.__slot2_at = fynelayout.Place(__parent, m.__slot2_at, __placed, m.__slot2)
 			}
 		}()
 	}
@@ -1061,49 +1014,58 @@ func (m *Model) __renderSlot3(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain3 {
 				m.__renderAgain3 = false
-				for _, __entry := range m.__slot3 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot3
 				m.__slot3 = nil
-				m.__slot3_at = fynelayout.SlotAnchor(__parent, m.__slot3_at)
-				__inst1_next := []*AppWidget2Instance{}
-				__inst1_i := 0
+				__inst2_next := []*AppWidget2Instance{}
+				__inst2_i := 0
+				__inst3_next := []*AppWidget4Instance{}
+				__inst3_i := 0
 				if m.pet__inst0 != nil {
-					var node2 *AppWidget2Instance
-					if len(m.__inst1_live) > __inst1_i {
-						node2 = m.__inst1_live[__inst1_i]
-						node2.SetPet(m.pet__inst0)
+					var node3 *AppWidget2Instance
+					if len(m.__inst2_live) > __inst2_i {
+						node3 = m.__inst2_live[__inst2_i]
+						node3.SetPet(m.pet__inst0)
 					} else {
-						node2__made := newAppWidget2Instance(m, m.pet__inst0)
-						node2 = node2__made
+						node3__made := newAppWidget2Instance(m, m.pet__inst0)
+						node3 = node3__made
 					}
-					__inst1_next = append(__inst1_next, node2)
-					__inst1_i = __inst1_i + 1
-					node2__el := node2.Root
-					fynelayout.InsertBefore(__parent, m.__slot3_at, node2__el)
-					m.__slot3 = append(m.__slot3, node2__el)
+					__inst2_next = append(__inst2_next, node3)
+					__inst2_i = __inst2_i + 1
+					node3__el := node3.Root
+					m.__slot3 = append(m.__slot3, node3__el)
 					for _, t := range (*m.pet__inst0).Tags {
-						badge1 := widget.NewLabel("")
-						badge1__box := fynelayout.NewBox(badge1)
-						badge1.SetText(t.Type.Name)
-						badge1__box.SetLook(fynelayout.Look{PaddingTop: 2.0, PaddingRight: 8.0, PaddingBottom: 2.0, PaddingLeft: 8.0, Radius: 12.0})
-						fynelayout.InsertBefore(__parent, m.__slot3_at, badge1__box)
-						m.__slot3 = append(m.__slot3, badge1__box)
+						var node4 *AppWidget4Instance
+						if len(m.__inst3_live) > __inst3_i {
+							node4 = m.__inst3_live[__inst3_i]
+							node4.SetT(t)
+						} else {
+							node4__made := newAppWidget4Instance(m, t)
+							node4 = node4__made
+						}
+						__inst3_next = append(__inst3_next, node4)
+						__inst3_i = __inst3_i + 1
+						node4__el := node4.Root
+						m.__slot3 = append(m.__slot3, node4__el)
 					}
 				}
-				for __inst1_i_d, _ := range m.__inst1_live {
-					__inst1_i_j := len(m.__inst1_live) - 1 - __inst1_i_d
-					if __inst1_i_j >= __inst1_i {
-						m.__inst1_live[__inst1_i_j].Destroy()
+				for __inst2_i_d := range m.__inst2_live {
+					__inst2_i_j := len(m.__inst2_live) - 1 - __inst2_i_d
+					if __inst2_i_j >= __inst2_i {
+						m.__inst2_live[__inst2_i_j].Destroy()
 					}
 				}
-				m.__inst1_live = __inst1_next
+				m.__inst2_live = __inst2_next
+				for __inst3_i_d := range m.__inst3_live {
+					__inst3_i_j := len(m.__inst3_live) - 1 - __inst3_i_d
+					if __inst3_i_j >= __inst3_i {
+						m.__inst3_live[__inst3_i_j].Destroy()
+					}
+				}
+				m.__inst3_live = __inst3_next
+				m.__slot3_at = fynelayout.Place(__parent, m.__slot3_at, __placed, m.__slot3)
 			}
 		}()
 	}
-}
-
-func (m *Model) app1_closed_handler() {
 }
 
 func (m *Model) app1_visible_handler(__visible bool) {
@@ -1131,11 +1093,11 @@ func (m *Model) button2_click_handler() {
 					__lt0 = "nothing"
 				}
 				m.from = __lt0
-				m.text3.SetText(m.from)
+				m.text4.SetText(m.from)
 			default:
 				r := __match0.Failed
 				m.from = r.Message
-				m.text3.SetText(m.from)
+				m.text4.SetText(m.from)
 			}
 		})
 	}()
@@ -1150,7 +1112,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetTitle("Petstore")
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.__renderSlot0(m.app1.Container)
 	m.button1 = fynelayout.NewButton("", nil)
@@ -1164,9 +1125,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.button2.SetText("Bred from")
 	m.button2.OnTapped = m.button2_click_handler
 	m.app1.Add(m.button2)
-	m.text3 = widget.NewLabel("")
-	m.text3.SetText(m.from)
-	m.app1.Add(m.text3)
+	m.text4 = widget.NewLabel("")
+	m.text4.SetText(m.from)
+	m.app1.Add(m.text4)
 	fynelayout.AppAttach(m.app1)
 	m.__effects0_settle()
 	return m.app1.Container
@@ -1225,6 +1186,65 @@ func (c *AppWidget2Instance) SetPet(__v *PetDetail) {
 
 func (c *AppWidget2Instance) Destroy() {}
 
+// AppWidget3Instance is one live instance of the appWidget3 component.
+type AppWidget3Instance struct {
+	Root     fyne.CanvasObject
+	__model  *Model
+	__prop_p PetSummary
+	text3    *widget.Label
+}
+
+func newAppWidget3Instance(__model *Model, __a_p PetSummary) *AppWidget3Instance {
+	c := &AppWidget3Instance{}
+	c.__model = __model
+	c.__prop_p = __a_p
+	c.text3 = widget.NewLabel("")
+	c.text3.SetText(c.__prop_p.Name)
+	c.Root = c.text3
+	return c
+}
+
+func (c *AppWidget3Instance) SetP(__v PetSummary) {
+	if c.__prop_p == __v {
+		return
+	}
+	c.__prop_p = __v
+	c.text3.SetText(c.__prop_p.Name)
+}
+
+func (c *AppWidget3Instance) Destroy() {}
+
+// AppWidget4Instance is one live instance of the appWidget4 component.
+type AppWidget4Instance struct {
+	Root        fyne.CanvasObject
+	__model     *Model
+	__prop_t    PetTag
+	badge1      *widget.Label
+	badge1__box *fynelayout.Box
+}
+
+func newAppWidget4Instance(__model *Model, __a_t PetTag) *AppWidget4Instance {
+	c := &AppWidget4Instance{}
+	c.__model = __model
+	c.__prop_t = __a_t
+	c.badge1 = widget.NewLabel("")
+	c.badge1__box = fynelayout.NewBox(c.badge1)
+	c.badge1.SetText(c.__prop_t.Type.Name)
+	c.badge1__box.SetLook(fynelayout.Look{PaddingTop: 2.0, PaddingRight: 8.0, PaddingBottom: 2.0, PaddingLeft: 8.0, Radius: 12.0})
+	c.Root = c.badge1__box
+	return c
+}
+
+func (c *AppWidget4Instance) SetT(__v PetTag) {
+	if c.__prop_t == __v {
+		return
+	}
+	c.__prop_t = __v
+	c.badge1.SetText(c.__prop_t.Type.Name)
+}
+
+func (c *AppWidget4Instance) Destroy() {}
+
 func main() {
 	a := app.New()
 	m := New()
@@ -1247,16 +1267,11 @@ import (
 	"runtime"
 	"slices"
 	"strings"
-	"unicode/utf8"
 	"unsafe"
 )
 
 func snglSome[T any](v T) *T {
 	return &v
-}
-
-func snglOptEq[T comparable](p *T, v T) bool {
-	return p != nil && *p == v
 }
 
 func snglOptEqual[T comparable](p, q *T) bool {
@@ -1466,11 +1481,6 @@ type KeyN2 struct {
 	N   int
 }
 
-type SizeRequestResult struct {
-	Width  int
-	Height int
-}
-
 type StoreFindResult struct {
 	Result bool
 	At     int
@@ -1479,13 +1489,6 @@ type StoreFindResult struct {
 type MeasureWidgetResult struct {
 	Minimum int
 	Natural int
-}
-
-type ClassMeasureResult struct {
-	Minimum         int
-	Natural         int
-	MinimumBaseline int
-	NaturalBaseline int
 }
 
 type AppTextInst struct {
@@ -1510,11 +1513,6 @@ type AppText4Inst struct {
 	__prop_t PetTag
 	Badge1   cgo.Widget
 	__root   cgo.Widget
-}
-
-type _NamedKey struct {
-	Keyval int
-	Name   string
 }
 
 type Lifetime struct {
@@ -1601,28 +1599,10 @@ type _FlexSizes struct {
 	Spare int
 }
 
-type _GridRows struct {
-	Widths []int
-	Ends   []int
-}
-
-type _HeardState struct {
-	Hearing bool
-	Key     string
-	Ctrl    bool
-	Alt     bool
-	Shift   bool
-	Meta    bool
-	Editing bool
-	Stopped bool
-	Then    func()
+type Empty struct {
 }
 
 type _ClickState struct {
-	Run func()
-}
-
-type _KeyState struct {
 	Run func()
 }
 
@@ -1648,8 +1628,6 @@ type snglState struct {
 	failure             *Failure
 	from                string
 	visible             bool
-	pending             bool
-	failure__inst1      *Failure
 	attempt             int
 	refreshes           int
 	asked               int
@@ -1659,22 +1637,20 @@ type snglState struct {
 	asked__inst1        int
 	life__inst1         Lifetime
 	_attached           []cgo.Widget
-	_heard              _HeardState
 	_holding            bool
 	_started            bool
 	__effect0_key       KeyN
-	__effect0_live      []KeyN
-	__effect0_desired   []KeyN
+	__effect0_live      bool
 	__effect1_key       KeyN2
-	__effect1_live      []KeyN2
-	__effect1_desired   []KeyN2
+	__effect1_live      bool
+	__effect0_next      KeyN
+	__effect1_next      KeyN2
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
-	__effects0_steps    int
 	__slot0             []cgo.Widget
 	__anchor0           cgo.Widget
-	__inst1_live        []*AppText3Inst
+	__inst0_live        []*AppText3Inst
 	__rendering0        bool
 	__renderAgain0      bool
 	__slot1             []cgo.Widget
@@ -1683,13 +1659,13 @@ type snglState struct {
 	__renderAgain1      bool
 	__slot2             []cgo.Widget
 	__anchor2           cgo.Widget
-	__inst4_live        []*AppTextInst
+	__inst1_live        []*AppTextInst
 	__rendering2        bool
 	__renderAgain2      bool
 	__slot3             []cgo.Widget
 	__anchor3           cgo.Widget
-	__inst6_live        []*AppText2Inst
-	__inst7_live        []*AppText4Inst
+	__inst2_live        []*AppText2Inst
+	__inst3_live        []*AppText4Inst
 	__rendering3        bool
 	__renderAgain3      bool
 	app1                cgo.Widget
@@ -1774,7 +1750,7 @@ func _rtToplevelNew() cgo.Widget {
 	_setToplevel(box, _ToplevelState{Visible: true, Closed: func() {
 	}, Shown: func(visible bool) {
 	}})
-	return cgo.Widget(unsafe.Pointer(box))
+	return box
 }
 
 func _rtToplevelSetTitle(w cgo.Widget, title string) {
@@ -1833,7 +1809,7 @@ func _rtToplevelOnVisible(w cgo.Widget, fn func(bool)) {
 func _rtTextNew() cgo.Widget {
 	l := cgo.GtkLabelNew(nil)
 	cgo.GtkLabelSetXalign(cgo.PGtkLabel(unsafe.Pointer(l)), cgo.CFloat(0.0))
-	return cgo.Widget(unsafe.Pointer(l))
+	return l
 }
 
 func _rtOnClick(w cgo.Widget, fn func()) {
@@ -1885,32 +1861,6 @@ func responseChecked(r Response) ResultResponse {
 	return ResultResponse{tag: 1, Failed: Failure{Kind: kind, Message: "HTTP " + fmt.Sprint(r.Status), Code: fmt.Sprint(r.Status)}}
 }
 
-func _rtKeyHeard() string {
-	h := m._heard
-	if h.Hearing {
-		return h.Key
-	}
-	return ""
-}
-
-func _rtKeyHeld(which int) bool {
-	h := m._heard
-	if h.Hearing {
-		if which == 0 {
-			return h.Ctrl
-		} else if which == 1 {
-			return h.Alt
-		} else if which == 2 {
-			return h.Shift
-		} else if which == 3 {
-			return h.Meta
-		} else if which == 4 {
-			return h.Editing
-		}
-	}
-	return false
-}
-
 func lifetimeEnd(life Lifetime) {
 	snglasync.End(life._id)
 }
@@ -1920,7 +1870,7 @@ func _setToplevel(box cgo.Widget, t _ToplevelState) {
 }
 
 func _rtBoxAppend(box cgo.Widget, child cgo.Widget) {
-	moved := cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) && _movedFrom(box, child)
+	moved := _is(box, cgo.GtkWidgetGetType()) && _movedFrom(box, child)
 	_boxPut(box, child)
 	if moved {
 		cgo.GObjectUnref(cgo.Pointer(child))
@@ -1928,14 +1878,14 @@ func _rtBoxAppend(box cgo.Widget, child cgo.Widget) {
 }
 
 func _boxTake(parent cgo.Widget, child cgo.Widget) {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
+	if !_is(parent, cgo.GtkWidgetGetType()) {
 		_appDetach(child)
 		return
 	}
 	cgo.GObjectRef(cgo.Pointer(child))
 	if !_windowRemove(parent, child) {
 		box := _slotHost(parent)
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+		if _is(box, cgo.GtkStackGetType()) {
 			cgo.GtkStackRemove(cgo.PGtkStack(unsafe.Pointer(box)), child)
 		} else {
 			cgo.BoxRemove(cgo.PGtkBox(unsafe.Pointer(box)), child)
@@ -1946,7 +1896,7 @@ func _boxTake(parent cgo.Widget, child cgo.Widget) {
 }
 
 func _rtBoxInsertBefore(box cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
-	moved := cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) && _movedFrom(box, child)
+	moved := _is(box, cgo.GtkWidgetGetType()) && _movedFrom(box, child)
 	_boxInsert(box, anchor, child)
 	if moved {
 		cgo.GObjectUnref(cgo.Pointer(child))
@@ -1961,10 +1911,7 @@ func _applyLook(w cgo.Widget, look Look) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look")) == nil && look.Css == "" && width == 0 && height == 0 && look.Grow <= 0.0 && look.Cross == 0 && look.TextAlign == 0 && look.Lines == 0 && look.Wrap == 0 && !look.Hidden && look.Cursor == "" && look.Justify == 0 && !look.Grid {
-		if look.Spaced && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
-			cgo.GtkBoxSetSpacing(cgo.PGtkBox(unsafe.Pointer(w)), look.Spacing)
-		}
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look")) == nil && look.Css == "" {
 		return
 	}
 	given := look
@@ -1979,66 +1926,23 @@ func _applyLook(w cgo.Widget, look Look) {
 	_setLookState(w, l)
 	_lookSetCss(w, look.Css)
 	s := _lookOf(w)
-	if (width != 0 || height != 0) && !s.Sized {
-		s.Sized = true
-		width0 := 0
-		height0 := 0
-		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Width
-		height0 = __ref0.Height
-		s.Width0 = width0
-		s.Height0 = height0
-	}
-	if s.Sized {
-		var __lt0 int
-		if width > 0 {
-			__lt0 = width
-		} else {
-			__lt0 = s.Width0
-		}
-		var __lt1 int
-		if height > 0 {
-			__lt1 = height
-		} else {
-			__lt1 = s.Height0
-		}
-		cgo.GtkWidgetSetSizeRequest(w, __lt0, __lt1)
-	}
 	s.Width = width
 	s.Height = height
 	s.Grow = look.Grow
 	_setLookState(w, s)
-	if look.Grow > 0.0 || width != 0 || height != 0 {
-		_watchParent(w)
-	}
 	_lookPlace(w)
 	box := cgo.SnglWeak(cgo.Object(unsafe.Pointer(w)), "sngl-grow-box")
 	if box != nil {
 		_boxUpdate(*box)
 	}
-	_lookSetSpacing(w, look.Spaced, look.Spacing)
 	j := _lookOf(w)
 	j.Justify = look.Justify
 	_setLookState(w, j)
-	_lookSetGrid(w, look.Grid, look.Columns)
 	_boxUpdate(w)
-	_lookSetCross(w, look.Cross)
 	_lookSetText(w, look.TextAlign, look.Lines, look.Wrap)
-	_lookSizeLabel(w, look.Wrap)
 	h := _lookOf(w)
-	if look.Hidden && !h.Hidden {
-		h.Visible0 = cgo.GtkWidgetGetVisible(w)
-		cgo.SetVisible(w, false)
-	} else if !look.Hidden && h.Hidden {
-		cgo.SetVisible(w, h.Visible0)
-	}
-	h.Hidden = look.Hidden
-	if look.Cursor != "" {
-		cgo.GtkWidgetSetCursorFromName(w, look.Cursor)
-	} else if h.Cursor {
-		cgo.ClearCursorName(w, nil)
-	}
-	h.Cursor = look.Cursor != ""
+	h.Hidden = false
+	h.Cursor = false
 	_setLookState(w, h)
 }
 
@@ -2068,20 +1972,20 @@ func _unrefData(p cgo.Pointer) {
 }
 
 func _slotAnchor(parent cgo.Widget, anchor cgo.Widget) cgo.Widget {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) {
+	if !_is(parent, cgo.GtkWidgetGetType()) {
+		if _is(anchor, cgo.GtkWidgetGetType()) {
 			cgo.GObjectUnref(cgo.Pointer(anchor))
 		}
 		return parent
 	}
 	box := _slotHost(parent)
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) {
+	if _is(anchor, cgo.GtkWidgetGetType()) {
 		if cgo.GtkWidgetGetParent(anchor) == box {
 			return anchor
 		}
 		cgo.GObjectUnref(cgo.Pointer(anchor))
 	}
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) && !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+	if !_is(box, cgo.GtkBoxGetType()) && !_is(box, cgo.GtkStackGetType()) {
 		return cgo.Widget(unsafe.Pointer(cgo.DataPointer(cgo.Object(unsafe.Pointer(box)), "sngl-no-anchor")))
 	}
 	w := cgo.GtkLabelNew(nil)
@@ -2173,16 +2077,20 @@ func _onSignal(data cgo.Pointer) bool {
 	return true
 }
 
+func _is(w cgo.Widget, t int) bool {
+	return cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(w)), t)
+}
+
 func _movedFrom(box cgo.Widget, child cgo.Widget) bool {
 	old := cgo.GtkWidgetGetParent(child)
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkWidgetGetType()) || old == box || old == cgo.Widget(unsafe.Pointer(cgo.DataPointer(cgo.Object(unsafe.Pointer(box)), "sngl-slot-box"))) {
+	if !_is(old, cgo.GtkWidgetGetType()) || old == box || old == cgo.Widget(unsafe.Pointer(cgo.DataPointer(cgo.Object(unsafe.Pointer(box)), "sngl-slot-box"))) {
 		return false
 	}
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkBoxGetType()) && (!cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkStackGetType()) || cgo.GtkWidgetGetAncestor(old, cgo.GtkNotebookGetType()) != nil) {
+	if !_is(old, cgo.GtkBoxGetType()) && (!_is(old, cgo.GtkStackGetType()) || cgo.GtkWidgetGetAncestor(old, cgo.GtkNotebookGetType()) != nil) {
 		return false
 	}
 	cgo.GObjectRef(cgo.Pointer(child))
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkStackGetType()) {
+	if _is(old, cgo.GtkStackGetType()) {
 		cgo.GtkStackRemove(cgo.PGtkStack(unsafe.Pointer(old)), child)
 	} else {
 		cgo.BoxRemove(cgo.PGtkBox(unsafe.Pointer(old)), child)
@@ -2192,7 +2100,7 @@ func _movedFrom(box cgo.Widget, child cgo.Widget) bool {
 }
 
 func _boxPut(parent cgo.Widget, child cgo.Widget) {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
+	if !_is(parent, cgo.GtkWidgetGetType()) {
 		_appAttach(child)
 		return
 	}
@@ -2215,7 +2123,7 @@ func _boxPut(parent cgo.Widget, child cgo.Widget) {
 }
 
 func _windowRemove(box cgo.Widget, child cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || cgo.Data(cgo.Object(unsafe.Pointer(child)), "sngl-toplevel") == nil {
+	if !_is(box, cgo.GtkWidgetGetType()) || cgo.Data(cgo.Object(unsafe.Pointer(child)), "sngl-toplevel") == nil {
 		return false
 	}
 	ws := cgo.DataStore(cgo.Object(unsafe.Pointer(box)), "sngl-windows")
@@ -2233,23 +2141,23 @@ func _windowRemove(box cgo.Widget, child cgo.Widget) bool {
 }
 
 func _slotHost(w cgo.Widget) cgo.Widget {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWidgetGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkStackGetType()) {
+	if !_is(w, cgo.GtkWidgetGetType()) || _is(w, cgo.GtkBoxGetType()) || _is(w, cgo.GtkStackGetType()) {
 		return w
 	}
 	b := _slotBox(w)
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b)))), cgo.GtkWidgetGetType()) {
+	if _is(cgo.GtkWidgetGetParent(b), cgo.GtkWidgetGetType()) {
 		return b
 	}
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkScrolledWindowGetType()) {
+	if _is(w, cgo.GtkScrolledWindowGetType()) {
 		cgo.ScrolledSetBox(cgo.PGtkScrolledWindow(unsafe.Pointer(w)), b)
-	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkFrameGetType()) {
+	} else if _is(w, cgo.GtkFrameGetType()) {
 		cgo.FrameSetChild(cgo.PGtkFrame(unsafe.Pointer(w)), b)
-	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) {
+	} else if _is(w, cgo.GtkButtonGetType()) {
 		cgo.ButtonSetChild(cgo.PGtkButton(unsafe.Pointer(w)), b)
-	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWindowGetType()) {
+	} else if _is(w, cgo.GtkWindowGetType()) {
 		cgo.WindowSetChild(cgo.Window(unsafe.Pointer(w)), b)
 	} else {
-		cgo.GLog(nil, 8, "%s", "a slot renders into a "+cgo.GTypeNameFromInstance(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))))+", which holds no box")
+		cgo.GLog(nil, 8, "%s", "a slot renders into a "+cgo.GTypeNameFromInstance(cgo.Instance(unsafe.Pointer(w)))+", which holds no box")
 		return w
 	}
 	return b
@@ -2269,7 +2177,7 @@ func _boxInsert(parent cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
 		return
 	}
 	box := _slotHost(parent)
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) || cgo.GtkWidgetGetParent(anchor) != box {
+	if !_is(box, cgo.GtkWidgetGetType()) || !_is(anchor, cgo.GtkWidgetGetType()) || cgo.GtkWidgetGetParent(anchor) != box {
 		_boxPut(box, child)
 		return
 	}
@@ -2285,25 +2193,6 @@ func _boxInsert(parent cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
 		cgo.GtkBoxInsertChildAfter(cgo.PGtkBox(unsafe.Pointer(box)), child, after)
 	}
 	_menuMoved(box, child)
-}
-
-func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
-	k := func(h any) *_KeyState {
-		if v, ok := h.(_KeyState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-key"))
-	if k == nil {
-		return false
-	}
-	outer := m._heard
-	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*k).Run
-	run()
-	stopped := m._heard.Stopped
-	m._heard = outer
-	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
@@ -2388,28 +2277,12 @@ func _lookSetCss(w cgo.Widget, decls string) {
 	cgo.GtkWidgetAddCssClass(w, name)
 }
 
-func _watchParent(w cgo.Widget) {
-	l := _lookOf(w)
-	if !l.Watching {
-		l.Watching = true
-		_setLookState(w, l)
-		cgo.GSignalConnectObject(cgo.Pointer(w), "notify::parent", _lookParentChanged, cgo.Pointer(w), 0)
-	}
-}
-
 func _lookPlace(w cgo.Widget) {
 	parent := cgo.ParentOf(w)
-	mainAxis := -1
-	cross := 0
 	if parent != nil {
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*parent))), cgo.GtkOrientableGetType()) {
-			if int(_boxAxis(*parent)) == 0 {
-				mainAxis = 0
-			} else {
-				mainAxis = 1
-			}
+		if _is(*parent, cgo.GtkOrientableGetType()) {
+			_boxAxis(*parent)
 		}
-		cross = _lookOf(*parent).Cross
 	}
 	if func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
@@ -2418,188 +2291,49 @@ func _lookPlace(w cgo.Widget) {
 		return nil
 	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look")) != nil {
 		l := _lookOf(w)
-		if l.GrowAxis >= 0 && (l.Grow <= 0.0 || l.GrowAxis != mainAxis) {
+		if l.GrowAxis >= 0 {
 			_restoreExpand(w)
 		}
-		g := _lookOf(w)
-		if g.Grow > 0.0 && mainAxis >= 0 && g.GrowAxis < 0 && parent != nil {
-			g.GrowAxis = mainAxis
-			if mainAxis == 0 {
-				g.Expand0 = cgo.GtkWidgetGetHexpand(w)
-			} else {
-				g.Expand0 = cgo.GtkWidgetGetVexpand(w)
-			}
-			if mainAxis == 0 {
-				g.ExpandSet0 = cgo.GtkWidgetGetHexpandSet(w)
-			} else {
-				g.ExpandSet0 = cgo.GtkWidgetGetVexpandSet(w)
-			}
-			_setLookState(w, g)
-			_setExpand(w, mainAxis, true)
-			_pin(*parent, w, mainAxis)
-		}
-	}
-	l := _lookOf(w)
-	var fixed bool
-	if mainAxis == 1 {
-		fixed = l.Width > 0
-	} else {
-		fixed = l.Height > 0
-	}
-	if mainAxis < 0 || cross == 0 && !fixed {
-		_unalign(w)
-	} else {
-		var axis int
-		if mainAxis != 1 {
-			axis = 1
-		}
-		_lookEnsure(w)
-		_watchParent(w)
-		if _lookOf(w).Aligned && _lookOf(w).AlignAxis != axis {
-			_unalign(w)
-		}
-		a := _lookOf(w)
-		if !a.Aligned {
-			a.Aligned = true
-			a.AlignAxis = axis
-			if axis == 0 {
-				a.Align0 = int(cgo.GtkWidgetGetHalign(w))
-			} else {
-				a.Align0 = int(cgo.GtkWidgetGetValign(w))
-			}
-			_setLookState(w, a)
-		}
-		var __lt6 int
-		if cross == 0 {
-			__lt6 = 1
-		} else {
-			__lt6 = _crossAlign(cross)
-		}
-		_setAlignOn(w, axis, __lt6)
 	}
 }
 
 func _boxUpdate(box cgo.Widget) {
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) {
-		l := _lookOf(box)
+	if _is(box, cgo.GtkBoxGetType()) {
 		ours := cgo.DataLayout(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout") != nil
-		if l.Grid {
-			cgo.GtkWidgetQueueResize(box)
-		} else {
-			need := l.Justify != 0 || l.Width > 0 || l.Height > 0 || _weightsUneven(box)
-			if need && !ours {
-				own := cgo.GtkWidgetGetLayoutManager(box)
-				if own != nil {
-					if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*own))), cgo.GtkBoxLayoutGetType()) {
-						_lookEnsure(box)
-						_keepBoxLayout(box, *own)
-						cgo.GtkWidgetSetLayoutManager(box, cgo.FlexLayout(_flexMode, func(a0 cgo.Widget, a1 int, a2 int) cgo.FlexLayoutMeasure {
-							return cgo.FlexLayoutMeasure(_flexMeasure(a0, a1, a2))
-						}, _flexAllocate))
-					}
-				}
-			} else if !need && ours {
-				_boxRelease(box)
-			} else if ours {
-				cgo.GtkWidgetQueueResize(box)
-			}
-		}
-	}
-}
-
-func _lookSetSpacing(w cgo.Widget, spaced bool, spacing int) {
-	if spaced && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
-		l := _lookOf(w)
-		l.Spaced = true
-		l.Spacing = spacing
-		_setLookState(w, l)
-		if cgo.DataLayout(cgo.Object(unsafe.Pointer(w)), "sngl-box-layout") != nil {
-			cgo.GtkWidgetQueueResize(w)
-		} else {
-			cgo.GtkBoxSetSpacing(cgo.PGtkBox(unsafe.Pointer(w)), spacing)
-		}
-	}
-}
-
-func _lookSetGrid(box cgo.Widget, grid bool, columns int) {
-	if grid && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) {
-		l := _lookOf(box)
-		changed := l.Columns != columns
-		was := l.Grid
-		l.Columns = columns
-		l.Grid = true
-		_setLookState(box, l)
-		if !was {
-			if cgo.DataLayout(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout") == nil {
-				own := cgo.GtkWidgetGetLayoutManager(box)
-				if own != nil {
-					if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*own))), cgo.GtkBoxLayoutGetType()) {
-						_keepBoxLayout(box, *own)
-					}
+		need := _weightsUneven(box)
+		if need && !ours {
+			own := cgo.GtkWidgetGetLayoutManager(box)
+			if own != nil {
+				if _isBoxLayout(*own) {
+					_lookEnsure(box)
+					_keepBoxLayout(box, *own)
+					cgo.GtkWidgetSetLayoutManager(box, cgo.FlexLayout(_flexMode, func(a0 cgo.Widget, a1 int, a2 int) cgo.FlexLayoutMeasure {
+						return cgo.FlexLayoutMeasure(_flexMeasure(a0, a1, a2))
+					}, _flexAllocate))
 				}
 			}
-			cgo.GtkWidgetSetLayoutManager(box, cgo.GridLayout(_gridMode, func(a0 cgo.Widget, a1 int, a2 int) cgo.GridLayoutMeasure {
-				return cgo.GridLayoutMeasure(_gridMeasure(a0, a1, a2))
-			}, _gridAllocate))
-		} else if changed {
+		} else if !need && ours {
+			_boxRelease(box)
+		} else if ours {
 			cgo.GtkWidgetQueueResize(box)
 		}
-	}
-}
-
-func _lookSetCross(w cgo.Widget, cross int) {
-	l := _lookOf(w)
-	if cross != l.Cross {
-		l.Cross = cross
-		kids := cgo.Data(cgo.Object(unsafe.Pointer(w)), "sngl-look-kids")
-		if cross != 0 && kids == nil {
-			m__l0 := cgo.GtkWidgetObserveChildren(w)
-			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData(cgo.Object(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
-		} else if cross == 0 && kids != nil {
-			cgo.GSignalHandlerDisconnect(*kids, int(l.KidsHandler))
-			cgo.SetData(cgo.Object(unsafe.Pointer(w)), "sngl-look-kids", nil)
-		}
-		_setLookState(w, l)
-		_placeKids(w)
 	}
 }
 
 func _lookSetText(w cgo.Widget, align int, lines int, wrap int) {
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkLabelGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkEditableGetType()) {
-		_lookText(w, w, align, lines, wrap)
-	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkCheckButtonGetType()) {
+	if _is(w, cgo.GtkLabelGetType()) || _is(w, cgo.GtkEditableGetType()) {
+	} else if _is(w, cgo.GtkButtonGetType()) || _is(w, cgo.GtkCheckButtonGetType()) {
 		done := false
 		for _, c := range _childrenOf(w, false) {
-			if !done && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(c))), cgo.GtkLabelGetType()) {
+			if !done && _is(c, cgo.GtkLabelGetType()) {
 				done = true
-				_lookText(w, c, align, lines, wrap)
 			}
 		}
 	}
 }
 
-func _lookSizeLabel(w cgo.Widget, wrap int) {
-	l := _lookOf(w)
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkLabelGetType()) && (l.Width != 0 || l.Height != 0 || l.LabelSized) {
-		if !l.LabelSized {
-			l.LabelSized = true
-			cgo.GtkWidgetSetLayoutManager(w, cgo.GtkCustomLayoutNew(_labelMode, func(a0 cgo.Widget, a1 int, a2 int) cgo.GtkCustomLayoutNewMeasure {
-				return cgo.GtkCustomLayoutNewMeasure(_labelMeasure(a0, a1, a2))
-			}, _labelAllocate))
-		}
-		l.LabelWidth = l.Width
-		l.LabelHeight = l.Height
-		_setLookState(w, l)
-		if l.Width > 0 && wrap != 1 {
-			cgo.GtkLabelSetWrap(cgo.PGtkLabel(unsafe.Pointer(w)), true)
-		}
-		cgo.GtkWidgetQueueResize(w)
-	}
-}
-
 func _stackPutLast(box cgo.Widget, child cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+	if !_is(box, cgo.GtkStackGetType()) {
 		return false
 	}
 	if cgo.GtkWidgetGetParent(child) != box {
@@ -2728,7 +2462,7 @@ func _appQuit() {
 }
 
 func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || cgo.Data(cgo.Object(unsafe.Pointer(child)), "sngl-toplevel") == nil {
+	if !_is(box, cgo.GtkWidgetGetType()) || cgo.Data(cgo.Object(unsafe.Pointer(child)), "sngl-toplevel") == nil {
 		return false
 	}
 	ws := _windowsMade(box)
@@ -2775,7 +2509,7 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _stackPut(box cgo.Widget, child cgo.Widget, before cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+	if !_is(box, cgo.GtkStackGetType()) {
 		return false
 	}
 	if cgo.GtkWidgetGetParent(child) != box {
@@ -2789,18 +2523,18 @@ func _stackPut(box cgo.Widget, child cgo.Widget, before cgo.Widget) bool {
 
 func _lookRule(w cgo.Widget, class string, decls string) string {
 	node := cgo.GtkWidgetGetCssName(w) + "." + class
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
+	if _is(w, cgo.GtkPopoverGetType()) {
 		return node + " > contents, " + node + " > arrow { " + decls + " }"
 	}
 	rule := node + " { " + decls + " }"
-	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && strings.Index(decls, "background") >= 0 {
+	if _is(w, cgo.GtkButtonGetType()) && strings.Index(decls, "background") >= 0 {
 		rule = rule + (" " + node + ":hover { background-image: image(alpha(currentColor, 0.1)); } " + node + ":active, " + node + ":checked { background-image: image(alpha(currentColor, 0.2)); }")
 	}
 	return rule
 }
 
 func _cssShareGone(p cgo.Pointer) {
-	css := cgo.Object(unsafe.Pointer(cgo.CssProvider(unsafe.Pointer(p))))
+	css := cgo.Object(unsafe.Pointer(p))
 	refs := func(h any) *_LooksState {
 		if v, ok := h.(_LooksState); ok {
 			return &v
@@ -2844,12 +2578,8 @@ func _lookClass() string {
 }
 
 func _cssGone(p cgo.Pointer) {
-	cgo.GtkStyleContextRemoveProviderForDisplay(cgo.GdkDisplayGetDefault(), cgo.StyleProvider(unsafe.Pointer(cgo.CssProvider(unsafe.Pointer(p)))))
+	cgo.GtkStyleContextRemoveProviderForDisplay(cgo.GdkDisplayGetDefault(), cgo.StyleProvider(unsafe.Pointer(p)))
 	cgo.GObjectUnref(p)
-}
-
-func _lookParentChanged(o cgo.Pointer, spec cgo.Pointer, data cgo.Pointer) {
-	_lookPlace(cgo.Widget(unsafe.Pointer(o)))
 }
 
 func _boxAxis(box cgo.Widget) int {
@@ -2865,8 +2595,8 @@ func _restoreExpand(w cgo.Widget) {
 	if axis >= 0 {
 		_unpin(w, axis)
 		l := _lookOf(w)
-		_setExpand(w, axis, l.Expand0)
-		_setExpandSet(w, axis, l.ExpandSet0)
+		_setExpand(w, axis, false)
+		_setExpandSet(w, axis, false)
 		l.GrowAxis = -1
 		_setLookState(w, l)
 	}
@@ -2874,42 +2604,9 @@ func _restoreExpand(w cgo.Widget) {
 
 func _setExpand(w cgo.Widget, axis int, on bool) {
 	if axis == 0 {
-		cgo.SetHexpand(w, on)
+		cgo.SetHexpand(w, false)
 	} else {
-		cgo.SetVexpand(w, on)
-	}
-}
-
-func _pin(box cgo.Widget, w cgo.Widget, axis int) {
-	bl := _lookOf(box)
-	if bl.Growers == 0 {
-		if axis == 0 {
-			bl.BoxExpand0 = cgo.GtkWidgetGetHexpand(box)
-		} else {
-			bl.BoxExpand0 = cgo.GtkWidgetGetVexpand(box)
-		}
-		if axis == 0 {
-			bl.BoxExpandSet0 = cgo.GtkWidgetGetHexpandSet(box)
-		} else {
-			bl.BoxExpandSet0 = cgo.GtkWidgetGetVexpandSet(box)
-		}
-		if !bl.BoxExpandSet0 {
-			_setExpand(box, axis, false)
-		}
-	}
-	bl.Growers++
-	_setLookState(box, bl)
-	cgo.SnglWeakSet(cgo.Object(unsafe.Pointer(w)), "sngl-grow-box", box)
-	_boxUpdate(box)
-	_contentsUpdate(box)
-}
-
-func _unalign(w cgo.Widget) {
-	l := _lookOf(w)
-	if l.Aligned {
-		_setAlignOn(w, l.AlignAxis, l.Align0)
-		l.Aligned = false
-		_setLookState(w, l)
+		cgo.SetVexpand(w, false)
 	}
 }
 
@@ -2922,27 +2619,6 @@ func _lookEnsure(w cgo.Widget) {
 	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look")) == nil {
 		_setLookState(w, _LookState{GrowAxis: -1})
 	}
-}
-
-func _setAlignOn(w cgo.Widget, axis int, align int) {
-	if axis == 0 {
-		cgo.GtkWidgetSetHalign(w, int(align))
-	} else {
-		cgo.GtkWidgetSetValign(w, int(align))
-	}
-}
-
-func _crossAlign(cross int) int {
-	if cross == 1 {
-		return 1
-	} else if cross == 2 {
-		return 3
-	} else if cross == 3 {
-		return 2
-	} else if cross == 4 {
-		return 4
-	}
-	return 0
 }
 
 func _weightsUneven(box cgo.Widget) bool {
@@ -2961,6 +2637,10 @@ func _weightsUneven(box cgo.Widget) bool {
 		}
 	}
 	return uneven || carried && first > 0.0
+}
+
+func _isBoxLayout(l cgo.LayoutManager) bool {
+	return cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(l)), cgo.GtkBoxLayoutGetType())
 }
 
 func _keepBoxLayout(box cgo.Widget, own cgo.LayoutManager) {
@@ -2992,40 +2672,8 @@ func _flexMode(box cgo.Widget) int {
 }
 
 func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
-	l := _lookOf(box)
-	var asked int
-	if orientation == 0 {
-		asked = l.Width
-	} else {
-		asked = l.Height
-	}
-	var across int
-	if orientation == 0 {
-		across = l.Height
-	} else {
-		across = l.Width
-	}
 	at := forSize
-	if at < 0 && across > 0 {
-		var __lt2 int
-		if orientation == 0 {
-			__lt2 = 1
-		}
-		least := _flexMeasureKids(box, __lt2, -1).Minimum
-		if least > across {
-			at = least
-		} else {
-			at = across
-		}
-	}
 	m__l0 := _flexMeasureKids(box, orientation, at)
-	if asked > 0 {
-		if m__l0.Minimum > asked {
-			m__l0.Natural = m__l0.Minimum
-		} else {
-			m__l0.Natural = asked
-		}
-	}
 	return m__l0
 }
 
@@ -3049,27 +2697,9 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 		}
 		flex := _flexSizes(box, axis, along, __lt1, kids)
 		sizes := flex.Sizes
-		spare := flex.Spare
 		lead := 0
 		between := 0
 		rest := 0
-		justify := _lookOf(box).Justify
-		if justify == 1 {
-			lead = spare / 2
-		} else if justify == 2 {
-			lead = spare
-		} else if justify == 3 {
-			if n > 1 {
-				between = spare / (n - 1)
-				rest = spare % (n - 1)
-			}
-		} else if justify == 4 {
-			lead = spare / (2 * n)
-			between = spare / n
-		} else if justify == 5 {
-			lead = spare / (n + 1)
-			between = lead
-		}
 		rtl := row && int(cgo.GtkWidgetGetDirection(box)) == 2
 		spacing := _boxSpacing(box)
 		pos := lead
@@ -3102,200 +2732,7 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 func _boxRelease(box cgo.Widget) {
 	own := cgo.GObjectStealData(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout")
 	if own != nil {
-		l := _lookOf(box)
-		if l.Spaced {
-			cgo.GtkBoxLayoutSetSpacing(cgo.BoxLayout(unsafe.Pointer(*own)), int(l.Spacing))
-		}
 		cgo.GtkWidgetSetLayoutManager(box, *own)
-	}
-}
-
-func _gridMode(box cgo.Widget) int {
-	return 0
-}
-
-func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
-	kids := _childrenOf(box, true)
-	n := len(kids)
-	columns := _lookOf(box).Columns
-	gap := _boxSpacing(box)
-	minimum := 0
-	natural := 0
-	if orientation == 0 {
-		widest := 0
-		widestNatural := 0
-		sum := 0
-		i := 0
-		for i < n {
-			cmin := 0
-			cnat := 0
-			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Minimum
-			cnat = __ref0.Natural
-			if cmin > widest {
-				widest = cmin
-			}
-			if cnat > widestNatural {
-				widestNatural = cnat
-			}
-			sum += cnat
-			i++
-		}
-		if columns > 0 {
-			var across int
-			if columns < n {
-				across = columns
-			} else {
-				across = n
-			}
-			var gaps int
-			if across > 1 {
-				gaps = gap * (across - 1)
-			}
-			minimum = widest*across + gaps
-			natural = widestNatural*across + gaps
-		} else {
-			minimum = widest
-			var __lt4 int
-			if n > 1 {
-				__lt4 = gap * (n - 1)
-			}
-			natural = sum + __lt4
-		}
-		asked := _lookOf(box).Width
-		if asked > 0 {
-			if !(natural < asked) {
-				natural = asked
-			}
-			if minimum > natural {
-				natural = minimum
-			}
-		}
-	} else if n > 0 {
-		width := forSize
-		if width < 0 {
-			width = _gridMeasure(box, 0, -1).Natural
-		}
-		heights := _gridHeights(kids, _gridRows(box, width, kids))
-		r := 0
-		for r < len(heights) {
-			minimum += heights[r]
-			r++
-		}
-		if len(heights) > 1 {
-			minimum += gap * (len(heights) - 1)
-		}
-		natural = minimum
-	}
-	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
-}
-
-func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
-	kids := _childrenOf(box, true)
-	if len(kids) > 0 {
-		rows := _gridRows(box, width, kids)
-		heights := _gridHeights(kids, rows)
-		rtl := int(cgo.GtkWidgetGetDirection(box)) == 2
-		gap := _boxSpacing(box)
-		y := 0
-		start := 0
-		r := 0
-		for r < len(rows.Ends) {
-			x := 0
-			i := start
-			for i < rows.Ends[r] {
-				var __lt0 int
-				if rtl {
-					__lt0 = width - x - rows.Widths[i]
-				} else {
-					__lt0 = x
-				}
-				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
-				x += rows.Widths[i] + gap
-				i++
-			}
-			y += heights[r] + gap
-			start = rows.Ends[r]
-			r++
-		}
-	}
-}
-
-func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
-	if added > 0 {
-		_placeKids(cgo.Widget(unsafe.Pointer(box)))
-	}
-}
-
-func _placeKids(box cgo.Widget) {
-	for _, c := range _childrenOf(box, false) {
-		_lookPlace(c)
-	}
-}
-
-func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
-	l := _lookOf(w)
-	if l.TextSaved || align != 0 || lines != 0 || wrap != 0 {
-		if !l.TextSaved {
-			l.TextSaved = true
-			if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(t))), cgo.GtkLabelGetType()) {
-				lb := cgo.PGtkLabel(unsafe.Pointer(t))
-				l.Xalign0 = cgo.GtkLabelGetXalign(lb)
-				l.Justify0 = int(cgo.GtkLabelGetJustify(lb))
-				l.Wrap0 = cgo.GtkLabelGetWrap(lb)
-				l.Lines0 = cgo.GtkLabelGetLines(lb)
-				l.Ellipsize0 = int(cgo.GtkLabelGetEllipsize(lb))
-			} else {
-				l.Xalign0 = cgo.GtkEditableGetAlignment(cgo.Editable(unsafe.Pointer(t)))
-			}
-			_setLookState(w, l)
-		}
-		var x float64 = l.Xalign0
-		if align == 1 {
-			x = 0.5
-		} else if align == 2 {
-			x = 1.0
-		} else if align == 3 || align == 4 {
-			x = 0.0
-		}
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(t))), cgo.GtkLabelGetType()) {
-			justify := l.Justify0
-			if align == 1 {
-				justify = 2
-			} else if align == 2 {
-				justify = 1
-			} else if align == 3 {
-				justify = 3
-			} else if align == 4 {
-				justify = 0
-			}
-			lb := cgo.PGtkLabel(unsafe.Pointer(t))
-			cgo.GtkLabelSetXalign(lb, cgo.CFloat(x))
-			cgo.GtkLabelSetJustify(lb, int(justify))
-			var __lt0 int
-			if lines > 0 {
-				__lt0 = lines
-			} else {
-				__lt0 = l.Lines0
-			}
-			cgo.GtkLabelSetLines(lb, __lt0)
-			var __lt1 int
-			if lines > 0 {
-				__lt1 = 3
-			} else {
-				__lt1 = l.Ellipsize0
-			}
-			cgo.GtkLabelSetEllipsize(lb, int(__lt1))
-			var __lt3 bool
-			if lines > 0 || wrap == 2 {
-				__lt3 = true
-			} else if wrap != 1 {
-				__lt3 = l.Wrap0
-			}
-			cgo.GtkLabelSetWrap(lb, __lt3)
-		} else {
-			cgo.GtkEditableSetAlignment(cgo.Editable(unsafe.Pointer(t)), cgo.CFloat(x))
-		}
 	}
 }
 
@@ -3303,42 +2740,6 @@ func _childrenOf(box cgo.Widget, laidOut bool) []cgo.Widget {
 	kids := []cgo.Widget{}
 	kids = _childrenInto(kids, cgo.GtkWidgetGetFirstChild(box), laidOut)
 	return kids
-}
-
-func _labelMode(w cgo.Widget) int {
-	return 0
-}
-
-func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
-	l := _lookOf(w)
-	at := forSize
-	if orientation == 1 && l.LabelWidth > 0 {
-		at = l.LabelWidth
-	}
-	minimum := 0
-	natural := 0
-	minimumBaseline := -1
-	naturalBaseline := -1
-	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Minimum
-	natural = __ref0.Natural
-	minimumBaseline = __ref0.MinimumBaseline
-	naturalBaseline = __ref0.NaturalBaseline
-	var want int
-	if orientation == 0 {
-		want = l.LabelWidth
-	} else {
-		want = l.LabelHeight
-	}
-	if want > 0 {
-		minimum = want
-		natural = want
-	}
-	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: minimumBaseline, NaturalBaseline: naturalBaseline}
-}
-
-func _labelAllocate(w cgo.Widget, width int, height int, baseline int) {
-	cgo.GtkWidgetClassSizeAllocate(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, width, height, baseline)
 }
 
 func _barForget(box cgo.Widget) {
@@ -3366,7 +2767,7 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(cgo.Widget(unsafe.Pointer(box)))), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 	if t != nil {
 		closed := (*t).Closed
 		closed()
@@ -3378,10 +2779,6 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 }
 
 func _keysWatch(win cgo.Widget) {
-	c := cgo.GtkEventControllerKeyNew()
-	cgo.GtkEventControllerSetPropagationPhase(c, 1)
-	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
-	cgo.GtkWidgetAddController(win, c)
 	b := cgo.GtkEventControllerKeyNew()
 	cgo.GtkEventControllerSetPropagationPhase(b, 2)
 	cgo.ConnectKeyBack(cgo.Pointer(b), "key-pressed", _keysBack, cgo.Pointer(win), 0)
@@ -3490,10 +2887,9 @@ func _unpin(w cgo.Widget, axis int) {
 			bl := _lookOf(*box)
 			bl.Growers--
 			_setLookState(*box, bl)
-			_contentsUpdate(*box)
 			if bl.Growers <= 0 {
-				_setExpand(*box, axis, bl.BoxExpand0)
-				_setExpandSet(*box, axis, bl.BoxExpandSet0)
+				_setExpand(*box, axis, false)
+				_setExpandSet(*box, axis, false)
 			}
 		}
 	}
@@ -3501,45 +2897,13 @@ func _unpin(w cgo.Widget, axis int) {
 
 func _setExpandSet(w cgo.Widget, axis int, on bool) {
 	if axis == 0 {
-		cgo.GtkWidgetSetHexpandSet(w, on)
+		cgo.GtkWidgetSetHexpandSet(w, false)
 	} else {
-		cgo.GtkWidgetSetVexpandSet(w, on)
-	}
-}
-
-func _contentsUpdate(box cgo.Widget) {
-	l := _lookOf(box)
-	if l.Contents {
-		var grow float64 = 0.0
-		for _, c := range _childrenOf(box, false) {
-			cl := _lookOf(c)
-			in := cgo.SnglWeak(cgo.Object(unsafe.Pointer(c)), "sngl-grow-box")
-			if in != nil {
-				if *in == box && cl.Grow > grow {
-					grow = cl.Grow
-				}
-			}
-		}
-		if grow != l.Grow {
-			l.Grow = grow
-			_setLookState(box, l)
-			if grow > 0.0 {
-				_watchParent(box)
-			}
-			_lookPlace(box)
-			up := cgo.SnglWeak(cgo.Object(unsafe.Pointer(box)), "sngl-grow-box")
-			if up != nil {
-				_boxUpdate(*up)
-			}
-		}
+		cgo.GtkWidgetSetVexpandSet(w, false)
 	}
 }
 
 func _lookWeight(c cgo.Widget, o int) float64 {
-	l := _lookOf(c)
-	if l.Grow > 0.0 {
-		return l.Grow
-	}
 	var own bool
 	if int(o) == 0 {
 		own = cgo.GtkWidgetGetHexpand(c)
@@ -3662,10 +3026,6 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 }
 
 func _boxSpacing(box cgo.Widget) int {
-	l := _lookOf(box)
-	if l.Spaced {
-		return l.Spacing
-	}
 	own := cgo.DataLayout(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout")
 	if own != nil {
 		return int(cgo.GtkBoxLayoutGetSpacing(cgo.BoxLayout(unsafe.Pointer(*own))))
@@ -3676,93 +3036,6 @@ func _boxSpacing(box cgo.Widget) int {
 func _place(w cgo.Widget, x int, y int, width int, height int) {
 	a := cgo.Allocation{X: x, Y: y, Width: width, Height: height}
 	a = cgo.GtkWidgetSizeAllocate(w, a, -1)
-}
-
-func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
-	heights := []int{}
-	start := 0
-	r := 0
-	for r < len(rows.Ends) {
-		tall := 0
-		i := start
-		for i < rows.Ends[r] {
-			minimum := 0
-			natural := 0
-			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Minimum
-			natural = __ref0.Natural
-			if natural > tall {
-				tall = natural
-			}
-			i++
-		}
-		heights = append(heights, tall)
-		start = rows.Ends[r]
-		r++
-	}
-	return heights
-}
-
-func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
-	width := room
-	n := len(kids)
-	columns := _lookOf(box).Columns
-	gap := _boxSpacing(box)
-	widths := []int{}
-	ends := []int{}
-	asked := _lookOf(box).Width
-	if asked > 0 && (width < 0 || width > asked) {
-		width = asked
-	}
-	i := 0
-	if columns > 0 {
-		column := (width - gap*(columns-1)) / columns
-		if column < 0 {
-			column = 0
-		}
-		for i < n {
-			widths = append(widths, column)
-			if (i+1)%columns == 0 || i == n-1 {
-				ends = append(ends, i+1)
-			}
-			i++
-		}
-		return _GridRows{Widths: widths, Ends: ends}
-	}
-	run := 0
-	for i < n {
-		minimum := 0
-		natural := 0
-		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Minimum
-		natural = __ref0.Natural
-		w := natural
-		if width >= 0 {
-			if natural < width {
-				w = natural
-			} else {
-				w = width
-			}
-			if minimum > w {
-				w = minimum
-			}
-		}
-		widths = append(widths, w)
-		if run > 0 && width >= 0 && run+gap+w > width {
-			ends = append(ends, i)
-			run = 0
-		}
-		var __lt2 int
-		if run > 0 {
-			__lt2 = gap
-		}
-		run += __lt2 + w
-		i++
-	}
-	if n > 0 {
-		ends = append(ends, n)
-	}
-	return _GridRows{Widths: widths, Ends: ends}
 }
 
 func _childrenInto(kids []cgo.Widget, c *cgo.Widget, laidOut bool) []cgo.Widget {
@@ -3790,33 +3063,8 @@ func _anyOnScreen() bool {
 	return false
 }
 
-func _keysPressed(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	win := cgo.Widget(unsafe.Pointer(data))
-	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(win)))
-	if box == nil {
-		return false
-	}
-	editing := false
-	f := cgo.GtkRootGetFocus(cgo.Root(unsafe.Pointer(win)))
-	for f != nil && *f != win {
-		if _composing(*f) {
-			return false
-		}
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkTextViewGetType()) {
-			editing = true
-		}
-		f = cgo.ParentOf(*f)
-	}
-	name := _keyName(keyval, state)
-	if name == "" {
-		return false
-	}
-	return _hear(*box, name, state/4%2 != 0, state/8%2 != 0, state/1%2 != 0, state/268435456%2 != 0 || state/67108864%2 != 0, editing, func() {
-	})
-}
-
 func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(cgo.Widget(unsafe.Pointer(data)))))
+	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(data)))
 	if box == nil || keyval != 65307 || (state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0)) {
 		return false
 	}
@@ -3889,53 +3137,6 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 	return sizes
 }
 
-func _composing(w cgo.Widget) bool {
-	controllers := cgo.GtkWidgetObserveControllers(w)
-	n := int(cgo.GListModelGetNItems(controllers))
-	composing := false
-	i := 0
-	for i < n && !composing {
-		c := cgo.GListModelGetItem(controllers, int(i))
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
-			im := cgo.GtkEventControllerKeyGetImContext(cgo.KeyController(unsafe.Pointer(c)))
-			if im != nil {
-				text := ""
-				text = cgo.GtkImContextGetPreeditString(*im, text, nil, nil)
-				composing = text != ""
-			}
-		}
-		cgo.GObjectUnref(c)
-		i++
-	}
-	cgo.GObjectUnref(cgo.Pointer(controllers))
-	return composing
-}
-
-func _keyName(keyval int, state int) string {
-	for _, k := range []_NamedKey{{Keyval: 65293, Name: "Enter"}, {Keyval: 65421, Name: "Enter"}, {Keyval: 65076, Name: "Enter"}, {Keyval: 65289, Name: "Tab"}, {Keyval: 65417, Name: "Tab"}, {Keyval: 65056, Name: "Tab"}, {Keyval: 65307, Name: "Escape"}, {Keyval: 65288, Name: "Backspace"}, {Keyval: 65535, Name: "Delete"}, {Keyval: 65439, Name: "Delete"}, {Keyval: 65379, Name: "Insert"}, {Keyval: 65438, Name: "Insert"}, {Keyval: 65362, Name: "ArrowUp"}, {Keyval: 65431, Name: "ArrowUp"}, {Keyval: 65364, Name: "ArrowDown"}, {Keyval: 65433, Name: "ArrowDown"}, {Keyval: 65361, Name: "ArrowLeft"}, {Keyval: 65430, Name: "ArrowLeft"}, {Keyval: 65363, Name: "ArrowRight"}, {Keyval: 65432, Name: "ArrowRight"}, {Keyval: 65360, Name: "Home"}, {Keyval: 65429, Name: "Home"}, {Keyval: 65367, Name: "End"}, {Keyval: 65436, Name: "End"}, {Keyval: 65365, Name: "PageUp"}, {Keyval: 65434, Name: "PageUp"}, {Keyval: 65366, Name: "PageDown"}, {Keyval: 65435, Name: "PageDown"}, {Keyval: 65470, Name: "F1"}, {Keyval: 65471, Name: "F2"}, {Keyval: 65472, Name: "F3"}, {Keyval: 65473, Name: "F4"}, {Keyval: 65474, Name: "F5"}, {Keyval: 65475, Name: "F6"}, {Keyval: 65476, Name: "F7"}, {Keyval: 65477, Name: "F8"}, {Keyval: 65478, Name: "F9"}, {Keyval: 65479, Name: "F10"}, {Keyval: 65480, Name: "F11"}, {Keyval: 65481, Name: "F12"}} {
-		if k.Keyval == keyval {
-			return k.Name
-		}
-	}
-	r := int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if r < 32 || r == 127 || r >= 128 && r < 160 || !cgo.GUnicharValidate(int(r)) {
-		return ""
-	}
-	if state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0) {
-		if state/1%2 != 0 {
-			r = int(cgo.GUnicharToupper(int(r)))
-		} else {
-			r = int(cgo.GUnicharTolower(int(r)))
-		}
-	}
-	return func(c int) string {
-		if c < 0 || c > utf8.MaxRune {
-			return string(utf8.RuneError)
-		}
-		return string(rune(c))
-	}(r)
-}
-
 func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	ga := naturals[a] - minimums[a]
 	gb := naturals[b] - minimums[b]
@@ -3952,12 +3153,7 @@ func __effect0_mount() {
 	__effect0_mount_key := m.__effect0_key
 	m.attempt__inst1++
 	mine := m.attempt__inst1
-	if __effect0_mount_key.N == m.asked__inst1 {
-		var __held_failure *Failure
-		m.failure__inst1 = __held_failure
-	}
 	m.asked__inst1 = __effect0_mount_key.N
-	m.pending = true
 	m.life__inst1 = Lifetime{_id: snglasync.Begin()}
 	__async_arg0 := __effect0_mount_key.Key
 	__async_arg1 := m.life__inst1
@@ -3969,25 +3165,12 @@ func __effect0_mount() {
 			}(__effect0_mount_key.Key, LimitOffset{Limit: snglSome(20), Offset: snglSome(m.offset)})) || __effect0_mount_key.N != m.refreshes__inst1 {
 				return
 			}
-			m.pending = false
 			switch {
 			case r.tag == 0:
 				got := r.Ok
-				__held_value2 := snglSome(got)
-				m.page = __held_value2
+				m.page = snglSome(got)
 				__renderSlot0(m.app1)
-				var __held_failure1 *Failure
-				m.failure__inst1 = __held_failure1
 			default:
-				got := r.Failed
-				__held_failure3 := func(_p1 *Failure) *Failure {
-					if _p1 == nil {
-						return nil
-					}
-					_v2 := *_p1
-					return &_v2
-				}(snglSome(got))
-				m.failure__inst1 = __held_failure3
 			}
 		})
 	}()
@@ -3998,40 +3181,11 @@ func __effect0_unmount() {
 	lifetimeEnd(m.life__inst1)
 }
 
-func __effect0_down() {
-	m.__effect0_desired = []KeyN{}
-	m.__effect0_desired = append(m.__effect0_desired, KeyN{Key: LimitOffset{Limit: snglSome(20), Offset: snglSome(m.offset)}, N: m.refreshes__inst1})
-	for __effect0_i, _ := range m.__effect0_live {
-		__effect0_j := len(m.__effect0_live) - 1 - __effect0_i
-		if __effect0_j >= len(m.__effect0_desired) {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			__effect0_unmount()
-		} else if m.__effect0_desired[__effect0_j].Key.Limit == nil && m.__effect0_live[__effect0_j].Key.Limit != nil || m.__effect0_desired[__effect0_j].Key.Limit != nil && (m.__effect0_live[__effect0_j].Key.Limit == nil || *m.__effect0_desired[__effect0_j].Key.Limit != *m.__effect0_live[__effect0_j].Key.Limit) || (m.__effect0_desired[__effect0_j].Key.Offset == nil && m.__effect0_live[__effect0_j].Key.Offset != nil || m.__effect0_desired[__effect0_j].Key.Offset != nil && (m.__effect0_live[__effect0_j].Key.Offset == nil || *m.__effect0_desired[__effect0_j].Key.Offset != *m.__effect0_live[__effect0_j].Key.Offset)) || m.__effect0_desired[__effect0_j].N != m.__effect0_live[__effect0_j].N {
-			m.__effect0_key = m.__effect0_live[__effect0_j]
-			__effect0_unmount()
-		}
-	}
-}
-
-func __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
-			__effect0_mount()
-		} else if m.__effect0_live[__effect0_i].Key.Limit == nil && __effect0_k.Key.Limit != nil || m.__effect0_live[__effect0_i].Key.Limit != nil && (__effect0_k.Key.Limit == nil || *m.__effect0_live[__effect0_i].Key.Limit != *__effect0_k.Key.Limit) || (m.__effect0_live[__effect0_i].Key.Offset == nil && __effect0_k.Key.Offset != nil || m.__effect0_live[__effect0_i].Key.Offset != nil && (__effect0_k.Key.Offset == nil || *m.__effect0_live[__effect0_i].Key.Offset != *__effect0_k.Key.Offset)) || m.__effect0_live[__effect0_i].N != __effect0_k.N {
-			m.__effect0_key = __effect0_k
-			__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func __effect0_teardown() {
-	for __effect0_ti, _ := range m.__effect0_live {
-		m.__effect0_key = m.__effect0_live[len(m.__effect0_live)-1-__effect0_ti]
+	if m.__effect0_live {
+		m.__effect0_live = false
 		__effect0_unmount()
 	}
-	m.__effect0_live = []KeyN{}
 }
 
 func __effect1_mount() {
@@ -4039,18 +3193,16 @@ func __effect1_mount() {
 	m.attempt++
 	mine := m.attempt
 	if __effect1_mount_key.N == m.asked {
-		var __held_failure *Failure
-		m.failure = __held_failure
+		m.failure = nil
 		__renderSlot2(m.app1)
 	}
 	m.asked = __effect1_mount_key.N
 	m.loading = true
 	__renderSlot1(m.app1)
 	m.life = Lifetime{_id: snglasync.Begin()}
-	__async_arg2 := __effect1_mount_key.Key
 	__async_arg3 := m.life
 	go func() {
-		r := petRetrieveCall(__async_arg2, __async_arg3, "https://mirror.example")
+		r := petRetrieveCall(__effect1_mount_key.Key, __async_arg3, "https://mirror.example")
 		snglPost(func() {
 			if mine != m.attempt || __effect1_mount_key.Key != "rex" || __effect1_mount_key.N != m.refreshes {
 				return
@@ -4060,22 +3212,19 @@ func __effect1_mount() {
 			switch {
 			case r.tag == 0:
 				got := r.Ok
-				__held_value1 := snglSome(got)
-				m.pet = __held_value1
+				m.pet = snglSome(got)
 				__renderSlot3(m.app1)
-				var __held_failure1 *Failure
-				m.failure = __held_failure1
+				m.failure = nil
 				__renderSlot2(m.app1)
 			default:
 				got := r.Failed
-				__held_failure3 := func(_p1 *Failure) *Failure {
+				m.failure = func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
-				m.failure = __held_failure3
 				__renderSlot2(m.app1)
 			}
 		})
@@ -4087,90 +3236,98 @@ func __effect1_unmount() {
 	lifetimeEnd(m.life)
 }
 
-func __effect1_down() {
-	m.__effect1_desired = []KeyN2{}
-	m.__effect1_desired = append(m.__effect1_desired, KeyN2{Key: "rex", N: m.refreshes})
-	for __effect1_i, _ := range m.__effect1_live {
-		__effect1_j := len(m.__effect1_live) - 1 - __effect1_i
-		if __effect1_j >= len(m.__effect1_desired) {
-			m.__effect1_key = m.__effect1_live[__effect1_j]
-			__effect1_unmount()
-		} else if m.__effect1_desired[__effect1_j].Key != m.__effect1_live[__effect1_j].Key || m.__effect1_desired[__effect1_j].N != m.__effect1_live[__effect1_j].N {
-			m.__effect1_key = m.__effect1_live[__effect1_j]
-			__effect1_unmount()
-		}
-	}
-}
-
-func __effect1_up() {
-	for __effect1_i, __effect1_k := range m.__effect1_desired {
-		if __effect1_i >= len(m.__effect1_live) {
-			m.__effect1_key = __effect1_k
-			__effect1_mount()
-		} else if m.__effect1_live[__effect1_i].Key != __effect1_k.Key || m.__effect1_live[__effect1_i].N != __effect1_k.N {
-			m.__effect1_key = __effect1_k
-			__effect1_mount()
-		}
-	}
-	m.__effect1_live = m.__effect1_desired
-}
-
 func __effect1_teardown() {
-	for __effect1_ti, _ := range m.__effect1_live {
-		m.__effect1_key = m.__effect1_live[len(m.__effect1_live)-1-__effect1_ti]
+	if m.__effect1_live {
+		m.__effect1_live = false
 		__effect1_unmount()
 	}
-	m.__effect1_live = []KeyN2{}
 }
 
 func __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				__effect1_down()
-				__effect0_down()
-				__effect0_up()
-				__effect1_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if m.__effects0_torn {
+		return
+	}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		m.__effect1_next = KeyN2{Key: "rex", N: m.refreshes}
+		if m.__effect1_live && (m.__effect1_key.Key != m.__effect1_next.Key || m.__effect1_key.N != m.__effect1_next.N) {
+			m.__effect1_live = false
+			__effect1_unmount()
 		}
+		m.__effect0_next = KeyN{Key: LimitOffset{Limit: snglSome(20), Offset: snglSome(m.offset)}, N: m.refreshes__inst1}
+		if m.__effect0_live && (m.__effect0_key.Key.Limit == nil && m.__effect0_next.Key.Limit != nil || m.__effect0_key.Key.Limit != nil && (m.__effect0_next.Key.Limit == nil || *m.__effect0_key.Key.Limit != *m.__effect0_next.Key.Limit) || (m.__effect0_key.Key.Offset == nil && m.__effect0_next.Key.Offset != nil || m.__effect0_key.Key.Offset != nil && (m.__effect0_next.Key.Offset == nil || *m.__effect0_key.Key.Offset != *m.__effect0_next.Key.Offset)) || m.__effect0_key.N != m.__effect0_next.N) {
+			m.__effect0_live = false
+			__effect0_unmount()
+		}
+		if !m.__effect0_live {
+			m.__effect0_live = true
+			m.__effect0_key = m.__effect0_next
+			__effect0_mount()
+		}
+		if !m.__effect1_live {
+			m.__effect1_live = true
+			m.__effect1_key = m.__effect1_next
+			__effect1_mount()
+		}
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
 func __snglTeardown() {
-	for __inst7_live_di, _ := range m.__inst7_live {
-		__inst7_live_dj := len(m.__inst7_live) - 1 - __inst7_live_di
-		appText4__destroy(m.__inst7_live[__inst7_live_dj])
+	for __inst3_live_di := range m.__inst3_live {
+		__inst3_live_dj := len(m.__inst3_live) - 1 - __inst3_live_di
+		appText4__destroy(m.__inst3_live[__inst3_live_dj])
 	}
-	m.__inst7_live = []*AppText4Inst{}
-	for __inst6_live_di, _ := range m.__inst6_live {
-		__inst6_live_dj := len(m.__inst6_live) - 1 - __inst6_live_di
-		appText2__destroy(m.__inst6_live[__inst6_live_dj])
+	m.__inst3_live = []*AppText4Inst{}
+	for __inst2_live_di := range m.__inst2_live {
+		__inst2_live_dj := len(m.__inst2_live) - 1 - __inst2_live_di
+		appText2__destroy(m.__inst2_live[__inst2_live_dj])
 	}
-	m.__inst6_live = []*AppText2Inst{}
-	for __inst4_live_di, _ := range m.__inst4_live {
-		__inst4_live_dj := len(m.__inst4_live) - 1 - __inst4_live_di
-		appText__destroy(m.__inst4_live[__inst4_live_dj])
-	}
-	m.__inst4_live = []*AppTextInst{}
-	for __inst1_live_di, _ := range m.__inst1_live {
+	m.__inst2_live = []*AppText2Inst{}
+	for __inst1_live_di := range m.__inst1_live {
 		__inst1_live_dj := len(m.__inst1_live) - 1 - __inst1_live_di
-		appText3__destroy(m.__inst1_live[__inst1_live_dj])
+		appText__destroy(m.__inst1_live[__inst1_live_dj])
 	}
-	m.__inst1_live = []*AppText3Inst{}
+	m.__inst1_live = []*AppTextInst{}
+	for __inst0_live_di := range m.__inst0_live {
+		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
+		appText3__destroy(m.__inst0_live[__inst0_live_dj])
+	}
+	m.__inst0_live = []*AppText3Inst{}
 	m.__effects0_torn = true
 	__effect1_teardown()
 	__effect0_teardown()
+}
+
+func __placeInToplevel(parent cgo.Widget, prev []cgo.Widget, next []cgo.Widget, anchor cgo.Widget) {
+	i := 0
+	for _, n := range next {
+		before := anchor
+		if i < len(prev) {
+			before = prev[i]
+		}
+		if before == n {
+			i = i + 1
+		} else {
+			_rtBoxInsertBefore(parent, before, n)
+		}
+	}
+	for _, e := range prev {
+		if slices.Index(next, e) < 0 {
+			_boxTake(parent, e)
+		}
+	}
 }
 
 func __renderSlot0(parent cgo.Widget) {
@@ -4185,51 +3342,35 @@ func __renderSlot0(parent cgo.Widget) {
 			}()
 			for m.__renderAgain0 {
 				m.__renderAgain0 = false
-				m.__anchor0 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, m.__anchor0)))
-				__place0_prev := m.__slot0
-				__place0_i := 0
+				m.__anchor0 = _slotAnchor(parent, m.__anchor0)
+				__placed := m.__slot0
 				m.__slot0 = []cgo.Widget{}
-				__inst1_next := []*AppText3Inst{}
-				__inst1_i := 0
+				__inst0_next := []*AppText3Inst{}
+				__inst0_i := 0
 				if m.page != nil {
 					for _, p := range (*m.page).Results {
 						var node1 *AppText3Inst
-						if len(m.__inst1_live) > __inst1_i {
-							node1 = m.__inst1_live[__inst1_i]
+						if len(m.__inst0_live) > __inst0_i {
+							node1 = m.__inst0_live[__inst0_i]
 							appText3__set_p(node1, p)
 						} else {
 							node1__made := appText3__new(p)
 							node1 = node1__made
 						}
-						__inst1_next = append(__inst1_next, node1)
-						__inst1_i = __inst1_i + 1
+						__inst0_next = append(__inst0_next, node1)
+						__inst0_i = __inst0_i + 1
 						node1__el := node1.__root
-						__place0_i_ref0 := snglSome(m.__anchor0)
-						if __place0_i < len(__place0_prev) {
-							__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
-						}
-						if snglOptEq(__place0_i_ref0, node1__el) {
-							__place0_i = __place0_i + 1
-						} else if __place0_i_ref0 == nil {
-							_rtBoxAppend(parent, node1__el)
-						} else {
-							_rtBoxInsertBefore(parent, *__place0_i_ref0, node1__el)
-						}
 						m.__slot0 = append(m.__slot0, node1__el)
 					}
 				}
-				for __inst1_i_d, _ := range m.__inst1_live {
-					__inst1_i_j := len(m.__inst1_live) - 1 - __inst1_i_d
-					if __inst1_i_j >= __inst1_i {
-						appText3__destroy(m.__inst1_live[__inst1_i_j])
+				for __inst0_i_d := range m.__inst0_live {
+					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
+					if __inst0_i_j >= __inst0_i {
+						appText3__destroy(m.__inst0_live[__inst0_i_j])
 					}
 				}
-				m.__inst1_live = __inst1_next
-				for _, __place0_prev_e := range __place0_prev {
-					if slices.Index(m.__slot0, __place0_prev_e) < 0 {
-						_boxTake(parent, __place0_prev_e)
-					}
-				}
+				m.__inst0_live = __inst0_next
+				__placeInToplevel(parent, __placed, m.__slot0, m.__anchor0)
 			}
 		}()
 	}
@@ -4247,33 +3388,17 @@ func __renderSlot1(parent cgo.Widget) {
 			}()
 			for m.__renderAgain1 {
 				m.__renderAgain1 = false
-				m.__anchor1 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, m.__anchor1)))
-				__place2_prev := m.__slot1
-				__place2_i := 0
+				m.__anchor1 = _slotAnchor(parent, m.__anchor1)
+				__placed := m.__slot1
 				m.__slot1 = []cgo.Widget{}
 				if m.loading {
 					spinner1 := cgo.GtkSpinnerNew()
 					cgo.GtkSpinnerSetSpinning(cgo.PGtkSpinner(unsafe.Pointer(spinner1)), cgo.CGboolean(1))
-					cgo.GtkWidgetSetTooltipText(cgo.PGtkWidget(unsafe.Pointer(spinner1)), "")
+					cgo.GtkWidgetSetTooltipText(spinner1, "")
 					_applyLook(spinner1, Look{})
-					__place2_i_ref0 := snglSome(m.__anchor1)
-					if __place2_i < len(__place2_prev) {
-						__place2_i_ref0 = snglSome(__place2_prev[__place2_i])
-					}
-					if snglOptEq(__place2_i_ref0, spinner1) {
-						__place2_i = __place2_i + 1
-					} else if __place2_i_ref0 == nil {
-						_rtBoxAppend(parent, spinner1)
-					} else {
-						_rtBoxInsertBefore(parent, *__place2_i_ref0, spinner1)
-					}
 					m.__slot1 = append(m.__slot1, spinner1)
 				}
-				for _, __place2_prev_e := range __place2_prev {
-					if slices.Index(m.__slot1, __place2_prev_e) < 0 {
-						_boxTake(parent, __place2_prev_e)
-					}
-				}
+				__placeInToplevel(parent, __placed, m.__slot1, m.__anchor1)
 			}
 		}()
 	}
@@ -4291,49 +3416,33 @@ func __renderSlot2(parent cgo.Widget) {
 			}()
 			for m.__renderAgain2 {
 				m.__renderAgain2 = false
-				m.__anchor2 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, m.__anchor2)))
-				__place3_prev := m.__slot2
-				__place3_i := 0
+				m.__anchor2 = _slotAnchor(parent, m.__anchor2)
+				__placed := m.__slot2
 				m.__slot2 = []cgo.Widget{}
-				__inst4_next := []*AppTextInst{}
-				__inst4_i := 0
+				__inst1_next := []*AppTextInst{}
+				__inst1_i := 0
 				if m.failure != nil {
 					var node2 *AppTextInst
-					if len(m.__inst4_live) > __inst4_i {
-						node2 = m.__inst4_live[__inst4_i]
+					if len(m.__inst1_live) > __inst1_i {
+						node2 = m.__inst1_live[__inst1_i]
 						appText__set_failure(node2, m.failure)
 					} else {
 						node2__made := appText__new(m.failure)
 						node2 = node2__made
 					}
-					__inst4_next = append(__inst4_next, node2)
-					__inst4_i = __inst4_i + 1
+					__inst1_next = append(__inst1_next, node2)
+					__inst1_i = __inst1_i + 1
 					node2__el := node2.__root
-					__place3_i_ref0 := snglSome(m.__anchor2)
-					if __place3_i < len(__place3_prev) {
-						__place3_i_ref0 = snglSome(__place3_prev[__place3_i])
-					}
-					if snglOptEq(__place3_i_ref0, node2__el) {
-						__place3_i = __place3_i + 1
-					} else if __place3_i_ref0 == nil {
-						_rtBoxAppend(parent, node2__el)
-					} else {
-						_rtBoxInsertBefore(parent, *__place3_i_ref0, node2__el)
-					}
 					m.__slot2 = append(m.__slot2, node2__el)
 				}
-				for __inst4_i_d, _ := range m.__inst4_live {
-					__inst4_i_j := len(m.__inst4_live) - 1 - __inst4_i_d
-					if __inst4_i_j >= __inst4_i {
-						appText__destroy(m.__inst4_live[__inst4_i_j])
+				for __inst1_i_d := range m.__inst1_live {
+					__inst1_i_j := len(m.__inst1_live) - 1 - __inst1_i_d
+					if __inst1_i_j >= __inst1_i {
+						appText__destroy(m.__inst1_live[__inst1_i_j])
 					}
 				}
-				m.__inst4_live = __inst4_next
-				for _, __place3_prev_e := range __place3_prev {
-					if slices.Index(m.__slot2, __place3_prev_e) < 0 {
-						_boxTake(parent, __place3_prev_e)
-					}
-				}
+				m.__inst1_live = __inst1_next
+				__placeInToplevel(parent, __placed, m.__slot2, m.__anchor2)
 			}
 		}()
 	}
@@ -4351,95 +3460,59 @@ func __renderSlot3(parent cgo.Widget) {
 			}()
 			for m.__renderAgain3 {
 				m.__renderAgain3 = false
-				m.__anchor3 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, m.__anchor3)))
-				__place5_prev := m.__slot3
-				__place5_i := 0
+				m.__anchor3 = _slotAnchor(parent, m.__anchor3)
+				__placed := m.__slot3
 				m.__slot3 = []cgo.Widget{}
-				__inst6_next := []*AppText2Inst{}
-				__inst6_i := 0
-				__inst7_next := []*AppText4Inst{}
-				__inst7_i := 0
+				__inst2_next := []*AppText2Inst{}
+				__inst2_i := 0
+				__inst3_next := []*AppText4Inst{}
+				__inst3_i := 0
 				if m.pet != nil {
 					var node3 *AppText2Inst
-					if len(m.__inst6_live) > __inst6_i {
-						node3 = m.__inst6_live[__inst6_i]
+					if len(m.__inst2_live) > __inst2_i {
+						node3 = m.__inst2_live[__inst2_i]
 						appText2__set_pet(node3, m.pet)
 					} else {
 						node3__made := appText2__new(m.pet)
 						node3 = node3__made
 					}
-					__inst6_next = append(__inst6_next, node3)
-					__inst6_i = __inst6_i + 1
+					__inst2_next = append(__inst2_next, node3)
+					__inst2_i = __inst2_i + 1
 					node3__el := node3.__root
-					__place5_i_ref0 := snglSome(m.__anchor3)
-					if __place5_i < len(__place5_prev) {
-						__place5_i_ref0 = snglSome(__place5_prev[__place5_i])
-					}
-					if snglOptEq(__place5_i_ref0, node3__el) {
-						__place5_i = __place5_i + 1
-					} else if __place5_i_ref0 == nil {
-						_rtBoxAppend(parent, node3__el)
-					} else {
-						_rtBoxInsertBefore(parent, *__place5_i_ref0, node3__el)
-					}
 					m.__slot3 = append(m.__slot3, node3__el)
 					for _, t := range (*m.pet).Tags {
 						var node4 *AppText4Inst
-						if len(m.__inst7_live) > __inst7_i {
-							node4 = m.__inst7_live[__inst7_i]
+						if len(m.__inst3_live) > __inst3_i {
+							node4 = m.__inst3_live[__inst3_i]
 							appText4__set_t(node4, t)
 						} else {
 							node4__made := appText4__new(t)
 							node4 = node4__made
 						}
-						__inst7_next = append(__inst7_next, node4)
-						__inst7_i = __inst7_i + 1
+						__inst3_next = append(__inst3_next, node4)
+						__inst3_i = __inst3_i + 1
 						node4__el := node4.__root
-						__place5_i_ref1 := snglSome(m.__anchor3)
-						if __place5_i < len(__place5_prev) {
-							__place5_i_ref1 = snglSome(__place5_prev[__place5_i])
-						}
-						if snglOptEq(__place5_i_ref1, node4__el) {
-							__place5_i = __place5_i + 1
-						} else if __place5_i_ref1 == nil {
-							_rtBoxAppend(parent, node4__el)
-						} else {
-							_rtBoxInsertBefore(parent, *__place5_i_ref1, node4__el)
-						}
 						m.__slot3 = append(m.__slot3, node4__el)
 					}
 				}
-				for __inst6_i_d, _ := range m.__inst6_live {
-					__inst6_i_j := len(m.__inst6_live) - 1 - __inst6_i_d
-					if __inst6_i_j >= __inst6_i {
-						appText2__destroy(m.__inst6_live[__inst6_i_j])
+				for __inst2_i_d := range m.__inst2_live {
+					__inst2_i_j := len(m.__inst2_live) - 1 - __inst2_i_d
+					if __inst2_i_j >= __inst2_i {
+						appText2__destroy(m.__inst2_live[__inst2_i_j])
 					}
 				}
-				m.__inst6_live = __inst6_next
-				for __inst7_i_d, _ := range m.__inst7_live {
-					__inst7_i_j := len(m.__inst7_live) - 1 - __inst7_i_d
-					if __inst7_i_j >= __inst7_i {
-						appText4__destroy(m.__inst7_live[__inst7_i_j])
+				m.__inst2_live = __inst2_next
+				for __inst3_i_d := range m.__inst3_live {
+					__inst3_i_j := len(m.__inst3_live) - 1 - __inst3_i_d
+					if __inst3_i_j >= __inst3_i {
+						appText4__destroy(m.__inst3_live[__inst3_i_j])
 					}
 				}
-				m.__inst7_live = __inst7_next
-				for _, __place5_prev_e := range __place5_prev {
-					if slices.Index(m.__slot3, __place5_prev_e) < 0 {
-						_boxTake(parent, __place5_prev_e)
-					}
-				}
+				m.__inst3_live = __inst3_next
+				__placeInToplevel(parent, __placed, m.__slot3, m.__anchor3)
 			}
 		}()
 	}
-}
-
-func app1_key_handler() {
-	_rtKeyHeard()
-	_rtKeyHeld(0)
-	_rtKeyHeld(1)
-	_rtKeyHeld(2)
-	_rtKeyHeld(3)
-	_rtKeyHeld(4)
 }
 
 func app1_visible_handler(__visible bool) {
@@ -4575,8 +3648,6 @@ func snglInit() {
 	m.failure = nil
 	m.from = "-"
 	m.visible = true
-	m.pending = false
-	m.failure__inst1 = nil
 	m.attempt = 0
 	m.refreshes = 0
 	m.asked = -1
@@ -4586,34 +3657,31 @@ func snglInit() {
 	m.asked__inst1 = -1
 	m.life__inst1 = Lifetime{}
 	m._attached = []cgo.Widget{}
-	m._heard = _HeardState{Then: func() {
-	}}
 	m._holding = false
 	m._started = false
 	m.__effect0_key = KeyN{}
-	m.__effect0_live = []KeyN{}
-	m.__effect0_desired = []KeyN{}
+	m.__effect0_live = false
 	m.__effect1_key = KeyN2{}
-	m.__effect1_live = []KeyN2{}
-	m.__effect1_desired = []KeyN2{}
+	m.__effect1_live = false
+	m.__effect0_next = KeyN{}
+	m.__effect1_next = KeyN2{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	m.__slot0 = []cgo.Widget{}
-	m.__inst1_live = []*AppText3Inst{}
+	m.__inst0_live = []*AppText3Inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	m.__slot1 = []cgo.Widget{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
 	m.__slot2 = []cgo.Widget{}
-	m.__inst4_live = []*AppTextInst{}
+	m.__inst1_live = []*AppTextInst{}
 	m.__rendering2 = false
 	m.__renderAgain2 = false
 	m.__slot3 = []cgo.Widget{}
-	m.__inst6_live = []*AppText2Inst{}
-	m.__inst7_live = []*AppText4Inst{}
+	m.__inst2_live = []*AppText2Inst{}
+	m.__inst3_live = []*AppText4Inst{}
 	m.__rendering3 = false
 	m.__renderAgain3 = false
 }
@@ -4622,12 +3690,11 @@ func snglBuild() {
 	m.app1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.app1, "Petstore")
 	_rtToplevelSetVisible(m.app1, m.visible)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
 	_rtToplevelOnVisible(m.app1, app1_visible_handler)
 	__renderSlot0(m.app1)
 	m.button1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button1)), "More")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.button1)), cgo.CGboolean(1))
+	cgo.GtkWidgetSetCanFocus(m.button1, cgo.CGboolean(1))
 	_applyLook(m.button1, Look{})
 	_rtSignalConnect(m.button1, "clicked", button1_clicked_handler)
 	_rtBoxAppend(m.app1, m.button1)
@@ -4636,7 +3703,7 @@ func snglBuild() {
 	__renderSlot3(m.app1)
 	m.button2 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button2)), "Bred from")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.button2)), cgo.CGboolean(1))
+	cgo.GtkWidgetSetCanFocus(m.button2, cgo.CGboolean(1))
 	_applyLook(m.button2, Look{})
 	_rtSignalConnect(m.button2, "clicked", button2_clicked_handler)
 	_rtBoxAppend(m.app1, m.button2)
@@ -4683,7 +3750,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -4795,6 +3861,12 @@ data class Lifetime(
     var _id: Int = 0
 )
 
+class Empty {
+    override fun equals(other: Any?) = other is Empty
+    override fun hashCode() = 0
+    override fun toString() = "Empty()"
+}
+
 enum class SnglMethod(private val sngl: String) {
     GET("get"),
     HEAD("head"),
@@ -4846,8 +3918,6 @@ internal class MainScreenState {
     var failure by mutableStateOf<Failure?>(null)
     var from by mutableStateOf("-")
     var visible by mutableStateOf(true)
-    var pending by mutableStateOf(false)
-    var failure__inst1 by mutableStateOf<Failure?>(null)
     var attempt by mutableStateOf(0)
     var refreshes by mutableStateOf(0)
     var asked by mutableStateOf(-1)
@@ -4903,12 +3973,10 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
@@ -4939,30 +4007,18 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                     SnglCodec.start {
                         state.attempt__inst1 += 1
                         val mine = state.attempt__inst1
-                        if (k.n == state.asked__inst1) {
-                            val __held_failure: Failure? = null
-                            state.failure__inst1 = __held_failure
-                        }
                         state.asked__inst1 = k.n
-                        state.pending = true
                         state.life__inst1 = Lifetime(_id = SnglCodec.begin())
                         val r: SnglResultPaginatedPetSummaryList = petListCall(k.key.limit, k.key.offset, state.life__inst1, "https://petstore.example")
                         if (mine != state.attempt__inst1 || k.key != LimitOffset(limit = 20, offset = state.offset) || k.n != state.refreshes__inst1) {
                             return@start
                         }
-                        state.pending = false
                         when {
                             r is SnglResultPaginatedPetSummaryList.Ok -> {
                                 val got = r.value
-                                val __held_value2: PaginatedPetSummaryList? = got
-                                state.page = __held_value2
-                                val __held_failure1: Failure? = null
-                                state.failure__inst1 = __held_failure1
+                                state.page = got
                             }
                             else -> {
-                                val got = (r as SnglResultPaginatedPetSummaryList.Failed).value
-                                val __held_failure3: Failure? = got
-                                state.failure__inst1 = __held_failure3
                             }
                         }
                     }
@@ -4990,8 +4046,7 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                         state.attempt += 1
                         val mine = state.attempt
                         if (k.n == state.asked) {
-                            val __held_failure: Failure? = null
-                            state.failure = __held_failure
+                            state.failure = null
                         }
                         state.asked = k.n
                         state.loading = true
@@ -5004,15 +4059,12 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                         when {
                             r is SnglResultPetDetail.Ok -> {
                                 val got = r.value
-                                val __held_value1: PetDetail? = got
-                                state.pet = __held_value1
-                                val __held_failure1: Failure? = null
-                                state.failure = __held_failure1
+                                state.pet = got
+                                state.failure = null
                             }
                             else -> {
                                 val got = (r as SnglResultPetDetail.Failed).value
-                                val __held_failure3: Failure? = got
-                                state.failure = __held_failure3
+                                state.failure = got?.let { _o1 -> _o1.copy() }
                             }
                         }
                     }
@@ -5070,7 +4122,6 @@ suspend fun petBreedRetrieveCall(id: String, life: Lifetime, __ctx_server: Strin
             return run { val __r = SnglCodec.decode(r.body, SnglCodecs.petBreedDetail); if (__r.error != null) SnglResultPetBreedDetail.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResultPetBreedDetail.Ok(__r.value) }
         }
     }
-    return SnglResultPetBreedDetail.Ok(PetBreedDetail())
 }
 
 fun _answered(r: SnglResultResponse): SnglResultResponse {
@@ -5084,7 +4135,6 @@ fun _answered(r: SnglResultResponse): SnglResultResponse {
             return got.checked()
         }
     }
-    return SnglResultResponse.Ok(Response(headers = mapOf<String, String>()))
 }
 
 suspend fun petListCall(limit: Int?, offset: Int?, life: Lifetime, __ctx_server: String): SnglResultPaginatedPetSummaryList {
@@ -5099,7 +4149,6 @@ suspend fun petListCall(limit: Int?, offset: Int?, life: Lifetime, __ctx_server:
             return run { val __r = SnglCodec.decode(r.body, SnglCodecs.paginatedPetSummaryList); if (__r.error != null) SnglResultPaginatedPetSummaryList.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResultPaginatedPetSummaryList.Ok(__r.value) }
         }
     }
-    return SnglResultPaginatedPetSummaryList.Ok(PaginatedPetSummaryList(results = listOf<PetSummary>()))
 }
 
 suspend fun petRetrieveCall(id: String, life: Lifetime, __ctx_server: String): SnglResultPetDetail {
@@ -5114,7 +4163,6 @@ suspend fun petRetrieveCall(id: String, life: Lifetime, __ctx_server: String): S
             return run { val __r = SnglCodec.decode(r.body, SnglCodecs.petDetail); if (__r.error != null) SnglResultPetDetail.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResultPetDetail.Ok(__r.value) }
         }
     }
-    return SnglResultPetDetail.Ok(PetDetail(measurements = listOf<PetMeasurement>(), tags = listOf<PetTag>()))
 }
 
 fun Response.checked(): SnglResultResponse {
@@ -5784,13 +4832,27 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1">
   <span>Bred from</span>
 </button>
-<span data-sngl-id="text4">
-</span>
+<span data-sngl-id="text4">-</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { offset: 0, page: null, pet__inst0: null, loading: false, failure__inst0: null, from: "-", visible: true, pending: false, failure__inst1: null, attempt: 0, refreshes: 0, asked: -1, life: null, attempt__inst1: 0, refreshes__inst1: 0, asked__inst1: -1, life__inst1: null };
+  var state = {
+    offset: 0,
+    page: null,
+    pet__inst0: null,
+    loading: false,
+    failure__inst0: null,
+    from: "-",
+    attempt: 0,
+    refreshes: 0,
+    asked: -1,
+    life: null,
+    attempt__inst1: 0,
+    refreshes__inst1: 0,
+    asked__inst1: -1,
+    life__inst1: null
+  };
   state.life = { _id: 0 };
   state.life__inst1 = { _id: 0 };
   async function petBreedRetrieveCall(id, life, __ctx_server) {
@@ -5802,7 +4864,6 @@ body { font-family: system-ui, sans-serif; }
       let r = __match0.value;
       return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(r.body, _snglCodec_PetBreedDetail));
     }
-    return { tag: "ok", value: { id: 0, name: "", parentBreed: null } };
   }
   function _answered(r) {
     if (r.tag === "failed") {
@@ -5812,7 +4873,6 @@ body { font-family: system-ui, sans-serif; }
       let got = r.value;
       return Response_checked(got);
     }
-    return { tag: "ok", value: { status: 0, headers: /* @__PURE__ */ new Map([]), body: "" } };
   }
   async function petListCall(limit, offset, life, __ctx_server) {
     let __match0 = _answered(_snglResponse(await _snglHTTPSend("get", _snglWithQuery(__ctx_server + "/api/v1/pets/", { limit, offset }, _snglQuery_LimitOffset), null, null, life._id)));
@@ -5823,7 +4883,6 @@ body { font-family: system-ui, sans-serif; }
       let r = __match0.value;
       return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(r.body, _snglCodec_PaginatedPetSummaryList));
     }
-    return { tag: "ok", value: { count: 0, next: null, previous: null, results: [] } };
   }
   async function petRetrieveCall(id, life, __ctx_server) {
     let __match0 = _answered(_snglResponse(await _snglHTTPSend("get", __ctx_server + "/api/v1/pets/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
@@ -5834,7 +4893,6 @@ body { font-family: system-ui, sans-serif; }
       let r = __match0.value;
       return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(r.body, _snglCodec_PetDetail));
     }
-    return { tag: "ok", value: { id: 0, name: "", adoptionFee: null, age: null, isAvailable: null, breed: { name: "", url: "" }, photos: { thumbnailUrl: null }, measurements: [], tags: [] } };
   }
   function Response_checked(r) {
     if (r.status >= 200 && r.status < 300) {
@@ -5857,29 +4915,16 @@ body { font-family: system-ui, sans-serif; }
     let __effect0_mount_key = __effect0_key;
     state.attempt__inst1 += 1;
     let mine = state.attempt__inst1;
-    if (__effect0_mount_key.n === state.asked__inst1) {
-      let __held_failure = null;
-      state.failure__inst1 = __held_failure;
-    }
     state.asked__inst1 = __effect0_mount_key.n;
-    state.pending = true;
     state.life__inst1 = { _id: _snglBegin() };
     let r = await petListCall(__effect0_mount_key.key.limit, __effect0_mount_key.key.offset, state.life__inst1, "https://petstore.example");
     if (mine !== state.attempt__inst1 || !((a, b) => a == null || b == null ? a === b : a.limit === b.limit && a.offset === b.offset)(__effect0_mount_key.key, { limit: 20, offset: state.offset }) || __effect0_mount_key.n !== state.refreshes__inst1) {
       return;
     }
-    state.pending = false;
     if (r.tag === "ok") {
       let got = r.value;
-      let __held_value2 = got;
-      state.page = __held_value2;
+      state.page = got;
       __renderSlot0(__slotAnchor_0);
-      let __held_failure1 = null;
-      state.failure__inst1 = __held_failure1;
-    } else {
-      let got = r.value;
-      let __held_failure3 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
-      state.failure__inst1 = __held_failure3;
     }
   }
   function __effect0_unmount() {
@@ -5891,8 +4936,7 @@ body { font-family: system-ui, sans-serif; }
     state.attempt += 1;
     let mine = state.attempt;
     if (__effect1_mount_key.n === state.asked) {
-      let __held_failure = null;
-      state.failure__inst0 = __held_failure;
+      state.failure__inst0 = null;
       __renderSlot2(__slotAnchor_2);
     }
     state.asked = __effect1_mount_key.n;
@@ -5907,16 +4951,13 @@ body { font-family: system-ui, sans-serif; }
     __renderSlot1(__slotAnchor_1);
     if (r.tag === "ok") {
       let got = r.value;
-      let __held_value1 = got;
-      state.pet__inst0 = __held_value1;
+      state.pet__inst0 = got;
       __renderSlot3(__slotAnchor_3);
-      let __held_failure1 = null;
-      state.failure__inst0 = __held_failure1;
+      state.failure__inst0 = null;
       __renderSlot2(__slotAnchor_2);
     } else {
       let got = r.value;
-      let __held_failure3 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
-      state.failure__inst0 = __held_failure3;
+      state.failure__inst0 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
       __renderSlot2(__slotAnchor_2);
     }
   }
@@ -5925,26 +4966,26 @@ body { font-family: system-ui, sans-serif; }
     Lifetime_end(state.life);
   }
   function __snglTeardown() {
-    for (const [__inst7_live_di, _] of __inst7_live.entries()) {
-      let __inst7_live_dj = __inst7_live.length - 1 - __inst7_live_di;
-      __inst7_live[__inst7_live_dj].__destroy();
+    for (const __inst3_live_di of __inst3_live.keys()) {
+      let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
+      __inst3_live[__inst3_live_dj].__destroy();
     }
-    __inst7_live = [];
-    for (const [__inst6_live_di, _] of __inst6_live.entries()) {
-      let __inst6_live_dj = __inst6_live.length - 1 - __inst6_live_di;
-      __inst6_live[__inst6_live_dj].__destroy();
+    __inst3_live = [];
+    for (const __inst2_live_di of __inst2_live.keys()) {
+      let __inst2_live_dj = __inst2_live.length - 1 - __inst2_live_di;
+      __inst2_live[__inst2_live_dj].__destroy();
     }
-    __inst6_live = [];
-    for (const [__inst4_live_di, _] of __inst4_live.entries()) {
-      let __inst4_live_dj = __inst4_live.length - 1 - __inst4_live_di;
-      __inst4_live[__inst4_live_dj].__destroy();
-    }
-    __inst4_live = [];
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+    __inst2_live = [];
+    for (const __inst1_live_di of __inst1_live.keys()) {
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
     __inst1_live = [];
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
+    }
+    __inst0_live = [];
     __effects0_torn = true;
     __effect1_teardown();
     __effect0_teardown();
@@ -6037,117 +5078,98 @@ body { font-family: system-ui, sans-serif; }
     };
   }
   var __effect0_key = { key: { limit: null, offset: null }, n: 0 };
-  var __effect0_live = [];
-  var __effect0_desired = [];
+  var __effect0_live = false;
   var __effect1_key = { key: "", n: 0 };
-  var __effect1_live = [];
-  var __effect1_desired = [];
+  var __effect1_live = false;
+  var __effect0_next = { key: { limit: null, offset: null }, n: 0 };
+  var __effect1_next = { key: "", n: 0 };
   var __effects0_settling = false;
   var __effects0_pending = false;
   var __effects0_torn = false;
-  var __effects0_steps = 0;
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst0_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
   var __slot1 = [];
   var __rendering1 = false;
   var __renderAgain1 = false;
   var __slot2 = [];
-  var __inst4_live = [];
+  var __inst1_live = [];
   var __rendering2 = false;
   var __renderAgain2 = false;
   var __slot3 = [];
-  var __inst6_live = [];
-  var __inst7_live = [];
+  var __inst2_live = [];
+  var __inst3_live = [];
   var __rendering3 = false;
   var __renderAgain3 = false;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push({ key: { limit: 20, offset: state.offset }, n: state.refreshes__inst1 });
-    for (const [__effect0_i, _] of __effect0_live.entries()) {
-      let __effect0_j = __effect0_live.length - 1 - __effect0_i;
-      if (__effect0_j >= __effect0_desired.length) {
-        __effect0_key = __effect0_live[__effect0_j];
-        __effect0_unmount();
-      } else if (__effect0_desired[__effect0_j].key.limit === null && __effect0_live[__effect0_j].key.limit !== null || __effect0_desired[__effect0_j].key.limit !== null && (__effect0_live[__effect0_j].key.limit === null || __effect0_desired[__effect0_j].key.limit !== __effect0_live[__effect0_j].key.limit) || (__effect0_desired[__effect0_j].key.offset === null && __effect0_live[__effect0_j].key.offset !== null || __effect0_desired[__effect0_j].key.offset !== null && (__effect0_live[__effect0_j].key.offset === null || __effect0_desired[__effect0_j].key.offset !== __effect0_live[__effect0_j].key.offset)) || __effect0_desired[__effect0_j].n !== __effect0_live[__effect0_j].n) {
-        __effect0_key = __effect0_live[__effect0_j];
-        __effect0_unmount();
-      }
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i].key.limit === null && __effect0_k.key.limit !== null || __effect0_live[__effect0_i].key.limit !== null && (__effect0_k.key.limit === null || __effect0_live[__effect0_i].key.limit !== __effect0_k.key.limit) || (__effect0_live[__effect0_i].key.offset === null && __effect0_k.key.offset !== null || __effect0_live[__effect0_i].key.offset !== null && (__effect0_k.key.offset === null || __effect0_live[__effect0_i].key.offset !== __effect0_k.key.offset)) || __effect0_live[__effect0_i].n !== __effect0_k.n) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effect0_teardown() {
-    for (const [__effect0_ti, _] of __effect0_live.entries()) {
-      __effect0_key = __effect0_live[__effect0_live.length - 1 - __effect0_ti];
+    if (__effect0_live) {
+      __effect0_live = false;
       __effect0_unmount();
     }
-    __effect0_live = [];
-  }
-  function __effect1_down() {
-    __effect1_desired = [];
-    __effect1_desired.push({ key: "rex", n: state.refreshes });
-    for (const [__effect1_i, _] of __effect1_live.entries()) {
-      let __effect1_j = __effect1_live.length - 1 - __effect1_i;
-      if (__effect1_j >= __effect1_desired.length) {
-        __effect1_key = __effect1_live[__effect1_j];
-        __effect1_unmount();
-      } else if (__effect1_desired[__effect1_j].key !== __effect1_live[__effect1_j].key || __effect1_desired[__effect1_j].n !== __effect1_live[__effect1_j].n) {
-        __effect1_key = __effect1_live[__effect1_j];
-        __effect1_unmount();
-      }
-    }
-  }
-  function __effect1_up() {
-    for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
-      if (__effect1_i >= __effect1_live.length) {
-        __effect1_key = __effect1_k;
-        __effect1_mount();
-      } else if (__effect1_live[__effect1_i].key !== __effect1_k.key || __effect1_live[__effect1_i].n !== __effect1_k.n) {
-        __effect1_key = __effect1_k;
-        __effect1_mount();
-      }
-    }
-    __effect1_live = __effect1_desired;
   }
   function __effect1_teardown() {
-    for (const [__effect1_ti, _] of __effect1_live.entries()) {
-      __effect1_key = __effect1_live[__effect1_live.length - 1 - __effect1_ti];
+    if (__effect1_live) {
+      __effect1_live = false;
       __effect1_unmount();
     }
-    __effect1_live = [];
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
+    if (__effects0_torn) {
+      return;
+    }
+    if (__effects0_settling) {
+      __effects0_pending = true;
+      return;
+    }
+    __effects0_settling = true;
+    __effects0_pending = true;
+    let __effects0_steps = 0;
+    while (__effects0_pending && __effects0_steps < 512) {
+      __effects0_pending = false;
+      __effects0_steps = __effects0_steps + 1;
+      __effect1_next = { key: "rex", n: state.refreshes };
+      if (__effect1_live && (__effect1_key.key !== __effect1_next.key || __effect1_key.n !== __effect1_next.n)) {
+        __effect1_live = false;
+        __effect1_unmount();
+      }
+      __effect0_next = { key: { limit: 20, offset: state.offset }, n: state.refreshes__inst1 };
+      if (__effect0_live && (__effect0_key.key.limit === null && __effect0_next.key.limit !== null || __effect0_key.key.limit !== null && (__effect0_next.key.limit === null || __effect0_key.key.limit !== __effect0_next.key.limit) || (__effect0_key.key.offset === null && __effect0_next.key.offset !== null || __effect0_key.key.offset !== null && (__effect0_next.key.offset === null || __effect0_key.key.offset !== __effect0_next.key.offset)) || __effect0_key.n !== __effect0_next.n)) {
+        __effect0_live = false;
+        __effect0_unmount();
+      }
+      if (!__effect0_live) {
+        __effect0_live = true;
+        __effect0_key = __effect0_next;
+        __effect0_mount();
+      }
+      if (!__effect1_live) {
+        __effect1_live = true;
+        __effect1_key = __effect1_next;
+        __effect1_mount();
+      }
+    }
+    __effects0_settling = false;
+    if (__effects0_pending) {
+      throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
+    }
+  }
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
       } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect1_down();
-          __effect0_down();
-          __effect0_up();
-          __effect1_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
       }
     }
   }
@@ -6160,48 +5182,34 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
+          let __inst0_next = [];
+          let __inst0_i = 0;
           if (state.page !== null) {
             for (const p of state.page.results) {
               let node1 = null;
-              if (__inst1_live.length > __inst1_i) {
-                node1 = __inst1_live[__inst1_i];
+              if (__inst0_live.length > __inst0_i) {
+                node1 = __inst0_live[__inst0_i];
                 node1.__set_p(p);
               } else {
                 let node1__made = __cf_appElement3({ p });
                 node1 = node1__made;
               }
-              __inst1_next.push(node1);
-              __inst1_i = __inst1_i + 1;
+              __inst0_next.push(node1);
+              __inst0_i = __inst0_i + 1;
               let node1__el = node1.__root;
-              let __place0_i_ref0 = null;
-              if (__place0_i < __place0_prev.length) {
-                __place0_i_ref0 = __place0_prev[__place0_i];
-              }
-              if (__place0_i_ref0 === node1__el) {
-                __place0_i = __place0_i + 1;
-              } else {
-                parent.insertBefore(node1__el, __place0_i_ref0);
-              }
               __slot0.push(node1__el);
             }
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const __inst0_i_d of __inst0_live.keys()) {
+            let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
+            if (__inst0_i_j >= __inst0_i) {
+              __inst0_live[__inst0_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -6217,8 +5225,7 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain1) {
           __renderAgain1 = false;
-          let __place2_prev = __slot1;
-          let __place2_i = 0;
+          let __placed = __slot1;
           __slot1 = [];
           if (state.loading) {
             let spinner1 = document.createElement("span");
@@ -6229,22 +5236,9 @@ body { font-family: system-ui, sans-serif; }
             let span2 = document.createElement("span");
             span2.textContent = "";
             spinner1.appendChild(span2);
-            let __place2_i_ref0 = null;
-            if (__place2_i < __place2_prev.length) {
-              __place2_i_ref0 = __place2_prev[__place2_i];
-            }
-            if (__place2_i_ref0 === spinner1) {
-              __place2_i = __place2_i + 1;
-            } else {
-              parent.insertBefore(spinner1, __place2_i_ref0);
-            }
             __slot1.push(spinner1);
           }
-          for (const __place2_prev_e of __place2_prev) {
-            if (__slot1.indexOf(__place2_prev_e) < 0) {
-              parent.removeChild(__place2_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot1);
         }
       } finally {
         __rendering1 = false;
@@ -6260,46 +5254,32 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain2) {
           __renderAgain2 = false;
-          let __place3_prev = __slot2;
-          let __place3_i = 0;
+          let __placed = __slot2;
           __slot2 = [];
-          let __inst4_next = [];
-          let __inst4_i = 0;
+          let __inst1_next = [];
+          let __inst1_i = 0;
           if (state.failure__inst0 !== null) {
             let node2 = null;
-            if (__inst4_live.length > __inst4_i) {
-              node2 = __inst4_live[__inst4_i];
+            if (__inst1_live.length > __inst1_i) {
+              node2 = __inst1_live[__inst1_i];
               node2.__set_failure(state.failure__inst0);
             } else {
               let node2__made = __cf_appElement({ failure: state.failure__inst0 });
               node2 = node2__made;
             }
-            __inst4_next.push(node2);
-            __inst4_i = __inst4_i + 1;
+            __inst1_next.push(node2);
+            __inst1_i = __inst1_i + 1;
             let node2__el = node2.__root;
-            let __place3_i_ref0 = null;
-            if (__place3_i < __place3_prev.length) {
-              __place3_i_ref0 = __place3_prev[__place3_i];
-            }
-            if (__place3_i_ref0 === node2__el) {
-              __place3_i = __place3_i + 1;
-            } else {
-              parent.insertBefore(node2__el, __place3_i_ref0);
-            }
             __slot2.push(node2__el);
           }
-          for (const [__inst4_i_d, _] of __inst4_live.entries()) {
-            let __inst4_i_j = __inst4_live.length - 1 - __inst4_i_d;
-            if (__inst4_i_j >= __inst4_i) {
-              __inst4_live[__inst4_i_j].__destroy();
+          for (const __inst1_i_d of __inst1_live.keys()) {
+            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
+            if (__inst1_i_j >= __inst1_i) {
+              __inst1_live[__inst1_i_j].__destroy();
             }
           }
-          __inst4_live = __inst4_next;
-          for (const __place3_prev_e of __place3_prev) {
-            if (__slot2.indexOf(__place3_prev_e) < 0) {
-              parent.removeChild(__place3_prev_e);
-            }
-          }
+          __inst1_live = __inst1_next;
+          __place(parent, __placed, __slot2);
         }
       } finally {
         __rendering2 = false;
@@ -6315,78 +5295,55 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain3) {
           __renderAgain3 = false;
-          let __place5_prev = __slot3;
-          let __place5_i = 0;
+          let __placed = __slot3;
           __slot3 = [];
-          let __inst6_next = [];
-          let __inst6_i = 0;
-          let __inst7_next = [];
-          let __inst7_i = 0;
+          let __inst2_next = [];
+          let __inst2_i = 0;
+          let __inst3_next = [];
+          let __inst3_i = 0;
           if (state.pet__inst0 !== null) {
             let node3 = null;
-            if (__inst6_live.length > __inst6_i) {
-              node3 = __inst6_live[__inst6_i];
+            if (__inst2_live.length > __inst2_i) {
+              node3 = __inst2_live[__inst2_i];
               node3.__set_pet(state.pet__inst0);
             } else {
               let node3__made = __cf_appElement2({ pet: state.pet__inst0 });
               node3 = node3__made;
             }
-            __inst6_next.push(node3);
-            __inst6_i = __inst6_i + 1;
+            __inst2_next.push(node3);
+            __inst2_i = __inst2_i + 1;
             let node3__el = node3.__root;
-            let __place5_i_ref0 = null;
-            if (__place5_i < __place5_prev.length) {
-              __place5_i_ref0 = __place5_prev[__place5_i];
-            }
-            if (__place5_i_ref0 === node3__el) {
-              __place5_i = __place5_i + 1;
-            } else {
-              parent.insertBefore(node3__el, __place5_i_ref0);
-            }
             __slot3.push(node3__el);
             for (const t of state.pet__inst0.tags) {
               let node4 = null;
-              if (__inst7_live.length > __inst7_i) {
-                node4 = __inst7_live[__inst7_i];
+              if (__inst3_live.length > __inst3_i) {
+                node4 = __inst3_live[__inst3_i];
                 node4.__set_t(t);
               } else {
                 let node4__made = __cf_appElement4({ t });
                 node4 = node4__made;
               }
-              __inst7_next.push(node4);
-              __inst7_i = __inst7_i + 1;
+              __inst3_next.push(node4);
+              __inst3_i = __inst3_i + 1;
               let node4__el = node4.__root;
-              let __place5_i_ref1 = null;
-              if (__place5_i < __place5_prev.length) {
-                __place5_i_ref1 = __place5_prev[__place5_i];
-              }
-              if (__place5_i_ref1 === node4__el) {
-                __place5_i = __place5_i + 1;
-              } else {
-                parent.insertBefore(node4__el, __place5_i_ref1);
-              }
               __slot3.push(node4__el);
             }
           }
-          for (const [__inst6_i_d, _] of __inst6_live.entries()) {
-            let __inst6_i_j = __inst6_live.length - 1 - __inst6_i_d;
-            if (__inst6_i_j >= __inst6_i) {
-              __inst6_live[__inst6_i_j].__destroy();
+          for (const __inst2_i_d of __inst2_live.keys()) {
+            let __inst2_i_j = __inst2_live.length - 1 - __inst2_i_d;
+            if (__inst2_i_j >= __inst2_i) {
+              __inst2_live[__inst2_i_j].__destroy();
             }
           }
-          __inst6_live = __inst6_next;
-          for (const [__inst7_i_d, _] of __inst7_live.entries()) {
-            let __inst7_i_j = __inst7_live.length - 1 - __inst7_i_d;
-            if (__inst7_i_j >= __inst7_i) {
-              __inst7_live[__inst7_i_j].__destroy();
+          __inst2_live = __inst2_next;
+          for (const __inst3_i_d of __inst3_live.keys()) {
+            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
+            if (__inst3_i_j >= __inst3_i) {
+              __inst3_live[__inst3_i_j].__destroy();
             }
           }
-          __inst7_live = __inst7_next;
-          for (const __place5_prev_e of __place5_prev) {
-            if (__slot3.indexOf(__place5_prev_e) < 0) {
-              parent.removeChild(__place5_prev_e);
-            }
-          }
+          __inst3_live = __inst3_next;
+          __place(parent, __placed, __slot3);
         }
       } finally {
         __rendering3 = false;
@@ -6425,7 +5382,7 @@ body { font-family: system-ui, sans-serif; }
   var _snglDatetimeRE = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
   function _snglValidDate(s) {
     const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
-    const t = /* @__PURE__ */ new Date(0);
+    const t = new Date(0);
     t.setUTCFullYear(y, m - 1, d);
     return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   }
@@ -6469,7 +5426,7 @@ body { font-family: system-ui, sans-serif; }
         return v.map((x, i) => _snglDec(x, c.e, path + "[" + i + "]"));
       case "m": {
         if (!_snglIsObject(v)) throw want();
-        const out = /* @__PURE__ */ new Map();
+        const out = new Map();
         for (const k of Object.keys(v).sort()) out.set(k, _snglDec(v[k], c.e, path + "." + k));
         return out;
       }
@@ -6504,40 +5461,6 @@ body { font-family: system-ui, sans-serif; }
     const i = c.n.indexOf(v);
     return i < 0 ? v : c.w[i];
   }
-  function _snglEnc(v, c) {
-    switch (c.k) {
-      case "o":
-        return v === null || v === void 0 ? "null" : _snglEnc(v, c.e);
-      case "b":
-        return v ? "true" : "false";
-      case "i":
-      case "f":
-        return JSON.stringify(v);
-      case "str":
-      case "d":
-      case "dt":
-        return JSON.stringify(v);
-      case "e":
-        return JSON.stringify(_snglEnumWire(c, v));
-      case "l":
-        return "[" + v.map((x) => _snglEnc(x, c.e)).join(",") + "]";
-      case "m":
-        return "{" + [...v.keys()].sort().map((k) => JSON.stringify(k) + ":" + _snglEnc(v.get(k), c.e)).join(",") + "}";
-      case "s": {
-        const parts = [];
-        for (const [key, wire, fc] of c.f) {
-          const x = v[key];
-          if (fc.k === "o" && (x === null || x === void 0)) continue;
-          parts.push(JSON.stringify(wire) + ":" + _snglEnc(x, fc));
-        }
-        return "{" + parts.join(",") + "}";
-      }
-    }
-    return "null";
-  }
-  function _snglJSONEncode(v, c) {
-    return _snglEnc(v, c);
-  }
   function _snglEscape(s) {
     return encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   }
@@ -6563,7 +5486,7 @@ body { font-family: system-ui, sans-serif; }
     if (parts.length === 0) return url;
     return url + (url.includes("?") ? "&" : "?") + parts.join("&");
   }
-  var _snglLives = { n: 0, m: /* @__PURE__ */ new Map() };
+  var _snglLives = { n: 0, m: new Map() };
   function _snglBegin() {
     const id = ++_snglLives.n;
     _snglLives.m.set(id, new AbortController());
@@ -6594,7 +5517,7 @@ body { font-family: system-ui, sans-serif; }
       if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
       return { f: true, t: !!e && e.name === "TimeoutError", m: String(e && e.message || e) };
     }
-    const h = /* @__PURE__ */ new Map();
+    const h = new Map();
     resp.headers.forEach((v, k) => h.set(k.toLowerCase(), v));
     return { s: resp.status, h, b: text };
   }
@@ -6685,10 +5608,6 @@ body { font-family: system-ui, sans-serif; }
       text4.textContent = state.from;
     }
   });
-  function __sngl_init() {
-    text4.textContent = state.from;
-  }
-  __sngl_init();
   __effects0_settle();
   window.addEventListener("pagehide", __snglTeardown);
 })();
@@ -6896,10 +5815,10 @@ component petBreedRetrieve[F any](
     )
 }
 -- run/go/fyne --
-pass sha256:5405a3be38da3be2acb61289c8d56094
+pass sha256:edb76b92e06fcd0f30913aa2bcc409d7
 -- run/go/gtk4 --
-pass sha256:9953463a5e08c8b38073a06b18c1ade6
+pass sha256:3d7406cc0023e0fb4a009973001a876a
 -- run/kotlin/android --
-pass sha256:486a113bc1f67a92f2987e42d0b44174
+pass sha256:ee90e2ea1282db68f10d2b3f694e4e1a
 -- run/none/html --
-pass sha256:4033b0fffd598c4332b0f0e9c1c41d67
+pass sha256:cc50e4f13af1508f0b0fd3f4cbe0f91c

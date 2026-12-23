@@ -116,13 +116,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.mine = m.theirs
 			m.theirs = made(m.mine.V + 1)
@@ -192,7 +187,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -202,8 +196,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -265,22 +257,20 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
@@ -294,20 +284,20 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = ((state.mine.v.toString() + " ") + state.theirs.v.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.mine.v.toString() + " " + state.theirs.v.toString(), modifier = Modifier.safeDrawingPadding())
             Button(onClick = {
                 state.mine = state.theirs.copy()
-                state.theirs = (made((state.mine.v + 1))).copy()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "go", modifier = Modifier)
+                state.theirs = made(state.mine.v + 1)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "go")
             }
         }
     }
 }
 
 fun made(n: Int): V {
-    if ((n < 0)) {
-    	return V()
+    if (n < 0) {
+        return V()
     }
     return V(v = n)
 }
@@ -329,8 +319,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1">2 1</span>
 <button id="$0">
   <span>go</span>
 </button>
@@ -338,7 +327,10 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { mine: null, theirs: null, visible: true };
+  var state = {
+    mine: null,
+    theirs: null
+  };
   state.mine = { v: 2 };
   state.theirs = { v: 1 };
   function made(n) {
@@ -347,24 +339,23 @@ body { font-family: system-ui, sans-serif; }
     }
     return { v: n };
   }
+  function updateMineTheirs() {
+    text1.textContent = String(state.mine.v) + " " + String(state.theirs.v);
+  }
   var $0 = document.getElementById("$0");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     state.mine = { ...state.theirs };
-    text1.textContent = String(state.mine.v) + " " + String(state.theirs.v);
-    state.theirs = { ...made(state.mine.v + 1) };
-    text1.textContent = String(state.mine.v) + " " + String(state.theirs.v);
+    updateMineTheirs();
+    state.theirs = made(state.mine.v + 1);
+    updateMineTheirs();
   });
-  function __sngl_init() {
-    text1.textContent = String(state.mine.v) + " " + String(state.theirs.v);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cd86be13ba8281f9fb1b019868872f77
+pass sha256:0c617326988cf6c0f0b277f3dd4f69b8
 -- run/kotlin/android --
-pass sha256:a6ae4e809cf573be56a5de34e2e697b8
+pass sha256:5af69affef904b568b8c02c5af34ddcd
 -- run/none/html --
-pass sha256:db9092126d079fb2f0fbbdef1e5728ea
+pass sha256:5bac6c476e31b38d6b15486136928fbe

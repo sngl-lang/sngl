@@ -100,7 +100,7 @@ body { font-family: system-ui, sans-serif; }
     <img id="$7" alt=""/>
   </span>
   <span class="sngl-image sngl-image-contain" style="display:inline-block" aria-label="remote" role="img" data-sngl-id="remote">
-    <img id="__n1" data-sngl-id="__n1" alt=""/>
+    <img data-sngl-id="remote1" alt=""/>
   </span>
   <div style="display:flex;flex-direction:column" data-sngl-id="avatar">
     <span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:20px">JD</span>
@@ -136,7 +136,11 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { w__inst0: 5, url__inst0: "/a.png", visible__inst0: true };
+  var state = {
+    w: 5,
+    url: "/a.png",
+    visible: true
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.growClick = () => $4.click();
@@ -152,7 +156,7 @@ window.__sngl_boot = () => {
   function _canvasDraw0(ctx) {
     ctx.save();
     ctx.fillStyle = "rgba(255,0,0,1)";
-    ctx.fillRect(0, 0, state.w__inst0, 20);
+    ctx.fillRect(0, 0, state.w, 20);
     ctx.restore();
   }
   function _snglImageDraw(el, w, h, draw) {
@@ -164,53 +168,18 @@ window.__sngl_boot = () => {
     draw(ctx);
     el.src = c.toDataURL();
   }
-  function _snglCanvasDraw(el, w, h, mode, draw) {
-    const ctx = el.getContext("2d");
-    if (!mode) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, el.width, el.height);
-      draw(ctx);
-      return;
-    }
-    const dpr = window.devicePixelRatio || 1;
-    const pw = Math.max(1, Math.round((el.clientWidth || w) * dpr));
-    const ph = Math.max(1, Math.round((el.clientHeight || h) * dpr));
-    if (el.width !== pw) el.width = pw;
-    if (el.height !== ph) el.height = ph;
-    let sx, sy;
-    if (mode === "stretch") {
-      sx = pw / w;
-      sy = ph / h;
-    } else {
-      sx = sy = mode === "fill" ? Math.max(pw / w, ph / h) : Math.min(pw / w, ph / h);
-    }
-    ctx.setTransform(sx, 0, 0, sy, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    draw(ctx);
-  }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
   var $4 = document.getElementById("$4");
   var $7 = document.getElementById("$7");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var remote1 = document.querySelector('[data-sngl-id="remote1"]');
   $4.addEventListener("click", function() {
-    state.w__inst0 = state.w__inst0 + 5;
-    state.url__inst0 = "/b.png";
-    __n1.src = state.url__inst0;
+    state.w = state.w + 5;
+    state.url = "/b.png";
+    remote1.src = state.url;
     _snglImageDraw($7, 20, 20, _canvasDraw0);
   });
   function __sngl_init() {
     _snglImageDraw($7, 20, 20, _canvasDraw0);
-    __n1.setAttribute("src", state.url__inst0);
+    remote1.setAttribute("src", state.url);
   }
   __sngl_init();
 })();
@@ -218,7 +187,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:a0489269787a13e1a1bb9f0442967de1
+pass sha256:9bb877a1f58ad8d989cf5c7b393a3306
 -- testrun/html/none/component_browser_paint.sngl/lengths/1 --
 sha256:724b7dfaf2714b0eee8b21e2d0af230d
 {
@@ -230,7 +199,7 @@ sha256:724b7dfaf2714b0eee8b21e2d0af230d
   ]
 }
 -- testrun/html/none/component_browser_paint.sngl/sources/1 --
-sha256:c544865fd7fc8b4b8a6bf46dcf7876a8
+sha256:2704ab362e133e32ca51db9a0a07c6dd
 {
   "results": [
     {

@@ -9,15 +9,12 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="__n1"></span>
   <div style="display:flex;flex-direction:row">
-    <span data-sngl-id="__n2">
-    </span>
+    <span data-sngl-id="__n2">Clicks: 0</span>
   </div>
   <div style="display:flex;flex-direction:row">
-    <span data-sngl-id="__n3">
-    </span>
+    <span data-sngl-id="__n3"></span>
   </div>
   <button id="$3">
     <span>Click</span>
@@ -27,7 +24,10 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { clicks: 0, name: "World", visible__inst0: true };
+  var state = {
+    clicks: 0,
+    name: "World"
+  };
   function greeting() {
     return "Hello, " + state.name + "!";
   }
@@ -45,7 +45,6 @@ body { font-family: system-ui, sans-serif; }
   });
   function __sngl_init() {
     __n1.textContent = greeting();
-    __n2.textContent = "Clicks: " + String(state.clicks);
     __n3.textContent = "Doubled: " + String(doubled());
   }
   __sngl_init();

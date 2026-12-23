@@ -69,7 +69,7 @@ type Model struct {
 type modelState struct {
 	__rel_508ca093 Token
 	log            []string
-	visible__inst0 bool
+	visible        bool
 	__focusID      int
 
 	__clicks      tui.Clicks[snglStop]
@@ -81,7 +81,7 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.__rel_508ca093 = Token{Id: 7}
 	m.log = []string{}
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -103,7 +103,7 @@ func (m *Model) report(t__l0 Token) {
 func (m *Model) __focusNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
 }
@@ -111,43 +111,13 @@ func (m *Model) __focusNext() {
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
 }
 
 func (m *Model) __snglTeardown() {
 	m.release(m.__rel_508ca093)
-}
-
-func (m Model) Log() []string {
-	return m.log
-}
-
-func (m Model) SetLog(v []string) Model {
-	m.log = v
-	return m
-}
-
-type setLogMsg struct{ value []string }
-
-func SetLogCmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setLogMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -159,10 +129,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setLogMsg:
-		m = m.SetLog(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -175,13 +141,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
@@ -210,7 +171,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		contentPart_0Focused := m.__focusID == 0
@@ -257,4 +218,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:e9fdcb48f2af1449c487be00afd079c4
+pass sha256:9afa14e8b354f33a184e2f00de2ec0d6

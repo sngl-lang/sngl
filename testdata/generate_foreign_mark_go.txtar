@@ -50,8 +50,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	e__inst0       Entry
-	visible__inst0 bool
+	e__inst0 Entry
+	visible  bool
 
 	width, height int
 }
@@ -60,7 +60,7 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.e__inst0 = Entry{Title: "hello"}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -68,36 +68,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) E__inst0() Entry {
-	return m.e__inst0
-}
-
-func (m Model) SetE__inst0(v Entry) Model {
-	m.e__inst0 = v
-	return m
-}
-
-type setE__inst0Msg struct{ value Entry }
-
-func SetE__inst0Cmd(v Entry) tea.Cmd {
-	return func() tea.Msg { return setE__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -109,23 +79,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setE__inst0Msg:
-		m = m.SetE__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -133,7 +94,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		contentText := m.e__inst0.Title
 		content = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentText).Render(contentText)
 	}
@@ -151,4 +112,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:a143d1f4e7da87ef5a56eba0f4a5e190
+pass sha256:76b2c33fea5fa5771cdf0dfd57d41292

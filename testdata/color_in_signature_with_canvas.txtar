@@ -57,7 +57,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -141,18 +140,18 @@ fun DrawScope.snglDrawLeave() {
     drawContext.canvas.restore()
 }
 
-class MainScreenState {
+internal class MainScreenState {
     var lit by mutableStateOf(false)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -173,8 +172,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -185,33 +184,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -223,15 +220,15 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         Column {
             Canvas(modifier = Modifier.size(100.dp, 100.dp)) {
                 scale(scale = minOf(size.width / 100f, size.height / 100f), pivot = Offset.Zero) {
-                    if ((bgOf(state.lit).a > 0.toUByte())) {
-                        drawRect(color = composeOf(bgOf(state.lit)), topLeft = Offset(0.0.toFloat(), 0.0.toFloat()), size = Size(50.0.toFloat(), 50.0.toFloat()))
+                    if (bgOf(state.lit).a > 0.toUByte()) {
+                        drawRect(color = composeOf(bgOf(state.lit)), topLeft = Offset(0.0f, 0.0f), size = Size(50.0f, 50.0f))
                     }
                 }
             }
             Button(onClick = {
                 state.lit = !state.lit
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "toggle", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "toggle")
             }
         }
     }
@@ -239,9 +236,9 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
 
 fun bgOf(on: Boolean): Color {
     if (on) {
-    	return Color(r = 45.toUByte(), g = 255.toUByte(), b = 170.toUByte())
+        return Color(r = 45u, g = 255u, b = 170u)
     }
-    return Color(r = 24.toUByte(), g = 60.toUByte(), b = 52.toUByte())
+    return Color(r = 24u, g = 60u, b = 52u)
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -423,4 +420,4 @@ fun SnglRemoteImage(url: String) {
     Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- run/kotlin/android --
-pass sha256:97105e1c14d79642fe8626d8ebae3b23
+pass sha256:589fa27218efe2b7eaf2069648b00f6c

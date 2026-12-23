@@ -112,7 +112,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Weighed(key int) int {
+func weighed(key int) int {
 	t__l0 := func() **C.thing {
 		p := (*C.thing)(C.sngl_find(C.int(key)))
 		if p == nil {
@@ -173,8 +173,8 @@ func TestNullIsNull(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((Weighed(1) == 7)) { t.Errorf("assert failed: %s", "(Weighed(1) == 7)") }
-	if !((Weighed(2) == -1)) { t.Errorf("assert failed: %s", "(Weighed(2) == -1)") }
+	if !((weighed(1) == 7)) { t.Errorf("assert failed: %s", "(weighed(1) == 7)") }
+	if !((weighed(2) == -1)) { t.Errorf("assert failed: %s", "(weighed(2) == -1)") }
 }
 
 
@@ -186,4 +186,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:7cc6b8cbb2d41d6913792a9df4708d59
+pass sha256:5daf31fbe6d5c41ec411978199d58215

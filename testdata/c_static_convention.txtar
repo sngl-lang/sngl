@@ -188,61 +188,16 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Ticked(id int, when int, name string) int {
+func ticked(id int, when int, name string) int {
 	return id*1000 + when + utf8.RuneCountInString(name)
 }
 
-func Sized(forSize int) Size {
+func sized(forSize int) Size {
 	return Size{Minimum: forSize, Natural: forSize * 2}
 }
 
-func Doubled(n int) int {
+func doubled(n int) int {
 	return n * 2
-}
-
-func (m Model) Ticks() int {
-	return m.ticks
-}
-
-func (m Model) SetTicks(v int) Model {
-	m.ticks = v
-	return m
-}
-
-type setTicksMsg struct{ value int }
-
-func SetTicksCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setTicksMsg{value: v} }
-}
-
-func (m Model) Sizes() int {
-	return m.sizes
-}
-
-func (m Model) SetSizes(v int) Model {
-	m.sizes = v
-	return m
-}
-
-type setSizesMsg struct{ value int }
-
-func SetSizesCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setSizesMsg{value: v} }
-}
-
-func (m Model) Plains() int {
-	return m.plains
-}
-
-func (m Model) SetPlains(v int) Model {
-	m.plains = v
-	return m
-}
-
-type setPlainsMsg struct{ value int }
-
-func SetPlainsCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setPlainsMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -254,12 +209,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setTicksMsg:
-		m = m.SetTicks(msg.value)
-	case setSizesMsg:
-		m = m.SetSizes(msg.value)
-	case setPlainsMsg:
-		m = m.SetPlains(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -274,9 +223,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
 			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.ticks = int(C.test_tick(func() *[0]byte { snglStatic_TickedFn = Ticked; return snglStatic_Ticked_TEST_CCPtr() }()))
-			m.sizes = int(C.test_measure(func() *[0]byte { snglStatic_SizedFn = Sized; return snglStatic_Sized_TEST_CCPtr() }()))
-			m.plains = int(C.test_plain(func() *[0]byte { snglStatic_DoubledFn = Doubled; return snglStatic_Doubled_TEST_CCPtr() }()))
+			m.ticks = int(C.test_tick(func() *[0]byte { snglStatic_TickedFn = ticked; return snglStatic_Ticked_TEST_CCPtr() }()))
+			m.sizes = int(C.test_measure(func() *[0]byte { snglStatic_SizedFn = sized; return snglStatic_Sized_TEST_CCPtr() }()))
+			m.plains = int(C.test_plain(func() *[0]byte { snglStatic_DoubledFn = doubled; return snglStatic_Doubled_TEST_CCPtr() }()))
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -453,4 +402,4 @@ func snglStatic_DoubledPtr() *[0]byte { return (*[0]byte)(C.snglStatic_Doubled) 
 // snglStatic_Doubled_TEST_CCPtr is snglStatic_Doubled as the function pointer C calls: snglStatic_Doubled_TEST_CC, which calls it TEST_CC.
 func snglStatic_Doubled_TEST_CCPtr() *[0]byte { return (*[0]byte)(C.snglStatic_Doubled_TEST_CC_get()) }
 -- run/go/bubbletea --
-pass sha256:a13bf5a4538a50c10b013a0887a7d643
+pass sha256:8e1d39673436d3878b630194430bd4dc

@@ -230,7 +230,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 func stackAdd(this Stack, x int) Stack {
 	this__own := func(_s1 Stack) Stack { _s1.Items = slices.Clone(_s1.Items); return _s1 }(this)
 	this__own.Items = append(this__own.Items, x)
-	this__own.Pushes += 1
+	this__own.Pushes++
 	return this__own
 }
 
@@ -243,7 +243,7 @@ func stackAddTwice(this Stack, x int) Stack {
 
 func stackPop(this Stack) StackPopResult {
 	this__own := func(_s1 Stack) Stack { _s1.Items = slices.Clone(_s1.Items); return _s1 }(this)
-	var top int = this__own.Items[len(this__own.Items)-1]
+	top := this__own.Items[len(this__own.Items)-1]
 	if __i := len(this__own.Items) - 1; __i >= 0 && __i < len(this__own.Items) {
 		this__own.Items = append(this__own.Items[:__i], this__own.Items[__i+1:]...)
 	}
@@ -263,7 +263,7 @@ func reset(s Stack) Stack {
 }
 
 func setTo(x int, v__l0 int) int {
-	var x__own int = x
+	x__own := x
 	x__own = v__l0
 	return x__own
 }
@@ -276,13 +276,13 @@ func touch(s Stack) int {
 
 func counterBumpCopy(this Counter) int {
 	this__own := this
-	this__own.N += 1
+	this__own.N++
 	return this__own.N
 }
 
 func counterBump(c Counter) Counter {
 	c__own := c
-	c__own.N += 1
+	c__own.N++
 	return c__own
 }
 
@@ -297,31 +297,31 @@ func (m *Model) methods() {
 	m.st = stackAddTwice(m.st, 2)
 	__ref0 := stackPop(m.st)
 	m.st = __ref0.This
-	var top int = __ref0.Result
-	var __cse0 int = len(m.st.Items)
+	top := __ref0.Result
+	__cse0 := len(m.st.Items)
 	m.out = fmt.Sprint(__cse0) + " " + fmt.Sprint(m.st.Pushes) + " " + fmt.Sprint(top) + " " + fmt.Sprint(__cse0)
 }
 
 func (m *Model) refs() {
 	m.st = fill(m.st)
-	var n int = len(m.st.Items)
+	n := len(m.st.Items)
 	m.k = setTo(m.k, 4)
 	m.all[1] = reset(m.all[1])
 	m.all[0] = stackAdd(m.all[0], 3)
-	for __forIdx0, _ := range m.all {
+	for __forIdx0 := range m.all {
 		m.all[__forIdx0] = stackAdd(m.all[__forIdx0], 5)
 	}
 	m.out = fmt.Sprint(len(m.st.Items)) + " " + fmt.Sprint(n) + " " + fmt.Sprint(m.k) + " " + fmt.Sprint(len(m.all[0].Items)) + " " + fmt.Sprint(len(m.all[1].Items))
 }
 
 func (m *Model) values() {
-	var n int = touch(m.st)
+	n := touch(m.st)
 	m.out = fmt.Sprint(len(m.st.Items)) + " " + fmt.Sprint(n)
 }
 
 func (m *Model) receivers() {
 	c := Counter{N: 1}
-	var copied int = counterBumpCopy(c)
+	copied := counterBumpCopy(c)
 	c = counterBump(c)
 	c = counterBump(c)
 	b := Box{Value: "a"}
@@ -330,26 +330,18 @@ func (m *Model) receivers() {
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
-	} else if m.__focusID == 1 {
-		m.__focusID = 2
-	} else if m.__focusID == 2 {
-		m.__focusID = 3
-	} else if m.__focusID == 3 {
+	if m.__focusID == 3 {
 		m.__focusID = 0
+	} else {
+		m.__focusID++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 3
-	} else if m.__focusID == 1 {
-		m.__focusID = 0
-	} else if m.__focusID == 2 {
-		m.__focusID = 1
-	} else if m.__focusID == 3 {
-		m.__focusID = 2
+	} else {
+		m.__focusID--
 	}
 }
 
@@ -374,13 +366,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
@@ -490,7 +477,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -501,8 +487,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -538,35 +522,35 @@ internal class MainScreenState {
     fun methods() {
         st = st.add(1)
         st = st.addTwice(2)
-        var __ref0 = st.pop()
+        val __ref0 = st.pop()
         st = __ref0.`this`
-        var top = __ref0.result
-        var __cse0 = st.items.size
-        out = ((((((__cse0.toString() + " ") + st.pushes.toString()) + " ") + top.toString()) + " ") + __cse0.toString())
+        val top = __ref0.result
+        val __cse0 = st.items.size
+        out = __cse0.toString() + " " + st.pushes.toString() + " " + top.toString() + " " + __cse0.toString()
     }
     fun refs() {
         st = fill(st)
-        var n = st.items.size
+        val n = st.items.size
         k = setTo(k, 4)
         all[1] = reset(all[1])
         all[0] = all[0].add(3)
-        for ((__forIdx0, _) in all.withIndex()) {
-        	all[__forIdx0] = all[__forIdx0].add(5)
+        for (__forIdx0 in all.indices) {
+            all[__forIdx0] = all[__forIdx0].add(5)
         }
-        out = ((((((((st.items.size.toString() + " ") + n.toString()) + " ") + k.toString()) + " ") + all[0].items.size.toString()) + " ") + all[1].items.size.toString())
+        out = st.items.size.toString() + " " + n.toString() + " " + k.toString() + " " + all[0].items.size.toString() + " " + all[1].items.size.toString()
     }
     fun values() {
-        var n = touch(st)
-        out = ((st.items.size.toString() + " ") + n.toString())
+        val n = touch(st)
+        out = st.items.size.toString() + " " + n.toString()
     }
     fun receivers() {
         var c = Counter(n = 1)
-        var copied = c.bumpCopy()
+        val copied = c.bumpCopy()
         c = c.bump()
         c = c.bump()
         var b = Box(value = "a")
         b = b.set__string("b")
-        out = ((((c.n.toString() + " ") + copied.toString()) + " ") + b.value)
+        out = c.n.toString() + " " + copied.toString() + " " + b.value
     }
     fun created(saved: android.os.Bundle?) {
         edgeToEdge(self)
@@ -613,22 +597,20 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible) {
-        if (!(state.visible)) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
@@ -642,26 +624,26 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = state.out, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.out, modifier = Modifier.testTag("o").safeDrawingPadding())
             Button(onClick = {
                 state.methods()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "methods", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "methods")
             }
             Button(onClick = {
                 state.refs()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "refs", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "refs")
             }
             Button(onClick = {
                 state.values()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "values", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "values")
             }
             Button(onClick = {
                 state.receivers()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "receivers", modifier = Modifier)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "receivers")
             }
         }
     }
@@ -683,8 +665,8 @@ fun Stack.addTwice(x: Int): Stack {
 
 fun Stack.pop(): StackPopResult {
     var this__own = this.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
-    var top = this__own.items[(this__own.items.size - 1)]
-    this__own = this__own.copy(items = this__own.items.toMutableList().also { run { val __l = it; val __i = (this__own.items.size - 1); if (__i >= 0 && __i < __l.size) __l.removeAt(__i) } })
+    val top = this__own.items[this__own.items.size - 1]
+    this__own = this__own.copy(items = this__own.items.toMutableList().also { run { val __l = it; val __i = this__own.items.size - 1; if (__i >= 0 && __i < __l.size) __l.removeAt(__i) } })
     return StackPopResult(result = top, `this` = this__own)
 }
 
@@ -713,19 +695,19 @@ fun touch(s: Stack): Int {
 }
 
 fun Counter.bumpCopy(): Int {
-    var this__own = this.copy()
+    val this__own = this.copy()
     this__own.n += 1
     return this__own.n
 }
 
 fun Counter.bump(): Counter {
-    var c__own = this.copy()
+    val c__own = this.copy()
     c__own.n += 1
     return c__own
 }
 
 fun Box.set__string(v: String): Box {
-    var this__own = this.copy()
+    val this__own = this.copy()
     this__own.value = v
     return this__own
 }
@@ -746,8 +728,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0">
-</span>
+<span></span>
 <button id="$1">
   <span>methods</span>
 </button>
@@ -764,7 +745,12 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { st: null, all: null, k: 0, out: "", visible: true };
+  var state = {
+    st: null,
+    all: null,
+    k: 0,
+    out: ""
+  };
   state.st = { items: [], pushes: 0 };
   state.all = [{ items: [], pushes: 0 }, { items: [], pushes: 0 }];
   function Stack_add(this__l0, x) {
@@ -838,7 +824,7 @@ body { font-family: system-ui, sans-serif; }
     state.k = setTo(state.k, 4);
     state.all[1] = reset(state.all[1]);
     state.all[0] = Stack_add(state.all[0], 3);
-    for (const [__forIdx0, _] of state.all.entries()) {
+    for (const __forIdx0 of state.all.keys()) {
       state.all[__forIdx0] = Stack_add(state.all[__forIdx0], 5);
     }
     state.out = String(state.st.items.length) + " " + String(n) + " " + String(state.k) + " " + String(state.all[0].items.length) + " " + String(state.all[1].items.length);
@@ -859,7 +845,6 @@ body { font-family: system-ui, sans-serif; }
     state.out = String(c.n) + " " + String(copied) + " " + b.value;
     $0.textContent = state.out;
   }
-  var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
@@ -876,16 +861,12 @@ body { font-family: system-ui, sans-serif; }
   $4.addEventListener("click", function() {
     receivers();
   });
-  function __sngl_init() {
-    $0.textContent = state.out;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7ae248741fef669993ffbc1c02eeeac3
+pass sha256:ee446abcf9d0eb4e7a7988572ddc0f95
 -- run/kotlin/android --
-pass sha256:3e7b36eef737ab8ae8cdf08f3a05214b
+pass sha256:a9e97010366c93ea09c9bf4b6d4b51fa
 -- run/none/html --
-pass sha256:65edbcfaef52e880da3dc9153c666eaa
+pass sha256:40c07083899ba2f9752833376f904039

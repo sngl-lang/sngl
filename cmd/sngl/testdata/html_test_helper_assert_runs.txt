@@ -37,7 +37,7 @@ ui.app {
     counter
 }
 -- testrun/html/none/app.sngl/counter/1 --
-sha256:920a394dbf4ac6b5266e578f6d291276
+sha256:36d9a5085545cd7cfe25ab8948281c8b
 {
   "results": [
     {

@@ -9,8 +9,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="__n1"></span>
   <button id="$1">
     <span>Add</span>
   </button>
@@ -471,7 +470,9 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { count: 1, visible__inst0: true };
+  var state = {
+    count: 1
+  };
   function label(__ctx_locale) {
     return trIn(__ctx_locale, "You have {count, plural, one{# item} other{# items}}", new Map([["count", state.count]]));
   }

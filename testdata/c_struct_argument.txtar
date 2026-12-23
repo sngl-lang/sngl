@@ -130,9 +130,9 @@ type Rect struct {
 type Test struct {
 }
 
-type Divide__result struct {
-	Out2 int
-	Out3 int
+type DivideResult struct {
+	Q   int
+	Rem int
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -190,66 +190,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) R() Rect {
-	return m.r
-}
-
-func (m Model) SetR(v Rect) Model {
-	m.r = v
-	return m
-}
-
-type setRMsg struct{ value Rect }
-
-func SetRCmd(v Rect) tea.Cmd {
-	return func() tea.Msg { return setRMsg{value: v} }
-}
-
-func (m Model) A() int {
-	return m.a
-}
-
-func (m Model) SetA(v int) Model {
-	m.a = v
-	return m
-}
-
-type setAMsg struct{ value int }
-
-func SetACmd(v int) tea.Cmd {
-	return func() tea.Msg { return setAMsg{value: v} }
-}
-
-func (m Model) Q() int {
-	return m.q
-}
-
-func (m Model) SetQ(v int) Model {
-	m.q = v
-	return m
-}
-
-type setQMsg struct{ value int }
-
-func SetQCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setQMsg{value: v} }
-}
-
-func (m Model) Rem() int {
-	return m.rem
-}
-
-func (m Model) SetRem(v int) Model {
-	m.rem = v
-	return m
-}
-
-type setRemMsg struct{ value int }
-
-func SetRemCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setRemMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -259,14 +199,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setRMsg:
-		m = m.SetR(msg.value)
-	case setAMsg:
-		m = m.SetA(msg.value)
-	case setQMsg:
-		m = m.SetQ(msg.value)
-	case setRemMsg:
-		m = m.SetRem(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -293,14 +225,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return Rect{Left: int(c.left), Top: int(c.top), Right: int(c.right), Bottom: int(c.bottom), Tag: int(c.tag)}
 				}(__snglOut0)
 			}()
-			__ref0 := func() Divide__result {
+			__ref0 := func() DivideResult {
 				__snglOut2 := C.int(m.q)
 				__snglOut3 := C.int(m.rem)
 				C.sngl_divide(C.int(17), C.int(5), &__snglOut2, &__snglOut3)
-				return Divide__result{Out2: int(__snglOut2), Out3: int(__snglOut3)}
+				return DivideResult{Q: int(__snglOut2), Rem: int(__snglOut3)}
 			}()
-			m.q = __ref0.Out2
-			m.rem = __ref0.Out3
+			m.q = __ref0.Q
+			m.rem = __ref0.Rem
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -380,4 +312,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:5de09b359e073b708896b63b3a357380
+pass sha256:f24096fb78e808b0b6f03c8faa75b9fc

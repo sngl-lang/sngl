@@ -75,8 +75,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	held           Measurement
-	visible__inst0 bool
+	held    Measurement
+	visible bool
 
 	width, height int
 }
@@ -85,7 +85,7 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.held = Measurement{Px: 16}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -93,36 +93,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Held() Measurement {
-	return m.held
-}
-
-func (m Model) SetHeld(v Measurement) Model {
-	m.held = v
-	return m
-}
-
-type setHeldMsg struct{ value Measurement }
-
-func SetHeldCmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setHeldMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -134,23 +104,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setHeldMsg:
-		m = m.SetHeld(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -158,7 +119,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		contentPart_0Text := "A 16px B"
@@ -205,24 +166,16 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <span>A 16px B</span>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">C 16px D</span>
 <span>E 2em + 1rem F</span>
 <span>G 0px H</span>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { held: { px: 16, em: 0, rem: 0 }, visible__inst0: true };
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  function __sngl_init() {
-    __n1.textContent = "C " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.held) + " D";
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8f295beb89a55ca61a963a137cb0aad7
+pass sha256:25107ee12874e08469b7fd11952f2bbd
 -- run/none/html --
-pass sha256:ee67021f405c0e02a1adeb7228b030b1
+pass sha256:378efd6a6bfc806c401c0900de1366e7

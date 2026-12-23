@@ -98,9 +98,6 @@ func (m *Model) add() {
 	m.text2.SetText("b " + fmt.Sprint(m.total))
 }
 
-func (m *Model) a_closed_handler() {
-}
-
 func (m *Model) a_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.a.SetVisible(m.visible)
@@ -110,19 +107,9 @@ func (m *Model) button1_click_handler() {
 	m.add()
 }
 
-func (m *Model) b_closed_handler() {
-}
-
 func (m *Model) b_visible_handler(__visible bool) {
 	m.visible__inst1 = __visible
 	m.b.SetVisible(m.visible__inst1)
-}
-
-// aClosed invokes the OnClosed callback on the #a widget; for tests.
-func (m *Model) aClosed() {
-	if m.a.OnClosed != nil {
-		m.a.OnClosed()
-	}
 }
 
 // aVisible invokes the OnVisible callback on the #a widget; for tests.
@@ -131,13 +118,6 @@ func (m *Model) aVisible(visible bool) {
 		m.a.OnVisible = nil
 		cb(visible)
 		m.a.OnVisible = cb
-	}
-}
-
-// bClosed invokes the OnClosed callback on the #b widget; for tests.
-func (m *Model) bClosed() {
-	if m.b.OnClosed != nil {
-		m.b.OnClosed()
 	}
 }
 
@@ -159,7 +139,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.a = fynelayout.NewToplevel()
 	m.a.SetTitle("A")
 	m.a.SetVisible(m.visible)
-	m.a.OnClosed = m.a_closed_handler
 	m.a.OnVisible = m.a_visible_handler
 	m.text1 = widget.NewLabel("")
 	m.text1.SetText("a " + fmt.Sprint(m.total))
@@ -172,7 +151,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.b = fynelayout.NewToplevel()
 	m.b.SetTitle("B")
 	m.b.SetVisible(m.visible__inst1)
-	m.b.OnClosed = m.b_closed_handler
 	m.b.OnVisible = m.b_visible_handler
 	m.text2 = widget.NewLabel("")
 	m.text2.SetText("b " + fmt.Sprint(m.total))
@@ -202,8 +180,7 @@ dialog { margin: auto; padding: 1em; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1">a 0</span>
 <button id="$1">
   <span>in</span>
 </button>
@@ -214,14 +191,16 @@ dialog { margin: auto; padding: 1em; }
       <span>×</span>
     </button>
   </header>
-  <span data-sngl-id="text2">
-  </span>
+  <span data-sngl-id="text2">b 0</span>
 </dialog>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { total: 0, visible: true, visible__inst1: true };
+  var state = {
+    total: 0,
+    visible__inst1: true
+  };
   function add() {
     state.total = state.total + 1;
     text1.textContent = "a " + String(state.total);
@@ -240,8 +219,6 @@ dialog { margin: auto; padding: 1em; }
     $0.open = state.visible__inst1;
   });
   function __sngl_init() {
-    text1.textContent = "a " + String(state.total);
-    text2.textContent = "b " + String(state.total);
     $0.open = state.visible__inst1;
   }
   __sngl_init();
@@ -249,6 +226,6 @@ dialog { margin: auto; padding: 1em; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:635ec5089001d68e11d44ae6ea74ea6f
+pass sha256:084a9ad03bdb8c3bd2b386ed2deb568a
 -- run/none/html --
-pass sha256:7c5237fd77764d3c7b31a9a2871d42eb
+pass sha256:45c46dcb0cdf61a29a867188caa972ee

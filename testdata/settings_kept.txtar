@@ -134,20 +134,18 @@ type modelState struct {
 	held__inst1         *int
 	__effect0_live      []bool
 	__effect0_desired   []bool
-	__effect1_live      []bool
-	__effect1_desired   []bool
+	__effect1_live      bool
 	__effect2_key       *string
 	__effect2_dirty     bool
 	__effect2_absent    bool
-	__effect3_live      []bool
-	__effect3_desired   []bool
+	__effect3_live      bool
 	__effect4_key       *int
 	__effect4_dirty     bool
 	__effect4_absent    bool
+	__effect1_want      bool
+	__effect3_want      bool
 	__effects0_settling bool
 	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
 
 	width, height int
 }
@@ -186,10 +184,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.__effect0_desired = []bool{}
 	}
 	if !preset["__effect1_live"] {
-		m.__effect1_live = []bool{}
-	}
-	if !preset["__effect1_desired"] {
-		m.__effect1_desired = []bool{}
+		m.__effect1_live = false
 	}
 	if !preset["__effect2_key"] {
 		m.__effect2_key = nil
@@ -201,10 +196,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.__effect2_absent = false
 	}
 	if !preset["__effect3_live"] {
-		m.__effect3_live = []bool{}
-	}
-	if !preset["__effect3_desired"] {
-		m.__effect3_desired = []bool{}
+		m.__effect3_live = false
 	}
 	if !preset["__effect4_key"] {
 		m.__effect4_key = nil
@@ -215,17 +207,17 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["__effect4_absent"] {
 		m.__effect4_absent = false
 	}
+	if !preset["__effect1_want"] {
+		m.__effect1_want = false
+	}
+	if !preset["__effect3_want"] {
+		m.__effect3_want = false
+	}
 	if !preset["__effects0_settling"] {
 		m.__effects0_settling = false
 	}
 	if !preset["__effects0_pending"] {
 		m.__effects0_pending = false
-	}
-	if !preset["__effects0_torn"] {
-		m.__effects0_torn = false
-	}
-	if !preset["__effects0_steps"] {
-		m.__effects0_steps = 0
 	}
 	m.__effects0_settle()
 	return m
@@ -321,28 +313,9 @@ func (m *Model) __effect1_mount() {
 		__lt0 = snglSome("English")
 	}
 	m.held = __lt0
-	__held_value := m.held
-	m.language = __held_value
+	m.language = m.held
 	m.__effect2_dirty = true
 	m.__effects0_settle()
-}
-
-func (m *Model) __effect1_down() {
-	m.__effect1_desired = []bool{}
-	if m.shown {
-		m.__effect1_desired = append(m.__effect1_desired, true)
-	}
-}
-
-func (m *Model) __effect1_up() {
-	for __effect1_i, __effect1_k := range m.__effect1_desired {
-		if __effect1_i >= len(m.__effect1_live) {
-			m.__effect1_mount()
-		} else if m.__effect1_live[__effect1_i] != __effect1_k {
-			m.__effect1_mount()
-		}
-	}
-	m.__effect1_live = m.__effect1_desired
 }
 
 func (m *Model) __effect2_update() {
@@ -361,28 +334,9 @@ func (m *Model) __effect3_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1 = __lt1
-	__held_value := m.held__inst1
-	m.count = __held_value
+	m.count = m.held__inst1
 	m.__effect4_dirty = true
 	m.__effects0_settle()
-}
-
-func (m *Model) __effect3_down() {
-	m.__effect3_desired = []bool{}
-	if m.shown {
-		m.__effect3_desired = append(m.__effect3_desired, true)
-	}
-}
-
-func (m *Model) __effect3_up() {
-	for __effect3_i, __effect3_k := range m.__effect3_desired {
-		if __effect3_i >= len(m.__effect3_live) {
-			m.__effect3_mount()
-		} else if m.__effect3_live[__effect3_i] != __effect3_k {
-			m.__effect3_mount()
-		}
-	}
-	m.__effect3_live = m.__effect3_desired
 }
 
 func (m *Model) __effect4_update() {
@@ -393,57 +347,73 @@ func (m *Model) __effect4_update() {
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				__effect2_seen := false
-				if m.shown {
-					if m.__effect2_dirty {
-						m.__effect2_dirty = false
-						if !m.__effect2_absent {
-							m.__effect2_key = m.language
-							m.__effect2_update()
-						}
-					}
-					__effect2_seen = true
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		__effect2_seen := false
+		if m.shown {
+			if m.__effect2_dirty {
+				m.__effect2_dirty = false
+				if !m.__effect2_absent {
+					m.__effect2_key = m.language
+					m.__effect2_update()
 				}
-				m.__effect2_absent = !__effect2_seen
-				if m.__effect2_absent {
-					m.__effect2_dirty = false
-				}
-				__effect4_seen := false
-				if m.shown {
-					if m.__effect4_dirty {
-						m.__effect4_dirty = false
-						if !m.__effect4_absent {
-							m.__effect4_key = m.count
-							m.__effect4_update()
-						}
-					}
-					__effect4_seen = true
-				}
-				m.__effect4_absent = !__effect4_seen
-				if m.__effect4_absent {
-					m.__effect4_dirty = false
-				}
-				m.__effect0_enter()
-				m.__effect3_down()
-				m.__effect1_down()
-				m.__effect1_up()
-				m.__effect3_up()
 			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+			__effect2_seen = true
 		}
+		m.__effect2_absent = !__effect2_seen
+		if m.__effect2_absent {
+			m.__effect2_dirty = false
+		}
+		__effect4_seen := false
+		if m.shown {
+			if m.__effect4_dirty {
+				m.__effect4_dirty = false
+				if !m.__effect4_absent {
+					m.__effect4_key = m.count
+					m.__effect4_update()
+				}
+			}
+			__effect4_seen = true
+		}
+		m.__effect4_absent = !__effect4_seen
+		if m.__effect4_absent {
+			m.__effect4_dirty = false
+		}
+		m.__effect0_enter()
+		m.__effect3_want = false
+		if m.shown {
+			m.__effect3_want = true
+		}
+		if m.__effect3_live && !m.__effect3_want {
+			m.__effect3_live = false
+		}
+		m.__effect1_want = false
+		if m.shown {
+			m.__effect1_want = true
+		}
+		if m.__effect1_live && !m.__effect1_want {
+			m.__effect1_live = false
+		}
+		if m.__effect1_want && !m.__effect1_live {
+			m.__effect1_live = true
+			m.__effect1_mount()
+		}
+		if m.__effect3_want && !m.__effect3_live {
+			m.__effect3_live = true
+			m.__effect3_mount()
+		}
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -637,20 +607,18 @@ type Model struct {
 	held__inst1__inst0  *int
 	__effect4_live      []bool
 	__effect4_desired   []bool
-	__effect5_live      []bool
-	__effect5_desired   []bool
+	__effect5_live      bool
 	__effect6_key       *string
 	__effect6_dirty     bool
 	__effect6_absent    bool
-	__effect7_live      []bool
-	__effect7_desired   []bool
+	__effect7_live      bool
 	__effect8_key       *int
 	__effect8_dirty     bool
 	__effect8_absent    bool
+	__effect5_want      bool
+	__effect7_want      bool
 	__effects1_settling bool
 	__effects1_pending  bool
-	__effects1_torn     bool
-	__effects1_steps    int
 }
 
 // New creates a Model with default values.
@@ -689,10 +657,7 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__effect4_desired = []bool{}
 	}
 	if !preset["__effect5_live"] {
-		m.__effect5_live = []bool{}
-	}
-	if !preset["__effect5_desired"] {
-		m.__effect5_desired = []bool{}
+		m.__effect5_live = false
 	}
 	if !preset["__effect6_key"] {
 		m.__effect6_key = nil
@@ -704,10 +669,7 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__effect6_absent = false
 	}
 	if !preset["__effect7_live"] {
-		m.__effect7_live = []bool{}
-	}
-	if !preset["__effect7_desired"] {
-		m.__effect7_desired = []bool{}
+		m.__effect7_live = false
 	}
 	if !preset["__effect8_key"] {
 		m.__effect8_key = nil
@@ -718,17 +680,17 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["__effect8_absent"] {
 		m.__effect8_absent = false
 	}
+	if !preset["__effect5_want"] {
+		m.__effect5_want = false
+	}
+	if !preset["__effect7_want"] {
+		m.__effect7_want = false
+	}
 	if !preset["__effects1_settling"] {
 		m.__effects1_settling = false
 	}
 	if !preset["__effects1_pending"] {
 		m.__effects1_pending = false
-	}
-	if !preset["__effects1_torn"] {
-		m.__effects1_torn = false
-	}
-	if !preset["__effects1_steps"] {
-		m.__effects1_steps = 0
 	}
 }
 
@@ -816,28 +778,9 @@ func (m *Model) __effect5_mount() {
 		__lt0 = snglSome("English")
 	}
 	m.held__inst0__inst0 = __lt0
-	__held_value := m.held__inst0__inst0
-	m.language = __held_value
+	m.language = m.held__inst0__inst0
 	m.__effect6_dirty = true
 	m.__effects1_settle()
-}
-
-func (m *Model) __effect5_down() {
-	m.__effect5_desired = []bool{}
-	if m.shown {
-		m.__effect5_desired = append(m.__effect5_desired, true)
-	}
-}
-
-func (m *Model) __effect5_up() {
-	for __effect5_i, __effect5_k := range m.__effect5_desired {
-		if __effect5_i >= len(m.__effect5_live) {
-			m.__effect5_mount()
-		} else if m.__effect5_live[__effect5_i] != __effect5_k {
-			m.__effect5_mount()
-		}
-	}
-	m.__effect5_live = m.__effect5_desired
 }
 
 func (m *Model) __effect6_update() {
@@ -856,28 +799,9 @@ func (m *Model) __effect7_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt1
-	__held_value := m.held__inst1__inst0
-	m.count = __held_value
+	m.count = m.held__inst1__inst0
 	m.__effect8_dirty = true
 	m.__effects1_settle()
-}
-
-func (m *Model) __effect7_down() {
-	m.__effect7_desired = []bool{}
-	if m.shown {
-		m.__effect7_desired = append(m.__effect7_desired, true)
-	}
-}
-
-func (m *Model) __effect7_up() {
-	for __effect7_i, __effect7_k := range m.__effect7_desired {
-		if __effect7_i >= len(m.__effect7_live) {
-			m.__effect7_mount()
-		} else if m.__effect7_live[__effect7_i] != __effect7_k {
-			m.__effect7_mount()
-		}
-	}
-	m.__effect7_live = m.__effect7_desired
 }
 
 func (m *Model) __effect8_update() {
@@ -888,57 +812,73 @@ func (m *Model) __effect8_update() {
 }
 
 func (m *Model) __effects1_settle() {
-	if !m.__effects1_torn {
-		if m.__effects1_settling {
-			m.__effects1_pending = true
-		} else {
-			m.__effects1_settling = true
-			m.__effects1_pending = true
-			m.__effects1_steps = 0
-			for m.__effects1_pending && m.__effects1_steps < 512 {
-				m.__effects1_pending = false
-				m.__effects1_steps = m.__effects1_steps + 1
-				__effect6_seen := false
-				if m.shown {
-					if m.__effect6_dirty {
-						m.__effect6_dirty = false
-						if !m.__effect6_absent {
-							m.__effect6_key = m.language
-							m.__effect6_update()
-						}
-					}
-					__effect6_seen = true
+	if m.__effects1_settling {
+		m.__effects1_pending = true
+		return
+	}
+	m.__effects1_settling = true
+	m.__effects1_pending = true
+	__effects1_steps := 0
+	for m.__effects1_pending && __effects1_steps < 512 {
+		m.__effects1_pending = false
+		__effects1_steps = __effects1_steps + 1
+		__effect6_seen := false
+		if m.shown {
+			if m.__effect6_dirty {
+				m.__effect6_dirty = false
+				if !m.__effect6_absent {
+					m.__effect6_key = m.language
+					m.__effect6_update()
 				}
-				m.__effect6_absent = !__effect6_seen
-				if m.__effect6_absent {
-					m.__effect6_dirty = false
-				}
-				__effect8_seen := false
-				if m.shown {
-					if m.__effect8_dirty {
-						m.__effect8_dirty = false
-						if !m.__effect8_absent {
-							m.__effect8_key = m.count
-							m.__effect8_update()
-						}
-					}
-					__effect8_seen = true
-				}
-				m.__effect8_absent = !__effect8_seen
-				if m.__effect8_absent {
-					m.__effect8_dirty = false
-				}
-				m.__effect4_enter()
-				m.__effect7_down()
-				m.__effect5_down()
-				m.__effect5_up()
-				m.__effect7_up()
 			}
-			m.__effects1_settling = false
-			if m.__effects1_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+			__effect6_seen = true
 		}
+		m.__effect6_absent = !__effect6_seen
+		if m.__effect6_absent {
+			m.__effect6_dirty = false
+		}
+		__effect8_seen := false
+		if m.shown {
+			if m.__effect8_dirty {
+				m.__effect8_dirty = false
+				if !m.__effect8_absent {
+					m.__effect8_key = m.count
+					m.__effect8_update()
+				}
+			}
+			__effect8_seen = true
+		}
+		m.__effect8_absent = !__effect8_seen
+		if m.__effect8_absent {
+			m.__effect8_dirty = false
+		}
+		m.__effect4_enter()
+		m.__effect7_want = false
+		if m.shown {
+			m.__effect7_want = true
+		}
+		if m.__effect7_live && !m.__effect7_want {
+			m.__effect7_live = false
+		}
+		m.__effect5_want = false
+		if m.shown {
+			m.__effect5_want = true
+		}
+		if m.__effect5_live && !m.__effect5_want {
+			m.__effect5_live = false
+		}
+		if m.__effect5_want && !m.__effect5_live {
+			m.__effect5_live = true
+			m.__effect5_mount()
+		}
+		if m.__effect7_want && !m.__effect7_live {
+			m.__effect7_live = true
+			m.__effect7_mount()
+		}
+	}
+	m.__effects1_settling = false
+	if m.__effects1_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -992,18 +932,14 @@ type PrefsInstance struct {
 	__prop___on_count    *int
 	held                 *string
 	held__inst1          *int
-	__effect0_live       []bool
-	__effect0_desired    []bool
+	__effect0_live       bool
 	__effect1_key        *string
 	__effect1_dirty      bool
-	__effect2_live       []bool
-	__effect2_desired    []bool
+	__effect2_live       bool
 	__effect3_key        *int
 	__effect3_dirty      bool
 	__effects0_settling  bool
 	__effects0_pending   bool
-	__effects0_torn      bool
-	__effects0_steps     int
 }
 
 func newPrefsInstance(__model *Model, __a___ctx_store Store, __a___on_language *string, __a___on_count *int) *PrefsInstance {
@@ -1014,18 +950,14 @@ func newPrefsInstance(__model *Model, __a___ctx_store Store, __a___on_language *
 	c.__prop___on_count = __a___on_count
 	c.held = nil
 	c.held__inst1 = nil
-	c.__effect0_live = []bool{}
-	c.__effect0_desired = []bool{}
+	c.__effect0_live = false
 	c.__effect1_key = nil
 	c.__effect1_dirty = false
-	c.__effect2_live = []bool{}
-	c.__effect2_desired = []bool{}
+	c.__effect2_live = false
 	c.__effect3_key = nil
 	c.__effect3_dirty = false
 	c.__effects0_settling = false
 	c.__effects0_pending = false
-	c.__effects0_torn = false
-	c.__effects0_steps = 0
 	__snglMountAfterBuild(c.__effects0_settle)
 	c.Root = fynelayout.Nothing()
 	return c
@@ -1040,26 +972,9 @@ func (c *PrefsInstance) __effect0_mount() {
 		__lt0 = snglSome("English")
 	}
 	c.held = __lt0
-	__held_value := c.held
-	c.__model.language = __held_value
+	c.__model.language = c.held
 	c.__model.__effect6_dirty = true
 	c.__model.__effects1_settle()
-}
-
-func (c *PrefsInstance) __effect0_down() {
-	c.__effect0_desired = []bool{}
-	c.__effect0_desired = append(c.__effect0_desired, true)
-}
-
-func (c *PrefsInstance) __effect0_up() {
-	for __effect0_i, __effect0_k := range c.__effect0_desired {
-		if __effect0_i >= len(c.__effect0_live) {
-			c.__effect0_mount()
-		} else if c.__effect0_live[__effect0_i] != __effect0_k {
-			c.__effect0_mount()
-		}
-	}
-	c.__effect0_live = c.__effect0_desired
 }
 
 func (c *PrefsInstance) __effect1_update() {
@@ -1078,26 +993,9 @@ func (c *PrefsInstance) __effect2_mount() {
 		__lt1 = snglSome(1)
 	}
 	c.held__inst1 = __lt1
-	__held_value := c.held__inst1
-	c.__model.count = __held_value
+	c.__model.count = c.held__inst1
 	c.__model.__effect8_dirty = true
 	c.__model.__effects1_settle()
-}
-
-func (c *PrefsInstance) __effect2_down() {
-	c.__effect2_desired = []bool{}
-	c.__effect2_desired = append(c.__effect2_desired, true)
-}
-
-func (c *PrefsInstance) __effect2_up() {
-	for __effect2_i, __effect2_k := range c.__effect2_desired {
-		if __effect2_i >= len(c.__effect2_live) {
-			c.__effect2_mount()
-		} else if c.__effect2_live[__effect2_i] != __effect2_k {
-			c.__effect2_mount()
-		}
-	}
-	c.__effect2_live = c.__effect2_desired
 }
 
 func (c *PrefsInstance) __effect3_update() {
@@ -1108,36 +1006,38 @@ func (c *PrefsInstance) __effect3_update() {
 }
 
 func (c *PrefsInstance) __effects0_settle() {
-	if !c.__effects0_torn {
-		if c.__effects0_settling {
-			c.__effects0_pending = true
-		} else {
-			c.__effects0_settling = true
-			c.__effects0_pending = true
-			c.__effects0_steps = 0
-			for c.__effects0_pending && c.__effects0_steps < 512 {
-				c.__effects0_pending = false
-				c.__effects0_steps = c.__effects0_steps + 1
-				if c.__effect1_dirty {
-					c.__effect1_dirty = false
-					c.__effect1_key = c.__prop___on_language
-					c.__effect1_update()
-				}
-				if c.__effect3_dirty {
-					c.__effect3_dirty = false
-					c.__effect3_key = c.__prop___on_count
-					c.__effect3_update()
-				}
-				c.__effect2_down()
-				c.__effect0_down()
-				c.__effect0_up()
-				c.__effect2_up()
-			}
-			c.__effects0_settling = false
-			if c.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	if c.__effects0_settling {
+		c.__effects0_pending = true
+		return
+	}
+	c.__effects0_settling = true
+	c.__effects0_pending = true
+	__effects0_steps := 0
+	for c.__effects0_pending && __effects0_steps < 512 {
+		c.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		if c.__effect1_dirty {
+			c.__effect1_dirty = false
+			c.__effect1_key = c.__prop___on_language
+			c.__effect1_update()
 		}
+		if c.__effect3_dirty {
+			c.__effect3_dirty = false
+			c.__effect3_key = c.__prop___on_count
+			c.__effect3_update()
+		}
+		if !c.__effect0_live {
+			c.__effect0_live = true
+			c.__effect0_mount()
+		}
+		if !c.__effect2_live {
+			c.__effect2_live = true
+			c.__effect2_mount()
+		}
+	}
+	c.__effects0_settling = false
+	if c.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -1275,7 +1175,6 @@ import (
 	"fmt"
 	"os"
 	"runtime"
-	"unicode/utf8"
 	"unsafe"
 )
 
@@ -1319,11 +1218,6 @@ type Store struct {
 type Test struct {
 }
 
-type _NamedKey struct {
-	Keyval int
-	Name   string
-}
-
 type _IconsState struct {
 	Count int
 	Dir   string
@@ -1348,20 +1242,18 @@ type snglState struct {
 	held__inst1__inst0  *int
 	__effect4_live      []bool
 	__effect4_desired   []bool
-	__effect5_live      []bool
-	__effect5_desired   []bool
+	__effect5_live      bool
 	__effect6_key       *string
 	__effect6_dirty     bool
 	__effect6_absent    bool
-	__effect7_live      []bool
-	__effect7_desired   []bool
+	__effect7_live      bool
 	__effect8_key       *int
 	__effect8_dirty     bool
 	__effect8_absent    bool
+	__effect5_want      bool
+	__effect7_want      bool
 	__effects1_settling bool
 	__effects1_pending  bool
-	__effects1_torn     bool
-	__effects1_steps    int
 }
 
 var m = &snglState{}
@@ -1455,9 +1347,6 @@ func _appActivated(app cgo.Application, build func()) {
 	for i < len(m._attached) {
 		box := m._attached[i]
 		_toplevelCreate(box)
-		if m._holding {
-			_toplevelHidden(box)
-		}
 		_toplevelShow(box)
 		i++
 	}
@@ -1479,9 +1368,6 @@ func _toplevelCreate(box cgo.Widget) {
 		_menuApply(box)
 		_iconRefresh(box)
 	}
-}
-
-func _toplevelHidden(box cgo.Widget) {
 }
 
 func _toplevelShow(box cgo.Widget) {
@@ -1528,7 +1414,6 @@ func _windowFor(app *cgo.GApplication) cgo.Widget {
 
 func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 	cgo.SetVisible(cgo.Widget(unsafe.Pointer(win)), false)
-	_toplevelHidden(cgo.Widget(unsafe.Pointer(box)))
 	if !_anyOnScreen() {
 		_appQuit()
 	}
@@ -1536,10 +1421,6 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 }
 
 func _keysWatch(win cgo.Widget) {
-	c := cgo.GtkEventControllerKeyNew()
-	cgo.GtkEventControllerSetPropagationPhase(c, 1)
-	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
-	cgo.GtkWidgetAddController(win, c)
 	b := cgo.GtkEventControllerKeyNew()
 	cgo.GtkEventControllerSetPropagationPhase(b, 2)
 	cgo.ConnectKeyBack(cgo.Pointer(b), "key-pressed", _keysBack, cgo.Pointer(win), 0)
@@ -1638,33 +1519,8 @@ func _anyOnScreen() bool {
 	return false
 }
 
-func _keysPressed(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	win := cgo.Widget(unsafe.Pointer(data))
-	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(win)))
-	if box == nil {
-		return false
-	}
-	editing := false
-	f := cgo.GtkRootGetFocus(cgo.Root(unsafe.Pointer(win)))
-	for f != nil && *f != win {
-		if _composing(*f) {
-			return false
-		}
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkTextViewGetType()) {
-			editing = true
-		}
-		f = cgo.ParentOf(*f)
-	}
-	name := _keyName(keyval, state)
-	if name == "" {
-		return false
-	}
-	return _hear(*box, name, state/4%2 != 0, state/8%2 != 0, state/1%2 != 0, state/268435456%2 != 0 || state/67108864%2 != 0, editing, func() {
-	})
-}
-
 func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(cgo.Widget(unsafe.Pointer(data)))))
+	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(data)))
 	if box == nil || keyval != 65307 || (state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0)) {
 		return false
 	}
@@ -1702,57 +1558,6 @@ func _windowBack(box cgo.Widget) bool {
 	return false
 }
 
-func _composing(w cgo.Widget) bool {
-	controllers := cgo.GtkWidgetObserveControllers(w)
-	n := int(cgo.GListModelGetNItems(controllers))
-	composing := false
-	i := 0
-	for i < n && !composing {
-		c := cgo.GListModelGetItem(controllers, int(i))
-		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
-			im := cgo.GtkEventControllerKeyGetImContext(cgo.KeyController(unsafe.Pointer(c)))
-			if im != nil {
-				text := ""
-				text = cgo.GtkImContextGetPreeditString(*im, text, nil, nil)
-				composing = text != ""
-			}
-		}
-		cgo.GObjectUnref(c)
-		i++
-	}
-	cgo.GObjectUnref(cgo.Pointer(controllers))
-	return composing
-}
-
-func _keyName(keyval int, state int) string {
-	for _, k := range []_NamedKey{{Keyval: 65293, Name: "Enter"}, {Keyval: 65421, Name: "Enter"}, {Keyval: 65076, Name: "Enter"}, {Keyval: 65289, Name: "Tab"}, {Keyval: 65417, Name: "Tab"}, {Keyval: 65056, Name: "Tab"}, {Keyval: 65307, Name: "Escape"}, {Keyval: 65288, Name: "Backspace"}, {Keyval: 65535, Name: "Delete"}, {Keyval: 65439, Name: "Delete"}, {Keyval: 65379, Name: "Insert"}, {Keyval: 65438, Name: "Insert"}, {Keyval: 65362, Name: "ArrowUp"}, {Keyval: 65431, Name: "ArrowUp"}, {Keyval: 65364, Name: "ArrowDown"}, {Keyval: 65433, Name: "ArrowDown"}, {Keyval: 65361, Name: "ArrowLeft"}, {Keyval: 65430, Name: "ArrowLeft"}, {Keyval: 65363, Name: "ArrowRight"}, {Keyval: 65432, Name: "ArrowRight"}, {Keyval: 65360, Name: "Home"}, {Keyval: 65429, Name: "Home"}, {Keyval: 65367, Name: "End"}, {Keyval: 65436, Name: "End"}, {Keyval: 65365, Name: "PageUp"}, {Keyval: 65434, Name: "PageUp"}, {Keyval: 65366, Name: "PageDown"}, {Keyval: 65435, Name: "PageDown"}, {Keyval: 65470, Name: "F1"}, {Keyval: 65471, Name: "F2"}, {Keyval: 65472, Name: "F3"}, {Keyval: 65473, Name: "F4"}, {Keyval: 65474, Name: "F5"}, {Keyval: 65475, Name: "F6"}, {Keyval: 65476, Name: "F7"}, {Keyval: 65477, Name: "F8"}, {Keyval: 65478, Name: "F9"}, {Keyval: 65479, Name: "F10"}, {Keyval: 65480, Name: "F11"}, {Keyval: 65481, Name: "F12"}} {
-		if k.Keyval == keyval {
-			return k.Name
-		}
-	}
-	r := int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if r < 32 || r == 127 || r >= 128 && r < 160 || !cgo.GUnicharValidate(int(r)) {
-		return ""
-	}
-	if state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0) {
-		if state/1%2 != 0 {
-			r = int(cgo.GUnicharToupper(int(r)))
-		} else {
-			r = int(cgo.GUnicharTolower(int(r)))
-		}
-	}
-	return func(c int) string {
-		if c < 0 || c > utf8.MaxRune {
-			return string(utf8.RuneError)
-		}
-		return string(rune(c))
-	}(r)
-}
-
-func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
-	return false
-}
-
 func __effect4_enter() {
 	m.__effect4_desired = []bool{}
 	if m.shown {
@@ -1778,28 +1583,9 @@ func __effect5_mount() {
 		__lt0 = snglSome("English")
 	}
 	m.held = __lt0
-	__held_value := m.held
-	m.language = __held_value
+	m.language = m.held
 	m.__effect6_dirty = true
 	__effects1_settle()
-}
-
-func __effect5_down() {
-	m.__effect5_desired = []bool{}
-	if m.shown {
-		m.__effect5_desired = append(m.__effect5_desired, true)
-	}
-}
-
-func __effect5_up() {
-	for __effect5_i, __effect5_k := range m.__effect5_desired {
-		if __effect5_i >= len(m.__effect5_live) {
-			__effect5_mount()
-		} else if m.__effect5_live[__effect5_i] != __effect5_k {
-			__effect5_mount()
-		}
-	}
-	m.__effect5_live = m.__effect5_desired
 }
 
 func __effect6_update() {
@@ -1818,28 +1604,9 @@ func __effect7_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt1
-	__held_value := m.held__inst1__inst0
-	m.count = __held_value
+	m.count = m.held__inst1__inst0
 	m.__effect8_dirty = true
 	__effects1_settle()
-}
-
-func __effect7_down() {
-	m.__effect7_desired = []bool{}
-	if m.shown {
-		m.__effect7_desired = append(m.__effect7_desired, true)
-	}
-}
-
-func __effect7_up() {
-	for __effect7_i, __effect7_k := range m.__effect7_desired {
-		if __effect7_i >= len(m.__effect7_live) {
-			__effect7_mount()
-		} else if m.__effect7_live[__effect7_i] != __effect7_k {
-			__effect7_mount()
-		}
-	}
-	m.__effect7_live = m.__effect7_desired
 }
 
 func __effect8_update() {
@@ -1850,57 +1617,73 @@ func __effect8_update() {
 }
 
 func __effects1_settle() {
-	if !m.__effects1_torn {
-		if m.__effects1_settling {
-			m.__effects1_pending = true
-		} else {
-			m.__effects1_settling = true
-			m.__effects1_pending = true
-			m.__effects1_steps = 0
-			for m.__effects1_pending && m.__effects1_steps < 512 {
-				m.__effects1_pending = false
-				m.__effects1_steps = m.__effects1_steps + 1
-				__effect6_seen := false
-				if m.shown {
-					if m.__effect6_dirty {
-						m.__effect6_dirty = false
-						if !m.__effect6_absent {
-							m.__effect6_key = m.language
-							__effect6_update()
-						}
-					}
-					__effect6_seen = true
+	if m.__effects1_settling {
+		m.__effects1_pending = true
+		return
+	}
+	m.__effects1_settling = true
+	m.__effects1_pending = true
+	__effects1_steps := 0
+	for m.__effects1_pending && __effects1_steps < 512 {
+		m.__effects1_pending = false
+		__effects1_steps = __effects1_steps + 1
+		__effect6_seen := false
+		if m.shown {
+			if m.__effect6_dirty {
+				m.__effect6_dirty = false
+				if !m.__effect6_absent {
+					m.__effect6_key = m.language
+					__effect6_update()
 				}
-				m.__effect6_absent = !__effect6_seen
-				if m.__effect6_absent {
-					m.__effect6_dirty = false
-				}
-				__effect8_seen := false
-				if m.shown {
-					if m.__effect8_dirty {
-						m.__effect8_dirty = false
-						if !m.__effect8_absent {
-							m.__effect8_key = m.count
-							__effect8_update()
-						}
-					}
-					__effect8_seen = true
-				}
-				m.__effect8_absent = !__effect8_seen
-				if m.__effect8_absent {
-					m.__effect8_dirty = false
-				}
-				__effect4_enter()
-				__effect7_down()
-				__effect5_down()
-				__effect5_up()
-				__effect7_up()
 			}
-			m.__effects1_settling = false
-			if m.__effects1_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+			__effect6_seen = true
 		}
+		m.__effect6_absent = !__effect6_seen
+		if m.__effect6_absent {
+			m.__effect6_dirty = false
+		}
+		__effect8_seen := false
+		if m.shown {
+			if m.__effect8_dirty {
+				m.__effect8_dirty = false
+				if !m.__effect8_absent {
+					m.__effect8_key = m.count
+					__effect8_update()
+				}
+			}
+			__effect8_seen = true
+		}
+		m.__effect8_absent = !__effect8_seen
+		if m.__effect8_absent {
+			m.__effect8_dirty = false
+		}
+		__effect4_enter()
+		m.__effect7_want = false
+		if m.shown {
+			m.__effect7_want = true
+		}
+		if m.__effect7_live && !m.__effect7_want {
+			m.__effect7_live = false
+		}
+		m.__effect5_want = false
+		if m.shown {
+			m.__effect5_want = true
+		}
+		if m.__effect5_live && !m.__effect5_want {
+			m.__effect5_live = false
+		}
+		if m.__effect5_want && !m.__effect5_live {
+			m.__effect5_live = true
+			__effect5_mount()
+		}
+		if m.__effect7_want && !m.__effect7_live {
+			m.__effect7_live = true
+			__effect7_mount()
+		}
+	}
+	m.__effects1_settling = false
+	if m.__effects1_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -1922,20 +1705,18 @@ func snglInit() {
 	m.held__inst1__inst0 = nil
 	m.__effect4_live = []bool{}
 	m.__effect4_desired = []bool{}
-	m.__effect5_live = []bool{}
-	m.__effect5_desired = []bool{}
+	m.__effect5_live = false
 	m.__effect6_key = nil
 	m.__effect6_dirty = false
 	m.__effect6_absent = false
-	m.__effect7_live = []bool{}
-	m.__effect7_desired = []bool{}
+	m.__effect7_live = false
 	m.__effect8_key = nil
 	m.__effect8_dirty = false
 	m.__effect8_absent = false
+	m.__effect5_want = false
+	m.__effect7_want = false
 	m.__effects1_settling = false
 	m.__effects1_pending = false
-	m.__effects1_torn = false
-	m.__effects1_steps = 0
 }
 
 func snglBuild() {
@@ -1972,7 +1753,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
@@ -2050,8 +1830,6 @@ internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __effect8_absent by mutableStateOf(__snglPre(__pre, "__effect8_absent") { false })
     var __effects1_settling by mutableStateOf(__snglPre(__pre, "__effects1_settling") { false })
     var __effects1_pending by mutableStateOf(__snglPre(__pre, "__effects1_pending") { false })
-    var __effects1_torn by mutableStateOf(__snglPre(__pre, "__effects1_torn") { false })
-    var __effects1_steps by mutableStateOf(__snglPre(__pre, "__effects1_steps") { 0 })
     fun loadString(name: String, __ctx_store: Store): String? {
         val text = memory.getOrDefault((if (__ctx_store.scope != null) __ctx_store.scope!! else "") + "/" + name, "")
         if (text == "") {
@@ -2105,52 +1883,50 @@ internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         }
     }
     fun __effects1_settle() {
-        if (!__effects1_torn) {
-            if (__effects1_settling) {
-                __effects1_pending = true
-            } else {
-                __effects1_settling = true
-                __effects1_pending = true
-                __effects1_steps = 0
-                while (__effects1_pending && __effects1_steps < 512) {
-                    __effects1_pending = false
-                    __effects1_steps = __effects1_steps + 1
-                    var __effect6_seen = false
-                    if (shown) {
-                        if (__effect6_dirty) {
-                            __effect6_dirty = false
-                            if (!__effect6_absent) {
-                                __effect6_key = language
-                                __effect6_update()
-                            }
-                        }
-                        __effect6_seen = true
-                    }
-                    __effect6_absent = !__effect6_seen
-                    if (__effect6_absent) {
-                        __effect6_dirty = false
-                    }
-                    var __effect8_seen = false
-                    if (shown) {
-                        if (__effect8_dirty) {
-                            __effect8_dirty = false
-                            if (!__effect8_absent) {
-                                __effect8_key = count
-                                __effect8_update()
-                            }
-                        }
-                        __effect8_seen = true
-                    }
-                    __effect8_absent = !__effect8_seen
-                    if (__effect8_absent) {
-                        __effect8_dirty = false
+        if (__effects1_settling) {
+            __effects1_pending = true
+            return
+        }
+        __effects1_settling = true
+        __effects1_pending = true
+        var __effects1_steps = 0
+        while (__effects1_pending && __effects1_steps < 512) {
+            __effects1_pending = false
+            __effects1_steps = __effects1_steps + 1
+            var __effect6_seen = false
+            if (shown) {
+                if (__effect6_dirty) {
+                    __effect6_dirty = false
+                    if (!__effect6_absent) {
+                        __effect6_key = language
+                        __effect6_update()
                     }
                 }
-                __effects1_settling = false
-                if (__effects1_pending) {
-                    throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
-                }
+                __effect6_seen = true
             }
+            __effect6_absent = !__effect6_seen
+            if (__effect6_absent) {
+                __effect6_dirty = false
+            }
+            var __effect8_seen = false
+            if (shown) {
+                if (__effect8_dirty) {
+                    __effect8_dirty = false
+                    if (!__effect8_absent) {
+                        __effect8_key = count
+                        __effect8_update()
+                    }
+                }
+                __effect8_seen = true
+            }
+            __effect8_absent = !__effect8_seen
+            if (__effect8_absent) {
+                __effect8_dirty = false
+            }
+        }
+        __effects1_settling = false
+        if (__effects1_pending) {
+            throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
         }
     }
     fun __effect6_mark() {
@@ -2174,7 +1950,6 @@ internal object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.shown) {
@@ -2187,8 +1962,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
         DisposableEffect(Unit) {
             val got: String? = state.loadString("language", state.__ctx_store)
             state.held__inst0__inst0 = if (got != null) got else "English"
-            val __held_value: String? = state.held__inst0__inst0
-            state.language = __held_value
+            state.language = state.held__inst0__inst0
             state.__effect6_dirty = true
             state.__effects1_settle()
             onDispose {
@@ -2197,8 +1971,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
         DisposableEffect(Unit) {
             val got: Int? = state.loadInt("count", state.__ctx_store)
             state.held__inst1__inst0 = if (got != null) got else 1
-            val __held_value: Int? = state.held__inst1__inst0
-            state.count = __held_value
+            state.count = state.held__inst1__inst0
             state.__effect8_dirty = true
             state.__effects1_settle()
             onDispose {
@@ -2217,8 +1990,6 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     var __effect3_dirty by remember { mutableStateOf(false) }
     var __effects0_settling by remember { mutableStateOf(false) }
     var __effects0_pending by remember { mutableStateOf(false) }
-    var __effects0_torn by remember { mutableStateOf(false) }
-    var __effects0_steps by remember { mutableStateOf(0) }
 
     fun __effect1_update() {
         if (__effect1_key != null && __effect1_key!! != held) {
@@ -2235,32 +2006,30 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     }
 
     fun __effects0_settle() {
-        if (!__effects0_torn) {
-            if (__effects0_settling) {
-                __effects0_pending = true
-            } else {
-                __effects0_settling = true
-                __effects0_pending = true
-                __effects0_steps = 0
-                while (__effects0_pending && __effects0_steps < 512) {
-                    __effects0_pending = false
-                    __effects0_steps = __effects0_steps + 1
-                    if (__effect1_dirty) {
-                        __effect1_dirty = false
-                        __effect1_key = __on_language
-                        __effect1_update()
-                    }
-                    if (__effect3_dirty) {
-                        __effect3_dirty = false
-                        __effect3_key = __on_count
-                        __effect3_update()
-                    }
-                }
-                __effects0_settling = false
-                if (__effects0_pending) {
-                    throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
-                }
+        if (__effects0_settling) {
+            __effects0_pending = true
+            return
+        }
+        __effects0_settling = true
+        __effects0_pending = true
+        var __effects0_steps = 0
+        while (__effects0_pending && __effects0_steps < 512) {
+            __effects0_pending = false
+            __effects0_steps = __effects0_steps + 1
+            if (__effect1_dirty) {
+                __effect1_dirty = false
+                __effect1_key = __on_language
+                __effect1_update()
             }
+            if (__effect3_dirty) {
+                __effect3_dirty = false
+                __effect3_key = __on_count
+                __effect3_update()
+            }
+        }
+        __effects0_settling = false
+        if (__effects0_pending) {
+            throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
         }
     }
 
@@ -2287,8 +2056,7 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     DisposableEffect(Unit) {
         val got: String? = state.loadString("language", __ctx_store)
         held = if (got != null) got else "English"
-        val __held_value: String? = held
-        state.language = __held_value
+        state.language = held
         state.__effect6_dirty = true
         state.__effects1_settle()
         onDispose {
@@ -2297,8 +2065,7 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     DisposableEffect(Unit) {
         val got: Int? = state.loadInt("count", __ctx_store)
         held__inst1 = if (got != null) got else 1
-        val __held_value: Int? = held__inst1
-        state.count = __held_value
+        state.count = held__inst1
         state.__effect8_dirty = true
         state.__effects1_settle()
         onDispose {
@@ -2932,10 +2699,17 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { language: null, count: null, memory: null, shown: true, held__inst0__inst0: null, held__inst1__inst0: null };
+  var state = {
+    language: null,
+    count: null,
+    memory: null,
+    shown: true,
+    held__inst0__inst0: null,
+    held__inst1__inst0: null
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
-  if (!("memory" in __snglPre)) state.memory = /* @__PURE__ */ new Map([]);
+  if (!("memory" in __snglPre)) state.memory = new Map([]);
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
@@ -2976,8 +2750,7 @@ window.__sngl_boot = () => {
   function __effect5_mount() {
     let got = loadString("language", __ctx_store);
     state.held__inst0__inst0 = got !== null ? got : "English";
-    let __held_value = state.held__inst0__inst0;
-    state.language = __held_value;
+    state.language = state.held__inst0__inst0;
     __effect6_dirty = true;
     __effects1_settle();
   }
@@ -2990,8 +2763,7 @@ window.__sngl_boot = () => {
   function __effect7_mount() {
     let got = loadInt("count", __ctx_store);
     state.held__inst1__inst0 = got !== null ? got : 1;
-    let __held_value = state.held__inst1__inst0;
-    state.count = __held_value;
+    state.count = state.held__inst1__inst0;
     __effect8_dirty = true;
     __effects1_settle();
   }
@@ -3007,20 +2779,18 @@ window.__sngl_boot = () => {
   var __ctx_store = "__ctx_store" in __snglPre ? __snglPre.__ctx_store : { scope: null, place: "platform" };
   var __effect4_live = [];
   var __effect4_desired = [];
-  var __effect5_live = [];
-  var __effect5_desired = [];
+  var __effect5_live = false;
   var __effect6_key = null;
   var __effect6_dirty = false;
   var __effect6_absent = false;
-  var __effect7_live = [];
-  var __effect7_desired = [];
+  var __effect7_live = false;
   var __effect8_key = null;
   var __effect8_dirty = false;
   var __effect8_absent = false;
+  var __effect5_want = false;
+  var __effect7_want = false;
   var __effects1_settling = false;
   var __effects1_pending = false;
-  var __effects1_torn = false;
-  var __effects1_steps = 0;
   function __effect4_enter() {
     __effect4_desired = [];
     if (state.shown) {
@@ -3036,90 +2806,74 @@ window.__sngl_boot = () => {
     }
     __effect4_live = __effect4_desired;
   }
-  function __effect5_down() {
-    __effect5_desired = [];
-    if (state.shown) {
-      __effect5_desired.push(true);
-    }
-  }
-  function __effect5_up() {
-    for (const [__effect5_i, __effect5_k] of __effect5_desired.entries()) {
-      if (__effect5_i >= __effect5_live.length) {
-        __effect5_mount();
-      } else if (__effect5_live[__effect5_i] !== __effect5_k) {
-        __effect5_mount();
-      }
-    }
-    __effect5_live = __effect5_desired;
-  }
-  function __effect7_down() {
-    __effect7_desired = [];
-    if (state.shown) {
-      __effect7_desired.push(true);
-    }
-  }
-  function __effect7_up() {
-    for (const [__effect7_i, __effect7_k] of __effect7_desired.entries()) {
-      if (__effect7_i >= __effect7_live.length) {
-        __effect7_mount();
-      } else if (__effect7_live[__effect7_i] !== __effect7_k) {
-        __effect7_mount();
-      }
-    }
-    __effect7_live = __effect7_desired;
-  }
   function __effects1_settle() {
-    if (!__effects1_torn) {
-      if (__effects1_settling) {
-        __effects1_pending = true;
-      } else {
-        __effects1_settling = true;
-        __effects1_pending = true;
-        __effects1_steps = 0;
-        while (__effects1_pending && __effects1_steps < 512) {
-          __effects1_pending = false;
-          __effects1_steps = __effects1_steps + 1;
-          let __effect6_seen = false;
-          if (state.shown) {
-            if (__effect6_dirty) {
-              __effect6_dirty = false;
-              if (!__effect6_absent) {
-                __effect6_key = state.language;
-                __effect6_update();
-              }
-            }
-            __effect6_seen = true;
+    if (__effects1_settling) {
+      __effects1_pending = true;
+      return;
+    }
+    __effects1_settling = true;
+    __effects1_pending = true;
+    let __effects1_steps = 0;
+    while (__effects1_pending && __effects1_steps < 512) {
+      __effects1_pending = false;
+      __effects1_steps = __effects1_steps + 1;
+      let __effect6_seen = false;
+      if (state.shown) {
+        if (__effect6_dirty) {
+          __effect6_dirty = false;
+          if (!__effect6_absent) {
+            __effect6_key = state.language;
+            __effect6_update();
           }
-          __effect6_absent = !__effect6_seen;
-          if (__effect6_absent) {
-            __effect6_dirty = false;
-          }
-          let __effect8_seen = false;
-          if (state.shown) {
-            if (__effect8_dirty) {
-              __effect8_dirty = false;
-              if (!__effect8_absent) {
-                __effect8_key = state.count;
-                __effect8_update();
-              }
-            }
-            __effect8_seen = true;
-          }
-          __effect8_absent = !__effect8_seen;
-          if (__effect8_absent) {
-            __effect8_dirty = false;
-          }
-          __effect4_enter();
-          __effect7_down();
-          __effect5_down();
-          __effect5_up();
-          __effect7_up();
         }
-        __effects1_settling = false;
-        if (__effects1_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
+        __effect6_seen = true;
       }
+      __effect6_absent = !__effect6_seen;
+      if (__effect6_absent) {
+        __effect6_dirty = false;
+      }
+      let __effect8_seen = false;
+      if (state.shown) {
+        if (__effect8_dirty) {
+          __effect8_dirty = false;
+          if (!__effect8_absent) {
+            __effect8_key = state.count;
+            __effect8_update();
+          }
+        }
+        __effect8_seen = true;
+      }
+      __effect8_absent = !__effect8_seen;
+      if (__effect8_absent) {
+        __effect8_dirty = false;
+      }
+      __effect4_enter();
+      __effect7_want = false;
+      if (state.shown) {
+        __effect7_want = true;
+      }
+      if (__effect7_live && !__effect7_want) {
+        __effect7_live = false;
+      }
+      __effect5_want = false;
+      if (state.shown) {
+        __effect5_want = true;
+      }
+      if (__effect5_live && !__effect5_want) {
+        __effect5_live = false;
+      }
+      if (__effect5_want && !__effect5_live) {
+        __effect5_live = true;
+        __effect5_mount();
+      }
+      if (__effect7_want && !__effect7_live) {
+        __effect7_live = true;
+        __effect7_mount();
+      }
+    }
+    __effects1_settling = false;
+    if (__effects1_pending) {
+      throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
     }
   }
   function __effect6_mark() {
@@ -3160,7 +2914,7 @@ window.__sngl_boot = () => {
   var _snglDatetimeRE = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
   function _snglValidDate(s) {
     const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
-    const t = /* @__PURE__ */ new Date(0);
+    const t = new Date(0);
     t.setUTCFullYear(y, m - 1, d);
     return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   }
@@ -3204,7 +2958,7 @@ window.__sngl_boot = () => {
         return v.map((x, i) => _snglDec(x, c.e, path + "[" + i + "]"));
       case "m": {
         if (!_snglIsObject(v)) throw want();
-        const out = /* @__PURE__ */ new Map();
+        const out = new Map();
         for (const k of Object.keys(v).sort()) out.set(k, _snglDec(v[k], c.e, path + "." + k));
         return out;
       }
@@ -3273,78 +3027,18 @@ window.__sngl_boot = () => {
   function _snglJSONEncode(v, c) {
     return _snglEnc(v, c);
   }
-  function _snglEscape(s) {
-    return encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-  }
-  function _snglQueryValues(v, c) {
-    switch (c.k) {
-      case "o":
-        return v === null || v === void 0 ? [] : _snglQueryValues(v, c.e);
-      case "l":
-        return v.flatMap((x) => _snglQueryValues(x, c.e));
-      case "b":
-        return [v ? "true" : "false"];
-      case "i":
-      case "f":
-        return [JSON.stringify(v)];
-      case "e":
-        return [_snglEnumWire(c, v)];
-    }
-    return [String(v)];
-  }
-  function _snglWithQuery(url, q, c) {
-    const parts = [];
-    for (const [key, wire, fc] of c.f) for (const s of _snglQueryValues(q[key], fc)) parts.push(_snglEscape(wire) + "=" + _snglEscape(s));
-    if (parts.length === 0) return url;
-    return url + (url.includes("?") ? "&" : "?") + parts.join("&");
-  }
-  var _snglLives = { n: 0, m: /* @__PURE__ */ new Map() };
-  function _snglBegin() {
-    const id = ++_snglLives.n;
-    _snglLives.m.set(id, new AbortController());
-    return id;
-  }
-  function _snglEnd(id) {
-    const c = _snglLives.m.get(id);
-    if (c) {
-      _snglLives.m.delete(id);
-      c.abort();
-    }
-  }
-  function _snglEnded(id) {
-    return id !== 0 && !_snglLives.m.has(id);
-  }
-  async function _snglHTTPSend(method, url, headers, body, life) {
-    if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
-    const init = { method: String(method).toUpperCase(), headers: {} };
-    if (headers) for (const [k, v] of headers) init.headers[k] = v;
-    if (body !== null && body !== void 0) init.body = body;
-    const c = _snglLives.m.get(life);
-    if (c) init.signal = c.signal;
-    let resp, text;
-    try {
-      resp = await fetch(url, init);
-      text = await resp.text();
-    } catch (e) {
-      if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
-      return { f: true, t: !!e && e.name === "TimeoutError", m: String(e && e.message || e) };
-    }
-    const h = /* @__PURE__ */ new Map();
-    resp.headers.forEach((v, k) => h.set(k.toLowerCase(), v));
-    return { s: resp.status, h, b: text };
-  }
   __effects1_settle();
 })();
 };
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7311363351b64934b83d094ebc415f47
+pass sha256:b5327817727b8dcecb29eaecd2a237d2
 -- run/go/fyne --
-pass sha256:e360cbe3763afedee4c45cbd46cfb5b8
+pass sha256:1802d2568362b7950b903f920e4a04b1
 -- run/go/gtk4 --
-pass sha256:14ac55077249339877afa18a83dba050
+pass sha256:3eb08f16fe8de288ba731ab813e041ee
 -- run/kotlin/android --
-pass sha256:b75bd97fb6dab5abeb4ab497d80d3202
+pass sha256:ffab1ac84f4a4753ca60a2bf73cb055d
 -- run/none/html --
-pass sha256:d282e75519b8ebae8d5608dcfba3af96
+pass sha256:b9705167211d602c51be2704af6d1a48

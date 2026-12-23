@@ -165,8 +165,6 @@ type modelState struct {
 	__effect0_desired   []bool
 	__effects0_settling bool
 	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
 	__focusID           int
 
 	__clicks      tui.Clicks[snglStop]
@@ -219,12 +217,6 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["__effects0_pending"] {
 		m.__effects0_pending = false
 	}
-	if !preset["__effects0_torn"] {
-		m.__effects0_torn = false
-	}
-	if !preset["__effects0_steps"] {
-		m.__effects0_steps = 0
-	}
 	if !preset["__focusID"] {
 		m.__focusID = 0
 	}
@@ -276,23 +268,21 @@ func (m *Model) __effect0_enter() {
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_enter()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
+	if m.__effects0_settling {
+		m.__effects0_pending = true
+		return
+	}
+	m.__effects0_settling = true
+	m.__effects0_pending = true
+	__effects0_steps := 0
+	for m.__effects0_pending && __effects0_steps < 512 {
+		m.__effects0_pending = false
+		__effects0_steps = __effects0_steps + 1
+		m.__effect0_enter()
+	}
+	m.__effects0_settling = false
+	if m.__effects0_pending {
+		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -427,8 +417,6 @@ func (m *Model) bPresent() bool {
 	var __lt0 int
 	if m.shown {
 		__lt0 = m.n
-	} else {
-		__lt0 = 0
 	}
 	if __lt0 > 0 {
 		return true
@@ -504,8 +492,6 @@ func (m Model) View() tea.View {
 	var __lt0 int
 	if m.shown {
 		__lt0 = m.n
-	} else {
-		__lt0 = 0
 	}
 	var part0_4 string
 	if __lt0 > 0 {
@@ -574,4 +560,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:bb078670f93a40185279eab26df57228
+pass sha256:dd87510d126209b2745695086f16ea0c

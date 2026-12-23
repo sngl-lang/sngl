@@ -56,7 +56,7 @@ func testANewCopyMountsAlone(t test.Test, c counter) {
     t.assert(c.total == 4)
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:a83e48a3d703f25353a0f1b554171a91
+sha256:2e275f5113d445d46135f13a852376e7
 {
   "results": [
     {
@@ -70,7 +70,7 @@ sha256:a83e48a3d703f25353a0f1b554171a91
   ]
 }
 -- testrun/fyne/go/app.sngl/counter/1 --
-sha256:67839fa6c62db131bfb44a7e118c685c
+sha256:8c8be1980c98be43dd694ba35944f7d3
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:67839fa6c62db131bfb44a7e118c685c
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:05ee4543321d2720232a5445035107c6
+sha256:4394ae23885cb22e1ef98f0602b48898
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:05ee4543321d2720232a5445035107c6
   ]
 }
 -- testrun/html/none/app.sngl/counter/1 --
-sha256:aa24e207c6240432ae9058ab0847b568
+sha256:865826ef3ca0411836fd944414eda10c
 {
   "results": [
     {

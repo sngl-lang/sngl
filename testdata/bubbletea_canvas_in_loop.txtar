@@ -57,6 +57,13 @@ import (
 	"strings"
 )
 
+func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
+	if v, ok := m[key]; ok {
+		return v
+	}
+	return or
+}
+
 type Measurement struct {
 	Px  float64
 	Em  float64
@@ -76,11 +83,6 @@ type Style struct {
 	LineJoin    string
 	FontSize    float64
 	FontFamily  string
-}
-
-type ErrorEvent struct {
-	Message string
-	Kind    string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -107,10 +109,7 @@ type modelState struct {
 	__effect0_livePaths []string
 	__effect0_pathAt    map[string]int
 	__effect0_liveAt    map[string]int
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	__effect0_left      []string
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -131,13 +130,9 @@ func New() Model {
 	m.__effect0_livePaths = []string{}
 	m.__effect0_pathAt = map[string]int{}
 	m.__effect0_liveAt = map[string]int{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
+	m.__effect0_left = []string{}
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
-	m.__focusSettle()
 	m.__effects0_settle()
 	return m
 }
@@ -210,18 +205,20 @@ func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetLineStyle(style.LineCap, style.LineJoin)
 }
 
+func (m *Model) __effect0_forget() {
+	for _, __effect0_gone := range m.__effect0_left {
+		delete(m.big, __effect0_gone)
+	}
+	m.__effect0_left = []string{}
+}
+
 func (m *Model) __effect0_enter() {
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
 	m.__effect0_pathAt = map[string]int{}
 	for _, s := range __identified0(m.sizes) {
 		__effect0_fresh := true
-		__effect0_at := func() int {
-			if __v, __ok := m.__effect0_liveAt[s.Id]; __ok {
-				return __v
-			}
-			return -1
-		}()
+		__effect0_at := snglMapGet(m.__effect0_liveAt, s.Id, -1)
 		if __effect0_at >= 0 {
 			__effect0_fresh = m.__effect0_live[__effect0_at] != s.Id
 		}
@@ -232,30 +229,19 @@ func (m *Model) __effect0_enter() {
 		}
 		m.__effect0_desired = append(m.__effect0_desired, s.Id)
 	}
+	for _, __effect0_path := range m.__effect0_livePaths {
+		if _, ok := m.__effect0_pathAt[__effect0_path]; !ok {
+			m.__effect0_left = append(m.__effect0_left, __effect0_path)
+		}
+	}
 	m.__effect0_live = m.__effect0_desired
 	m.__effect0_livePaths = m.__effect0_paths
 	m.__effect0_liveAt = m.__effect0_pathAt
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_enter()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_enter()
+	m.__effect0_forget()
 }
 
 func (m *Model) __focusLoop0_len() int {
@@ -263,13 +249,10 @@ func (m *Model) __focusLoop0_len() int {
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return m.__focusLoop0_len() > 0
-	}
-	return true
+	return m.__focusLoop0_len() > 0
 }
 
-func (m *Model) __focusStepNext() {
+func (m *Model) __focusNext() {
 	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
 		m.__focusLoop0_cursor++
 	} else {
@@ -277,28 +260,12 @@ func (m *Model) __focusStepNext() {
 	}
 }
 
-func (m *Model) __focusStepPrev() {
+func (m *Model) __focusPrev() {
 	if m.__focusLoop0_cursor > 0 {
 		m.__focusLoop0_cursor--
 	} else {
 		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
-}
-
-func (m *Model) __focusNext() {
-	m.__focusStepNext()
-}
-
-func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
-	}
-	return false
 }
 
 func (m Model) Init() tea.Cmd {
@@ -322,32 +289,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos0 := 0
-				for _, s := range __identified0(m.sizes) {
-					if m.__focusLoop0_cursor == __focusPos0 {
-						m.big[s.Id] = !m.big[s.Id]
-						return
-					}
-					__focusPos0++
-				}
-			}()
+			if __list := __identified0(m.sizes); m.__focusLoop0_cursor < len(__list) {
+				s := __list[m.__focusLoop0_cursor]
+				m.big[s.Id] = !m.big[s.Id]
+			}
 		}
 	}
 	cmds = append(cmds, m.__canvasTransmit())
-	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -464,9 +419,11 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { sizes: [1, 6], visible: true };
+  var state = {
+    sizes: [1, 6]
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
       let __id = String(__x).replaceAll("#", "##");
@@ -485,10 +442,10 @@ body { font-family: system-ui, sans-serif; }
     ctx.lineWidth = style.strokeWidth;
   }
   function __snglTeardown() {
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      __inst1_live_dv.__destroy();
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
     }
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst0_live = new Map([]);
   }
   function __cf_Dot(props) {
     const __root = document.createElement("div");
@@ -538,68 +495,23 @@ body { font-family: system-ui, sans-serif; }
       __set_r
     };
   }
-  var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
-  var __rendering0 = false;
-  var __renderAgain0 = false;
+  var __inst0_live = new Map([]);
   function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const s of __identified0(state.sizes)) {
-            let dot1 = null;
-            let __key2 = String(s.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
-            }
-            if (__inst1_live.has(__key2)) {
-              dot1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              dot1.__set_r(s.elem);
-            } else {
-              let dot1__made = __cf_Dot({ r: s.elem });
-              dot1 = dot1__made;
-            }
-            __inst1_next.set(__key2, dot1);
-            let dot1__el = dot1.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === dot1__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(dot1__el, __place0_i_ref0);
-            }
-            __slot0.push(dot1__el);
-          }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
-            }
-          }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
+    let __inst0_next = new Map([]);
+    let __inst0_seen = new Map([]);
+    for (const s of __identified0(state.sizes)) {
+      let __key1 = String(s.id);
+      let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+      __inst0_seen.set(__key1, __key1_n + 1);
+      if (__key1_n > 0) {
+        __key1 = __key1 + "#" + String(__key1_n);
       }
+      let dot1 = __cf_Dot({ r: s.elem });
+      __inst0_next.set(__key1, dot1);
+      let dot1__el = dot1.__root;
+      parent.appendChild(dot1__el);
     }
+    __inst0_live = __inst0_next;
   }
   function _snglCanvasDraw(el, w, h, mode, draw) {
     const ctx = el.getContext("2d");
@@ -625,17 +537,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   window.addEventListener("pagehide", __snglTeardown);
@@ -643,6 +544,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:24678a1b3330c5c41c5228a5a848fbe4
+pass sha256:46099c6837dc6c939168c02258a0390d
 -- run/none/html --
-pass sha256:b2df3b37d3c4a4d23e5a96059afd7426
+pass sha256:46f7efddea7c3a1411cbbf1d0f0917b8

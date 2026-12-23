@@ -35,20 +35,12 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1">World</span>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { name: "World", visible: true };
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
-  function __sngl_init() {
-    text1.textContent = state.name;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:e0fda3cf8cd2bb8be21f8a38ecc8b877
+pass sha256:7336e20010eb8b2c8f622e7b6f5f2ac1

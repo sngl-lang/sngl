@@ -49,11 +49,6 @@ import (
 	"os"
 )
 
-type IdElem struct {
-	Id   string
-	Elem string
-}
-
 type ErrorEvent struct {
 	Message string
 	Kind    string
@@ -174,13 +169,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
@@ -280,9 +270,9 @@ func (m Model) View() tea.View {
 		var contentPart_3Children []string
 		var contentPart_3_0 string
 		var contentPart_3_0Items []string
-		for _, n := range []IdElem{{Id: "x", Elem: "x"}, {Id: "y", Elem: "y"}} {
+		for _, n := range []string{"x", "y"} {
 			var contentPart_3_0Item_0 string
-			contentPart_3_0Item_0Text := n.Elem
+			contentPart_3_0Item_0Text := n
 			contentPart_3_0Item_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_3_0Item_0Text).Render(contentPart_3_0Item_0Text)
 			contentPart_3_0Items = append(contentPart_3_0Items, contentPart_3_0Item_0)
 			var contentPart_3_0Item_1 string
@@ -314,4 +304,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:95678418c8a4ae869f55dc8266b8535f
+pass sha256:ce9350c7c84e94c4b664b9bf4f2a6072

@@ -88,21 +88,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) Base() Span {
-	return m.base
-}
-
-func (m Model) SetBase(v Span) Model {
-	m.base = v
-	return m
-}
-
-type setBaseMsg struct{ value Span }
-
-func SetBaseCmd(v Span) tea.Cmd {
-	return func() tea.Msg { return setBaseMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -112,8 +97,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setBaseMsg:
-		m = m.SetBase(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -197,7 +180,7 @@ type Test struct {
 type Model struct {
 	base Span
 
-	__n0 *widget.Label
+	text1 *widget.Label
 }
 
 // New creates a Model with default values.
@@ -213,19 +196,11 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func (m *Model) Base() Span {
-	return m.base
-}
-
-func (m *Model) SetBase(v Span) {
-	m.base = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText("sized")
-	content := fyne.CanvasObject(m.__n0)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText("sized")
+	content := fyne.CanvasObject(m.text1)
 	return content
 }
 
@@ -273,6 +248,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:9c1a69aa5e2a83cf2788aa4003064479
+pass sha256:df812f33d8a7bdd648a451d2b6e458c7
 -- run/go/fyne --
-pass sha256:7b2495f3293986f767c8049d7a63eae7
+pass sha256:633df8247bdbe10be3dab0bf2ce8e3ba

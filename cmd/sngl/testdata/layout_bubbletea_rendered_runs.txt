@@ -88,7 +88,7 @@ ui.app {
     table
 }
 -- testrun/bubbletea/go/app.sngl/table/1 --
-sha256:232141b4298dd7c07b6a8a39d38502ec
+sha256:68096434a5c57485ad965bd9553db53a
 {
   "results": [
     {

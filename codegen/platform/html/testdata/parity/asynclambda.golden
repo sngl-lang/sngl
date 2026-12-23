@@ -9,12 +9,9 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span data-sngl-id="__n1">
-  </span>
-  <span data-sngl-id="__n2">
-  </span>
-  <span data-sngl-id="__n3">
-  </span>
+  <span data-sngl-id="__n1"></span>
+  <span data-sngl-id="__n2"></span>
+  <span data-sngl-id="__n3"></span>
   <button id="$1">
     <span>Add</span>
   </button>
@@ -23,7 +20,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { xs: [1, 2, 3, 4, 5], visible__inst0: true };
+  var state = {
+    xs: [1, 2, 3, 4, 5]
+  };
   function total() {
     return state.xs.length;
   }

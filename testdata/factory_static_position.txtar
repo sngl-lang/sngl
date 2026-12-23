@@ -73,7 +73,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { d: 2, visible: true };
+  var state = {
+    d: 2
+  };
   function __cf_chain(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
@@ -82,7 +84,7 @@ body { font-family: system-ui, sans-serif; }
     let __prop_n = n;
     let __prop___depth = __depth;
     let __slot0 = [];
-    let __inst1_live = [];
+    let __inst0_live = [];
     let __rendering0 = false;
     let __renderAgain0 = false;
     function __set_n(__v) {
@@ -109,51 +111,37 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain0) {
             __renderAgain0 = false;
-            let __place0_prev = __slot0;
-            let __place0_i = 0;
+            let __placed = __slot0;
             __slot0 = [];
-            let __inst1_next = [];
-            let __inst1_i = 0;
+            let __inst0_next = [];
+            let __inst0_i = 0;
             if (__prop_n > 0) {
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("chain: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
                 let chain2 = null;
-                if (__inst1_live.length > __inst1_i) {
-                  chain2 = __inst1_live[__inst1_i];
+                if (__inst0_live.length > __inst0_i) {
+                  chain2 = __inst0_live[__inst0_i];
                   chain2.__set_n(__prop_n - 1);
                   chain2.__set___depth(__prop___depth + 1);
                 } else {
                   let chain2__made = __cf_chain({ n: __prop_n - 1, __depth: __prop___depth + 1 });
                   chain2 = chain2__made;
                 }
-                __inst1_next.push(chain2);
-                __inst1_i = __inst1_i + 1;
+                __inst0_next.push(chain2);
+                __inst0_i = __inst0_i + 1;
                 let chain2__el = chain2.__root;
-                let __place0_i_ref0 = null;
-                if (__place0_i < __place0_prev.length) {
-                  __place0_i_ref0 = __place0_prev[__place0_i];
-                }
-                if (__place0_i_ref0 === chain2__el) {
-                  __place0_i = __place0_i + 1;
-                } else {
-                  parent.insertBefore(chain2__el, __place0_i_ref0);
-                }
                 __slot0.push(chain2__el);
               }
             }
-            for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-              let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-              if (__inst1_i_j >= __inst1_i) {
-                __inst1_live[__inst1_i_j].__destroy();
+            for (const __inst0_i_d of __inst0_live.keys()) {
+              let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
+              if (__inst0_i_j >= __inst0_i) {
+                __inst0_live[__inst0_i_j].__destroy();
               }
             }
-            __inst1_live = __inst1_next;
-            for (const __place0_prev_e of __place0_prev) {
-              if (__slot0.indexOf(__place0_prev_e) < 0) {
-                parent.removeChild(__place0_prev_e);
-              }
-            }
+            __inst0_live = __inst0_next;
+            __place(parent, __placed, __slot0);
           }
         } finally {
           __rendering0 = false;
@@ -161,11 +149,11 @@ body { font-family: system-ui, sans-serif; }
       }
     }
     function __snglTeardown() {
-      for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-        let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-        __inst1_live[__inst1_live_dj].__destroy();
+      for (const __inst0_live_di of __inst0_live.keys()) {
+        let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+        __inst0_live[__inst0_live_dj].__destroy();
       }
-      __inst1_live = [];
+      __inst0_live = [];
     }
     let text1 = document.createElement("span");
     text1.textContent = "[" + String(__prop_n) + "]";
@@ -183,6 +171,25 @@ body { font-family: system-ui, sans-serif; }
       __set___depth
     };
   }
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   var chain1__pos = document.querySelector('[data-sngl-inst="chain1"]');
   var chain1 = __cf_chain({ n: state.d, __depth: 0 });
   chain1__pos.appendChild(chain1.__root);
@@ -195,4 +202,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:65cc6e7302d4ac356bb8a7e3b7ff725b
+pass sha256:36117cff6cd38b020d9e67e57684cb1f

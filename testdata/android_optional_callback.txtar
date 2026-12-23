@@ -47,7 +47,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -59,29 +58,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.key
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class __anon_id_elem_c6a818(
+data class IdElem(
     var id: String = "",
     var elem: String = ""
 )
 
-class MainScreenState {
-    val items__inst0 = mutableStateListOf("a", "b")
-    var log__inst0 by mutableStateOf("")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    val items = mutableStateListOf("a", "b")
+    var log by mutableStateOf("")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -101,8 +98,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -113,33 +110,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -149,30 +144,30 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            for (it in __identified0(state.items__inst0)) {
+            for (it in __identified0(state.items)) {
                 key(it.id) {
                     Checkbox(checked = false, onCheckedChange = { __e0: Boolean ->
-    state.log__inst0 = (it.elem + "!")
-})
+                        state.log = it.elem + "!"
+                    })
                 }
             }
             Checkbox(checked = true, onCheckedChange = null)
-            Text(text = state.log__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.log)
         }
     }
 }
 
-fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mutableMapOf<String, Int>()
-    var __out = mutableListOf<__anon_id_elem_c6a818>()
+fun __identified0(__xs: List<String>): List<IdElem> {
+    val __seen = mutableMapOf<String, Int>()
+    val __out = mutableListOf<IdElem>()
     for (__x in __xs) {
-    	var __id = __x.replace("#", "##")
-    	var __n = __seen.getOrDefault(__id, 0)
-    	__seen[__id] = (__n + 1)
-    	if ((__n > 0)) {
-    		__id = ((__id + "#") + __n.toString())
-    	}
-    	__out.add(__anon_id_elem_c6a818(id = __id, elem = __x))
+        var __id = __x.replace("#", "##")
+        val __n = __seen.getOrDefault(__id, 0)
+        __seen[__id] = __n + 1
+        if (__n > 0) {
+            __id = __id + "#" + __n.toString()
+        }
+        __out.add(IdElem(id = __id, elem = __x))
     }
     return __out
 }
@@ -305,4 +300,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:614867964d1d1d391854f46202a23680
+pass sha256:58116e4c1cca9e56a3dbb754ba7f4026

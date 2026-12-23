@@ -172,9 +172,9 @@ import (
 type Test struct {
 }
 
-type Fill__result struct {
+type FillResult struct {
 	Result bool
-	Out1   string
+	Out    string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -257,132 +257,12 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) __snglTeardown() {
-	Free(m.__rel_00a49b35)
-	Free(m.__rel_fda4967c)
+	free(m.__rel_00a49b35)
+	free(m.__rel_fda4967c)
 }
 
-func Free(s *C.char) {
+func free(s *C.char) {
 	C.free(unsafe.Pointer(s))
-}
-
-func (m Model) First() string {
-	return m.first
-}
-
-func (m Model) SetFirst(v string) Model {
-	m.first = v
-	return m
-}
-
-type setFirstMsg struct{ value string }
-
-func SetFirstCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setFirstMsg{value: v} }
-}
-
-func (m Model) Second() string {
-	return m.second
-}
-
-func (m Model) SetSecond(v string) Model {
-	m.second = v
-	return m
-}
-
-type setSecondMsg struct{ value string }
-
-func SetSecondCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSecondMsg{value: v} }
-}
-
-func (m Model) Some() bool {
-	return m.some
-}
-
-func (m Model) SetSome(v bool) Model {
-	m.some = v
-	return m
-}
-
-type setSomeMsg struct{ value bool }
-
-func SetSomeCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setSomeMsg{value: v} }
-}
-
-func (m Model) None() bool {
-	return m.none
-}
-
-func (m Model) SetNone(v bool) Model {
-	m.none = v
-	return m
-}
-
-type setNoneMsg struct{ value bool }
-
-func SetNoneCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setNoneMsg{value: v} }
-}
-
-func (m Model) Filled() string {
-	return m.filled
-}
-
-func (m Model) SetFilled(v string) Model {
-	m.filled = v
-	return m
-}
-
-type setFilledMsg struct{ value string }
-
-func SetFilledCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setFilledMsg{value: v} }
-}
-
-func (m Model) Empty() string {
-	return m.empty
-}
-
-func (m Model) SetEmpty(v string) Model {
-	m.empty = v
-	return m
-}
-
-type setEmptyMsg struct{ value string }
-
-func SetEmptyCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setEmptyMsg{value: v} }
-}
-
-func (m Model) Joined() string {
-	return m.joined
-}
-
-func (m Model) SetJoined(v string) Model {
-	m.joined = v
-	return m
-}
-
-type setJoinedMsg struct{ value string }
-
-func SetJoinedCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setJoinedMsg{value: v} }
-}
-
-func (m Model) Count() int {
-	return m.count
-}
-
-func (m Model) SetCount(v int) Model {
-	m.count = v
-	return m
-}
-
-type setCountMsg struct{ value int }
-
-func SetCountCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCountMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -394,22 +274,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setFirstMsg:
-		m = m.SetFirst(msg.value)
-	case setSecondMsg:
-		m = m.SetSecond(msg.value)
-	case setSomeMsg:
-		m = m.SetSome(msg.value)
-	case setNoneMsg:
-		m = m.SetNone(msg.value)
-	case setFilledMsg:
-		m = m.SetFilled(msg.value)
-	case setEmptyMsg:
-		m = m.SetEmpty(msg.value)
-	case setJoinedMsg:
-		m = m.SetJoined(msg.value)
-	case setCountMsg:
-		m = m.SetCount(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -444,19 +308,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return &s
 			}(C.owned_maybe(C.int(3))) == nil
 			m.filled = "kept"
-			__ref0 := func() Fill__result {
+			__ref0 := func() FillResult {
 				__snglOut1 := (*C.char)(nil)
 				__snglResult := C.owned_fill(C.int(4), &__snglOut1) != 0
-				return Fill__result{Result: __snglResult, Out1: func(p *C.char) string { defer C.snglFree_owned_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)}
+				return FillResult{Result: __snglResult, Out: func(p *C.char) string { defer C.snglFree_owned_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)}
 			}()
-			m.filled = __ref0.Out1
+			m.filled = __ref0.Out
 			was := __ref0.Result
-			__ref1 := func() Fill__result {
+			__ref1 := func() FillResult {
 				__snglOut1 := (*C.char)(nil)
 				__snglResult := C.owned_fill(C.int(5), &__snglOut1) != 0
-				return Fill__result{Result: __snglResult, Out1: func(p *C.char) string { defer C.snglFree_owned_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)}
+				return FillResult{Result: __snglResult, Out: func(p *C.char) string { defer C.snglFree_owned_free(unsafe.Pointer(p)); return C.GoString(p) }(__snglOut1)}
 			}()
-			m.empty = __ref1.Out1
+			m.empty = __ref1.Out
 			wasnt := __ref1.Result
 			if was && !wasnt {
 				m.joined = func(p *C.char) string { defer C.snglFree_owned_free(unsafe.Pointer(p)); return C.GoString(p) }(C.snglV_join2(C.int(2), m.__rel_00a49b35, m.__rel_fda4967c))
@@ -565,4 +429,4 @@ static inline const char * snglV_join2(int a0, const char * a1, const char * a2)
 
 #endif
 -- run/go/bubbletea --
-pass sha256:77fbbd066c7efaacb5c8a2cde16c5287
+pass sha256:f1900e210f6f53d324e5cc05a5500603

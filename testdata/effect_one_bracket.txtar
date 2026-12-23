@@ -779,8 +779,7 @@ body { font-family: system-ui, sans-serif; }
   <button id="$2" data-sngl-id="flip">
     <span>flip</span>
   </button>
-  <span id="$3" data-sngl-id="out">
-  </span>
+  <span id="$3" data-sngl-id="out"></span>
 </div>
 
 <script>
@@ -801,7 +800,11 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { room: "a", on: true, log: "" };
+  var state = {
+    room: "a",
+    on: true,
+    log: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.moveClick = () => $0.click();
@@ -931,4 +934,4 @@ pass sha256:62a8bd59c2f87feaaeba99d77358314a
 -- run/go/fyne --
 pass sha256:4fa487d1bc8f61571bb34baa032fb60b
 -- run/none/html --
-pass sha256:51d8de1ca73ff5c1ff41bd8c31c7fd95
+pass sha256:929089d0d1b2f62f0dfda4856c7512ed

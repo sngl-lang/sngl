@@ -35,7 +35,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -49,8 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.Dp
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -59,17 +56,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -89,8 +86,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -101,33 +98,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -138,17 +133,17 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Row(modifier = Modifier.snglFlexible(true), verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "HP", modifier = Modifier.width(Dp(120.0f)), style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = "HP", modifier = Modifier.width(Dp(120.0f)))
                 LinearProgressIndicator(progress = fun(): Float {
                     return 0.1764706f
-                }, modifier = Modifier.then({ w: Float -> Modifier.weight(w).snglFlexed() }(1.0f)))
+                }, modifier = { w: Float -> Modifier.weight(w).snglFlexed() }(1.0f))
             }
             Row(modifier = Modifier.snglFlexible(true)) {
-                Button(onClick = {}, modifier = Modifier.then({ w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f)), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "7", modifier = Modifier)
+                Button(onClick = {}, modifier = { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "7")
                 }
-                Button(onClick = {}, modifier = Modifier.then({ w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f)), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "8", modifier = Modifier)
+                Button(onClick = {}, modifier = { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }(1.0f), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "8")
                 }
             }
         }
@@ -283,4 +278,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:afb6e25caba6e7bfd9f371c0540e84b6
+pass sha256:090fdb5c7f955c2d5b4642a2803f35a3

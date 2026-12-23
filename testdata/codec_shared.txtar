@@ -1136,7 +1136,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -1282,7 +1281,6 @@ internal object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
@@ -2193,16 +2191,11 @@ body { font-family: system-ui, sans-serif; }
   <button id="$8">
     <span>ask</span>
   </button>
-  <span id="$1" data-sngl-id="n">
-  </span>
-  <span id="$2" data-sngl-id="p">
-  </span>
-  <span id="$3" data-sngl-id="f">
-  </span>
-  <span id="$4" data-sngl-id="m">
-  </span>
-  <span id="$5" data-sngl-id="h">
-  </span>
+  <span id="$1" data-sngl-id="n"></span>
+  <span id="$2" data-sngl-id="p"></span>
+  <span id="$3" data-sngl-id="f"></span>
+  <span id="$4" data-sngl-id="m"></span>
+  <span id="$5" data-sngl-id="h"></span>
 </div>
 
 <script>
@@ -2223,12 +2216,19 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { text: '{"name":"a","children":[{"name":"b","children":[]},{"name":"c","children":[]}]}', filter: null, count: 0, person: "", mine: null, theirs: null };
+  var state = {
+    text: '{"name":"a","children":[{"name":"b","children":[]},{"name":"c","children":[]}]}',
+    filter: null,
+    count: 0,
+    person: "",
+    mine: null,
+    theirs: null
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("filter" in __snglPre)) state.filter = { text: "x", sort: "age" };
   if (!("mine" in __snglPre)) state.mine = { item: { name: "x", sort: "name" } };
-  if (!("theirs" in __snglPre)) state.theirs = { item: { method: "get", url: "u", headers: /* @__PURE__ */ new Map([]), body: null } };
+  if (!("theirs" in __snglPre)) state.theirs = { item: { method: "get", url: "u", headers: new Map([]), body: null } };
   state.goClick = () => $0.click();
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
@@ -2294,7 +2294,7 @@ window.__sngl_boot = () => {
   var _snglDatetimeRE = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
   function _snglValidDate(s) {
     const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
-    const t = /* @__PURE__ */ new Date(0);
+    const t = new Date(0);
     t.setUTCFullYear(y, m - 1, d);
     return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   }
@@ -2338,7 +2338,7 @@ window.__sngl_boot = () => {
         return v.map((x, i) => _snglDec(x, c.e, path + "[" + i + "]"));
       case "m": {
         if (!_snglIsObject(v)) throw want();
-        const out = /* @__PURE__ */ new Map();
+        const out = new Map();
         for (const k of Object.keys(v).sort()) out.set(k, _snglDec(v[k], c.e, path + "." + k));
         return out;
       }
@@ -2432,7 +2432,7 @@ window.__sngl_boot = () => {
     if (parts.length === 0) return url;
     return url + (url.includes("?") ? "&" : "?") + parts.join("&");
   }
-  var _snglLives = { n: 0, m: /* @__PURE__ */ new Map() };
+  var _snglLives = { n: 0, m: new Map() };
   function _snglBegin() {
     const id = ++_snglLives.n;
     _snglLives.m.set(id, new AbortController());
@@ -2463,7 +2463,7 @@ window.__sngl_boot = () => {
       if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
       return { f: true, t: !!e && e.name === "TimeoutError", m: String(e && e.message || e) };
     }
-    const h = /* @__PURE__ */ new Map();
+    const h = new Map();
     resp.headers.forEach((v, k) => h.set(k.toLowerCase(), v));
     return { s: resp.status, h, b: text };
   }
@@ -2551,7 +2551,7 @@ window.__sngl_boot = () => {
       const __h = __ctx_answer;
       if (__h != null) {
         if (_snglEnded(0)) return { tag: "failed", value: { kind: "cancelled", message: "cancelled", code: "" } };
-        const __a = __h({ method: "get", url: __u, headers: /* @__PURE__ */ new Map([]), body: null });
+        const __a = __h({ method: "get", url: __u, headers: new Map([]), body: null });
         return __a == null ? { tag: "failed", value: { kind: "transport", message: "no answer for " + __u, code: "" } } : { tag: "ok", value: __a };
       }
       return _snglResponse(await _snglHTTPSend("get", __u, null, null, 0));
@@ -2583,6 +2583,6 @@ pass sha256:eb312dda3f92c5baf4407ec4797a8564
 -- run/go/fyne --
 pass sha256:d1c07780602446ce23defaee6b1ab368
 -- run/kotlin/android --
-pass sha256:668f6fa6fc785c70c5880ce5150d3bda
+pass sha256:0c2184a8449fc479816a4f8e78c1d01c
 -- run/none/html --
-pass sha256:616a4857ad4d70b0010ebe3ebc690e1c
+pass sha256:c1f01686081295dfe23ca8afb0136f68

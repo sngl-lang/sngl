@@ -189,14 +189,18 @@ func (m *Model) app1_visible_handler(__visible bool) {
 func (m *Model) add_click_handler() {
 	for _, age := range m.ages {
 		m.sum += age
-		m.text1.SetText(fmt.Sprint(m.sum) + " " + m.joined)
+		m.updateSumJoined()
 	}
 	for name := range m.ages {
 		m.joined += name
-		m.text1.SetText(fmt.Sprint(m.sum) + " " + m.joined)
+		m.updateSumJoined()
 	}
 	m.names = append(m.names, "cy")
 	m.__renderSlot0(m.vbox1)
+}
+
+func (m *Model) updateSumJoined() {
+	m.text1.SetText(fmt.Sprint(m.sum) + " " + m.joined)
 }
 
 // addClick invokes the OnTapped callback on the #add widget; for tests.
@@ -758,6 +762,9 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
+  function updateSumJoined() {
+    text1.textContent = String(state.sum) + " " + state.joined;
+  }
   var $0 = document.getElementById("$0");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
@@ -765,11 +772,11 @@ body { font-family: system-ui, sans-serif; }
   $0.addEventListener("click", function() {
     for (const age of state.ages.values()) {
       state.sum += age;
-      text1.textContent = String(state.sum) + " " + state.joined;
+      updateSumJoined();
     }
     for (const name of state.ages.keys()) {
       state.joined += name;
-      text1.textContent = String(state.sum) + " " + state.joined;
+      updateSumJoined();
     }
     state.names.push("cy");
     __renderSlot0(__slotAnchor_0);
@@ -779,8 +786,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:6cf4237bb541ccf505300840b42da940
+pass sha256:4f5e23d625b05eddbde51822d2d5451b
 -- run/kotlin/android --
 pass sha256:a0ce28b9e6cb2c705a364e6d598af166
 -- run/none/html --
-pass sha256:9b77123ec67dba487a0d3720414e8d54
+pass sha256:af172e57a6f017daf9aff787aaab65dd

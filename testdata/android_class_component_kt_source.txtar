@@ -113,7 +113,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -122,13 +121,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import us.x.cls.ui.theme.appBarStyle
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
     var __live_self__inst2: Service? = null
     val self__inst2: Service get() = __live_self__inst2 ?: throw IllegalStateException("play.self: no Play is alive")
     var __live_self__inst3: ComponentActivity? = null
@@ -143,7 +140,7 @@ class MainScreenState {
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -200,26 +197,25 @@ class ClsApp : Application() {
     override fun onCreate() {
         super.onCreate()
         SnglProcess.context = applicationContext
-        created__inst0(this)
+        created(this)
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -228,12 +224,12 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        Text(text = "x", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = "x", modifier = Modifier.safeDrawingPadding())
     }
 }
 
-fun created__inst0(self__inst1: android.app.Application) {
-    us.x.cls.AppHooks.created(self__inst1)
+fun created(self: android.app.Application) {
+    us.x.cls.AppHooks.created(self)
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -264,4 +260,4 @@ object PlayHooks {
     fun created(s: Service) {}
 }
 -- run/kotlin/android --
-pass sha256:3fbd43a5a6db0ba9c31f013254480ac0
+pass sha256:60b4d0dc1dd36cb408028540285e2515

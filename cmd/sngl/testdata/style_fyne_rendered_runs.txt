@@ -78,7 +78,7 @@ ui.app {
     badged
 }
 -- testrun/fyne/go/app.sngl/badged/1 --
-sha256:a83fe8463769adce230f3a1c7da817e0
+sha256:df50b99ff00205048c57df711948a9c3
 {
   "results": [
     {
@@ -91,7 +91,7 @@ sha256:a83fe8463769adce230f3a1c7da817e0
   }
 }
 -- testrun/fyne/go/app.sngl/centered/1 --
-sha256:202d32dc67bae69c2cf27425e140d2e4
+sha256:837ebe698ddc28bf68ee5e5ca6feacb1
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:202d32dc67bae69c2cf27425e140d2e4
   }
 }
 -- testrun/fyne/go/app.sngl/flips/1 --
-sha256:7b380e56808eedb2efa889433dfea603
+sha256:25b2b0a31baff0540ddb13c31c01b0b6
 {
   "results": [
     {
@@ -118,7 +118,7 @@ sha256:7b380e56808eedb2efa889433dfea603
   }
 }
 -- testrun/fyne/go/app.sngl/left/1 --
-sha256:9b3ba6ddb9b90f520c46574ecf2ca151
+sha256:157b1d37a6c6b0d1c91fa715c5cfb9d2
 {
   "results": [
     {
@@ -131,7 +131,7 @@ sha256:9b3ba6ddb9b90f520c46574ecf2ca151
   }
 }
 -- testrun/fyne/go/app.sngl/plain/1 --
-sha256:6b8eaea2c4143235fb69f4950630f8c8
+sha256:9591c20c4fa4a8e6e756f0e326919afa
 {
   "results": [
     {

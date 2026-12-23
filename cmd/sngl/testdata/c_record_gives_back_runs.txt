@@ -277,7 +277,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/anchor.sngl/rows/1 --
-sha256:3eca9ac4ae6d5ad1133bd0d32f85caad
+sha256:6c5c93b820a0de48c9ccf4eec216666b
 {
   "results": [
     {
@@ -287,7 +287,7 @@ sha256:3eca9ac4ae6d5ad1133bd0d32f85caad
   ]
 }
 -- testrun/gtk4/c/app.sngl/rows/1 --
-sha256:53d93ffe2debc6738b6180082dfba9e6
+sha256:a6154294b9b389304fa55b156ab2e62e
 {
   "results": [
     {
@@ -297,7 +297,7 @@ sha256:53d93ffe2debc6738b6180082dfba9e6
   ]
 }
 -- testrun/gtk4/c/closure.sngl/rows/1 --
-sha256:2b7f950b0eca656ce0eeba3a9fbd1cd5
+sha256:9956bcdc9e92b2d3ceac072943842595
 {
   "results": [
     {
@@ -311,7 +311,7 @@ sha256:2b7f950b0eca656ce0eeba3a9fbd1cd5
   ]
 }
 -- testrun/win32/c/app.sngl/rows/1 --
-sha256:d7e97459caa49ff0e8670320dea85ee7
+sha256:66a64f397fd2f40c1d06b7424014d918
 {
   "results": [
     {
@@ -321,7 +321,7 @@ sha256:d7e97459caa49ff0e8670320dea85ee7
   ]
 }
 -- testrun/win32/c/closure.sngl/rows/1 --
-sha256:914f184bd31ec4c3ee0eacdf7837944a
+sha256:e458ddeebe78bd9905fff7617b098d29
 {
   "results": [
     {

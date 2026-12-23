@@ -96,7 +96,6 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["__focusLoop0_cursor"] {
 		m.__focusLoop0_cursor = 0
 	}
-	m.__focusSettle()
 	return m
 }
 
@@ -126,13 +125,10 @@ func (m *Model) __focusLoop0_len() int {
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return m.__focusLoop0_len() > 0
-	}
-	return true
+	return m.__focusLoop0_len() > 0
 }
 
-func (m *Model) __focusStepNext() {
+func (m *Model) __focusNext() {
 	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
 		m.__focusLoop0_cursor++
 	} else {
@@ -140,28 +136,12 @@ func (m *Model) __focusStepNext() {
 	}
 }
 
-func (m *Model) __focusStepPrev() {
+func (m *Model) __focusPrev() {
 	if m.__focusLoop0_cursor > 0 {
 		m.__focusLoop0_cursor--
 	} else {
 		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
-}
-
-func (m *Model) __focusNext() {
-	m.__focusStepNext()
-}
-
-func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
-	}
-	return false
 }
 
 func (m Model) Init() tea.Cmd {
@@ -191,19 +171,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos0 := 0
-				for _, x := range __identified0(m.xs) {
-					if m.__focusLoop0_cursor == __focusPos0 {
-						m.last = x.Elem
-						return
-					}
-					__focusPos0++
-				}
-			}()
+			if __list := __identified0(m.xs); m.__focusLoop0_cursor < len(__list) {
+				x := __list[m.__focusLoop0_cursor]
+				m.last = x.Elem
+			}
 		}
 	}
-	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -334,4 +307,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:63109fbcaf6d5271551fc38b017703ad
+pass sha256:ba715c31b0c303f3c3304d87fc07433c

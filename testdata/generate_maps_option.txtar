@@ -37,11 +37,9 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible__inst0: true };
 })();
-//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFsic25nbC1lbnRyeS5qcyJdLAogICJzb3VyY2VzQ29udGVudCI6IFsiLy8gU3RhdGVcbmxldCBzdGF0ZSA9IHt2aXNpYmxlX19pbnN0MDogdHJ1ZX07XG5cblxuXG4iXSwKICAibWFwcGluZ3MiOiAiOztBQUNBLE1BQUksUUFBUSxFQUFDLGdCQUFnQixLQUFJOyIsCiAgIm5hbWVzIjogW10KfQo=
+//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFtdLAogICJzb3VyY2VzQ29udGVudCI6IFtdLAogICJtYXBwaW5ncyI6ICIiLAogICJuYW1lcyI6IFtdCn0K
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:7f670728297ca5af85fbb7f4fc81bbe0
+pass sha256:ebc2238ab8f1dead8aeca5e58f444eb6

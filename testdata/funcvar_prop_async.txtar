@@ -50,7 +50,9 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { names: ["a", "b"], visible__inst0: true };
+  var state = {
+    names: ["a", "b"]
+  };
   function __identified0(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
@@ -66,10 +68,10 @@ body { font-family: system-ui, sans-serif; }
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      __inst1_live_dv.__destroy();
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
     }
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst0_live = /* @__PURE__ */ new Map([]);
   }
   function __cf_loader(props) {
     const __root = document.createElement("div");
@@ -80,21 +82,21 @@ body { font-family: system-ui, sans-serif; }
     function __set_fetch(__v) {
       __prop_fetch = __v;
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = label;
-    let __n3 = document.createElement("button");
-    __n3.disabled = false;
-    __n3.addEventListener("click", async () => {
+    let text1 = document.createElement("span");
+    text1.textContent = label;
+    let button1 = document.createElement("button");
+    button1.disabled = false;
+    button1.addEventListener("click", async () => {
       label = await __prop_fetch();
-      __n0.textContent = label;
+      text1.textContent = label;
     });
-    __n3.addEventListener("contextmenu", () => {
+    button1.addEventListener("contextmenu", () => {
     });
-    let __n4 = document.createElement("span");
-    __n4.textContent = "Load";
-    __n3.appendChild(__n4);
-    __root.appendChild(__n0);
-    __root.appendChild(__n3);
+    let span1 = document.createElement("span");
+    span1.textContent = "Load";
+    button1.appendChild(span1);
+    __root.appendChild(text1);
+    __root.appendChild(button1);
     return {
       __root,
       __destroy() {
@@ -102,68 +104,23 @@ body { font-family: system-ui, sans-serif; }
       __set_fetch
     };
   }
-  var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
-  var __rendering0 = false;
-  var __renderAgain0 = false;
+  var __inst0_live = /* @__PURE__ */ new Map([]);
   function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const n of __identified0(state.names)) {
-            let __n2 = null;
-            let __key2 = String(n.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
-            }
-            if (__inst1_live.has(__key2)) {
-              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n2.__set_fetch(fetchHello);
-            } else {
-              let __n2__made = __cf_loader({ fetch: fetchHello });
-              __n2 = __n2__made;
-            }
-            __inst1_next.set(__key2, __n2);
-            let __n2__el = __n2.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n2__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
-            }
-            __slot0.push(__n2__el);
-          }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
-            }
-          }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
+    let __inst0_next = /* @__PURE__ */ new Map([]);
+    let __inst0_seen = /* @__PURE__ */ new Map([]);
+    for (const n of __identified0(state.names)) {
+      let __key1 = String(n.id);
+      let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+      __inst0_seen.set(__key1, __key1_n + 1);
+      if (__key1_n > 0) {
+        __key1 = __key1 + "#" + String(__key1_n);
       }
+      let loader1 = __cf_loader({ fetch: fetchHello });
+      __inst0_next.set(__key1, loader1);
+      let loader1__el = loader1.__root;
+      parent.appendChild(loader1__el);
     }
+    __inst0_live = __inst0_next;
   }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
@@ -172,4 +129,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:73ca5f31a07d12264ec18ba56072eeaa
+pass sha256:3365c744d240bfc49b419c29f8dfb83d

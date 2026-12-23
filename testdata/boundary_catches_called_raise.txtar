@@ -118,15 +118,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	caught              string
-	after               string
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__focusID           int
+	caught         string
+	after          string
+	__effect0_live bool
+	__focusID      int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -145,22 +140,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.after = ""
 	}
 	if !preset["__effect0_live"] {
-		m.__effect0_live = []bool{}
-	}
-	if !preset["__effect0_desired"] {
-		m.__effect0_desired = []bool{}
-	}
-	if !preset["__effects0_settling"] {
-		m.__effects0_settling = false
-	}
-	if !preset["__effects0_pending"] {
-		m.__effects0_pending = false
-	}
-	if !preset["__effects0_torn"] {
-		m.__effects0_torn = false
-	}
-	if !preset["__effects0_steps"] {
-		m.__effects0_steps = 0
+		m.__effect0_live = false
 	}
 	if !preset["__focusID"] {
 		m.__focusID = 0
@@ -199,42 +179,8 @@ func (m *Model) __effect0_mount() {
 	}()
 }
 
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []bool{}
-	m.__effect0_desired = append(m.__effect0_desired, true)
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_mount()
-		} else if m.__effect0_live[__effect0_i] != __effect0_k {
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_mount()
 }
 
 func (m *Model) __focusNext() {
@@ -472,8 +418,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1" data-sngl-id="lam">
   <span>Lambda</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -493,7 +438,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { caught: "", after: "" };
+  var state = {
+    caught: "",
+    after: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.stmtClick = () => $0.click();
@@ -521,46 +469,11 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { risky, __effect0_mount });
   }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(true);
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_mount();
+  }
+  function updateAfterCaught() {
+    text1.textContent = state.caught + "|" + state.after;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
@@ -569,7 +482,7 @@ window.__sngl_boot = () => {
     try {
       risky(5);
       state.after = state.after + "s";
-      text1.textContent = state.caught + "|" + state.after;
+      updateAfterCaught();
     } catch (__e) {
       if (__e?.kind === void 0) throw __e;
       let e = { message: __e.message, kind: __e.kind };
@@ -588,10 +501,10 @@ window.__sngl_boot = () => {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state.caught = state.caught + "lam:" + e.message + ";";
-      text1.textContent = state.caught + "|" + state.after;
+      updateAfterCaught();
     }
     state.after = state.after + "l";
-    text1.textContent = state.caught + "|" + state.after;
+    updateAfterCaught();
   });
   function __sngl_init() {
     text1.textContent = state.caught + "|" + state.after;
@@ -626,7 +539,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -674,7 +586,6 @@ internal object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
@@ -818,8 +729,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1" data-sngl-id="lam">
   <span>Lambda</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -839,7 +749,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { caught: "", after: "" };
+  var state = {
+    caught: "",
+    after: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.stmtClick = () => $0.click();
@@ -867,46 +780,11 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { risky, __effect0_mount });
   }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(true);
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_mount();
+  }
+  function updateAfterCaught() {
+    text1.textContent = state.caught + "|" + state.after;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
@@ -915,7 +793,7 @@ window.__sngl_boot = () => {
     try {
       risky(5);
       state.after = state.after + "s";
-      text1.textContent = state.caught + "|" + state.after;
+      updateAfterCaught();
     } catch (__e) {
       if (__e?.kind === void 0) throw __e;
       let e = { message: __e.message, kind: __e.kind };
@@ -934,10 +812,10 @@ window.__sngl_boot = () => {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state.caught = state.caught + "lam:" + e.message + ";";
-      text1.textContent = state.caught + "|" + state.after;
+      updateAfterCaught();
     }
     state.after = state.after + "l";
-    text1.textContent = state.caught + "|" + state.after;
+    updateAfterCaught();
   });
   function __sngl_init() {
     text1.textContent = state.caught + "|" + state.after;
@@ -949,10 +827,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2e08b7db6e421ca54bfca5fc9761dd24
+pass sha256:7adcb0a9cbeecaf7af6aaab640d47c05
 -- run/go/html --
-pass sha256:ad8a41ffa42a05980100060df7b7adb6
+pass sha256:09a2673ec7a14b6471dfe7cd8d931237
 -- run/kotlin/android --
-pass sha256:a30f3222b34042baa06a78b12e96e63a
+pass sha256:721663fdc4047f2fcd7939a6d9f414bc
 -- run/none/html --
-pass sha256:87d4b86ea06bd8256d4c820f0db0e0ac
+pass sha256:131390c512b1e8b592f59da45e80e386

@@ -44,9 +44,9 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	__ctx_locale__inst0 string
-	n__inst0            int
-	s__inst0            string
-	visible__inst0      bool
+	n                   int
+	s                   string
+	visible             bool
 
 	width, height int
 }
@@ -55,9 +55,9 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.__ctx_locale__inst0 = i18n.DefaultLocale()
-	m.n__inst0 = 1234
-	m.s__inst0 = i18n.NumberInt(m.__ctx_locale__inst0, m.n__inst0, "decimal")
-	m.visible__inst0 = true
+	m.n = 1234
+	m.s = i18n.NumberInt(m.__ctx_locale__inst0, m.n, "decimal")
+	m.visible = true
 	return m
 }
 
@@ -65,51 +65,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m Model) SetN__inst0(v int) Model {
-	m.n__inst0 = v
-	return m
-}
-
-type setN__inst0Msg struct{ value int }
-
-func SetN__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst0Msg{value: v} }
-}
-
-func (m Model) S__inst0() string {
-	return m.s__inst0
-}
-
-func (m Model) SetS__inst0(v string) Model {
-	m.s__inst0 = v
-	return m
-}
-
-type setS__inst0Msg struct{ value string }
-
-func SetS__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setS__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -121,25 +76,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setN__inst0Msg:
-		m = m.SetN__inst0(msg.value)
-	case setS__inst0Msg:
-		m = m.SetS__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -147,8 +91,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
-		contentText := m.s__inst0
+	if m.visible {
+		contentText := m.s
 		content = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentText).Render(contentText)
 	}
 	v := tea.NewView(content)
@@ -165,4 +109,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:ada9f456041f2b68b418271318bb5b01
+pass sha256:dff00aaaf3e754242273394885b0ef7e

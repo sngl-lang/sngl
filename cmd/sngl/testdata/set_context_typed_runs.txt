@@ -46,7 +46,7 @@ app {
     main
 }
 -- testrun/bubbletea/go/setctx.sngl/main/1 --
-sha256:19f1d2de0f598a42ed6702ff9deeb33d
+sha256:4e3185a775533e6b74fc698fe187ac34
 {
   "results": [
     {
@@ -60,7 +60,7 @@ sha256:19f1d2de0f598a42ed6702ff9deeb33d
   ]
 }
 -- testrun/html/none/setctx.sngl/main/1 --
-sha256:e3a416f8d4766df24955040820995008
+sha256:a6f137878c8168f741fe833c92ab7fc4
 {
   "results": [
     {

@@ -66,9 +66,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	problem__inst0 string
-	visible__inst0 bool
-	__focusID      int
+	problem   string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -77,8 +77,8 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.problem__inst0 = "none"
-	m.visible__inst0 = true
+	m.problem = "none"
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -89,41 +89,11 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func RequireAge(s string) int {
+func requireAge(s string) int {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "an age is required", Kind: "validation"})
 	}
 	return snglopt.Or(snglparse.Int(s, 10), 0)
-}
-
-func (m Model) Problem__inst0() string {
-	return m.problem__inst0
-}
-
-func (m Model) SetProblem__inst0(v string) Model {
-	m.problem__inst0 = v
-	return m
-}
-
-type setProblem__inst0Msg struct{ value string }
-
-func SetProblem__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setProblem__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -135,10 +105,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setProblem__inst0Msg:
-		m = m.SetProblem__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -151,13 +117,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			func() {
 				defer func() {
@@ -169,9 +130,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !__ok {
 						panic(__r)
 					}
-					m.problem__inst0 = "call: " + e.Kind
+					m.problem = "call: " + e.Kind
 				}()
-				RequireAge("")
+				requireAge("")
 			}()
 		}
 	}
@@ -193,7 +154,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		contentFocused := m.__focusID == 0
 		contentPrefix := " "
 		if contentFocused {
@@ -238,38 +199,35 @@ type ErrorEvent struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	problem__inst0 string
-	visible__inst0 bool
+	problem string
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *fynelayout.Button
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
 	__built bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.problem__inst0 = "none"
-	m.visible__inst0 = true
+	m.problem = "none"
+	m.visible = true
 	return m
 }
 
-func RequireAge(s string) int {
+func requireAge(s string) int {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "an age is required", Kind: "validation"})
 	}
 	return snglopt.Or(snglparse.Int(s, 10), 0)
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n1_click_handler() {
+func (m *Model) button1_click_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -280,44 +238,27 @@ func (m *Model) __n1_click_handler() {
 			if !__ok {
 				panic(__r)
 			}
-			m.problem__inst0 = "call: " + e.Kind
+			m.problem = "call: " + e.Kind
 		}()
-		RequireAge("")
+		requireAge("")
 	}()
-}
-
-func (m *Model) Problem__inst0() string {
-	return m.problem__inst0
-}
-
-func (m *Model) SetProblem__inst0(v string) {
-	m.problem__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1 = fynelayout.NewButton("", nil)
-	m.__n1.SetText("Check")
-	m.__n1.OnTapped = m.__n1_click_handler
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("Check")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -346,7 +287,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { problem__inst0: "none", visible__inst0: true };
+  var state = {
+    problem: "none"
+  };
   function requireAge(s) {
     if (s.length === 0) {
       throw Object.assign(new Error("an age is required"), { kind: "validation" });
@@ -367,15 +310,15 @@ body { font-family: system-ui, sans-serif; }
     } catch (__err) {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
-      state.problem__inst0 = "call: " + e.kind;
+      state.problem = "call: " + e.kind;
     }
   });
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2daab0740da05b9d55faa4568412f7ae
+pass sha256:06141d4b0a5765563ec010e9796f0dfb
 -- run/go/fyne --
-pass sha256:5cba2580e01d3cf9868e693ea480049b
+pass sha256:a4249beda76409770369e77b96e25781
 -- run/none/html --
-pass sha256:02f69e4a71e6df9dc6f763ba473c6194
+pass sha256:ecdfe8918c4817af1a5a7c302668c7d8

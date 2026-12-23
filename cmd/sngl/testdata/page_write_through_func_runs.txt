@@ -88,7 +88,7 @@ func testATestsWriteReachesThePage(t test.Test, c back) {
     t.assert(resets == before + 1)
 }
 -- testrun/android/kotlin/app.sngl/back/1 --
-sha256:c00fe9ad3a4ad77e672671cb10188693
+sha256:0f615bddbf844a88bdc7a7e5a92c7bbd
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:c00fe9ad3a4ad77e672671cb10188693
   ]
 }
 -- testrun/bubbletea/go/app.sngl/back/1 --
-sha256:95a7a38a55f5305234a2cba4d5208e21
+sha256:ff5eb3935b71bc21a0bc3c453b5d1837
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:95a7a38a55f5305234a2cba4d5208e21
   ]
 }
 -- testrun/fyne/go/app.sngl/back/1 --
-sha256:49531bc14659193e7a325abe554edd0e
+sha256:00dd6e1e3b163f676cd71ddf9028e626
 {
   "results": [
     {
@@ -154,7 +154,7 @@ sha256:49531bc14659193e7a325abe554edd0e
   ]
 }
 -- testrun/gtk4/go/app.sngl/back/1 --
-sha256:843fecaae43ce0f7c4086832400f7f3f
+sha256:b3c29b6642233ffa49acdfe8cd68aa19
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:843fecaae43ce0f7c4086832400f7f3f
   ]
 }
 -- testrun/html/none/app.sngl/back/1 --
-sha256:cdada3d616ceabb5e2d8c3d29d92de89
+sha256:4edb7c03bab9b8bb66cfefdf2a12c405
 {
   "results": [
     {

@@ -212,13 +212,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { log: "", visible: true };
+  var state = {
+    log: ""
+  };
   function __effect0_mount() {
     state.log = state.log + "one";
     text1.textContent = state.log;
@@ -232,10 +233,6 @@ body { font-family: system-ui, sans-serif; }
     __effect1_mount();
   }
   var text1 = document.querySelector('[data-sngl-id="text1"]');
-  function __sngl_init() {
-    text1.textContent = state.log;
-  }
-  __sngl_init();
   __effects0_settle();
 })();
 </script>
@@ -245,4 +242,4 @@ pass sha256:c5f1460558e0d90d89b271770dcb478d
 -- run/go/fyne --
 pass sha256:269b685c667759ef296613bb7e0bea6b
 -- run/none/html --
-pass sha256:65d2ee5cb111b298f4fc4c0ac849e1ca
+pass sha256:69700726dd6daf8232758421f2bdae48

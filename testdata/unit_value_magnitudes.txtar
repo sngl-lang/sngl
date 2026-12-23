@@ -111,13 +111,13 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	samebase__inst0 Measurement
-	reduced__inst0  time.Duration
-	mixed__inst0    Measurement
-	short__inst0    time.Duration
-	long__inst0     time.Duration
-	total__inst0    time.Duration
-	visible__inst0  bool
+	samebase Measurement
+	reduced  time.Duration
+	mixed    Measurement
+	short    time.Duration
+	long     time.Duration
+	total    time.Duration
+	visible  bool
 
 	width, height int
 }
@@ -125,13 +125,13 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.samebase__inst0 = Measurement{Px: 7}
-	m.reduced__inst0 = time.Duration(1500) * time.Millisecond
-	m.mixed__inst0 = Measurement{Px: Measurement{Px: 1}.Px + Measurement{Em: 2}.Px, Em: Measurement{Px: 1}.Em + Measurement{Em: 2}.Em, Rem: Measurement{Px: 1}.Rem + Measurement{Em: 2}.Rem}
-	m.short__inst0 = time.Duration(100) * time.Millisecond
-	m.long__inst0 = time.Duration(1000) * time.Millisecond
-	m.total__inst0 = m.short__inst0 + m.long__inst0
-	m.visible__inst0 = true
+	m.samebase = Measurement{Px: 7}
+	m.reduced = time.Duration(1500) * time.Millisecond
+	m.mixed = Measurement{Px: Measurement{Px: 1}.Px + Measurement{Em: 2}.Px, Em: Measurement{Px: 1}.Em + Measurement{Em: 2}.Em, Rem: Measurement{Px: 1}.Rem + Measurement{Em: 2}.Rem}
+	m.short = time.Duration(100) * time.Millisecond
+	m.long = time.Duration(1000) * time.Millisecond
+	m.total = m.short + m.long
+	m.visible = true
 	return m
 }
 
@@ -139,111 +139,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Samebase__inst0() Measurement {
-	return m.samebase__inst0
-}
-
-func (m Model) SetSamebase__inst0(v Measurement) Model {
-	m.samebase__inst0 = v
-	return m
-}
-
-type setSamebase__inst0Msg struct{ value Measurement }
-
-func SetSamebase__inst0Cmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setSamebase__inst0Msg{value: v} }
-}
-
-func (m Model) Reduced__inst0() time.Duration {
-	return m.reduced__inst0
-}
-
-func (m Model) SetReduced__inst0(v time.Duration) Model {
-	m.reduced__inst0 = v
-	return m
-}
-
-type setReduced__inst0Msg struct{ value time.Duration }
-
-func SetReduced__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setReduced__inst0Msg{value: v} }
-}
-
-func (m Model) Mixed__inst0() Measurement {
-	return m.mixed__inst0
-}
-
-func (m Model) SetMixed__inst0(v Measurement) Model {
-	m.mixed__inst0 = v
-	return m
-}
-
-type setMixed__inst0Msg struct{ value Measurement }
-
-func SetMixed__inst0Cmd(v Measurement) tea.Cmd {
-	return func() tea.Msg { return setMixed__inst0Msg{value: v} }
-}
-
-func (m Model) Short__inst0() time.Duration {
-	return m.short__inst0
-}
-
-func (m Model) SetShort__inst0(v time.Duration) Model {
-	m.short__inst0 = v
-	return m
-}
-
-type setShort__inst0Msg struct{ value time.Duration }
-
-func SetShort__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setShort__inst0Msg{value: v} }
-}
-
-func (m Model) Long__inst0() time.Duration {
-	return m.long__inst0
-}
-
-func (m Model) SetLong__inst0(v time.Duration) Model {
-	m.long__inst0 = v
-	return m
-}
-
-type setLong__inst0Msg struct{ value time.Duration }
-
-func SetLong__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setLong__inst0Msg{value: v} }
-}
-
-func (m Model) Total__inst0() time.Duration {
-	return m.total__inst0
-}
-
-func (m Model) SetTotal__inst0(v time.Duration) Model {
-	m.total__inst0 = v
-	return m
-}
-
-type setTotal__inst0Msg struct{ value time.Duration }
-
-func SetTotal__inst0Cmd(v time.Duration) tea.Cmd {
-	return func() tea.Msg { return setTotal__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -255,33 +150,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSamebase__inst0Msg:
-		m = m.SetSamebase__inst0(msg.value)
-	case setReduced__inst0Msg:
-		m = m.SetReduced__inst0(msg.value)
-	case setMixed__inst0Msg:
-		m = m.SetMixed__inst0(msg.value)
-	case setShort__inst0Msg:
-		m = m.SetShort__inst0(msg.value)
-	case setLong__inst0Msg:
-		m = m.SetLong__inst0(msg.value)
-	case setTotal__inst0Msg:
-		m = m.SetTotal__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -289,22 +165,22 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := snglStrMeasurement(m.samebase__inst0)
+		contentPart_0Text := snglStrMeasurement(m.samebase)
 		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := snglStrDuration(m.reduced__inst0)
+		contentPart_1Text := snglStrDuration(m.reduced)
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Text := snglStrMeasurement(m.mixed__inst0)
+		contentPart_2Text := snglStrMeasurement(m.mixed)
 		contentPart_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
-		contentPart_3Text := snglStrDuration(m.total__inst0)
+		contentPart_3Text := snglStrDuration(m.total)
 		contentPart_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
 		contentParts = append(contentParts, contentPart_3)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -335,7 +211,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -345,8 +220,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -356,23 +229,23 @@ data class Measurement(
     val rem: Double = 0.0
 )
 
-class MainScreenState {
-    var samebase__inst0 by mutableStateOf(Measurement(px = 7.0))
-    var reduced__inst0 by mutableStateOf(1500L)
-    var mixed__inst0 by mutableStateOf(Measurement(px = (Measurement(px = 1.0)).px + (Measurement(em = 2.0)).px, em = (Measurement(px = 1.0)).em + (Measurement(em = 2.0)).em, rem = (Measurement(px = 1.0)).rem + (Measurement(em = 2.0)).rem))
-    var short__inst0 by mutableStateOf(100L)
-    var long__inst0 by mutableStateOf(1000L)
-    var total__inst0 by mutableStateOf((short__inst0 + long__inst0))
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var samebase by mutableStateOf(Measurement(px = 7.0))
+    var reduced by mutableStateOf(1500L)
+    var mixed by mutableStateOf(Measurement(px = Measurement(px = 1.0).px + Measurement(em = 2.0).px, em = Measurement(px = 1.0).em + Measurement(em = 2.0).em, rem = Measurement(px = 1.0).rem + Measurement(em = 2.0).rem))
+    var short by mutableStateOf(100L)
+    var long by mutableStateOf(1000L)
+    var total by mutableStateOf(short + long)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -392,8 +265,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -404,33 +277,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -440,10 +311,10 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = ((state.samebase__inst0).let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((state.reduced__inst0).toString() + "ms"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((state.mixed__inst0).let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((state.total__inst0).toString() + "ms"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.samebase.let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } }, modifier = Modifier.safeDrawingPadding())
+            Text(text = state.reduced.toString() + "ms", modifier = Modifier.safeDrawingPadding())
+            Text(text = state.mixed.let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } }, modifier = Modifier.safeDrawingPadding())
+            Text(text = state.total.toString() + "ms", modifier = Modifier.safeDrawingPadding())
         }
     }
 }
@@ -467,38 +338,33 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
-<span id="__n2" data-sngl-id="__n2">
-</span>
-<span id="__n3" data-sngl-id="__n3">
-</span>
-<span id="__n4" data-sngl-id="__n4">
-</span>
+<span data-sngl-id="text1">7px</span>
+<span data-sngl-id="text2">1500ms</span>
+<span data-sngl-id="text3">1px + 2em</span>
+<span data-sngl-id="text4"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { samebase__inst0: { px: 7, em: 0, rem: 0 }, reduced__inst0: 1500, mixed__inst0: null, short__inst0: 100, long__inst0: 1e3, total__inst0: null, visible__inst0: true };
-  state.mixed__inst0 = { px: { px: 1, em: 0, rem: 0 }.px + { px: 0, em: 2, rem: 0 }.px, em: { px: 1, em: 0, rem: 0 }.em + { px: 0, em: 2, rem: 0 }.em, rem: { px: 1, em: 0, rem: 0 }.rem + { px: 0, em: 2, rem: 0 }.rem };
-  state.total__inst0 = state.short__inst0 + state.long__inst0;
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
+  var state = {
+    mixed: null,
+    short: 100,
+    long: 1e3,
+    total: null
+  };
+  state.mixed = { px: { px: 1, em: 0, rem: 0 }.px + { px: 0, em: 2, rem: 0 }.px, em: { px: 1, em: 0, rem: 0 }.em + { px: 0, em: 2, rem: 0 }.em, rem: { px: 1, em: 0, rem: 0 }.rem + { px: 0, em: 2, rem: 0 }.rem };
+  state.total = state.short + state.long;
+  var text4 = document.querySelector('[data-sngl-id="text4"]');
   function __sngl_init() {
-    __n1.textContent = ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.samebase__inst0);
-    __n2.textContent = String(state.reduced__inst0) + "ms";
-    __n3.textContent = ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.mixed__inst0);
-    __n4.textContent = String(state.total__inst0) + "ms";
+    text4.textContent = String(state.total) + "ms";
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ce25250cb6604b0b07a3146f3d25ab66
+pass sha256:df5ba7956c73e85529a98332eb6515fb
 -- run/kotlin/android --
-pass sha256:d4b8ca2a92d0f140cdb45d13cce5c2c7
+pass sha256:3bf94334b4f098e7f1ebc40e1611bc1a
 -- run/none/html --
-pass sha256:8da9195ef7f59c65947c071e6c46de98
+pass sha256:794f85f4871e90df27b44decbd95a7bf

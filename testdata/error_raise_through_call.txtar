@@ -102,10 +102,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	problem__inst0 string
-	age__inst0     int
-	visible__inst0 bool
-	__focusID      int
+	problem   string
+	age       int
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -114,9 +114,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.problem__inst0 = "none"
-	m.age__inst0 = 7
-	m.visible__inst0 = true
+	m.problem = "none"
+	m.age = 7
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -127,81 +127,32 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func RequireAge(s string) int {
+func requireAge(s string) int {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "an age is required", Kind: "validation"})
 	}
 	return snglopt.Or(snglparse.Int(s, 10), 0)
 }
 
-func ParseTwice(s string) int {
-	var n int = RequireAge(s)
+func parseTwice(s string) int {
+	n := requireAge(s)
 	return n * 2
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
-	} else if m.__focusID == 1 {
-		m.__focusID = 2
-	} else if m.__focusID == 2 {
+	if m.__focusID == 2 {
 		m.__focusID = 0
+	} else {
+		m.__focusID++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 2
-	} else if m.__focusID == 1 {
-		m.__focusID = 0
-	} else if m.__focusID == 2 {
-		m.__focusID = 1
+	} else {
+		m.__focusID--
 	}
-}
-
-func (m Model) Problem__inst0() string {
-	return m.problem__inst0
-}
-
-func (m Model) SetProblem__inst0(v string) Model {
-	m.problem__inst0 = v
-	return m
-}
-
-type setProblem__inst0Msg struct{ value string }
-
-func SetProblem__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setProblem__inst0Msg{value: v} }
-}
-
-func (m Model) Age__inst0() int {
-	return m.age__inst0
-}
-
-func (m Model) SetAge__inst0(v int) Model {
-	m.age__inst0 = v
-	return m
-}
-
-type setAge__inst0Msg struct{ value int }
-
-func SetAge__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setAge__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -213,12 +164,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setProblem__inst0Msg:
-		m = m.SetProblem__inst0(msg.value)
-	case setAge__inst0Msg:
-		m = m.SetAge__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -231,13 +176,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
@@ -253,10 +193,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !__ok {
 						panic(__r)
 					}
-					m.problem__inst0 = e.Message
+					m.problem = e.Message
 				}()
-				m.age__inst0 = ParseTwice("")
-				m.problem__inst0 = "saved"
+				m.age = parseTwice("")
+				m.problem = "saved"
 			}()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			func() {
@@ -269,11 +209,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !__ok {
 						panic(__r)
 					}
-					m.problem__inst0 = "call: " + e.Kind
+					m.problem = "call: " + e.Kind
 				}()
-				RequireAge("")
+				requireAge("")
 			}()
-			m.age__inst0 = 0
+			m.age = 0
 		case msg.Code == tea.KeyEnter && m.__focusID == 2:
 			func() {
 				defer func() {
@@ -285,9 +225,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !__ok {
 						panic(__r)
 					}
-					m.problem__inst0 = e.Message
+					m.problem = e.Message
 				}()
-				__arg0 := fmt.Sprint(RequireAge(""))
+				__arg0 := fmt.Sprint(requireAge(""))
 				func() {
 					defer func() {
 						__r := recover()
@@ -299,9 +239,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 							panic(__r)
 						}
 						_ = e
-						m.problem__inst0 = "not this one"
+						m.problem = "not this one"
 					}()
-					ParseTwice(__arg0)
+					parseTwice(__arg0)
 				}()
 			}()
 		}
@@ -324,7 +264,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		content_0Focused := m.__focusID == 0
@@ -357,7 +297,7 @@ func (m Model) View() tea.View {
 		content_2 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_2)
 		contentChildren = append(contentChildren, content_2)
 		var content_3 string
-		content_3Text := "problem=" + m.problem__inst0 + " age=" + fmt.Sprint(m.age__inst0)
+		content_3Text := "problem=" + m.problem + " age=" + fmt.Sprint(m.age)
 		content_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_3Text).Render(content_3Text)
 		contentChildren = append(contentChildren, content_3)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
@@ -390,7 +330,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -403,8 +342,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -412,19 +349,19 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
-    var problem__inst0 by mutableStateOf("none")
-    var age__inst0 by mutableStateOf(7)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var problem by mutableStateOf("none")
+    var age by mutableStateOf(7)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -444,8 +381,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -456,33 +393,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -494,57 +429,57 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 try {
-                	state.age__inst0 = parseTwice("")
-                	state.problem__inst0 = "saved"
+                    state.age = parseTwice("")
+                    state.problem = "saved"
                 } catch (__e: SnglRaise) {
-                	val e = __e.event
-                	state.problem__inst0 = e.message
+                    val e = __e.event
+                    state.problem = e.message
                 }
-            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Save", modifier = Modifier)
+            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Save")
             }
             Button(onClick = {
                 try {
-                	requireAge("")
+                    requireAge("")
                 } catch (__err: SnglRaise) {
-                	val e = __err.event
-                	state.problem__inst0 = ("call: " + e.kind)
+                    val e = __err.event
+                    state.problem = "call: " + e.kind
                 }
-                state.age__inst0 = 0
-            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Check", modifier = Modifier)
+                state.age = 0
+            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Check")
             }
             Button(onClick = {
                 try {
-                	var __arg0 = requireAge("").toString()
-                	try {
-                		parseTwice(__arg0)
-                	} catch (__err: SnglRaise) {
-                		val e = __err.event
-                		state.problem__inst0 = "not this one"
-                	}
+                    val __arg0 = requireAge("").toString()
+                    try {
+                        parseTwice(__arg0)
+                    } catch (__err: SnglRaise) {
+                        val e = __err.event
+                        state.problem = "not this one"
+                    }
                 } catch (__e: SnglRaise) {
-                	val e = __e.event
-                	state.problem__inst0 = e.message
+                    val e = __e.event
+                    state.problem = e.message
                 }
-            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "Argument", modifier = Modifier)
+            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "Argument")
             }
-            Text(text = ((("problem=" + state.problem__inst0) + " age=") + state.age__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "problem=" + state.problem + " age=" + state.age.toString())
         }
     }
 }
 
 fun requireAge(s: String): Int {
-    if ((s.length == 0)) {
-    	throw SnglRaise(ErrorEvent("an age is required", "validation"))
+    if (s.length == 0) {
+        throw SnglRaise(ErrorEvent("an age is required", "validation"))
     }
-    return (_snglParseInt(s, 10) ?: 0)
+    return _snglParseInt(s, 10) ?: 0
 }
 
 fun parseTwice(s: String): Int {
-    var n = requireAge(s)
-    return (n * 2)
+    val n = requireAge(s)
+    return n * 2
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -703,14 +638,16 @@ body { font-family: system-ui, sans-serif; }
   <button id="$3">
     <span>Argument</span>
   </button>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1">problem=none age=7</span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { problem__inst0: "none", age__inst0: 7, visible__inst0: true };
+  var state = {
+    problem: "none",
+    age: 7
+  };
   function requireAge(s) {
     if (s.length === 0) {
       throw Object.assign(new Error("an age is required"), { kind: "validation" });
@@ -720,6 +657,9 @@ body { font-family: system-ui, sans-serif; }
   function parseTwice(s) {
     let n = requireAge(s);
     return n * 2;
+  }
+  function updateAgeProblem() {
+    text1.textContent = "problem=" + state.problem + " age=" + String(state.age);
   }
   var _snglParseInt = (s, base) => {
     if (base < 2 || base > 36 || !/^[+-]?[0-9a-z]+$/i.test(s)) return null;
@@ -731,19 +671,19 @@ body { font-family: system-ui, sans-serif; }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
     try {
-      state.age__inst0 = parseTwice("");
-      __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
-      state.problem__inst0 = "saved";
-      __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
+      state.age = parseTwice("");
+      updateAgeProblem();
+      state.problem = "saved";
+      updateAgeProblem();
     } catch (__e) {
       if (__e?.kind === void 0) throw __e;
       let e = { message: __e.message, kind: __e.kind };
       void e;
-      state.problem__inst0 = e.message;
-      __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
+      state.problem = e.message;
+      text1.textContent = "problem=" + state.problem + " age=" + String(state.age);
     }
   });
   $2.addEventListener("click", function() {
@@ -752,11 +692,11 @@ body { font-family: system-ui, sans-serif; }
     } catch (__err) {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
-      state.problem__inst0 = "call: " + e.kind;
-      __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
+      state.problem = "call: " + e.kind;
+      updateAgeProblem();
     }
-    state.age__inst0 = 0;
-    __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
+    state.age = 0;
+    updateAgeProblem();
   });
   $3.addEventListener("click", function() {
     try {
@@ -766,27 +706,23 @@ body { font-family: system-ui, sans-serif; }
       } catch (__err) {
         if (__err?.kind === void 0) throw __err;
         let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
-        state.problem__inst0 = "not this one";
-        __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
+        state.problem = "not this one";
+        updateAgeProblem();
       }
     } catch (__e) {
       if (__e?.kind === void 0) throw __e;
       let e = { message: __e.message, kind: __e.kind };
       void e;
-      state.problem__inst0 = e.message;
-      __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
+      state.problem = e.message;
+      text1.textContent = "problem=" + state.problem + " age=" + String(state.age);
     }
   });
-  function __sngl_init() {
-    __n1.textContent = "problem=" + state.problem__inst0 + " age=" + String(state.age__inst0);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ffa3af30bc41dca6d5c2449463ac2dc7
+pass sha256:efd1f65af282cfab043c516d96bb44ac
 -- run/kotlin/android --
-pass sha256:9507786b11f655b37875531f26381a90
+pass sha256:0282ae1eb4c35df7a9ebfd77929b6086
 -- run/none/html --
-pass sha256:df7190c42ddc11215406ae39d1a0714a
+pass sha256:8ccc9ef5b319ddb7bf0946fdf49c95c3

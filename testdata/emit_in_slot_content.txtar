@@ -55,11 +55,6 @@ import (
 	"os"
 )
 
-type __anon_id_elem_cdfd47 struct {
-	Id   string
-	Elem int
-}
-
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
 // and the key that presses it there, where press says it has one.
 type snglStop struct {
@@ -76,7 +71,7 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	got                 int
-	visible__inst0      bool
+	visible             bool
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -89,7 +84,7 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.got = 0
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
 	m.__focusSettle()
@@ -103,11 +98,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) __focusLoop0_len() int {
-	var __focusCount int = 0
-	for range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}, {Id: "3", Elem: 3}} {
-		__focusCount = __focusCount + 1
-	}
-	return __focusCount
+	return 3
 }
 
 func (m *Model) __focusShown() bool {
@@ -119,13 +110,12 @@ func (m *Model) __focusShown() bool {
 
 func (m *Model) __focusStepNext() {
 	if m.__focusID == 0 {
-		var __focusLen int = m.__focusLoop0_len()
-		if m.__focusLoop0_cursor+1 < __focusLen {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor + 1
+		if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
+			m.__focusLoop0_cursor++
 		} else {
 			m.__focusID = 1
 		}
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 		m.__focusLoop0_cursor = 0
 	}
@@ -134,14 +124,13 @@ func (m *Model) __focusStepNext() {
 func (m *Model) __focusStepPrev() {
 	if m.__focusID == 0 {
 		if m.__focusLoop0_cursor > 0 {
-			m.__focusLoop0_cursor = m.__focusLoop0_cursor - 1
+			m.__focusLoop0_cursor--
 		} else {
 			m.__focusID = 1
 		}
-	} else if m.__focusID == 1 {
-		var __focusLen int = m.__focusLoop0_len()
+	} else {
 		m.__focusID = 0
-		m.__focusLoop0_cursor = __focusLen - 1
+		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
 }
 
@@ -167,36 +156,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) Got() int {
-	return m.got
-}
-
-func (m Model) SetGot(v int) Model {
-	m.got = v
-	return m
-}
-
-type setGotMsg struct{ value int }
-
-func SetGotCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setGotMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -206,10 +165,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setGotMsg:
-		m = m.SetGot(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -222,29 +177,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos0 := 0
-				for _, i := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}, {Id: "3", Elem: 3}} {
-					if m.__focusLoop0_cursor == __focusPos0 {
-						var __held_v int = i.Elem
-						m.got = __held_v
-						return
-					}
-					__focusPos0++
-				}
-			}()
+			if __list := []int{1, 2, 3}; m.__focusLoop0_cursor < len(__list) {
+				i := __list[m.__focusLoop0_cursor]
+				m.got = i
+			}
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			m.got = 5
 		}
@@ -280,21 +223,21 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		var content_0Children []string
 		var content_0_0 string
 		__focusPos0 := 0
 		var content_0_0Items []string
-		for _, i := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}, {Id: "3", Elem: 3}} {
+		for _, i := range []int{1, 2, 3} {
 			var content_0_0Item string
 			content_0_0ItemFocused := m.__focusID == 0 && m.__focusLoop0_cursor == __focusPos0 && m.__focusShown()
 			content_0_0ItemPrefix := " "
 			if content_0_0ItemFocused {
 				content_0_0ItemPrefix = ">"
 			}
-			content_0_0ItemText := content_0_0ItemPrefix + " " + ("p" + fmt.Sprint(i.Elem))
+			content_0_0ItemText := content_0_0ItemPrefix + " " + ("p" + fmt.Sprint(i))
 			content_0_0Item = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), content_0_0ItemFocused), tui.Avail(m.width), content_0_0ItemText).Render(content_0_0ItemText)
 			content_0_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0_0Item)
 			__focusPos0++
@@ -354,98 +297,76 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-type __anon_id_elem_cdfd47 struct {
-	Id   string
-	Elem int
-}
-
 // Model holds the state for this SNGL UI.
 type Model struct {
-	got            int
-	visible__inst0 bool
+	got     int
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n2    *fyne.Container
-	__n3    *fyne.Container
-	__n4    *fynelayout.Button
-	__n1    *widget.Label
-	__n5    *fyne.Container
-	__n6    *fynelayout.Button
-	__built bool
+	app1     *fynelayout.Toplevel
+	vbox1    *fyne.Container
+	picker1  *fyne.Container
+	button1  *fynelayout.Button
+	text1    *widget.Label
+	stepper1 *fyne.Container
+	button2  *fynelayout.Button
+	__built  bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
 	m.got = 0
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n6_click_handler() {
+func (m *Model) button2_click_handler() {
 	m.got = 5
-	m.__n1.SetText("got=" + fmt.Sprint(m.got))
+	m.updateGot()
 }
 
-func (m *Model) Got() int {
-	return m.got
-}
-
-func (m *Model) SetGot(v int) {
-	m.got = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) updateGot() {
+	m.text1.SetText("got=" + fmt.Sprint(m.got))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n2 = fynelayout.NewVBox()
-	m.__n3 = fynelayout.NewHBox()
-	for _, i := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}, {Id: "3", Elem: 3}} {
-		m.__n4 = fynelayout.NewButton("", nil)
-		m.__n4.SetText("p" + fmt.Sprint(i.Elem))
-		m.__n4.OnTapped = func() {
-			var __held_v int = i.Elem
-			m.got = __held_v
-			m.__n1.SetText("got=" + fmt.Sprint(m.got))
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.vbox1 = fynelayout.NewVBox()
+	m.picker1 = fynelayout.NewHBox()
+	for _, i := range []int{1, 2, 3} {
+		m.button1 = fynelayout.NewButton("", nil)
+		m.button1.SetText("p" + fmt.Sprint(i))
+		m.button1.OnTapped = func() {
+			m.got = i
+			m.updateGot()
 		}
-		m.__n3.Add(m.__n4)
+		m.picker1.Add(m.button1)
 	}
-	m.__n2.Add(m.__n3)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText("got=" + fmt.Sprint(m.got))
-	m.__n2.Add(m.__n1)
-	m.__n5 = fynelayout.NewHBox()
-	m.__n6 = fynelayout.NewButton("", nil)
-	m.__n6.SetText("inc")
-	m.__n6.OnTapped = m.__n6_click_handler
-	m.__n5.Add(m.__n6)
-	m.__n2.Add(m.__n5)
-	m.__n0.Add(m.__n2)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.vbox1.Add(m.picker1)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText("got=" + fmt.Sprint(m.got))
+	m.vbox1.Add(m.text1)
+	m.stepper1 = fynelayout.NewHBox()
+	m.button2 = fynelayout.NewButton("", nil)
+	m.button2.SetText("inc")
+	m.button2.OnTapped = m.button2_click_handler
+	m.stepper1.Add(m.button2)
+	m.vbox1.Add(m.stepper1)
+	m.app1.Add(m.vbox1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -467,7 +388,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -477,33 +397,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Row
-import androidx.compose.runtime.key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class __anon_id_elem_cdfd47(
-    var id: String = "",
-    var elem: Int = 0
-)
-
-class MainScreenState {
+internal class MainScreenState {
     var got by mutableStateOf(0)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -523,8 +435,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -535,33 +447,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -572,23 +482,20 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Row(modifier = Modifier.snglFlexible(true)) {
-                for (i in listOf(__anon_id_elem_cdfd47(id = "1", elem = 1), __anon_id_elem_cdfd47(id = "2", elem = 2), __anon_id_elem_cdfd47(id = "3", elem = 3))) {
-                    key(i.id) {
-                        Button(onClick = {
-                            var __held_v = i.elem
-                            state.got = __held_v
-                        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                            Text(text = ("p" + i.elem.toString()), modifier = Modifier)
-                        }
+                for (i in listOf(1, 2, 3)) {
+                    Button(onClick = {
+                        state.got = i
+                    }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                        Text(text = "p" + i.toString())
                     }
                 }
             }
-            Text(text = ("got=" + state.got.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "got=" + state.got.toString())
             Row(modifier = Modifier.snglFlexible(true)) {
                 Button(onClick = {
                     state.got = 5
-                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "inc", modifier = Modifier)
+                }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "inc")
                 }
             }
         }
@@ -747,8 +654,7 @@ body { font-family: system-ui, sans-serif; }
       <span>p3</span>
     </button>
   </div>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1">got=0</span>
   <div style="display:flex;flex-direction:row">
     <button id="$6">
       <span>inc</span>
@@ -759,43 +665,41 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { got: 0, visible__inst0: true };
+  var state = {
+    got: 0
+  };
+  function updateGot() {
+    text1.textContent = "got=" + String(state.got);
+  }
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
   var $4 = document.getElementById("$4");
   var $6 = document.getElementById("$6");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $2.addEventListener("click", function() {
-    let __held_v = 1;
-    state.got = __held_v;
-    __n1.textContent = "got=" + String(state.got);
+    state.got = 1;
+    updateGot();
   });
   $3.addEventListener("click", function() {
-    let __held_v = 2;
-    state.got = __held_v;
-    __n1.textContent = "got=" + String(state.got);
+    state.got = 2;
+    updateGot();
   });
   $4.addEventListener("click", function() {
-    let __held_v = 3;
-    state.got = __held_v;
-    __n1.textContent = "got=" + String(state.got);
+    state.got = 3;
+    updateGot();
   });
   $6.addEventListener("click", function() {
     state.got = 5;
-    __n1.textContent = "got=" + String(state.got);
+    updateGot();
   });
-  function __sngl_init() {
-    __n1.textContent = "got=" + String(state.got);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2d7e2be59fb2e8c12d4bfe7dfd444d3a
+pass sha256:04602a50dd025925d39ea92a4cb6312c
 -- run/go/fyne --
-pass sha256:2058a610d880aaf3c828167580dfcf20
+pass sha256:39c6e3ffa517e712210dfc3363155653
 -- run/kotlin/android --
-pass sha256:805afb7eaa185576a6a58627e9af580c
+pass sha256:71f38e7e15cab583dffa654509d05543
 -- run/none/html --
-pass sha256:809f42d12657d708b9feef5a2abe5026
+pass sha256:37f714e124e38360b64e9d6339c51d97

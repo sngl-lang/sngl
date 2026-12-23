@@ -9,8 +9,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="__n1"></span>
   <button id="$1">
     <span>+a</span>
   </button>
@@ -22,7 +21,10 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { a: 10, b: 3, visible__inst0: true };
+  var state = {
+    a: 10,
+    b: 3
+  };
   function quotient() {
     return Math.trunc(state.a / state.b);
   }

@@ -48,7 +48,6 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function ping() {
   }
   var $0 = document.getElementById("$0");
@@ -59,4 +58,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:0556487d5f9e222ef14095c01137e62b
+pass sha256:eb9da37085514f97dc8e432da0a5bd48

@@ -130,7 +130,7 @@ func (m Model) weighNull() int {
 	return int(C.sngl_weigh(nil))
 }
 
-func WeighFound(key int) int {
+func weighFound(key int) int {
 	return int(C.sngl_weigh(func() *C.thing {
 		if p := func() **C.thing {
 			p := (*C.thing)(C.sngl_find(C.int(key)))
@@ -145,7 +145,7 @@ func WeighFound(key int) int {
 	}()))
 }
 
-func WeighedWrapped(key int) int {
+func weighedWrapped(key int) int {
 	t__l0 := func() **C.thing {
 		p := (*C.thing)(C.sngl_find(C.int(key)))
 		if p == nil {
@@ -212,9 +212,9 @@ func TestOptionsCrossAsPointers(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if !((c.weighNull() == -1)) { t.Errorf("assert failed: %s", "(c.weighNull() == -1)") }
-	if !((WeighFound(1) == 7)) { t.Errorf("assert failed: %s", "(WeighFound(1) == 7)") }
-	if !((WeighFound(2) == -1)) { t.Errorf("assert failed: %s", "(WeighFound(2) == -1)") }
-	if !((WeighedWrapped(1) == 7)) { t.Errorf("assert failed: %s", "(WeighedWrapped(1) == 7)") }
+	if !((weighFound(1) == 7)) { t.Errorf("assert failed: %s", "(weighFound(1) == 7)") }
+	if !((weighFound(2) == -1)) { t.Errorf("assert failed: %s", "(weighFound(2) == -1)") }
+	if !((weighedWrapped(1) == 7)) { t.Errorf("assert failed: %s", "(weighedWrapped(1) == 7)") }
 }
 
 
@@ -226,4 +226,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:e83eb7b5be606a0770ff8cf6b2ad1e6b
+pass sha256:2b4116f697cb7203b97713857216c47f

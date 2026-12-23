@@ -57,8 +57,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
@@ -68,7 +67,11 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { running: true, last: "", handle: 0, visible: true };
+  var state = {
+    running: true,
+    last: "",
+    handle: 0
+  };
   function __effect0_mount() {
     state.handle = setInterval(async () => {
       state.last = await fetchHello("poll");
@@ -94,15 +97,10 @@ body { font-family: system-ui, sans-serif; }
       __effect0_mount();
     }
   }
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
-  function __sngl_init() {
-    text1.textContent = state.last;
-  }
-  __sngl_init();
   __effects0_settle();
   window.addEventListener("pagehide", __snglTeardown);
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:8686d819ecf5fb28cce58e998942a12f
+pass sha256:5e22d43627cd30c38c183a6cf04e45f7

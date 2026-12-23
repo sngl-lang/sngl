@@ -50,10 +50,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	name           string
-	value__inst0   string
-	visible__inst0 bool
-	__focusID      int
+	name      string
+	value     string
+	visible   bool
+	__focusID int
 
 	widget0 textinput.Model
 
@@ -65,11 +65,11 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.name = ""
-	m.value__inst0 = m.name
-	m.visible__inst0 = true
+	m.value = m.name
+	m.visible = true
 	m.__focusID = 0
 	m.widget0 = textinput.New()
-	m.widget0.SetValue(m.value__inst0)
+	m.widget0.SetValue(m.value)
 	m.widget0.Focus()
 	m.resizeWidgets()
 	return m
@@ -87,52 +87,6 @@ func (m *Model) resizeWidgets() {
 	m.widget0.SetWidth(tui.WidgetWidth(m.width))
 }
 
-func (m Model) Name() string {
-	return m.name
-}
-
-func (m Model) SetName(v string) Model {
-	m.name = v
-	return m
-}
-
-type setNameMsg struct{ value string }
-
-func SetNameCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setNameMsg{value: v} }
-}
-
-func (m Model) Value__inst0() string {
-	return m.value__inst0
-}
-
-func (m Model) SetValue__inst0(v string) Model {
-	m.value__inst0 = v
-	m.widget0.SetValue(m.value__inst0)
-	return m
-}
-
-type setValue__inst0Msg struct{ value string }
-
-func SetValue__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setValue__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return textinput.Blink
 }
@@ -141,12 +95,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
 	var cmd tea.Cmd
 	switch msg := msg.(type) {
-	case setNameMsg:
-		m = m.SetName(msg.value)
-	case setValue__inst0Msg:
-		m = m.SetValue__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -160,20 +108,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	if m.__focusID == 0 {
 		__prev := m.widget0.Value()
 		m.widget0, cmd = m.widget0.Update(msg)
 		cmds = append(cmds, cmd)
-		m.value__inst0 = m.widget0.Value()
+		m.value = m.widget0.Value()
 		if __v := m.widget0.Value(); __v != __prev {
 			m.__widget0_input(__v)
 		}
@@ -181,16 +124,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-// __press is a click on s: focus moves to it and s's key is pressed there,
-// as a key pressed on the stop Tab reached is. A stop Tab passes over gives
-// focus back once it is pressed.
-func (m Model) __press(s snglStop) tea.Cmd {
-	m.__focusID = s.slot
+// __syncFocus focuses the widget __focusID names and blurs the others.
+func (m *Model) __syncFocus() {
 	if m.__focusID == 0 {
 		m.widget0.Focus()
 	} else {
 		m.widget0.Blur()
 	}
+}
+
+// __press is a click on s: focus moves to it and s's key is pressed there,
+// as a key pressed on the stop Tab reached is. A stop Tab passes over gives
+// focus back once it is pressed.
+func (m Model) __press(s snglStop) tea.Cmd {
+	m.__focusID = s.slot
+	m.__syncFocus()
 	var cmd tea.Cmd
 	if s.press {
 		_, cmd = m.Update(s.key)
@@ -206,10 +154,9 @@ func (m *Model) __widget0_input(__v string) {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
-		var contentPart_0 string
-		contentPart_0 = m.widget0.View()
+		contentPart_0 := m.widget0.View()
 		contentPart_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, contentPart_0)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
@@ -247,15 +194,17 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<input id="__n1" data-sngl-id="__n1" placeholder="" type="text"/>
-<span id="__n2" data-sngl-id="__n2">
-</span>
+<input data-sngl-id="input1" placeholder="" type="text"/>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { name: "", value__inst0: null, visible__inst0: true };
-  state.value__inst0 = state.name;
+  var state = {
+    name: "",
+    value: null
+  };
+  state.value = state.name;
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -267,36 +216,34 @@ body { font-family: system-ui, sans-serif; }
   function _snglCommitEdit(el) {
     if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
   }
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  __n1.addEventListener("input", function(e) {
-    state.value__inst0 = e.currentTarget.value;
-    __n1.value = state.value__inst0;
+  var input1 = document.querySelector('[data-sngl-id="input1"]');
+  input1.addEventListener("input", function(e) {
+    state.value = e.currentTarget.value;
+    input1.value = state.value;
     _snglMarkEdited(e.currentTarget);
   });
-  __n1.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value__inst0) {
-      state.value__inst0 = e.currentTarget.value;
-      __n1.value = state.value__inst0;
+  input1.addEventListener("change", function(e) {
+    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value) {
+      state.value = e.currentTarget.value;
+      input1.value = state.value;
     }
   });
-  __n1.addEventListener("keydown", function(e) {
+  input1.addEventListener("keydown", function(e) {
     if (e.key === "Enter") {
       _snglCommitEdit(e.currentTarget);
     }
   });
-  __n1.addEventListener("blur", function(e) {
+  input1.addEventListener("blur", function(e) {
     _snglCommitEdit(e.currentTarget);
   });
   function __sngl_init() {
-    __n1.value = state.value__inst0;
-    __n2.textContent = state.name;
+    input1.value = state.value;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:bfd95b39ef86765360e12bca7df70a55
+pass sha256:099a7e8a315c94b282e941419519a960
 -- run/none/html --
-pass sha256:09fe9fcd965c18290680f129b09d5d49
+pass sha256:d074685ebba85a470469735fd3fc0b4b

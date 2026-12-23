@@ -108,81 +108,40 @@ body { font-family: system-ui, sans-serif; }
   <button id="$6">
     <span>Back</span>
   </button>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1">visits 0</span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
   globalThis.__sngl_page = { id: 1, href: "/about", title: "About", meta: { label: "about" } };
-  var state = { visits: 0, visible__inst0: true };
+  var state = {
+    visits: 0
+  };
   function __effect0_mount() {
     state.visits += 1;
-    __n1.textContent = "visits " + String(state.visits);
-  }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    if (globalThis.__sngl_page.id === 1) {
-      __effect0_desired.push(true);
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
+    text1.textContent = "visits " + String(state.visits);
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
+    if (globalThis.__sngl_page.id === 1) {
+      __effect0_mount();
     }
   }
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $4.addEventListener("click", function() {
     location.assign("/");
   });
   $5.addEventListener("click", function() {
     state.visits += 1;
-    __n1.textContent = "visits " + String(state.visits);
+    text1.textContent = "visits " + String(state.visits);
     location.assign("/settings.html");
   });
   $6.addEventListener("click", function() {
     history.back();
   });
-  function __sngl_init() {
-    __n1.textContent = "visits " + String(state.visits);
-  }
-  __sngl_init();
   __effects0_settle();
 })();
 </script>
@@ -217,81 +176,40 @@ body { font-family: system-ui, sans-serif; }
   <button id="$7">
     <span>Back</span>
   </button>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1">visits 0</span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
   globalThis.__sngl_page = { id: 0, href: "/", title: "Home", meta: { label: "home" } };
-  var state = { visits: 0, visible__inst0: true };
+  var state = {
+    visits: 0
+  };
   function __effect0_mount() {
     state.visits += 1;
-    __n1.textContent = "visits " + String(state.visits);
-  }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    if (globalThis.__sngl_page.id === 1) {
-      __effect0_desired.push(true);
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
+    text1.textContent = "visits " + String(state.visits);
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
+    if (globalThis.__sngl_page.id === 1) {
+      __effect0_mount();
     }
   }
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
   var $7 = document.getElementById("$7");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $5.addEventListener("click", function() {
     location.assign("/");
   });
   $6.addEventListener("click", function() {
     state.visits += 1;
-    __n1.textContent = "visits " + String(state.visits);
+    text1.textContent = "visits " + String(state.visits);
     location.assign("/settings.html");
   });
   $7.addEventListener("click", function() {
     history.back();
   });
-  function __sngl_init() {
-    __n1.textContent = "visits " + String(state.visits);
-  }
-  __sngl_init();
   __effects0_settle();
 })();
 </script>
@@ -325,84 +243,43 @@ body { font-family: system-ui, sans-serif; }
   <button id="$6">
     <span>Back</span>
   </button>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1">visits 0</span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
   globalThis.__sngl_page = { id: 2, href: "/settings.html", title: "Settings", meta: { label: "settings" } };
-  var state = { visits: 0, visible__inst0: true };
+  var state = {
+    visits: 0
+  };
   function __effect0_mount() {
     state.visits += 1;
-    __n1.textContent = "visits " + String(state.visits);
-  }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    if (globalThis.__sngl_page.id === 1) {
-      __effect0_desired.push(true);
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
-        __effect0_mount();
-      }
-    }
-    __effect0_live = __effect0_desired;
+    text1.textContent = "visits " + String(state.visits);
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
+    if (globalThis.__sngl_page.id === 1) {
+      __effect0_mount();
     }
   }
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $4.addEventListener("click", function() {
     location.assign("/");
   });
   $5.addEventListener("click", function() {
     state.visits += 1;
-    __n1.textContent = "visits " + String(state.visits);
+    text1.textContent = "visits " + String(state.visits);
     location.assign("/settings.html");
   });
   $6.addEventListener("click", function() {
     history.back();
   });
-  function __sngl_init() {
-    __n1.textContent = "visits " + String(state.visits);
-  }
-  __sngl_init();
   __effects0_settle();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:0f62b168ad1e13c9121978f03e3acfbf
+pass sha256:b8eaf4653b182bcffa9ebf72f28032b3

@@ -112,9 +112,6 @@ func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetLineStyle(style.LineCap, style.LineJoin)
 }
 
-func (m *Model) app1_closed_handler() {
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
@@ -144,7 +141,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetTitle("t")
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.vbox1 = fynelayout.NewVBox()
 	m.canvas1Ctx = snglcanvas.New(40, 40)
@@ -169,4 +165,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:bbe959ac8c94e3d0aa3e9f7b298a95a3
+pass sha256:608368ef72398cbf2a8df2f9b6f063ac

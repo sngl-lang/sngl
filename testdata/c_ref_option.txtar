@@ -152,9 +152,9 @@ import (
 type Test struct {
 }
 
-type Try__result struct {
+type TryResult struct {
 	Result bool
-	Out1   **C.tried_error
+	Err    **C.tried_error
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -202,10 +202,10 @@ func (m *Model) SetTerminalSize(w, h int) {
 
 func (m Model) reused() int {
 	var err **C.tried_error
-	__ref0 := func() Try__result {
+	__ref0 := func() TryResult {
 		__snglOut1 := (*C.tried_error)(nil)
 		__snglResult := C.tried_try(C.int(3), &__snglOut1) != 0
-		return Try__result{Result: __snglResult, Out1: func(p *C.tried_error) **C.tried_error {
+		return TryResult{Result: __snglResult, Err: func(p *C.tried_error) **C.tried_error {
 			if p == nil {
 				return nil
 			}
@@ -213,13 +213,13 @@ func (m Model) reused() int {
 			return &v
 		}(__snglOut1)}
 	}()
-	err = __ref0.Out1
+	err = __ref0.Err
 	first := __ref0.Result
 	held := err
-	__ref1 := func() Try__result {
+	__ref1 := func() TryResult {
 		__snglOut1 := (*C.tried_error)(nil)
 		__snglResult := C.tried_try(C.int(2), &__snglOut1) != 0
-		return Try__result{Result: __snglResult, Out1: func(p *C.tried_error) **C.tried_error {
+		return TryResult{Result: __snglResult, Err: func(p *C.tried_error) **C.tried_error {
 			if p == nil {
 				return nil
 			}
@@ -227,9 +227,9 @@ func (m Model) reused() int {
 			return &v
 		}(__snglOut1)}
 	}()
-	err = __ref1.Out1
+	err = __ref1.Err
 	second := __ref1.Result
-	var n int = 0
+	n := 0
 	if held != nil {
 		n = int(C.tried_error_code(*held)) * 10
 		C.tried_error_free(*held)
@@ -240,12 +240,12 @@ func (m Model) reused() int {
 	return n
 }
 
-func Tried(i int) int {
+func tried(i int) int {
 	var err **C.tried_error
-	__ref0 := func() Try__result {
+	__ref0 := func() TryResult {
 		__snglOut1 := (*C.tried_error)(nil)
 		__snglResult := C.tried_try(C.int(i), &__snglOut1) != 0
-		return Try__result{Result: __snglResult, Out1: func(p *C.tried_error) **C.tried_error {
+		return TryResult{Result: __snglResult, Err: func(p *C.tried_error) **C.tried_error {
 			if p == nil {
 				return nil
 			}
@@ -253,10 +253,10 @@ func Tried(i int) int {
 			return &v
 		}(__snglOut1)}
 	}()
-	err = __ref0.Out1
+	err = __ref0.Err
 	ok := __ref0.Result
 	if err != nil {
-		var n int = int(C.tried_error_code(*err))
+		n := int(C.tried_error_code(*err))
 		C.tried_error_free(*err)
 		return n
 	}
@@ -266,7 +266,7 @@ func Tried(i int) int {
 	return 0
 }
 
-func Found(i int) int {
+func found(i int) int {
 	var err **C.tried_error
 	err = func() **C.tried_error {
 		__snglOut1 := (*C.tried_error)(nil)
@@ -282,24 +282,9 @@ func Found(i int) int {
 	if err == nil {
 		return 0
 	}
-	var n int = int(C.tried_error_code(*err))
+	n := int(C.tried_error_code(*err))
 	C.tried_error_free(*err)
 	return n
-}
-
-func (m Model) Answers() string {
-	return m.answers
-}
-
-func (m Model) SetAnswers(v string) Model {
-	m.answers = v
-	return m
-}
-
-type setAnswersMsg struct{ value string }
-
-func SetAnswersCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setAnswersMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -311,8 +296,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setAnswersMsg:
-		m = m.SetAnswers(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -327,7 +310,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
 			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.answers = fmt.Sprint(Tried(2)) + " " + fmt.Sprint(Tried(3)) + " " + fmt.Sprint(Found(4)) + " " + fmt.Sprint(Found(5)) + " " + fmt.Sprint(m.reused())
+			m.answers = fmt.Sprint(tried(2)) + " " + fmt.Sprint(tried(3)) + " " + fmt.Sprint(found(4)) + " " + fmt.Sprint(found(5)) + " " + fmt.Sprint(m.reused())
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -404,4 +387,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:643ae922e62aa8641f5a98a769db9476
+pass sha256:4593bc0921b8023f42498d4c105173de

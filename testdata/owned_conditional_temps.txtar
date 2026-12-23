@@ -131,14 +131,14 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	opened         int
-	closed         int
-	on             bool
-	n              int
-	v__r0          int
-	problem        string
-	visible__inst0 bool
-	__focusID      int
+	opened    int
+	closed    int
+	on        bool
+	n         int
+	v__r0     int
+	problem   string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -153,7 +153,7 @@ func New() Model {
 	m.n = 3
 	m.v__r0 = 0
 	m.problem = ""
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -165,11 +165,11 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) close__r0(f File) {
-	m.closed += 1
+	m.closed++
 }
 
 func (m *Model) open(fd int) File {
-	m.opened += 1
+	m.opened++
 	return File{Fd: fd}
 }
 
@@ -187,7 +187,7 @@ func (m *Model) openAll(fd int) []File {
 func (m *Model) firstOf(fd int) int {
 	__rel0 := m.openAll(fd)
 	for _, f := range __rel0 {
-		var __ret1 int = f.Fd
+		__ret1 := f.Fd
 		m.__release_list_file(__rel0)
 		return __ret1
 	}
@@ -196,38 +196,18 @@ func (m *Model) firstOf(fd int) int {
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
-	} else if m.__focusID == 1 {
-		m.__focusID = 2
-	} else if m.__focusID == 2 {
-		m.__focusID = 3
-	} else if m.__focusID == 3 {
-		m.__focusID = 4
-	} else if m.__focusID == 4 {
-		m.__focusID = 5
-	} else if m.__focusID == 5 {
-		m.__focusID = 6
-	} else if m.__focusID == 6 {
+	if m.__focusID == 6 {
 		m.__focusID = 0
+	} else {
+		m.__focusID++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 6
-	} else if m.__focusID == 1 {
-		m.__focusID = 0
-	} else if m.__focusID == 2 {
-		m.__focusID = 1
-	} else if m.__focusID == 3 {
-		m.__focusID = 2
-	} else if m.__focusID == 4 {
-		m.__focusID = 3
-	} else if m.__focusID == 5 {
-		m.__focusID = 4
-	} else if m.__focusID == 6 {
-		m.__focusID = 5
+	} else {
+		m.__focusID--
 	}
 }
 
@@ -244,111 +224,6 @@ func (m *Model) __release_list_file(__v []File) {
 	}
 }
 
-func (m Model) Opened() int {
-	return m.opened
-}
-
-func (m Model) SetOpened(v int) Model {
-	m.opened = v
-	return m
-}
-
-type setOpenedMsg struct{ value int }
-
-func SetOpenedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setOpenedMsg{value: v} }
-}
-
-func (m Model) Closed() int {
-	return m.closed
-}
-
-func (m Model) SetClosed(v int) Model {
-	m.closed = v
-	return m
-}
-
-type setClosedMsg struct{ value int }
-
-func SetClosedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setClosedMsg{value: v} }
-}
-
-func (m Model) On() bool {
-	return m.on
-}
-
-func (m Model) SetOn(v bool) Model {
-	m.on = v
-	return m
-}
-
-type setOnMsg struct{ value bool }
-
-func SetOnCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setOnMsg{value: v} }
-}
-
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) V__r0() int {
-	return m.v__r0
-}
-
-func (m Model) SetV__r0(v int) Model {
-	m.v__r0 = v
-	return m
-}
-
-type setV__r0Msg struct{ value int }
-
-func SetV__r0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setV__r0Msg{value: v} }
-}
-
-func (m Model) Problem() string {
-	return m.problem
-}
-
-func (m Model) SetProblem(v string) Model {
-	m.problem = v
-	return m
-}
-
-type setProblemMsg struct{ value string }
-
-func SetProblemCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setProblemMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -358,20 +233,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setOpenedMsg:
-		m = m.SetOpened(msg.value)
-	case setClosedMsg:
-		m = m.SetClosed(msg.value)
-	case setOnMsg:
-		m = m.SetOn(msg.value)
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setV__r0Msg:
-		m = m.SetV__r0(msg.value)
-	case setProblemMsg:
-		m = m.SetProblem(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -384,13 +245,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
@@ -439,7 +295,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.close__r0(__rel4)
 				return __ret5
 			}() {
-				m.n -= 1
+				m.n--
 			}
 		case msg.Code == tea.KeyEnter && m.__focusID == 5:
 			m.v__r0 = m.firstOf(12)
@@ -497,7 +353,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		contentPart_0Focused := m.__focusID == 0
@@ -599,7 +455,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -624,16 +479,16 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
+internal class MainScreenState {
     var opened by mutableStateOf(0)
     var closed by mutableStateOf(0)
     var on by mutableStateOf(true)
     var n by mutableStateOf(3)
     var v by mutableStateOf(0)
     var problem by mutableStateOf("")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun close(f: File) {
         closed += 1
     }
@@ -642,34 +497,34 @@ class MainScreenState {
         return File(fd = fd)
     }
     fun opener(fd: Int): File {
-        if ((fd == 0)) {
-        	throw SnglRaise(ErrorEvent("empty", ""))
+        if (fd == 0) {
+            throw SnglRaise(ErrorEvent("empty", ""))
         }
         return open(fd)
     }
-    fun openAll(fd: Int): List<File> = listOf((open(fd)).copy(), (open((fd + 1))).copy())
+    fun openAll(fd: Int): List<File> = listOf(open(fd), open(fd + 1))
     fun firstOf(fd: Int): Int {
-        var __rel0 = openAll(fd)
+        val __rel0 = openAll(fd)
         for (f in __rel0) {
-        	var __ret1 = f.fd
-        	__release_list_file(__rel0)
-        	return __ret1
+            val __ret1 = f.fd
+            __release_list_file(__rel0)
+            return __ret1
         }
         __release_list_file(__rel0)
         return 0
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
     fun __release_list_file(__v: List<File>) {
         for (__x in __v.reversed()) {
-        	close(__x)
+            close(__x)
         }
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -689,8 +544,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -701,33 +556,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -740,91 +593,91 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             Button(onClick = {
                 var __arm0: Int
                 if (state.on) {
-                	var __rel0 = state.open(1)
-                	__arm0 = (__rel0.fd * 10)
-                	state.close(__rel0)
+                    val __rel0 = state.open(1)
+                    __arm0 = __rel0.fd * 10
+                    state.close(__rel0)
                 } else {
-                	__arm0 = 0
+                    __arm0 = 0
                 }
                 state.v = __arm0
-            }, modifier = Modifier.testTag("arm").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = state.v.toString(), modifier = Modifier)
+            }, modifier = Modifier.testTag("arm").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = state.v.toString())
             }
             Button(onClick = {
                 var __arm1: Int
                 when (state.n) {
-                	3 -> {
-                		var __rel1 = state.open(state.n)
-                		__arm1 = (__rel1.fd * 10)
-                		state.close(__rel1)
-                	}
-                	else -> {
-                		__arm1 = 0
-                	}
+                    3 -> {
+                        val __rel1 = state.open(state.n)
+                        __arm1 = __rel1.fd * 10
+                        state.close(__rel1)
+                    }
+                    else -> {
+                        __arm1 = 0
+                    }
                 }
                 state.v = __arm1
-            }, modifier = Modifier.testTag("match").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = state.v.toString(), modifier = Modifier)
+            }, modifier = Modifier.testTag("match").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = state.v.toString())
             }
             Button(onClick = {
                 var __arm2 = state.on
                 if (__arm2) {
-                	var __rel2 = state.open(4)
-                	__arm2 = ((__rel2.fd * 10) == 40)
-                	state.close(__rel2)
+                    val __rel2 = state.open(4)
+                    __arm2 = __rel2.fd * 10 == 40
+                    state.close(__rel2)
                 }
                 state.on = __arm2
-            }, modifier = Modifier.testTag("and").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = state.v.toString(), modifier = Modifier)
+            }, modifier = Modifier.testTag("and").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = state.v.toString())
             }
             Button(onClick = {
                 var __arm3 = state.on
                 if (!__arm3) {
-                	var __rel3 = state.open(6)
-                	__arm3 = ((__rel3.fd * 10) == 60)
-                	state.close(__rel3)
+                    val __rel3 = state.open(6)
+                    __arm3 = __rel3.fd * 10 == 60
+                    state.close(__rel3)
                 }
                 state.on = __arm3
-            }, modifier = Modifier.testTag("or").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = state.v.toString(), modifier = Modifier)
+            }, modifier = Modifier.testTag("or").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = state.v.toString())
             }
             Button(onClick = {
                 while ((fn@{  ->
-    var __rel4 = state.open(state.n)
-    var __ret5 = ((__rel4.fd * 10) > 0)
-    state.close(__rel4)
-    return@fn __ret5
-})()) {
-                	state.n -= 1
+                    val __rel4 = state.open(state.n)
+                    val __ret5 = __rel4.fd * 10 > 0
+                    state.close(__rel4)
+                    return@fn __ret5
+                })()) {
+                    state.n -= 1
                 }
-            }, modifier = Modifier.testTag("head").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = state.v.toString(), modifier = Modifier)
+            }, modifier = Modifier.testTag("head").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = state.v.toString())
             }
             Button(onClick = {
                 state.v = state.firstOf(12)
-            }, modifier = Modifier.testTag("walk").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = state.v.toString(), modifier = Modifier)
+            }, modifier = Modifier.testTag("walk").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = state.v.toString())
             }
             Button(onClick = {
                 try {
-                	var __rel6 = state.open(9)
-                	var __rel7: File
-                	try {
-                		__rel7 = state.opener(0)
-                	} catch (__e: SnglRaise) {
-                		val __relErr = __e.event
-                		state.close(__rel6)
-                		throw SnglRaise(ErrorEvent(__relErr.message, __relErr.kind))
-                	}
-                	state.v = ((__rel6.fd * 10) + (__rel7.fd * 10))
-                	state.close(__rel7)
-                	state.close(__rel6)
+                    val __rel6 = state.open(9)
+                    var __rel7: File
+                    try {
+                        __rel7 = state.opener(0)
+                    } catch (__e: SnglRaise) {
+                        val __relErr = __e.event
+                        state.close(__rel6)
+                        throw SnglRaise(ErrorEvent(__relErr.message, __relErr.kind))
+                    }
+                    state.v = __rel6.fd * 10 + __rel7.fd * 10
+                    state.close(__rel7)
+                    state.close(__rel6)
                 } catch (__e: SnglRaise) {
-                	val e = __e.event
-                	state.problem = e.message
+                    val e = __e.event
+                    state.problem = e.message
                 }
-            }, modifier = Modifier.testTag("later").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = state.problem, modifier = Modifier)
+            }, modifier = Modifier.testTag("later").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = state.problem)
             }
         }
     }
@@ -834,6 +687,6 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/go/bubbletea --
-pass sha256:2ff3e771d04e66609b793e31dd52be90
+pass sha256:4259f861a38bdfcaabbc98106f80e5c7
 -- run/kotlin/android --
-pass sha256:a0d5405a66a060f250c0090f5e1bf121
+pass sha256:f22cc0b565559513246c4bb4985ef526

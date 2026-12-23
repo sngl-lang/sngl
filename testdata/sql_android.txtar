@@ -64,7 +64,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -183,8 +182,6 @@ internal class MainScreenState {
     var title by mutableStateOf("-")
     var found by mutableStateOf<List<FindRow>?>(null)
     var visible by mutableStateOf(true)
-    var pending by mutableStateOf(false)
-    var failure by mutableStateOf<Failure?>(null)
     var attempt by mutableStateOf(0)
     var refreshes by mutableStateOf(0)
     var asked by mutableStateOf(-1)
@@ -237,12 +234,10 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
@@ -273,30 +268,18 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                     SnglCodec.start {
                         state.attempt += 1
                         val mine = state.attempt
-                        if (k.n == state.asked) {
-                            val __held_failure: Failure? = null
-                            state.failure = __held_failure
-                        }
                         state.asked = k.n
-                        state.pending = true
                         state.life = Lifetime(_id = SnglCodec.begin())
                         val r: SnglResultListFindRow = findCall(k.key, state.life)
                         if (mine != state.attempt || k.key != "%a%" || k.n != state.refreshes) {
                             return@start
                         }
-                        state.pending = false
                         when {
                             r is SnglResultListFindRow.Ok -> {
                                 val got = r.value
-                                val __held_value2: List<FindRow>? = got
-                                state.found = __held_value2
-                                val __held_failure1: Failure? = null
-                                state.failure = __held_failure1
+                                state.found = got
                             }
                             else -> {
-                                val got = (r as SnglResultListFindRow.Failed).value
-                                val __held_failure3: Failure? = got
-                                state.failure = __held_failure3
                             }
                         }
                     }
@@ -356,7 +339,6 @@ suspend fun addCall(title: String, pages: Long?, life: Lifetime): SnglResultInt6
             return SnglResultInt64.Ok(r.lastId)
         }
     }
-    return SnglResultInt64.Ok(0L)
 }
 
 suspend fun _exec(s: Statement, life: Lifetime): SnglResultExecuted = _execThrough(null, s, life)
@@ -383,7 +365,6 @@ suspend fun countCall(life: Lifetime): SnglResultOptionInt64 {
             return SnglResultOptionInt64.Ok(r.count)
         }
     }
-    return SnglResultOptionInt64.Ok(null)
 }
 
 fun _one(rows: SnglResultListCountRow): SnglResultOptionCountRow {
@@ -400,7 +381,6 @@ fun _one(rows: SnglResultListCountRow): SnglResultOptionCountRow {
             return SnglResultOptionCountRow.Ok(got[0])
         }
     }
-    return SnglResultOptionCountRow.Ok(null)
 }
 
 fun _rowsCountRow(r: SnglResultString): SnglResultListCountRow {
@@ -414,7 +394,6 @@ fun _rowsCountRow(r: SnglResultString): SnglResultListCountRow {
             return run { val __r = SnglCodec.decode(got, SnglCodec.list(SnglCodecs.countRow)); if (__r.error != null) SnglResultListCountRow.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResultListCountRow.Ok(__r.value) }
         }
     }
-    return SnglResultListCountRow.Ok(listOf<CountRow>())
 }
 
 fun _rowsFindRow(r: SnglResultString): SnglResultListFindRow {
@@ -428,7 +407,6 @@ fun _rowsFindRow(r: SnglResultString): SnglResultListFindRow {
             return run { val __r = SnglCodec.decode(got, SnglCodec.list(SnglCodecs.findRow)); if (__r.error != null) SnglResultListFindRow.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResultListFindRow.Ok(__r.value) }
         }
     }
-    return SnglResultListFindRow.Ok(listOf<FindRow>())
 }
 
 suspend fun _query(s: Statement, life: Lifetime): SnglResultString = _queryThrough(null, s, life)
@@ -1167,4 +1145,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:ce5f7aca1c339324a3c963f1fac616aa
+pass sha256:c0722e2c9f3d6fda111e1482f8b70856

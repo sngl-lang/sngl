@@ -116,9 +116,9 @@ import (
 type Test struct {
 }
 
-type Split__result struct {
-	Out2 int
-	Out3 int
+type SplitResult struct {
+	Tens int
+	Ones int
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -180,81 +180,6 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) Said() string {
-	return m.said
-}
-
-func (m Model) SetSaid(v string) Model {
-	m.said = v
-	return m
-}
-
-type setSaidMsg struct{ value string }
-
-func SetSaidCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSaidMsg{value: v} }
-}
-
-func (m Model) Coded() int {
-	return m.coded
-}
-
-func (m Model) SetCoded(v int) Model {
-	m.coded = v
-	return m
-}
-
-type setCodedMsg struct{ value int }
-
-func SetCodedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCodedMsg{value: v} }
-}
-
-func (m Model) Doubled() int {
-	return m.doubled
-}
-
-func (m Model) SetDoubled(v int) Model {
-	m.doubled = v
-	return m
-}
-
-type setDoubledMsg struct{ value int }
-
-func SetDoubledCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setDoubledMsg{value: v} }
-}
-
-func (m Model) Tens() int {
-	return m.tens
-}
-
-func (m Model) SetTens(v int) Model {
-	m.tens = v
-	return m
-}
-
-type setTensMsg struct{ value int }
-
-func SetTensCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setTensMsg{value: v} }
-}
-
-func (m Model) Ones() int {
-	return m.ones
-}
-
-func (m Model) SetOnes(v int) Model {
-	m.ones = v
-	return m
-}
-
-type setOnesMsg struct{ value int }
-
-func SetOnesCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setOnesMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -264,16 +189,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSaidMsg:
-		m = m.SetSaid(msg.value)
-	case setCodedMsg:
-		m = m.SetCoded(msg.value)
-	case setDoubledMsg:
-		m = m.SetDoubled(msg.value)
-	case setTensMsg:
-		m = m.SetTens(msg.value)
-	case setOnesMsg:
-		m = m.SetOnes(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -292,14 +207,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.said = C.GoString(C.snglF_message(t__l0))
 			m.coded = int(C.snglF_code(t__l0))
 			m.doubled = int(C.snglF_twice(t__l0, C.int(21)))
-			__ref0 := func() Split__result {
+			__ref0 := func() SplitResult {
 				__snglOut2 := C.int(m.tens)
 				__snglOut3 := C.int(m.ones)
 				C.snglF_split(t__l0, C.int(42), &__snglOut2, &__snglOut3)
-				return Split__result{Out2: int(__snglOut2), Out3: int(__snglOut3)}
+				return SplitResult{Tens: int(__snglOut2), Ones: int(__snglOut3)}
 			}()
-			m.tens = __ref0.Out2
-			m.ones = __ref0.Out3
+			m.tens = __ref0.Tens
+			m.ones = __ref0.Ones
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -403,4 +318,4 @@ static inline void snglF_split(thing * a0, int a1, int * a2, int * a3) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:76e6b3e9218ffe33951fd8e504fbae8d
+pass sha256:7f2fc4008106ff1888548e2e4420d42b

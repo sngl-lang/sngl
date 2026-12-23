@@ -83,25 +83,25 @@ body { font-family: system-ui, sans-serif; }
 <div class="sngl-scroll sngl-scroll-vertical">
   <div style="gap:12px;display:flex;flex-direction:column">
     <h1 style="margin:0px;font-size:32px;font-weight:bold;white-space:pre-wrap" id="guide"><span>Guide</span></h1>
-    <p style="margin:0px;white-space:pre-wrap"><span>A paragraph with </span><strong><span>bold</span></strong><span>, </span><em><span>italic</span></em><span> and </span><s><span>struck</span></s><span> words, a soft break, </span><code><span>code</span></code><span>, and a </span><a href="https://example.com"><span>link</span></a><span>.</span></p>
+    <p class="style1"><span>A paragraph with </span><strong><span>bold</span></strong><span>, </span><em><span>italic</span></em><span> and </span><s><span>struck</span></s><span> words, a soft break, </span><code><span>code</span></code><span>, and a </span><a href="https://example.com"><span>link</span></a><span>.</span></p>
     <blockquote style="margin:0px;padding-left:12px;font-style:italic;white-space:pre-wrap;border-left:3px solid #CCCCCC"><span>Quoted.</span></blockquote>
     <ul style="padding-left:2em;gap:4px;display:flex;flex-direction:column">
       <li>
-        <p style="margin:0px;white-space:pre-wrap"><span>one</span></p>
+        <p class="style1"><span>one</span></p>
       </li>
       <li style="gap:8px;display:flex;flex-direction:row;align-items:baseline">
         <input checked disabled type="checkbox"/>
         <div style="display:flex;flex-direction:column">
-          <p style="margin:0px;white-space:pre-wrap"><span>done</span></p>
+          <p class="style1"><span>done</span></p>
         </div>
       </li>
     </ul>
     <ol style="padding-left:2em;gap:4px;display:flex;flex-direction:column" start="1">
       <li>
-        <p style="margin:0px;white-space:pre-wrap"><span>first</span></p>
+        <p class="style1"><span>first</span></p>
       </li>
       <li>
-        <p style="margin:0px;white-space:pre-wrap"><span>second</span></p>
+        <p class="style1"><span>second</span></p>
       </li>
     </ol>
     <pre class="sngl-code" style="margin:0px;white-space:pre-wrap"><code><span class="sngl-tok-keyword"><span>func</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-variable"><span>twice</span></span><span class="sngl-tok-punctuation"><span>(</span></span><span class="sngl-tok-variable"><span>n</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-type"><span>int</span></span><span class="sngl-tok-punctuation"><span>)</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-type"><span>int</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-punctuation"><span>{</span></span><span class="sngl-tok-plain"><span>&#10;    </span></span><span class="sngl-tok-variable"><span>return</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-variable"><span>n</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-operator"><span>*</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-number"><span>2</span></span><span class="sngl-tok-plain"><span>&#10;</span></span><span class="sngl-tok-punctuation"><span>}</span></span></code></pre>
@@ -124,14 +124,12 @@ body { font-family: system-ui, sans-serif; }
           </tr>
         </tbody>
       </table>
-      <sngl-reach-end>
-      </sngl-reach-end>
+      <sngl-reach-end></sngl-reach-end>
     </div>
     <hr/>
-    <p style="margin:0px;white-space:pre-wrap"><span class="sngl-image sngl-image-contain" style="display:inline-block" aria-label="a duck" role="img"><img alt="" src="duck.png"/></span></p>
+    <p class="style1"><span class="sngl-image sngl-image-contain" style="display:inline-block" aria-label="a duck" role="img"><img alt="" src="duck.png"/></span></p>
   </div>
-  <sngl-reach-end>
-  </sngl-reach-end>
+  <sngl-reach-end></sngl-reach-end>
 </div>
 <style>
 :where(.sngl-code) { padding:12px;color:#1f2328;background-color:#f5f5f5;border-radius:4px }
@@ -149,14 +147,14 @@ body { font-family: system-ui, sans-serif; }
 .sngl-image-scaleDown img { object-fit: scale-down; }
 .sngl-scroll-vertical { overflow-x: hidden; overflow-y: auto; }
 .sngl-scroll-horizontal { overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; }
-.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > [data-sngl-slot] > *, .sngl-scroll-horizontal > [data-sngl-inst] > * { flex: none; }
+.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > :where([data-sngl-slot], [data-sngl-inst]) > * { flex: none; }
 .sngl-scroll-both { overflow: auto; }
+.style1 { margin:0px; white-space:pre-wrap; }
 </style>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
     connectedCallback() {
       const box = this.parentElement;
@@ -206,4 +204,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:9e6b01d75be7de6852ebb2cc3dc94ff2
+pass sha256:899b1b1e1f0b74449020bab8f1d4c057

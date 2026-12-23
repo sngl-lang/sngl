@@ -10,8 +10,7 @@ body { font-family: system-ui, sans-serif; }
 
 <div style="display:flex;flex-direction:column">
   <input data-sngl-id="__n1" placeholder="Type here" type="text"/>
-  <span data-sngl-id="__n2">
-  </span>
+  <span data-sngl-id="__n2">Hello, !</span>
   <button id="$1">
     <span>Clear</span>
   </button>
@@ -20,7 +19,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { name: "", visible__inst0: true };
+  var state = {
+    name: ""
+  };
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -63,7 +64,6 @@ body { font-family: system-ui, sans-serif; }
   });
   function __sngl_init() {
     __n1.value = state.name;
-    __n2.textContent = "Hello, " + state.name + "!";
   }
   __sngl_init();
 })();

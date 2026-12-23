@@ -500,8 +500,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$3" data-sngl-id="clear">
   <span>clear</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -521,7 +520,11 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { limit: null, name: null, log: [] };
+  var state = {
+    limit: null,
+    name: null,
+    log: []
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("name" in __snglPre)) state.name = "a";
@@ -599,14 +602,12 @@ window.__sngl_boot = () => {
     state.name = "a";
     __effects0_settle();
   });
-  $1.addEventListener("click", function() {
-    state.limit = 2;
-    __effects0_settle();
-  });
-  $2.addEventListener("click", function() {
-    state.limit = 2;
-    __effects0_settle();
-  });
+  for (const $el of [$1, $2]) {
+    $el.addEventListener("click", function() {
+      state.limit = 2;
+      __effects0_settle();
+    });
+  }
   $3.addEventListener("click", function() {
     state.name = null;
     __effects0_settle();
@@ -626,4 +627,4 @@ pass sha256:355c4cb16e93f7acfd7b811ec739ae38
 -- run/kotlin/android --
 pass sha256:0104cd6bf9d1f70bb04b1af052104674
 -- run/none/html --
-pass sha256:014bf2412225de9fe3c56ec8a3ee7247
+pass sha256:a990fa6b114f8ab6c886bb99795c3691

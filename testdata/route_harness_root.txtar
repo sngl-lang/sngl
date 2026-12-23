@@ -69,8 +69,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0" data-sngl-id="add">
   <span>add</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -90,7 +89,9 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { n: 0 };
+  var state = {
+    n: 0
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.addClick = () => $0.click();
@@ -127,4 +128,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:28b3ce6bcac205bea8eab51cfcb3bc38
+pass sha256:ddb7068504eaef296be39d652ac6ae9a

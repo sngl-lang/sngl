@@ -38,10 +38,8 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:359c709c9fb3053954edd4908a846563
+pass sha256:6f7c9ef37e7929f8b578632cad31e208

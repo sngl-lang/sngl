@@ -71,11 +71,34 @@ dialog { margin: auto; padding: 1em; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { tabs__current: null, tabs__history: [], visible__inst0: true, visible__inst1: false };
+  var state = {
+    tabs__current: null,
+    tabs__history: [],
+    visible__inst1: false
+  };
   state.tabs__current = { id: 0, href: "/", title: "General", meta: {} };
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -85,60 +108,32 @@ dialog { margin: auto; padding: 1em; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
           if (state.tabs__current.id === 0) {
-            let __n0 = document.createElement("span");
-            __n0.textContent = "general";
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n0) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n0, __place0_i_ref0);
-            }
-            __slot0.push(__n0);
+            let text1 = document.createElement("span");
+            text1.textContent = "general";
+            __slot0.push(text1);
           } else if (state.tabs__current.id === 1) {
-            let __n1 = document.createElement("span");
-            __n1.textContent = "advanced";
-            let __place0_i_ref1 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref1 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref1 === __n1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n1, __place0_i_ref1);
-            }
-            __slot0.push(__n1);
-            let __n2 = document.createElement("button");
-            __n2.disabled = false;
-            __n2.addEventListener("click", () => {
+            let text2 = document.createElement("span");
+            text2.textContent = "advanced";
+            __slot0.push(text2);
+            let link1 = document.createElement("button");
+            link1.disabled = false;
+            link1.addEventListener("click", () => {
               state.tabs__history.push({ page: state.tabs__current });
               state.tabs__current = { id: 0, href: "/", title: "General", meta: {} };
               __renderSlot0(__slotAnchor_0);
             });
-            __n2.addEventListener("contextmenu", () => {
+            link1.addEventListener("contextmenu", () => {
             });
-            let __n3 = document.createElement("span");
-            __n3.textContent = "General";
-            __n2.appendChild(__n3);
-            let __place0_i_ref2 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref2 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref2 === __n2) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n2, __place0_i_ref2);
-            }
-            __slot0.push(__n2);
-            let __n4 = document.createElement("button");
-            __n4.disabled = false;
-            __n4.addEventListener("click", () => {
+            let span1 = document.createElement("span");
+            span1.textContent = "General";
+            link1.appendChild(span1);
+            __slot0.push(link1);
+            let button1 = document.createElement("button");
+            button1.disabled = false;
+            button1.addEventListener("click", () => {
               if (state.tabs__history.length > 0) {
                 state.tabs__current = state.tabs__history[state.tabs__history.length - 1].page;
                 __renderSlot0(__slotAnchor_0);
@@ -147,27 +142,14 @@ dialog { margin: auto; padding: 1em; }
                 })(state.tabs__history, state.tabs__history.length - 1);
               }
             });
-            __n4.addEventListener("contextmenu", () => {
+            button1.addEventListener("contextmenu", () => {
             });
-            let __n5 = document.createElement("span");
-            __n5.textContent = "Back";
-            __n4.appendChild(__n5);
-            let __place0_i_ref3 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref3 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref3 === __n4) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n4, __place0_i_ref3);
-            }
-            __slot0.push(__n4);
+            let span2 = document.createElement("span");
+            span2.textContent = "Back";
+            button1.appendChild(span2);
+            __slot0.push(button1);
           }
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -201,4 +183,4 @@ dialog { margin: auto; padding: 1em; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:5ad44af0c562a019d09969982d787216
+pass sha256:f53e3200873f2f2a08c69a75afe2cade

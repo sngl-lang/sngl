@@ -132,11 +132,6 @@ func _main(build func()) int {
 	return _appRun(build)
 }
 
-func _gbool(v bool) cgo.CGboolean {
-	__lt0 := 1
-	return cgo.CGboolean(__lt0)
-}
-
 func setEntryText(e cgo.Widget, text string) {
 	if cgo.GtkEditableGetText(cgo.Editable(unsafe.Pointer(e))) == text {
 		return
@@ -978,7 +973,7 @@ func search__new() *SearchInst {
 	_applyLook(__self.Vbox2, Look{Spaced: true, Spacing: 6})
 	__self.Box = cgo.GtkEntryNew()
 	setEntryText(__self.Box, __self.Search)
-	cgo.GtkWidgetSetCanFocus(__self.Box, _gbool(true))
+	cgo.GtkWidgetSetCanFocus(__self.Box, cgo.CGboolean(1))
 	_applyLook(__self.Box, Look{})
 	_rtSignalConnect(__self.Box, "changed", func() {
 		func(e cgo.Widget) {
@@ -1084,4 +1079,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:99989366d5c32108ed081b9aee1d1605
+pass sha256:64020530ac75af541f05ddc4314290e5

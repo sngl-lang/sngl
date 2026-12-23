@@ -46,7 +46,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +72,12 @@ data class Failure(
     var message: String = "",
     var code: String = ""
 )
+
+class Empty {
+    override fun equals(other: Any?) = other is Empty
+    override fun hashCode() = 0
+    override fun toString() = "Empty()"
+}
 
 enum class SnglMethod(private val sngl: String) {
     GET("get"),
@@ -157,12 +162,10 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
@@ -220,7 +223,6 @@ suspend fun load(): SnglResultString {
             return SnglResultString.Failed(r.copy())
         }
     }
-    return SnglResultString.Ok("")
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -679,4 +681,4 @@ fun snglResponse(r: SnglCodec.Response): SnglResultResponse = when {
     else -> SnglResultResponse.Failed(Failure(message = r.message))
 }
 -- run/kotlin/android --
-pass sha256:d73a764a88aa31237d4f3373aeee226b
+pass sha256:5ebd73920d15ebaaaa22f47dc8b06a1c

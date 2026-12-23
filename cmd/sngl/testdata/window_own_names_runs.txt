@@ -53,7 +53,7 @@ ui.app {
     page()
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:e6491d01898b58fc0479b1723154d122
+sha256:6e40529dbb549bf114c5e5e45f4420cb
 {
   "results": [
     {

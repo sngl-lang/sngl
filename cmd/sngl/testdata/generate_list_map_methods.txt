@@ -73,7 +73,7 @@ app {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:8594ce2bc1edb0b7331ce4cc1b6c41b9
+sha256:bfdc9ed6301b5c92f3afb798b60d037d
 {
   "stdout": "lm"
 }

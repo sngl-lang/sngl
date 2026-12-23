@@ -55,12 +55,12 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.runtime.key
 import androidx.compose.material3.Tab
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.key
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.activity.enableEdgeToEdge
@@ -73,11 +73,6 @@ data class TabRecord(
 )
 
 data class IdElem(
-    var id: String = "",
-    var elem: TabRecord = TabRecord()
-)
-
-data class IdElem2(
     var id: String = "",
     var elem: Int = 0
 )
@@ -162,30 +157,26 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
         SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = state.idx, disabled = listOf(TabRecord(label = "One")).map({ t: TabRecord -> t.disabled }), ids = listOf(TabRecord(label = "One")).map({ t: TabRecord -> t.__id }), bottom = false, onSelect = { chosen ->
             state.idx = chosen
         }, tab = { k, showing ->
-            for ((i, t) in listOf(IdElem(id = "0", elem = TabRecord(label = "One"))).withIndex()) {
-                key(t.id) {
-                    if (i == k) {
-                        Tab(selected = showing, enabled = !t.elem.disabled, onClick = {
-                            state.idx = k
-                        }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant, text = {
-                            Text(text = t.elem.label)
-                        })
-                    }
+            for ((i, t) in listOf(TabRecord(label = "One")).withIndex()) {
+                if (i == k) {
+                    Tab(selected = showing, enabled = !t.disabled, onClick = {
+                        state.idx = k
+                    }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant, text = {
+                        Text(text = t.label)
+                    })
                 }
             }
         }, page = { p ->
             Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
-                for ((k, t) in listOf(IdElem(id = "0", elem = TabRecord(label = "One"))).withIndex()) {
-                    key(t.id) {
-                        if (k == p) {
-                            if (t.elem.__id == 0) {
-                                for ((i, n) in __identified1(state.ticks).withIndex()) {
-                                    key(n.id) {
-                                        __timer_state0(interval = 20L, enabled = true, onTick = {
-                                            state.ticks[i] = state.ticks[i] + 1
-                                        })
-                                        Text(text = n.elem.toString())
-                                    }
+                for ((k, t) in listOf(TabRecord(label = "One")).withIndex()) {
+                    if (k == p) {
+                        if (t.__id == 0) {
+                            for ((i, n) in __identified0(state.ticks).withIndex()) {
+                                key(n.id) {
+                                    __timer_state0(interval = 20L, enabled = true, onTick = {
+                                        state.ticks[i] = state.ticks[i] + 1
+                                    })
+                                    Text(text = n.elem.toString())
                                 }
                             }
                         }
@@ -209,9 +200,9 @@ fun __timer_state0(interval: Long, enabled: Boolean, onTick: (() -> Unit)? = nul
     }
 }
 
-fun __identified1(__xs: List<Int>): List<IdElem2> {
+fun __identified0(__xs: List<Int>): List<IdElem> {
     val __seen = mutableMapOf<String, Int>()
-    val __out = mutableListOf<IdElem2>()
+    val __out = mutableListOf<IdElem>()
     for (__x in __xs) {
         var __id = __x.toString().replace("#", "##")
         val __n = __seen.getOrDefault(__id, 0)
@@ -219,7 +210,7 @@ fun __identified1(__xs: List<Int>): List<IdElem2> {
         if (__n > 0) {
             __id = __id + "#" + __n.toString()
         }
-        __out.add(IdElem2(id = __id, elem = __x))
+        __out.add(IdElem(id = __id, elem = __x))
     }
     return __out
 }
@@ -551,4 +542,4 @@ fun SnglTabs(
     }
 }
 -- run/kotlin/android --
-pass sha256:8e74f4720f0d75f92a1f7ea43e06df41
+pass sha256:bffba906a4b6ff3fd164807ebe6e034d

@@ -126,7 +126,7 @@ func testATimerBesideAConditionalTabTicks(t test.Test, c panes) {
     t.assert(c.n > was)
 }
 -- testrun/android/kotlin/app.sngl/panes/1 --
-sha256:eab86c8978b92a2910dd25168d27c99f
+sha256:696da367023d21630ddf84f8c3828860
 {
   "results": [
     {
@@ -156,7 +156,7 @@ sha256:eab86c8978b92a2910dd25168d27c99f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panes/1 --
-sha256:fbccc980d20ac5231f3d698fe0d82f92
+sha256:9093bc56aed81f5df1506816ec8af3aa
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:fbccc980d20ac5231f3d698fe0d82f92
   ]
 }
 -- testrun/fyne/go/app.sngl/panes/1 --
-sha256:85c4e75235685e9d571e8ea8e9d4b5b8
+sha256:3be314bf16ec625d16aecd31597210d3
 {
   "results": [
     {
@@ -216,7 +216,7 @@ sha256:85c4e75235685e9d571e8ea8e9d4b5b8
   ]
 }
 -- testrun/gtk4/go/app.sngl/panes/1 --
-sha256:90b8f3ceebe40cef1b0c5f932650c23a
+sha256:9c9293cd2d4875d58a7ab8876a17ffa6
 {
   "results": [
     {
@@ -246,7 +246,7 @@ sha256:90b8f3ceebe40cef1b0c5f932650c23a
   ]
 }
 -- testrun/html/none/app.sngl/panes/1 --
-sha256:1096efb553efc65ae97c3b8798f8c6df
+sha256:33134c7712715975af9c1fb5ea39fdc1
 {
   "results": [
     {

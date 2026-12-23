@@ -315,13 +315,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { caught: "", visible: true };
+  var state = {
+    caught: ""
+  };
   function risky(n) {
     if (n > 1) {
       throw Object.assign(new Error("too big"), { kind: "range" });
@@ -344,11 +345,6 @@ body { font-family: system-ui, sans-serif; }
   function __effects0_settle() {
     __effect0_mount();
   }
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
-  function __sngl_init() {
-    text1.textContent = state.caught;
-  }
-  __sngl_init();
   __effects0_settle();
 })();
 </script>
@@ -515,13 +511,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { caught: "", visible: true };
+  var state = {
+    caught: ""
+  };
   function risky(n) {
     if (n > 1) {
       throw Object.assign(new Error("too big"), { kind: "range" });
@@ -544,11 +541,6 @@ body { font-family: system-ui, sans-serif; }
   function __effects0_settle() {
     __effect0_mount();
   }
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
-  function __sngl_init() {
-    text1.textContent = state.caught;
-  }
-  __sngl_init();
   __effects0_settle();
 })();
 </script>
@@ -558,8 +550,8 @@ pass sha256:c105f8cd2823e59e6ac8bc0c7a5bd76f
 -- run/go/fyne --
 pass sha256:786eb60e7d93d16c08c6196da68d5488
 -- run/go/html --
-pass sha256:2cc469e9c48f174a31b25a598c197658
+pass sha256:24bb7a28bef6d3a552e24a3aaf4626a0
 -- run/kotlin/android --
 pass sha256:3b436c9232c78f799097cc40800f01d3
 -- run/none/html --
-pass sha256:c209cb1a14160ca096b886f81ddb35bc
+pass sha256:a4ddd52c36fa5b926f7f6603c840542f

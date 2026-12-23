@@ -45,25 +45,16 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-type Choice__record__string struct {
+type ChoiceRecord struct {
 	Label string
 	Value string
 }
 
-type __anon_id_elem_cdfd47 struct {
-	Id   string
-	Elem int
-}
-
 // Model holds the state for this SNGL UI.
 type Model struct {
-	pick           string
-	visible        bool
-	__slot0        []fyne.CanvasObject
-	__slot0_at     fyne.CanvasObject
-	__inst0_live   map[string]*AppContainerInstance
-	__rendering0   bool
-	__renderAgain0 bool
+	pick         string
+	visible      bool
+	__inst0_live []*AppContainerInstance
 
 	app1    *fynelayout.Toplevel
 	__built bool
@@ -74,15 +65,11 @@ func New() *Model {
 	m := &Model{}
 	m.pick = "a"
 	m.visible = true
-	m.__slot0 = nil
-	m.__slot0_at = nil
-	m.__inst0_live = map[string]*AppContainerInstance{}
-	m.__rendering0 = false
-	m.__renderAgain0 = false
+	m.__inst0_live = []*AppContainerInstance{}
 	return m
 }
 
-func choiceLabel__string(options []Choice__record__string, value string) string {
+func choiceLabel(options []ChoiceRecord, value string) string {
 	for _, o := range options {
 		if o.Value == value {
 			return o.Label
@@ -91,7 +78,7 @@ func choiceLabel__string(options []Choice__record__string, value string) string 
 	return ""
 }
 
-func choiceLabeled__string(options []Choice__record__string, label string) int {
+func choiceLabeled(options []ChoiceRecord, label string) int {
 	for i, o := range options {
 		if o.Label == label {
 			return i
@@ -101,80 +88,30 @@ func choiceLabeled__string(options []Choice__record__string, label string) int {
 }
 
 func (m *Model) __renderSlot0(__parent *fyne.Container) {
-	if m.__rendering0 {
-		m.__renderAgain0 = true
-	} else {
-		m.__rendering0 = true
-		m.__renderAgain0 = true
-		func() {
-			defer func() {
-				m.__rendering0 = false
-			}()
-			for m.__renderAgain0 {
-				m.__renderAgain0 = false
-				for _, __entry := range m.__slot0 {
-					fynelayout.Remove(__parent, __entry)
+	__inst0_next := []*AppContainerInstance{}
+	for range []int{1} {
+		node1 := newAppContainerInstance(m, m.pick, func(v string) {
+			at := choiceLabeled([]ChoiceRecord{{Label: "a", Value: "a"}}, v)
+			if at >= 0 && ([]ChoiceRecord{{Label: "a", Value: "a"}}[at].Value != m.pick) {
+				m.pick = []ChoiceRecord{{Label: "a", Value: "a"}}[at].Value
+				for _, __inst0_live_uv := range m.__inst0_live {
+					__inst0_live_uv.SetPick(m.pick)
 				}
-				m.__slot0 = nil
-				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				__inst0_next := map[string]*AppContainerInstance{}
-				__inst0_seen := map[string]int{}
-				for _, i := range []__anon_id_elem_cdfd47{{Id: "1", Elem: 1}} {
-					var node1 *AppContainerInstance
-					__key1 := fmt.Sprint(i.Id)
-					var __key1_n int = __inst0_seen[__key1]
-					__inst0_seen[__key1] = __key1_n + 1
-					if __key1_n > 0 {
-						__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
-					}
-					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-						node1 = m.__inst0_live[__key1]
-						node1.SetWidgetChange(func(v string) {
-							var at int = choiceLabeled__string([]Choice__record__string{{Label: "a", Value: "a"}}, v)
-							if at >= 0 && ([]Choice__record__string{{Label: "a", Value: "a"}}[at].Value != m.pick) {
-								m.pick = []Choice__record__string{{Label: "a", Value: "a"}}[at].Value
-								for _, __inst0_live_uv := range m.__inst0_live {
-									__inst0_live_uv.SetPick(m.pick)
-								}
-							}
-						})
-						node1.SetPick(m.pick)
-					} else {
-						node1__made := newAppContainerInstance(m, m.pick, func(v string) {
-							var at int = choiceLabeled__string([]Choice__record__string{{Label: "a", Value: "a"}}, v)
-							if at >= 0 && ([]Choice__record__string{{Label: "a", Value: "a"}}[at].Value != m.pick) {
-								m.pick = []Choice__record__string{{Label: "a", Value: "a"}}[at].Value
-								for _, __inst0_live_uv := range m.__inst0_live {
-									__inst0_live_uv.SetPick(m.pick)
-								}
-							}
-						})
-						node1 = node1__made
-					}
-					__inst0_next[__key1] = node1
-					node1__el := node1.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, node1__el)
-					m.__slot0 = append(m.__slot0, node1__el)
-				}
-				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
-					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
-						__inst0_live_v.Destroy()
-					}
-				}
-				m.__inst0_live = __inst0_next
 			}
-		}()
+		})
+		__inst0_next = append(__inst0_next, node1)
+		node1__el := node1.Root
+		__parent.Add(node1__el)
 	}
+	m.__inst0_live = __inst0_next
 }
 
 func (m *Model) __snglTeardown() {
-	for _, __inst0_live_dv := range m.__inst0_live {
-		__inst0_live_dv.Destroy()
+	for __inst0_live_di := range m.__inst0_live {
+		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
+		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
-	m.__inst0_live = map[string]*AppContainerInstance{}
-}
-
-func (m *Model) app1_closed_handler() {
+	m.__inst0_live = []*AppContainerInstance{}
 }
 
 func (m *Model) app1_visible_handler(__visible bool) {
@@ -190,7 +127,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__built = true
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.__renderSlot0(m.app1.Container)
 	fynelayout.AppAttach(m.app1)
@@ -214,15 +150,15 @@ func newAppContainerInstance(__model *Model, __a_pick string, __a_widgetChange f
 	pick1 := fynelayout.NewVBox()
 	c.select1 = fynelayout.NewSelect(nil, nil)
 	c.select1.SetOptions(func() []string {
-		__src := []Choice__record__string{{Label: "a", Value: "a"}}
+		__src := []ChoiceRecord{{Label: "a", Value: "a"}}
 		__out := make([]string, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
+		for __i, o := range __src {
+			__out[__i] = o.Label
 		}
 		return __out
 	}())
-	if c.select1.Selected != choiceLabel__string([]Choice__record__string{{Label: "a", Value: "a"}}, c.__prop_pick) {
-		c.select1.SetSelected(choiceLabel__string([]Choice__record__string{{Label: "a", Value: "a"}}, c.__prop_pick))
+	if c.select1.Selected != choiceLabel([]ChoiceRecord{{Label: "a", Value: "a"}}, c.__prop_pick) {
+		c.select1.SetSelected(choiceLabel([]ChoiceRecord{{Label: "a", Value: "a"}}, c.__prop_pick))
 	}
 	c.select1.OnChanged = func(widgetChange_v string) {
 		c.__prop_widgetChange(widgetChange_v)
@@ -232,8 +168,8 @@ func newAppContainerInstance(__model *Model, __a_pick string, __a_widgetChange f
 	text1.SetText(fmt.Sprint(len(func() []int {
 		__src := []int{1, 2}
 		__out := make([]int, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(n int) int { return n * 2 }(__item)
+		for __i, n := range __src {
+			__out[__i] = n * 2
 		}
 		return __out
 	}())))
@@ -247,8 +183,8 @@ func (c *AppContainerInstance) SetPick(__v string) {
 		return
 	}
 	c.__prop_pick = __v
-	if c.select1.Selected != choiceLabel__string([]Choice__record__string{{Label: "a", Value: "a"}}, c.__prop_pick) {
-		c.select1.SetSelected(choiceLabel__string([]Choice__record__string{{Label: "a", Value: "a"}}, c.__prop_pick))
+	if c.select1.Selected != choiceLabel([]ChoiceRecord{{Label: "a", Value: "a"}}, c.__prop_pick) {
+		c.select1.SetSelected(choiceLabel([]ChoiceRecord{{Label: "a", Value: "a"}}, c.__prop_pick))
 	}
 }
 
@@ -266,4 +202,4 @@ func main() {
 	m.__snglTeardown()
 }
 -- run/go/fyne --
-pass sha256:2712d979bc3c3b60fff0f32edea75df2
+pass sha256:df472aea10f09a750cfe58a357e00011

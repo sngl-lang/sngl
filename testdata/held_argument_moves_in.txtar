@@ -436,8 +436,7 @@ body { font-family: system-ui, sans-serif; }
   <button id="$0" data-sngl-id="up">
     <span>up</span>
   </button>
-  <span id="$1" data-sngl-id="o">
-  </span>
+  <span id="$1" data-sngl-id="o"></span>
 </div>
 
 <script>
@@ -458,7 +457,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { clicks: 0, n: 0 };
+  var state = {
+    clicks: 0,
+    n: 0
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.upClick = () => $0.click();
@@ -485,4 +487,4 @@ pass sha256:349e2542a59d8acd34932be21ae86ea3
 -- run/kotlin/android --
 pass sha256:c931019b68e53c983cb53dfdbc7637bb
 -- run/none/html --
-pass sha256:14b9a3107dbea52eac999584665f79fa
+pass sha256:3146a178406487d20308ad0218bb9ace

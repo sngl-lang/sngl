@@ -54,8 +54,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	totals         []int
-	visible__inst0 bool
+	totals  []int
+	visible bool
 
 	width, height int
 }
@@ -66,20 +66,18 @@ func New() Model {
 	m.totals = func() []int {
 		__src := []int{1}
 		__out := make([]int, len(__src))
-		for __i, __item := range __src {
-			__out[__i] = func(n int) int {
-				var acc int = 0
-				var __iterIdx0 int = -1
-				for v__r1 := range slices.Values([]int{0, 1, 2}) {
-					__iterIdx0 += 1
-					acc = acc + __iterIdx0 + v__r1 + n
-				}
-				return acc
-			}(__item)
+		for __i, n := range __src {
+			acc := 0
+			__iterIdx0 := -1
+			for v__r1 := range slices.Values([]int{0, 1, 2}) {
+				__iterIdx0++
+				acc = acc + __iterIdx0 + v__r1 + n
+			}
+			__out[__i] = acc
 		}
 		return __out
 	}()
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -87,36 +85,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Totals() []int {
-	return m.totals
-}
-
-func (m Model) SetTotals(v []int) Model {
-	m.totals = v
-	return m
-}
-
-type setTotalsMsg struct{ value []int }
-
-func SetTotalsCmd(v []int) tea.Cmd {
-	return func() tea.Msg { return setTotalsMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -128,23 +96,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setTotalsMsg:
-		m = m.SetTotals(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -152,7 +111,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		contentText := fmt.Sprint(len(m.totals))
 		content = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentText).Render(contentText)
 	}
@@ -170,4 +129,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:c95510d3289d6da09297cbf301715ab2
+pass sha256:c816c1447fe058dfe55bc720fbe57bfd

@@ -69,13 +69,15 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { shown: false, visible: true };
+  var state = {
+    shown: false
+  };
   function __snglTeardown() {
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
     }
-    __inst1_live = [];
+    __inst0_live = [];
   }
   function __cf_Car(props) {
     const __root = document.createElement("div");
@@ -117,9 +119,28 @@ body { font-family: system-ui, sans-serif; }
     };
   }
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst0_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -129,45 +150,31 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
+          let __inst0_next = [];
+          let __inst0_i = 0;
           if (state.shown) {
             let car1 = null;
-            if (__inst1_live.length > __inst1_i) {
-              car1 = __inst1_live[__inst1_i];
+            if (__inst0_live.length > __inst0_i) {
+              car1 = __inst0_live[__inst0_i];
             } else {
               let car1__made = __cf_Car({});
               car1 = car1__made;
             }
-            __inst1_next.push(car1);
-            __inst1_i = __inst1_i + 1;
+            __inst0_next.push(car1);
+            __inst0_i = __inst0_i + 1;
             let car1__el = car1.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === car1__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(car1__el, __place0_i_ref0);
-            }
             __slot0.push(car1__el);
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const __inst0_i_d of __inst0_live.keys()) {
+            let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
+            if (__inst0_i_j >= __inst0_i) {
+              __inst0_live[__inst0_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -186,4 +193,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:2ad7eb2e81c0de4ebf163086192a1945
+pass sha256:0c30ff979151ec1d3daea95b49f991d1

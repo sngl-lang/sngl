@@ -50,22 +50,22 @@ type Style struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *canvas.Image
-	__n1Ctx *snglcanvas.Context
-	__built bool
+	app1       *fynelayout.Toplevel
+	canvas1    *canvas.Image
+	canvas1Ctx *snglcanvas.Context
+	__built    bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func ApplyStyle(ctx *snglcanvas.Context, style Style) {
+func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetFill(style.Fill.R, style.Fill.G, style.Fill.B, style.Fill.A)
 	ctx.SetStroke(style.Stroke.R, style.Stroke.G, style.Stroke.B, style.Stroke.A)
 	ctx.SetStrokeWidth(style.StrokeWidth)
@@ -73,47 +73,35 @@ func ApplyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetLineStyle(style.LineCap, style.LineJoin)
 }
 
-func (m *Model) __n0_closed_handler() {
-}
-
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	applyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Rect(1.0, 1.0, 5.0, 5.0)
 	ctx.Restore()
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1Ctx = snglcanvas.New(32, 48)
-	m._canvasDraw0(m.__n1Ctx)
-	m.__n1 = canvas.NewImageFromImage(m.__n1Ctx.Result())
-	m.__n1.FillMode = canvas.ImageFillOriginal
-	m.__n1.SetMinSize(fyne.NewSize(32, 48))
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.canvas1Ctx = snglcanvas.New(32, 48)
+	m._canvasDraw0(m.canvas1Ctx)
+	m.canvas1 = canvas.NewImageFromImage(m.canvas1Ctx.Result())
+	m.canvas1.FillMode = canvas.ImageFillOriginal
+	m.canvas1.SetMinSize(fyne.NewSize(32, 48))
+	m.app1.Add(m.canvas1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -135,13 +123,11 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<canvas id="$0" height="48" width="32">
-</canvas>
+<canvas id="$0" height="48" width="32"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function _canvasDraw0(ctx) {
     ctx.save();
     ctx.restore();
@@ -170,17 +156,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 32, 48, "", _canvasDraw0);
@@ -190,6 +165,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:864fd3cb54c52d67b63f82c0145e72d4
+pass sha256:39ebc0f81fefb18a327ab30b38df1d42
 -- run/none/html --
-pass sha256:89faf0d2dc081aec24589664f5e75985
+pass sha256:330e7e68cf6bdba27234cd9047c3a350

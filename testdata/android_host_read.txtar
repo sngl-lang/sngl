@@ -76,7 +76,6 @@ import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
 import android.content.ContextWrapper
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -87,32 +86,30 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var tapped__inst0 by mutableStateOf(false)
-    var left__inst0 by mutableStateOf(false)
-    var seen__inst0 by mutableStateOf(false)
-    var gone__inst0 by mutableStateOf(false)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun leaving__inst0(__ctx_host: androidx.activity.ComponentActivity) {
-        left__inst0 = __ctx_host.isFinishing()
+internal class MainScreenState {
+    var tapped by mutableStateOf(false)
+    var left by mutableStateOf(false)
+    var seen by mutableStateOf(false)
+    var gone by mutableStateOf(false)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun leaving(__ctx_host: androidx.activity.ComponentActivity) {
+        left = __ctx_host.isFinishing()
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -132,14 +129,14 @@ class MainActivity : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         val state = SnglProcess.started(this)
-        state.leaving__inst0(this)
+        state.leaving(this)
     }
 
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -150,14 +147,13 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
@@ -171,22 +167,21 @@ inline fun <reified T> _snglHost(context: Context): T {
     throw IllegalStateException("android.host: no activity hosts this")
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val __host = LocalContext.current
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -197,16 +192,16 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         Column {
             DisposableEffect(Unit) {
-                state.seen__inst0 = _snglHost<ComponentActivity>(__host).isFinishing()
+                state.seen = _snglHost<ComponentActivity>(__host).isFinishing()
                 onDispose {
-                    state.gone__inst0 = _snglHost<ComponentActivity>(__host).isFinishing()
+                    state.gone = _snglHost<ComponentActivity>(__host).isFinishing()
                 }
             }
-            Text(text = ("finishing " + _snglHost<ComponentActivity>(__host).isFinishing().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("finishing " + _snglHost<ComponentActivity>(__host).isFinishing().toString()), modifier = Modifier.safeDrawingPadding())
             Button(onClick = {
-                state.tapped__inst0 = _snglHost<ComponentActivity>(__host).isFinishing()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "finishing?", modifier = Modifier)
+                state.tapped = _snglHost<ComponentActivity>(__host).isFinishing()
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "finishing?")
             }
         }
     }
@@ -216,4 +211,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:2cfaa97a220c4545d2d585153244d9c3
+pass sha256:5d56916da68aafdba57a4e04affbb865

@@ -68,14 +68,17 @@ type Model struct {
 	visible        bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
+	__inst0_live   map[string]*AppWidgetInstance
 	__rendering0   bool
 	__renderAgain0 bool
 	__slot1        []fyne.CanvasObject
 	__slot1_at     fyne.CanvasObject
+	__inst1_live   map[string]*AppWidget2Instance
 	__rendering1   bool
 	__renderAgain1 bool
 	__slot2        []fyne.CanvasObject
 	__slot2_at     fyne.CanvasObject
+	__inst2_live   map[string]*AppWidget3Instance
 	__rendering2   bool
 	__renderAgain2 bool
 
@@ -92,14 +95,17 @@ func New() *Model {
 	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
+	m.__inst0_live = map[string]*AppWidgetInstance{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	m.__slot1 = nil
 	m.__slot1_at = nil
+	m.__inst1_live = map[string]*AppWidget2Instance{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
 	m.__slot2 = nil
 	m.__slot2_at = nil
+	m.__inst2_live = map[string]*AppWidget3Instance{}
 	m.__rendering2 = false
 	m.__renderAgain2 = false
 	return m
@@ -147,17 +153,36 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain0 {
 				m.__renderAgain0 = false
-				for _, __entry := range m.__slot0 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot0
 				m.__slot0 = nil
-				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
+				__inst0_next := map[string]*AppWidgetInstance{}
+				__inst0_seen := map[string]int{}
 				for _, it := range __identified0(m.items) {
-					text1 := widget.NewLabel("")
-					text1.SetText(it.Elem.Name)
-					fynelayout.InsertBefore(__parent, m.__slot0_at, text1)
-					m.__slot0 = append(m.__slot0, text1)
+					var node1 *AppWidgetInstance
+					__key1 := fmt.Sprint(it.Id)
+					__key1_n := __inst0_seen[__key1]
+					__inst0_seen[__key1] = __key1_n + 1
+					if __key1_n > 0 {
+						__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
+					}
+					if _, ok := m.__inst0_live[__key1]; ok {
+						node1 = m.__inst0_live[__key1]
+						node1.SetIt(it)
+					} else {
+						node1__made := newAppWidgetInstance(m, it)
+						node1 = node1__made
+					}
+					__inst0_next[__key1] = node1
+					node1__el := node1.Root
+					m.__slot0 = append(m.__slot0, node1__el)
 				}
+				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
+					if _, ok := __inst0_next[__inst0_live_k]; !ok {
+						__inst0_live_v.Destroy()
+					}
+				}
+				m.__inst0_live = __inst0_next
+				m.__slot0_at = fynelayout.Place(__parent, m.__slot0_at, __placed, m.__slot0)
 			}
 		}()
 	}
@@ -175,17 +200,36 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain1 {
 				m.__renderAgain1 = false
-				for _, __entry := range m.__slot1 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot1
 				m.__slot1 = nil
-				m.__slot1_at = fynelayout.SlotAnchor(__parent, m.__slot1_at)
+				__inst1_next := map[string]*AppWidget2Instance{}
+				__inst1_seen := map[string]int{}
 				for _, other := range __identified0(m.items) {
-					text2 := widget.NewLabel("")
-					text2.SetText(other.Elem.Code)
-					fynelayout.InsertBefore(__parent, m.__slot1_at, text2)
-					m.__slot1 = append(m.__slot1, text2)
+					var node2 *AppWidget2Instance
+					__key2 := fmt.Sprint(other.Id)
+					__key2_n := __inst1_seen[__key2]
+					__inst1_seen[__key2] = __key2_n + 1
+					if __key2_n > 0 {
+						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
+					}
+					if _, ok := m.__inst1_live[__key2]; ok {
+						node2 = m.__inst1_live[__key2]
+						node2.SetOther(other)
+					} else {
+						node2__made := newAppWidget2Instance(m, other)
+						node2 = node2__made
+					}
+					__inst1_next[__key2] = node2
+					node2__el := node2.Root
+					m.__slot1 = append(m.__slot1, node2__el)
 				}
+				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
+					if _, ok := __inst1_next[__inst1_live_k]; !ok {
+						__inst1_live_v.Destroy()
+					}
+				}
+				m.__inst1_live = __inst1_next
+				m.__slot1_at = fynelayout.Place(__parent, m.__slot1_at, __placed, m.__slot1)
 			}
 		}()
 	}
@@ -203,23 +247,54 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain2 {
 				m.__renderAgain2 = false
-				for _, __entry := range m.__slot2 {
-					fynelayout.Remove(__parent, __entry)
-				}
+				__placed := m.__slot2
 				m.__slot2 = nil
-				m.__slot2_at = fynelayout.SlotAnchor(__parent, m.__slot2_at)
+				__inst2_next := map[string]*AppWidget3Instance{}
+				__inst2_seen := map[string]int{}
 				for _, c__l0 := range __identified1(m.codes) {
-					text3 := widget.NewLabel("")
-					text3.SetText(c__l0.Elem)
-					fynelayout.InsertBefore(__parent, m.__slot2_at, text3)
-					m.__slot2 = append(m.__slot2, text3)
+					var node3 *AppWidget3Instance
+					__key3 := fmt.Sprint(c__l0.Id)
+					__key3_n := __inst2_seen[__key3]
+					__inst2_seen[__key3] = __key3_n + 1
+					if __key3_n > 0 {
+						__key3 = __key3 + "#" + fmt.Sprint(__key3_n)
+					}
+					if _, ok := m.__inst2_live[__key3]; ok {
+						node3 = m.__inst2_live[__key3]
+						node3.SetC(c__l0)
+					} else {
+						node3__made := newAppWidget3Instance(m, c__l0)
+						node3 = node3__made
+					}
+					__inst2_next[__key3] = node3
+					node3__el := node3.Root
+					m.__slot2 = append(m.__slot2, node3__el)
 				}
+				for __inst2_live_k, __inst2_live_v := range m.__inst2_live {
+					if _, ok := __inst2_next[__inst2_live_k]; !ok {
+						__inst2_live_v.Destroy()
+					}
+				}
+				m.__inst2_live = __inst2_next
+				m.__slot2_at = fynelayout.Place(__parent, m.__slot2_at, __placed, m.__slot2)
 			}
 		}()
 	}
 }
 
-func (m *Model) app1_closed_handler() {
+func (m *Model) __snglTeardown() {
+	for _, __inst2_live_dv := range m.__inst2_live {
+		__inst2_live_dv.Destroy()
+	}
+	m.__inst2_live = map[string]*AppWidget3Instance{}
+	for _, __inst1_live_dv := range m.__inst1_live {
+		__inst1_live_dv.Destroy()
+	}
+	m.__inst1_live = map[string]*AppWidget2Instance{}
+	for _, __inst0_live_dv := range m.__inst0_live {
+		__inst0_live_dv.Destroy()
+	}
+	m.__inst0_live = map[string]*AppWidgetInstance{}
 }
 
 func (m *Model) app1_visible_handler(__visible bool) {
@@ -244,7 +319,6 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.app1 = fynelayout.NewToplevel()
 	m.app1.SetTitle("t")
 	m.app1.SetVisible(m.visible)
-	m.app1.OnClosed = m.app1_closed_handler
 	m.app1.OnVisible = m.app1_visible_handler
 	m.button1 = fynelayout.NewButton("", nil)
 	m.button1.SetText("add")
@@ -257,11 +331,96 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	return m.app1.Container
 }
 
+// AppWidgetInstance is one live instance of the appWidget component.
+type AppWidgetInstance struct {
+	Root      fyne.CanvasObject
+	__model   *Model
+	__prop_it IdElem
+	text1     *widget.Label
+}
+
+func newAppWidgetInstance(__model *Model, __a_it IdElem) *AppWidgetInstance {
+	c := &AppWidgetInstance{}
+	c.__model = __model
+	c.__prop_it = __a_it
+	c.text1 = widget.NewLabel("")
+	c.text1.SetText(c.__prop_it.Elem.Name)
+	c.Root = c.text1
+	return c
+}
+
+func (c *AppWidgetInstance) SetIt(__v IdElem) {
+	if c.__prop_it == __v {
+		return
+	}
+	c.__prop_it = __v
+	c.text1.SetText(c.__prop_it.Elem.Name)
+}
+
+func (c *AppWidgetInstance) Destroy() {}
+
+// AppWidget2Instance is one live instance of the appWidget2 component.
+type AppWidget2Instance struct {
+	Root         fyne.CanvasObject
+	__model      *Model
+	__prop_other IdElem
+	text2        *widget.Label
+}
+
+func newAppWidget2Instance(__model *Model, __a_other IdElem) *AppWidget2Instance {
+	c := &AppWidget2Instance{}
+	c.__model = __model
+	c.__prop_other = __a_other
+	c.text2 = widget.NewLabel("")
+	c.text2.SetText(c.__prop_other.Elem.Code)
+	c.Root = c.text2
+	return c
+}
+
+func (c *AppWidget2Instance) SetOther(__v IdElem) {
+	if c.__prop_other == __v {
+		return
+	}
+	c.__prop_other = __v
+	c.text2.SetText(c.__prop_other.Elem.Code)
+}
+
+func (c *AppWidget2Instance) Destroy() {}
+
+// AppWidget3Instance is one live instance of the appWidget3 component.
+type AppWidget3Instance struct {
+	Root     fyne.CanvasObject
+	__model  *Model
+	__prop_c IdElem2
+	text3    *widget.Label
+}
+
+func newAppWidget3Instance(__model *Model, __a_c IdElem2) *AppWidget3Instance {
+	c := &AppWidget3Instance{}
+	c.__model = __model
+	c.__prop_c = __a_c
+	c.text3 = widget.NewLabel("")
+	c.text3.SetText(c.__prop_c.Elem)
+	c.Root = c.text3
+	return c
+}
+
+func (c *AppWidget3Instance) SetC(__v IdElem2) {
+	if c.__prop_c == __v {
+		return
+	}
+	c.__prop_c = __v
+	c.text3.SetText(c.__prop_c.Elem)
+}
+
+func (c *AppWidget3Instance) Destroy() {}
+
 func main() {
 	a := app.New()
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
+	m.__snglTeardown()
 }
 -- out/none/html/index.html --
 <!-- Code generated by sngl (html) from app.sngl; DO NOT EDIT. -->
@@ -287,10 +446,13 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { items: null, codes: ["x", "y"], visible: true };
+  var state = {
+    items: null,
+    codes: ["x", "y"]
+  };
   state.items = [{ name: "a", code: "1" }, { name: "b", code: "2" }];
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
       let __id = __x.name.replaceAll("#", "##");
@@ -304,7 +466,7 @@ body { font-family: system-ui, sans-serif; }
     return __out;
   }
   function __identified1(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
       let __id = __x.replaceAll("#", "##");
@@ -318,18 +480,18 @@ body { font-family: system-ui, sans-serif; }
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst5_live_dk, __inst5_live_dv] of __inst5_live.entries()) {
-      __inst5_live_dv.__destroy();
+    for (const __inst2_live_dv of __inst2_live.values()) {
+      __inst2_live_dv.__destroy();
     }
-    __inst5_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
-      __inst3_live_dv.__destroy();
-    }
-    __inst3_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
+    __inst2_live = new Map([]);
+    for (const __inst1_live_dv of __inst1_live.values()) {
       __inst1_live_dv.__destroy();
     }
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst1_live = new Map([]);
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
+    }
+    __inst0_live = new Map([]);
   }
   function __cf_appElement(props) {
     const __root = document.createElement("div");
@@ -398,17 +560,36 @@ body { font-family: system-ui, sans-serif; }
     };
   }
   var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
+  var __inst0_live = new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
   var __slot1 = [];
-  var __inst3_live = /* @__PURE__ */ new Map([]);
+  var __inst1_live = new Map([]);
   var __rendering1 = false;
   var __renderAgain1 = false;
   var __slot2 = [];
-  var __inst5_live = /* @__PURE__ */ new Map([]);
+  var __inst2_live = new Map([]);
   var __rendering2 = false;
   var __renderAgain2 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -418,50 +599,36 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
+          let __inst0_next = new Map([]);
+          let __inst0_seen = new Map([]);
           for (const it of __identified0(state.items)) {
             let node1 = null;
-            let __key2 = String(it.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
+            let __key1 = String(it.id);
+            let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+            __inst0_seen.set(__key1, __key1_n + 1);
+            if (__key1_n > 0) {
+              __key1 = __key1 + "#" + String(__key1_n);
             }
-            if (__inst1_live.has(__key2)) {
-              node1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+            if (__inst0_live.has(__key1)) {
+              node1 = __inst0_live.has(__key1) ? __inst0_live.get(__key1) : null;
               node1.__set_it(it);
             } else {
               let node1__made = __cf_appElement({ it });
               node1 = node1__made;
             }
-            __inst1_next.set(__key2, node1);
+            __inst0_next.set(__key1, node1);
             let node1__el = node1.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === node1__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(node1__el, __place0_i_ref0);
-            }
             __slot0.push(node1__el);
           }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
+          for (const [__inst0_live_k, __inst0_live_v] of __inst0_live.entries()) {
+            if (!__inst0_next.has(__inst0_live_k)) {
+              __inst0_live_v.__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -477,50 +644,36 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain1) {
           __renderAgain1 = false;
-          let __place2_prev = __slot1;
-          let __place2_i = 0;
+          let __placed = __slot1;
           __slot1 = [];
-          let __inst3_next = /* @__PURE__ */ new Map([]);
-          let __inst3_seen = /* @__PURE__ */ new Map([]);
+          let __inst1_next = new Map([]);
+          let __inst1_seen = new Map([]);
           for (const other of __identified0(state.items)) {
             let node2 = null;
-            let __key4 = String(other.id);
-            let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
-            __inst3_seen.set(__key4, __key4_n + 1);
-            if (__key4_n > 0) {
-              __key4 = __key4 + "#" + String(__key4_n);
+            let __key2 = String(other.id);
+            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
+            __inst1_seen.set(__key2, __key2_n + 1);
+            if (__key2_n > 0) {
+              __key2 = __key2 + "#" + String(__key2_n);
             }
-            if (__inst3_live.has(__key4)) {
-              node2 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
+            if (__inst1_live.has(__key2)) {
+              node2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               node2.__set_other(other);
             } else {
               let node2__made = __cf_appElement2({ other });
               node2 = node2__made;
             }
-            __inst3_next.set(__key4, node2);
+            __inst1_next.set(__key2, node2);
             let node2__el = node2.__root;
-            let __place2_i_ref0 = null;
-            if (__place2_i < __place2_prev.length) {
-              __place2_i_ref0 = __place2_prev[__place2_i];
-            }
-            if (__place2_i_ref0 === node2__el) {
-              __place2_i = __place2_i + 1;
-            } else {
-              parent.insertBefore(node2__el, __place2_i_ref0);
-            }
             __slot1.push(node2__el);
           }
-          for (const [__inst3_live_k, __inst3_live_v] of __inst3_live.entries()) {
-            if (!__inst3_next.has(__inst3_live_k)) {
-              __inst3_live_v.__destroy();
+          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
+            if (!__inst1_next.has(__inst1_live_k)) {
+              __inst1_live_v.__destroy();
             }
           }
-          __inst3_live = __inst3_next;
-          for (const __place2_prev_e of __place2_prev) {
-            if (__slot1.indexOf(__place2_prev_e) < 0) {
-              parent.removeChild(__place2_prev_e);
-            }
-          }
+          __inst1_live = __inst1_next;
+          __place(parent, __placed, __slot1);
         }
       } finally {
         __rendering1 = false;
@@ -536,50 +689,36 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain2) {
           __renderAgain2 = false;
-          let __place4_prev = __slot2;
-          let __place4_i = 0;
+          let __placed = __slot2;
           __slot2 = [];
-          let __inst5_next = /* @__PURE__ */ new Map([]);
-          let __inst5_seen = /* @__PURE__ */ new Map([]);
+          let __inst2_next = new Map([]);
+          let __inst2_seen = new Map([]);
           for (const c of __identified1(state.codes)) {
             let node3 = null;
-            let __key6 = String(c.id);
-            let __key6_n = __inst5_seen.has(__key6) ? __inst5_seen.get(__key6) : 0;
-            __inst5_seen.set(__key6, __key6_n + 1);
-            if (__key6_n > 0) {
-              __key6 = __key6 + "#" + String(__key6_n);
+            let __key3 = String(c.id);
+            let __key3_n = __inst2_seen.has(__key3) ? __inst2_seen.get(__key3) : 0;
+            __inst2_seen.set(__key3, __key3_n + 1);
+            if (__key3_n > 0) {
+              __key3 = __key3 + "#" + String(__key3_n);
             }
-            if (__inst5_live.has(__key6)) {
-              node3 = __inst5_live.has(__key6) ? __inst5_live.get(__key6) : null;
+            if (__inst2_live.has(__key3)) {
+              node3 = __inst2_live.has(__key3) ? __inst2_live.get(__key3) : null;
               node3.__set_c(c);
             } else {
               let node3__made = __cf_appElement3({ c });
               node3 = node3__made;
             }
-            __inst5_next.set(__key6, node3);
+            __inst2_next.set(__key3, node3);
             let node3__el = node3.__root;
-            let __place4_i_ref0 = null;
-            if (__place4_i < __place4_prev.length) {
-              __place4_i_ref0 = __place4_prev[__place4_i];
-            }
-            if (__place4_i_ref0 === node3__el) {
-              __place4_i = __place4_i + 1;
-            } else {
-              parent.insertBefore(node3__el, __place4_i_ref0);
-            }
             __slot2.push(node3__el);
           }
-          for (const [__inst5_live_k, __inst5_live_v] of __inst5_live.entries()) {
-            if (!__inst5_next.has(__inst5_live_k)) {
-              __inst5_live_v.__destroy();
+          for (const [__inst2_live_k, __inst2_live_v] of __inst2_live.entries()) {
+            if (!__inst2_next.has(__inst2_live_k)) {
+              __inst2_live_v.__destroy();
             }
           }
-          __inst5_live = __inst5_next;
-          for (const __place4_prev_e of __place4_prev) {
-            if (__slot2.indexOf(__place4_prev_e) < 0) {
-              parent.removeChild(__place4_prev_e);
-            }
-          }
+          __inst2_live = __inst2_next;
+          __place(parent, __placed, __slot2);
         }
       } finally {
         __rendering2 = false;
@@ -605,6 +744,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:49104c37d8c3e295f515d7b553cf03a7
+pass sha256:6db30d0892c79028826e60f955a23d85
 -- run/none/html --
-pass sha256:37730da31c08f6bf7de697639da45950
+pass sha256:1761c0066d1467f28f8d498d3739a59f

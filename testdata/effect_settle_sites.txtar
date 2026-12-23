@@ -88,6 +88,13 @@ import (
 	"time"
 )
 
+func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
+	if v, ok := m[key]; ok {
+		return v
+	}
+	return or
+}
+
 type IdElem struct {
 	Id   string
 	Elem string
@@ -244,12 +251,7 @@ func (m *Model) __effect2_down() {
 
 func (m *Model) __effect2_up() {
 	for __effect2_i, __effect2_k := range m.__effect2_desired {
-		__effect2_at := func() int {
-			if __v, __ok := m.__effect2_liveAt[m.__effect2_paths[__effect2_i]]; __ok {
-				return __v
-			}
-			return -1
-		}()
+		__effect2_at := snglMapGet(m.__effect2_liveAt, m.__effect2_paths[__effect2_i], -1)
 		if __effect2_at < 0 {
 			m.__effect2_key = __effect2_k
 			m.__effect2_mount()
@@ -428,4 +430,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:6ed6ae27fd1e6c6f231add53aa52304b
+pass sha256:4ff6468fc9b9a4e065d810e08f692b57

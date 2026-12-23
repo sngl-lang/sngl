@@ -68,11 +68,6 @@ func snglStrLen(v Len) string {
 
 type Len float64
 
-type ErrorEvent struct {
-	Message string
-	Kind    string
-}
-
 // Model is the Bubble Tea model for this SNGL UI.
 type Model struct {
 	*modelState
@@ -80,17 +75,11 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	log                 string
-	five__inst0         Len
-	d__inst0            Len
-	t2__inst0           int
-	visible__inst0      bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	log     string
+	five    Len
+	d       Len
+	t2      int
+	visible bool
 
 	width, height int
 }
@@ -99,16 +88,10 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.log = ""
-	m.five__inst0 = Len(5)
-	m.d__inst0 = Len(0)
-	m.t2__inst0 = 0
-	m.visible__inst0 = true
-	m.__effect0_live = []bool{}
-	m.__effect0_desired = []bool{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
+	m.five = Len(5)
+	m.d = Len(0)
+	m.t2 = 0
+	m.visible = true
 	m.__effects0_settle()
 	return m
 }
@@ -119,132 +102,23 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func LenDoubled(v__l0 Len, m *Model) Len {
+func lenDoubled(v__l0 Len, m *Model) Len {
 	m.log = m.log + "!"
 	return v__l0 + v__l0
 }
 
-func IntTwice(n int, m *Model) int {
+func intTwice(n int, m *Model) int {
 	m.log = m.log + "?"
 	return n * 2
 }
 
 func (m *Model) __effect0_mount() {
-	m.d__inst0 = LenDoubled(m.five__inst0, m)
-	m.t2__inst0 = IntTwice(3, m)
-}
-
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []bool{}
-	m.__effect0_desired = append(m.__effect0_desired, true)
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_mount()
-		} else if m.__effect0_live[__effect0_i] != __effect0_k {
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
+	m.d = lenDoubled(m.five, m)
+	m.t2 = intTwice(3, m)
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
-}
-
-func (m Model) Log() string {
-	return m.log
-}
-
-func (m Model) SetLog(v string) Model {
-	m.log = v
-	return m
-}
-
-type setLogMsg struct{ value string }
-
-func SetLogCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setLogMsg{value: v} }
-}
-
-func (m Model) Five__inst0() Len {
-	return m.five__inst0
-}
-
-func (m Model) SetFive__inst0(v Len) Model {
-	m.five__inst0 = v
-	return m
-}
-
-type setFive__inst0Msg struct{ value Len }
-
-func SetFive__inst0Cmd(v Len) tea.Cmd {
-	return func() tea.Msg { return setFive__inst0Msg{value: v} }
-}
-
-func (m Model) D__inst0() Len {
-	return m.d__inst0
-}
-
-func (m Model) SetD__inst0(v Len) Model {
-	m.d__inst0 = v
-	return m
-}
-
-type setD__inst0Msg struct{ value Len }
-
-func SetD__inst0Cmd(v Len) tea.Cmd {
-	return func() tea.Msg { return setD__inst0Msg{value: v} }
-}
-
-func (m Model) T2__inst0() int {
-	return m.t2__inst0
-}
-
-func (m Model) SetT2__inst0(v int) Model {
-	m.t2__inst0 = v
-	return m
-}
-
-type setT2__inst0Msg struct{ value int }
-
-func SetT2__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setT2__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
+	m.__effect0_mount()
 }
 
 func (m Model) Init() tea.Cmd {
@@ -256,29 +130,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setLogMsg:
-		m = m.SetLog(msg.value)
-	case setFive__inst0Msg:
-		m = m.SetFive__inst0(msg.value)
-	case setD__inst0Msg:
-		m = m.SetD__inst0(msg.value)
-	case setT2__inst0Msg:
-		m = m.SetT2__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -287,8 +146,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) View() tea.View {
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
-		part0Text := snglStrLen(m.d__inst0) + fmt.Sprint(m.t2__inst0)
+	if m.visible {
+		part0Text := snglStrLen(m.d) + fmt.Sprint(m.t2)
 		part0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Text).Render(part0Text)
 	}
 	parts = append(parts, part0)
@@ -323,29 +182,18 @@ func snglStrLen(v Len) string {
 	return fmt.Sprint(float64(v)) + "mm"
 }
 
-type ErrorEvent struct {
-	Message string
-	Kind    string
-}
-
 type Len float64
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	log                 string
-	five__inst0         Len
-	d__inst0            Len
-	t2__inst0           int
-	visible__inst0      bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	log     string
+	five    Len
+	d       Len
+	t2      int
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *widget.Label
+	app1    *fynelayout.Toplevel
+	text1   *widget.Label
 	__built bool
 }
 
@@ -353,138 +201,58 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.log = ""
-	m.five__inst0 = Len(5)
-	m.d__inst0 = Len(0)
-	m.t2__inst0 = 0
-	m.visible__inst0 = true
-	m.__effect0_live = []bool{}
-	m.__effect0_desired = []bool{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
+	m.five = Len(5)
+	m.d = Len(0)
+	m.t2 = 0
+	m.visible = true
 	return m
 }
 
-func LenDoubled(v Len, m *Model) Len {
+func lenDoubled(v Len, m *Model) Len {
 	m.log = m.log + "!"
 	return v + v
 }
 
-func IntTwice(n int, m *Model) int {
+func intTwice(n int, m *Model) int {
 	m.log = m.log + "?"
 	return n * 2
 }
 
 func (m *Model) __effect0_mount() {
-	m.d__inst0 = LenDoubled(m.five__inst0, m)
-	m.__n1.SetText(snglStrLen(m.d__inst0) + fmt.Sprint(m.t2__inst0))
-	m.t2__inst0 = IntTwice(3, m)
-	m.__n1.SetText(snglStrLen(m.d__inst0) + fmt.Sprint(m.t2__inst0))
-}
-
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []bool{}
-	m.__effect0_desired = append(m.__effect0_desired, true)
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_mount()
-		} else if m.__effect0_live[__effect0_i] != __effect0_k {
-			m.__effect0_mount()
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
+	m.d = lenDoubled(m.five, m)
+	m.updateDT2()
+	m.t2 = intTwice(3, m)
+	m.updateDT2()
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && m.__effects0_steps < 512 {
-				m.__effects0_pending = false
-				m.__effects0_steps = m.__effects0_steps + 1
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_mount()
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) Log() string {
-	return m.log
-}
-
-func (m *Model) SetLog(v string) {
-	m.log = v
-}
-
-func (m *Model) Five__inst0() Len {
-	return m.five__inst0
-}
-
-func (m *Model) SetFive__inst0(v Len) {
-	m.five__inst0 = v
-}
-
-func (m *Model) D__inst0() Len {
-	return m.d__inst0
-}
-
-func (m *Model) SetD__inst0(v Len) {
-	m.d__inst0 = v
-}
-
-func (m *Model) T2__inst0() int {
-	return m.t2__inst0
-}
-
-func (m *Model) SetT2__inst0(v int) {
-	m.t2__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) updateDT2() {
+	m.text1.SetText(snglStrLen(m.d) + fmt.Sprint(m.t2))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(snglStrLen(m.d__inst0) + fmt.Sprint(m.t2__inst0))
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(snglStrLen(m.d) + fmt.Sprint(m.t2))
+	m.app1.Add(m.text1)
+	fynelayout.AppAttach(m.app1)
 	m.__effects0_settle()
-	return m.__n0.Container
+	return m.app1.Container
 }
 
 func main() {
@@ -494,6 +262,6 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/bubbletea --
-pass sha256:15c23548a4f0d813bb0f85f87b9079c9
+pass sha256:59dc3316696077e2eba06d0791eae267
 -- run/go/fyne --
-pass sha256:0fdfce220ae6f794cc3632355ee037af
+pass sha256:cf8572f154020d8badd1200a79865bdc

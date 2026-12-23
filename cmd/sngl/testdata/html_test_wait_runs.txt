@@ -34,7 +34,7 @@ ui.app {
     ticker
 }
 -- testrun/html/none/app.sngl/ticker/1 --
-sha256:0231b1fa3198d62fbe2e52624fd2f059
+sha256:0fbc781c9a83e8916fe2e539e6afac9c
 {
   "results": [
     {

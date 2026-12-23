@@ -47,7 +47,6 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { visible__inst0: true };
   async function loadAll() {
     await fetchHello("test");
   }
@@ -59,4 +58,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:a5fd223a1ab3b731f626a3131f76dc56
+pass sha256:b5120be34f34a4f1f6d26afeb276ee3b

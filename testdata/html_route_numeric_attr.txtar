@@ -71,7 +71,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n: "", visible: true };
+  var state = {
+    n: ""
+  };
   var $0 = document.getElementById("$0");
   $0.addEventListener("input", function(e) {
     state.n = e.currentTarget.value;
@@ -116,7 +118,9 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n: "", visible: true };
+  var state = {
+    n: ""
+  };
   var $0 = document.getElementById("$0");
   $0.addEventListener("input", function(e) {
     state.n = e.currentTarget.value;
@@ -128,6 +132,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/html --
-pass sha256:05535de691ef7354b013791c06f52992
+pass sha256:ad0b7cbc99668a0fd12775c34bfca1ad
 -- run/none/html --
-pass sha256:8ca60ef97363a416c0a0c5a0244de1c7
+pass sha256:8feaf10d8846f21431f726aa735bdf4a

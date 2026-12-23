@@ -115,25 +115,25 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func Show__int(v int) string {
+func showInt(v int) string {
 	s := "<" + fmt.Sprint(v) + ">"
 	return s
 }
 
-func Show__Point(v Point) string {
+func showPoint(v Point) string {
 	s := "<" + ("(" + fmt.Sprint(v.X) + ", " + fmt.Sprint(v.Y) + ")") + ">"
 	return s
 }
 
-func KeyOf__int_Slot(v Slot) int {
-	var k int = v.Key
+func keyOf(v Slot) int {
+	k := v.Key
 	return k
 }
 
 func (m *Model) grow_click_handler() {
 	m.n = m.n + 1
-	m.int__r0.SetText(Show__int(m.n))
-	m.key.SetText(fmt.Sprint(KeyOf__int_Slot(Slot{Key: m.n + 6})))
+	m.int__r0.SetText(showInt(m.n))
+	m.key.SetText(fmt.Sprint(keyOf(Slot{Key: m.n + 6})))
 }
 
 // growClick invokes the OnTapped callback on the #grow widget; for tests.
@@ -143,30 +143,14 @@ func (m *Model) growClick() {
 	}
 }
 
-func (m *Model) N() int {
-	return m.n
-}
-
-func (m *Model) SetN(v int) {
-	m.n = v
-}
-
-func (m *Model) P() Point {
-	return m.p
-}
-
-func (m *Model) SetP(v Point) {
-	m.p = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.int__r0 = widget.NewLabel("")
-	m.int__r0.SetText(Show__int(m.n))
+	m.int__r0.SetText(showInt(m.n))
 	m.point = widget.NewLabel("")
-	m.point.SetText(Show__Point(m.p))
+	m.point.SetText(showPoint(m.p))
 	m.key = widget.NewLabel("")
-	m.key.SetText(fmt.Sprint(KeyOf__int_Slot(Slot{Key: m.n + 6})))
+	m.key.SetText(fmt.Sprint(keyOf(Slot{Key: m.n + 6})))
 	m.grow = fynelayout.NewButton("", nil)
 	m.grow.SetText("grow")
 	m.grow.OnTapped = m.grow_click_handler
@@ -198,12 +182,12 @@ func TestShown(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((Show__int(c.n) == "<1>")) { t.Errorf("assert failed: %s", "(Show__int(c.n) == \"<1>\")") }
-	if !((Show__Point(c.p) == "<(1, 2)>")) { t.Errorf("assert failed: %s", "(Show__Point(c.p) == \"<(1, 2)>\")") }
-	if !((fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == "7")) { t.Errorf("assert failed: %s", "(fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == \"7\")") }
+	if !((showInt(c.n) == "<1>")) { t.Errorf("assert failed: %s", "(showInt(c.n) == \"<1>\")") }
+	if !((showPoint(c.p) == "<(1, 2)>")) { t.Errorf("assert failed: %s", "(showPoint(c.p) == \"<(1, 2)>\")") }
+	if !((fmt.Sprint(keyOf(Slot{Key: (c.n + 6)})) == "7")) { t.Errorf("assert failed: %s", "(fmt.Sprint(keyOf(Slot{Key: (c.n + 6)})) == \"7\")") }
 	c.growClick()
-	if !((Show__int(c.n) == "<2>")) { t.Errorf("assert failed: %s", "(Show__int(c.n) == \"<2>\")") }
-	if !((fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == "8")) { t.Errorf("assert failed: %s", "(fmt.Sprint(KeyOf__int_Slot(Slot{Key: (c.n + 6)})) == \"8\")") }
+	if !((showInt(c.n) == "<2>")) { t.Errorf("assert failed: %s", "(showInt(c.n) == \"<2>\")") }
+	if !((fmt.Sprint(keyOf(Slot{Key: (c.n + 6)})) == "8")) { t.Errorf("assert failed: %s", "(fmt.Sprint(keyOf(Slot{Key: (c.n + 6)})) == \"8\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -230,7 +214,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -238,8 +221,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -263,12 +244,12 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var n by mutableStateOf(__snglPre(__pre, "n") { 1 })
     var p by mutableStateOf(__snglPre(__pre, "p") { Point(x = 1, y = 2) })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -284,33 +265,32 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
-        Text(text = show__int(state.n), modifier = Modifier.testTag("int").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-        Text(text = show__Point(state.p), modifier = Modifier.testTag("point").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-        Text(text = keyOf__int_Slot(Slot(key = (state.n + 6))).toString(), modifier = Modifier.testTag("key").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = showInt(state.n), modifier = Modifier.testTag("int").safeDrawingPadding())
+        Text(text = showPoint(state.p), modifier = Modifier.testTag("point").safeDrawingPadding())
+        Text(text = keyOf(Slot(key = state.n + 6)).toString(), modifier = Modifier.testTag("key").safeDrawingPadding())
         Button(onClick = {
-            state.n = (state.n + 1)
-        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-            Text(text = "grow", modifier = Modifier)
+            state.n = state.n + 1
+        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+            Text(text = "grow")
         }
     }
 }
 
-fun show__int(v: Int): String {
-    var s = (("<" + v.toString()) + ">")
+fun showInt(v: Int): String {
+    val s = "<" + v.toString() + ">"
     return s
 }
 
-fun show__Point(v: Point): String {
-    var s = (("<" + (((("(" + v.x.toString()) + ", ") + v.y.toString()) + ")")) + ">")
+fun showPoint(v: Point): String {
+    val s = "<" + ("(" + v.x.toString() + ", " + v.y.toString() + ")") + ">"
     return s
 }
 
-fun keyOf__int_Slot(v: Slot): Int {
-    var k = v.key
+fun keyOf(v: Slot): Int {
+    val k = v.key
     return k
 }
 fun _snglFloatStr(v: Double): String =
@@ -365,12 +345,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(show__int(c.n) == \"<1>\")", (show__int(c.n) == "<1>"))
-        org.junit.Assert.assertTrue("(show__Point(c.p) == \"<(1, 2)>\")", (show__Point(c.p) == "<(1, 2)>"))
-        org.junit.Assert.assertTrue("(keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == \"7\")", (keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == "7"))
+        org.junit.Assert.assertTrue("(showInt(c.n) == \"<1>\")", showInt(c.n) == "<1>")
+        org.junit.Assert.assertTrue("(showPoint(c.p) == \"<(1, 2)>\")", showPoint(c.p) == "<(1, 2)>")
+        org.junit.Assert.assertTrue("(keyOf(Slot(key = (c.n + 6))).toString() == \"7\")", keyOf(Slot(key = c.n + 6)).toString() == "7")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("grow")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(show__int(c.n) == \"<2>\")", (show__int(c.n) == "<2>"))
-        org.junit.Assert.assertTrue("(keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == \"8\")", (keyOf__int_Slot(Slot(key = (c.n + 6))).toString() == "8"))
+        org.junit.Assert.assertTrue("(showInt(c.n) == \"<2>\")", showInt(c.n) == "<2>")
+        org.junit.Assert.assertTrue("(keyOf(Slot(key = (c.n + 6))).toString() == \"8\")", keyOf(Slot(key = c.n + 6)).toString() == "8")
     }
 
 }
@@ -387,12 +367,9 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0" data-sngl-id="int">
-</span>
-<span id="$1" data-sngl-id="point">
-</span>
-<span id="$2" data-sngl-id="key">
-</span>
+<span id="$0" data-sngl-id="int"></span>
+<span id="$1" data-sngl-id="point"></span>
+<span id="$2" data-sngl-id="key"></span>
 <button id="$3" data-sngl-id="grow">
   <span>grow</span>
 </button>
@@ -415,7 +392,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { n: 1, p: null };
+  var state = {
+    n: 1,
+    p: null
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("p" in __snglPre)) state.p = { x: 1, y: 2 };
@@ -423,11 +403,11 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function show__int(v) {
+  function showInt(v) {
     let s = "<" + String(v) + ">";
     return s;
   }
-  function show__Point(v) {
+  function showPoint(v) {
     let s = "<" + ("(" + String(v.x) + ", " + String(v.y) + ")") + ">";
     return s;
   }
@@ -436,7 +416,7 @@ window.__sngl_boot = () => {
     return k;
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { show__int, show__Point, keyOf });
+    Object.assign(window, { showInt, showPoint, keyOf });
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
@@ -444,12 +424,12 @@ window.__sngl_boot = () => {
   var $3 = document.getElementById("$3");
   $3.addEventListener("click", function() {
     state.n = state.n + 1;
-    $0.textContent = show__int(state.n);
+    $0.textContent = showInt(state.n);
     $2.textContent = String(keyOf({ key: state.n + 6 }));
   });
   function __sngl_init() {
-    $0.textContent = show__int(state.n);
-    $1.textContent = show__Point(state.p);
+    $0.textContent = showInt(state.n);
+    $1.textContent = showPoint(state.p);
     $2.textContent = String(keyOf({ key: state.n + 6 }));
   }
   __sngl_init();
@@ -458,8 +438,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:8c6b635c928a2b2609aa9140c3a40eb2
+pass sha256:1345d032793b0e81873068877d4f8990
 -- run/kotlin/android --
-pass sha256:a149038846dade7c75700849b237c6a7
+pass sha256:159b0c044f9894f39a736f96b04c4fe3
 -- run/none/html --
-pass sha256:259e4bb07ed90a27741ac97b308ef394
+pass sha256:4ab3e9750aabdecb4dee978f93fd0fb2

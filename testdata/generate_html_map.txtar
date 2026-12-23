@@ -42,31 +42,29 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1">
   <span>check</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { scores__inst0: null, size__inst0: 0, visible__inst0: true };
-  state.scores__inst0 = /* @__PURE__ */ new Map([["alice", 10], ["bob", 20]]);
+  var state = {
+    scores: null,
+    size: 0
+  };
+  state.scores = new Map([["alice", 10], ["bob", 20]]);
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
-    state.size__inst0 = state.scores__inst0.size;
-    __n1.textContent = String(state.size__inst0);
+    state.size = state.scores.size;
+    text1.textContent = String(state.size);
   });
   $1.addEventListener("click", function() {
-    state.size__inst0 = state.scores__inst0.has("alice") ? state.scores__inst0.get("alice") : 0;
-    __n1.textContent = String(state.size__inst0);
+    state.size = state.scores.has("alice") ? state.scores.get("alice") : 0;
+    text1.textContent = String(state.size);
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.size__inst0);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:788fc4c78237be384bc7c846d9f858c6
+pass sha256:0b64768ca8359a32f59fbea85f44ee8d

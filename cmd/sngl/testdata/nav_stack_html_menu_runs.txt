@@ -61,7 +61,7 @@ func testTheEntryBeforeTheLoopIsPicked(t test.Test, c app) {
     t.assert(c.size == "Medium" && c.main.menu[0].children[0].checked)
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:c300e1a87e638f7e37b308715aad8196
+sha256:4c283f9555022822bc980abecb9ea2f4
 {
   "results": [
     {

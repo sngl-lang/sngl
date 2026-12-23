@@ -61,23 +61,23 @@ type Palette struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *fynetext.Flow
-	__n2    *fynetext.Span
-	__n3    *fynetext.Span
-	__built bool
+	app1      *fynelayout.Toplevel
+	richText1 *fynetext.Flow
+	token1    *fynetext.Span
+	text1     *fynetext.Span
+	__built   bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func TokenColor(p Palette, kind string) color.NRGBA {
+func tokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -111,45 +111,33 @@ func TokenColor(p Palette, kind string) color.NRGBA {
 	return p.Plain
 }
 
-func (m *Model) __n0_closed_handler() {
-}
-
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("t")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1 = fynetext.NewFlow()
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("t")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.richText1 = fynetext.NewFlow()
 	for _, r := range []Run{{Kind: "keyword", Text: "func"}, {Kind: "function", Text: "main"}} {
-		m.__n2 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-		m.__n2.SetColor(TokenColor(Palette{}, r.Kind))
-		m.__n3 = fynetext.NewSpan(fynetext.Style())
-		m.__n3.SetText(r.Text)
-		m.__n2.Add(m.__n3)
-		m.__n1.Add(m.__n2)
+		m.token1 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
+		m.token1.SetColor(tokenColor(Palette{}, r.Kind))
+		m.text1 = fynetext.NewSpan(fynetext.Style())
+		m.text1.SetText(r.Text)
+		m.token1.Add(m.text1)
+		m.richText1.Add(m.token1)
 	}
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1.Add(m.richText1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -159,4 +147,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:fd6438c73e580d73033cf35374dde8e3
+pass sha256:4d647d483300505942f28de9bb0a3fc4

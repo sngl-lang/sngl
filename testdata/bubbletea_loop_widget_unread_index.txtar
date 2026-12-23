@@ -39,11 +39,6 @@ import (
 	"os"
 )
 
-type IdElem struct {
-	Id   string
-	Elem int
-}
-
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
 // and the key that presses it there, where press says it has one.
 type snglStop struct {
@@ -80,8 +75,6 @@ func New() Model {
 	m.__focusLoop0_cursor = 0
 	m.widget0 = map[string]textinput.Model{}
 	m.resizeWidgets()
-	m.__focusSettle()
-	m.__syncFocus()
 	return m
 }
 
@@ -101,17 +94,14 @@ func (m *Model) resizeWidgets() {
 }
 
 func (m *Model) __focusLoop0_len() int {
-	return len([]IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}})
+	return 2
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return m.__focusLoop0_len() > 0
-	}
-	return true
+	return m.__focusLoop0_len() > 0
 }
 
-func (m *Model) __focusStepNext() {
+func (m *Model) __focusNext() {
 	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
 		m.__focusLoop0_cursor++
 	} else {
@@ -119,28 +109,12 @@ func (m *Model) __focusStepNext() {
 	}
 }
 
-func (m *Model) __focusStepPrev() {
+func (m *Model) __focusPrev() {
 	if m.__focusLoop0_cursor > 0 {
 		m.__focusLoop0_cursor--
 	} else {
 		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
-}
-
-func (m *Model) __focusNext() {
-	m.__focusStepNext()
-}
-
-func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
-	}
-	return false
 }
 
 func (m Model) Init() tea.Cmd {
@@ -164,13 +138,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible {
-				m.visible = false
-			}
-			if !m.visible {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 			m.__syncFocus()
@@ -182,16 +151,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if m.__focusID == 0 {
 		func() {
 			__focusPos0 := 0
-			for _, i := range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+			for __copy0 := range []int{1, 2} {
 				if m.__focusLoop0_cursor == __focusPos0 {
-					__key := i.Id
-					w := m.widget0Copy(i.Id, m.text)
-					w.Focus()
-					__prev := w.Value()
-					w, cmd = w.Update(msg)
+					__key := fmt.Sprint(__copy0)
+					__w := m.widget0Copy(fmt.Sprint(__copy0), m.text)
+					__w.Focus()
+					__prev := __w.Value()
+					__w, cmd = __w.Update(msg)
 					cmds = append(cmds, cmd)
-					m.widget0[__key] = w
-					if __v := w.Value(); __v != __prev {
+					m.widget0[__key] = __w
+					if __v := __w.Value(); __v != __prev {
 						__value := __v
 						m.text = __value
 					}
@@ -200,9 +169,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				__focusPos0++
 			}
 		}()
-	}
-	if m.__focusSettle() {
-		m.__syncFocus()
 	}
 	return m, tea.Batch(cmds...)
 }
@@ -256,7 +222,7 @@ func (m *Model) widget0Copy(key string, value string) textinput.Model {
 // widget0Count is how many copies of widget0 the loop renders.
 func (m *Model) widget0Count() int {
 	__n := 0
-	for range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+	for range []int{1, 2} {
 		__n++
 	}
 	return __n
@@ -264,13 +230,13 @@ func (m *Model) widget0Count() int {
 
 // widget0FocusSync focuses the copy of widget0 the cursor is on and blurs the rest.
 func (m *Model) widget0FocusSync() {
-	focused := ""
+	__focused := ""
 	if m.__focusID == 0 {
 		func() {
 			__focusPos0 := 0
-			for _, i := range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
+			for __copy0 := range []int{1, 2} {
 				if m.__focusLoop0_cursor == __focusPos0 {
-					focused = i.Id
+					__focused = fmt.Sprint(__copy0)
 					return
 				}
 				__focusPos0++
@@ -278,7 +244,7 @@ func (m *Model) widget0FocusSync() {
 		}()
 	}
 	for key, w := range m.widget0 {
-		if key == focused && m.__focusID == 0 {
+		if key == __focused && m.__focusID == 0 {
 			w.Focus()
 		} else {
 			w.Blur()
@@ -293,9 +259,8 @@ func (m Model) View() tea.View {
 	if m.visible {
 		__focusPos0 := 0
 		var contentItems []string
-		for _, i := range []IdElem{{Id: "1", Elem: 1}, {Id: "2", Elem: 2}} {
-			var contentItem string
-			contentItem = m.widget0Copy(i.Id, m.text).View()
+		for __copy0 := range []int{1, 2} {
+			contentItem := m.widget0Copy(fmt.Sprint(__copy0), m.text).View()
 			contentItem = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: false, key: tea.KeyPressMsg{}}, contentItem)
 			__focusPos0++
 			contentItems = append(contentItems, contentItem)
@@ -318,4 +283,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:8b59d9500a2d2d19233c53857796a7bc
+pass sha256:5cbeed057907231ef32692406188d9ed

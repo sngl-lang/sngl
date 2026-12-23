@@ -46,7 +46,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -55,8 +54,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -69,7 +66,7 @@ class Test {
     override fun toString() = "Test()"
 }
 
-data class __anon_id_elem_c6a818(
+data class IdElem(
     var id: String = "",
     var elem: String = ""
 )
@@ -80,13 +77,13 @@ val SnglCopy = SemanticsPropertyKey<String>("SnglCopy")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
     val items = if ("items" in __pre) (__pre["items"] as List<String>).toMutableStateList() else mutableStateListOf("a", "b")
     var log by mutableStateOf(__snglPre(__pre, "log") { "" })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -102,9 +99,8 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         for ((__copy0, it) in __identified0(state.items).withIndex()) {
             key(it.id) {
@@ -112,11 +108,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
                     state.log = it.elem
                 })
                 __checkbox_state1(label = it.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __copy = __copy0.toString(), onChange = { _ ->
-                    state.log = (it.elem + "!")
+                    state.log = it.elem + "!"
                 })
             }
         }
-        Text(text = state.log, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = state.log)
     }
 }
 
@@ -129,8 +125,8 @@ fun __checkbox_state0(__start_checked: Boolean = false, label: String, __ctx_fle
             checked = on
             onChange?.invoke(on)
         })
-        if ((label != "")) {
-            Text(text = label, modifier = Modifier)
+        if (label != "") {
+            Text(text = label)
         }
     }
 }
@@ -144,23 +140,23 @@ fun __checkbox_state1(__start_checked: Boolean = false, label: String, __ctx_fle
             checked = on
             onChange?.invoke(on)
         })
-        if ((label != "")) {
-            Text(text = label, modifier = Modifier)
+        if (label != "") {
+            Text(text = label)
         }
     }
 }
 
-fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mutableMapOf<String, Int>()
-    var __out = mutableListOf<__anon_id_elem_c6a818>()
+fun __identified0(__xs: List<String>): List<IdElem> {
+    val __seen = mutableMapOf<String, Int>()
+    val __out = mutableListOf<IdElem>()
     for (__x in __xs) {
-    	var __id = __x.replace("#", "##")
-    	var __n = __seen.getOrDefault(__id, 0)
-    	__seen[__id] = (__n + 1)
-    	if ((__n > 0)) {
-    		__id = ((__id + "#") + __n.toString())
-    	}
-    	__out.add(__anon_id_elem_c6a818(id = __id, elem = __x))
+        var __id = __x.replace("#", "##")
+        val __n = __seen.getOrDefault(__id, 0)
+        __seen[__id] = __n + 1
+        if (__n > 0) {
+            __id = __id + "#" + __n.toString()
+        }
+        __out.add(IdElem(id = __id, elem = __x))
     }
     return __out
 }
@@ -364,12 +360,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("row") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("row") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"b\")", (c.log == "b"))
-        composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("bare") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("bare") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"a!\")", (c.log == "a!"))
+        composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("row") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1")) or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("row") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
+        org.junit.Assert.assertTrue("(c.log == \"b\")", c.log == "b")
+        composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("bare") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0")) or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("bare") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
+        org.junit.Assert.assertTrue("(c.log == \"a!\")", c.log == "a!")
     }
 
 }
 -- run/kotlin/android --
-pass sha256:b0c89828b9342a0217079015ef43f5de
+pass sha256:ee063ca176a2459c042117ca6c0f4ecf

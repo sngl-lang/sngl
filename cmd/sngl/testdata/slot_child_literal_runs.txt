@@ -43,7 +43,7 @@ func testALiteralInAPanelBindsItsOwn(t test.Test, c shelf) {
     t.assert(c.joined != null && c.joined.value == "<1><2>")
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:edbc151398ba1de40af9ac1fba3ed403
+sha256:c95e8041caee3a577c6e72722026f951
 {
   "results": [
     {
@@ -53,7 +53,7 @@ sha256:edbc151398ba1de40af9ac1fba3ed403
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:a4dd660d64326f0997106161424a1b4b
+sha256:e1b1b1b5c4aecbea380d21660ebe7daa
 {
   "results": [
     {
@@ -63,7 +63,7 @@ sha256:a4dd660d64326f0997106161424a1b4b
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:86af03fe593e5637bf00f1a31f654bb7
+sha256:dde55b19e38e18cd7c49ee9e7940729e
 {
   "results": [
     {
@@ -73,7 +73,7 @@ sha256:86af03fe593e5637bf00f1a31f654bb7
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:0a07903d607a4c58e596fd548c83331c
+sha256:d9821b6ada9da8bc29d82a1c40c4b3a6
 {
   "results": [
     {
@@ -83,7 +83,7 @@ sha256:0a07903d607a4c58e596fd548c83331c
   ]
 }
 -- testrun/html/none/app.sngl/shelf/1 --
-sha256:0b71ecfea3b2b2972ba9b749d1789347
+sha256:0288b055dd0c6346172e540270babed0
 {
   "results": [
     {

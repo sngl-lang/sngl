@@ -179,8 +179,8 @@ func (m *Model) __snglTeardown() {
 
 func (m *Model) up_click_handler() {
 	m.xs[0]++
-	for __inst2_live_ui := range m.__inst2_live {
-		m.__inst2_live[__inst2_live_ui].SetItems(m.xs)
+	for _, __inst2_live_uv := range m.__inst2_live {
+		__inst2_live_uv.SetItems(m.xs)
 	}
 }
 
@@ -464,4 +464,4 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/fyne --
-pass sha256:1ed7a693d3ed3182003ad0d9d2bdf7ab
+pass sha256:b0d342dd07e0791d58d4d1051f63d34d

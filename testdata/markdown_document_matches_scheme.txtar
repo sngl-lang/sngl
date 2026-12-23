@@ -75,99 +75,99 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div style="display:flex;flex-direction:column">
+<div class="style1">
   <div class="via-scheme">
     <div style="gap:12px;display:flex;flex-direction:column">
       <h1 style="margin:0px;font-size:32px;font-weight:bold;white-space:pre-wrap" id="guide"><span>Guide</span></h1>
-      <p style="margin:0px;white-space:pre-wrap"><span>Some </span><em><span>emphasis</span></em><span>, </span><strong><span>strong</span></strong><span> and </span><code><span>code</span></code><span>, with a </span><a href="https://example.com"><span>link</span></a><span>.</span></p>
-      <h2 style="margin:0px;font-size:26px;font-weight:bold;white-space:pre-wrap" id="lists"><span>Lists</span></h2>
-      <ul style="padding-left:2em;gap:4px;display:flex;flex-direction:column">
+      <p class="style2"><span>Some </span><em><span>emphasis</span></em><span>, </span><strong><span>strong</span></strong><span> and </span><code><span>code</span></code><span>, with a </span><a href="https://example.com"><span>link</span></a><span>.</span></p>
+      <h2 class="style3" id="lists"><span>Lists</span></h2>
+      <ul class="style4">
         <li>
-          <p style="margin:0px;white-space:pre-wrap"><span>one</span></p>
-          <ul style="padding-left:2em;gap:4px;display:flex;flex-direction:column">
+          <p class="style2"><span>one</span></p>
+          <ul class="style4">
             <li>
-              <p style="margin:0px;white-space:pre-wrap"><span>two</span></p>
-              <ul style="padding-left:2em;gap:4px;display:flex;flex-direction:column">
+              <p class="style2"><span>two</span></p>
+              <ul class="style4">
                 <li>
-                  <p style="margin:0px;white-space:pre-wrap"><span>three</span></p>
+                  <p class="style2"><span>three</span></p>
                 </li>
               </ul>
             </li>
           </ul>
         </li>
-        <li style="gap:8px;display:flex;flex-direction:row;align-items:baseline">
+        <li class="style5">
           <input checked disabled type="checkbox"/>
-          <div style="display:flex;flex-direction:column">
-            <p style="margin:0px;white-space:pre-wrap"><span>done</span></p>
+          <div class="style1">
+            <p class="style2"><span>done</span></p>
           </div>
         </li>
-        <li style="gap:8px;display:flex;flex-direction:row;align-items:baseline">
+        <li class="style5">
           <input disabled type="checkbox"/>
-          <div style="display:flex;flex-direction:column">
-            <p style="margin:0px;white-space:pre-wrap"><span>todo</span></p>
+          <div class="style1">
+            <p class="style2"><span>todo</span></p>
           </div>
         </li>
       </ul>
-      <ol style="padding-left:2em;gap:4px;display:flex;flex-direction:column" start="1">
+      <ol class="style4" start="1">
         <li>
-          <p style="margin:0px;white-space:pre-wrap"><span>first</span></p>
+          <p class="style2"><span>first</span></p>
         </li>
         <li>
-          <p style="margin:0px;white-space:pre-wrap"><span>second</span></p>
+          <p class="style2"><span>second</span></p>
         </li>
       </ol>
       <blockquote style="margin:0px;padding-left:12px;font-style:italic;white-space:pre-wrap;border-left:3px solid #CCCCCC"><span>A quotation.</span></blockquote>
       <pre class="sngl-code" style="margin:0px;white-space:pre-wrap"><code><span class="sngl-tok-keyword"><span>func</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-function"><span>main</span></span><span class="sngl-tok-punctuation"><span>()</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-punctuation"><span>{}</span></span></code></pre>
       <hr/>
-      <h2 style="margin:0px;font-size:26px;font-weight:bold;white-space:pre-wrap" id="lists-1"><span>Lists</span></h2>
-      <p style="margin:0px;white-space:pre-wrap"><span>The second heading of one name.</span></p>
+      <h2 class="style3" id="lists-1"><span>Lists</span></h2>
+      <p class="style2"><span>The second heading of one name.</span></p>
     </div>
   </div>
   <div class="via-document">
     <div style="gap:12px;display:flex;flex-direction:column">
       <h1 style="margin:0px;font-size:32px;font-weight:bold;white-space:pre-wrap" id="guide"><span>Guide</span></h1>
-      <p style="margin:0px;white-space:pre-wrap"><span>Some </span><em><span>emphasis</span></em><span>, </span><strong><span>strong</span></strong><span> and </span><code><span>code</span></code><span>, with a </span><a href="https://example.com"><span>link</span></a><span>.</span></p>
-      <h2 style="margin:0px;font-size:26px;font-weight:bold;white-space:pre-wrap" id="lists"><span>Lists</span></h2>
-      <ul style="padding-left:2em;gap:4px;display:flex;flex-direction:column">
+      <p class="style2"><span>Some </span><em><span>emphasis</span></em><span>, </span><strong><span>strong</span></strong><span> and </span><code><span>code</span></code><span>, with a </span><a href="https://example.com"><span>link</span></a><span>.</span></p>
+      <h2 class="style3" id="lists"><span>Lists</span></h2>
+      <ul class="style4">
         <li>
-          <p style="margin:0px;white-space:pre-wrap"><span>one</span></p>
-          <ul style="padding-left:2em;gap:4px;display:flex;flex-direction:column">
+          <p class="style2"><span>one</span></p>
+          <ul class="style4">
             <li>
-              <p style="margin:0px;white-space:pre-wrap"><span>two</span></p>
-              <ul style="padding-left:2em;gap:4px;display:flex;flex-direction:column">
+              <p class="style2"><span>two</span></p>
+              <ul class="style4">
                 <li>
-                  <p style="margin:0px;white-space:pre-wrap"><span>three</span></p>
+                  <p class="style2"><span>three</span></p>
                 </li>
               </ul>
             </li>
           </ul>
         </li>
-        <li style="gap:8px;display:flex;flex-direction:row;align-items:baseline">
+        <li class="style5">
           <input checked disabled type="checkbox"/>
-          <div style="display:flex;flex-direction:column">
-            <p style="margin:0px;white-space:pre-wrap"><span>done</span></p>
+          <div class="style1">
+            <p class="style2"><span>done</span></p>
           </div>
         </li>
-        <li style="gap:8px;display:flex;flex-direction:row;align-items:baseline">
+        <li class="style5">
           <input disabled type="checkbox"/>
-          <div style="display:flex;flex-direction:column">
-            <p style="margin:0px;white-space:pre-wrap"><span>todo</span></p>
+          <div class="style1">
+            <p class="style2"><span>todo</span></p>
           </div>
         </li>
       </ul>
-      <ol style="padding-left:2em;gap:4px;display:flex;flex-direction:column" start="1">
+      <ol class="style4" start="1">
         <li>
-          <p style="margin:0px;white-space:pre-wrap"><span>first</span></p>
+          <p class="style2"><span>first</span></p>
         </li>
         <li>
-          <p style="margin:0px;white-space:pre-wrap"><span>second</span></p>
+          <p class="style2"><span>second</span></p>
         </li>
       </ol>
       <blockquote style="margin:0px;padding-left:12px;font-style:italic;white-space:pre-wrap;border-left:3px solid #CCCCCC"><span>A quotation.</span></blockquote>
       <pre class="sngl-code" style="margin:0px;white-space:pre-wrap"><code><span class="sngl-tok-keyword"><span>func</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-function"><span>main</span></span><span class="sngl-tok-punctuation"><span>()</span></span><span class="sngl-tok-plain"><span> </span></span><span class="sngl-tok-punctuation"><span>{}</span></span></code></pre>
       <hr/>
-      <h2 style="margin:0px;font-size:26px;font-weight:bold;white-space:pre-wrap" id="lists-1"><span>Lists</span></h2>
-      <p style="margin:0px;white-space:pre-wrap"><span>The second heading of one name.</span></p>
+      <h2 class="style3" id="lists-1"><span>Lists</span></h2>
+      <p class="style2"><span>The second heading of one name.</span></p>
     </div>
   </div>
 </div>
@@ -178,42 +178,17 @@ body { font-family: system-ui, sans-serif; }
 @media (prefers-color-scheme: dark) { :where(.sngl-tok-keyword) { color:#ff7b72 } }
 :where(.sngl-tok-function) { color:#8250df }
 @media (prefers-color-scheme: dark) { :where(.sngl-tok-function) { color:#d2a8ff } }
+.style1 { display:flex; flex-direction:column; }
+.style2 { margin:0px; white-space:pre-wrap; }
+.style3 { margin:0px; font-size:26px; font-weight:bold; white-space:pre-wrap; }
+.style4 { padding-left:2em; gap:4px; display:flex; flex-direction:column; }
+.style5 { gap:8px; display:flex; flex-direction:row; align-items:baseline; }
 </style>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible__inst0: true };
-  function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
-    let __out = [];
-    for (const __x of __xs) {
-      let __id = __x.replaceAll("#", "##");
-      let __n = __seen.has(__id) ? __seen.get(__id) : 0;
-      __seen.set(__id, __n + 1);
-      if (__n > 0) {
-        __id = __id + "#" + String(__n);
-      }
-      __out.push({ id: __id, elem: __x });
-    }
-    return __out;
-  }
-  function __identified1(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
-    let __out = [];
-    for (const __x of __xs) {
-      let __id = __x.replaceAll("#", "##");
-      let __n = __seen.has(__id) ? __seen.get(__id) : 0;
-      __seen.set(__id, __n + 1);
-      if (__n > 0) {
-        __id = __id + "#" + String(__n);
-      }
-      __out.push({ id: __id, elem: __x });
-    }
-    return __out;
-  }
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:e5d62cc1d252be62f970cb32850b694f
+pass sha256:d71e7a410aa0a1b6cdb890f36d5820a1

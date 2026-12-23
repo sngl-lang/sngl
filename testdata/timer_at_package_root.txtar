@@ -324,13 +324,15 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1">0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { ticks: 0, handle: 0, visible: true };
+  var state = {
+    ticks: 0,
+    handle: 0
+  };
   function __effect0_mount() {
     state.handle = setInterval(() => {
       state.ticks = state.ticks + 1;
@@ -354,11 +356,6 @@ body { font-family: system-ui, sans-serif; }
     __effect0_live = true;
     __effect0_mount();
   }
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
-  function __sngl_init() {
-    text1.textContent = String(state.ticks);
-  }
-  __sngl_init();
   __effects0_settle();
   window.addEventListener("pagehide", __snglTeardown);
 })();
@@ -369,4 +366,4 @@ pass sha256:dc997c919c1c039ad7222c702f59fe0b
 -- run/go/fyne --
 pass sha256:bab43b7ccd09db262b2161c983d6a839
 -- run/none/html --
-pass sha256:56911cd78f5c682f6e25748e597e662d
+pass sha256:84519d82c2256e1ed9d44a25342035b4

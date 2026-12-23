@@ -305,22 +305,21 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>Fail</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 <button id="$1">
   <span>Go</span>
 </button>
-<span data-sngl-id="text2">
-</span>
+<span data-sngl-id="text2"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { fromWindow: "", fromBoundary: "", visible: true };
+  var state = {
+    fromWindow: "",
+    fromBoundary: ""
+  };
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
-  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $0.addEventListener("click", function() {
     try {
       throw Object.assign(new Error("window"), { kind: "" });
@@ -343,11 +342,6 @@ body { font-family: system-ui, sans-serif; }
       text2.textContent = state.fromBoundary;
     }
   });
-  function __sngl_init() {
-    text1.textContent = state.fromWindow;
-    text2.textContent = state.fromBoundary;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
@@ -379,7 +373,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -451,12 +444,10 @@ class MainActivity : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
@@ -525,22 +516,21 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>Fail</span>
 </button>
-<span data-sngl-id="text1">
-</span>
+<span data-sngl-id="text1"></span>
 <button id="$1">
   <span>Go</span>
 </button>
-<span data-sngl-id="text2">
-</span>
+<span data-sngl-id="text2"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { fromWindow: "", fromBoundary: "", visible: true };
+  var state = {
+    fromWindow: "",
+    fromBoundary: ""
+  };
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var text1 = document.querySelector('[data-sngl-id="text1"]');
-  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $0.addEventListener("click", function() {
     try {
       throw Object.assign(new Error("window"), { kind: "" });
@@ -563,19 +553,14 @@ body { font-family: system-ui, sans-serif; }
       text2.textContent = state.fromBoundary;
     }
   });
-  function __sngl_init() {
-    text1.textContent = state.fromWindow;
-    text2.textContent = state.fromBoundary;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
 pass sha256:6e68921a966f138cf55bb7e85e2b6467
 -- run/go/html --
-pass sha256:92ff4678896cb9498cbbbab2618e2b70
+pass sha256:7ae885a28e0069df9696c22f3b55bdc0
 -- run/kotlin/android --
-pass sha256:6a3de3036abd0aaea67916be7f18678b
+pass sha256:05865905453313b1e0e1062bc9fab166
 -- run/none/html --
-pass sha256:2ad9a54732686d5bb3cca931f9f51e60
+pass sha256:9be2b58d447e8d3ddfa9cce64117637d

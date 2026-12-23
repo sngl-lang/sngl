@@ -89,8 +89,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	tree           Node
-	visible__inst0 bool
+	tree    Node
+	visible bool
 
 	width, height int
 }
@@ -99,7 +99,7 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.tree = Node{Value: 5, Left: snglSome(Node{Value: 3}), Right: snglSome(Node{Value: 8})}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -107,36 +107,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) Tree() Node {
-	return m.tree
-}
-
-func (m Model) SetTree(v Node) Model {
-	m.tree = v
-	return m
-}
-
-type setTreeMsg struct{ value Node }
-
-func SetTreeCmd(v Node) tea.Cmd {
-	return func() tea.Msg { return setTreeMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -148,23 +118,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setTreeMsg:
-		m = m.SetTree(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -172,7 +133,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		content = m.renderTreeView(snglSome(m.tree), 0)
 	}
 	v := tea.NewView(content)
@@ -184,8 +145,7 @@ func (m Model) renderTreeView(node *Node, __depth int) string {
 	var result string
 	if node != nil {
 		var resultChildren []string
-		var result_0 string
-		result_0 = lipgloss.NewStyle().Render(fmt.Sprint((*node).Value))
+		result_0 := lipgloss.NewStyle().Render(fmt.Sprint((*node).Value))
 		resultChildren = append(resultChildren, result_0)
 		var result_1 string
 		if (*node).Left != nil {
@@ -233,7 +193,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -242,8 +201,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
@@ -258,18 +215,18 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
+internal class MainScreenState {
     var tree by mutableStateOf(Node(value = 5, left = Node(value = 3), right = Node(value = 8)))
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -289,8 +246,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -301,33 +258,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -342,19 +297,19 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
 
 @Composable
 fun TreeView(node: Node? = null, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, __depth: Int = 0) {
-    if ((node != null)) {
+    if (node != null) {
         Column(modifier = Modifier.snglFlexible(false)) {
-            Text(text = node!!.value.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            if ((node!!.left != null)) {
-                if ((__depth >= 512)) {
+            Text(text = node.value.toString())
+            if (node.left != null) {
+                if (__depth >= 512) {
                 } else {
-                    TreeView(node = node!!.left, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = (__depth + 1))
+                    TreeView(node = node.left, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = __depth + 1)
                 }
             }
-            if ((node!!.right != null)) {
-                if ((__depth >= 512)) {
+            if (node.right != null) {
+                if (__depth >= 512) {
                 } else {
-                    TreeView(node = node!!.right, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = (__depth + 1))
+                    TreeView(node = node.right, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = __depth + 1)
                 }
             }
         }
@@ -513,6 +468,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:42f64c681af9b61cc5b2a2d084010427
+pass sha256:413c9b97118f37605c19bbc91ef31879
 -- run/kotlin/android --
-pass sha256:c4246885e54fdb3c064a009e254122e1
+pass sha256:5d88c914e1a109a3f16479d797924594

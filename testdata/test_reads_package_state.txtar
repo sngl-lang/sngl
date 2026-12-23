@@ -95,21 +95,6 @@ func (m *Model) bump() {
 	m.total = m.total + 1
 }
 
-func (m Model) Total() int {
-	return m.total
-}
-
-func (m Model) SetTotal(v int) Model {
-	m.total = v
-	return m
-}
-
-type setTotalMsg struct{ value int }
-
-func SetTotalCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setTotalMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -119,8 +104,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setTotalMsg:
-		m = m.SetTotal(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -239,8 +222,8 @@ type Test struct {
 type Model struct {
 	total int
 
-	b    *fynelayout.Button
-	__n0 *widget.Label
+	b     *fynelayout.Button
+	text1 *widget.Label
 }
 
 // New creates a Model with default values.
@@ -258,7 +241,7 @@ func (m *Model) __init(preset map[string]bool) {
 
 func (m *Model) bump() {
 	m.total = m.total + 1
-	m.__n0.SetText(fmt.Sprint(m.total))
+	m.text1.SetText(fmt.Sprint(m.total))
 }
 
 func (m *Model) b_click_handler() {
@@ -272,24 +255,16 @@ func (m *Model) bClick() {
 	}
 }
 
-func (m *Model) Total() int {
-	return m.total
-}
-
-func (m *Model) SetTotal(v int) {
-	m.total = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.b = fynelayout.NewButton("", nil)
 	m.b.SetText("Bump")
 	m.b.OnTapped = m.b_click_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(fmt.Sprint(m.total))
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(fmt.Sprint(m.total))
 	var parts []fyne.CanvasObject
 	parts = append(parts, m.b)
-	parts = append(parts, m.__n0)
+	parts = append(parts, m.text1)
 	return container.NewVBox(parts...)
 }
 
@@ -330,6 +305,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:cd934797342399bc8abeb200032bf83b
+pass sha256:95cb76381d82508bc45cc17e53ae31f7
 -- run/go/fyne --
-pass sha256:874eb69e5a716094eb795a0d581613a7
+pass sha256:88dcd886defe584ad32a66c271804842

@@ -33,12 +33,12 @@ go.main #tui {
     }
 }
 -- testrun/build/bubbletea/go/tui/app.sngl/1 --
-sha256:f5aa60db9dd3cafbef6cb5749374d8f5
+sha256:04673a166c58ae7e69083eb91829fee8
 {
   "stdout": "tui"
 }
 -- testrun/build/gtk4/go/desktop/app.sngl/1 --
-sha256:dc8f75962f47103e582ef02c076afd00
+sha256:c6ab7ead349f21122fa7172f13e9fbae
 {
   "stdout": "desktop"
 }

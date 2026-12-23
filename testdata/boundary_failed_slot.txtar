@@ -75,9 +75,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	seen__inst0      string
+	seen             string
 	__failed0__inst0 bool
-	visible__inst0   bool
+	visible          bool
 	__focusID        int
 
 	__clicks      tui.Clicks[snglStop]
@@ -88,11 +88,10 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.seen__inst0 = ""
+	m.seen = ""
 	m.__failed0__inst0 = false
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
-	m.__focusSettle()
 	return m
 }
 
@@ -103,68 +102,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return !m.__failed0__inst0
-	}
-	return true
-}
-
-func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 0
-	}
-}
-
-func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		m.__focusID = 0
-	}
-}
-
-func (m *Model) __focusNext() {
-	m.__focusStepNext()
-}
-
-func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
-	}
-	return false
-}
-
-func (m Model) Seen__inst0() string {
-	return m.seen__inst0
-}
-
-func (m Model) SetSeen__inst0(v string) Model {
-	m.seen__inst0 = v
-	return m
-}
-
-type setSeen__inst0Msg struct{ value string }
-
-func SetSeen__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setSeen__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
+	return !m.__failed0__inst0
 }
 
 func (m Model) Init() tea.Cmd {
@@ -176,10 +114,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setSeen__inst0Msg:
-		m = m.SetSeen__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -192,17 +126,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
-		case msg.Code == tea.KeyTab && msg.Mod == 0:
-			m.__focusNext()
-		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
-			m.__focusPrev()
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			func() {
 				defer func() {
@@ -215,13 +140,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						panic(__r)
 					}
 					m.__failed0__inst0 = true
-					m.seen__inst0 = e.Message
+					m.seen = e.Message
 				}()
 				panic(ErrorEvent{Message: "boom", Kind: "demo"})
 			}()
 		}
 	}
-	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -247,7 +171,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		if m.__failed0__inst0 {
 			contentText := "it broke"
 			content = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentText).Render(contentText)
@@ -264,7 +188,7 @@ func (m Model) View() tea.View {
 			contentPart_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_0)
 			contentParts = append(contentParts, contentPart_0)
 			var contentPart_1 string
-			contentPart_1Text := m.seen__inst0
+			contentPart_1Text := m.seen
 			contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 			contentParts = append(contentParts, contentPart_1)
 			content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -304,41 +228,62 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { seen__inst0: "", visible__inst0: true };
+  var state = {
+    seen__inst0: ""
+  };
   function __snglTeardown() {
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
     }
-    __inst1_live = [];
+    __inst0_live = [];
   }
-  function __cf___child0(props) {
+  function __cf_appElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __prop___p0 = __p0;
-    function __set___p0(__v) {
-      if (__prop___p0 === __v) {
+    let seen = props.seen;
+    let __prop_seen = seen;
+    function __set_seen(__v) {
+      if (__prop_seen === __v) {
         return;
       }
-      __prop___p0 = __v;
-      __n0.textContent = __prop___p0;
+      __prop_seen = __v;
+      text1.textContent = __prop_seen;
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = __prop___p0;
-    __root.appendChild(__n0);
+    let text1 = document.createElement("span");
+    text1.textContent = __prop_seen;
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0
+      __set_seen
     };
   }
   var __failed0__inst0 = false;
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst0_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -348,24 +293,14 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
+          let __inst0_next = [];
+          let __inst0_i = 0;
           if (__failed0__inst0) {
-            let __n2 = document.createElement("span");
-            __n2.textContent = "it broke";
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n2) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n2, __place0_i_ref0);
-            }
-            __slot0.push(__n2);
+            let text2 = document.createElement("span");
+            text2.textContent = "it broke";
+            __slot0.push(text2);
           } else {
             let go = document.createElement("button");
             go.setAttribute("data-sngl-id", "go");
@@ -380,60 +315,38 @@ body { font-family: system-ui, sans-serif; }
                 __failed0__inst0 = true;
                 __renderSlot0(__slotAnchor_0);
                 state.seen__inst0 = e.message;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  __inst1_live[__inst1_live_ui].__set___p0(state.seen__inst0);
+                for (const __inst0_live_uv of __inst0_live) {
+                  __inst0_live_uv.__set_seen(state.seen__inst0);
                 }
               }
             });
             go.addEventListener("contextmenu", () => {
             });
-            let __n3 = document.createElement("span");
-            __n3.textContent = "Go";
-            go.appendChild(__n3);
-            let __place0_i_ref1 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref1 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref1 === go) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(go, __place0_i_ref1);
-            }
+            let span1 = document.createElement("span");
+            span1.textContent = "Go";
+            go.appendChild(span1);
             __slot0.push(go);
-            let __n4 = null;
-            if (__inst1_live.length > __inst1_i) {
-              __n4 = __inst1_live[__inst1_i];
-              __n4.__set___p0(state.seen__inst0);
+            let node1 = null;
+            if (__inst0_live.length > __inst0_i) {
+              node1 = __inst0_live[__inst0_i];
+              node1.__set_seen(state.seen__inst0);
             } else {
-              let __n4__made = __cf___child0({ __p0: state.seen__inst0 });
-              __n4 = __n4__made;
+              let node1__made = __cf_appElement({ seen: state.seen__inst0 });
+              node1 = node1__made;
             }
-            __inst1_next.push(__n4);
-            __inst1_i = __inst1_i + 1;
-            let __n4__el = __n4.__root;
-            let __place0_i_ref2 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref2 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref2 === __n4__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n4__el, __place0_i_ref2);
-            }
-            __slot0.push(__n4__el);
+            __inst0_next.push(node1);
+            __inst0_i = __inst0_i + 1;
+            let node1__el = node1.__root;
+            __slot0.push(node1__el);
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const __inst0_i_d of __inst0_live.keys()) {
+            let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
+            if (__inst0_i_j >= __inst0_i) {
+              __inst0_live[__inst0_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -447,6 +360,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:15aa03a28065a9edd5e4997791e1f3b8
+pass sha256:cdda03b8b06629c3978c9a2566d29ae9
 -- run/none/html --
-pass sha256:ef23c8cf70d789776dcdd635d7f0acf1
+pass sha256:107d326de3c40521658fba4d00bb0336

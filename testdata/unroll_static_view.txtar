@@ -86,8 +86,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
@@ -128,12 +126,10 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { visible: true };
 })();
 </script>
 </body></html>
 -- run/go/html --
-pass sha256:76515088a3043eafa091cb965afa44e2
+pass sha256:fdea200127dc5932a7628cd07a7d715c
 -- run/none/html --
-pass sha256:8f40bfc69b0d98a8d3b5953e963df25e
+pass sha256:c9d1d162568dcfd50ec26287cc5764d2
