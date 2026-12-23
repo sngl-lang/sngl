@@ -1,0 +1,173 @@
+# Entries that name one thing are one entry, whoever wrote them: the program, a
+# package it imports, or a mark on a function it calls. A permission is asked
+# for as long as the one asking longest needs it, and a feature is required
+# where any says so; the program's own word stands over an imported package's
+# in both, and in an attribute an entry says one of.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=m app.sngl
+cmp m/app/src/main/AndroidManifest.xml want.xml
+
+# An <intent> of a <queries> names one action.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=q two.sngl
+stderr 'two.sngl:\d+:\d+: an <intent> of a <queries> names one <action>, and one <data> at most'
+
+# Two imported packages that disagree are declined, naming both, unless the
+# program says it itself.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=c clash.sngl
+stderr '<service android:name="x.S">: permission is "a" at .*cam.sngl:\d+:\d+ and "b" at .*pay.sngl:\d+:\d+; a manifest entry says one'
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=s settled.sngl
+grep 'android:permission="mine"' s/app/src/main/AndroidManifest.xml
+
+-- cam/cam.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+component viewport ui.node {
+    manifest.root {
+        manifest.permission(name="android.permission.CAMERA")
+        manifest.permission(name="x.IMPORTED", maxSdk=28)
+        manifest.permission(name="x.NARROWED")
+        manifest.feature(name="android.hardware.camera")
+        manifest.feature(name="android.hardware.camera.flash", required=false)
+    }
+    ui.text(value="camera")
+}
+
+component bound ui.node {
+    manifest.application {
+        manifest.service(name="x.S", permission="a")
+    }
+    ui.text(value="bound")
+}
+
+#[android.feature("android.hardware.vibrator", required=false)]
+#[android.queries(package="com.example.maps")]
+#[android.queries(action="android.intent.action.VIEW", scheme="geo")]
+#[kt.native("android.os.SystemClock.elapsedRealtime")]
+func buzz() int
+-- pay/pay.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+component bound ui.node {
+    manifest.application {
+        manifest.service(name="x.S", permission="b")
+    }
+    ui.text(value="bound")
+}
+-- app.sngl --
+import cam "./cam"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+component upTo28 ui.node {
+    manifest.root {
+        manifest.permission(name="x.LONGEST", maxSdk=28)
+        manifest.permission(name="x.ALWAYS", maxSdk=28)
+        manifest.feature(name="x.either", required=false)
+    }
+    ui.text(value="28")
+}
+
+component upTo32 ui.node {
+    manifest.root {
+        manifest.permission(name="x.LONGEST", maxSdk=32)
+        manifest.permission(name="x.ALWAYS")
+        manifest.feature(name="x.either")
+    }
+    ui.text(value="32")
+}
+
+ui.app {
+    manifest.root {
+        manifest.feature(name="android.hardware.camera", required=false)
+        manifest.permission(name="x.NARROWED", maxSdk=30)
+        manifest.queries {
+            manifest.package(name="com.example.maps")
+            manifest.package(name="com.example.music")
+        }
+    }
+    cam.viewport()
+    upTo28()
+    upTo32()
+    ui.button(text="buzz", @click { cam.buzz() })
+}
+-- two.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.root {
+        manifest.queries {
+            manifest.intent {
+                manifest.action(name="a")
+                manifest.action(name="b")
+            }
+        }
+    }
+    ui.text(value="x")
+}
+-- clash.sngl --
+import cam "./cam"
+import pay "./pay"
+import ui "sngl:ui"
+
+ui.app {
+    cam.bound()
+    pay.bound()
+}
+-- settled.sngl --
+import cam "./cam"
+import manifest "sngl:platform/android/manifest"
+import pay "./pay"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.application {
+        manifest.service(name="x.S", permission="mine")
+    }
+    cam.bound()
+    pay.bound()
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="x.ALWAYS" />
+    <uses-permission android:name="x.IMPORTED" android:maxSdkVersion="28" />
+    <uses-permission android:name="x.LONGEST" android:maxSdkVersion="32" />
+    <uses-permission android:name="x.NARROWED" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.vibrator" android:required="false" />
+    <uses-feature android:name="x.either" />
+    <queries>
+        <package android:name="com.example.maps" />
+        <package android:name="com.example.music" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+    </queries>
+    <application
+        android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

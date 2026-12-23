@@ -83,7 +83,7 @@ func TestSourceChecksAgainstThePrimitives(t *testing.T) {
 			children := []ir.ManifestElement{element(spec("meta-data"), every, 0), filter}
 			for i, spec := range mavenpkg.Tags() {
 				switch spec.Tag {
-				case "intent-filter", "action", "category", "data":
+				case "intent-filter", "action", "category", "data", "package", "intent":
 					// Written only in a component, above.
 					continue
 				}
@@ -92,6 +92,10 @@ func TestSourceChecksAgainstThePrimitives(t *testing.T) {
 				switch spec.Tag {
 				case "service", "provider", "receiver":
 					e.Children = children
+				case "queries":
+					intent := ir.ManifestElement{Tag: "intent", Children: filter.Children}
+					pkg, _ := mavenpkg.Spec("package")
+					e.Children = []ir.ManifestElement{element(pkg, every, 5), intent}
 				}
 				els = append(els, e)
 			}

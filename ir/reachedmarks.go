@@ -83,6 +83,9 @@ type ManifestElement struct {
 	// group:module:version, or "" for one written by hand. A child's is its
 	// parent's.
 	From string `json:",omitempty"`
+	// Imported says a package the program imports wrote it, whose word the
+	// program's own stands over.
+	Imported bool `json:",omitempty"`
 	// Pos is where the node is written.
 	Pos ast.Pos `json:"-"`
 }
@@ -103,7 +106,7 @@ func (e ManifestElement) Attr(name string) string {
 }
 
 func (e ManifestElement) equal(o ManifestElement) bool {
-	return e.Tag == o.Tag && e.In == o.In && e.Raw == o.Raw && e.From == o.From && e.Pos == o.Pos && slices.Equal(e.Attrs, o.Attrs) &&
+	return e.Tag == o.Tag && e.In == o.In && e.Raw == o.Raw && e.From == o.From && e.Imported == o.Imported && e.Pos == o.Pos && slices.Equal(e.Attrs, o.Attrs) &&
 		slices.EqualFunc(e.Children, o.Children, ManifestElement.equal)
 }
 
@@ -200,6 +203,11 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 			addService(s)
 		}
 		addPermissions(info.Permissions)
+		for _, e := range info.MarkedManifest(pkg) {
+			if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
+				pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
+			}
+		}
 		for _, src := range info.KtSources {
 			if !slices.ContainsFunc(pkg.Reached.KtSources, func(o KtSource) bool { return o.Key == src.Key }) {
 				pkg.Reached.KtSources = append(pkg.Reached.KtSources, src)
@@ -419,7 +427,7 @@ func (mr *manifestReach) declare(e ManifestElement) {
 			entries[i].In = e.Tag
 		}
 		if len(e.Attrs) > 0 {
-			entries = append(entries, ManifestElement{Tag: "application", Attrs: e.Attrs, In: e.Tag, Raw: true, Pos: e.Pos})
+			entries = append(entries, ManifestElement{Tag: "application", Attrs: e.Attrs, In: e.Tag, Raw: true, Imported: e.Imported, Pos: e.Pos})
 		}
 	}
 	for _, e := range entries {
@@ -622,7 +630,7 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 // in; nil outside one.
 func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElement, in *manifestScope) ManifestElement {
 	pkg := mr.pkg
-	e := ManifestElement{Tag: c.ManifestTag, Raw: c.ManifestTag == ManifestXML}
+	e := ManifestElement{Tag: c.ManifestTag, Raw: c.ManifestTag == ManifestXML, Imported: in.imported(pkg)}
 	if parent != nil {
 		e.From = parent.From
 	}
@@ -736,6 +744,30 @@ func (in *manifestScope) bind(pkg *Package, x *NodeInst, c *Component) *manifest
 		}
 	}
 	return &manifestScope{wrapper: c, bound: bound, outer: in}
+}
+
+// imported reports whether what is read under in is the body of a component of
+// a package pkg imports.
+func (in *manifestScope) imported(pkg *Package) bool {
+	for ; in != nil; in = in.outer {
+		if in.wrapper != nil {
+			return in.wrapper.Pkg != pkg
+		}
+	}
+	return false
+}
+
+// MarkedManifest are the manifest entries d's marks say, as a program
+// building pkg holds them.
+func (d *DeclInfo) MarkedManifest(pkg *Package) []ManifestElement {
+	if len(d.Manifest) == 0 || d.Pkg == pkg {
+		return d.Manifest
+	}
+	out := slices.Clone(d.Manifest)
+	for i := range out {
+		out[i].Imported = true
+	}
+	return out
 }
 
 // iterations are the scopes x's body is read in, one for each iteration, where

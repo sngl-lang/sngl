@@ -234,7 +234,7 @@ import xml "sngl:platform/android/xml"
 const component beacon manifest.applicationEntry {
     manifest.receiver(name="x.Beacon", permission="x.P") {
         manifest.root {
-            manifest.permission(name="x.P")
+            manifest.permission(name="x.P", maxSdk=30)
         }
     }
 }

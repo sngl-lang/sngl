@@ -19,6 +19,18 @@ import ir "sngl:internal/ir"
 // two that say different things of one class are an error.
 func service(class string, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
 
+// A feature of the device the app uses wherever the marked declaration is
+// reached, as a `manifest.feature` says where it is rendered:
+// `#[feature("android.hardware.camera", required=false)]` on the native that
+// takes the picture.
+func feature(name string, required bool = true) ir.Macro
+
+// Another app this one looks for wherever the marked declaration is reached, as
+// a `manifest.queries` says where it is rendered: by its `package`, or by the
+// intent it answers, an `action` and what of the data it takes.
+// `#[queries(action="android.intent.action.VIEW", scheme="geo")]`
+func queries(package string = "", action string = "", scheme string = "", host string = "", mimeType string = "") ir.Macro
+
 // Which Android app component a class component is.
 enum ComponentKind { activity, service, application }
 

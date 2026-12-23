@@ -8,6 +8,24 @@ import (
 
 const internetPermission = "android.permission.INTERNET"
 
+// reachedDecls calls visit with every declaration the program reaches: each
+// function it calls and each component it renders, as often as it does.
+func reachedDecls(pkg *ir.Package, visit func(*ir.DeclInfo)) {
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Call:
+			if fn := x.Func.In(pkg); fn != nil {
+				visit(&fn.DeclInfo)
+			}
+		case *ir.NodeInst:
+			if c := x.Component.In(pkg); c != nil {
+				visit(&c.DeclInfo)
+			}
+		}
+		return nil
+	})
+}
+
 // permissions are what the app's manifest asks for: every
 // #[android.permission] on a declaration the program reaches -- a function
 // it calls, a component it renders -- and on this package's restatement of
@@ -24,22 +42,27 @@ func permissions(pkg *ir.Package) []string {
 		}
 	}
 	add(pkg.Reached.Permissions)
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.Call:
-			if x.Func.In(pkg) != nil {
-				add(x.Func.In(pkg).Permissions)
-				if def := ir.LookupIntrinsic(x.Func.In(pkg).Intrinsic); def != nil {
-					add(def.Permissions)
-				}
-			}
-		case *ir.NodeInst:
-			if x.Component.In(pkg) != nil {
-				add(x.Component.In(pkg).Permissions)
-			}
+	reachedDecls(pkg, func(d *ir.DeclInfo) {
+		add(d.Permissions)
+		if def := ir.LookupIntrinsic(d.Intrinsic); def != nil {
+			add(def.Permissions)
 		}
-		return nil
 	})
 	slices.Sort(out)
+	return out
+}
+
+// markedEntries is permissions for the other manifest entries a declaration's
+// marks say (#[android.feature], #[android.queries]). An entry a declaration
+// reached twice says is there twice, which mergeManifest makes one.
+func markedEntries(pkg *ir.Package) []ir.ManifestElement {
+	var out []ir.ManifestElement
+	seen := map[*ir.DeclInfo]bool{}
+	reachedDecls(pkg, func(d *ir.DeclInfo) {
+		if len(d.Manifest) > 0 && !seen[d] {
+			seen[d] = true
+			out = append(out, d.MarkedManifest(pkg)...)
+		}
+	})
 	return out
 }

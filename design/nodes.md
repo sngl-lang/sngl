@@ -1078,6 +1078,14 @@ declaration itself. Two things about the name that are easy to get wrong:
   on a class component, a service's node is dropped by the lowering, and
   the walk alone lost its permissions
   (`cmd/sngl/testdata/android_class_component_permissions.txt`).
+  `#[android.feature]` and `#[android.queries]` are the func-side form of a
+  `manifest.feature` and a `manifest.queries`: each puts the entry itself on
+  the declaration (`DeclInfo.Manifest`), noted into `Reached.Manifest` and
+  walked for again at emit (`markedEntries`), and merged as a node's is
+  (`testdata/error_android_feature.sngl`). A library's `<uses-feature>` and
+  `<queries>` are still left out of its `maven:` package and noted, since
+  reading them would move the pin of every import that has one; a
+  `<provider>` of a `<queries>` cannot be written.
 - **A Maven library is a node, written with the hash of its file, and a build
   resolves nothing.** `android.library(coord=…, sha256=…)` renders nothing:
   its component is marked `#[android.libraryFrom("coord", "sha256", jvm="jvm")]`, the
@@ -1219,12 +1227,21 @@ declaration itself. Two things about the name that are easy to get wrong:
   platform's own is that platform's. The note appends what it finds and the
   build merges (`mergeManifest`): the same tag and `name` is one entry -- two
   libraries each adding a `<meta-data>` to androidx.startup's provider is the
-  case -- whose children are the union, an attribute unset on one side (`""`,
-  a `maxSdk` of 0) takes the other's value, and of two set values that differ,
-  two bools among them, the program's stands over a library's (one with a
+  case -- whose children are the union, an attribute unset on one side (`""`)
+  takes the other's value, and of two set values that differ,
+  two bools among them, the program's stands over that of a SNGL package it
+  imports (`ManifestElement.Imported`), and that over a library's (one with a
   `from`), as an app's manifest stands over the manifests Gradle merges into
   it: that is what lets a program name its own `appComponentFactory` where
-  androidx.core names one. Two of the program's, and two libraries' the
+  androidx.core names one. Two of one rank are the wider where the attribute
+  says how much is asked for (`widest`): a permission's `maxSdk`, none being
+  always, and a feature's `required`, so each declaration has what it needs.
+  None is there read as the most and not as unset (`manifestSays`): a package
+  that asks for a permission always was narrowed by another asking up to 28.
+  `#[android.permission]`'s entry ranks with an imported package's, so a node
+  of the program's narrows it
+  (`cmd/sngl/testdata/android_manifest_merge.txt`). Any other two of the
+  program's, and two packages' or libraries' the
   program says nothing of, are declined naming both sides -- a position, a
   library's coordinate, or the mark for a service a mark declared, which is
   written at no node -- and a clash between libraries is held until every

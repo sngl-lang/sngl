@@ -58,27 +58,27 @@ func manifestUnset(tag, prop, value string) bool {
 }
 
 // manifestWritten reports whether the attribute's value is written into the
-// XML: exported always, another bool only where it is true, and anything
+// XML: exported always, another bool only where it is not its default, and anything
 // else where it is set.
 func manifestWritten(a mavenpkg.AttrSpec, value string) bool {
 	switch {
 	case a.Prop == "exported":
 		return true
 	case a.Kind == mavenpkg.Bool:
-		return value == "true"
+		return value != "" && !a.Default(value)
 	}
 	return !a.Unset(value)
 }
 
 // manifestIdentity is what makes two declarations one entry: the tag and the
-// name, bar the application, which is one; an intent filter, which has no
+// name, bar the application and the queries, which are one; an intent filter, which has no
 // name, is its content, the sorted identities of its children; and a <data>
 // is each column it sets, prop=value in the row's order.
 func manifestIdentity(e ir.ManifestElement) string {
 	switch e.Tag {
-	case "application":
+	case "application", "queries":
 		return e.Tag
-	case "intent-filter":
+	case "intent-filter", "intent":
 		kids := make([]string, len(e.Children))
 		for i, c := range e.Children {
 			kids[i] = manifestIdentity(c)
@@ -238,7 +238,10 @@ func checkManifestPortal(els []ir.ManifestElement) error {
 type manifestSaid struct {
 	pos  ast.Pos
 	from string
-	// clash is the decline two libraries that disagree are owed, unless the
+	// rank is whose word it is: the program's own (2), over that of a package
+	// it imports or a mark (1), over a Maven library's (0).
+	rank int
+	// clash is the decline two packages or two libraries that disagree are owed, unless the
 	// program says the attribute itself.
 	clash error
 }
@@ -256,13 +259,49 @@ func manifestWhere(tag string, said manifestSaid) string {
 	return "at " + said.pos.String()
 }
 
+// widest is, for an attribute that says how much of a thing is asked for, whether
+// the value a asks for more than b, so that of two declarations each has what it
+// needs; nil for any other, of which an entry says one. Leaving one out says
+// the most (manifestSays).
+func widest(tag, attr string) func(a, b string) bool {
+	switch {
+	case tag == "uses-permission" && attr == "maxSdk":
+		return func(a, b string) bool {
+			m, _ := strconv.Atoi(a)
+			n, _ := strconv.Atoi(b)
+			return m == 0 || n != 0 && m > n
+		}
+	case tag == "uses-feature" && attr == "required":
+		return func(a, b string) bool { return a == "true" }
+	}
+	return nil
+}
+
+// manifestSays is e saying what leaving out a widest attribute says: a
+// permission is asked for always, a feature is required.
+func manifestSays(e ir.ManifestElement) ir.ManifestElement {
+	most := ir.ManifestAttr{Name: "maxSdk", Value: "0"}
+	switch e.Tag {
+	case "uses-permission":
+	case "uses-feature":
+		most = ir.ManifestAttr{Name: "required", Value: "true"}
+	default:
+		return e
+	}
+	if e.Attr(most.Name) == "" {
+		e.Attrs = append(slices.DeleteFunc(slices.Clone(e.Attrs), func(a ir.ManifestAttr) bool { return a.Name == most.Name }), most)
+	}
+	return e
+}
+
 // mergeManifest merges by identity: two declarations of one tag and name are
 // one element, holding the children of both, merged the same way. An
 // attribute one left unset takes the other's value. Of two that set it
 // differently -- two different bools among them -- the program's stands over
-// a library's (one with a From), as an app's manifest stands over the
-// manifests merged into it; two of the program's, and two libraries' the
-// program says nothing of, are declined naming both: the error is an
+// an imported package's, and that over a library's (one with a From), as an
+// app's manifest stands over the manifests merged into it. Of two of one rank
+// the wider stands where the attribute has one (widest); any other two are
+// declined naming both: the error is an
 // ir.Declined. Neither the result nor a decline depends on the order the
 // declarations are in, bar which of two clashing sides is named first, and
 // the elements stay in the order each was first found in.
@@ -272,7 +311,14 @@ func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
 	var said [][]manifestSaid
 	index := map[string]int{}
 	for _, e := range els {
-		by := manifestSaid{pos: e.Pos, from: e.From}
+		e = manifestSays(e)
+		by := manifestSaid{pos: e.Pos, from: e.From, rank: 2}
+		switch {
+		case e.From != "":
+			by.rank = 0
+		case e.Imported:
+			by.rank = 1
+		}
 		id := manifestIdentity(e)
 		i, ok := index[id]
 		if !ok {
@@ -294,17 +340,21 @@ func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
 			}
 			was := &said[i][j]
 			switch {
-			case manifestUnset(e.Tag, a.Name, a.Value):
-			case manifestUnset(e.Tag, a.Name, have.Attrs[j].Value):
+			case widest(e.Tag, a.Name) == nil && manifestUnset(e.Tag, a.Name, a.Value):
+			case widest(e.Tag, a.Name) == nil && manifestUnset(e.Tag, a.Name, have.Attrs[j].Value):
 				have.Attrs[j].Value, *was = a.Value, by
-			case was.from != "" && by.from == "":
-				// The program's word, over a library's and over what two
-				// libraries could not agree on.
+			case was.rank < by.rank:
+				// The program's word, over a package's or a library's and over
+				// what two of either could not agree on.
 				have.Attrs[j].Value, *was = a.Value, by
-			case have.Attrs[j].Value == a.Value || was.from == "" && by.from != "":
+			case have.Attrs[j].Value == a.Value || was.rank > by.rank:
+			case widest(e.Tag, a.Name) != nil:
+				if widest(e.Tag, a.Name)(a.Value, have.Attrs[j].Value) {
+					have.Attrs[j].Value, *was = a.Value, by
+				}
 			default:
 				err := ir.Decline("android", "%s: %s is %q %s and %q %s; a manifest entry says one", manifestEntry(*have), a.Name, have.Attrs[j].Value, manifestWhere(e.Tag, *was), a.Value, manifestWhere(e.Tag, by))
-				if by.from == "" {
+				if by.rank == 2 {
 					return nil, err
 				}
 				if was.clash == nil {
@@ -380,6 +430,7 @@ func sortManifest(els []ir.ManifestElement) {
 func checkManifestShape(els []ir.ManifestElement, parent string) error {
 	for _, e := range els {
 		_, known := mavenpkg.Spec(e.Tag)
+		queried := e.Tag == "package" || e.Tag == "intent"
 		filtering := e.Tag == "action" || e.Tag == "category" || e.Tag == "data"
 		article := "an"
 		if e.Tag == "data" {
@@ -389,6 +440,12 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 		case !known:
 		case parent == "" && e.Tag == "intent-filter":
 			return ir.Decline("android", "%s: an <intent-filter> is written in the provider, receiver or service it is of", e.Pos)
+		case queried && parent != "queries":
+			return ir.Decline("android", "%s: %s <%s> is written in a <queries>", e.Pos, map[bool]string{true: "an", false: "a"}[e.Tag == "intent"], e.Tag)
+		case parent == "queries" && !queried:
+			return ir.Decline("android", "%s: a <queries> holds a <package> or an <intent>, not a <%s>", e.Pos, e.Tag)
+		case parent == "intent" && !filtering:
+			return ir.Decline("android", "%s: an <intent> holds an <action>, a <category> or a <data>, not a <%s>", e.Pos, e.Tag)
 		case parent == "" && filtering:
 			return ir.Decline("android", "%s: %s <%s> is written in the <intent-filter> it is of", e.Pos, article, e.Tag)
 		case parent == "activity" && e.Tag != "intent-filter" && e.Tag != "meta-data":
@@ -399,7 +456,19 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 			return ir.Decline("android", "%s: an <intent-filter> holds an <action>, a <category> or a <data>, not a <%s>", e.Pos, e.Tag)
 		}
 		switch e.Tag {
-		case "service", "provider", "receiver":
+		case "service", "provider", "receiver", "queries":
+		case "intent":
+			of := func(tag string) (n int) {
+				for _, c := range e.Children {
+					if c.Tag == tag {
+						n++
+					}
+				}
+				return n
+			}
+			if of("action") != 1 || of("data") > 1 {
+				return ir.Decline("android", "%s: an <intent> of a <queries> names one <action>, and one <data> at most", e.Pos)
+			}
 		case "intent-filter":
 			if !slices.ContainsFunc(e.Children, func(c ir.ManifestElement) bool { return c.Tag == "action" }) {
 				return ir.Decline("android", "%s: an <intent-filter> names one <action> or more", e.Pos)
@@ -503,7 +572,7 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 	// What is in the wrong place is said as that, ahead of a prop that is no
 	// constant: a filter written outside any declaration, in a wrapper whose
 	// props are then unbound, is a filter in the wrong place.
-	reached, err := manifestTypedAll(pkg.Reached.Manifest)
+	reached, err := manifestTypedAll(append(slices.Clone(pkg.Reached.Manifest), markedEntries(pkg)...))
 	if err != nil {
 		return nil, err
 	}
@@ -517,8 +586,10 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		return nil, ir.Decline("android", "a manifest declaration's props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does")
 	}
 	var els []ir.ManifestElement
+	// An entry the app writes itself stands over a mark's, as over an imported
+	// package's.
 	for _, p := range append(permissions(pkg), extraPermissions...) {
-		els = append(els, ir.ManifestElement{Tag: "uses-permission", Attrs: []ir.ManifestAttr{{Name: "name", Value: p}}})
+		els = append(els, ir.ManifestElement{Tag: "uses-permission", Attrs: []ir.ManifestAttr{{Name: "name", Value: p}}, Imported: true})
 	}
 	// What a manifest.self says of a service component, merged below with the
 	// entry its class has where it is rendered. An activity's are its own (activitySelves).

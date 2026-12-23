@@ -976,6 +976,10 @@ type DeclInfo struct {
 	// Services are the services an android app the declaration is reached
 	// in declares in its manifest: what its #[android.service] marks name.
 	Services []AndroidService `json:",omitempty"`
+	// Manifest are the other manifest entries an android app the declaration is
+	// reached in holds: what its #[android.feature] and #[android.queries]
+	// marks say.
+	Manifest []ManifestElement `json:",omitempty"`
 	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.

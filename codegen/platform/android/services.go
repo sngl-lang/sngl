@@ -24,19 +24,7 @@ func services(pkg *ir.Package) (out []ir.AndroidService, clash string) {
 		}
 	}
 	add(pkg.Reached.Services)
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.Call:
-			if fn := x.Func.In(pkg); fn != nil {
-				add(fn.Services)
-			}
-		case *ir.NodeInst:
-			if c := x.Component.In(pkg); c != nil {
-				add(c.Services)
-			}
-		}
-		return nil
-	})
+	reachedDecls(pkg, func(d *ir.DeclInfo) { add(d.Services) })
 	slices.SortFunc(out, func(a, b ir.AndroidService) int { return cmp.Compare(a.Class, b.Class) })
 	return out, clash
 }

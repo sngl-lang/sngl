@@ -86,7 +86,7 @@ Each is fixtures first, then code, then `design/` and the spec.
 - [X] 4. `manifest.self`; the nearest class. `cmd/sngl/testdata/android_manifest_self.txt`, a service inside an activity's window among them.
 - [X] 5. `manifest.root` and `manifest.application`, families, `xml.element`; `maven:` writes the portals and `mavenpkg.Pin` looks through them, so no pin moves.
 - [X] 6. `android.launcher` as a node; the marks and options above go.
-- [ ] 7. Merge rules, `manifest.feature`, `manifest.queries` and their macros.
+- [X] 7. Merge rules, `manifest.feature`, `manifest.queries` and their macros.
 - [ ] 8. `res` and `res.id`; `Theme.App` and `colors.xml` move to it.
 - [ ] 9. `apk.asset`, `apk.nativeLib` and their macros.
 - [ ] 10. A class per render: `android.activity`'s props, `android.receiver`.

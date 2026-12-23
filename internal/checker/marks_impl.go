@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -67,6 +68,8 @@ var markImpls = map[markKey]markImpl{
 	{"platform/android", "permission"}:       markAndroidPermission,
 	{"platform/android", "libraryFrom"}:      markAndroidLibraryFrom,
 	{"platform/android", "service"}:          markAndroidService,
+	{"platform/android", "feature"}:          markAndroidFeature,
+	{"platform/android", "queries"}:          markAndroidQueries,
 	{"platform/android", "component"}:        markAndroidComponent,
 	{"platform/android", "launches"}:         markAndroidLaunches,
 	{"platform/android/manifest", "element"}: markManifestElement,
@@ -128,6 +131,68 @@ func markAndroidService(m *mark) error {
 		}
 	}
 	info.Services = append(info.Services, svc)
+	return nil
+}
+
+// markAndroidFeature implements #[android.feature("…", required=…)]: a
+// <uses-feature> of an android app's manifest wherever the declaration is
+// reached, as a manifest.feature is where it is rendered.
+func markAndroidFeature(m *mark) error {
+	name := m.args.String("name")
+	if name == "" {
+		return fmt.Errorf("#[android.feature] requires a non-empty name")
+	}
+	attrs := []ir.ManifestAttr{{Name: "name", Value: name}}
+	if m.args.Has("required") {
+		attrs = append(attrs, ir.ManifestAttr{Name: "required", Value: strconv.FormatBool(m.args.Bool("required"))})
+	}
+	return m.addManifest("feature", ir.ManifestElement{Tag: "uses-feature", Attrs: attrs})
+}
+
+// markAndroidQueries implements #[android.queries(…)]: what the app looks for
+// among the others installed wherever the declaration is reached, a package by
+// its name or the apps answering an intent.
+func markAndroidQueries(m *mark) error {
+	pkg, action := m.args.String("package"), m.args.String("action")
+	if (pkg == "") == (action == "") {
+		return fmt.Errorf("#[android.queries] names a package or an action, and one of them")
+	}
+	named := func(tag, value string) ir.ManifestElement {
+		return ir.ManifestElement{Tag: tag, Attrs: []ir.ManifestAttr{{Name: "name", Value: value}}, Pos: m.attr.Pos}
+	}
+	var data []ir.ManifestAttr
+	for _, of := range []string{"scheme", "host", "mimeType"} {
+		if v := m.args.String(of); v != "" {
+			data = append(data, ir.ManifestAttr{Name: of, Value: v})
+		}
+	}
+	if pkg != "" {
+		if len(data) > 0 {
+			return fmt.Errorf("#[android.queries]: %s is an intent's, and it names a package", data[0].Name)
+		}
+		return m.addManifest("queries", ir.ManifestElement{Tag: "queries", Children: []ir.ManifestElement{named("package", pkg)}})
+	}
+	intent := ir.ManifestElement{Tag: "intent", Children: []ir.ManifestElement{named("action", action)}, Pos: m.attr.Pos}
+	if len(data) > 0 {
+		intent.Children = append(intent.Children, ir.ManifestElement{Tag: "data", Attrs: data, Pos: m.attr.Pos})
+	}
+	return m.addManifest("queries", ir.ManifestElement{Tag: "queries", Children: []ir.ManifestElement{intent}})
+}
+
+// addManifest has the marked declaration bring e, an entry of the <manifest>,
+// where it is reached. name is the mark's.
+func (m *mark) addManifest(name string, e ir.ManifestElement) error {
+	var info *ir.DeclInfo
+	switch d := m.sym.(type) {
+	case *ir.Func:
+		info = &d.DeclInfo
+	case *ir.Component:
+		info = &d.DeclInfo
+	default:
+		return fmt.Errorf("#[android.%s] cannot mark %s; only a function or a component is reached", name, ast.DeclFormName(m.decl))
+	}
+	e.In, e.Pos = ir.ManifestRoot, m.attr.Pos
+	info.Manifest = append(info.Manifest, e)
 	return nil
 }
 
