@@ -535,6 +535,14 @@ service, showing a native widget, a slider — not media-specific.
   the texts, it is tall enough.
 - **`ui.menu` and `ui.popover` are stubs**: the menu is an empty `Text`,
   the popover an inline Column that ignores `open`.
+- Parts of an APK no node writes yet (#342): a baseline profile compiled from
+  its `.txt`, the Compose compiler's stability config, files at the root of the
+  zip (`META-INF/services`), and a func that brings a Maven library. A
+  `<provider>` inside `<queries>` cannot be written, and a Maven library's own
+  `<uses-feature>` and `<queries>` are not declared by its `maven:` package,
+  since that would move every pin.
+- `string.substring(start, end)` with `start` past `end` is `""` on the
+  interpreter, Go and Kotlin; JavaScript's own `substring` swaps the two.
 
 ## gtk4
 
