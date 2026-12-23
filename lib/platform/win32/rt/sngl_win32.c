@@ -2653,14 +2653,14 @@ static void alert_dialog(HWND over, const alert *a, const WCHAR *text) {
 	RECT r = {0, 0, px(400, dpi), 0};
 	HDC dc = GetDC(w);
 	HGDIOBJ old = SelectObject(dc, font);
-	DrawTextW(dc, text, -1, &r, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX | DT_EXPANDTABS);
+	DrawTextW(dc, text, -1, &r, DT_CALCRECT | DT_WORDBREAK | DT_EDITCONTROL | DT_NOPREFIX | DT_EXPANDTABS);
 	SelectObject(dc, old);
 	ReleaseDC(w, dc);
 	int tw = r.right, th = r.bottom, row = th > side ? th : side;
 	int cw = gap * 3 + side + (tw > bw ? tw : bw), ch = gap * 3 + row + bh;
 	HWND image = CreateWindowExW(0, L"STATIC", NULL, WS_CHILD | WS_VISIBLE | SS_ICON, gap, gap, side, side, w, NULL, inst, NULL);
 	SendMessageW(image, STM_SETICON, (WPARAM)LoadIconW(NULL, icon), 0);
-	HWND label = CreateWindowExW(0, L"STATIC", text, WS_CHILD | WS_VISIBLE | SS_NOPREFIX, gap * 2 + side, gap + (row - th) / 2, tw, th, w, NULL, inst, NULL);
+	HWND label = CreateWindowExW(0, L"STATIC", text, WS_CHILD | WS_VISIBLE | SS_NOPREFIX | SS_EDITCONTROL, gap * 2 + side, gap + (row - th) / 2, tw, th, w, NULL, inst, NULL);
 	HWND ok = CreateWindowExW(0, L"BUTTON", L"OK", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, cw - gap - bw, gap * 2 + row, bw, bh, w, (HMENU)IDOK, inst, NULL);
 	SendMessageW(label, WM_SETFONT, (WPARAM)font, FALSE);
 	SendMessageW(ok, WM_SETFONT, (WPARAM)font, FALSE);
