@@ -305,15 +305,15 @@ const func typeset(s ui.Style) bool {
     return s.color != null || s.fontSize != null || s.fontWeight != ui.FontWeight.unset || s.fontStyle != ui.FontStyle.unset || s.fontFamily != "" || s.textAlign != ui.TextAlign.unset
 }
 
-const func textStyle(s ui.Style) TextStyle {
-    return !typeset(s) ? plainTextStyle : textStyleOf(
+const func textStyle(base TextStyle, s ui.Style) TextStyle {
+    return !typeset(s) ? base : mergeTextStyle(base, textStyleOf(
         color = colorOf(s.color),
         fontSize = fontSizeOf(s.fontSize),
         fontWeight = fontWeightOf(s.fontWeight),
         fontStyle = fontStyleOf(s.fontStyle),
         fontFamily = fontFamilyOf(s.fontFamily),
         textAlign = textAlignOf(s.textAlign),
-    )
+    ))
 }
 
 // Text's `softWrap`, `overflow` and `maxLines`. Each answers Text's own

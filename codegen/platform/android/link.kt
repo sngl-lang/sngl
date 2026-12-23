@@ -13,7 +13,7 @@ import androidx.compose.ui.text.TextStyle
 // onClick, by the system's handler for it (a web address opens the browser).
 // A press while disabled does nothing.
 @Composable
-fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, color: Color, modifier: Modifier, onClick: () -> Unit) {
+fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val uris = LocalUriHandler.current
     Text(
         text = text,

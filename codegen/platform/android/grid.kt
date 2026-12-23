@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.constrainWidth
 // its equal columns are weights a short last row stretches across.
 @Composable
 fun SnglGrid(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     columns: Int,
     gap: Dp,
     verticalAlignment: Alignment.Vertical = Alignment.Top,

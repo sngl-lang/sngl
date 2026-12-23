@@ -18,6 +18,7 @@ func Format(src string) string {
 	settleLocals(toks)
 	dropAsserts(toks)
 	typeLiterals(toks)
+	dropEmptyChains(toks)
 	dropParens(toks)
 	return layOut(toks)
 }
@@ -222,6 +223,21 @@ var ktPrec = map[string]int{
 var ktStatementWords = map[string]bool{
 	"if": true, "else": true, "when": true, "while": true, "for": true, "do": true, "try": true, "catch": true, "finally": true,
 	"return": true, "throw": true, "fun": true, "object": true, "val": true, "var": true, "suspend": true, "class": true,
+}
+
+// dropEmptyChains writes `Modifier.then(m)`, a chain begun with nothing, as m.
+func dropEmptyChains(toks []ktToken) {
+	for i := range toks {
+		if toks[i].text != "Modifier" || i+3 >= len(toks) || toks[i+1].text != "." || toks[i+2].text != "then" || toks[i+3].text != "(" {
+			continue
+		}
+		if prev, _ := neighbour(toks, i, -1); prev < 0 || toks[prev].text != "=" && toks[prev].text != "(" && toks[prev].text != "else" {
+			continue
+		}
+		for j := i; j < i+3; j++ {
+			toks[j].dropped = true
+		}
+	}
 }
 
 func dropParens(toks []ktToken) {

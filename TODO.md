@@ -155,12 +155,12 @@ The proposal is `design/generics.md`, with the order of work.
 
 A value fixed at compile time is folded, and logic nothing reaches is shaken.
 
-- [ ] Constant `Style` literals are rebuilt every frame on bubbletea (139 `BoxLook(Style{…})`
+- [X] Constant `Style` literals are rebuilt every frame on bubbletea (139 `BoxLook(Style{…})`
   calls in showcase `View()`, inside `for` loops too) and every recomposition on android
   (68 in showcase). Fold `boxLook`/`styleModifier` of a literal (`boxLook` is a `const func`, `lib/platform/bubbletea/style.sngl:148`).
-- [ ] android: `flexed(m, null, _)` → `m` (`lib/platform/android/style.sngl:218`); omit
+- [X] android: `flexed(m, null, _)` → `m` (`lib/platform/android/style.sngl:218`); omit
   default `TextStyle` arguments.
-- [ ] android: 40 of 60 `__merge_Style` calls merge two literals, 20 with an empty
+- [X] android: 40 of 60 `__merge_Style` calls merge two literals, 20 with an empty
   `Style()`. Rerun `internal/lower/flatten_struct_spread.go` after inlining, and drop a
   merge with `Style()`.
 - [ ] A pure, argument-less function returning a constant becomes one package-level value,

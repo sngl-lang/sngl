@@ -145,6 +145,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if x.ErrorHandler != nil {
 			x.ErrorHandler.Block = foldStmts(x.ErrorHandler.Block, ctx)
 		}
+		if settled := lower.SettledMerge(ctx.pkg, x); settled != nil {
+			return foldExpr(settled, ctx)
+		}
 		if operand := identityMap(ctx.pkg, x); operand != nil {
 			return operand
 		}

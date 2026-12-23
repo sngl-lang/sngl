@@ -172,7 +172,7 @@ fun SnglMenuAction(
     label: String,
     enabled: Boolean,
     hasEntries: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     entries: @Composable () -> Unit,
 ) {
@@ -201,7 +201,7 @@ fun SnglMenuDivider() {
 // SnglMenuEntry is an entry of a SnglMenuAction's DropdownMenu, a check before
 // it where it is checked, which closes the menu as it runs onClick.
 @Composable
-fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: Modifier, onClick: () -> Unit) {
+fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val close = LocalSnglMenuClose.current
     // bodyLarge rather than the item's labelLarge, the size the system's and
     // Google's apps give a menu's entries.

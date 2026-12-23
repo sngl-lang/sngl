@@ -56,7 +56,7 @@ fun SnglIconButton(
     enabled: Boolean,
     containerColor: Color,
     contentColor: Color,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val vector = remember(icon) { snglIconVector(icon) }

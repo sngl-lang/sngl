@@ -48,7 +48,7 @@ import kotlin.math.abs
 // is not reported as one.
 @Composable
 fun SnglTabs(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     selected: Int,
     disabled: List<Boolean>,
     ids: List<Int>,

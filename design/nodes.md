@@ -1306,7 +1306,9 @@ declaration itself. Two things about the name that are easy to get wrong:
 - **`named` (Kotlin) passes the arguments by the declaration's own parameter
   names**, which is what reaching a host parameter after one with a default
   requires: `drawCircle(color, radius, center, alpha, style, …)` cannot be
-  reached past `alpha` positionally.
+  reached past `alpha` positionally. An argument that is the declared default,
+  a host value or null, is left out (`HostDefault`), so a declaration's
+  defaults must be the host's own.
 - **A native mark names a *type* as readily as a function**, which is what
   makes a host handle spellable: `#[go.native("time", "*time.Ticker")] struct Schedule { C go.chan[time.datetime] }` with `#[go.native("time", "time.Ticker.Stop", method)] func Schedule.stop()` beside it -- and a *field* of one is how a host API hands a channel back. gtk4 has done the same for C all along —
   `#[c.native("cairo_t *")] struct CairoContext {}` — so the form predates the

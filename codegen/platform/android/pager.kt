@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 // page already selected -- the pager catching up with `selected` -- is no swipe.
 @Composable
 fun SnglPager(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     selected: Int,
     count: Int,
     onSelect: (Int) -> Unit,

@@ -599,14 +599,6 @@ func composeIntrinsic(pkg *ir.Package, n *ir.NodeInst) (*ir.Component, string) {
 	return n.Component.In(pkg), name
 }
 
-// isDeclaredDefault reports whether v names the host value a prop's default
-// names.
-func isDeclaredDefault(pkg *ir.Package, v, def ir.Expr) bool {
-	a, ok := v.(*ir.Ident)
-	b, ok2 := def.(*ir.Ident)
-	return ok && ok2 && a.Sym.In(pkg) != nil && a.Sym.In(pkg) == b.Sym.In(pkg)
-}
-
 // renderIntrinsic emits a declared composable from its declaration:
 // `composable` is the intrinsic id past the namespace, each declared prop is
 // the Compose argument of that name in declaration order, and children are a
@@ -638,7 +630,7 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 			v := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			// An argument that is the declaration's default -- Compose's own,
 			// a Column's Arrangement.Top -- is left to Compose.
-			if v == nil || isDeclaredDefault(cc.kc.Ctx.Pkg, v, p.Default) {
+			if v == nil || kotlin.HostDefault(cc.kc.Ctx.Pkg, v, p.Default) {
 				continue
 			}
 			if lam, ok := v.(*ir.Lambda); ok {

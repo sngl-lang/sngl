@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode"
 
+	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
 )
 
@@ -37,6 +38,7 @@ func shakeUnused(pkg *ir.Package, documents bool) error {
 	pkg.Vars = filterVars(pkg.Vars, used)
 	pkg.Funcs = filterFuncs(pkg.Funcs, used)
 	dropDetachedHandlers(pkg)
+	lower.DropUnreadMerges(pkg)
 	pkg.Structs = filterStructs(pkg.Structs, used)
 	pkg.Enums = filterEnums(pkg.Enums, used)
 	return promoteForeignStructs(pkg)

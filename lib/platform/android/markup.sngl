@@ -62,12 +62,12 @@ component Span(
 const component markup.richText[platform](style, selectable, content) {
     if selectable {
         SelectionContainer(modifier=modifierOf(style, flexShare)) {
-            Flow(modifier=modifier, style=mergeTextStyle(localTextStyle, textStyle(style))) {
+            Flow(modifier=modifier, style=textStyle(localTextStyle, style)) {
                 content
             }
         }
     } else {
-        Flow(modifier=modifierOf(style, flexShare), style=mergeTextStyle(localTextStyle, textStyle(style))) {
+        Flow(modifier=modifierOf(style, flexShare), style=textStyle(localTextStyle, style)) {
             content
         }
     }

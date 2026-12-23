@@ -289,7 +289,7 @@ ui.app {
 		"Card(modifier = ",
 		"SnglTabs(modifier = ",
 		"selected = state.idx, ",
-		"Tab(modifier = Modifier, selected = ",
+		"Tab(selected = ",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q:\n%s", want, out)

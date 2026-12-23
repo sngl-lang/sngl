@@ -26,7 +26,7 @@ fun SnglTextField(
     commitsOnDone: Boolean,
     keyboardOptions: KeyboardOptions,
     visualTransformation: VisualTransformation,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onValueChange: (String) -> Unit,
     onCommit: () -> Unit,
     onSubmit: () -> Unit,

@@ -43,6 +43,9 @@ func TestFormat(t *testing.T) {
 		{"empty lambda", "f(\n    g = {\n},\n)\n", "f(\n    g = {\n    },\n)\n"},
 		{"chain", "x = a\n.b()\n.c()\n", "x = a\n    .b()\n    .c()\n"},
 		{"expression body", "fun f() =\nif (a) b else c\n", "fun f() =\n    if (a) b else c\n"},
+		{"empty chain", "x = Modifier.then(a.b())\n", "x = a.b()\n"},
+		{"empty chain read on", "x = Modifier.then(if (a) b else c).d()\n", "x = (if (a) b else c).d()\n"},
+		{"chain begun with something", "x = Modifier.a().then(b)\n", "x = Modifier.a().then(b)\n"},
 		{"unpaired", "f((a)\n", "f((a)\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

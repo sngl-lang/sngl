@@ -1375,31 +1375,45 @@ func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
 			if len(params) == len(args) {
 				params = params[1:]
 			}
-			rest = ktNameArgs(params, rest)
+			rest = kc.namedArgs(params, n.Args[1:], rest)
 		}
 		return args[0] + "." + ktMethodTail(name) + "(" + strings.Join(rest, ", ") + ")", true
 	}
 	if n.Func.In(kc.Ctx.Pkg).NativeNamedArgs {
-		args = ktNameArgs(n.Func.In(kc.Ctx.Pkg).Params, args)
+		args = kc.namedArgs(n.Func.In(kc.Ctx.Pkg).Params, n.Args, args)
 	}
 	return name + "(" + strings.Join(args, ", ") + ")", true
 }
 
-// ktNameArgs prefixes each argument with the parameter it fills, which is what
-// lets a call reach a host parameter that sits after one with a default.
+// namedArgs prefixes each argument with the parameter it fills, which is what
+// lets a call reach a host parameter that sits after one with a default, and
+// leaves out one that is the declaration's default (HostDefault).
 //
 // An argument with no parameter to name -- there should be none -- is left
 // positional rather than dropped.
-func ktNameArgs(params []*ir.Param, args []string) []string {
-	out := make([]string, len(args))
-	copy(out, args)
-	for i, p := range params {
-		if i >= len(out) || p.Name == "" {
-			continue
+func (kc *KtIRContext) namedArgs(params []*ir.Param, args []ir.CallArg, spelled []string) []string {
+	var out []string
+	for i, text := range spelled {
+		switch {
+		case i >= len(params) || params[i].Name == "":
+			out = append(out, text)
+		case len(args) == len(spelled) && HostDefault(kc.Ctx.Pkg, args[i].Value, params[i].Default):
+		default:
+			out = append(out, SafeIdent(params[i].Name)+" = "+text)
 		}
-		out[i] = SafeIdent(p.Name) + " = " + out[i]
 	}
 	return out
+}
+
+// HostDefault reports whether v is what a native declaration's default def
+// says: the host value def names, or null.
+func HostDefault(pkg *ir.Package, v, def ir.Expr) bool {
+	if ir.IsNullLiteral(v) {
+		return ir.IsNullLiteral(def)
+	}
+	a, ok := v.(*ir.Ident)
+	b, ok2 := def.(*ir.Ident)
+	return ok && ok2 && a.Sym.In(pkg) != nil && a.Sym.In(pkg) == b.Sym.In(pkg)
 }
 
 // ktMethodTail is the last segment of a dotted native name: the method to

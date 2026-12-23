@@ -26,7 +26,7 @@ import androidx.compose.ui.layout.onSizeChanged
 // the scroll, where it is the whole of it rather than the viewport.
 @Composable
 fun SnglScroll(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     direction: String = "vertical",
     onReachEnd: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,

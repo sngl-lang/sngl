@@ -78,7 +78,10 @@ interpreter (`Env.mergeSpread`), the merge helpers `NoStructSpread` writes
 and the folding of a literal operand (`spreadWrites`, by `ir.ZeroKnown`) all
 ask the value. A field written after a spread the build cannot read goes
 through a `__set_<Struct>_<field>` rather than the merge, which would skip
-it at zero (`cmd/sngl/testdata/struct_spread_zero_runs.txt`). html withholds
+it at zero (`cmd/sngl/testdata/struct_spread_zero_runs.txt`). The helpers are
+written before a component is inlined, so a caller's literal over the
+component's own is known only afterwards: the fold answers such a call
+(`lower.SettledMerge`, `testdata/style_merge_settled.txtar`). html withholds
 `structSpread` under any language, since JavaScript's own `{...s}` writes a
 null over what came before it. NoStructSpread runs after `LibFuncs`, so a
 library helper's spread is lowered with the program's: before, the helper

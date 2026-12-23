@@ -41,7 +41,7 @@ fun SnglChip(
     enabled: Boolean,
     containerColor: Color,
     contentColor: Color,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onRemove: () -> Unit,
 ) {
