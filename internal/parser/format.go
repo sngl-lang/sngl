@@ -2,7 +2,6 @@ package parser
 
 import (
 	"bytes"
-	"fmt"
 	"io"
 	"strings"
 
@@ -110,10 +109,6 @@ func (f *formatter) write(s string) {
 		f.line += n
 		f.lineStart = f.buf.Len() - (len(s) - 1 - strings.LastIndexByte(s, '\n'))
 	}
-}
-
-func (f *formatter) writef(format string, args ...any) {
-	f.write(fmt.Sprintf(format, args...))
 }
 
 func (f *formatter) writeIndent() {

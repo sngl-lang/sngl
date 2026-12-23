@@ -1697,20 +1697,6 @@ func soleFieldGiven(pkg *ir.Package, payload *ir.Type, arg ir.Expr) (string, boo
 	return sd.Fields[0].Name, true
 }
 
-// propLambdas are the lambdas a node's arguments carry. A prop declared with a
-// func type takes one, and its body is code written in the component the call
-// site belongs to — so a walk over that component's statements has to reach it
-// or the body is invisible to every rewrite the walk performs.
-func propLambdas(n *ir.NodeInst) []*ir.Func {
-	var out []*ir.Func
-	for p := range n.ValueProps() {
-		if lam, ok := p.Value.(*ir.Lambda); ok && lam.Func != nil {
-			out = append(out, lam.Func)
-		}
-	}
-	return out
-}
-
 // lambdaBodiesIn reports the lambdas one statement holds in its own
 // expressions -- a prop's value, a call's argument, an assignment's right-hand
 // side -- and stops at the first nested statement, so it never enters a body
