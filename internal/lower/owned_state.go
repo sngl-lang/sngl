@@ -260,7 +260,7 @@ func (st *ownedStateRun) derive(c *ir.Component) map[*ir.Func]*ir.Var {
 			Target: &ir.Ident{Name: cell.Name, Sym: ir.SymRef(cell), Type: cell.Type},
 			Value:  compute[fn](),
 		}
-		effects = append(effects, st.effectNode(key, ir.EventHandler{Name: ir.EffectUpdate, Func: &ir.Func{Pkg: fn.Pkg, Block: []ir.Stmt{update}}}))
+		effects = append(effects, st.effectNode(key, ir.Handle(ir.EffectUpdate, &ir.Func{Pkg: fn.Pkg, Block: []ir.Stmt{update}})))
 	}
 	c.Stmts = append(effects, c.Stmts...)
 	return cells
@@ -444,10 +444,10 @@ func (st *ownedStateRun) key(c *ir.Component, reads []ir.Symbol) ir.Expr {
 	return &ir.StructLit{Type: sd.SymType(), Def: ir.RefTo(sd), Fields: inits}
 }
 
-func (st *ownedStateRun) effectNode(key ir.Expr, handlers ...ir.EventHandler) *ir.NodeInst {
-	n := &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effectComponent()), Handlers: handlers}
+func (st *ownedStateRun) effectNode(key ir.Expr, handlers ...ir.Arg) *ir.NodeInst {
+	n := &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effectComponent()), Props: handlers}
 	if key != nil {
-		n.Props = []ir.Arg{{Name: ir.EffectOn, Value: key}}
+		n.Props = append(n.Props, ir.Arg{Name: ir.EffectOn, Value: key})
 	}
 	return n
 }
@@ -482,7 +482,7 @@ func (st *ownedStateRun) blockVars(body *[]ir.Stmt) {
 		}
 		st.owned[lv.Sym] = true
 		lv.Init = st.stored(lv.Init)
-		release := ir.EventHandler{Name: ir.EffectUnmount, Func: &ir.Func{Pkg: st.pkg, Block: []ir.Stmt{st.release(identOf(lv.Sym))}}}
+		release := ir.Handle(ir.EffectUnmount, &ir.Func{Pkg: st.pkg, Block: []ir.Stmt{st.release(identOf(lv.Sym))}})
 		out = append(out, st.effectNode(nil, release))
 	}
 	*body = out
@@ -721,7 +721,7 @@ func (st *ownedStateRun) unmount(c *ir.Component) {
 	if len(block) == 0 {
 		return
 	}
-	h := ir.EventHandler{Name: ir.EffectUnmount, Func: &ir.Func{Pkg: c.Pkg, Block: block}}
+	h := ir.Handle(ir.EffectUnmount, &ir.Func{Pkg: c.Pkg, Block: block})
 	c.Stmts = append([]ir.Stmt{st.effectNode(nil, h)}, c.Stmts...)
 }
 
@@ -872,11 +872,11 @@ func (st *ownedStateRun) holderRead(e ir.Expr) bool {
 func (st *ownedStateRun) retain(c *ir.Component) {
 	for _, n := range effectNodes(st.pkg, c.Stmts) {
 		var cells []*ir.Var
-		for _, h := range n.Handlers {
-			if h.Name == ir.EffectUnmount || h.Func == nil {
+		for h := range n.Handlers() {
+			if h.Name == ir.EffectUnmount {
 				continue
 			}
-			h.Func.Block = ir.RewriteBlocks(h.Func.Block, st.retaining(c, &cells))
+			h.Func().Block = ir.RewriteBlocks(h.Func().Block, st.retaining(c, &cells))
 		}
 		if len(cells) == 0 {
 			continue
@@ -889,12 +889,12 @@ func (st *ownedStateRun) retain(c *ir.Component) {
 		for _, cell := range slices.Backward(cells) {
 			release = append(release, st.releaseCell(cell)...)
 		}
-		i := slices.IndexFunc(n.Handlers, func(h ir.EventHandler) bool { return h.Name == ir.EffectUnmount })
-		if i < 0 {
-			n.Handlers = append(n.Handlers, ir.EventHandler{Name: ir.EffectUnmount, Func: &ir.Func{Pkg: c.Pkg}})
-			i = len(n.Handlers) - 1
+		unmount := n.Handler(ir.EffectUnmount)
+		if unmount == nil {
+			unmount = &ir.Func{Pkg: c.Pkg}
+			n.Props = append(n.Props, ir.Handle(ir.EffectUnmount, unmount))
 		}
-		n.Handlers[i].Func.Block = append(n.Handlers[i].Func.Block, release...)
+		unmount.Block = append(unmount.Block, release...)
 	}
 	// An effect's handler is reached again here and rewritten already: its
 	// argument reads a cell now and allocates nothing.
@@ -923,9 +923,7 @@ func (st *ownedStateRun) retaining(c *ir.Component, cells *[]*ir.Var) func([]ir.
 // brackets reports whether n is a lifetime of its own: it declares one, or it
 // has no key to report writes to.
 func brackets(n *ir.NodeInst) bool {
-	return n.EffectKey() == nil || slices.ContainsFunc(n.Handlers, func(h ir.EventHandler) bool {
-		return h.Name == ir.EffectMount || h.Name == ir.EffectUnmount
-	})
+	return n.EffectKey() == nil || n.Handler(ir.EffectMount) != nil || n.Handler(ir.EffectUnmount) != nil
 }
 
 // effectNodes is every effect in a view body.

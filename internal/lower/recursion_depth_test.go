@@ -82,7 +82,7 @@ func TestRecursionDepthBoundsEachSiteOnce(t *testing.T) {
 	// One depth arg, not one per visit.
 	site := self.Stmts[0].(*ir.If).Else[0].(*ir.NodeInst)
 	depthArgs := 0
-	for _, a := range site.Props {
+	for a := range site.ValueProps() {
 		if a.Name == recursionDepthProp {
 			depthArgs++
 		}

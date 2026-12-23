@@ -60,16 +60,16 @@ func (env *Env) ResolveElementRef(id string) (any, error) {
 // rebinding it would put back what the call site wrote over what the user did.
 func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first bool) {
 	cells := map[string]bool{}
-	for _, p := range ir.UnboundProps(comp, inst.Bindings) {
+	for _, p := range ir.UnboundProps(comp, inst) {
 		cells[p.Name] = true
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Default == nil || p.Sym == nil || !first && cells[p.Name] {
 			continue
 		}
 		child.Set(p.Sym, evalInit(child, p.Default))
 	}
-	for _, arg := range inst.Props {
+	for arg := range inst.ValueProps() {
 		if arg.Name == "" || !first && cells[arg.Name] {
 			continue
 		}
@@ -80,7 +80,7 @@ func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first 
 		if sym == nil {
 			continue
 		}
-		v, err := caller.Eval(arg.Value)
+		v, err := caller.Eval(arg.Read())
 		if err == nil {
 			child.Set(sym, v)
 		}
@@ -267,16 +267,16 @@ func (env *Env) RenderNodeProps(node *ir.NodeInst) map[string]any {
 
 func (env *Env) renderNodeProps(node *ir.NodeInst) map[string]any {
 	m := map[string]any{"_type": node.Name}
-	for _, p := range node.Props {
+	for p := range node.ValueProps() {
 		if p.Name == "" {
 			continue
 		}
-		if v, err := env.Eval(p.Value); err == nil {
+		if v, err := env.Eval(p.Read()); err == nil {
 			m[p.Name] = v
 		}
 	}
-	for _, h := range node.Handlers {
-		m["@"+h.Name] = h.Func
+	for h := range node.Handlers() {
+		m["@"+h.Name] = h.Func()
 	}
 	m["__ownerEnv"] = env
 	m["__ownerContext"] = capturedContext(env)

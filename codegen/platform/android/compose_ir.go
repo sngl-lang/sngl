@@ -103,7 +103,7 @@ func (cc *irComposeContext) renderStmt(stmt ir.Stmt) {
 				cc.line("%s", l)
 			}
 		}
-	case *ir.CallStmt, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+	case *ir.CallStmt, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		// Imperative stmts have no Compose rendering.
 	default:
@@ -320,7 +320,7 @@ func (cc *irComposeContext) isUserComponent(comp *ir.Component) bool {
 func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 	var args []string
 	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
-		for _, p := range n.Component.In(cc.kc.Ctx.Pkg).Props {
+		for p := range n.Component.In(cc.kc.Ctx.Pkg).ValueProps() {
 			propVal := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, p.Name+" = "+cc.kc.EvalExpr(propVal))
@@ -433,7 +433,7 @@ func (cc *irComposeContext) testModifiers(n *ir.NodeInst) []string {
 	// A root of a spliced instance a test null-tests counts the instance in
 	// PresentRegistry while it is composed, as an instance built at run time
 	// does at its call site.
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		id, ok := codegen.InstanceRootID(p.Name)
 		if !ok || !cc.present[id] {
 			continue
@@ -620,7 +620,7 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 		composable = cc.kc.NativeName(comp.Foreign.Path, comp.Foreign.Name)
 	}
 	var args []string
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		switch {
 		case p.Name == "then":
 		case p.Name == "modifier":

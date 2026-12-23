@@ -41,7 +41,6 @@ func (*SlotInst) irNode()         {}
 func (*ErrorBoundary) irNode()    {}
 func (*Assign) irNode()           {}
 func (*Toggle) irNode()           {}
-func (*Emit) irNode()             {}
 func (*LocalVar) irNode()         {}
 func (*Return) irNode()           {}
 func (*Break) irNode()            {}
@@ -208,7 +207,7 @@ func NodeIDRendersWithBody(body []Stmt) bool {
 // Both are pointers to a handler a boundary or a window owns, so a clone of
 // the boundary that copies its handler has to carry the aliases in what it
 // cloned to the copy, or the clone's content catches into the original.
-func RepointHandler(root any, old, repl *EventHandler) {
+func RepointHandler(root any, old, repl *Func) {
 	if old == nil || old == repl {
 		return
 	}
@@ -253,7 +252,6 @@ func (n *SlotInst) shared() bool         { return n.Frozen }
 func (n *ErrorBoundary) shared() bool    { return n.Frozen }
 func (n *Assign) shared() bool           { return n.Frozen }
 func (n *Toggle) shared() bool           { return n.Frozen }
-func (n *Emit) shared() bool             { return n.Frozen }
 func (n *LocalVar) shared() bool         { return n.Frozen }
 func (n *Return) shared() bool           { return n.Frozen }
 func (n *Break) shared() bool            { return n.Frozen }

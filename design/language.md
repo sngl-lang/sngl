@@ -180,15 +180,23 @@ A component parameter list has no form of its own: a two-way prop is
 the same things a second way, and the prefix changed what a call meant when it
 was left out: `checkbox(checked=item.done)` seeded a cell nothing else saw.
 
-The IR keeps a two-way prop as a prop of type `T` a binding may write
-(`ir.Prop.Bidirectional`, `ir.PropBinding`), so no lowering knows of the
-spelling. The checker is where the two meet (`internal/checker/refcoerce.go`):
-naming the prop is `&` of the `T` it reads (`refToProp`), and `*` takes that
-`&` away again (`derefExpr`), so `*value` reaches the IR as the plain read and
-`value` as what a binding or a `ref` parameter is handed. A null test narrows
-`*value`, whose key is the prop's (`narrowSpelling` prints the `*`), and
-`ir.Convert` writes the `*` back where `Param.TwoWay` says so. The variable of
-`for var &x = xs` is a `ref[T]` the same way
+A two-way prop's `Type` is that `ref[T]` (`ir.Prop.TwoWay`, `Prop.Holds` for
+the `T`), and a call site's binding is an argument whose value is `&x`
+(`ir.Arg.Bound`; `Arg.Read` is the value either way). `passPropBindings` is
+where both end: the binding becomes a handler writing the place, the prop the
+plain `T` it holds, and the component's writes an event of the prop's name,
+marked `Prop.Report`, so no later pass or backend meets a reference. The
+handler writes a **copy** of the place: sharing the node's own identifier, a
+recursion handing its prop down had the inner handler's target renamed with
+the outer level's (`cmd/sngl/testdata/recursion_two_way_runs.txt`).
+
+A body reads the prop as the `T` (`Param.TwoWay`,
+`internal/checker/refcoerce.go`): naming it is `&` of what it holds
+(`refToProp`), and `*` takes that `&` away again (`derefExpr`), so `*value`
+reaches the IR as the plain read and `value` as what a binding or a `ref`
+parameter is handed. A null test narrows `*value`, whose key is the prop's
+(`narrowSpelling` prints the `*`), and `ir.Convert` writes the `*` back. The
+variable of `for var &x = xs` is a `ref[T]` the same way
 (`testdata/ref_props.sngl`, `testdata/error_ref_prop.sngl`).
 
 `const` heads a parameter's type without being part of it: `ast.Param` holds it
@@ -199,11 +207,40 @@ the grammar has no place for it inside one.
 
 An event is a `func` parameter with no result that a caller may leave out,
 `pick func(index int, label string) = null`. That form, which `null` alone
-says since no func type holds it, fills an `ir.EventDecl` (`isEventType`), and
-every lowering reads the event from there. A no-result `func` prop **with no
-default** is required and stays an `ir.Prop`, as android's `onClick func()` is:
-`@name { … }` hands it a func literal (`handledProp`) where it gives an event an
-`ir.EventHandler`. `ast.Param.EventType` answers the same question of the
+says since no func type holds it, is an `ir.Prop` like any other, told apart by
+`Prop.IsEvent`: `Component.Events` is those, `Component.ValueProps` the rest, and
+`EventNamed` and `PropNamed` look a name up in each. A no-result `func` prop
+**with no default** is required and is no event, as android's `onClick func()`
+is. `@name { … }` is an `ir.Arg` holding a func literal for either, and an
+event's is marked `Arg.Event` (`ir.Handle`): `NodeInst.Handlers` is those,
+`NodeInst.ValueProps` the rest, and `Handler` and `PropArg` look a name up in
+each, since a two-way prop's binding and the handler of its report share one
+name in `NodeInst.Props`. A boundary's and a call's `@error` is the `ir.Func`
+itself, whose address is what a resolved raise and a catch block name. Calling an event is a call: the statement
+`ir.Raise` builds, an `ir.CallStmt` whose callee is the event's own
+`ir.Param` (`Param.Event`), which `ir.Raised` finds. A pass that treats a
+parameter as a value the body reads -- substitution by name, a lift's captures --
+leaves that one alone, since the site declaring the event answers it, and a
+two-way prop's report shares the prop's name.
+
+An event left out is null, which a body asks with `change == null`: a
+comparison of the event's own `ir.Param` (`ir.NullTestedEvent`), the one read of
+one that is no raise. The answer is the call site's, so `lower.EventNulls` makes
+it a bool prop, `__null_change`, before anything inlines: false where a handler
+is written, and `note == null` for the function a handler given by name calls
+(`Arg.ByName`, `Arg.Named`), which asks the caller's own callers where that is
+an event of the caller's. So an event forwarded through any number of
+components is null at the bottom where it is null at the top, spliced or built
+at run time (`testdata/event_null.sngl`,
+`cmd/sngl/testdata/event_null_runs.txt`). The interpreter keeps no such prop and
+walks the call sites (`eventGiven`).
+
+A test calls a required `func` prop, `c.a.done(5)`, as a call of the read
+`c.a.done`, which passNodePropReads answers with what the call site gave. A
+method given by name has no spelling as a value read off an instance, so that
+call becomes the method's (`callGivenMethod`).
+
+`ast.Param.EventType` answers the same question of the
 source, for the tools that read no IR. `ir.Convert` names a parameter a pass
 left unnamed `v<i>`.
 
@@ -407,7 +444,7 @@ for `passForElse`, shared with `passCSE`, and `viewBlocks` — its complement �
 for `passViewForElse`. The first is the declared imperative
 roots *and every lambda body in the package*, the latter from `ir.Walk`. The
 lambdas are what reach a handler on android, where a handler body is a lambda
-in `NodeInst.Props` by then rather than an `ir.EventHandler` — a hand-written
+given as a prop's value by then rather than an event's handler — a hand-written
 descent through the view finds nothing there, which is why a pure call made
 twice in an android click handler went unshared until both passes were put on
 the one walk.

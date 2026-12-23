@@ -156,7 +156,7 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 		return false
 	}
 	literal := func(name string) (bool, bool) {
-		for _, a := range n.Props {
+		for a := range n.ValueProps() {
 			if a.Name == name {
 				lit, ok := a.Value.(*ir.Literal)
 				if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeBool {
@@ -164,9 +164,6 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 				}
 				return lit.Value == "true", true
 			}
-		}
-		if slices.ContainsFunc(n.Bindings, func(b ir.PropBinding) bool { return b.PropName == name }) {
-			return false, false
 		}
 		d := declaredPropOf(comp, name)
 		if d == nil {
@@ -214,7 +211,7 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 		case *ir.Literal:
 			named = named || x.Value == p.Name
 		case *ir.NodeInst:
-			named = named || slices.ContainsFunc(x.Bindings, func(b ir.PropBinding) bool { return b.PropName == p.Name })
+			named = named || x.Binding(p.Name) != nil
 		}
 		if named {
 			return ir.SkipAll
@@ -315,7 +312,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	if comp == nil {
 		return nil, nil
 	}
-	unbound := ir.UnboundProps(comp, n.Bindings)
+	unbound := ir.UnboundProps(comp, n)
 	if n.Handle == nil && n.ID == "" {
 		unbound = slices.DeleteFunc(unbound, func(p *ir.Prop) bool { return !hostReports(comp, p) })
 	}
@@ -369,7 +366,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	}
 	cells := map[string]*ir.Var{}
 	for _, p := range unbound {
-		typ := p.Type.Substitute(bound)
+		typ := p.Holds().Substitute(bound)
 		start := ir.InstantiateExpr(p.Default, bound)
 		if start == nil {
 			start = ir.ZeroExpr(typ)
@@ -385,44 +382,45 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		}
 		w.Vars = append(w.Vars, cell)
 		cells[p.Name] = cell
-		inner.Props = append(inner.Props, ir.Arg{Name: p.Name, Value: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}})
-		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: p.Name, Target: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}})
+		inner.Props = append(inner.Props, ir.Bind(p.Name, ast.Pos{}, &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}))
 	}
 	// A two-way prop the call site did bind is the wrapper's own, bound to
 	// what the call site bound and bound through to the node, as an override
 	// binds a prop of its base through to the primitive it renders.
 	through := map[string]bool{}
-	for _, b := range n.Bindings {
-		decl := comp.PropNamed(b.PropName)
+	for a := range n.ValueProps() {
+		if a.Bound() == nil {
+			continue
+		}
+		decl := comp.PropNamed(a.Name)
 		if decl == nil || decl.Wildcard != "" {
 			continue
 		}
-		typ := decl.Type.Substitute(bound)
-		wp := &ir.Prop{Name: decl.Name, Type: typ, Bidirectional: true}
+		typ := decl.Holds().Substitute(bound)
+		wp := &ir.Prop{Name: decl.Name, Type: ir.RefOf(typ)}
 		wp.Sym = &ir.Param{Name: wp.Name, Type: typ}
 		w.Props = append(w.Props, wp)
 		through[decl.Name] = true
-		inner.Props = append(inner.Props, ir.Arg{Name: decl.Name, Value: &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}})
-		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: decl.Name, Target: &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}})
+		inner.Props = append(inner.Props, ir.Bind(decl.Name, ast.Pos{}, &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}))
 	}
 
 	// What the call site gave every other prop travels in as a prop of the
 	// same name; what it gave an unbound one is the cell's start.
 	site := make([]ir.Arg, 0, len(n.Props))
-	for _, a := range n.Props {
+	for a := range n.ValueProps() {
 		if _, isCell := cells[a.Name]; isCell {
 			site = append(site, ir.Arg{Name: cellStartProp(a.Name), NamePos: a.NamePos, Value: a.Value})
 			continue
 		}
 		if through[a.Name] {
-			site = append(site, a)
+			site = append(site, *a)
 			continue
 		}
 		decl := comp.PropNamed(a.Name)
 		if decl == nil || decl.Wildcard != "" {
 			// A wildcard's entries, or a positional arg the checker already
 			// named: nothing declares it to forward through.
-			inner.Props = append(inner.Props, a)
+			inner.Props = append(inner.Props, *a)
 			continue
 		}
 		// An empty list -- a data slot the call site left unpopulated, a
@@ -430,36 +428,39 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		// folds as it does spliced. As the wrapper's prop it was a list the
 		// instance is built with, whose type every target then declared.
 		if l, ok := a.Value.(*ir.ListLit); ok && len(l.Elems) == 0 {
-			inner.Props = append(inner.Props, a)
+			inner.Props = append(inner.Props, *a)
 			continue
 		}
-		p := &ir.Prop{Name: a.Name, Type: decl.Type.Substitute(bound), Construct: decl.Construct}
-		p.Sym = &ir.Param{Name: p.Name, Type: p.Type}
+		p := &ir.Prop{Name: a.Name, Type: decl.Holds().Substitute(bound), Construct: decl.Construct}
+		p.Sym = &ir.Param{Name: p.Name, Type: p.Holds()}
 		w.Props = append(w.Props, p)
-		inner.Props = append(inner.Props, ir.Arg{Name: a.Name, Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p.Sym)}})
-		site = append(site, a)
+		inner.Props = append(inner.Props, ir.Arg{Name: a.Name, Value: &ir.Ident{Name: p.Name, Type: p.Holds(), Sym: ir.SymRef(p.Sym)}})
+		site = append(site, *a)
 	}
 
 	// The events the call site subscribes to are the wrapper's too, and the
 	// node inside hands each on as it arrives.
-	for _, h := range n.Handlers {
+	for h := range n.Handlers() {
 		decl := eventDeclOf(comp, h.Name)
 		if decl == nil {
+			site = append(site, *h)
 			continue
 		}
-		fwd := &ir.EventDecl{Name: decl.Name}
+		var params []*ir.Param
 		relay := &ir.Func{Synthesized: true}
-		emit := &ir.Emit{Name: decl.Name}
-		for j, p := range decl.Params {
+		var args []ir.CallArg
+		for j, p := range decl.Params() {
 			pt := p.Type.Substitute(bound)
 			fp := &ir.Param{Name: "__" + decl.Name + strconv.Itoa(j), Type: pt}
-			fwd.Params = append(fwd.Params, &ir.Param{Name: p.Name, Type: pt})
+			params = append(params, &ir.Param{Name: p.Name, Type: pt})
 			relay.Params = append(relay.Params, fp)
-			emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: ir.SymRef(fp)}})
+			args = append(args, ir.CallArg{Value: &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: ir.SymRef(fp)}})
 		}
-		relay.Block = []ir.Stmt{emit}
-		w.Events = append(w.Events, fwd)
-		inner.Handlers = append(inner.Handlers, ir.EventHandler{Name: decl.Name, Func: relay})
+		event := ir.NewEvent(decl.Name, params)
+		relay.Block = []ir.Stmt{ir.Raise(event.Sym, args...)}
+		w.Props = append(w.Props, event)
+		inner.Props = append(inner.Props, ir.Handle(decl.Name, relay))
+		site = append(site, *h)
 	}
 	// Bare children stay at the call site, written in its scope, and the
 	// wrapper's own rest slot hands them on to the node. It takes no
@@ -509,8 +510,6 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		Component: ir.RefTo(w),
 		TypeArgs:  typeArgs,
 		Props:     site,
-		Bindings:  n.Bindings,
-		Handlers:  n.Handlers,
 		Children:  n.Children,
 		Slots:     n.Slots,
 		Wraps:     n.Handle,
@@ -575,7 +574,7 @@ func wrapperFamily(pkg *ir.Package, comp *ir.Component, bound map[string]*ir.Typ
 // declaredPropOf is the component's own prop named name, a wildcard catch-all
 // excluded: a concrete declaration, never the spread that would swallow it.
 func declaredPropOf(comp *ir.Component, name string) *ir.Prop {
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Name == name && p.Wildcard == "" {
 			return p
 		}
@@ -583,13 +582,8 @@ func declaredPropOf(comp *ir.Component, name string) *ir.Prop {
 	return nil
 }
 
-func eventDeclOf(comp *ir.Component, name string) *ir.EventDecl {
-	for _, e := range comp.Events {
-		if e.Name == name {
-			return e
-		}
-	}
-	return nil
+func eventDeclOf(comp *ir.Component, name string) *ir.Prop {
+	return comp.EventNamed(name)
 }
 
 // identSafe is name with anything an identifier cannot hold replaced.

@@ -88,7 +88,7 @@ func viewCalls(stmts []Stmt, site *NodeInst, visit func(*Call, *NodeInst)) {
 			if n.Site != nil || here == nil {
 				here = n
 			}
-			for _, a := range n.Props {
+			for a := range n.ValueProps() {
 				own = append(own, a.Value)
 			}
 		case *SlotInst:

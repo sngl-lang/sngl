@@ -47,7 +47,7 @@ func lowerHandleBlocks(pkg *ir.Package, caps Features, _ Options) error {
 	}
 	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg), cells: map[ir.Symbol]bool{}, owned: ownedFuncs(pkg)}
 	for _, c := range pkg.Components {
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			st.cells[p.Sym] = true
 		}
 	}
@@ -107,19 +107,17 @@ func eachHandler(n any, f func(*ir.Func)) {
 	_ = ir.Walk(n, func(node ir.Node) error {
 		switch x := node.(type) {
 		case *ir.NodeInst:
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					f(h.Func)
-				}
+			for h := range x.Handlers() {
+				f(h.Func())
 			}
-			for _, p := range x.Props {
+			for p := range x.ValueProps() {
 				if l, ok := p.Value.(*ir.Lambda); ok && l.Func != nil {
 					f(l.Func)
 				}
 			}
 		case *ir.ErrorBoundary:
-			if x.Handler != nil && x.Handler.Func != nil {
-				f(x.Handler.Func)
+			if x.Handler != nil {
+				f(x.Handler)
 			}
 		}
 		return nil
@@ -236,13 +234,13 @@ func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, hand
 			if isDrawShape(st.pkg, x) {
 				return nil
 			}
-			for i := range x.Handlers {
-				if !kept[x.Handlers[i].Func] {
-					liftHandler(st.pkg, &x.Handlers[i], l, nil, inner)
+			for h := range x.Handlers() {
+				if !kept[h.Func()] {
+					liftHandler(st.pkg, h.Func(), l, nil, inner)
 				}
 			}
 		case *ir.ErrorBoundary:
-			if x.Handler != nil && !kept[x.Handler.Func] {
+			if x.Handler != nil && !kept[x.Handler] {
 				liftHandler(st.pkg, x.Handler, l, nil, inner)
 			}
 		}
@@ -343,18 +341,19 @@ func relayed(pkg *ir.Package, place ir.Expr, bound map[ir.Symbol]bool) bool {
 // arguments, as it makes a write.
 func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 	bound := boundIn(fn, local)
-	ours := map[*ir.Emit]bool{}
+	ours := map[*ir.CallStmt]bool{}
 	fn.Block = ir.RewriteBlocks(fn.Block, func(stmts []ir.Stmt) []ir.Stmt {
 		wrote := map[ir.Symbol]*ir.Var{}
 		out := make([]ir.Stmt, 0, len(stmts))
 		for _, s := range stmts {
 			readWrote(pkg, s, wrote)
-			raise := func(params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.Emit {
+			raise := func(params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.CallStmt {
 				name := "__on" + strconv.Itoa(l.events)
 				l.events++
-				l.comp.Events = append(l.comp.Events, &ir.EventDecl{Name: name, Params: params})
-				l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: &ir.Func{Params: params, Block: site}})
-				e := &ir.Emit{Name: name, Args: args}
+				event := ir.NewEvent(name, params)
+				l.comp.Props = append(l.comp.Props, event)
+				l.inst.Props = append(l.inst.Props, ir.Handle(name, &ir.Func{Params: params, Block: site}))
+				e := ir.Raise(event.Sym, args...)
 				ours[e] = true
 				return e
 			}
@@ -392,20 +391,22 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				out = append(out, raise(nil, []ir.Stmt{s}, nil))
 				delete(wrote, exprRoot(pkg, x.Target))
 				continue
-			case *ir.Emit:
-				if ours[x] {
-					break
-				}
-				site := &ir.Emit{AST: x.AST, Name: x.Name}
-				var params []*ir.Param
-				for i, a := range x.Args {
-					p, read := param("__on"+strconv.Itoa(l.events)+"_"+strconv.Itoa(i), a.Value.ExprType())
-					params = append(params, p)
-					site.Args = append(site.Args, ir.CallArg{Name: a.Name, Value: read})
-				}
-				out = append(out, raise(params, []ir.Stmt{site}, x.Args))
-				continue
 			case *ir.CallStmt:
+				if event, raised := ir.Raised(x); event != nil {
+					if ours[x] {
+						break
+					}
+					site := ir.Raise(event)
+					site.AST, site.Call.AST = x.AST, raised.AST
+					var params []*ir.Param
+					for i, a := range raised.Args {
+						p, read := param("__on"+strconv.Itoa(l.events)+"_"+strconv.Itoa(i), a.Value.ExprType())
+						params = append(params, p)
+						site.Call.Args = append(site.Call.Args, ir.CallArg{Name: a.Name, Value: read})
+					}
+					out = append(out, raise(params, []ir.Stmt{site}, raised.Args))
+					continue
+				}
 				recv := mutatingCallReceiver(pkg, x.Call)
 				if recv == nil || !relayed(pkg, recv, bound) {
 					break

@@ -212,7 +212,7 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 	}
 	st.liftConstructProps(n, l, local)
 	st.liftValues(n, l, local)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if !p.Construct {
 			st.cells[p.Sym] = true
 		}
@@ -241,9 +241,9 @@ func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param, kept m
 			if isDrawShape(st.pkg, x) {
 				return nil
 			}
-			for i := range x.Handlers {
-				if !kept[x.Handlers[i].Func] {
-					liftHandler(st.pkg, &x.Handlers[i], l, bound, inner)
+			for h := range x.Handlers() {
+				if !kept[h.Func()] {
+					liftHandler(st.pkg, h.Func(), l, bound, inner)
 				}
 			}
 		case *ir.ErrorBoundary:
@@ -282,12 +282,12 @@ func handlerParams(n any, into map[ir.Symbol]bool) map[ir.Symbol]bool {
 	_ = ir.Walk(n, func(node ir.Node) error {
 		switch x := node.(type) {
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				add(x.Handlers[i].Func)
+			for h := range x.Handlers() {
+				add(h.Func())
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				add(x.Handler.Func)
+				add(x.Handler)
 			}
 		case *ir.Lambda:
 			add(x.Func)
@@ -322,7 +322,7 @@ func (st *slotChildSynth) liftConstructProps(n *ir.NodeInst, l *lift, local map[
 		if !ok || isInstanceNode(st.pkg, x) {
 			return nil
 		}
-		for i, a := range x.Props {
+		for a := range x.ValueProps() {
 			if a.Name == "" || !propIsConstruct(x.Component.In(st.pkg), a.Name) || !st.readsFree(a.Value, local) || readsAny(st.pkg, a.Value, local) {
 				continue
 			}
@@ -331,7 +331,7 @@ func (st *slotChildSynth) liftConstructProps(n *ir.NodeInst, l *lift, local map[
 			l.uniq++
 			l.comp.Props[len(l.comp.Props)-1].Construct = true
 			local[p] = true
-			x.Props[i].Value = &ir.Ident{Name: p.Name, Type: t, Sym: ir.SymRef(p)}
+			a.Value = &ir.Ident{Name: p.Name, Type: t, Sym: ir.SymRef(p)}
 		}
 		return nil
 	})
@@ -339,8 +339,8 @@ func (st *slotChildSynth) liftConstructProps(n *ir.NodeInst, l *lift, local map[
 
 // liftNodeHandlers is liftHandlers for host's own handlers alone.
 func liftNodeHandlers(pkg *ir.Package, host *ir.NodeInst, l *lift, bound []*ir.Param, inner []ir.Symbol) {
-	for i := range host.Handlers {
-		liftHandler(pkg, &host.Handlers[i], l, bound, inner)
+	for h := range host.Handlers() {
+		liftHandler(pkg, h.Func(), l, bound, inner)
 	}
 }
 
@@ -348,45 +348,48 @@ func liftNodeHandlers(pkg *ir.Package, host *ir.NodeInst, l *lift, bound []*ir.P
 // site, and leaves the relay that fires it in h's place. A variable of inner
 // the body reads is bound where the relay fires, so the event carries it and
 // the body reads it as a parameter of its own.
-func liftHandler(pkg *ir.Package, h *ir.EventHandler, l *lift, bound []*ir.Param, inner []ir.Symbol) {
-	if h.Func == nil || len(h.Func.Block) == 0 {
+func liftHandler(pkg *ir.Package, h *ir.Func, l *lift, bound []*ir.Param, inner []ir.Symbol) {
+	if h == nil || len(h.Block) == 0 {
 		return
 	}
 	name := "__on" + strconv.Itoa(l.events)
 	l.events++
-	reads := paramsRead(pkg, h.Func.Block, bound)
-	emit := &ir.Emit{Name: name}
-	relay := &ir.Func{Block: []ir.Stmt{emit}}
+	reads := paramsRead(pkg, h.Block, bound)
+	var args []ir.CallArg
+	relay := &ir.Func{}
 	// Renamed, so a scoped slot's parameter of the same name is not
 	// what the splice binds in their place.
-	for j, p := range h.Func.Params {
+	for j, p := range h.Params {
 		fresh := &ir.Param{Name: name + "_" + strconv.Itoa(j), Type: p.Type}
 		relay.Params = append(relay.Params, fresh)
 		l.relayed[fresh] = true
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fresh.Name, Type: fresh.Type, Sym: ir.SymRef(fresh)}})
+		args = append(args, ir.CallArg{Value: &ir.Ident{Name: fresh.Name, Type: fresh.Type, Sym: ir.SymRef(fresh)}})
 	}
 	for _, p := range reads {
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
+		args = append(args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
 	}
-	for _, v := range symsRead(pkg, h.Func.Block, inner) {
+	for _, v := range symsRead(pkg, h.Block, inner) {
 		p := &ir.Param{Name: name + "_" + v.SymName(), Type: v.SymType()}
-		rebind(pkg, h.Func.Block, v, p)
+		rebind(pkg, h.Block, v, p)
 		reads = append(reads, p)
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: v.SymName(), Type: v.SymType(), Sym: ir.RefTo(v)}})
+		args = append(args, ir.CallArg{Value: &ir.Ident{Name: v.SymName(), Type: v.SymType(), Sym: ir.RefTo(v)}})
 	}
-	decl := &ir.EventDecl{Name: name}
-	lifted := h.Func
-	if len(emit.Args) > 0 {
-		moved := *h.Func
-		moved.Params = append(slices.Clip(h.Func.Params), reads...)
-		lifted = &moved
-		decl.Params = moved.Params
+	var params []*ir.Param
+	// What the event serves is the relay's to say, the host's subscription.
+	lifted := *h
+	relay.Lowered.ComponentEvents, relay.Lowered.WriteBack = h.Lowered.ComponentEvents, h.Lowered.WriteBack
+	lifted.Lowered.ComponentEvents, lifted.Lowered.WriteBack = nil, false
+	if len(args) > 0 {
+		lifted.Params = append(slices.Clip(h.Params), reads...)
+		params = lifted.Params
 	}
-	l.comp.Events = append(l.comp.Events, decl)
-	l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: lifted})
+	event := ir.NewEvent(name, params)
+	relay.Block = []ir.Stmt{ir.Raise(event.Sym, args...)}
+	l.comp.Props = append(l.comp.Props, event)
+	l.inst.Props = append(l.inst.Props, ir.Handle(name, &lifted))
 	// What is left on the node inside the component is the emit: the
 	// host event still fires, and firing it is what calls out.
-	h.Func = relay
+	*h = *relay
 }
 
 // paramsRead is each of params that stmts reads, in params' order.
@@ -651,13 +654,14 @@ func (st *slotChildSynth) readsCellProps(fn *ir.Func, visited map[*ir.Func]bool)
 
 // liftableSym reports whether a symbol read inside a node is one declared
 // outside it. A func or a component named in an expression is neither state
-// nor a capture, so neither becomes a prop.
+// nor a capture, so neither becomes a prop, and an event is raised by the site
+// that declares it.
 func liftableSym(s ir.Symbol) bool {
 	switch v := s.(type) {
 	case *ir.LoopVar:
 		return true
 	case *ir.Param:
-		return true
+		return !v.Event
 	case *ir.Var:
 		return !v.IsConst
 	}

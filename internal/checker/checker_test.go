@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -226,13 +227,13 @@ component Counter(label string, count ref[int] = 0, click func() = null) node {
 	if comp.Name != "Counter" {
 		t.Errorf("name = %q, want Counter", comp.Name)
 	}
-	if len(comp.Props) != 2 {
-		t.Errorf("got %d props, want 2", len(comp.Props))
+	if len(slices.Collect(comp.ValueProps())) != 2 {
+		t.Errorf("got %d props, want 2", len(slices.Collect(comp.ValueProps())))
 	}
-	if len(comp.Events) != 1 {
-		t.Errorf("got %d events, want 1", len(comp.Events))
+	if len(slices.Collect(comp.Events())) != 1 {
+		t.Errorf("got %d events, want 1", len(slices.Collect(comp.Events())))
 	}
-	if comp.Props[1].Bidirectional != true {
+	if !slices.Collect(comp.ValueProps())[1].TwoWay() {
 		t.Error("count should be bidirectional")
 	}
 }
@@ -1111,12 +1112,13 @@ component main node {
 	if !ok {
 		t.Fatalf("Body[1]: want *NodeInst, got %T", main.Stmts[1])
 	}
-	if len(btn.Handlers) != 1 || btn.Handlers[0].Func == nil {
-		t.Fatalf("Body[1]: want one resolved handler, got %#v", btn.Handlers)
+	handlers := slices.Collect(btn.Handlers())
+	if len(handlers) != 1 {
+		t.Fatalf("Body[1]: want one resolved handler, got %#v", handlers)
 	}
-	cs, ok := btn.Handlers[0].Func.Block[0].(*ir.CallStmt)
+	cs, ok := handlers[0].Func().Block[0].(*ir.CallStmt)
 	if !ok {
-		t.Fatalf("handler[0]: want *CallStmt, got %T", btn.Handlers[0].Func.Block[0])
+		t.Fatalf("handler[0]: want *CallStmt, got %T", handlers[0].Func().Block[0])
 	}
 	if cs.Call == nil {
 		t.Error("CallStmt.Call is nil, want resolved call")

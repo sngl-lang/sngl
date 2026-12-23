@@ -709,8 +709,8 @@ func (gc *GoIRContext) raiseFailure(call *ir.Call) []string {
 	}
 	return []string{head, "\tpanic(ErrorEvent{Message: __err.Error()})", "}"}
 }
-func (gc *GoIRContext) EmitText(n *ir.Emit, argStrs []string) string {
-	return "emit(" + fmt.Sprintf("%q", n.Name) + ", " + strings.Join(argStrs, ", ") + ")"
+func (gc *GoIRContext) EmitText(event string, argStrs []string) string {
+	return "emit(" + fmt.Sprintf("%q", event) + ", " + strings.Join(argStrs, ", ") + ")"
 }
 
 // LocalVarText declares a local. A **numeric** one is declared with its type
@@ -1467,7 +1467,7 @@ func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 	}
 	var pargs []string
 	lit, _ := n.Args[1].Value.(*ir.StructLit)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		var val ir.Expr
 		if lit != nil {
 			for _, f := range lit.Fields {
@@ -1707,12 +1707,12 @@ func (gc *GoIRContext) evalErrorAwareCall(call *ir.Call) []string {
 		// catchAtCall's recover is what stops a bubbling panic.
 		return []string{"panic(" + evt + ")"}
 	case ir.ErrorInvokeAndTerminate:
-		if call.ResolvedHandler == nil || call.ResolvedHandler.Func == nil {
+		if call.ResolvedHandler == nil {
 			return []string{"panic(" + evt + ")"}
 		}
 		return gc.emitHandlerInvoke(evt, call.ResolvedHandler)
 	case ir.ErrorPerCall:
-		if call.ErrorHandler == nil || call.ErrorHandler.Func == nil {
+		if call.ErrorHandler == nil {
 			return []string{"_ = " + evt}
 		}
 		return gc.emitHandlerInvoke(evt, call.ErrorHandler)
@@ -1727,16 +1727,16 @@ func (gc *GoIRContext) evalErrorAwareCall(call *ir.Call) []string {
 // A `fails` native reports through its error result instead.
 func (gc *GoIRContext) catchAtCall(call *ir.Call) []string {
 	handler := ir.CatchingHandler(call)
-	if handler == nil || handler.Func == nil {
+	if handler == nil {
 		return nil
 	}
 	param := ""
-	if len(handler.Func.Params) > 0 {
-		param = handler.Func.Params[0].Name
+	if len(handler.Params) > 0 {
+		param = handler.Params[0].Name
 	}
 	body := func(indent string) []string {
 		var out []string
-		for _, stmt := range handler.Func.Block {
+		for _, stmt := range handler.Block {
 			for _, l := range gc.EvalStmt(stmt) {
 				out = append(out, indent+l)
 			}
@@ -1751,7 +1751,7 @@ func (gc *GoIRContext) catchAtCall(call *ir.Call) []string {
 		}
 		lines := []string{head}
 		indent := "\t"
-		wrap := ir.BlockReturns(handler.Func.Block)
+		wrap := ir.BlockReturns(handler.Block)
 		if wrap {
 			lines = append(lines, "\tfunc() {")
 			indent = "\t\t"
@@ -1800,8 +1800,8 @@ func (gc *GoIRContext) catchAtCall(call *ir.Call) []string {
 func (gc *GoIRContext) Catch(n *ir.If, body []string) []string {
 	h := n.Catch
 	bind := "_"
-	if h.Func != nil && len(h.Func.Params) > 0 {
-		bind = h.Func.Params[0].Name
+	if h != nil && len(h.Params) > 0 {
+		bind = h.Params[0].Name
 	}
 	lines := []string{
 		"func() {",
@@ -1818,8 +1818,8 @@ func (gc *GoIRContext) Catch(n *ir.If, body []string) []string {
 	if bind != "_" {
 		lines = append(lines, "\t\t_ = "+bind)
 	}
-	if h.Func != nil {
-		for _, stmt := range h.Func.Block {
+	if h != nil {
+		for _, stmt := range h.Block {
 			for _, l := range gc.EvalStmt(stmt) {
 				lines = append(lines, "\t\t"+l)
 			}
@@ -1846,15 +1846,15 @@ func (gc *GoIRContext) Finally(_ *ir.If, body, finally []string) []string {
 // wrapped in a Go lexical block so the variable does not leak. It is what a
 // raise no catch block covers gets: a direct raise with a per-call handler,
 // or one in a view body, where there is no event handler to end.
-func (gc *GoIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) []string {
+func (gc *GoIRContext) emitHandlerInvoke(evt string, handler *ir.Func) []string {
 	paramName := "e"
-	if handler.Func != nil && len(handler.Func.Params) > 0 {
-		paramName = handler.Func.Params[0].Name
+	if handler != nil && len(handler.Params) > 0 {
+		paramName = handler.Params[0].Name
 	}
 	// A `return` in the handler ends the handler, not the function it was
 	// inlined into, so a body holding one is a closure called in place.
 	open, closeLine := "{", "}"
-	if ir.BlockReturns(handler.Func.Block) {
+	if ir.BlockReturns(handler.Block) {
 		open, closeLine = "func() {", "}()"
 	}
 	lines := []string{
@@ -1862,7 +1862,7 @@ func (gc *GoIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) [
 		fmt.Sprintf("\t%s := %s", paramName, evt),
 		fmt.Sprintf("\t_ = %s", paramName),
 	}
-	for _, stmt := range handler.Func.Block {
+	for _, stmt := range handler.Block {
 		for _, l := range gc.EvalStmt(stmt) {
 			lines = append(lines, "\t"+l)
 		}

@@ -12,27 +12,27 @@ func isTwoWay(comp *ir.Component, name string) bool {
 		return false
 	}
 	p := comp.PropNamed(name)
-	return p != nil && p.Bidirectional
+	return p.TwoWay()
 }
 
-// bindProp adds the binding of a two-way prop to target, what the reference
-// arg gave it refers to.
+// bindProp is the value that binds a two-way prop to target, what the
+// reference arg gave it refers to, or target itself where it is refused.
 //
 // No event handler is synthesized here. The lowering phase is responsible for
-// translating a PropBinding into an event and handler for each platform.
-func (c *checker) bindProp(bindings []ir.PropBinding, prop string, arg ast.Arg, target ir.Expr) []ir.PropBinding {
+// translating a binding into an event and handler for each platform.
+func (c *checker) bindProp(prop string, arg ast.Arg, target ir.Expr) ir.Expr {
 	at := arg.NamePos
 	if !at.IsSet() {
 		at = *arg.Value.ExprPos()
 	}
 	if !isAssignableTarget(target) {
 		if u, ok := arg.Value.(*ast.UnaryExpr); ok && u.Op == ast.UnaryAddr {
-			return bindings // `&` said why
+			return target // `&` said why
 		}
 		c.error(at, "cannot bind %s: a binding writes the new value back, so it takes a ref to a variable, a field, or an element", prop)
-		return bindings
+		return target
 	}
-	return append(bindings, ir.PropBinding{PropName: prop, NamePos: at, Target: target})
+	return ir.Bind(prop, at, target).Value
 }
 
 // isAssignableTarget reports whether e is a valid lvalue for a prop binding:

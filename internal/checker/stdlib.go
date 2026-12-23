@@ -1134,10 +1134,10 @@ func (c *checker) addOverrideBody(pos ast.Pos, comp *ir.Component, kind ir.Built
 	})
 }
 
-// selectParams is the props, slots and events an override named, in the
+// selectParams is the props and slots an override named, in the
 // declaring component's order. A name it did not name is not in scope for its
 // body.
-func selectParams(comp *ir.Component, selection []string) ([]*ir.Prop, []*ir.SlotDecl, []*ir.EventDecl) {
+func selectParams(comp *ir.Component, selection []string) ([]*ir.Prop, []*ir.SlotDecl) {
 	want := make(map[string]bool, len(selection))
 	for _, n := range selection {
 		want[n] = true
@@ -1145,8 +1145,7 @@ func selectParams(comp *ir.Component, selection []string) ([]*ir.Prop, []*ir.Slo
 	return slices.DeleteFunc(slices.Clone(comp.Props), func(p *ir.Prop) bool { return !want[p.Name] }),
 		// A content slot is the compiler's (SlotDecl.Shows), named by no list,
 		// and is what `t.content` inserts.
-		slices.DeleteFunc(slices.Clone(comp.Slots), func(s *ir.SlotDecl) bool { return s.Shows == nil && !want[s.Name] }),
-		slices.DeleteFunc(slices.Clone(comp.Events), func(e *ir.EventDecl) bool { return !want[e.Name] })
+		slices.DeleteFunc(slices.Clone(comp.Slots), func(s *ir.SlotDecl) bool { return s.Shows == nil && !want[s.Name] })
 }
 
 // collectExtensionDecls pre-registers what a platform extension body declares
@@ -1368,7 +1367,7 @@ func (c *checker) checkOverride(pe pendingExtension, libBodyScope *ir.Scope) {
 	// An override reads the parameters it listed and no others: the list
 	// is what makes the names in its body traceable to a declaration
 	// rather than appearing from the surrounding component.
-	ov.Props, ov.Slots, ov.Events = selectParams(base, pe.selection)
+	ov.Props, ov.Slots = selectParams(base, pe.selection)
 	// The declaration is the library's parsed source, which every check
 	// shares, so the copy is handed a copy of it carrying the
 	// override's body.
@@ -1565,19 +1564,13 @@ func highestCalledPurity(fn *ir.Func) ir.Purity {
 			walkExpr(x.Call)
 		case *ir.Toggle:
 			walkExpr(x.Target)
-		case *ir.Emit:
-			for _, a := range x.Args {
-				walkExpr(a.Value)
-			}
 		case *ir.NodeInst:
-			for _, p := range x.Props {
+			for p := range x.ValueProps() {
 				walkExpr(p.Value)
 			}
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					for _, c := range h.Func.Block {
-						walkStmt(c)
-					}
+			for h := range x.Handlers() {
+				for _, c := range h.Func().Block {
+					walkStmt(c)
 				}
 			}
 			for _, c := range x.Children {

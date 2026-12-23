@@ -129,7 +129,7 @@ func platformOrThis(name string) string {
 // recolorAsync runs the checker's fixpoint again over the functions lowering
 // has since created.
 //
-// An event handler reaches the checker as an ir.EventHandler and becomes an
+// An event handler reaches the checker as an argument of its node and becomes an
 // ir.Func only in passInstanceEvents and passDeclarative, so the coloring that
 // ran over the program's declarations never saw it -- the same gap that let a
 // JS effect's @mount emit an `await` inside a function nobody wrote `async` on.
@@ -216,7 +216,7 @@ func offloadEntryPoints(pkg *ir.Package) []*ir.Func {
 // The handlers are not optional. Which of the two a handler is by the time this
 // pass runs depends on the platform and on where the node sits -- fyne with a
 // top-level window lifts it into a Model method, and fyne with a window inside
-// a component leaves it an ir.EventHandler that the generator names itself. A
+// a component leaves it a handler that the generator names itself. A
 // list of Funcs alone offloaded the first and silently blocked the second.
 //
 // A lambda is deliberately not here, with one exception. One is a value, and
@@ -346,24 +346,24 @@ func collectHandlerFuncs(stmts []ir.Stmt, add func(*ir.Func)) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			for _, h := range n.Handlers {
-				add(h.Func)
+			for h := range n.Handlers() {
+				add(h.Func())
 			}
 			// A handler that crossed into an instance is a func-typed prop by
-			// now, not an ir.EventHandler: passInstanceEvents turns the event
+			// now, not a handler: passInstanceEvents turns the event
 			// the call site subscribed to into a prop whose value is the
 			// lambda. Which of the two shapes a click arrives in depends on
 			// the platform and on whether the node is an instance, so a pass
 			// reading only Handlers offloads some programs and silently
 			// blocks others.
-			for _, p := range n.Props {
+			for p := range n.ValueProps() {
 				if lam, ok := p.Value.(*ir.Lambda); ok {
 					add(lam.Func)
 				}
 			}
 		case *ir.ErrorBoundary:
 			if n.Handler != nil {
-				add(n.Handler.Func)
+				add(n.Handler)
 			}
 		}
 		// Slots in name order: this order numbers __async_offN.

@@ -472,14 +472,11 @@ func (v *narrowValidator) visit(n ir.Node) error {
 	}
 	switch x := n.(type) {
 	case *ir.NodeInst:
-		for _, h := range x.Handlers {
-			if h.Func == nil {
-				continue
-			}
+		for h := range x.Handlers() {
 			if v.later == nil {
 				v.later = map[ir.Stmt]bool{}
 			}
-			for _, s := range h.Func.Block {
+			for _, s := range h.Func().Block {
 				v.later[s] = true
 			}
 		}
@@ -618,8 +615,10 @@ func (r *componentReach) walk(fn *ir.Func, seen map[*ir.Func]bool) bool {
 			if x.Event != "" || r.walk(x.Func.Raw, seen) {
 				found = true
 			}
-		case *ir.Emit:
-			found = true
+		case *ir.CallStmt:
+			if event, _ := ir.Raised(x); event != nil {
+				found = true
+			}
 		}
 		return nil
 	})

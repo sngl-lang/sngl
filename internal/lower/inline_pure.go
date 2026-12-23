@@ -226,13 +226,10 @@ func viewReadVars(pkg *ir.Package, comp *ir.Component) map[*ir.Var]bool {
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				// The props and bindings are the rendered reads. Handlers are
+				// The props are the rendered reads. Handlers are
 				// deliberately not walked: that is the whole distinction.
-				for _, a := range n.Props {
+				for a := range n.ValueProps() {
 					read(a.Value)
-				}
-				for _, b := range n.Bindings {
-					read(b.Target)
 				}
 				visit(n.Children)
 				for _, name := range ir.SlotNames(n.Slots) {
@@ -450,7 +447,7 @@ func (st *inlinePureState) inlineStmt(s ir.Stmt) ([]ir.Stmt, error) {
 		}
 		n.Children = ch
 		return []ir.Stmt{n}, nil
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 		*ir.Break, *ir.Continue:
 		// Leaf/imperative stmts — no NodeInsts to inline.
 		return []ir.Stmt{s}, nil
@@ -488,15 +485,12 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 		}
 		sc.Body = body
 	}
-	for _, h := range n.Handlers {
-		if h.Func == nil {
-			continue
-		}
-		body, err := st.inlineStmts(h.Func.Block)
+	for h := range n.Handlers() {
+		body, err := st.inlineStmts(h.Func().Block)
 		if err != nil {
 			return nil, err
 		}
-		h.Func.Block = body
+		h.Func().Block = body
 	}
 
 	comp := n.Component.In(st.pkg)
@@ -523,7 +517,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// A wrapper passImplicitState put around a node is reached by the
 	// node's handle, which it carries as Wraps.
 	reached := n.Handle != nil && st.reached[n.Handle] || n.Wraps != nil && st.reached[n.Wraps]
-	if pure && comp.PkgPath() == "" && (reached || ir.ReadsLiveLater(comp, n.Props) || n.Handle != nil && st.nullTested[n.ID] && !ir.NodeIDRendersWithBody(comp.Stmts) || st.tested[comp]) {
+	if pure && comp.PkgPath() == "" && (reached || ir.ReadsLiveLater(comp, n) || n.Handle != nil && st.nullTested[n.ID] && !ir.NodeIDRendersWithBody(comp.Stmts) || st.tested[comp]) {
 		pure = false
 	}
 	if strictApplies && !pure {
@@ -727,17 +721,17 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 	// how a body reading `style.fontSize` off a prop the call site left out
 	// gets 16 rather than nothing.
 	bindings := map[string]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if val := callsite.PropValue(p); val != nil {
 			bindings[p.Name] = val
 		}
 	}
 
 	var emitted map[string]struct{}
-	if len(callsite.Handlers) > 0 {
+	if callsite.HasHandlers() {
 		emitted = emittedHandlerNames(comp.Stmts)
 	}
-	provided := providedContextVars(st.pkg, comp, callsite.Props)
+	provided := providedContextVars(st.pkg, comp, callsite)
 	typeArgs := spliceTypeArgs(st.pkg, comp, callsite)
 	var own []ir.Stmt
 	symRenames := map[ir.Symbol]ir.Symbol{}
@@ -793,7 +787,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 		fn.Block = renameIdents(st.pkg, fn.Block, nil, symRenames)
 		fn.Block = substituteParams(st.pkg, fn.Block, unshadowed(fn, bindings))
 		fn.Block = substituteVars(st.pkg, fn.Block, provided)
-		fn.Block = substituteEventsInFunc(st.pkg, fn, callsite.Handlers)
+		fn.Block = substituteEventsInFunc(st.pkg, fn, callsite)
 	}
 	body = renameIdents(st.pkg, body, nil, symRenames)
 
@@ -811,13 +805,13 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 	// component's `style`.
 	body = substituteVars(st.pkg, body, provided)
 
-	// Apply event-invocation substitution: replace any *ir.Emit whose
+	// Apply event-invocation substitution: replace any raise whose event
 	// Name matches a user-provided event handler with the handler body.
 	// Before the slots are spliced, since an emit in the content the call
 	// site supplied is the caller's own and names none of these events.
 	NamePresses(st.pkg, body, callsite)()
 	pressRecords()
-	body = substituteEvents(st.pkg, body, callsite.Handlers)
+	body = substituteEvents(st.pkg, body, callsite)
 
 	// Apply slot substitution: replace each *ir.SlotInst with what the call
 	// site supplied for it -- its ordinary children for the anonymous slot,
@@ -869,18 +863,18 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 	// body so platform codegen can find it. Handlers already wired through an
 	// explicit @name() emit in the body have been substituted in place above
 	// and are skipped here to avoid double-emission.
-	if len(callsite.Handlers) > 0 {
-		var pending []ir.EventHandler
-		for _, h := range callsite.Handlers {
+	if callsite.HasHandlers() {
+		var pending []ir.Arg
+		for h := range callsite.Handlers() {
 			if _, ok := emitted[h.Name]; ok {
 				continue
 			}
-			pending = append(pending, h)
+			pending = append(pending, *h)
 		}
 		if len(pending) > 0 {
 			for _, s := range body {
 				if ni, ok := s.(*ir.NodeInst); ok {
-					ni.Handlers = append(ni.Handlers, pending...)
+					ni.Props = append(ni.Props, pending...)
 					break
 				}
 			}
@@ -900,8 +894,8 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 func emittedHandlerNames(stmts []ir.Stmt) map[string]struct{} {
 	out := map[string]struct{}{}
 	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if e, ok := n.(*ir.Emit); ok {
-			out[e.Name] = struct{}{}
+		if event, _ := ir.Raised(n); event != nil {
+			out[event.Name] = struct{}{}
 		}
 		return nil
 	})
@@ -927,7 +921,7 @@ func substituteParams(pkg *ir.Package, stmts []ir.Stmt, bindings map[string]ir.E
 	inner := innerParams(stmts)
 	prop := func(id *ir.Ident) bool {
 		p, isParam := id.Sym.In(pkg).(*ir.Param)
-		return isParam && !inner[p]
+		return isParam && !p.Event && !inner[p]
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
 		if sel, ok := e.(*ir.Select); ok {
@@ -968,12 +962,12 @@ func innerParams(stmts []ir.Stmt) map[*ir.Param]bool {
 		case *ir.Lambda:
 			add(x.Func)
 		case *ir.NodeInst:
-			for _, h := range x.Handlers {
-				add(h.Func)
+			for h := range x.Handlers() {
+				add(h.Func())
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				add(x.Handler.Func)
+				add(x.Handler)
 			}
 		}
 		return nil
@@ -1091,26 +1085,26 @@ func substituteSlotsCloning(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeI
 	return sp.Substitute(stmts, callsite)
 }
 
-// substituteEvents replaces every *ir.Emit whose Name matches a
+// substituteEvents replaces every raise of an event with a
 // user-provided event handler with the handler's body.
-func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
-	return substituteEventsIn(pkg, stmts, handlers, nil)
+func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst) []ir.Stmt {
+	return substituteEventsIn(pkg, stmts, site, nil)
 }
 
 // substituteEventsInFunc is substituteEvents over a function's body. The
 // function is the scope its emits are raised in, whose locals and parameters
 // a temp is named apart from, but no handler's: a parameter a handler names
 // and the emit passes nothing for is not one this function can take.
-func substituteEventsInFunc(pkg *ir.Package, fn *ir.Func, handlers []ir.EventHandler) []ir.Stmt {
-	return substituteEventsUnder(pkg, fn.Block, handlers, nil, nil, fn)
+func substituteEventsInFunc(pkg *ir.Package, fn *ir.Func, site *ir.NodeInst) []ir.Stmt {
+	return substituteEventsUnder(pkg, fn.Block, site, nil, nil, fn)
 }
 
 // SubstituteEvents is substituteEvents for the optimizer, which splices a
 // component's body into its caller as the inliners do and so has to answer
 // the body's emits the same way: each is the call site's handler for that
 // event, or nothing where the call site handled none.
-func SubstituteEvents(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
-	return substituteEvents(pkg, stmts, handlers)
+func SubstituteEvents(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst) []ir.Stmt {
+	return substituteEvents(pkg, stmts, site)
 }
 
 // substituteEventsIn carries the event parameter of the handler whose body is
@@ -1118,8 +1112,8 @@ func SubstituteEvents(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandl
 // argument for is naming that same event, so its references are bound to the
 // enclosing parameter rather than left pointing at a parameter that is about
 // to be inlined away.
-func substituteEventsIn(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler, enclosing *ir.Func) []ir.Stmt {
-	return substituteEventsUnder(pkg, stmts, handlers, enclosing, nil, enclosing)
+func substituteEventsIn(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst, enclosing *ir.Func) []ir.Stmt {
+	return substituteEventsUnder(pkg, stmts, site, enclosing, nil, enclosing)
 }
 
 // substituteEventsUnder is substituteEventsIn carrying the override's own
@@ -1127,29 +1121,24 @@ func substituteEventsIn(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHan
 // can record which program-written event it serves. That pairing exists only
 // here: after this pass the override's `click()` emit is gone, replaced by the
 // program's block, and the handler is left named for the host widget's event.
-func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler, enclosing *ir.Func, under *ir.EventHandler, scope *ir.Func) []ir.Stmt {
-	byName := map[string]*ir.EventHandler{}
-	for i := range handlers {
-		h := &handlers[i]
-		byName[h.Name] = h
-	}
+func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst, enclosing *ir.Func, under *ir.Func, scope *ir.Func) []ir.Stmt {
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
-		if emit, isEmit := s.(*ir.Emit); isEmit {
-			h, ok := byName[emit.Name]
+		if event, emit := ir.Raised(s); event != nil {
+			h := site.Handler(event.Name)
 			// A binding's write-back is emitted ahead of the event it rides on,
 			// and is not an event a test can name. Asked of the handler's own
 			// mark rather than of Synthesized: the implicit-state wrapper's
 			// forwarding @change is synthesized too, and is the event.
-			if under != nil && !slices.Contains(under.ComponentEvents, emit.Name) && !(ok && h != nil && h.WriteBack) {
-				under.ComponentEvents = append(under.ComponentEvents, emit.Name)
+			if under != nil && !slices.Contains(under.Lowered.ComponentEvents, event.Name) && (h == nil || !h.Lowered.WriteBack) {
+				under.Lowered.ComponentEvents = append(under.Lowered.ComponentEvents, event.Name)
 			}
-			if ok && h != nil && h.Func != nil {
-				site := declaredNames(stmts, out)
+			if h != nil {
+				around := declaredNames(stmts, out)
 				if scope != nil {
-					maps.Copy(site, declaredNames(scope.Block))
+					maps.Copy(around, declaredNames(scope.Block))
 				}
-				block := freshenHeld(pkg, deepCloneStmts(h.Func.Block), site)
+				block := freshenHeld(pkg, deepCloneStmts(h.Block), around)
 				taken := declaredNames(stmts, out, block)
 				if scope != nil {
 					// An inner block's temp would shadow an outer one's, and
@@ -1170,7 +1159,7 @@ func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.Event
 						return nil
 					})
 				}
-				out = append(out, bindEventParams(pkg, block, h.Func.Params, emit.Args, enclosing, scope, taken)...)
+				out = append(out, bindEventParams(pkg, block, h.Params, emit.Args, enclosing, scope, taken)...)
 				continue
 			}
 			// No matching handler — the caller never subscribed to this
@@ -1181,43 +1170,36 @@ func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.Event
 		switch n := s.(type) {
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				*b = substituteEventsUnder(pkg, *b, handlers, enclosing, under, scope)
+				*b = substituteEventsUnder(pkg, *b, site, enclosing, under, scope)
 			}
 		case *ir.NodeInst:
-			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
-			substituteEventsInPopulations(pkg, n.Slots, handlers, enclosing, under, scope)
-			for i := range n.Handlers {
-				h := &n.Handlers[i]
-				if h.Func == nil {
-					continue
-				}
+			n.Children = substituteEventsUnder(pkg, n.Children, site, enclosing, under, scope)
+			substituteEventsInPopulations(pkg, n.Slots, site, enclosing, under, scope)
+			for h := range n.Handlers() {
 				// This handler is the override's subscription to its host
 				// widget's event; anything substituted inside it is the
 				// program's, so it is what `under` names.
-				h.Func.Block = substituteEventsUnder(pkg, h.Func.Block, handlers, h.Func, h, h.Func)
+				h.Func().Block = substituteEventsUnder(pkg, h.Func().Block, site, h.Func(), h.Func(), h.Func())
 			}
 		case *ir.SlotInst:
-			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
-			substituteEventsInPopulations(pkg, n.Slots, handlers, enclosing, under, scope)
+			n.Children = substituteEventsUnder(pkg, n.Children, site, enclosing, under, scope)
+			substituteEventsInPopulations(pkg, n.Slots, site, enclosing, under, scope)
 		case *ir.ErrorBoundary:
-			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
-			n.Failed = substituteEventsUnder(pkg, n.Failed, handlers, enclosing, under, scope)
+			n.Children = substituteEventsUnder(pkg, n.Children, site, enclosing, under, scope)
+			n.Failed = substituteEventsUnder(pkg, n.Failed, site, enclosing, under, scope)
 			// The boundary's own handler is the override's code as much as its
 			// children are: a window's `boundary(@error(e) { error(e) })`
 			// forwards to the window's @error, and the caller's handler for it
 			// is what runs -- or nothing, where the caller wrote none.
-			if h := n.Handler; h != nil && h.Func != nil {
-				h.Func.Block = substituteEventsUnder(pkg, h.Func.Block, handlers, h.Func, under, h.Func)
+			if h := n.Handler; h != nil {
+				h.Block = substituteEventsUnder(pkg, h.Block, site, h, under, h)
 			}
 		case *ir.ContextProvider:
-			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
+			n.Children = substituteEventsUnder(pkg, n.Children, site, enclosing, under, scope)
 		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle,
 			*ir.Break, *ir.Continue:
 			// No child statement list of their own; the lambda walk below is
 			// what reaches an emit written inside one of their expressions.
-		case *ir.Emit:
-			// Emit already handled at top of loop; reaching here means
-			// no matching handler — pass-through.
 		default:
 			panic(fmt.Sprintf("substituteEvents: unhandled %T", n))
 		}
@@ -1227,7 +1209,7 @@ func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.Event
 		// enclosing scope of its own block: a parameter a user handler names
 		// but the emit passes no argument for is the one this lambda receives.
 		for _, f := range lambdaBodiesIn(s) {
-			f.Block = substituteEventsUnder(pkg, f.Block, handlers, f, under, f)
+			f.Block = substituteEventsUnder(pkg, f.Block, site, f, under, f)
 		}
 		out = append(out, s)
 	}
@@ -1237,10 +1219,10 @@ func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.Event
 // substituteEventsInPopulations reaches the populations a body writes for a
 // node's or an insertion's slots. They are that body's own code, and the
 // events run before the slots are spliced, so no later walk meets them.
-func substituteEventsInPopulations(pkg *ir.Package, slots map[string]*ir.SlotContent, handlers []ir.EventHandler, enclosing *ir.Func, under *ir.EventHandler, scope *ir.Func) {
+func substituteEventsInPopulations(pkg *ir.Package, slots map[string]*ir.SlotContent, site *ir.NodeInst, enclosing *ir.Func, under *ir.Func, scope *ir.Func) {
 	for _, sc := range slots {
 		if sc != nil {
-			sc.Body = substituteEventsUnder(pkg, sc.Body, handlers, enclosing, under, scope)
+			sc.Body = substituteEventsUnder(pkg, sc.Body, site, enclosing, under, scope)
 		}
 	}
 }
@@ -1714,7 +1696,7 @@ func soleFieldGiven(pkg *ir.Package, payload *ir.Type, arg ir.Expr) (string, boo
 // or the body is invisible to every rewrite the walk performs.
 func propLambdas(n *ir.NodeInst) []*ir.Func {
 	var out []*ir.Func
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if lam, ok := p.Value.(*ir.Lambda); ok && lam.Func != nil {
 			out = append(out, lam.Func)
 		}
@@ -1768,32 +1750,16 @@ func deepCloneStmt(s ir.Stmt) ir.Stmt {
 		clone := *n
 		clone.Children = deepCloneStmts(n.Children)
 		clone.Slots = deepCloneSlots(n.Slots)
-		clone.Handlers = make([]ir.EventHandler, len(n.Handlers))
-		for i, h := range n.Handlers {
-			hc := h
-			if h.Func != nil {
-				fc := *h.Func
-				fc.Block = deepCloneStmts(h.Func.Block)
-				hc.Func = &fc
-			}
-			clone.Handlers[i] = hc
-		}
 		clone.Props = make([]ir.Arg, len(n.Props))
 		for i, p := range n.Props {
-			pc := p
-			pc.Value = deepCloneExpr(p.Value)
-			clone.Props[i] = pc
-		}
-		// A binding's target is renamed with the rest of the copy, so a copy
-		// sharing it renamed every other copy's too: two instances of one
-		// body bound one `value=&fruit`, and the second named a var the
-		// first had renamed away.
-		if n.Bindings != nil {
-			clone.Bindings = make([]ir.PropBinding, len(n.Bindings))
-			for i, b := range n.Bindings {
-				b.Target = deepCloneExpr(b.Target)
-				clone.Bindings[i] = b
+			if p.Event {
+				fc := *p.Func()
+				fc.Block = deepCloneStmts(fc.Block)
+				clone.Props[i] = p.WithFunc(&fc)
+				continue
 			}
+			p.Value = deepCloneExpr(p.Value)
+			clone.Props[i] = p
 		}
 		clone.Key = deepCloneExpr(n.Key)
 		clone.Ref = deepCloneExpr(n.Ref)
@@ -1822,13 +1788,6 @@ func deepCloneStmt(s ir.Stmt) ir.Stmt {
 		}
 		clone.Children = deepCloneStmts(n.Children)
 		clone.Slots = deepCloneSlots(n.Slots)
-		return &clone
-	case *ir.Emit:
-		clone := *n
-		clone.Args = append([]ir.CallArg{}, n.Args...)
-		for i := range clone.Args {
-			clone.Args[i].Value = deepCloneExpr(clone.Args[i].Value)
-		}
 		return &clone
 	case *ir.Assign:
 		clone := *n
@@ -1866,11 +1825,7 @@ func deepCloneStmt(s ir.Stmt) ir.Stmt {
 		// first one's.
 		if h := n.Handler; h != nil {
 			hc := *h
-			if h.Func != nil {
-				fc := *h.Func
-				fc.Block = deepCloneStmts(h.Func.Block)
-				hc.Func = &fc
-			}
+			hc.Block = deepCloneStmts(h.Block)
 			clone.Handler = &hc
 			ir.RepointHandler(clone.Children, h, &hc)
 			ir.RepointHandler(clone.Failed, h, &hc)
@@ -2104,16 +2059,14 @@ func deepCloneSlots(slots map[string]*ir.SlotContent) map[string]*ir.SlotContent
 func callsiteNames(pkg *ir.Package, callsite *ir.NodeInst) map[string]bool {
 	var roots []any
 	own := map[ir.Symbol]bool{}
-	for _, h := range callsite.Handlers {
-		if h.Func != nil {
-			for _, p := range h.Func.Params {
-				own[p] = true
-			}
-			roots = append(roots, h.Func.Block)
+	for h := range callsite.Handlers() {
+		for _, p := range h.Func().Params {
+			own[p] = true
 		}
+		roots = append(roots, h.Func().Block)
 	}
 	roots = append(roots, callsite.Children)
-	for _, a := range callsite.Props {
+	for a := range callsite.ValueProps() {
 		if a.Value != nil {
 			roots = append(roots, a.Value)
 		}
@@ -2140,11 +2093,9 @@ func callsiteNames(pkg *ir.Package, callsite *ir.NodeInst) map[string]bool {
 					own[v.Sym] = true
 				}
 			case *ir.NodeInst:
-				for _, h := range v.Handlers {
-					if h.Func != nil {
-						for _, p := range h.Func.Params {
-							own[p] = true
-						}
+				for h := range v.Handlers() {
+					for _, p := range h.Func().Params {
+						own[p] = true
 					}
 				}
 			}
@@ -2165,11 +2116,8 @@ func callsiteNames(pkg *ir.Package, callsite *ir.NodeInst) map[string]bool {
 	// body's parameter among them -- are substituted into it: a window's
 	// `@key(k) { key(k) }` given `@key(name) { var k = keyFor(name) }` read
 	// `var k = keyFor(k)`.
-	for _, h := range callsite.Handlers {
-		if h.Func == nil {
-			continue
-		}
-		_ = ir.Walk(h.Func.Block, func(n ir.Node) error {
+	for h := range callsite.Handlers() {
+		_ = ir.Walk(h.Func().Block, func(n ir.Node) error {
 			if v, ok := n.(*ir.LocalVar); ok {
 				names[v.Name] = true
 			}
@@ -2197,8 +2145,8 @@ func freshenShadowingParams(pkg *ir.Package, body []ir.Stmt, taken map[string]bo
 	_ = ir.Walk(body, func(n ir.Node) error {
 		switch v := n.(type) {
 		case *ir.NodeInst:
-			for i := range v.Handlers {
-				freshenParams(v.Handlers[i].Func, taken, names, renames, symRenames)
+			for h := range v.Handlers() {
+				freshenParams(h.Func(), taken, names, renames, symRenames)
 			}
 		case *ir.Lambda:
 			freshenParams(v.Func, taken, names, renames, symRenames)
@@ -2342,7 +2290,7 @@ func dropEmptyLoops(pkg *ir.Package, body []ir.Stmt) []ir.Stmt {
 				// reactivity reads it, rather than by the fold after: an
 				// element it built for a branch the fold then dropped was
 				// numbered and updated all the same.
-				if b, ok := literalCondition(x.Cond); ok && x.Catch == nil && x.Finally == nil {
+				if b, ok := foldedBool(pkg, x.Cond); ok && x.Catch == nil && x.Finally == nil {
 					if b {
 						out = append(out, x.Body...)
 					} else {
@@ -2355,69 +2303,6 @@ func dropEmptyLoops(pkg *ir.Package, body []ir.Stmt) []ir.Stmt {
 		}
 		return out
 	})
-}
-
-// literalCondition is the value of a condition its literals settle,
-// `false || 0 > 0` or `canGoBack || 2 > 0`, where they do.
-func literalCondition(e ir.Expr) (bool, bool) {
-	switch x := e.(type) {
-	case *ir.Literal:
-		if x.Type != nil && x.Type.Kind == ir.TypeBool {
-			return x.Value == "true", true
-		}
-	case *ir.Unary:
-		if v, ok := literalCondition(x.Operand); ok && x.Op == ast.UnaryNot {
-			return !v, true
-		}
-	case *ir.Binary:
-		switch x.Op {
-		case ast.BinOr, ast.BinAnd:
-			// A literal side that decides it decides it whatever the other
-			// says: `canGoBack || true`.
-			l, lok := literalCondition(x.Left)
-			r, rok := literalCondition(x.Right)
-			decides := x.Op == ast.BinOr
-			if lok && l == decides || rok && r == decides {
-				return decides, true
-			}
-			if !lok || !rok {
-				return false, false
-			}
-			if x.Op == ast.BinOr {
-				return l || r, true
-			}
-			return l && r, true
-		case ast.BinGt, ast.BinLt, ast.BinGte, ast.BinLte, ast.BinEq, ast.BinNeq:
-			l, lok := literalInt(x.Left)
-			r, rok := literalInt(x.Right)
-			if !lok || !rok {
-				return false, false
-			}
-			switch x.Op {
-			case ast.BinGt:
-				return l > r, true
-			case ast.BinLt:
-				return l < r, true
-			case ast.BinGte:
-				return l >= r, true
-			case ast.BinLte:
-				return l <= r, true
-			case ast.BinEq:
-				return l == r, true
-			}
-			return l != r, true
-		}
-	}
-	return false, false
-}
-
-func literalInt(e ir.Expr) (int, bool) {
-	lit, ok := e.(*ir.Literal)
-	if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
-		return 0, false
-	}
-	n, err := strconv.Atoi(lit.Value)
-	return n, err == nil
 }
 
 // ownMethods is how many of c's funcs are its own methods rather than

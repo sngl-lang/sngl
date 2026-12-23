@@ -510,10 +510,8 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 				if kids := ir.WidgetChildren(n); kids != nil {
 					n.Children = st.rewriteReactiveStructures(kids, handleRef("__root", handleType(st.pkg, n)))
 				}
-				for _, h := range n.Handlers {
-					if h.Func != nil {
-						h.Func.Block = st.rewriteReactiveStructures(h.Func.Block, parentRef)
-					}
+				for h := range n.Handlers() {
+					h.Func().Block = st.rewriteReactiveStructures(h.Func().Block, parentRef)
 				}
 				out = append(out, s)
 				continue
@@ -528,16 +526,14 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 			if kids != nil {
 				n.Children = st.rewriteReactiveStructures(kids, pref)
 			}
-			for _, h := range n.Handlers {
-				if h.Func != nil {
-					h.Func.Block = st.rewriteReactiveStructures(h.Func.Block, parentRef)
-				}
+			for h := range n.Handlers() {
+				h.Func().Block = st.rewriteReactiveStructures(h.Func().Block, parentRef)
 			}
 		case *ir.SlotInst:
 			n.Children = st.rewriteReactiveStructures(n.Children, parentRef)
 		case *ir.ErrorBoundary:
 			n.Children = st.rewriteReactiveStructures(n.Children, parentRef)
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 			*ir.Break, *ir.Continue:
 			// Leaf/non-structural stmts — no nested reactive If/For to rewrite.
 			// (ContextProvider is gone by reactivity time if NoContext cap is
@@ -779,7 +775,7 @@ func (st *reactivityState) collectFromStmt(s ir.Stmt) {
 		st.collectFromStmts(n.Children)
 	case *ir.ErrorBoundary:
 		st.collectFromStmts(n.Children)
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 		*ir.Break, *ir.Continue:
 		// Non-visual stmts — no reactive props/slots to collect from.
 		// Imperative-handler dataflow is tracked at injection time.
@@ -795,7 +791,7 @@ func (st *reactivityState) collectFromNode(n *ir.NodeInst) {
 	// one the inliner could not flatten -- a recursive cycle, or an
 	// instantiation under a dynamic `for`.
 	instance := n.Component.In(st.pkg) != nil && hasRealComponentBody(n.Component.In(st.pkg))
-	for _, prop := range n.Props {
+	for prop := range n.ValueProps() {
 		deps := st.exprDeps(prop.Value)
 		if len(deps) == 0 {
 			continue
@@ -888,7 +884,7 @@ func (st *reactivityState) registerSlotBodyDeps(s ir.Stmt, slotID string) {
 			switch n := s.(type) {
 			case *ir.NodeInst:
 				live := isInstanceNode(st.pkg, n)
-				for _, p := range n.Props {
+				for p := range n.ValueProps() {
 					if !live || p.Name == "" || !componentAbsorbs(n.Component.In(st.pkg), p.Name) || readsAny(st.pkg, p.Value, bound) {
 						slotDeps(p.Value)
 						continue
@@ -1096,7 +1092,7 @@ func slotBodyExprs(stmts []ir.Stmt, addDep func(ir.Expr)) {
 		for _, s := range ss {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				for _, p := range n.Props {
+				for p := range n.ValueProps() {
 					addDep(p.Value)
 				}
 				walk(ir.WidgetChildren(n))
@@ -1349,8 +1345,8 @@ func handlerBodiesIn(pkg *ir.Package, s ir.Stmt) []*ir.Func {
 		case *ir.Call:
 			// A per-call @error is a body the call carries; the walk goes on
 			// into the arguments, and stops at the handler's statements.
-			if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-				out = append(out, x.ErrorHandler.Func)
+			if x.ErrorHandler != nil {
+				out = append(out, x.ErrorHandler)
 			}
 		}
 		return nil
@@ -1379,19 +1375,17 @@ func (st *reactivityState) injectIntoStmts(stmts []ir.Stmt) []ir.Stmt {
 			if kids := ir.WidgetChildren(n); kids != nil {
 				n.Children = st.injectIntoStmts(kids)
 			}
-			for i := range n.Handlers {
-				if n.Handlers[i].Func != nil {
-					n.Handlers[i].Func.Block = st.injectIntoStmts(n.Handlers[i].Func.Block)
-				}
+			for h := range n.Handlers() {
+				h.Func().Block = st.injectIntoStmts(h.Func().Block)
 			}
 		case *ir.SlotInst:
 			n.Children = st.injectIntoStmts(n.Children)
 		case *ir.ErrorBoundary:
 			n.Children = st.injectIntoStmts(n.Children)
-			if n.Handler != nil && n.Handler.Func != nil {
-				n.Handler.Func.Block = st.injectIntoStmts(n.Handler.Func.Block)
+			if n.Handler != nil {
+				n.Handler.Block = st.injectIntoStmts(n.Handler.Block)
 			}
-		case *ir.CallStmt, *ir.LocalVar, *ir.Assign, *ir.Return, *ir.Emit, *ir.Toggle,
+		case *ir.CallStmt, *ir.LocalVar, *ir.Assign, *ir.Return, *ir.Toggle,
 			*ir.ContextProvider, *ir.Break, *ir.Continue:
 			// No child statement list of their own. Any callback they hold --
 			// a statement-level call's inline handler, the props struct a
@@ -2515,16 +2509,14 @@ func (st *reactivityState) buildRenderSlotFor(slotID string, stmts []ir.Stmt) *i
 				}
 			case *ir.NodeInst:
 				walk(ir.WidgetChildren(n))
-				for _, h := range n.Handlers {
-					if h.Func != nil {
-						walk(h.Func.Block)
-					}
+				for h := range n.Handlers() {
+					walk(h.Func().Block)
 				}
 			case *ir.SlotInst:
 				walk(n.Children)
 			case *ir.ErrorBoundary:
 				walk(n.Children)
-			case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+			case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 				*ir.Break, *ir.Continue:
 				// Leaf/non-structural stmts cannot host an If/For with a
 				// LoweredSlotID.

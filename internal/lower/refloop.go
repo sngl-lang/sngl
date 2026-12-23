@@ -65,7 +65,7 @@ func (st *refLoopState) stmts(ss []ir.Stmt) {
 
 func (st *refLoopState) stmt(s ir.Stmt) {
 	switch n := s.(type) {
-	case *ir.Assign, *ir.Toggle, *ir.CallStmt, *ir.Return, *ir.LocalVar, *ir.Emit, *ir.CanvasRedrawStmt,
+	case *ir.Assign, *ir.Toggle, *ir.CallStmt, *ir.Return, *ir.LocalVar, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		// Leaf statements: no nested loops to descend into. The element
 		// rewrite for an enclosing &-loop already visited these via lowerFor.
@@ -86,14 +86,12 @@ func (st *refLoopState) stmt(s ir.Stmt) {
 	}
 	switch n := s.(type) {
 	case *ir.NodeInst:
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				st.stmts(h.Func.Block)
-			}
+		for h := range n.Handlers() {
+			st.stmts(h.Func().Block)
 		}
 	case *ir.ErrorBoundary:
-		if n.Handler != nil && n.Handler.Func != nil {
-			st.stmts(n.Handler.Func.Block)
+		if n.Handler != nil {
+			st.stmts(n.Handler.Block)
 		}
 	}
 }
@@ -268,10 +266,6 @@ func (r *refLoopRewriter) stmt(s ir.Stmt) ir.Stmt {
 		if n.Call != nil {
 			n.Call = r.expr(n.Call).(*ir.Call)
 		}
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = r.expr(n.Args[i].Value)
-		}
 	case *ir.If:
 		n.Cond = r.expr(n.Cond)
 		r.stmtSlice(n.Body)
@@ -294,18 +288,16 @@ func (r *refLoopRewriter) stmt(s ir.Stmt) ir.Stmt {
 		r.stmtSlice(n.Body)
 		r.stmtSlice(n.Else)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = r.expr(n.Props[i].Value)
+		for p := range n.ValueProps() {
+			p.Value = r.expr(p.Value)
 		}
 		n.Key = r.expr(n.Key)
 		r.stmtSlice(n.Children)
 		for _, name := range ir.SlotNames(n.Slots) {
 			r.stmtSlice(n.Slots[name].Body)
 		}
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				r.stmtSlice(h.Func.Block)
-			}
+		for h := range n.Handlers() {
+			r.stmtSlice(h.Func().Block)
 		}
 	case *ir.SlotInst:
 		for i := range n.Args {
@@ -318,8 +310,8 @@ func (r *refLoopRewriter) stmt(s ir.Stmt) ir.Stmt {
 	case *ir.ErrorBoundary:
 		r.stmtSlice(n.Children)
 		r.stmtSlice(n.Failed)
-		if n.Handler != nil && n.Handler.Func != nil {
-			r.stmtSlice(n.Handler.Func.Block)
+		if n.Handler != nil {
+			r.stmtSlice(n.Handler.Block)
 		}
 	case *ir.ContextProvider:
 		n.Value = r.expr(n.Value)

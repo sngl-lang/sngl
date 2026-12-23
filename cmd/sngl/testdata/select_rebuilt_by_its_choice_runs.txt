@@ -174,7 +174,7 @@ sha256:49ffb421f78ea58777aa21c1627688e6
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:6b29b71e1e7fe5301d363d0f8bcbfa63
+sha256:48b006be0de9f7b394f29ff74834e8d0
 {
   "results": [
     {
@@ -184,7 +184,7 @@ sha256:6b29b71e1e7fe5301d363d0f8bcbfa63
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:0b64a25f4945f4fce9cc11f6ac5062d3
+sha256:e7f35bd90416b2070d4e7a990b6439af
 {
   "results": [
     {

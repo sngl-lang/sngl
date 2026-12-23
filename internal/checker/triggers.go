@@ -18,7 +18,7 @@ import (
 type pendingTrigger struct {
 	decl     *ast.FuncDef
 	comp     *ir.Component
-	event    *ir.EventDecl
+	event    *ir.Prop
 	platform string
 	kind     ir.BuiltinKind
 	// libURI is the target package the trigger was written in, empty for a
@@ -32,7 +32,7 @@ type pendingTrigger struct {
 // when it names no event: `dial.change`, or `ui.select.change` through the
 // import aliases (a target package's) or the scope (a program's). A method of
 // the name is the method's override, never the event's.
-func (c *checker) triggerOf(decl *ast.FuncDef, aliases map[string]string) (*ir.Component, *ir.EventDecl) {
+func (c *checker) triggerOf(decl *ast.FuncDef, aliases map[string]string) (*ir.Component, *ir.Prop) {
 	recv, event, ok := ast.SplitMethodName(decl.Name)
 	if !ok {
 		return nil, nil
@@ -64,7 +64,7 @@ func (c *checker) triggerOf(decl *ast.FuncDef, aliases map[string]string) (*ir.C
 	if _, isMethod := comp.Methods[event]; isMethod {
 		return nil, nil
 	}
-	for _, e := range comp.Events {
+	for e := range comp.Events() {
 		if e.Name == event {
 			return comp, e
 		}
@@ -113,7 +113,7 @@ func (c *checker) collectTrigger(decl *ast.FuncDef, aliases map[string]string, l
 		return true
 	}
 	byName := map[string]*ir.Param{}
-	for _, p := range event.Params {
+	for _, p := range event.Params() {
 		if p.Name != "" {
 			byName[p.Name] = p
 		}
@@ -168,7 +168,7 @@ func (c *checker) triggersOf(base *ir.Component, kind ir.BuiltinKind, platform s
 			}
 		}
 		var params []ast.Param
-		for _, p := range pt.event.Params {
+		for _, p := range pt.event.Params() {
 			if w, ok := written[p.Name]; ok {
 				if w.Type == nil {
 					w.Type = declared[p.Name]
@@ -195,8 +195,8 @@ func typeTriggers(comp *ir.Component, fns []*ir.Func) {
 		if !ok {
 			continue
 		}
-		var decl *ir.EventDecl
-		for _, e := range comp.Events {
+		var decl *ir.Prop
+		for e := range comp.Events() {
 			if e.Name == event {
 				decl = e
 			}
@@ -209,7 +209,7 @@ func typeTriggers(comp *ir.Component, fns []*ir.Func) {
 			if p.Receiver {
 				continue
 			}
-			for _, ep := range decl.Params {
+			for _, ep := range decl.Params() {
 				if ep.Name == p.Name {
 					p.Type = ep.Type
 				}

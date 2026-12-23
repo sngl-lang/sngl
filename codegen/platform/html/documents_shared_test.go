@@ -152,7 +152,7 @@ func lowerHTML(t *testing.T, dir, src string) *ir.Package {
 func redrawsAndNodes(stmts []ir.Stmt) ([]*ir.NodeInst, map[*ir.NodeInst]bool) {
 	var redrawn []*ir.NodeInst
 	held := map[*ir.NodeInst]bool{}
-	seen := map[*ir.EventHandler]bool{}
+	seen := map[*ir.Func]bool{}
 	var visit func(n ir.Node) error
 	visit = func(n ir.Node) error {
 		switch x := n.(type) {
@@ -161,9 +161,9 @@ func redrawsAndNodes(stmts []ir.Stmt) ([]*ir.NodeInst, map[*ir.NodeInst]bool) {
 		case *ir.CanvasRedrawStmt:
 			redrawn = append(redrawn, x.Canvas)
 		case *ir.If:
-			if h := x.Catch; h != nil && h.Func != nil && !seen[h] {
+			if h := x.Catch; h != nil && !seen[h] {
 				seen[h] = true
-				_ = ir.Walk(h.Func.Block, visit)
+				_ = ir.Walk(h.Block, visit)
 			}
 		}
 		return nil

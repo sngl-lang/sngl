@@ -273,22 +273,19 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 
 	// Build prop list.
 	var props []ast.Param
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		param := ast.Param{
 			Name:  p.Name,
 			Type:  c.convertType(p.Type),
 			Const: p.Const,
-		}
-		if p.Bidirectional {
-			param.Type = &ast.NamedType{Name: "ref", TypeArgs: []ast.TypeExpr{param.Type}}
 		}
 		if p.Default != nil {
 			param.Default = c.convertExpr(p.Default)
 		}
 		props = append(props, param)
 	}
-	for _, e := range comp.Events {
-		props = append(props, c.convertEventDecl(e))
+	for e := range comp.Events() {
+		props = append(props, c.convertEvent(e))
 	}
 	for _, s := range comp.Slots {
 		ct := c.slotType(s)
@@ -422,14 +419,6 @@ func (c *converter) convertStmt(s Stmt) ast.Stmt {
 		return &ast.ToggleStmt{
 			Target: c.convertExpr(s.Target).(ast.TargetExpr),
 		}
-	case *Emit:
-		// Emits are surfaced as ordinary calls: `event(args)`.
-		return &ast.CallStmt{
-			Call: &ast.CallExpr{
-				Func: &ast.IdentExpr{Name: s.Name},
-				Args: c.convertCallArgList(s.Args),
-			},
-		}
 	case *LocalVar:
 		vs := &ast.VarStmt{
 			Name: s.Name,
@@ -550,15 +539,15 @@ func (c *converter) convertNodeInst(n *NodeInst) *ast.VisualNode {
 	}
 
 	var args []ast.ArgOrEventHandler
-	for _, a := range n.Props {
-		value := c.convertExpr(a.Value)
-		if slices.ContainsFunc(n.Bindings, func(b PropBinding) bool { return b.PropName == a.Name }) {
+	for a := range n.ValueProps() {
+		value := c.convertExpr(a.Read())
+		if a.Bound() != nil {
 			value = refTo(value)
 		}
 		args = append(args, ast.Arg{Name: a.Name, Value: value})
 	}
-	for _, h := range n.Handlers {
-		args = append(args, c.convertEventHandler(&h))
+	for h := range n.Handlers() {
+		args = append(args, c.convertEventHandler(h.Name, h.Func()))
 	}
 	if len(args) > 0 {
 		vn.Args = ast.ArgList{
@@ -678,7 +667,7 @@ func (c *converter) convertErrorBoundary(n *ErrorBoundary) ast.Stmt {
 	}
 	vn := &ast.VisualNode{Target: &ast.IdentExpr{Name: name}}
 	if n.Handler != nil {
-		vn.Args = ast.ArgList{Args: []ast.ArgOrEventHandler{c.convertEventHandler(n.Handler)}}
+		vn.Args = ast.ArgList{Args: []ast.ArgOrEventHandler{c.convertEventHandler("error", n.Handler)}}
 	}
 	vn.Block = c.convertStmtBlock(n.Children)
 	vn.Block.IsMultiline = true
@@ -845,7 +834,7 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 		}
 		if t := operand.ExprType(); t != nil && t.Kind == TypeComponent {
 			if comp, ok := t.Decl.Raw.(*Component); ok {
-				if p := comp.PropNamed(e.Field); p != nil && p.Bidirectional {
+				if p := comp.PropNamed(e.Field); p != nil && p.TwoWay() {
 					return &ast.UnaryExpr{Op: ast.UnaryDeref, Operand: sel}
 				}
 			}
@@ -1040,6 +1029,8 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 	} else if call.AST != nil {
 		// Unresolved call — fall back to AST callee expression.
 		funcExpr = call.AST.Func
+	} else if call.Callee != nil {
+		funcExpr = c.convertExpr(call.Callee)
 	} else {
 		funcExpr = &ast.IdentExpr{Name: "_"}
 	}
@@ -1301,12 +1292,12 @@ func (c *converter) convertParamList(params []*Param) ast.ParamList {
 	return pl
 }
 
-// convertEventDecl spells an event as the `func` parameter it is,
+// convertEvent spells an event as the `func` parameter it is,
 // `done func() = null`. A parameter the IR carries without a name -- one a
 // pass synthesized -- is given one, as a declaration's have.
-func (c *converter) convertEventDecl(e *EventDecl) ast.Param {
+func (c *converter) convertEvent(e *Prop) ast.Param {
 	ft := &ast.FuncType{}
-	for i, p := range c.convertParamList(e.Params).Params {
+	for i, p := range c.convertParamList(e.Params()).Params {
 		if p.Name == "" {
 			p.Name = fmt.Sprintf("v%d", i)
 		}
@@ -1315,13 +1306,13 @@ func (c *converter) convertEventDecl(e *EventDecl) ast.Param {
 	return ast.Param{Name: e.Name, Type: ft, Default: &ast.IdentExpr{Name: "null"}}
 }
 
-func (c *converter) convertEventHandler(h *EventHandler) ast.EventHandler {
+func (c *converter) convertEventHandler(name string, h *Func) ast.EventHandler {
 	eh := ast.EventHandler{
-		Name:   h.Name,
-		Params: c.convertParamList(h.Func.Params),
+		Name:   name,
+		Params: c.convertParamList(h.Params),
 	}
-	if len(h.Func.Block) > 0 {
-		eh.Body = c.convertStmtBlock(h.Func.Block)
+	if len(h.Block) > 0 {
+		eh.Body = c.convertStmtBlock(h.Block)
 	}
 	return eh
 }

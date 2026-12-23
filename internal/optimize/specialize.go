@@ -90,7 +90,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// a cell passImplicitState gives the instance. Spliced here, gtk4's
 	// `ui.tabs` read its `selected` as the default it folded to and wrote it
 	// in a tab's handler, naming nothing.
-	if len(ir.UnboundProps(comp, n.Bindings)) > 0 {
+	if len(ir.UnboundProps(comp, n)) > 0 {
 		return nil
 	}
 	// A body calling a method of one of its own nodes keeps its boundary.
@@ -106,7 +106,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// boundary too: spliced, the handler reads the state when the event fires
 	// rather than the value the instance was drawn with (ir.ReadsLiveLater).
 	// A library body is the lowering's to splice whatever it reads.
-	if comp.PkgPath() == "" && ir.ReadsLiveLater(comp, n.Props) {
+	if comp.PkgPath() == "" && ir.ReadsLiveLater(comp, n) {
 		return nil
 	}
 	// An instance something reads through is left to passNoInlineComponents,
@@ -122,7 +122,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	}
 
 	propNames := make(map[string]bool, len(comp.Props))
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		propNames[p.Name] = true
 	}
 
@@ -148,8 +148,8 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// A prop naming a shared const is substituted as that reference rather
 	// than bound as its value, so the body's own reads of it stay references.
 	propRefs := map[string]ir.Expr{}
-	for _, p := range n.Props {
-		v := foldPropArg(n, p.Name, p.Value, ctx)
+	for p := range n.ValueProps() {
+		v := foldPropArg(n, p.Name, p.Read(), ctx)
 		if val, ok := evalExpr(v, ctx); ok {
 			propValues[p.Name] = val
 			if ctx.keepsReference(v, val) {
@@ -212,10 +212,10 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// inlined here at all -- which is why this went unseen.
 	defaultSubs := make(map[*ir.Param]ir.Expr)
 	written := make(map[string]bool, len(n.Props))
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		written[p.Name] = true
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if written[p.Name] {
 			continue
 		}
@@ -227,7 +227,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 		// `style.fontSize` off an omitted prop gets what the declaration says.
 		def := p.Default
 		if def == nil {
-			def = ir.ZeroExpr(p.Type)
+			def = ir.ZeroExpr(p.Holds())
 		}
 		if def == nil {
 			continue
@@ -250,7 +250,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// root component that declares none, against nothing the Go targets
 	// define -- and a handler the call site did write was never run.
 	press := lower.NamePresses(ctx.pkg, cloned, n)
-	cloned = lower.SubstituteEvents(bodyPkg, cloned, n.Handlers)
+	cloned = lower.SubstituteEvents(bodyPkg, cloned, n)
 	cloned = substituteSlots(bodyPkg, cloned, site)
 	// Component-body platform override at inline time: optimize splices the
 	// (cloned) body into the parent tree here, before lower's
@@ -266,8 +266,8 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// inlined body — the prop renders empty and never reacts. Substitution runs
 	// before foldStmts so a substituted expr that turns out constant still folds.
 	subs := make(map[*ir.Param]ir.Expr)
-	for _, p := range n.Props {
-		value := p.Value
+	for p := range n.ValueProps() {
+		value := p.Read()
 		if ref, ok := propRefs[p.Name]; ok {
 			value = ref
 		} else if _, isConst := propValues[p.Name]; isConst {
@@ -474,8 +474,8 @@ func bodyHasFoldableParamUse(pkg *ir.Package, stmts []ir.Stmt, propNames map[str
 				visitStmts(n.Body)
 				visitStmts(n.Else)
 			case *ir.NodeInst:
-				for _, p := range n.Props {
-					visitExpr(p.Value)
+				for p := range n.ValueProps() {
+					visitExpr(p.Read())
 					if found {
 						return
 					}
@@ -519,14 +519,6 @@ func bodyHasFoldableParamUse(pkg *ir.Package, stmts []ir.Stmt, propNames map[str
 				visitStmts(n.Children)
 			case *ir.ErrorBoundary:
 				visitStmts(n.Children)
-			case *ir.Emit:
-				for _, a := range n.Args {
-					if isParamIdent(a.Value) {
-						found = true
-						return
-					}
-					visitExpr(a.Value)
-				}
 			case *ir.Toggle:
 				if isParamIdent(n.Target) {
 					found = true
@@ -553,7 +545,7 @@ func findParamSyms(pkg *ir.Package, stmts []ir.Stmt, propNames map[string]bool) 
 	// the splice has removed.
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && propNames[p.Name] {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && !p.Event && propNames[p.Name] {
 				if _, dup := out[p.Name]; !dup {
 					out[p.Name] = p
 				}

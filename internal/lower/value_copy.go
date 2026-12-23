@@ -69,8 +69,8 @@ func paramOwners(pkg *ir.Package) []*ir.Func {
 		case *ir.Lambda:
 			add(x.Func)
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				add(x.Handlers[i].Func)
+			for h := range x.Handlers() {
+				add(h.Func())
 			}
 		}
 		return nil

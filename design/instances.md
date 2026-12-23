@@ -609,7 +609,7 @@ handler emitted as a closure records the component event it serves as well as
 a promoted one (`FuncLowering.ComponentEvent`), or a gtk4 invoker was named for
 the GTK signal. That is the first event the override's handler emits that is
 not a binding's write-back, which passPropBindings marks on the handler it
-synthesizes (`ir.EventHandler.WriteBack`) -- `Synthesized` is no answer, since
+synthesizes (`ir.FuncLowering.WriteBack`) -- `Synthesized` is no answer, since
 the implicit-state wrapper's forwarding `@change` is synthesized too. html's snapshot writes each control's text and checkedness
 onto a copy of the document, since `outerHTML` carries neither.
 

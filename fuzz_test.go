@@ -430,13 +430,6 @@ func (v *irValidator) walkComponent(c *ir.Component) {
 		}
 		v.pop()
 	}
-	for i, e := range c.Events {
-		v.push(fmt.Sprintf("events[%d]", i))
-		if e.Name == "" {
-			v.fail("event has no name")
-		}
-		v.pop()
-	}
 	for i, va := range c.Vars {
 		v.push(fmt.Sprintf("vars[%d]", i))
 		v.walkVar(va, va.IsConst)
@@ -504,14 +497,6 @@ func (v *irValidator) walkStmt(s ir.Stmt) {
 			v.fail("toggle has no target")
 		} else {
 			v.walkExpr(n.Target)
-		}
-	case *ir.Emit:
-		for i, a := range n.Args {
-			v.push(fmt.Sprintf("args[%d]", i))
-			if a.Value != nil {
-				v.walkExpr(a.Value)
-			}
-			v.pop()
 		}
 	case *ir.LocalVar:
 		if n.Name == "" {

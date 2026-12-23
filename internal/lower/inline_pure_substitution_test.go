@@ -29,16 +29,13 @@ func TestInlinePure_TransfersUnemittedHandler(t *testing.T) {
 		},
 	}
 	// component main { btn(text="OK", @click { ... }) }
-	clickHandler := ir.EventHandler{
-		Name: "click",
-		Func: &ir.Func{Block: []ir.Stmt{&ir.Return{}}},
-	}
+	clickHandler := ir.Handle("click", &ir.Func{Block: []ir.Stmt{&ir.Return{}}})
 	main := &ir.Component{
 		Name: "main",
 		Stmts: []ir.Stmt{&ir.NodeInst{
 			Name:      "btn",
 			Component: ir.RefTo(btn),
-			Handlers:  []ir.EventHandler{clickHandler},
+			Props:     []ir.Arg{clickHandler},
 		}},
 	}
 	pkg := &ir.Package{Components: []*ir.Component{btn, main}}
@@ -52,13 +49,13 @@ func TestInlinePure_TransfersUnemittedHandler(t *testing.T) {
 		t.Fatalf("expected inlined Styled at main.Body[0], got %T", main.Stmts[0])
 	}
 	var found bool
-	for _, h := range styled.Handlers {
+	for h := range styled.Handlers() {
 		if h.Name == "click" {
 			found = true
 		}
 	}
 	if !found {
-		t.Fatalf("user @click handler not transferred onto inlined Styled node; handlers=%+v", styled.Handlers)
+		t.Fatalf("user @click handler not transferred onto inlined Styled node; props=%+v", styled.Props)
 	}
 }
 
@@ -77,7 +74,7 @@ func TestInlinePure_EmittedHandlerNotDoubleTransferred(t *testing.T) {
 			&ir.NodeInst{
 				Name: "button",
 				Children: []ir.Stmt{
-					&ir.Emit{Name: "click"},
+					ir.Raise(ir.NewEvent("click", nil).Sym),
 				},
 			},
 		},
@@ -85,18 +82,15 @@ func TestInlinePure_EmittedHandlerNotDoubleTransferred(t *testing.T) {
 	// The user's @click handler body carries a unique marker assignment so we
 	// can count how many times the body was inlined.
 	const marker = "__handlerMarker_a"
-	clickHandler := ir.EventHandler{
-		Name: "click",
-		Func: &ir.Func{Block: []ir.Stmt{
-			&ir.Assign{Target: &ir.Ident{Name: marker}, Value: &ir.Literal{Value: "1"}},
-		}},
-	}
+	clickHandler := ir.Handle("click", &ir.Func{Block: []ir.Stmt{
+		&ir.Assign{Target: &ir.Ident{Name: marker}, Value: &ir.Literal{Value: "1"}},
+	}})
 	main := &ir.Component{
 		Name: "main",
 		Stmts: []ir.Stmt{&ir.NodeInst{
 			Name:      "Button",
 			Component: ir.RefTo(btn),
-			Handlers:  []ir.EventHandler{clickHandler},
+			Props:     []ir.Arg{clickHandler},
 		}},
 	}
 	pkg := &ir.Package{Components: []*ir.Component{btn, main}}
@@ -122,16 +116,13 @@ func TestInlinePure_NonBubbleteaUnemittedHandlerTransferred(t *testing.T) {
 		Stmts: []ir.Stmt{&ir.NodeInst{Name: "div"}},
 	}
 	// component main { card(@click { ... }) }
-	clickHandler := ir.EventHandler{
-		Name: "click",
-		Func: &ir.Func{Block: []ir.Stmt{&ir.Return{}}},
-	}
+	clickHandler := ir.Handle("click", &ir.Func{Block: []ir.Stmt{&ir.Return{}}})
 	main := &ir.Component{
 		Name: "main",
 		Stmts: []ir.Stmt{&ir.NodeInst{
 			Name:      "card",
 			Component: ir.RefTo(card),
-			Handlers:  []ir.EventHandler{clickHandler},
+			Props:     []ir.Arg{clickHandler},
 		}},
 	}
 	pkg := &ir.Package{Components: []*ir.Component{card, main}}
@@ -145,7 +136,7 @@ func TestInlinePure_NonBubbleteaUnemittedHandlerTransferred(t *testing.T) {
 		t.Fatalf("expected inlined div at main.Body[0], got %T", main.Stmts[0])
 	}
 	var count int
-	for _, h := range div.Handlers {
+	for h := range div.Handlers() {
 		if h.Name == "click" {
 			count++
 		}
@@ -167,10 +158,8 @@ func countMarkerAssigns(stmts []ir.Stmt, marker string) int {
 			}
 		case *ir.NodeInst:
 			n += countMarkerAssigns(t.Children, marker)
-			for _, h := range t.Handlers {
-				if h.Func != nil {
-					n += countMarkerAssigns(h.Func.Block, marker)
-				}
+			for h := range t.Handlers() {
+				n += countMarkerAssigns(h.Func().Block, marker)
 			}
 		}
 	}
@@ -215,7 +204,7 @@ func TestInlinePure_OmittedParamGetsZeroValue(t *testing.T) {
 		t.Fatalf("expected inlined div at main.Body[0], got %T", main.Stmts[0])
 	}
 	var val ir.Expr
-	for _, p := range div.Props {
+	for p := range div.ValueProps() {
 		if p.Name == "data-flag" {
 			val = p.Value
 		}

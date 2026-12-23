@@ -33,7 +33,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 		return nil
 	})
 	for _, c := range pkg.Components {
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			if p.Sym != nil {
 				props[p.Sym] = true
 			}

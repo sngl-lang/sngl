@@ -305,12 +305,6 @@ func stmtOwnExprs(s ir.Stmt) []ir.Expr {
 		return []ir.Expr{n.Subject}
 	case *ir.For:
 		return []ir.Expr{n.Iter}
-	case *ir.Emit:
-		out := make([]ir.Expr, 0, len(n.Args))
-		for _, a := range n.Args {
-			out = append(out, a.Value)
-		}
-		return out
 	}
 	return nil
 }

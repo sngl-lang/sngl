@@ -48,7 +48,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/gtk4/c/radio.sngl/main/1 --
-sha256:ffe05bd4bcf44606f789056c188ba043
+sha256:8273301835315d48cb50f020b1648c5a
 {
   "results": [
     {

@@ -2238,7 +2238,9 @@ A component parameter is one of four kinds:
   result, which the component calls (`name(x, y)`) to report something and the
   caller answers with a handler, `@name(a, b) { … }`. The `= null` lets a caller
   leave it out, and calling it then does nothing; one with no default is
-  required, as any parameter is. A control's event reports what
+  required, as any parameter is. An event left out is null, which the body asks
+  as it does of any function (`if change != null { … }`); besides that and
+  being called, its name stands only where a function is taken. A control's event reports what
   the user, or a test's trigger, did: a write the program makes to a two-way
   parameter fires none of its events;
 - a **slot** — `name component …` — a region of UI the caller supplies,
@@ -2250,7 +2252,9 @@ passed by position, with the types the declaration gives, and may leave trailing
 parameters unbound; binding more than are passed, or annotating a type other
 than its position's, is an error. `name = fn` gives a function by name instead,
 one of the component's own events among them (`Entry(input = input)`), and that
-one takes everything the parameter passes. A call of an event is a call: it
+one takes everything the parameter passes. The parameter is null where the
+function given is: `stepper(change = change)` in a component whose own `change`
+was left out leaves the inner one out too. A call of an event is a call: it
 supplies every parameter.
 
 The arguments of a call of an event are values, evaluated where the call is,

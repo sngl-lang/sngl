@@ -9,8 +9,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// passPropBindings transforms NodeInst.Bindings into @event+handler pairs
-// so downstream codegen sees normal EventHandler IR.
+// passPropBindings transforms each `prop=&x` of a node into @event+handler pairs
+// so downstream codegen sees an ordinary handler.
 //
 // Always enabled; runs after PlatformExtensionBody so stdlib component bodies
 // are already populated, and before NoToggle so Toggle stmts in component
@@ -58,16 +58,36 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 		})
 	}
 	visit(pkg)
+	// Every binding is a handler now, so what each prop is from here on is the
+	// value it holds, whether or not a call site bound it.
+	for c := range seen {
+		holdValues(c)
+	}
+	for _, c := range pkg.Components {
+		holdValues(c)
+	}
 	return nil
 }
 
-// rewritePropBindingStmts lowers every node in a view that carries Bindings,
+// holdValues makes each two-way prop of c the plain prop of what it holds.
+func holdValues(c *ir.Component) {
+	for p := range c.ValueProps() {
+		if p.TwoWay() {
+			p.Type = p.Holds()
+			if p.Sym != nil {
+				p.Sym.TwoWay = false
+			}
+		}
+	}
+}
+
+// rewritePropBindingStmts lowers every node in a view that binds a prop,
 // wherever it stands in the view: a slot's population and a boundary's
 // fallback are content the program wrote as much as a node's children are.
 // Handlers are walked by walkPackage.
 func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
-		if n, ok := s.(*ir.NodeInst); ok && len(n.Bindings) > 0 {
+		if n, ok := s.(*ir.NodeInst); ok && n.HasBindings() {
 			lowerPropBindings(pkg, n)
 		}
 		return true
@@ -75,37 +95,44 @@ func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	return stmts
 }
 
-// lowerPropBindings transforms all PropBindings on inst into EventDecl +
-// EventHandler pairs. For each PropBinding{PropName:"count", Target:steps}:
-//  1. Adds EventDecl{Name:"count", Params:[prop.Type]} to the child component (idempotent).
+// lowerPropBindings transforms every binding on inst into an event +
+// handler pairs. For `count=&steps`:
+//  1. Adds an event `count func(v T)` to the child component (idempotent).
 //  2. Rewrites count+=1 / count=x / count!! in the component body/funcs to
-//     ir.Emit{Name:"count", Args:[newVal]}. A platform override reports what
+//     a raise of it, `count(newVal)`. A platform override reports what
 //     its control holds the same way, by writing the prop in the handler of
 //     the host event that reported it -- `@change(e) { checked =
 //     e.currentTarget.checked }` -- so nothing here guesses which event that
 //     is. A primitive's own two-way prop is its platform's to write back.
-//  3. Synthesizes an EventHandler{Name:"count"} on inst that writes the
+//  3. Synthesizes a handler of `count` on inst that writes the
 //     event arg back to the binding target.
-//  4. Clears inst.Bindings.
+//  4. Leaves the argument the plain read of the place.
 func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 	comp := inst.Component.In(pkg)
-	if comp == nil {
-		inst.Bindings = nil
-		return
-	}
-
-	for _, b := range inst.Bindings {
-		prop := findBidiProp(comp, b.PropName)
+	// Each stays a binding until its handler is written: lowering comp's body
+	// in step 2 reaches this node again where it is a recursion of comp, and
+	// has to write the handler there, for the write in it to become an emit.
+	for i, a := range slices.Clone(inst.Props) {
+		target, name := a.Bound(), a.Name
+		if target == nil {
+			continue
+		}
+		read := func() { inst.Props[i].Value = target }
+		if comp == nil {
+			read()
+			continue
+		}
+		prop := findBidiProp(comp, name)
 		if prop == nil {
+			read()
 			continue
 		}
 
-		// 1. Add synthetic EventDecl to component (idempotent).
-		if !hasBindingEvent(comp, b.PropName) {
-			comp.Events = append(comp.Events, &ir.EventDecl{
-				Name:   b.PropName,
-				Params: []*ir.Param{{Name: b.PropName, Type: prop.Type}},
-			})
+		// 1. Add the reporting event to the component (idempotent).
+		if !hasBindingEvent(comp, name) {
+			report := ir.NewEvent(name, []*ir.Param{{Name: name, Type: prop.Holds()}})
+			report.Report = true
+			comp.Props = append(comp.Props, report)
 			// 2. Rewrite prop assignments/toggles → emit in component. A body
 			// handing the prop on to what it renders -- an override's
 			// `Toplevel(visible=visible)` -- writes it through that binding,
@@ -113,53 +140,59 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 			// left for later, it was a second report of the prop beside the
 			// emit, and the node carried the handler twice.
 			comp.Stmts = rewritePropBindingStmts(pkg, comp.Stmts)
-			rewritePropMutationsToEmit(pkg, comp, b.PropName, prop.Type)
+			rewritePropMutationsToEmit(pkg, comp, name, prop.Holds())
 		}
 
 		// 3. Synthesize handler on this NodeInst -- unless step 2 already
 		// did: a component binding its own two-way prop to a recursion of
 		// itself lowers this node from inside its own body, and the handler
 		// that lowering wrote has since become the emit that reports it.
-		if slices.ContainsFunc(inst.Handlers, func(h ir.EventHandler) bool { return h.WriteBack && h.Name == b.PropName }) {
+		read()
+		if writesBack(inst, name) {
 			continue
 		}
-		paramName := "__" + b.PropName
+		paramName := "__" + name
 		// The handler is the call site's, so its parameter has the type the
 		// site binds: `T` erased to `any` on a copy built at run time.
-		pt := prop.Type
+		pt := prop.Holds()
 		if tb := ir.ComponentBindings(inst); tb != nil {
 			pt = pt.Substitute(tb)
 		}
 		param := &ir.Param{Name: paramName, Type: pt}
-		inst.Handlers = append(inst.Handlers, ir.EventHandler{
-			Name:      b.PropName,
-			WriteBack: true,
-			Func: &ir.Func{
-				Params: []*ir.Param{param},
-				Block: []ir.Stmt{&ir.Assign{
-					Target: b.Target,
-					Op:     ast.AssignSet,
-					// Sym must point to param so passInlinePure's
-					// bindEventParams can substitute the call-site arg.
-					Value: &ir.Ident{Name: paramName, Type: pt, Sym: ir.SymRef(param)},
-				}},
-				Synthesized: true,
-			},
-		})
+		inst.Props = append(inst.Props, ir.Handle(name, &ir.Func{
+			Params: []*ir.Param{param},
+			Block: []ir.Stmt{&ir.Assign{
+				Target: deepCloneExpr(target),
+				Op:     ast.AssignSet,
+				// Sym must point to param so passInlinePure's
+				// bindEventParams can substitute the call-site arg.
+				Value: &ir.Ident{Name: paramName, Type: pt, Sym: ir.SymRef(param)},
+			}},
+			Synthesized: true,
+			Lowered:     ir.FuncLowering{WriteBack: true},
+		}))
 	}
+}
 
-	inst.Bindings = nil
+// writesBack reports whether inst already handles the report of its prop name
+// with the write-back lowerPropBindings gives it.
+func writesBack(inst *ir.NodeInst, name string) bool {
+	for h := range inst.Handlers() {
+		if h.Name == name && h.Func().Lowered.WriteBack {
+			return true
+		}
+	}
+	return false
 }
 
 // rewritePropMutationsToEmit rewrites every Assign/Toggle targeting propName
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
 func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type) {
 	prop := propRef{pkg: pkg, name: propName}
-	for _, p := range comp.Props {
-		if p.Name == propName {
-			prop.sym = p.Sym
-		}
+	if p := comp.PropNamed(propName); p != nil {
+		prop.sym = p.Sym
 	}
+	report := comp.EventNamed(propName).Sym
 	n := 0
 	var walk func([]ir.Stmt) []ir.Stmt
 	walk = func(stmts []ir.Stmt) []ir.Stmt {
@@ -176,12 +209,12 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 			if wrote != nil {
 				readWritten(s, prop, wrote)
 			}
-			if tmp, emit, ok := propMutation(s, comp.Name, prop, propType, wrote, &n); ok {
+			if tmp, emit, ok := propMutation(s, comp.Name, prop, propType, report, wrote, &n); ok {
 				if readsProp(stmts[i+1:], prop) {
 					out = append(out, tmp, emit)
 					wrote = tmp.Sym
 				} else {
-					emit.Args[0].Value = tmp.Init
+					emit.Call.Args[0].Value = tmp.Init
 					out = append(out, emit)
 					wrote = nil
 				}
@@ -201,7 +234,7 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 // propMutation is the report an Assign or Toggle of propName becomes: the new
 // value, read from what the block wrote last where it wrote one, held in a
 // local, and the emit of it.
-func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, wrote *ir.Var, n *int) (*ir.LocalVar, *ir.Emit, bool) {
+func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, report *ir.Param, wrote *ir.Var, n *int) (*ir.LocalVar, *ir.CallStmt, bool) {
 	var target ir.Expr
 	var newVal func(cur ir.Expr) ir.Expr
 	switch x := s.(type) {
@@ -230,7 +263,7 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 	tmp := &ir.Var{Name: "__" + compName + "_" + prop.name + wroteMark + strconv.Itoa(*n), Type: propType, Synthesized: true}
 	*n++
 	return &ir.LocalVar{Name: tmp.Name, Type: propType, Init: newVal(cur), Sym: tmp},
-		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}}},
+		ir.Raise(report, ir.CallArg{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}),
 		true
 }
 
@@ -300,17 +333,15 @@ func rewriteStmtPropMutation(s ir.Stmt, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt 
 	switch x := s.(type) {
 	case *ir.NodeInst:
 		// A nested node's handlers, which are no block of the view.
-		for j := range x.Handlers {
-			if x.Handlers[j].Func != nil {
-				x.Handlers[j].Func.Block = walk(x.Handlers[j].Func.Block)
-			}
+		for h := range x.Handlers() {
+			h.Func().Block = walk(h.Func().Block)
 		}
 		for _, f := range propLambdas(x) {
 			f.Block = walk(f.Block)
 		}
 	case *ir.ErrorBoundary:
-		if x.Handler != nil && x.Handler.Func != nil {
-			x.Handler.Func.Block = walk(x.Handler.Func.Block)
+		if x.Handler != nil {
+			x.Handler.Block = walk(x.Handler.Block)
 		}
 	}
 	return s
@@ -332,7 +363,7 @@ func computeAssignNewVal(target ir.Expr, op ast.AssignOp, value ir.Expr, typ *ir
 
 // findBidiProp finds a bidirectional prop by name on comp.
 func findBidiProp(comp *ir.Component, name string) *ir.Prop {
-	if p := comp.PropNamed(name); p != nil && p.Bidirectional {
+	if p := comp.PropNamed(name); p.TwoWay() {
 		return p
 	}
 	return nil
@@ -342,12 +373,7 @@ func findBidiProp(comp *ir.Component, name string) *ir.Prop {
 // (to keep the operation idempotent when a component is used at multiple
 // binding sites).
 func hasBindingEvent(comp *ir.Component, name string) bool {
-	for _, e := range comp.Events {
-		if e.Name == name {
-			return true
-		}
-	}
-	return false
+	return comp.EventNamed(name) != nil
 }
 
 // wroteMark is in the name of every local propMutation and relayWrites hold

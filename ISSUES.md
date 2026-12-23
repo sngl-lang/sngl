@@ -39,6 +39,17 @@ reports.
 
 ## Compiler and runtime bugs
 
+- **A function value holding null is not null on a compiled target**
+  (*reproduced*). `var cb func(n int) = null` then `cb == null` is true on the
+  interpreter and false on html, bubbletea, fyne, gtk4 and android: each spells
+  null of a func type as a function that does nothing
+  (`ir.IsNullToFuncConv`), so that calling it is safe, and the comparison then
+  meets a function. A null written where the comparison can see it, a call
+  site's `report=null` on a spliced component included, is folded and right;
+  a var, a struct's field and a prop of an instance built at run time are not.
+  The interpreter's half is `testdata/func_null_call.sngl`. Holding a real null
+  means guarding each call through a value that may be one.
+
 ### Break a tutorial program
 
 1. **html: a checkbox in a `for` can't be checked** (*reproduced*; a
@@ -688,6 +699,14 @@ service, showing a native widget, a slider — not media-specific.
 
 ## Compiler and runtime bugs
 
+- **A mount effect in a recursion's run-time level cannot write a prop up on
+  html** (*reproduced*). `effect(@mount { *count = 7 })` in the level a
+  recursion makes last, `step(depth=depth + 1, count=count)`, throws
+  "Cannot read properties of undefined (reading '__set_count')": the write
+  reports to a parent whose own instance is still being built, before it is in
+  the parent's list. A write after the mount arrives
+  (`cmd/sngl/testdata/recursion_two_way_runs.txt`), and fyne and android are
+  right either way.
 - **gtk4: a window's menu that reads the page through a func is not
   redrawn on a page change.** Cog Feed's menu was `if shownMenu() != 0 { … }`,
   `shownMenu()` a func of the app returning

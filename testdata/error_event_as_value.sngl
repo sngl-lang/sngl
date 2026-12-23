@@ -1,0 +1,13 @@
+// An event is no value: a body calls it, compares it with null, or gives it
+// where a function is taken.
+import ui "sngl:ui"
+
+component stepper(change func(n int) = null) ui.node {
+    var log = ""
+    ui.text(value=change == 3 ? "a" : "b")       // ERROR(check) "change is an event, which is not a value"
+    ui.button(text=log, @click { log = change }) // ERROR(check) "change is an event, which is not a value"
+}
+
+ui.app {
+    stepper
+}

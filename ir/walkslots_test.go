@@ -29,7 +29,7 @@ func exprSlots() []string {
 		reflect.TypeFor[Output](), reflect.TypeFor[Context](),
 		reflect.TypeFor[ContextProvider](), reflect.TypeFor[Prop](),
 		reflect.TypeFor[Param](), reflect.TypeFor[StructField](),
-		reflect.TypeFor[EnumMember](), reflect.TypeFor[EventHandler](),
+		reflect.TypeFor[EnumMember](),
 		reflect.TypeFor[CallArg](), reflect.TypeFor[FieldInit](),
 		reflect.TypeFor[MapEntry](),
 		reflect.TypeFor[Literal](), reflect.TypeFor[Ident](),
@@ -79,7 +79,7 @@ func markedPackage() *Package {
 			Receiver:     mark("Call.Receiver"),
 			Callee:       mark("Call.Callee"),
 			Args:         []CallArg{{Value: mark("CallArg.Value")}},
-			ErrorHandler: &EventHandler{Func: fn("EventHandler.Func")},
+			ErrorHandler: fn("Call.ErrorHandler"),
 		},
 		&Conversion{Operand: mark("Conversion.Operand")},
 		&Select{Operand: mark("Select.Operand"), Via: mark("Select.Via")},
@@ -154,9 +154,8 @@ func TestRewriteVisitsEveryExprSlot(t *testing.T) {
 		// Slots whose marker is placed indirectly: the fixture reaches them
 		// through an owned Func or StructLit rather than by holding an Expr.
 		indirect := map[string]bool{
-			"Lambda.Func":       true,
-			"EventHandler.Func": true,
-			"Output.Options":    true,
+			"Lambda.Func":    true,
+			"Output.Options": true,
 		}
 
 		for _, slot := range exprSlots() {

@@ -51,7 +51,7 @@ func lowerInstanceEvents(pkg *ir.Package, _ Features, opts Options) error {
 	// order.
 	syms := map[*ir.Component]map[string]*ir.Param{}
 	for _, c := range pkg.Components {
-		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) || len(c.Events) == 0 {
+		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) || !c.HasEvents() {
 			continue
 		}
 		if m := eventProps(c); len(m) > 0 {
@@ -85,14 +85,14 @@ func lowerInstanceEvents(pkg *ir.Package, _ Features, opts Options) error {
 // so the prop holding its handler is `__on_<prop>`. Skipped once that prop
 // exists, which keeps running the pass twice a no-op.
 func eventProps(c *ir.Component) map[string]*ir.Param {
-	byName := make(map[string]*ir.Param, len(c.Events))
-	for _, e := range c.Events {
+	byName := make(map[string]*ir.Param, len(c.Props))
+	for e := range c.Events() {
 		if e == nil || byName[e.Name] != nil {
 			continue
 		}
 		name := e.Name
 		if p := c.PropNamed(name); p != nil {
-			if !p.Bidirectional {
+			if !e.Report {
 				continue
 			}
 			name = "__on_" + e.Name
@@ -116,28 +116,23 @@ func eventProps(c *ir.Component) map[string]*ir.Param {
 
 // eventParams is the signature an event's handler is called with: the
 // event's declared parameters, each given a name the lambda can bind.
-func eventParams(e *ir.EventDecl) []*ir.Param {
-	if e == nil || len(e.Params) == 0 {
+func eventParams(e *ir.Prop) []*ir.Param {
+	if e == nil || len(e.Params()) == 0 {
 		return nil
 	}
-	out := make([]*ir.Param, len(e.Params))
-	for i, p := range e.Params {
+	out := make([]*ir.Param, len(e.Params()))
+	for i, p := range e.Params() {
 		out[i] = &ir.Param{Name: fmt.Sprintf("__e%d", i), Type: p.Type}
 	}
 	return out
 }
 
 // eventNamed is comp's declaration of that event, or nil.
-func eventNamed(comp *ir.Component, name string) *ir.EventDecl {
+func eventNamed(comp *ir.Component, name string) *ir.Prop {
 	if comp == nil {
 		return nil
 	}
-	for _, e := range comp.Events {
-		if e != nil && e.Name == name {
-			return e
-		}
-	}
-	return nil
+	return comp.EventNamed(name)
 }
 
 // padParams and padArgs make both ends of an event agree with the declaration.
@@ -173,11 +168,11 @@ func padArgs(args []ir.CallArg, want []*ir.Param) []ir.CallArg {
 // instantiated that component's own.
 func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 	_ = ir.Rewrite(c, func(n ir.Node) (ir.Node, error) {
-		emit, ok := n.(*ir.Emit)
-		if !ok {
+		event, emit := ir.Raised(n)
+		if event == nil {
 			return n, nil
 		}
-		sym := byName[emit.Name]
+		sym := byName[event.Name]
 		if sym == nil {
 			return n, nil
 		}
@@ -189,8 +184,8 @@ func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 	})
 }
 
-// handlersToProps moves the handlers an instantiation wrote for the
-// component's events into its props, as the lambdas they now are.
+// handlersToProps makes the handlers an instantiation wrote for the
+// component's events the values of the props those events now are.
 //
 // The handler's own Func is reused rather than copied: it is the block the
 // program wrote, and it is about to be the body of the lambda the render hands
@@ -198,30 +193,26 @@ func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 // is why the declaration's parameter name is never the one that matters.
 func handlersToProps(pkg *ir.Package, n *ir.NodeInst, byName map[string]*ir.Param) {
 	declared := map[string]bool{}
-	for _, e := range n.Component.In(pkg).Events {
+	for e := range n.Component.In(pkg).Events() {
 		if e != nil {
 			declared[e.Name] = true
 		}
 	}
-	kept := n.Handlers[:0]
-	for i := range n.Handlers {
-		h := n.Handlers[i]
-		if h.Func == nil || !declared[h.Name] {
-			kept = append(kept, h)
+	var rest, given []ir.Arg
+	for _, h := range n.Props {
+		if !h.Event || !declared[h.Name] {
+			rest = append(rest, h)
 			continue
 		}
 		want := eventParams(eventNamed(n.Component.In(pkg), h.Name))
-		padParams(h.Func, want)
-		name := h.Name
+		padParams(h.Func(), want)
 		if sym := byName[h.Name]; sym != nil {
-			name = sym.Name
+			h.Name = sym.Name
 		}
-		n.Props = append(n.Props, ir.Arg{
-			Name:  name,
-			Value: &ir.Lambda{Type: ir.FuncOf(want, nil), Func: h.Func},
-		})
+		h.Event, h.Value = false, &ir.Lambda{Type: ir.FuncOf(want, nil), Func: h.Func()}
+		given = append(given, h)
 	}
-	n.Handlers = kept
+	n.Props = append(rest, given...)
 }
 
 // forEachInstanceNode visits every component instantiation in the package,

@@ -30,8 +30,8 @@ func (c *checker) bindComponentTypeParams(pos ast.Pos, comp *ir.Component, args 
 	if bindings == nil {
 		bindings = map[string]*ir.Type{}
 	}
-	for _, p := range comp.Props {
-		if p.Type == nil || !p.Type.HasTypeParam() {
+	for p := range comp.ValueProps() {
+		if p.Holds() == nil || !p.Holds().HasTypeParam() {
 			continue
 		}
 		argType := c.propArgType(args, comp, p)
@@ -41,7 +41,7 @@ func (c *checker) bindComponentTypeParams(pos ast.Pos, comp *ir.Component, args 
 		if argType == nil || argType.Kind == ir.TypeInvalid {
 			continue
 		}
-		ir.BindTypeParams(p.Type, argType, bindings)
+		ir.BindTypeParams(p.Holds(), argType, bindings)
 	}
 	bindEffectChanges(comp, bindings)
 	c.bindFromHandlers(comp, args, bindings)
@@ -78,24 +78,19 @@ func (c *checker) bindFromHandlers(comp *ir.Component, args ast.ArgList, binding
 		if !ok {
 			continue
 		}
-		var ev *ir.EventDecl
-		for _, e := range comp.Events {
-			if e.Name == h.Name {
-				ev = e
-			}
-		}
+		ev := comp.EventNamed(h.Name)
 		if ev == nil {
 			continue
 		}
 		for i, p := range h.Params.Params {
-			if p.Type == nil || i >= len(ev.Params) || ev.Params[i].Type == nil || !ev.Params[i].Type.HasTypeParam() {
+			if p.Type == nil || i >= len(ev.Params()) || ev.Params()[i].Type == nil || !ev.Params()[i].Type.HasTypeParam() {
 				continue
 			}
 			got := c.resolveTypeQuietly(p.Type)
 			if got == nil || got.Kind == ir.TypeInvalid {
 				continue
 			}
-			ir.BindTypeParams(ev.Params[i].Type, got, bindings)
+			ir.BindTypeParams(ev.Params()[i].Type, got, bindings)
 		}
 	}
 }
@@ -502,7 +497,7 @@ func argPropNames(args ast.ArgList, comp *ir.Component) []string {
 	var ordered []*ir.Prop
 	if comp != nil {
 		for _, q := range comp.Props {
-			if q.Wildcard == "" {
+			if q.Wildcard == "" && !q.IsEvent() {
 				ordered = append(ordered, q)
 			}
 		}
@@ -547,12 +542,6 @@ func specializeComponent(comp *ir.Component, bindings map[string]*ir.Type, origi
 		q.Type = p.Type.Substitute(bindings)
 		out.Props[i] = &q
 		copied[p] = &q
-	}
-	out.Events = make([]*ir.EventDecl, len(comp.Events))
-	for i, e := range comp.Events {
-		f := *e
-		f.Params = substituteParams(e.Params, bindings)
-		out.Events[i] = &f
 	}
 	out.Slots = specializeSlots(comp.Slots, bindings)
 	// A data slot's list is one of the props: the copy's, or it reads as a

@@ -209,17 +209,12 @@ func writesAny(s ir.Stmt, names map[string]bool) bool {
 }
 
 func timerOf(n *ir.NodeInst, gates []ir.Expr, computed []ir.Stmt) (ScheduledTimer, bool) {
-	var tick *ir.Func
-	for i := range n.Handlers {
-		if n.Handlers[i].Name == ir.TimerTickEvent {
-			tick = n.Handlers[i].Func
-		}
-	}
+	tick := n.Handler(ir.TimerTickEvent)
 	if tick == nil {
 		return ScheduledTimer{}, false
 	}
 	t := ScheduledTimer{Handler: tick}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		switch p.Name {
 		case ir.TimerIntervalProp:
 			t.Interval = p.Value

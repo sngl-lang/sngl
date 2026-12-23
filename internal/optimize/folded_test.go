@@ -35,7 +35,7 @@ func TestImportedPackageIsFoldedOncePerConfig(t *testing.T) {
 		if imp.Pkg != nil && imp.Pkg.Path == "sngl:ui" {
 			for _, c := range imp.Pkg.Components {
 				if c.Name == "app" {
-					for _, p := range c.Props {
+					for p := range c.ValueProps() {
 						if p.Name == "title" {
 							title = p
 						}

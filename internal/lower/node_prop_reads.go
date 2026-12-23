@@ -78,6 +78,10 @@ func lowerNodePropReads(pkg *ir.Package, _ Features, opts Options) error {
 				changed = true
 				return e, ir.SkipDir
 			}
+			if e := callGivenMethod(pkg, n, tests, nil); e != nil {
+				changed = true
+				return e, ir.SkipDir
+			}
 			sel, ok := n.(*ir.Select)
 			if !ok {
 				return n, nil
@@ -213,15 +217,15 @@ func handleNodeOf(pkg *ir.Package, e ir.Expr, handles map[*ir.Var]*ir.NodeInst) 
 // nodePropExpr is what a node's prop was given: the call site's argument, or
 // the declaration's default where the call site left it out.
 func nodePropExpr(pkg *ir.Package, n *ir.NodeInst, name string) ir.Expr {
-	for i := range n.Props {
-		if n.Props[i].Name == name {
-			return n.Props[i].Value
+	for p := range n.ValueProps() {
+		if p.Name == name {
+			return p.Read()
 		}
 	}
 	if n.Component.In(pkg) == nil {
 		return nil
 	}
-	for _, p := range n.Component.In(pkg).Props {
+	for p := range n.Component.In(pkg).ValueProps() {
 		if p.Name != name {
 			continue
 		}
@@ -230,7 +234,7 @@ func nodePropExpr(pkg *ir.Package, n *ir.NodeInst, name string) ir.Expr {
 		}
 		// What a stdlib prop with no written default means, and the same
 		// answer shapeBody gives when it splices a body.
-		return ir.ZeroExpr(p.Type)
+		return ir.ZeroExpr(p.Holds())
 	}
 	return nil
 }
@@ -260,11 +264,11 @@ func propHolds(pkg *ir.Package, n *ir.NodeInst, field string) ir.Expr {
 	if n.Component.In(pkg) == nil {
 		return nil
 	}
-	for _, p := range n.Component.In(pkg).Props {
+	for p := range n.Component.In(pkg).ValueProps() {
 		if p.Name != field {
 			continue
 		}
-		if !p.Bidirectional {
+		if !p.TwoWay() {
 			return nodePropExpr(pkg, n, field)
 		}
 		return n.Binding(field)
@@ -305,8 +309,8 @@ func refuseNodePropCycle(pkg *ir.Package, handles map[*ir.Var]*ir.NodeInst) erro
 	// The edge set: node -> the nodes its props read.
 	edges := map[*ir.NodeInst][]*ir.NodeInst{}
 	for _, node := range handles {
-		for i := range node.Props {
-			ir.WalkExprs(node.Props[i].Value, func(e ir.Expr) error {
+		for p := range node.ValueProps() {
+			ir.WalkExprs(p.Value, func(e ir.Expr) error {
 				sel, ok := e.(*ir.Select)
 				if !ok {
 					return nil
@@ -401,6 +405,35 @@ func testInstances(pkg *ir.Package, opts Options) map[*ir.Param]bool {
 func rewriteTestPropRead(pkg *ir.Package, sel *ir.Select, tests map[*ir.Param]bool, reads blockReads) ir.Expr {
 	e, _ := answerTestPropRead(pkg, sel, tests, reads)
 	return e
+}
+
+// callGivenMethod answers a test's call of a func prop, `c.d.done(6)`, whose
+// call site gave a method of its own by name (`done=note`): the call of that
+// method on the instance the site is in, `c.note(6)`, as a test writes one. A
+// method is no value a target can read off an instance. nil for any other
+// call, whose callee is answered as the read it is.
+func callGivenMethod(pkg *ir.Package, n ir.Node, tests map[*ir.Param]bool, reads blockReads) ir.Expr {
+	call, ok := n.(*ir.Call)
+	if !ok {
+		return nil
+	}
+	sel, ok := call.Callee.(*ir.Select)
+	if !ok {
+		return nil
+	}
+	id, ok := rewriteTestPropRead(pkg, sel, tests, reads).(*ir.Ident)
+	if !ok {
+		return nil
+	}
+	fn, ok := id.Sym.In(pkg).(*ir.Func)
+	if !ok || !fn.OnComponent() {
+		return nil
+	}
+	inst, _, _, _ := testNodeRef(pkg, sel.Operand, tests)
+	out := *call
+	out.Callee, out.Func = nil, ir.RefTo(fn)
+	out.Args = append([]ir.CallArg{{Value: ir.CloneExprSharingDecls(inst)}}, call.Args...)
+	return &out
 }
 
 // unnamedTestPropRead reports a read rewriteTestPropRead leaves standing that
@@ -1103,7 +1136,7 @@ func rebaseKeeping(pkg *ir.Package, e ir.Expr, comp *ir.Component, inst ir.Expr,
 	for _, v := range comp.Vars {
 		own[v] = true
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Sym != nil {
 			own[p.Sym] = true
 		}

@@ -36,7 +36,7 @@ func (w *irLitWalker) component(c *ir.Component) {
 	if c == nil {
 		return
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		w.expr(p.Default)
 	}
 	for _, v := range c.Vars {
@@ -71,11 +71,11 @@ func (w *irLitWalker) stmt(s ir.Stmt) {
 	case nil:
 		return
 	case *ir.NodeInst:
-		for _, a := range x.Props {
+		for a := range x.ValueProps() {
 			w.expr(a.Value)
 		}
-		for _, h := range x.Handlers {
-			w.fn_(h.Func)
+		for h := range x.Handlers() {
+			w.fn_(h.Func())
 		}
 		w.expr(x.Key)
 		w.expr(x.Ref)
@@ -88,7 +88,7 @@ func (w *irLitWalker) stmt(s ir.Stmt) {
 		w.stmts(x.Children)
 	case *ir.ErrorBoundary:
 		if x.Handler != nil {
-			w.fn_(x.Handler.Func)
+			w.fn_(x.Handler)
 		}
 		w.stmts(x.Children)
 	case *ir.Assign:
@@ -96,10 +96,6 @@ func (w *irLitWalker) stmt(s ir.Stmt) {
 		w.expr(x.Value)
 	case *ir.Toggle:
 		w.expr(x.Target)
-	case *ir.Emit:
-		for _, a := range x.Args {
-			w.expr(a.Value)
-		}
 	case *ir.LocalVar:
 		w.expr(x.Init)
 	case *ir.Return:

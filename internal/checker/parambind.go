@@ -79,12 +79,3 @@ func isEventType(typ *ir.Type, pd ast.Param) bool {
 func answersNothing(t *ir.Type) bool {
 	return t != nil && t.Kind == ir.TypeFunc && t.Sig != nil && (t.Sig.Return == nil || t.Sig.Return.Kind == ir.TypeVoid)
 }
-
-// eventParams is what a handler of an event of type typ receives.
-func eventParams(typ *ir.Type) []*ir.Param {
-	out := make([]*ir.Param, len(typ.Sig.Params))
-	for i, p := range typ.Sig.Params {
-		out[i] = &ir.Param{Name: p.Name, Type: p.Type}
-	}
-	return out
-}

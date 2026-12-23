@@ -149,7 +149,7 @@ func BuildIndex(pkg *ir.Package, files []string, src Sources) *Index {
 		return x.ix
 	}
 	for _, c := range pkg.Components {
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			if p.Sym != nil {
 				x.propOf[p.Sym] = p
 			}
@@ -161,13 +161,13 @@ func BuildIndex(pkg *ir.Package, files []string, src Sources) *Index {
 	// walk of that component knows.
 	for _, c := range pkg.Components {
 		_ = ir.Walk(c, func(n ir.Node) error {
-			if e, ok := n.(*ir.Emit); ok && e.AST != nil && e.AST.Call != nil {
-				if id, ok := e.AST.Call.Func.(*ast.IdentExpr); ok {
-					for _, ev := range c.Events {
-						if ev.Name == e.Name {
-							x.named(id.Pos, id.Name, ev, KindEvent)
-						}
-					}
+			event, raise := ir.Raised(n)
+			if event == nil || raise.AST == nil {
+				return nil
+			}
+			if id, ok := raise.AST.Func.(*ast.IdentExpr); ok {
+				if ev := c.EventNamed(event.Name); ev != nil {
+					x.named(id.Pos, id.Name, ev, KindEvent)
 				}
 			}
 			return nil
@@ -359,12 +359,12 @@ func (x *indexer) members(owner any) {
 			return
 		}
 		for _, a := range d.AST.Props.Props {
-			for _, p := range d.Props {
+			for p := range d.ValueProps() {
 				if p.Name == a.Name {
 					x.site(p, a.Pos, a.Name)
 				}
 			}
-			for _, e := range d.Events {
+			for e := range d.Events() {
 				if e.Name == a.Name {
 					x.site(e, a.Pos, a.Name)
 				}
@@ -483,12 +483,15 @@ func kindOf(decl any) SymbolKind {
 		return KindComponent
 	case *ir.StructDef, *ir.EnumDef, *ir.UnitDef, *ir.TypeSym, *ir.Alias:
 		return KindType
-	case *ir.StructField, *ir.Prop:
+	case *ir.Prop:
+		if d.IsEvent() {
+			return KindEvent
+		}
+		return KindField
+	case *ir.StructField:
 		return KindField
 	case *ir.EnumMember:
 		return KindEnumMember
-	case *ir.EventDecl:
-		return KindEvent
 	case *ir.Param:
 		return KindParameter
 	case *ir.Import:
@@ -633,12 +636,12 @@ func (x *indexer) componentDecl(c *ir.Component) {
 	x.typeParams(c.AST.TypeParams)
 	for _, a := range c.AST.Props.Props {
 		x.typeRefs(a.Type)
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			if p.Name == a.Name {
 				x.add(a.Pos, a.Name, p, KindField, true)
 			}
 		}
-		for _, e := range c.Events {
+		for e := range c.Events() {
 			if e.Name == a.Name {
 				x.add(a.Pos, a.Name, e, KindEvent, true)
 			}
@@ -942,7 +945,7 @@ func memberDecl(t *ir.Type, name string) (owner, decl any) {
 				return d, f
 			}
 		}
-		for _, e := range d.Events {
+		for e := range d.Events() {
 			if e.Name == name {
 				return d, e
 			}
@@ -1014,28 +1017,20 @@ func (x *indexer) nodeInst(v *ir.NodeInst) {
 	}
 	x.members(c)
 	prop := func(n string) *ir.Prop {
-		for _, p := range c.Props {
-			if p.Name == n {
-				return p
-			}
-		}
-		return nil
+		return c.PropNamed(n)
 	}
-	for _, a := range v.Props {
+	for a := range v.ValueProps() {
 		if a.Name != "" && a.NamePos.IsSet() {
 			x.named(a.NamePos, a.Name, prop(a.Name), KindField)
 		}
 	}
-	for _, b := range v.Bindings {
-		x.named(b.NamePos, b.PropName, prop(b.PropName), KindField)
-	}
-	for _, h := range v.Handlers {
-		if h.AST == nil {
+	for h := range v.Handlers() {
+		if !h.NamePos.IsSet() {
 			continue
 		}
-		for _, e := range c.Events {
+		for e := range c.Events() {
 			if e.Name == h.Name {
-				x.named(h.AST.Pos, h.Name, e, KindEvent)
+				x.named(h.NamePos, h.Name, e, KindEvent)
 			}
 		}
 	}

@@ -3261,8 +3261,7 @@ func __n1_visible_handler(__visible bool) {
 }
 
 func __n5_clicked_handler() {
-	__lt0 := snglSome("no")
-	m.failure__inst0 = __lt0
+	m.failure__inst0 = snglSome("no")
 	__renderSlot1(m.__n1)
 }
 
@@ -3419,4 +3418,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:36deb79043eef170693fa6c00afb9541
+pass sha256:5fcbc306828a1370af2f6817d959a0a7

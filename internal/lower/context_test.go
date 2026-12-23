@@ -96,7 +96,7 @@ func countContextReads(pkg *ir.Package, stmts []ir.Stmt, ctx *ir.Context) int {
 		for _, s := range ss {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				for _, p := range n.Props {
+				for p := range n.ValueProps() {
 					walkE(p.Value)
 				}
 				walkS(n.Children)
@@ -154,7 +154,7 @@ func countContextProviders(pkg *ir.Package, stmts []ir.Stmt, ctx *ir.Context) in
 
 // findArgInNodeInst returns the value of a named arg in a NodeInst's Props, or nil.
 func findArgInNodeInst(n *ir.NodeInst, name string) ir.Expr {
-	for _, a := range n.Props {
+	for a := range n.ValueProps() {
 		if a.Name == name {
 			return a.Value
 		}
@@ -1027,11 +1027,11 @@ func countContextReadsInBlock(pkg *ir.Package, stmts []ir.Stmt, ctx *ir.Context)
 }
 
 // TestLowerProviders_InHandlers covers the handlers lowerInStmts reaches
-// through something other than NodeInst.Handlers: a boundary's @error, a
+// through something other than a node's own: a boundary's @error, a
 // window's @error and a call's own @error.
 func TestLowerProviders_InHandlers(t *testing.T) {
-	handler := func(ctx *ir.Context, s *ir.Var) *ir.EventHandler {
-		return &ir.EventHandler{Name: "error", Func: &ir.Func{Block: []ir.Stmt{
+	handler := func(ctx *ir.Context, s *ir.Var) *ir.Func {
+		return &ir.Func{Block: []ir.Stmt{
 			&ir.ContextProvider{
 				Ref:   ir.RefTo(ctx),
 				Value: makeStringLit("dark"),
@@ -1040,16 +1040,16 @@ func TestLowerProviders_InHandlers(t *testing.T) {
 					Value:  makeContextRead(ctx),
 				}},
 			},
-		}}}
+		}}
 	}
 	for _, tc := range []struct {
 		name  string
-		build func(win *ir.NodeInst, h *ir.EventHandler)
+		build func(win *ir.NodeInst, h *ir.Func)
 	}{
-		{"boundary", func(win *ir.NodeInst, h *ir.EventHandler) {
+		{"boundary", func(win *ir.NodeInst, h *ir.Func) {
 			win.Children = []ir.Stmt{&ir.ErrorBoundary{Handler: h}}
 		}},
-		{"call", func(win *ir.NodeInst, h *ir.EventHandler) {
+		{"call", func(win *ir.NodeInst, h *ir.Func) {
 			risky := &ir.Func{Name: "risky"}
 			win.Children = []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(risky), ErrorHandler: h}}}
 		}},
@@ -1068,12 +1068,12 @@ func TestLowerProviders_InHandlers(t *testing.T) {
 			if err := applyNoContext(pkg, Features{}, Options{}); err != nil {
 				t.Fatal(err)
 			}
-			if len(h.Func.Block) != 1 {
-				t.Fatalf("handler block = %d stmts; want the provider's one assignment", len(h.Func.Block))
+			if len(h.Block) != 1 {
+				t.Fatalf("handler block = %d stmts; want the provider's one assignment", len(h.Block))
 			}
-			a, ok := h.Func.Block[0].(*ir.Assign)
+			a, ok := h.Block[0].(*ir.Assign)
 			if !ok {
-				t.Fatalf("handler block[0] = %T; want *ir.Assign", h.Func.Block[0])
+				t.Fatalf("handler block[0] = %T; want *ir.Assign", h.Block[0])
 			}
 			if lit, ok := a.Value.(*ir.Literal); !ok || lit.Value != `"dark"` {
 				t.Errorf("assigned value = %#v; want the provided \"dark\"", a.Value)

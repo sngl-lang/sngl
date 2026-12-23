@@ -3093,7 +3093,7 @@ func (c *checker) isLibraryNamespace(name string) bool {
 func (c *checker) claimComponentAPI(decl *ast.ComponentDecl, comp *ir.Component) {
 	// Every component is asked and almost none collides, so the names are
 	// sorted to find out before a map of positions is built to report one.
-	names := make([]string, 0, len(comp.Props)+len(comp.Events)+len(comp.Slots)+len(comp.Vars)+len(comp.Funcs))
+	names := make([]string, 0, len(comp.Props)+len(comp.Slots)+len(comp.Vars)+len(comp.Funcs))
 	eachComponentClaim(decl, comp, func(name, _ string, _ ast.Pos) {
 		if name != "" {
 			names = append(names, name)
@@ -3358,17 +3358,17 @@ func (c *checker) registerComponentDecl(comp *ast.ComponentDecl, bodyLocal bool)
 			irComp.Slots = append(irComp.Slots, c.buildSlotDecl(pd, ct, rest))
 			continue
 		}
-		typ, twoWay := refElem(c.resolveType(pd.Type))
+		typ := c.resolveType(pd.Type)
 		if isEventType(typ, pd) {
-			evt := &ir.EventDecl{Name: pd.Name, Params: eventParams(typ), Doc: pd.Doc()}
-			c.applyEventMarks(pd, evt)
-			irComp.Events = append(irComp.Events, evt)
+			evt := ir.EventOf(pd.Name, typ)
+			evt.Doc = pd.Doc()
+			c.applyParamMarks(pd, evt)
+			irComp.Props = append(irComp.Props, evt)
 			continue
 		}
 		prop := &ir.Prop{
 			Name:           pd.Name,
 			Type:           typ,
-			Bidirectional:  twoWay,
 			Const:          pd.Const,
 			Doc:            pd.Doc(),
 			DefaultWritten: pd.Default != nil,
@@ -3897,7 +3897,7 @@ func (c *checker) buildErrorBoundary(vn *ast.VisualNode, comp *ir.Component) *ir
 		// has one, and it runs at the end of this check. Synthesized later,
 		// the raise had already resolved past the boundary to the platform's
 		// default and the fallback never showed.
-		eb.Handler = &ir.EventHandler{Name: "error", Func: &ir.Func{}}
+		eb.Handler = &ir.Func{}
 	}
 	eb.Children = c.checkBlockIR(&rest)
 	if len(named) > 0 {
@@ -4514,7 +4514,7 @@ func (c *checker) preCheckComponentMethods(comp *ir.Component) {
 	// declarations included. The authoritative check runs again in
 	// checkComponentBody.
 	diagMark, deferred, constMark, slotMark := len(c.diags), len(c.treeChecks), len(c.constArgs), len(c.constSlotNodes)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		c.declare(compDeclPos(comp), propParam(p))
 	}
 	c.declareEnclosingBody(comp)
@@ -4568,14 +4568,17 @@ func propParam(p *ir.Prop) *ir.Param {
 	// Only what changed: an override is checked on a copy of a library
 	// declaration whose props are the library's, which other checks and
 	// builds are reading.
-	if p.Sym.Type != p.Type {
-		p.Sym.Type = p.Type
+	if p.Sym.Type != p.Holds() {
+		p.Sym.Type = p.Holds()
 	}
 	if p.Sym.Const != p.Const {
 		p.Sym.Const = p.Const
 	}
-	if p.Sym.TwoWay != p.Bidirectional {
-		p.Sym.TwoWay = p.Bidirectional
+	if p.Sym.TwoWay != p.TwoWay() {
+		p.Sym.TwoWay = p.TwoWay()
+	}
+	if p.Sym.Event != p.IsEvent() {
+		p.Sym.Event = p.IsEvent()
 	}
 	return p.Sym
 }
@@ -4642,7 +4645,7 @@ func (c *checker) checkPropDefaults(comp *ir.Component, declBindings map[string]
 		// Matched by name: an override's copy holds only the props its list
 		// selected, and a slot is a Param too without being a prop.
 		byName := make(map[string]*ir.Prop, len(comp.Props))
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			byName[p.Name] = p
 		}
 		for _, pd := range comp.AST.Props.Props {
@@ -4659,7 +4662,7 @@ func (c *checker) checkPropDefaults(comp *ir.Component, declBindings map[string]
 					// parameter with no default of its own leaves the prop type
 					// standing, and then the declaration says nothing the
 					// default could disagree with.
-					want := prop.Type.Substitute(declBindings)
+					want := prop.Holds().Substitute(declBindings)
 					// `T{}` is the zero of whatever T is bound to, the default
 					// T's own default makes it here included.
 					s := defaultSlot(comp.AST.Pos)
@@ -4799,7 +4802,7 @@ func (c *checker) declareEnclosingBody(comp *ir.Component) {
 	}
 	c.declareEnclosingBody(owner)
 	c.declareBodyDecls(owner)
-	for _, p := range owner.Props {
+	for p := range owner.ValueProps() {
 		c.declare(compDeclPos(owner), propParam(p))
 	}
 	for _, v := range owner.Vars {
@@ -4850,7 +4853,7 @@ func (c *checker) checkComponentBody(comp *ir.Component) {
 
 	// Declare props as params now that any default-driven type inference has
 	// finalized prop.Type.
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		c.declare(compDeclPos(comp), propParam(p))
 	}
 

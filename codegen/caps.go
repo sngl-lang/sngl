@@ -56,7 +56,7 @@ func TargetOptionType(language, platform, name string) *ir.Type {
 			continue
 		}
 		if p := c.PropNamed(name); p != nil && p.Wildcard == "" {
-			return p.Type
+			return p.Holds()
 		}
 	}
 	return nil

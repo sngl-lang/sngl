@@ -1,0 +1,34 @@
+// A function value holding null is called to no effect, and gives the zero
+// value of its result type.
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var log = ""
+    var tell func(n int) = null
+    var twice func(n int) int = null
+
+    ui.text #state(value=tell == null ? "null" : "set")
+    ui.button #set(text="set", @click {
+        tell = func(n int) { log = "v{n}" }
+        twice = func(n int) => n * 2
+    })
+    ui.text #doubled(value="{twice(4)}")
+    ui.button #call(text="call", @click { tell(3) })
+}
+
+func testCallsNull(t test.Test, c main) {
+    t.assert(c.state.value == "null")
+    c.call.click()
+    t.assert(c.log == "")
+    t.assert(c.doubled.value == "0")
+    c.set.click()
+    t.assert(c.state.value == "set")
+    c.call.click()
+    t.assert(c.log == "v3")
+    t.assert(c.doubled.value == "8")
+}
+
+ui.app {
+    main
+}

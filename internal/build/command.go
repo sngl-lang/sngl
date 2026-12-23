@@ -23,7 +23,7 @@ import (
 
 // command is one handler a target's node holds.
 type command struct {
-	handler *ir.EventHandler
+	handler *ir.Func
 	node    *ir.Component
 	pkg     *ir.Package
 }
@@ -57,14 +57,14 @@ func targetNode(uri string, tier ir.BuiltinKind) (*command, error) {
 
 // commandIn is the handler of the command of the given kind a node's body
 // holds.
-func commandIn(pkg *ir.Package, stmts []ir.Stmt, kind ir.BuiltinKind) *ir.EventHandler {
+func commandIn(pkg *ir.Package, stmts []ir.Stmt, kind ir.BuiltinKind) *ir.Func {
 	for _, st := range stmts {
 		ni, ok := st.(*ir.NodeInst)
 		if !ok || ni.Component.In(pkg) == nil || ni.Component.In(pkg).Builtin != kind {
 			continue
 		}
-		for i := range ni.Handlers {
-			return &ni.Handlers[i]
+		for h := range ni.Handlers() {
+			return h.Func()
 		}
 	}
 	return nil
@@ -95,7 +95,7 @@ func RunCommand(t Target, kind ir.BuiltinKind, args ...any) error {
 	if err != nil {
 		return err
 	}
-	fn := c.handler.Func
+	fn := c.handler
 	if len(args) > len(fn.Params) {
 		args = args[:len(fn.Params)]
 	}
@@ -119,7 +119,7 @@ func (c *command) bind(t Target) (*interp.Env, error) {
 		return nil, err
 	}
 	env.SetBuildHost(&commandHost{opts: t.Options, release: t.Release})
-	for _, p := range c.node.Props {
+	for p := range c.node.ValueProps() {
 		var v any
 		if e, ok := codegen.OptionField(t.Options, p.Name); ok {
 			v, err = env.Eval(e)
@@ -148,13 +148,13 @@ func ResolveOptions(pkg *ir.Package, t Target) (*ir.StructLit, error) {
 	if err != nil || lang.node == nil {
 		return out, err
 	}
-	for _, p := range lang.node.Props {
+	for p := range lang.node.ValueProps() {
 		v, set := codegen.OptionField(out, p.Name)
 		_, isText := v.(*ir.Literal)
-		if !set || !isText || p.Type == nil || p.Type.Kind != ir.TypeEnum {
+		if !set || !isText || p.Holds() == nil || p.Holds().Kind != ir.TypeEnum {
 			continue
 		}
-		member, err := enumOption(pkg, p.Name, codegen.OptionString(out, p.Name), p.Type)
+		member, err := enumOption(pkg, p.Name, codegen.OptionString(out, p.Name), p.Holds())
 		if err != nil {
 			return nil, err
 		}
@@ -165,7 +165,7 @@ func ResolveOptions(pkg *ir.Package, t Target) (*ir.StructLit, error) {
 	if err != nil {
 		return nil, err
 	}
-	for _, p := range lang.node.Props {
+	for p := range lang.node.ValueProps() {
 		if _, set := codegen.OptionField(out, p.Name); set || p.Default == nil {
 			continue
 		}

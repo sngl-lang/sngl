@@ -336,11 +336,11 @@ component main node {
 		if !ok {
 			continue
 		}
-		for _, h := range nodeInst.Handlers {
-			if h.Name != "click" || h.Func == nil {
+		for h := range nodeInst.Handlers() {
+			if h.Name != "click" {
 				continue
 			}
-			for _, b := range h.Func.Block {
+			for _, b := range h.Func().Block {
 				if cs, ok := b.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Name == "__renderSlot0" {
 					found = true
 				}
@@ -378,11 +378,11 @@ component main node {
 		if !ok {
 			continue
 		}
-		for _, h := range nodeInst.Handlers {
-			if h.Name != "click" || h.Func == nil {
+		for h := range nodeInst.Handlers() {
+			if h.Name != "click" {
 				continue
 			}
-			for _, b := range h.Func.Block {
+			for _, b := range h.Func().Block {
 				if cs, ok := b.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Name == "__renderSlot0" {
 					found = true
 				}
@@ -436,10 +436,8 @@ component main node {
 				}
 			case *ir.NodeInst:
 				walk(n.Children)
-				for _, h := range n.Handlers {
-					if h.Func != nil {
-						walk(h.Func.Block)
-					}
+				for h := range n.Handlers() {
+					walk(h.Func().Block)
 				}
 			}
 		}

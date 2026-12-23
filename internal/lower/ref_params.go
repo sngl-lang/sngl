@@ -452,10 +452,6 @@ func (rp *refParams) stmt(s ir.Stmt) (pre, repl []ir.Stmt, err error) {
 			h.conditional++
 		}
 		x.Iter = h.expr(x.Iter)
-	case *ir.Emit:
-		for i := range x.Args {
-			x.Args[i].Value = h.expr(x.Args[i].Value)
-		}
 	}
 	return h.pre, []ir.Stmt{s}, h.err
 }

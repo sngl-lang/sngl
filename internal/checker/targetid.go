@@ -171,11 +171,6 @@ func (c *checker) overrideSelection(decl *ast.ComponentDecl, base *ir.Component)
 		switch prop := props[pd.Name]; {
 		case prop != nil:
 			want, found = prop.Type, true
-			if prop.Bidirectional {
-				want = ir.RefOf(want)
-			}
-		case base.EventNamed(pd.Name) != nil:
-			want, found = ir.EventFuncType(base.EventNamed(pd.Name)), true
 		case slots[pd.Name]:
 			found = true
 			if pd.Type != nil {
@@ -186,11 +181,11 @@ func (c *checker) overrideSelection(decl *ast.ComponentDecl, base *ir.Component)
 		// A prop its default types has its type once the declaration's
 		// defaults are checked, ahead of every body (ensurePropDefaults),
 		// and a restated type is held to it then.
-		if prop := props[pd.Name]; prop != nil && pd.Type != nil && prop.Type.Kind == ir.TypeInvalid {
+		if prop := props[pd.Name]; prop != nil && pd.Type != nil && prop.Holds().Kind == ir.TypeInvalid {
 			restated := pd.Type
 			pd.Type = nil
 			c.afterPropDefaults = append(c.afterPropDefaults, func() {
-				c.bindParamType(restated, prop.Type, bindParamWhat(pd.Name, "override "+strconv.Quote(decl.Name)))
+				c.bindParamType(restated, prop.Holds(), bindParamWhat(pd.Name, "override "+strconv.Quote(decl.Name)))
 			})
 		}
 		if !c.selectEntry(decl.Name, pd, want, found, seen) {

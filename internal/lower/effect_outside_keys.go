@@ -97,10 +97,8 @@ func lowerEffectOutsideKeys(pkg *ir.Package, _ Features, opts Options) error {
 				}
 			case *ir.NodeInst:
 				if isEffectNode(pkg, x) {
-					for i, arg := range x.Props {
-						if arg.Name == "on" {
-							x.Props[i].Value = outside(arg.Value)
-						}
+					if on := x.PropArg("on"); on != nil {
+						on.Value = outside(on.Value)
 					}
 				}
 			}

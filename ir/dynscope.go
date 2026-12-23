@@ -372,7 +372,7 @@ func composeSlot(s DynScope, env []slotBinding, inst *NodeInst) DynScope {
 		return s
 	}
 	props := map[Symbol]Expr{}
-	for _, p := range inst.Component.In(s).Props {
+	for p := range inst.Component.In(s).ValueProps() {
 		if p.Sym == nil {
 			continue
 		}

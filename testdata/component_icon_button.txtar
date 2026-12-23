@@ -466,16 +466,7 @@ func LineCap(height__l0 int, lines int) int {
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return true
-	}
-	if m.__focusID == 1 {
-		return true
-	}
 	if m.__focusID == 2 {
-		return false
-	}
-	if m.__focusID == 3 {
 		return false
 	}
 	return true
@@ -489,11 +480,7 @@ func (m *Model) __focusStepNext() {
 			m.__focusID = 2
 		} else {
 			if m.__focusID == 2 {
-				m.__focusID = 3
-			} else {
-				if m.__focusID == 3 {
-					m.__focusID = 0
-				}
+				m.__focusID = 0
 			}
 		}
 	}
@@ -501,17 +488,13 @@ func (m *Model) __focusStepNext() {
 
 func (m *Model) __focusStepPrev() {
 	if m.__focusID == 0 {
-		m.__focusID = 3
+		m.__focusID = 2
 	} else {
 		if m.__focusID == 1 {
 			m.__focusID = 0
 		} else {
 			if m.__focusID == 2 {
 				m.__focusID = 1
-			} else {
-				if m.__focusID == 3 {
-					m.__focusID = 2
-				}
 			}
 		}
 	}
@@ -525,16 +508,10 @@ func (m *Model) __focusNext() {
 	if !m.__focusShown() {
 		m.__focusStepNext()
 	}
-	if !m.__focusShown() {
-		m.__focusStepNext()
-	}
 }
 
 func (m *Model) __focusPrev() {
 	m.__focusStepPrev()
-	if !m.__focusShown() {
-		m.__focusStepPrev()
-	}
 	if !m.__focusShown() {
 		m.__focusStepPrev()
 	}
@@ -722,14 +699,8 @@ func (m Model) View() tea.View {
 	content_4 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_4)
 	contentChildren = append(contentChildren, content_4)
 	var content_5 string
-	content_5Focused := (m.__focusID == 3) && m.__focusShown()
-	content_5Prefix := " "
-	if content_5Focused {
-		content_5Prefix = ">"
-	}
-	content_5Text := content_5Prefix + " " + fmt.Sprint(" ■")
-	content_5 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)).Reverse(false).Faint(true), content_5Focused), tui.Avail(m.width), content_5Text).Render(content_5Text)
-	content_5 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_5)
+	content_5Text := fmt.Sprint(" ■")
+	content_5 = tui.Within(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)).Reverse(false).Faint(true), tui.Avail(m.width), content_5Text).Render(content_5Text)
 	contentChildren = append(contentChildren, content_5)
 	content = lipgloss.JoinHorizontal(lipgloss.Top, contentChildren...)
 	content = m.__clicks.Scan(content, 0, 0)
@@ -3864,7 +3835,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.prev)), "media-skip-backward-symbolic")
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), "Previous")
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.prev)), cgo.CGboolean(func() int { return 0 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), cgo.CGboolean(func() int { return 1 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), cgo.CGboolean(1))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), cgo.CGboolean(1))
 	_applyLook(m.prev, Look{})
 	_rtSignalConnect(m.prev, "clicked", Prev_clicked_handler)
@@ -3885,7 +3856,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.play)), IconName(__lt0))
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.play)), __lt1)
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.play)), cgo.CGboolean(func() int { return 1 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.play)), cgo.CGboolean(func() int { return 1 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.play)), cgo.CGboolean(1))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.play)), cgo.CGboolean(1))
 	_applyLook(m.play, Look{})
 	_rtSignalConnect(m.play, "clicked", Play_clicked_handler)
@@ -3894,7 +3865,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.next)), "media-skip-forward-symbolic")
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.next)), "Next")
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.next)), cgo.CGboolean(func() int { return 0 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.next)), cgo.CGboolean(func() int { return 1 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.next)), cgo.CGboolean(1))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.next)), cgo.CGboolean(0))
 	_applyLook(m.next, Look{})
 	_rtSignalConnect(m.next, "clicked", Next_clicked_handler)
@@ -3903,7 +3874,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "media-playback-stop-symbolic")
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), "Stop")
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), cgo.CGboolean(func() int { return 0 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(func() int { return 0 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(0))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
 	_applyLook(m.__n1, Look{})
 	_rtBoxAppend(m.__n0, m.__n1)
@@ -4439,11 +4410,11 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e0f5972b3d31058f493a964baae9f331
+pass sha256:accd9bc03723a7c71a6952a6ea963ced
 -- run/go/fyne --
 pass sha256:5bf44df810ad875f3e6301baacb49b19
 -- run/go/gtk4 --
-pass sha256:f9a4db28614ac13969fed3a620a5891a
+pass sha256:712251d216359d04441d41ebbfcc7399
 -- run/kotlin/android --
 pass sha256:f33baeaf4c19821ca96bc94959358a0e
 -- run/none/html --

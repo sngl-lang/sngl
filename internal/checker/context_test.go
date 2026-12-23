@@ -207,7 +207,7 @@ func TestContextConsumerBasic(t *testing.T) {
 		if !ok {
 			continue
 		}
-		for _, prop := range ni.Props {
+		for prop := range ni.ValueProps() {
 			if r, ok := prop.Value.(*ir.ContextRead); ok {
 				found = r
 			}

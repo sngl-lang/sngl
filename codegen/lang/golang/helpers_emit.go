@@ -556,12 +556,12 @@ func recordHelpers(pkg *ir.Package, h *HelperSet, root any) {
 			// The walk reaches a closure's state and not its function.
 			recordFuncHelpers(pkg, h, n.Func.In(pkg))
 		case *ir.NodeInst:
-			for _, hd := range n.Handlers {
-				sig(hd.Func)
+			for hd := range n.Handlers() {
+				sig(hd.Func())
 			}
 		case *ir.ErrorBoundary:
 			if n.Handler != nil {
-				sig(n.Handler.Func)
+				sig(n.Handler)
 			}
 		}
 		return nil

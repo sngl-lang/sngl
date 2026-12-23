@@ -63,7 +63,7 @@ func (c *checker) bindFamily(decl *ast.ComponentDecl, comp *ir.Component, pkg *i
 		// What a family declares a member has to, and the family is
 		// registered ahead of it (familiesFirst) but the member's siblings
 		// are not all registered yet, so the check waits for the package.
-		if len(f.Props) > 0 {
+		if f.HasValueProps() {
 			c.familyMembers = append(c.familyMembers, comp)
 		}
 		return named
@@ -148,7 +148,7 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 	// A family that says its members raise nothing (#[tree.eventless]):
 	// a handler written for one would never run. A platform primitive is
 	// exempt, its event being the target calling in.
-	if f.Eventless && len(comp.Events) > 0 && !comp.Primitive() {
+	if f.Eventless && comp.HasEvents() && !comp.Primitive() {
 		c.error(decl.Pos, "component %s: a member of %s raises no events, so it declares none", comp.Name, f.Name)
 	}
 }
@@ -207,14 +207,14 @@ func (c *checker) checkFamilyMember(comp *ir.Component) {
 	if comp.AST == nil || f == nil || comp.IsFamily() || f.Data {
 		return
 	}
-	if len(f.Props) > 0 && !slices.ContainsFunc(f.Props, func(fp *ir.Prop) bool {
-		return slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == fp.Name })
+	if f.HasValueProps() && !slices.ContainsFunc(f.Props, func(fp *ir.Prop) bool {
+		return !fp.IsEvent() && comp.PropNamed(fp.Name) != nil
 	}) {
 		return
 	}
-	for _, fp := range f.Props {
+	for fp := range f.ValueProps() {
 		var mp *ir.Prop
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			if p.Name == fp.Name {
 				mp = p
 				break
@@ -231,10 +231,10 @@ func (c *checker) checkFamilyMember(comp *ir.Component) {
 			t.inheritedProps[inherited] = fp
 		case mp == nil:
 			c.error(comp.AST.Pos, "component %s is a member of %s, which declares prop %q: declare %s %s",
-				comp.Name, f.Name, fp.Name, fp.Name, fp.Type)
-		case mp.Type == nil || fp.Type == nil || !mp.Type.Equal(familyPropType(f, comp, fp)):
+				comp.Name, f.Name, fp.Name, fp.Name, fp.Holds())
+		case mp.Holds() == nil || fp.Holds() == nil || !mp.Holds().Equal(familyPropType(f, comp, fp)):
 			c.error(comp.AST.Pos, "component %s declares prop %q as %s, and its family %s declares it %s",
-				comp.Name, fp.Name, mp.Type, familyName(f, comp), familyPropType(f, comp, fp))
+				comp.Name, fp.Name, mp.Holds(), familyName(f, comp), familyPropType(f, comp, fp))
 		}
 	}
 }
@@ -268,14 +268,14 @@ func familyArgsWritten(f *ir.Component, written []*ir.Type) []*ir.Type {
 // so the family's defaults bind it, as a written `_page` with no arguments
 // would.
 func familyPropType(f, member *ir.Component, fp *ir.Prop) *ir.Type {
-	if fp.Type == nil || len(f.TypeParams) == 0 {
-		return fp.Type
+	if fp.Holds() == nil || len(f.TypeParams) == 0 {
+		return fp.Holds()
 	}
 	args := member.FamilyTypeArgs
 	if len(args) == 0 {
 		args = familyArgsWritten(f, nil)
 	}
-	return fp.Type.Substitute(familyBindings(f, args))
+	return fp.Holds().Substitute(familyBindings(f, args))
 }
 
 // familyBindings binds a generic family's type parameters to args.
@@ -414,7 +414,7 @@ func (c *checker) refuseInheritedProps(pos ast.Pos, comp *ir.Component, bound ma
 	for _, p := range comp.Props {
 		if fp := c.inheritedFrom(p); fp != nil && bound[p.Name] {
 			c.error(pos, "component %s takes %q from its family %s, which gives it a default and no call site a say: declare %s %s on %s to set it",
-				comp.Name, p.Name, comp.Family.In(c.pkg).Name, fp.Name, fp.Type, comp.Name)
+				comp.Name, p.Name, comp.Family.In(c.pkg).Name, fp.Name, fp.Holds(), comp.Name)
 		}
 	}
 }

@@ -138,7 +138,6 @@ type modelState struct {
 	sel                 string
 	__focusID           int
 	__focusLoop0_cursor int
-	__focusLoop1_cursor int
 
 	__clicks      tui.Clicks[snglStop]
 	__pressing    bool
@@ -159,9 +158,6 @@ func (m Model) __mount(preset map[string]bool) Model {
 	}
 	if !preset["__focusLoop0_cursor"] {
 		m.__focusLoop0_cursor = 0
-	}
-	if !preset["__focusLoop1_cursor"] {
-		m.__focusLoop1_cursor = 0
 	}
 	m.__focusSettle()
 	return m
@@ -439,20 +435,9 @@ func (m *Model) __focusLoop0_len() int {
 	return __focusCount
 }
 
-func (m *Model) __focusLoop1_len() int {
-	var __focusCount int = 0
-	for range []Choice__record__string{Choice__record__string{Label: "small", Value: "small"}, Choice__record__string{Label: "medium", Value: "medium"}, Choice__record__string{Label: "large", Value: "large"}} {
-		__focusCount = (__focusCount + 1)
-	}
-	return __focusCount
-}
-
 func (m *Model) __focusShown() bool {
 	if m.__focusID == 0 {
 		return (m.__focusLoop0_len() > 0)
-	}
-	if m.__focusID == 1 {
-		return false
 	}
 	return true
 }
@@ -463,18 +448,8 @@ func (m *Model) __focusStepNext() {
 		if (m.__focusLoop0_cursor + 1) < __focusLen {
 			m.__focusLoop0_cursor = (m.__focusLoop0_cursor + 1)
 		} else {
-			m.__focusID = 1
-			m.__focusLoop1_cursor = 0
-		}
-	} else {
-		if m.__focusID == 1 {
-			var __focusLen int = m.__focusLoop1_len()
-			if (m.__focusLoop1_cursor + 1) < __focusLen {
-				m.__focusLoop1_cursor = (m.__focusLoop1_cursor + 1)
-			} else {
-				m.__focusID = 0
-				m.__focusLoop0_cursor = 0
-			}
+			m.__focusID = 0
+			m.__focusLoop0_cursor = 0
 		}
 	}
 }
@@ -484,35 +459,19 @@ func (m *Model) __focusStepPrev() {
 		if m.__focusLoop0_cursor > 0 {
 			m.__focusLoop0_cursor = (m.__focusLoop0_cursor - 1)
 		} else {
-			var __focusLen int = m.__focusLoop1_len()
-			m.__focusID = 1
-			m.__focusLoop1_cursor = (__focusLen - 1)
-		}
-	} else {
-		if m.__focusID == 1 {
-			if m.__focusLoop1_cursor > 0 {
-				m.__focusLoop1_cursor = (m.__focusLoop1_cursor - 1)
-			} else {
-				var __focusLen int = m.__focusLoop0_len()
-				m.__focusID = 0
-				m.__focusLoop0_cursor = (__focusLen - 1)
-			}
+			var __focusLen int = m.__focusLoop0_len()
+			m.__focusID = 0
+			m.__focusLoop0_cursor = (__focusLen - 1)
 		}
 	}
 }
 
 func (m *Model) __focusNext() {
 	m.__focusStepNext()
-	if !m.__focusShown() {
-		m.__focusStepNext()
-	}
 }
 
 func (m *Model) __focusPrev() {
 	m.__focusStepPrev()
-	if !m.__focusShown() {
-		m.__focusStepPrev()
-	}
 }
 
 func (m *Model) __focusSettle() bool {
@@ -578,13 +537,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					} else {
 						__lt0 = "( ) "
 					}
-					if true {
-						if m.__focusLoop0_cursor == __focusPos0 {
-							m.pickValue__inst0(opt.Value)
-							return
-						}
-						__focusPos0++
+					if m.__focusLoop0_cursor == __focusPos0 {
+						m.pickValue__inst0(opt.Value)
+						return
 					}
+					__focusPos0++
 				}
 			}()
 		}
@@ -597,13 +554,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 // as a key pressed on the stop Tab reached is. A stop Tab passes over gives
 // focus back once it is pressed.
 func (m Model) __press(s snglStop) tea.Cmd {
-	prev := [...]int{m.__focusID, m.__focusLoop0_cursor, m.__focusLoop1_cursor}
+	prev := [...]int{m.__focusID, m.__focusLoop0_cursor}
 	m.__focusID = s.slot
 	switch s.slot {
 	case 0:
 		m.__focusLoop0_cursor = s.pos
-	case 1:
-		m.__focusLoop1_cursor = s.pos
 	}
 	tabbed := m.__focusShown()
 	var cmd tea.Cmd
@@ -615,7 +570,6 @@ func (m Model) __press(s snglStop) tea.Cmd {
 	if !tabbed {
 		m.__focusID = prev[0]
 		m.__focusLoop0_cursor = prev[1]
-		m.__focusLoop1_cursor = prev[2]
 	}
 	return cmd
 }
@@ -645,9 +599,7 @@ func (m Model) View() tea.View {
 		content_0ItemText := content_0ItemPrefix + " " + fmt.Sprint((__lt0 + opt.Label))
 		content_0Item = tui.Within(tui.Focused(lipgloss.NewStyle(), content_0ItemFocused), tui.Avail(m.width), content_0ItemText).Render(content_0ItemText)
 		content_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_0Item)
-		if true {
-			__focusPos0++
-		}
+		__focusPos0++
 		content_0Items = append(content_0Items, content_0Item)
 	}
 	content_0 = tui.Spaced(true, lipgloss.Top, 0, content_0Items...)
@@ -722,11 +674,10 @@ type Model struct {
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
 	__inst0_live   []*__child0Instance
-	__inst1_live   []*__child1Instance
 	__rendering0   bool
 	__renderAgain0 bool
 
-	__n6 *fyne.Container
+	__n2 *fyne.Container
 }
 
 // New creates a Model with default values.
@@ -752,9 +703,6 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["__inst0_live"] {
 		m.__inst0_live = []*__child0Instance{}
 	}
-	if !preset["__inst1_live"] {
-		m.__inst1_live = []*__child1Instance{}
-	}
 	if !preset["__rendering0"] {
 		m.__rendering0 = false
 	}
@@ -768,9 +716,6 @@ func (m *Model) pickValue__inst0(v string) {
 		m.sel = v
 		for __inst0_live_ui, _ := range m.__inst0_live {
 			m.__inst0_live[__inst0_live_ui].Set__p1(m.sel)
-		}
-		for __inst1_live_ui, _ := range m.__inst1_live {
-			m.__inst1_live[__inst1_live_ui].Set__p1(m.sel)
 		}
 	}
 }
@@ -794,35 +739,33 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				__inst0_next := []*__child0Instance{}
 				var __inst0_i int = 0
-				__inst1_next := []*__child1Instance{}
-				var __inst1_i int = 0
 				for _, opt := range []Choice__record__string{Choice__record__string{Label: "small", Value: "small"}, Choice__record__string{Label: "medium", Value: "medium"}, Choice__record__string{Label: "large", Value: "large"}} {
-					var __n4 *__child0Instance
+					var __n1 *__child0Instance
 					if len(m.__inst0_live) > __inst0_i {
-						__n4 = m.__inst0_live[__inst0_i]
-						__n4.Set__on0(func(on bool) {
+						__n1 = m.__inst0_live[__inst0_i]
+						__n1.Set__on0(func(on bool) {
 							if on {
 								m.pickValue__inst0(opt.Value)
 							}
 						})
-						__n4.Set__p0(opt)
-						__n4.Set__p1(m.sel)
+						__n1.Set__p0(opt)
+						__n1.Set__p1(m.sel)
 					} else {
 						if len(m.__inst0_live) > __inst0_i {
 							m.__inst0_live[__inst0_i].Destroy()
 						}
-						__n4__made := new__child0Instance(m, opt, m.sel, func(on bool) {
+						__n1__made := new__child0Instance(m, opt, m.sel, func(on bool) {
 							if on {
 								m.pickValue__inst0(opt.Value)
 							}
 						})
-						__n4 = __n4__made
+						__n1 = __n1__made
 					}
-					__inst0_next = append(__inst0_next, __n4)
+					__inst0_next = append(__inst0_next, __n1)
 					__inst0_i = (__inst0_i + 1)
-					__n4__el := __n4.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n4__el)
-					m.__slot0 = append(m.__slot0, __n4__el)
+					__n1__el := __n1.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, __n1__el)
+					m.__slot0 = append(m.__slot0, __n1__el)
 				}
 				for __inst0_i_d, _ := range m.__inst0_live {
 					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
@@ -831,13 +774,6 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					}
 				}
 				m.__inst0_live = __inst0_next
-				for __inst1_i_d, _ := range m.__inst1_live {
-					var __inst1_i_j int = ((len(m.__inst1_live) - 1) - __inst1_i_d)
-					if __inst1_i_j >= __inst1_i {
-						m.__inst1_live[__inst1_i_j].Destroy()
-					}
-				}
-				m.__inst1_live = __inst1_next
 			}
 		}()
 	}
@@ -847,17 +783,9 @@ func (m *Model) __wrote_sel() {
 	for __inst0_live_ui, _ := range m.__inst0_live {
 		m.__inst0_live[__inst0_live_ui].Set__p1(m.sel)
 	}
-	for __inst1_live_ui, _ := range m.__inst1_live {
-		m.__inst1_live[__inst1_live_ui].Set__p1(m.sel)
-	}
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst1_live_di, _ := range m.__inst1_live {
-		var __inst1_live_dj int = ((len(m.__inst1_live) - 1) - __inst1_live_di)
-		m.__inst1_live[__inst1_live_dj].Destroy()
-	}
-	m.__inst1_live = []*__child1Instance{}
 	for __inst0_live_di, _ := range m.__inst0_live {
 		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
 		m.__inst0_live[__inst0_live_dj].Destroy()
@@ -875,9 +803,9 @@ func (m *Model) SetSel(v string) {
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n6 = fynelayout.NewHBox()
-	m.__renderSlot0(m.__n6)
-	content := fyne.CanvasObject(m.__n6)
+	m.__n2 = fynelayout.NewHBox()
+	m.__renderSlot0(m.__n2)
+	content := fyne.CanvasObject(m.__n2)
 	return content
 }
 
@@ -931,159 +859,6 @@ func (c *__child0Instance) Set__on0(__v func(bool)) {
 }
 
 func (c *__child0Instance) Destroy() {}
-
-// __child1Instance is one live instance of the __child1 component.
-type __child1Instance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	__prop___p0  Choice__record__string
-	__prop___p1  string
-	__prop___on0 func(bool)
-	__root       *fyne.Container
-	__n1         *fynelayout.Check
-}
-
-func new__child1Instance(__model *Model, __a___p0 Choice__record__string, __a___p1 string, __a___on0 func(bool)) *__child1Instance {
-	c := &__child1Instance{}
-	c.__model = __model
-	c.__prop___p0 = __a___p0
-	c.__prop___p1 = __a___p1
-	c.__prop___on0 = __a___on0
-	c.__root = container.NewVBox()
-	c.__n1 = fynelayout.NewNoTabCheck("", nil)
-	c.__n1.SetText(c.__prop___p0.Label)
-	c.__n1.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-	c.__n1.OnChanged = func(__on0_0 bool) {
-		c.__prop___on0(__on0_0)
-	}
-	c.Root = c.__n1
-	return c
-}
-
-func (c *__child1Instance) Set__p0(__v Choice__record__string) {
-	if c.__prop___p0 == __v {
-		return
-	}
-	c.__prop___p0 = __v
-	c.__n1.SetText(c.__prop___p0.Label)
-	c.__n1.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-}
-
-func (c *__child1Instance) Set__p1(__v string) {
-	if c.__prop___p1 == __v {
-		return
-	}
-	c.__prop___p1 = __v
-	c.__n1.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-}
-
-func (c *__child1Instance) Set__on0(__v func(bool)) {
-	c.__prop___on0 = __v
-}
-
-func (c *__child1Instance) Destroy() {}
-
-// __child2Instance is one live instance of the __child2 component.
-type __child2Instance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	__prop___p0  Choice__record__string
-	__prop___p1  string
-	__prop___on0 func(bool)
-	__root       *fyne.Container
-	__n2         *fynelayout.Check
-}
-
-func new__child2Instance(__model *Model, __a___p0 Choice__record__string, __a___p1 string, __a___on0 func(bool)) *__child2Instance {
-	c := &__child2Instance{}
-	c.__model = __model
-	c.__prop___p0 = __a___p0
-	c.__prop___p1 = __a___p1
-	c.__prop___on0 = __a___on0
-	c.__root = container.NewVBox()
-	c.__n2 = fynelayout.NewCheck("", nil)
-	c.__n2.SetText(c.__prop___p0.Label)
-	c.__n2.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-	c.__n2.OnChanged = func(__on0_0 bool) {
-		c.__prop___on0(__on0_0)
-	}
-	c.Root = c.__n2
-	return c
-}
-
-func (c *__child2Instance) Set__p0(__v Choice__record__string) {
-	if c.__prop___p0 == __v {
-		return
-	}
-	c.__prop___p0 = __v
-	c.__n2.SetText(c.__prop___p0.Label)
-	c.__n2.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-}
-
-func (c *__child2Instance) Set__p1(__v string) {
-	if c.__prop___p1 == __v {
-		return
-	}
-	c.__prop___p1 = __v
-	c.__n2.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-}
-
-func (c *__child2Instance) Set__on0(__v func(bool)) {
-	c.__prop___on0 = __v
-}
-
-func (c *__child2Instance) Destroy() {}
-
-// __child3Instance is one live instance of the __child3 component.
-type __child3Instance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	__prop___p0  Choice__record__string
-	__prop___p1  string
-	__prop___on0 func(bool)
-	__root       *fyne.Container
-	__n3         *fynelayout.Check
-}
-
-func new__child3Instance(__model *Model, __a___p0 Choice__record__string, __a___p1 string, __a___on0 func(bool)) *__child3Instance {
-	c := &__child3Instance{}
-	c.__model = __model
-	c.__prop___p0 = __a___p0
-	c.__prop___p1 = __a___p1
-	c.__prop___on0 = __a___on0
-	c.__root = container.NewVBox()
-	c.__n3 = fynelayout.NewNoTabCheck("", nil)
-	c.__n3.SetText(c.__prop___p0.Label)
-	c.__n3.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-	c.__n3.OnChanged = func(__on0_0 bool) {
-		c.__prop___on0(__on0_0)
-	}
-	c.Root = c.__n3
-	return c
-}
-
-func (c *__child3Instance) Set__p0(__v Choice__record__string) {
-	if c.__prop___p0 == __v {
-		return
-	}
-	c.__prop___p0 = __v
-	c.__n3.SetText(c.__prop___p0.Label)
-	c.__n3.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-}
-
-func (c *__child3Instance) Set__p1(__v string) {
-	if c.__prop___p1 == __v {
-		return
-	}
-	c.__prop___p1 = __v
-	c.__n3.SetChecked((c.__prop___p0.Value == c.__prop___p1))
-}
-
-func (c *__child3Instance) Set__on0(__v func(bool)) {
-	c.__prop___on0 = __v
-}
-
-func (c *__child3Instance) Destroy() {}
 
 func main() {
 	a := app.New()
@@ -1468,9 +1243,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0e3bc9c12717a0ce934c337c01245a9b
+pass sha256:8d6f2da08e121ee75dc4f6aa7a52ac6b
 -- run/go/fyne --
-pass sha256:61d16a263b8e4ca92106620f826e6633
+pass sha256:40e1fce5b0090eb221277f944ab572b6
 -- run/kotlin/android --
 pass sha256:2225efedf5f541ba996eb984041d7a2e
 -- run/none/html --
