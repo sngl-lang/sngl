@@ -2550,7 +2550,7 @@ const SplitDecl = `fun ` + SplitFn + `(s: String, sep: String): List<String> =
 
 const FloatStringDecl = `fun ` + FloatStringFn + `(n: Number): String {
     val v = n.toDouble()
-    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
 }
 `
 

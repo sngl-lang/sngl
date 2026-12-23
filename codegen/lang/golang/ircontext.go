@@ -2062,6 +2062,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 		gc.RequireImport("fmt")
 		return "fmt.Sprint(" + operand + ")"
 	}
+	if parse := StringToNumberHelper(n); parse != "" {
+		return parse + "(" + operand + ")"
+	}
 	if expr := gc.durationToNumber(n, goType, operand); expr != "" {
 		return expr
 	}

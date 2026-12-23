@@ -31,7 +31,8 @@ var passRecordArgs = pass{
 // the map itself and needs no rewrite.
 //
 // A unit or a color goes as its display text: a runtime handed the target's own
-// value writes it as the host does, `1.1s` for `1100ms`.
+// value writes it as the host does, `1.1s` for `1100ms`. A float32 goes as the
+// float its text reads as, still a number to a plural or a style.
 func RecordArgs(pkg *ir.Package) error {
 	return ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		call, ok := e.(*ir.Call)
@@ -82,6 +83,9 @@ func displayFieldText(pkg *ir.Package, v ir.Expr) ir.Expr {
 		scope = pkg.Symbols.Root
 	}
 	t := v.ExprType()
+	if t.Kind == ir.TypeFloat && t.Bits == 32 {
+		return &ir.Conversion{Type: ir.TypFloat, Operand: &ir.Conversion{Type: ir.TypString, Operand: v}}
+	}
 	if textual(t) {
 		if text, ok := fieldText(pkg, scope, v); ok {
 			return text

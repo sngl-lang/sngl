@@ -224,6 +224,7 @@ int64_t sngl_string_find(sngl_string s, sngl_string sub, int64_t from);
 /* A value's format, as `{x}` writes it and every target writes it. */
 sngl_string sngl_int_format(int64_t v);
 sngl_string sngl_float_format(double v);
+sngl_string sngl_float32_format(float v);
 
 /* One base's magnitude of a unit as it is displayed, `3px`: whole as an
  * integer, otherwise as a float writes. */

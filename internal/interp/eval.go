@@ -1134,6 +1134,13 @@ func toStringAnyMap(v any) map[string]any {
 
 func (env *Env) translationArgs(v any) (map[string]any, error) {
 	args := maps.Clone(toStringAnyMap(v))
+	if s, ok := v.(*Struct); ok && s.Def != nil {
+		for _, f := range s.Def.Fields {
+			if x, ok := args[f.Name].(float64); ok && f.Type.Kind == ir.TypeFloat && f.Type.Bits == 32 {
+				args[f.Name] = float32(x)
+			}
+		}
+	}
 	for name, val := range args {
 		if s, ok := val.(*Struct); ok && s.Def != nil && s.Def.Builtin == ir.BuiltinColor {
 			args[name] = colorHex(s)
@@ -1704,7 +1711,7 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 		}
 		return toFloat(v), nil
 	case ir.TypeString:
-		return fmt.Sprintf("%v", v), nil
+		return opeval.Text(v, e.Operand.ExprType()), nil
 	case ir.TypeBool:
 		if b, ok := v.(bool); ok {
 			return b, nil

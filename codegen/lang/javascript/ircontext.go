@@ -1148,6 +1148,9 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 			if s, _, ok := codegen.ColorStringConversion(jc.Ctx.Pkg, langJS, n, jc.EvalExpr); ok {
 				return s
 			}
+			if isFloat32(n.Operand.ExprType()) {
+				return float32Text(operand)
+			}
 			if jc.Ctx != nil && jc.Ctx.Helpers != nil {
 				jc.Ctx.Helpers["String"] = true
 			}
@@ -1496,4 +1499,12 @@ func (jc *JsIRContext) MatchExpr(n *ir.MatchExpr) string {
 func isInstance(e ir.Expr) bool {
 	t := e.ExprType()
 	return t == nil || t.Kind == ir.TypeComponent
+}
+
+func isFloat32(t *ir.Type) bool { return t != nil && t.Kind == ir.TypeFloat && t.Bits == 32 }
+
+// float32Text writes the fewest digits that read back as the same float32,
+// where String writes those of the double holding it.
+func float32Text(operand string) string {
+	return `((v) => { let p = 1; while (p < 9 && Math.fround(+v.toPrecision(p)) !== v) p++; return "" + +v.toPrecision(p); })(` + operand + ")"
 }

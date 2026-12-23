@@ -279,11 +279,16 @@ func assertMessage(cs *ir.CallStmt, name string, jc *JsIRContext) string {
 			out += p.Text
 			continue
 		}
-		text := "String"
-		if p.Value.ExprType().Kind == ir.TypeString {
-			text = "JSON.stringify"
+		value := jc.EvalExpr(p.Value)
+		switch t := p.Value.ExprType(); {
+		case t.Kind == ir.TypeString:
+			value = "JSON.stringify(" + value + ")"
+		case isFloat32(t):
+			value = float32Text(value)
+		default:
+			value = "String(" + value + ")"
 		}
-		parts = append(parts, strconv.Quote(out), text+"("+jc.EvalExpr(p.Value)+")")
+		parts = append(parts, strconv.Quote(out), value)
 		out = ""
 	}
 	if out != "" {

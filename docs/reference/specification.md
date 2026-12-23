@@ -1913,6 +1913,9 @@ call. The builtin types do:
 | an enum carrying no payload | its member's name                                                                                      | none                                                                                                                           |
 | a unit                      | its magnitude per base                                                                                 | none                                                                                                                           |
 
+A `float32` is written in the fewest digits that read back as the same
+`float32`: `{float32(0.1)}` is `0.1` on every target.
+
 An enum's and a unit's format is one the compiler declares, and one the
 type declares is the one called instead. `null` has no type to format, so
 `{null}` is an error. A parameterless computed in an interpolation is called

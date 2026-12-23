@@ -6,6 +6,7 @@ import (
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/assertmsg"
+	"duckfam.us/sngl/internal/opeval"
 	"duckfam.us/sngl/ir"
 )
 
@@ -68,7 +69,12 @@ func message(parts []assertmsg.Part, values map[ir.Expr]any) string {
 	var b strings.Builder
 	for _, p := range parts {
 		if p.Value != nil {
-			b.WriteString(formatValue(values[p.Value]))
+			v := values[p.Value]
+			if f, ok := v.(float64); ok {
+				b.WriteString(opeval.Text(f, p.Value.ExprType()))
+			} else {
+				b.WriteString(formatValue(v))
+			}
 		}
 		b.WriteString(p.Text)
 	}

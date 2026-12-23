@@ -823,7 +823,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		case ir.TypeInt:
 			return "sngl_int_format((int64_t)(" + operand + "))"
 		case ir.TypeFloat:
-			return "sngl_float_format(" + operand + ")"
+			return floatFormat(from) + "(" + operand + ")"
 		case ir.TypeBool:
 			return "sngl_bool_format(" + operand + ")"
 		case ir.TypeUnit:
@@ -848,6 +848,8 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		switch from.Kind {
 		case ir.TypeFloat:
 			return fromDouble(operand)
+		case ir.TypeString:
+			return fromDouble("sngl_float_of(" + operand + ")")
 		case ir.TypeInt, ir.TypeBool, ir.TypeEnum:
 			return "(" + c.typeName(to) + ")(" + operand + ")"
 		case ir.TypeUnit:
@@ -1936,4 +1938,11 @@ func (c *Context) isLocalVar(v *ir.Var) bool {
 		}
 	}
 	return c.file.localVars[v]
+}
+
+func floatFormat(t *ir.Type) string {
+	if t.Bits == 32 {
+		return "sngl_float32_format"
+	}
+	return "sngl_float_format"
 }

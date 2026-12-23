@@ -780,7 +780,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		if s, ok := unitConversionString(ctx.pkg, conv, operand); ok {
 			return s, true
 		}
-		return fmt.Sprintf("%v", operand), true
+		return opeval.Text(operand, conv.Operand.ExprType()), true
 	case ir.TypeInt:
 		// Numeric operands go through the shared width-aware converter so a
 		// folded int8(x)/uint64(x) matches the interpreter exactly. String
