@@ -90,6 +90,28 @@ func (lv *LambdaValue) Call(args []any) (any, error) {
 	return res, err
 }
 
+// callElsewhere is lv called from env, whose copies of the state lv writes are
+// another's where lv was made in the scope env was taken from.
+func (env *Env) callElsewhere(lv *LambdaValue, args []any) (any, error) {
+	if env.origin == nil || !env.takenFrom(lv.env) {
+		return lv.Call(args)
+	}
+	env.writeBack()
+	defer env.refreshFrom(lv.env)
+	return lv.Call(args)
+}
+
+func (env *Env) takenFrom(scope *Env) bool {
+	for e := env; e != nil; e = e.parent {
+		for o := e.origin; o != nil; o = o.origin {
+			if o == scope {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // callWithEnv is like call but uses the provided env directly (no snapshot).
 func (lv *LambdaValue) CallWithEnv(env *Env, args []any) (any, error) {
 	for i, p := range lv.params(args) {
@@ -2238,7 +2260,7 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			return lv.Call(args)
+			return env.callElsewhere(lv, args)
 		}
 	}
 	return nil, fmt.Errorf("cannot call unresolved expression")
