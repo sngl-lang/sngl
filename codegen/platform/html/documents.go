@@ -124,6 +124,7 @@ func yieldDocument(pkg *ir.Package, yield func(*codegen.Document, error) bool, d
 			return false
 		}
 	}
+	doc.Fold = fold
 	doc.FileAssets = append(doc.FileAssets, fold.TakeFileAssets()...)
 	return yield(doc, nil)
 }

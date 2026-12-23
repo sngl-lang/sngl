@@ -802,6 +802,8 @@ type Document struct {
 	// Absent is the handles of the nodes on the stack's other pages, which
 	// the package's funcs, shared by every document, may still write.
 	Absent map[string]bool
+	// Fold is the fold Body was folded with, holding what this document binds.
+	Fold Fold
 	// FileAssets are the file: assets only this document's fold resolved.
 	FileAssets []FileAsset
 }

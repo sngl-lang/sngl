@@ -681,6 +681,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 		} else {
 			gen.faviconNode = icon
 		}
+		gen.first = gen.firstRender(doc.Fold)
 		body, err := gen.generate()
 		if err != nil {
 			return nil, err
@@ -814,6 +815,9 @@ type htmlGen struct {
 	shared *windowShared
 
 	preview bool
+	// first answers an expression with what the page shows before anything
+	// has written to it; nil where that is known only once the page runs.
+	first codegen.Fold
 
 	testMode bool
 
@@ -2164,6 +2168,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	var attrs strings.Builder
 	staticInnerText := ""
 	staticInnerHTML := ""
+	inMarkup := map[string]bool{}
 	for _, name := range slices.Sorted(maps.Keys(props)) {
 		expr := props[name]
 		if name == "style" || name == "class" {
@@ -2178,6 +2183,18 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			continue
 		}
 		if codegen.IRIsReactive(expr) {
+			if val, ok := g.firstValue(expr); ok {
+				if name == "textContent" {
+					staticInnerText = val
+					inMarkup[name] = true
+					continue
+				}
+				if _, isField := domPropForProp(decl, name); !isField {
+					fmt.Fprintf(&attrs, " %s=\"%s\"", html.EscapeString(name), html.EscapeString(val))
+					inMarkup[name] = true
+					continue
+				}
+			}
 			if val := g.evalInitialString(expr); val != "" {
 				switch name {
 				case "innerHTML":
@@ -2219,11 +2236,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			g.written = map[string]bool{}
 		}
 		g.written[id] = true
-		attr := "id"
-		if g.pkg.LoweredID(id) {
-			attr = "data-sngl-id"
-		}
-		fmt.Fprintf(b, " %s=%q", attr, id)
+		fmt.Fprintf(b, " id=%q", id)
 	}
 	for _, rule := range classRules(g.pkg, n) {
 		g.AddStyle(rule)
@@ -2265,6 +2278,8 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			}
 			b.WriteString(stripInterTagWhitespace(sub.String()))
 			fmt.Fprintf(b, "</%s>\n", tag)
+		} else if len(ir.WidgetChildren(n)) == 0 {
+			fmt.Fprintf(b, "</%s>\n", tag)
 		} else {
 			b.WriteString("\n")
 			outer := g.parentTag
@@ -2287,7 +2302,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	lowered := g.inlineUpdated(id)
 	for _, name := range slices.Sorted(maps.Keys(props)) {
 		expr := props[name]
-		if name == classStyleProp || name == classStyleDarkProp {
+		if name == classStyleProp || name == classStyleDarkProp || inMarkup[name] {
 			continue
 		}
 		if name == "style" {
@@ -2345,6 +2360,48 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	}
 }
 
+// firstRender is fold holding what each state var starts as, or nil where
+// what the page starts from is not the program's alone to say: a test sets
+// state up before the page mounts, a preview keeps every write to patch, and
+// an initializer that does something may write another var.
+func (g *htmlGen) firstRender(fold codegen.Fold) codegen.Fold {
+	if fold == nil || g.testMode || g.preview {
+		return nil
+	}
+	first := fold.Child()
+	for _, dv := range g.stateVars() {
+		v := dv.Var()
+		if v == nil || v.Init == nil {
+			continue
+		}
+		if ir.HasEffects(v.Init) {
+			return nil
+		}
+		if val, ok := fold.Eval(v.Init); ok {
+			first.Bind(v, val)
+		}
+	}
+	return first
+}
+
+// firstValue is the string a reactive prop starts as, where the markup can
+// say it. One holding whitespace a parser or the minifier drops, or varying
+// with the reader's locale, is left for the script to write.
+func (g *htmlGen) firstValue(e ir.Expr) (string, bool) {
+	if g.first == nil || exprUsesI18n(g.pkg, e) || callsUnfoldable(g.pkg, e) {
+		return "", false
+	}
+	v, ok := g.first.Eval(e)
+	if !ok {
+		return "", false
+	}
+	s, ok := v.(string)
+	if !ok || strings.ContainsAny(s, "\r\n") {
+		return "", false
+	}
+	return s, !g.minify || s == strings.Join(strings.Fields(s), " ")
+}
+
 func (g *htmlGen) emitScript(b *strings.Builder) {
 	g.optimizeIR()
 
@@ -2394,29 +2451,39 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	// A var whose initializer reads other state is emitted as a separate
 	// `state.X = ...;` after the object literal, so the sibling read does not
 	// hit a temporal-dead-zone reference.
-	b.WriteString("// State\nlet state = {")
-	var stateFields []string
-	var deferredInits []struct{ name, value string }
+	b.WriteString("// State\nlet state = {\n")
+	type stateField struct{ name, value string }
+	var stateFields, deferredInits []stateField
 	stateVars := g.stateVars()
 	for _, dv := range stateVars {
 		val := g.literalToJS(dv.Init())
 		if g.irWindow != nil && dv.Sym == ir.Symbol(g.irWindow.Params) {
 			if read := routeParamsJS(g.pkg, g.routePath, g.irWindow.Params.Type, val); read != "" {
-				stateFields = append(stateFields, dv.Name()+": null")
-				deferredInits = append(deferredInits, struct{ name, value string }{dv.Name(), read})
+				stateFields = append(stateFields, stateField{dv.Name(), "null"})
+				deferredInits = append(deferredInits, stateField{dv.Name(), read})
 				continue
 			}
 		}
 		if codegen.IRIsLiteral(dv.Init()) {
-			stateFields = append(stateFields, dv.Name()+": "+val)
+			stateFields = append(stateFields, stateField{dv.Name(), val})
 		} else {
 			// Seeded so the object shape is correct for code that walks the
 			// keys before init completes.
-			stateFields = append(stateFields, dv.Name()+": null")
-			deferredInits = append(deferredInits, struct{ name, value string }{dv.Name(), val})
+			stateFields = append(stateFields, stateField{dv.Name(), "null"})
+			deferredInits = append(deferredInits, stateField{dv.Name(), val})
 		}
 	}
-	b.WriteString(strings.Join(stateFields, ", "))
+	for _, f := range stateFields {
+		// A test and a preview read the page's state from outside it.
+		keep := g.testMode || g.preview
+		if !keep {
+			openDecl(b, "."+f.name)
+		}
+		fmt.Fprintf(b, "  %s: %s,\n", f.name, f.value)
+		if !keep {
+			closeDecl(b)
+		}
+	}
 	b.WriteString("};\n")
 	if g.testMode {
 		// What a test set up before it mounted the page is what it starts
@@ -2679,7 +2746,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	}
 	sort.Strings(loweredRefs)
 	for _, id := range loweredRefs {
-		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-id=%q]');\n", id, id)
+		fmt.Fprintf(b, "const %s = document.getElementById(%q);\n", id, id)
 	}
 	if len(refs) > 0 || len(loweredRefs) > 0 {
 		b.WriteString("\n")
@@ -3566,8 +3633,7 @@ func (g *htmlGen) canvasRedrawLine(rs *ir.CanvasRedrawStmt) string {
 }
 
 // collectLoweredRefs registers every IsElementRef Ident in g.loweredRefs so the
-// prelude emits a querySelector for it. Only `__n*` ids go through the
-// data-sngl-id path; `$N` ids use the getElementById emission.
+// prelude looks it up. A `$N` id is collected from the script's own text.
 func (g *htmlGen) collectLoweredRefs(s ir.Stmt) {
 	var walkExpr func(e ir.Expr)
 	walkExpr = func(e ir.Expr) {
@@ -4322,9 +4388,6 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 	}
 	title, _ := codegen.IRLiteralString(n.Prop(windowTitle))
 	fmt.Fprintf(b, "%s<dialog id=%q", indent, id)
-	if g.pkg.LoweredID(id) {
-		fmt.Fprintf(b, " data-sngl-id=%q", id)
-	}
 	fmt.Fprintf(b, " aria-label=\"%s\">\n", html.EscapeString(title))
 	close := g.nodeID(&ir.NodeInst{Name: "html.button"})
 	fmt.Fprintf(b, "%s  <header>\n%s    <span>%s</span>\n", indent, indent, escapeTextContent(title))

@@ -263,12 +263,11 @@ ui.app {
 		t.Fatal("expected at least 1 .html file")
 	}
 
-	// Static render must carry the data-sngl-id attribute for the
-	// reactive text node so JS lang's IsElementRef path resolves it. Which
-	// __nN it is depends on what else the page reads state for.
-	m := regexp.MustCompile(`<span data-sngl-id="(__n\d+)"`).FindStringSubmatch(out)
+	// The markup must carry the id the script finds the reactive text node
+	// by. Which __nN it is depends on what else the page reads state for.
+	m := regexp.MustCompile(`<span id="(__n\d+)"`).FindStringSubmatch(out)
 	if m == nil {
-		t.Fatalf("missing data-sngl-id attr on the reactive span; output:\n%s", out)
+		t.Fatalf("missing id attr on the reactive span; output:\n%s", out)
 	}
 	ref := m[1]
 	// The click handler body must contain the prop-remapped DOM write
@@ -285,12 +284,12 @@ ui.app {
 	}
 	// The __n* id should be cached as a top-level const, not
 	// re-resolved per update.
-	if !strings.Contains(out, ref+` = document.querySelector('[data-sngl-id="`+ref+`"]')`) {
+	if !strings.Contains(out, ref+` = document.getElementById("`+ref+`")`) {
 		t.Errorf("missing cached %s binding; output:\n%s", ref, out)
 	}
 	// The handler body should reference the node as a bare identifier,
-	// not via inline document.querySelector.
-	if strings.Contains(out, `document.querySelector('[data-sngl-id="`+ref+`"]').textContent`) {
-		t.Errorf("handler body still inlines querySelector instead of using cached const; output:\n%s", out)
+	// not via an inline lookup.
+	if strings.Contains(out, `document.getElementById("`+ref+`").textContent`) {
+		t.Errorf("handler body still inlines the lookup instead of using cached const; output:\n%s", out)
 	}
 }
