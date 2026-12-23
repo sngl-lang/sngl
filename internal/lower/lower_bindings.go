@@ -51,8 +51,6 @@ var passInstancePlaces = pass{
 	},
 }
 
-// reported ranges over c's props a call site binds, once each is the plain
-// prop of what it holds.
 func reported(c *ir.Component) iter.Seq[*ir.Prop] {
 	return func(yield func(*ir.Prop) bool) {
 		for p := range c.ValueProps() {
@@ -486,11 +484,9 @@ type propRef struct {
 	sym  *ir.Param
 	// siblings are the component's other two-way props, any of which may be
 	// bound to the same place.
-	siblings []propRef
-	// writers and readers include what a func does through one it calls.
+	siblings         []propRef
 	writers, readers map[*ir.Func]bool
-	// valueWrites and valueReads say a call of a func value may.
-	valueWrites, valueReads bool
+	valueReads       bool
 }
 
 func (p propRef) is(e ir.Expr) bool {
@@ -531,13 +527,11 @@ func (p *propRef) callees(comp *ir.Component) {
 			switch x := n.(type) {
 			case *ir.Lambda:
 				if x.Func != nil {
-					writes, reads := p.does(x.Func.Block)
-					mark(&p.valueWrites, writes)
+					_, reads := p.does(x.Func.Block)
 					mark(&p.valueReads, reads)
 				}
 			case *ir.Ident:
 				if fn, ok := x.Sym.In(p.pkg).(*ir.Func); ok {
-					mark(&p.valueWrites, p.writers[fn])
 					mark(&p.valueReads, p.readers[fn])
 				}
 			}
@@ -565,7 +559,6 @@ func (p propRef) written(n ir.Node) bool {
 	return place != nil && p.is(placeRoot(place))
 }
 
-// eventCalled is the event n raises, as a statement or the call it holds.
 func eventCalled(pkg *ir.Package, n ir.Node) *ir.Param {
 	if cs, ok := n.(*ir.CallStmt); ok {
 		n = cs.Call
@@ -584,8 +577,6 @@ func eventCalled(pkg *ir.Package, n ir.Node) *ir.Param {
 	return nil
 }
 
-// writtenByCaller reports whether n hands control to the caller, or writes a
-// place the caller may have bound the prop to as well.
 func (p propRef) writtenByCaller(n ir.Node) bool {
 	if e := eventCalled(p.pkg, n); e != nil {
 		return e.Name != p.name
@@ -603,10 +594,10 @@ func (p propRef) writes(n ir.Node) bool {
 			break
 		}
 		if fn := x.Func.In(p.pkg); fn != nil {
-			if p.writers[fn] || fn.Intrinsic == "" && fn.Purity == ir.PurityMutates && !fn.OnComponent() {
+			if p.writers[fn] || fn.Intrinsic == "" && (fn.Purity == ir.PurityMutates || fn.WritesUntracked) && !fn.OnComponent() {
 				return true
 			}
-		} else if x.Callee != nil && (p.valueWrites || x.Type == nil || x.Type.Kind == ir.TypeVoid) {
+		} else if x.Callee != nil {
 			return true
 		}
 	case *ir.Ident:

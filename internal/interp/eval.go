@@ -101,8 +101,6 @@ func (lv *LambdaValue) Call(args []any) (any, error) {
 	return res, err
 }
 
-// callElsewhere is lv called from env, whose copies of the state lv writes are
-// another's where lv was made in the scope env was taken from.
 func (env *Env) callElsewhere(lv *LambdaValue, args []any) (any, error) {
 	defer env.rereadBound()
 	if env.origin == nil || !env.takenFrom(lv.env) {
@@ -2793,7 +2791,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 			// which the effect fixtures caught the moment they stopped spelling
 			// it `xs = xs.push(v)`, an ir.Assign that noted itself.
 			owner.noteAssigned(t.Sym.Raw)
-			if err := owner.writeBoundList(t.Sym.Raw, newList, kind, index, item); err != nil {
+			if err := env.rereadSiblings(owner, owner.writeBoundList(t.Sym.Raw, newList, kind, index, item)); err != nil {
 				return nil, err
 			}
 		} else {

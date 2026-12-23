@@ -40,8 +40,6 @@ func (env *Env) raise(event string, args []ir.CallArg) error {
 	return nil
 }
 
-// rereadBound gives each two-way prop in scope what its place holds now, which
-// a caller's code just run may have written.
 func (env *Env) rereadBound() {
 	var mounted []*Env
 	for e := env; e != nil; e = e.parent {
@@ -69,6 +67,24 @@ func (env *Env) rereadBound() {
 			}
 		}
 	}
+}
+
+// rereadSiblings is rereadBound after a write of one of owner's props, where
+// another may be bound to the same place.
+func (env *Env) rereadSiblings(owner *Env, err error) error {
+	if err != nil || owner.inst == nil || owner.Comp == nil {
+		return err
+	}
+	bound := 0
+	for p := range owner.Comp.ValueProps() {
+		if p.TwoWay() && owner.inst.Binding(p.Name) != nil {
+			bound++
+		}
+	}
+	if bound > 1 {
+		env.rereadBound()
+	}
+	return nil
 }
 
 // runHandler executes a handler body in this scope, binding its declared

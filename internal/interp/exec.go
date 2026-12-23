@@ -310,8 +310,6 @@ func (env *Env) exec(s ir.Stmt) error {
 	}
 }
 
-// placeHeld is what the place e holds, for a write into it: each map entry on
-// the way that is missing is made, from its value's zero.
 func (env *Env) placeHeld(e ir.Expr) (any, error) {
 	switch x := e.(type) {
 	case *ir.Select:
@@ -353,9 +351,7 @@ func (env *Env) placeHeld(e ir.Expr) (any, error) {
 	return env.Eval(e)
 }
 
-// settledPlace is e, a place about to be written, with each index on the way
-// evaluated where evaluating it again could answer something else, or ask the
-// user again: a write reads its target more than once.
+// settledPlace evaluates e's indexes once: a write reads its target more often.
 func (env *Env) settledPlace(e ir.Expr) (ir.Expr, error) {
 	switch x := e.(type) {
 	case *ir.Select:
@@ -436,7 +432,7 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		owner.vals.set(target.Sym.Raw, nv)
 		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
-		return owner.writeBound(target.Sym.Raw, nv)
+		return env.rereadSiblings(owner, owner.writeBound(target.Sym.Raw, nv))
 	case *ir.Select:
 		obj, err := env.placeHeld(target.Operand)
 		if err != nil {
@@ -549,7 +545,7 @@ func (env *Env) execToggle(s *ir.Toggle) error {
 		owner.vals.set(target.Sym.Raw, !b)
 		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
-		return owner.writeBound(target.Sym.Raw, !b)
+		return env.rereadSiblings(owner, owner.writeBound(target.Sym.Raw, !b))
 	case *ir.Select:
 		obj, err := env.placeHeld(target.Operand)
 		if err != nil {

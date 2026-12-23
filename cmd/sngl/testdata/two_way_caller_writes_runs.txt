@@ -1,35 +1,37 @@
 # What a component's caller writes to a two-way prop's place between two writes
 # of the prop is what the second starts from: a handler of an event the
-# component raises, or another of its props bound to the same place. The first
-# write was held in a local the second read, and android's parameter held the
-# old value either way.
-#
-# The interpreter is left out: it reads the component's own copy until the
-# handler is over.
+# component raises, a function it calls through a prop, or another of its props
+# bound to the same place. The first write was held in a local the second read,
+# android's parameter held the old value either way, and the interpreter read
+# the component's own copy.
+
+sngl test --platform=none app.sngl
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=html app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=bubbletea app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=fyne app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=gtk4 app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=win32 app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --target cgtk4 app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=android app.sngl
-stdout '^ok +3 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 -- app.sngl --
 import c "sngl:language/c"
+import macro "sngl:macro"
 import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -60,6 +62,20 @@ component through(a ref[int] = 0, done func(x int) = null) ui.node {
     ui.button #tap(text="{taps}", @click { taps += 1 })
 }
 
+component asks(a ref[int], ask func() int) ui.node {
+    var seen = 0
+    var kept = 0
+    ui.button #inline(text="inline", @click {
+        *a += 1
+        seen = ask() + *a
+    })
+    ui.button #held(text="held", @click {
+        *a += 1
+        var got = ask()
+        kept = got + *a
+    })
+}
+
 struct box {
     n int
 }
@@ -67,9 +83,17 @@ struct box {
 component page ui.node {
     var v = 3
     var bs = [box{n=3}, box{n=3}]
+
+    #[macro.untracked]
+    func bump() int {
+        v = 100
+        return 1
+    }
+
     ui.text(value="{v}")
     row #r(a=&v, @done(x) { v = x * 2 })
     pair #q(a=&v, b=&v)
+    asks #s(a=&v, ask=bump)
     for var &b = bs {
         row #p(a=&b.n, @done(x) { b.n = x * 2 })
         pair #o(a=&b.n, b=&b.n)
@@ -102,6 +126,14 @@ func testTwoPropsOfOneVar(t test.Test, c page) {
     t.assert(c.bs[1].n == 3)
 }
 
+func testAValueFuncBetween(t test.Test, c page) {
+    c.s.inline.click()
+    t.assert(c.s.seen == 101)
+    c.v = 3
+    c.s.held.click()
+    t.assert(c.s.kept == 101)
+}
+
 ui.app {
     page()
 }
@@ -114,9 +146,13 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:e3e04b28994d14f5245412abe59eeb53
+sha256:1e19e926eb00f321597d0c0c36d9c2be
 {
   "results": [
+    {
+      "Desc": "AValueFuncBetween",
+      "Passed": true
+    },
     {
       "Desc": "AnEventBetween",
       "Passed": true
@@ -132,9 +168,13 @@ sha256:e3e04b28994d14f5245412abe59eeb53
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:f55f22b17c64bd4ed465bfb47cf4c06b
+sha256:7c39c1b23255f38527482703e6e7ff49
 {
   "results": [
+    {
+      "Desc": "AValueFuncBetween",
+      "Passed": true
+    },
     {
       "Desc": "AnEventBetween",
       "Passed": true
@@ -150,9 +190,13 @@ sha256:f55f22b17c64bd4ed465bfb47cf4c06b
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:adc17d0abea06168942d0f1a6b0b6c7a
+sha256:5c69b83d4a9b6ed33ddefbec62fc97e2
 {
   "results": [
+    {
+      "Desc": "AValueFuncBetween",
+      "Passed": true
+    },
     {
       "Desc": "AnEventBetween",
       "Passed": true
@@ -168,7 +212,7 @@ sha256:adc17d0abea06168942d0f1a6b0b6c7a
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:247370cd2600abc8fbc4c378ac8e9aec
+sha256:38226d207dcc8eb77aa489b014732e4b
 {
   "results": [
     {
@@ -182,13 +226,21 @@ sha256:247370cd2600abc8fbc4c378ac8e9aec
     {
       "Desc": "TwoPropsOfOneVar",
       "Passed": true
+    },
+    {
+      "Desc": "AValueFuncBetween",
+      "Passed": true
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:8c1b14f0efaa47860ea24d6ff5c7e349
+sha256:f1ce030ba95b2df2a1f4f6713e0c3eb4
 {
   "results": [
+    {
+      "Desc": "AValueFuncBetween",
+      "Passed": true
+    },
     {
       "Desc": "AnEventBetween",
       "Passed": true
@@ -204,9 +256,13 @@ sha256:8c1b14f0efaa47860ea24d6ff5c7e349
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:3944f79d9850e1ebe52b79ced4223ce3
+sha256:fb2a4e8afde26de5890896020dc6595f
 {
   "results": [
+    {
+      "Desc": "AValueFuncBetween",
+      "Passed": true
+    },
     {
       "Desc": "AnEventBetween",
       "Passed": true
@@ -222,9 +278,13 @@ sha256:3944f79d9850e1ebe52b79ced4223ce3
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:63a0229fa4ffe87bbd15bbcca938d6aa
+sha256:26fd380830898e69ba02e5dbe9d245ed
 {
   "results": [
+    {
+      "Desc": "AValueFuncBetween",
+      "Passed": true
+    },
     {
       "Desc": "AnEventBetween",
       "Passed": true
