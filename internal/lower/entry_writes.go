@@ -95,8 +95,6 @@ func entryWrite(pkg *ir.Package, s ir.Stmt, name func(string) string) []ir.Stmt 
 	return append(out, store)
 }
 
-// writesEntry reports whether the place e is in a map, which Go's zero of what
-// holds it has none of to write to.
 func writesEntry(e ir.Expr) bool {
 	for {
 		switch x := e.(type) {

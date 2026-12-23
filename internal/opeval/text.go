@@ -66,7 +66,6 @@ func floatText(f float64, bits int, language string) string {
 	return fmt.Sprintf("%sE%d", mantissa, exp)
 }
 
-// shortest is the double JavaScript reads f's fewest digits as.
 func shortest(f float64, bits int) float64 {
 	v, _ := strconv.ParseFloat(strconv.FormatFloat(f, 'g', -1, bits), 64)
 	return v

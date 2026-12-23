@@ -1057,7 +1057,6 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 		// An option holding a value at first infers the value's type, which
 		// a later `null` does not fit; `null` alone infers `Nothing?`.
 		option := n.Type != nil && n.Type.Kind == ir.TypeOption
-		// A lambda is a suspend one only where a type says so.
 		if ir.PayloadEnum(kc.Ctx.Pkg, n.Type) != nil || option || ir.WaitedFor(n.Type) || host && sd.Foreign.Scheme == "kotlin" {
 			return "var " + n.Name + ": " + IRTypeToKt(kc.Ctx.Pkg, n.Type) + " = " + kc.valueCopyFor(n, initStr)
 		}

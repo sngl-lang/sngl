@@ -17,7 +17,6 @@ type contextSource struct {
 	provided map[*ir.Context]contextProvision
 }
 
-// contextEntry is what an instance is mounted under, renewed by each mount.
 type contextEntry struct {
 	vals map[*ir.Context]any
 	gen  int
@@ -39,7 +38,6 @@ func contextSourceOf(vals map[*ir.Context]any) *contextSource {
 	return s
 }
 
-// mountUnder gives an instance the context values caller stands under.
 func (env *Env) mountUnder(caller *Env) {
 	env.ContextVals = capturedContext(caller)
 	if env.ContextVals == nil && env.ctxEntry == nil {
@@ -54,7 +52,6 @@ func (env *Env) mountUnder(caller *Env) {
 	}
 }
 
-// provideContext records that value, evaluated in env under outer, provides ctx.
 func (env *Env) provideContext(ctx *ir.Context, value ir.Expr, outer map[*ir.Context]any) {
 	src := contextSourceOf(env.ContextVals)
 	if src == nil {

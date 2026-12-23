@@ -79,8 +79,7 @@ type navStack struct {
 	fam     *navFamily
 	// startExpr is the record the stack starts at, made once.
 	startExpr ir.Expr
-	// cells are the vars declare gave the owner.
-	cells []*ir.Var
+	cells     []*ir.Var
 }
 
 type navPage struct {

@@ -284,9 +284,8 @@ type Options struct {
 	// Set by Lower.
 	blockReads blockReads
 
-	// blocks is each component passHoistState synthesized for a block, for
-	// passNavigation to bind the cells it declares on the block's owner as
-	// the block's other reads of its owner's state were bound. Set by Lower.
+	// blocks are the components passHoistState made, which passNavigation binds
+	// the cells it declares to.
 	blocks map[*ir.Component]bool
 
 	// handleCells is the cell behind each prop of an unbound two-way node that

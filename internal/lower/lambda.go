@@ -312,9 +312,7 @@ func liftLambdas(e ir.Expr, l *lifter) ir.Expr {
 		if namesTypeParam(x.Func) {
 			return x
 		}
-		// One that reads a context reads the component's, which a test or a
-		// provider may change after it is made: lifted now, its state would
-		// hold a copy.
+		// Lifted now, its state would hold a copy of a context that may change.
 		if l.readsContext(x.Func) {
 			return x
 		}
@@ -485,8 +483,7 @@ type lifter struct {
 	enclosing []scopeFrame
 	// written is writtenVars(pkg), read on the first Lift.
 	written map[*ir.Var]bool
-	// reach is which functions read a context, worked out on the first ask.
-	reach *Reachable
+	reach   *Reachable
 }
 
 func (l *lifter) readsContext(f *ir.Func) bool {

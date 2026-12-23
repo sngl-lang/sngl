@@ -16,8 +16,6 @@ func IsPost(fn *ir.Func) bool {
 	return fn != nil && (fn.Intrinsic == AsyncDoIntrinsic || fn.Intrinsic == AsyncRunIntrinsic)
 }
 
-// onLoop is block, run whole on a goroutine, with what it does between its
-// waits run on the drawing thread while it waits (design/language.md).
 func (st *offloadState) onLoop(block []ir.Stmt) []ir.Stmt {
 	var out, held []ir.Stmt
 	flush := func(rest []ir.Stmt) {
@@ -41,8 +39,6 @@ func (st *offloadState) onLoop(block []ir.Stmt) []ir.Stmt {
 	return out
 }
 
-// settle is what s becomes once all it reads of the program is bound ahead of
-// it, and false where nothing is left to bind.
 func (st *offloadState) settle(s ir.Stmt) ([]ir.Stmt, bool) {
 	l := &waitLifter{st: st, is: func(e ir.Expr) bool {
 		c, ok := e.(*ir.Call)
@@ -227,8 +223,6 @@ func (st *offloadState) touches(n any) bool {
 	return found
 }
 
-// runHeld runs stmts on the drawing thread, declaring ahead what rest goes on
-// to read of them and leaving after them as one of them would have.
 func (st *offloadState) runHeld(stmts, rest []ir.Stmt) []ir.Stmt {
 	if !st.touches(stmts) {
 		return stmts
@@ -301,9 +295,6 @@ func readLater(pkg *ir.Package, stmts []ir.Stmt, lv *ir.LocalVar) bool {
 	return found
 }
 
-// exits turns what leaves the statements a closure holds -- a return, a break
-// or a continue of a loop around them -- into a return of the closure and what
-// is done after it.
 type exits struct {
 	st    *offloadState
 	decls []ir.Stmt

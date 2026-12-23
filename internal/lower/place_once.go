@@ -91,8 +91,6 @@ func actsWhenRead(pkg *ir.Package, e ir.Expr) bool {
 	return ir.ExprHasAsyncCall(e) || writesWhenRead(pkg, e)
 }
 
-// writesWhenRead reports a call in e that writes state, as an untracked
-// function's may.
 func writesWhenRead(pkg *ir.Package, e ir.Expr) bool {
 	return ir.ExprWaits(e, func(c *ir.Call) bool {
 		fn := c.Func.In(pkg)

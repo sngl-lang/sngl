@@ -237,8 +237,6 @@ func (st *offloadState) runBody(fn *ir.Func) {
 	st.runOnLoop(fn)
 }
 
-// awaitedIn runs whole each literal of block a caller waits for, which a copy
-// has of its own (plan found the original's).
 func (st *offloadState) awaitedIn(block []ir.Stmt) {
 	_ = ir.Walk(block, func(n ir.Node) error {
 		if l, ok := n.(*ir.Lambda); ok && ir.WaitedFor(l.Type) && !st.handedOver(l.Func.Block) && (st.blockWaits(l.Func.Block) || st.touchesOff(l.Func)) {
@@ -260,8 +258,6 @@ func (st *offloadState) handedOver(block []ir.Stmt) bool {
 	return found
 }
 
-// runLiterals runs whole each literal e, which a goroutine evaluates, calls
-// for what it does.
 func (st *offloadState) runLiterals(e ir.Expr) {
 	_ = ir.Walk(e, func(n ir.Node) error {
 		switch x := n.(type) {

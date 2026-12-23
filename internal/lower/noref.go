@@ -307,7 +307,6 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 			if t := x.Operand.ExprType(); t != nil && t.Kind != ir.TypeRef && t.Equal(x.Type) {
 				return inner
 			}
-			// *p becomes p.value.
 			return &ir.Select{
 				Operand: inner,
 				Field:   "value",

@@ -471,7 +471,6 @@ func (st *offloadState) copyOf(fn *ir.Func, suffix string) *ir.Func {
 
 const doneParam = "__async_done"
 
-// afterCall is a copy of fn taking what to run once it has ended.
 func (st *offloadState) afterCall(fn *ir.Func) (*ir.Func, error) {
 	if cp := st.thens[fn]; cp != nil {
 		return cp, nil
@@ -629,7 +628,7 @@ func handedToInstance(c *ir.Call, add func(*ir.Func)) {
 // calls back on.
 //
 // AttachHandler is the third: an instance built at run time attaches its
-// handlers with it, holding no ir.EventHandler for the view walk to find.
+// handlers with it, where the view walk finds none.
 //
 // Named here rather than flagged, because the id has no one declaration to flag
 // -- this pass synthesizes calls to it, and a platform package may declare its
@@ -771,8 +770,6 @@ func (st *offloadState) freshArg() string {
 // ends in its own. Nil is nothing.
 type after func() []ir.Stmt
 
-// transform splits block at each wait (design/language.md), ending in then's
-// statements.
 func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error) {
 	i := slices.IndexFunc(block, st.stmtWaits)
 	if i < 0 {
@@ -1063,8 +1060,6 @@ func (st *offloadState) bindLocal(e ir.Expr) (ir.Stmt, ir.Expr) {
 	return &ir.LocalVar{Name: name, Type: t, Init: e, Sym: sym}, &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
 }
 
-// settleArgs binds each argument that waits ahead of the call, which is then
-// made on the drawing thread.
 func (st *offloadState) settleArgs(c *ir.Call) []ir.Stmt {
 	var pre []ir.Stmt
 	for i, a := range c.Args {
@@ -1373,7 +1368,6 @@ func isInstanceArg(t *ir.Type) bool {
 	return t != nil && (t.Kind == ir.TypeComponent || t.Kind == ir.TypeInstance)
 }
 
-// isConstLeaf is a value reading nothing: a literal.
 func isConstLeaf(e ir.Expr) bool {
 	_, ok := e.(*ir.Literal)
 	return ok

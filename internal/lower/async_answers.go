@@ -62,7 +62,6 @@ func (l *waitLifter) lift(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 	return in.pre, e
 }
 
-// within is what f binds, lifting into a lifter of its own.
 func (l *waitLifter) within(f func(*waitLifter)) []ir.Stmt {
 	in := &waitLifter{st: l.st, is: l.is}
 	f(in)

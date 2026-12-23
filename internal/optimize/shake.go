@@ -356,9 +356,8 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		}
 		renamed = renamed || r
 	}
-	// An enum or unit every reference reads through the build (ir.Of), so
-	// the build's copy is the one renamed. Either of two that clash may be
-	// the one renamed, so each takes its copy before any is claimed.
+	// Either of two that clash may be the one renamed, so each enum and unit
+	// takes its copy before any name is claimed.
 	spelled := map[string]int{}
 	for name := range taken {
 		spelled[name]++
