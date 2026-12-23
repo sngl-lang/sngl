@@ -2070,7 +2070,7 @@ func SnglWin32Slider() HWND {
 // SnglWin32Snapshot calls sngl_win32_snapshot.
 func SnglWin32Snapshot(path string, width int, height int) int {
 	__rel0 := C.CString(path)
-	var __ret1 int = int(C.sngl_win32_snapshot(__rel0, C.int(width), C.int(height)))
+	__ret1 := int(C.sngl_win32_snapshot(__rel0, C.int(width), C.int(height)))
 	free(__rel0)
 	return __ret1
 }

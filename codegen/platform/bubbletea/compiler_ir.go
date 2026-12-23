@@ -514,6 +514,11 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 		gc.RequireImport("fmt") // main() prints errors via fmt.Fprintf
 	}
 	helpers := golang.HelpersNeeded(ctx.Pkg)
+	for _, w := range info.widgets {
+		if w.loop != nil {
+			helpers.RecordMapGet(w.loop.cell)
+		}
+	}
 	for _, imp := range helpers.Imports() {
 		gc.RequireImport(imp)
 	}

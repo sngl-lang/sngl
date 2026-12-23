@@ -51,8 +51,9 @@ func (gc *GoIRContext) CType(t *ir.CType) string {
 // CConvert is x as cgo writes it: a string is copied with `C.CString`, or
 // encoded by cbind.UTF16 into Go memory valid for the call, a number
 // converted to its C type, and a pointer converted through
-// `unsafe.Pointer`, since cgo converts no C pointer to another. One that is
-// `void *` already, or becomes it, needs only the one conversion.
+// `unsafe.Pointer`, since cgo converts no C pointer to another. A chain of
+// pointer casts is the last of them, and none where the value is that
+// already.
 func (gc *GoIRContext) CConvert(x *ir.CConvert) string {
 	switch x.Kind {
 	case ir.CConvertCallback:
@@ -88,14 +89,51 @@ func (gc *GoIRContext) CConvert(x *ir.CConvert) string {
 		}
 		return v
 	}
+	from := x.Operand
+	for {
+		in, ok := from.(*ir.CConvert)
+		if !ok || !gc.pointerCast(in) {
+			break
+		}
+		from = in.Operand
+	}
+	if from != x.Operand {
+		operand = gc.EvalExpr(from)
+	}
+	if gc.sameCPointer(from.ExprType(), x) {
+		return operand
+	}
 	gc.RequireImport("unsafe")
 	if x.To.IsVoidPointer() {
 		return "unsafe.Pointer(" + operand + ")"
 	}
-	if !ir.CTypeOf(x.Operand.ExprType()).IsVoidPointer() {
+	if !ir.CTypeOf(from.ExprType()).IsVoidPointer() {
 		operand = "unsafe.Pointer(" + operand + ")"
 	}
 	return "(" + gc.castType(x) + ")(" + operand + ")"
+}
+
+// pointerCast reports whether x makes one pointer of another, a typedef
+// declared as a pointer (`gpointer`) among them.
+func (gc *GoIRContext) pointerCast(x *ir.CConvert) bool {
+	if via := x.Via.In(gc.Ctx.Pkg); via != nil && via.CCastFromInt() {
+		return false
+	}
+	if x.Kind == ir.CConvertPointer {
+		return true
+	}
+	sd, ok := x.Type.Decl.In(gc.Ctx.Pkg).(*ir.StructDef)
+	return ok && x.Kind == ir.CConvertNumber && sd.Foreign.CPointer
+}
+
+// sameCPointer reports whether t is already the Go type x converts to: one
+// C pointer, spelled by one package's cgo.
+func (gc *GoIRContext) sameCPointer(t *ir.Type, x *ir.CConvert) bool {
+	ct := ir.CTypeOf(t)
+	if ct == nil || ct.Ptr == 0 || ct.Ptr != x.To.Ptr || ct.Name != x.To.Name || gc.calls() == ir.CCallsPurego {
+		return false
+	}
+	return strings.Contains(gc.goType(t), "C.") == strings.Contains(gc.castType(x), "C.")
 }
 
 // castType is the type x converts to as Go spells it: the wrapper package's

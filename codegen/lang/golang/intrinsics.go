@@ -226,7 +226,10 @@ func init() {
 		if isZeroValue(v, a[2]) {
 			return a[0] + "[" + a[1] + "]"
 		}
-		return "func() " + v + " { if __v, __ok := " + a[0] + "[" + a[1] + "]; __ok { return __v }; return " + a[2] + " }()"
+		if v == "any" {
+			return "snglMapGet[" + goKey(pkg, ts[0]) + ", any](" + strings.Join(a, ", ") + ")"
+		}
+		return "snglMapGet(" + strings.Join(a, ", ") + ")"
 	})
 
 	// --- seq (sngl:seq) ---
@@ -409,10 +412,10 @@ func regVariadicMinMax(id, builtin string) {
 // key of a map of typ. An empty list or map is not: the zero of one is nil.
 func isZeroValue(typ, value string) bool {
 	switch {
+	case value == "nil":
+		return true
 	case strings.HasPrefix(typ, "[]"), strings.HasPrefix(typ, "map["):
 		return false
-	case strings.HasPrefix(typ, "*"):
-		return value == "nil"
 	}
 	switch typ {
 	case "any":

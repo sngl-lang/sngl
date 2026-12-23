@@ -1216,6 +1216,14 @@ format again. `sngl:time` cannot see an unexported `sngl:builtin` name, and a
 date's format returns the date, which coerces to its canonical string
 (`testdata/format_options.sngl`, `error_format.sngl`).
 
+**A library helper over a host's own calls is called, not spliced**
+(`wrapsNatives`, `internal/optimize/inline.go`): three or more native calls
+and C casts in a pure body say less at each site than its name does, and gtk4
+wrote `GTypeCheckInstanceIsA(…)` at thirty of them. A struct literal or a
+constant among the arguments still splices, since the body folds over one,
+which html's `css` and android's modifiers depend on
+(`testdata/gtk4_named_casts.txtar`).
+
 **A builtin's method reaches a target only by being inlined**: no output
 declares a method on an int, and `passLibFuncs` promotes plain helpers, not
 methods. So each builtin `format` reads every parameter once and leaves the

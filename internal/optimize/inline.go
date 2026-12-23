@@ -126,6 +126,10 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 		return nil
 	}
 
+	if wrapsNatives(ctx.pkg, f, body) && !slices.ContainsFunc(call.Args, func(a ir.CallArg) bool { return isStructLit(a.Value) || isConstExpr(a.Value, ctx) }) {
+		return nil
+	}
+
 	// Clone the return expression and substitute parameters.
 	result := cloneExpr(body)
 	result = substituteParams(ctx.pkg, result, subs)
@@ -159,6 +163,39 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 		result = lower.ImmediateTernaries(ctx.pkg, result, "__lti")
 	}
 	return result
+}
+
+// wrapsNatives reports whether body, a library function's, is a nest of the
+// host's own calls a name says better: gtk4's `_is(w, t)` is an instance check
+// of three casts, and `_gbool(b)` a cast of a conditional, which Go writes as
+// a closure called where it stands. A method of a builtin type is spliced whatever it holds,
+// since no output declares one.
+func wrapsNatives(pkg *ir.Package, f *ir.Func, body ir.Expr) bool {
+	if f.PkgPath() == "" || f.RecvParam != nil || len(f.RecvTypeParams) > 0 {
+		return false
+	}
+	n := 0
+	conditional := func(e ir.Expr) {
+		if _, ok := e.(*ir.Ternary); ok {
+			n += 2
+		}
+	}
+	_ = ir.WalkExprs(body, func(e ir.Expr) error {
+		switch x := e.(type) {
+		case *ir.Call:
+			if g := x.Func.In(pkg); g != nil && (g.Foreign.Path != "" || isUnfoldableNative(g)) {
+				n++
+				if g.IsCCast() && len(x.Args) == 1 {
+					conditional(x.Args[0].Value)
+				}
+			}
+		case *ir.CConvert:
+			n++
+			conditional(x.Operand)
+		}
+		return nil
+	})
+	return n > 2
 }
 
 // callSubs binds each of f's parameters to what call passes it, its default

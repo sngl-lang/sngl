@@ -688,7 +688,7 @@ func ConnectActivate(instance Pointer, signal string, handler func(Pointer, Poin
 // ConnectChildShown calls g_signal_connect_object.
 func ConnectChildShown(instance Pointer, signal string, handler func(Pointer, Pointer, Pointer), gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectChildShown_handlerFn = handler
 		return snglStatic__connectChildShown_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -699,7 +699,7 @@ func ConnectChildShown(instance Pointer, signal string, handler func(Pointer, Po
 // ConnectClickPressed calls g_signal_connect_object.
 func ConnectClickPressed(instance Pointer, signal string, handler func(Pointer, int, float64, float64, Pointer), gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectClickPressed_handlerFn = handler
 		return snglStatic__connectClickPressed_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -710,7 +710,7 @@ func ConnectClickPressed(instance Pointer, signal string, handler func(Pointer, 
 // ConnectCloseRequest calls g_signal_connect_object.
 func ConnectCloseRequest(instance Pointer, signal string, handler func(Pointer, Pointer) bool, gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectCloseRequest_handlerFn = handler
 		return snglStatic__connectCloseRequest_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -721,7 +721,7 @@ func ConnectCloseRequest(instance Pointer, signal string, handler func(Pointer, 
 // ConnectContentsKids calls g_signal_connect_object.
 func ConnectContentsKids(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer), gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectContentsKids_handlerFn = handler
 		return snglStatic__connectContentsKids_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -732,7 +732,7 @@ func ConnectContentsKids(instance Pointer, signal string, handler func(Pointer, 
 // ConnectFocusLeave calls g_signal_connect_object.
 func ConnectFocusLeave(instance Pointer, signal string, handler func(Pointer, Pointer), gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectFocusLeave_handlerFn = handler
 		return snglStatic__connectFocusLeave_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -743,7 +743,7 @@ func ConnectFocusLeave(instance Pointer, signal string, handler func(Pointer, Po
 // ConnectKeyBack calls g_signal_connect_object.
 func ConnectKeyBack(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer) bool, gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectKeyBack_handlerFn = handler
 		return snglStatic__connectKeyBack_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -754,7 +754,7 @@ func ConnectKeyBack(instance Pointer, signal string, handler func(Pointer, int, 
 // ConnectKeyPressed calls g_signal_connect_object.
 func ConnectKeyPressed(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer) bool, gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectKeyPressed_handlerFn = handler
 		return snglStatic__connectKeyPressed_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -765,7 +765,7 @@ func ConnectKeyPressed(instance Pointer, signal string, handler func(Pointer, in
 // ConnectKidsChanged calls g_signal_connect_object.
 func ConnectKidsChanged(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer), gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectKidsChanged_handlerFn = handler
 		return snglStatic__connectKidsChanged_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -1479,7 +1479,7 @@ func GObjectWeakRef(o Object, notify func(Pointer, Object), data *Pointer) {
 // GQuarkFromString calls g_quark_from_string.
 func GQuarkFromString(s string) int {
 	__rel0 := C.CString(s)
-	var __ret1 int = int(C.g_quark_from_string(__rel0))
+	__ret1 := int(C.g_quark_from_string(__rel0))
 	free(__rel0)
 	return __ret1
 }
@@ -1487,7 +1487,7 @@ func GQuarkFromString(s string) int {
 // GSignalConnectData calls g_signal_connect_data.
 func GSignalConnectData(instance SignalPointer, signal string, fn func(SignalPointer), flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_data(instance, __rel0, snglCallback_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
+	__ret1 := int(C.g_signal_connect_data(instance, __rel0, snglCallback_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
 	free(__rel0)
 	return __ret1
 }
@@ -1495,7 +1495,7 @@ func GSignalConnectData(instance SignalPointer, signal string, fn func(SignalPoi
 // GSignalConnectObject calls g_signal_connect_object.
 func GSignalConnectObject(instance Pointer, signal string, handler func(Pointer, Pointer, Pointer), gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+	__ret1 := int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
 		snglStatic__connectParentNotify_handlerFn = handler
 		return snglStatic__connectParentNotify_handlerPtr()
 	}(), gobject, C.GConnectFlags(flags)))
@@ -1572,7 +1572,7 @@ func GSignalHandlersUnblockMatched(instance Pointer, mask int, id int, detail in
 // GSignalLookup calls g_signal_lookup.
 func GSignalLookup(name string, of int) int {
 	__rel0 := C.CString(name)
-	var __ret1 int = int(C.g_signal_lookup(__rel0, C.GType(of)))
+	__ret1 := int(C.g_signal_lookup(__rel0, C.GType(of)))
 	free(__rel0)
 	return __ret1
 }
@@ -3271,7 +3271,7 @@ func InsertLast(w Widget, parent Widget, next *Widget) {
 // NotifyConnectData calls g_signal_connect_data.
 func NotifyConnectData(instance SignalPointer, signal string, fn func(SignalPointer, SignalPointer), flags int) int {
 	__rel0 := C.CString(signal)
-	var __ret1 int = int(C.g_signal_connect_data(instance, __rel0, snglCallback_gpointer_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
+	__ret1 := int(C.g_signal_connect_data(instance, __rel0, snglCallback_gpointer_gpointer__voidPtr(), C.gpointer(snglContext(fn)), snglReleasePtr(), C.GConnectFlags(flags)))
 	free(__rel0)
 	return __ret1
 }
@@ -3405,12 +3405,12 @@ func SnglCssLoad(css CssProvider, rule string) {
 func SnglDrawFile(win *Widget, path string, width int, height int) int {
 	if win == nil {
 		__rel0 := C.CString(path)
-		var __ret1 int = int(C.sngl_draw_file(nil, __rel0, C.int(width), C.int(height)))
+		__ret1 := int(C.sngl_draw_file(nil, __rel0, C.int(width), C.int(height)))
 		free(__rel0)
 		return __ret1
 	} else {
 		__rel2 := C.CString(path)
-		var __ret3 int = int(C.sngl_draw_file((*(win)), __rel2, C.int(width), C.int(height)))
+		__ret3 := int(C.sngl_draw_file((*(win)), __rel2, C.int(width), C.int(height)))
 		free(__rel2)
 		return __ret3
 	}

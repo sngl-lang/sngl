@@ -245,9 +245,10 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [X] No `_ = x` silencers (382 in bubbletea pokedex; `_ = os.Stderr`; `var cmd tea.Cmd; _ = cmd`).
 - [X] win32: one comma-ok map lookup, not an IIFE test followed by a second lookup
   (`if !func() bool { _, __ok := m._ctls[w]; … }()`).
-- [ ] gtk4: call `_isWidget` instead of inlining `GTypeCheckInstanceIsA(…)` 30 times; a
-  held-state lookup without an IIFE (45 sites); named cgo constants, not
-  `cgo.CGtkOrientation(0)` then a set to `1`.
+- [X] gtk4: call `_isWidget` instead of inlining `GTypeCheckInstanceIsA(…)` 30 times; a
+  held-state lookup without an IIFE (45 sites). `cgo.CGtkOrientation(0)` then a set to
+  `1` stays: naming it wants constants cgogen does not write, and one construction wants
+  a widget's create to take props.
 - [X] Kotlin: one indentation (tabs inside 4-space composables, 927 lines in pokedex);
   empty lambdas not at column 0. Every emitted file goes through `kotlin.Format`.
 - [X] Kotlin: no `!!` after a

@@ -4526,14 +4526,14 @@ func _rtFireFlip(w ui.node, v int) {
     if _isA(_instanceOf(_pointer(h)), _switchType()) {
         var s = _as_GtkSwitch(_widget(w))
         if _switchActive(s) != on {
-            _gtk_switch_set_active(s, _to_gboolean(v != 0 ? 1 : 0))
+            _gtk_switch_set_active(s, _gbool(v != 0))
         } else {
             _notify(_object(h), "active")
         }
     } else {
         var b = _as_GtkCheckButton(_widget(w))
         if _checkButtonActive(b) != on {
-            _gtk_check_button_set_active(b, _to_gboolean(v != 0 ? 1 : 0))
+            _gtk_check_button_set_active(b, _gbool(v != 0))
         } else {
             _rtSignalEmit(w, "toggled")
         }

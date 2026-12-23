@@ -51,6 +51,8 @@ type HelperSet struct {
 	// legal on an addressable operand, so the box is a helper rather than an
 	// operator -- see the IsOptionWrap arm of evalConversion.
 	NeedSome bool
+	// NeedMapGet: a map read whose default is not what Go's own read answers.
+	NeedMapGet bool
 	// NeedOptEq: an option compared with a value of its element (OptionCompare).
 	NeedOptEq bool
 	// The helpers == between values Go's own == would get wrong calls
@@ -178,6 +180,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			h.needUnitString(UnitStringConversion(pkg, n))
 		case *ir.Call:
 			recordProtoHelpers(&h, n)
+			h.RecordMapGet(n)
 		case *ir.Binary:
 			if _, _, ok := OptionCompare(n); ok {
 				h.NeedOptEq = true
@@ -197,6 +200,27 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 	h.NeedSeq = packageBuildsASequence(pkg)
 	h.Codecs = codegen.CodecsOf(pkg)
 	return h
+}
+
+// RecordMapGet records the helper e calls where it is a map read with a
+// default the read itself does not answer.
+func (h *HelperSet) RecordMapGet(e ir.Expr) {
+	call, ok := e.(*ir.Call)
+	if !ok || call.Func.In(h.pkg) == nil || call.Func.In(h.pkg).Intrinsic != "map.get" {
+		return
+	}
+	or := call.Args[len(call.Args)-1].Value
+	switch d := or.(type) {
+	case *ir.Literal:
+		if d.Type.Kind == ir.TypeNull || isZeroLiteral(d) || d.Type.Kind != ir.TypeStruct && ir.SameConstant(d, ir.ZeroExpr(d.Type)) {
+			return
+		}
+	case *ir.StructLit:
+		if c := ir.CTypeOf(d.Type); len(d.Fields) == 0 && !ir.IsBuilder(d.Type) && (c == nil || c.Ptr > 0) {
+			return
+		}
+	}
+	h.NeedMapGet = true
 }
 
 // packageBuildsASequence reports whether any sngl:seq call has to produce a
@@ -327,6 +351,16 @@ func (h HelperSet) Emit() string {
 		// option. It is also what makes a non-addressable operand work.
 		b.WriteString(`func snglSome[T any](v T) *T {
 	return &v
+}
+
+`)
+	}
+	if h.NeedMapGet {
+		b.WriteString(`func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
+	if v, ok := m[key]; ok {
+		return v
+	}
+	return or
 }
 
 `)

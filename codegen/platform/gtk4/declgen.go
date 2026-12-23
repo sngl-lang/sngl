@@ -247,6 +247,9 @@ func widgetDecls(reg *gir.TypeRegistry, platform string) string {
 	for _, cType := range castTypes {
 		fmt.Fprintf(&b, "\n#[c.native(%q)]\nstruct %s {}\n", cType, castType(cType))
 		fmt.Fprintf(&b, "\n#[c.native(%q, cast)]\nconst func %s(v %s) %s\n", cType, castFunc(cType), casts[cType], castType(cType))
+		if cType == "gboolean" {
+			b.WriteString("\nconst func _gbool(v bool) => _to_gboolean(v ? 1 : 0)\n")
+		}
 	}
 	return b.String()
 }
@@ -596,7 +599,7 @@ func (o *childOps) cSet(b *strings.Builder, reg *gir.TypeRegistry, info *gir.Cla
 	case propBool:
 		cType := girScalarCast(p)
 		casts[cType] = "int"
-		typ, value = castType(cType), fmt.Sprintf("%s(%s ? 1 : 0)", castFunc(cType), n)
+		typ, value = castType(cType), boolCast(cType, n)
 	case propInt:
 		sp := numberParam(girScalarCast(p), "int", "int", n)
 		if sp.cast != "" {
@@ -635,7 +638,7 @@ func (o *childOps) propSet(b *strings.Builder, reg *gir.TypeRegistry, info *gir.
 		typ, native = castType(shape), "_g_object_set_"+shape
 		switch kind {
 		case propBool:
-			value = fmt.Sprintf("%s(%s ? 1 : 0)", castFunc(shape), n)
+			value = boolCast(shape, n)
 		case propEnum:
 			value = enumMatch(reg.Enums[p.GIRType], n, func(v int) string { return fmt.Sprintf("%s(%d)", castFunc(shape), v) })
 		default:
@@ -750,6 +753,14 @@ func numberParam(cType, marshaled, snglType, zero string) spelledParam {
 // Prefixed, since a C type may spell a SNGL one: GTK's `float`.
 func castType(cType string) string { return "_c_" + cType }
 func castFunc(cType string) string { return "_to_" + cType }
+
+// boolCast is the bool n as cType.
+func boolCast(cType, n string) string {
+	if cType == "gboolean" {
+		return fmt.Sprintf("_gbool(%s)", n)
+	}
+	return fmt.Sprintf("%s(%s ? 1 : 0)", castFunc(cType), n)
+}
 
 // ctorScalarCast is the C type a numeric zero takes to satisfy one
 // constructor parameter. It is the parameter's own c:type, not the GIR type's
