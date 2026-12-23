@@ -1,0 +1,33 @@
+// A list of functions one of which asks says nothing of another list of the
+// same type, which a view may call from.
+
+import dialog "sngl:dialog"
+import ui "sngl:ui"
+
+component page ui.node {
+    func one() string {
+        return "one"
+    }
+
+    func ask() string {
+        return dialog.Alert.confirm("sure?") ? "yes" : "no"
+    }
+
+    var log = ""
+    var labels list[func() string] = [one]
+    var answers list[func() string] = [one, ask]
+
+    ui.button(text=labels[0](), @click {
+        for var f = answers {
+            log += f()
+        }
+    })
+    for var f = labels {
+        ui.text(value=f())
+    }
+    ui.text(value=log)
+}
+
+ui.app {
+    page
+}

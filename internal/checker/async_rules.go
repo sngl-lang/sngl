@@ -84,6 +84,18 @@ func (c *checker) checkAsyncRules() {
 	}
 }
 
+func (c *checker) heldWaiting(call *ir.Call) *ir.Func {
+	if call.Func.Raw != nil || c.pkg.PointsTo == nil {
+		return nil
+	}
+	for _, fn := range c.held.calls(c.pkg.PointsTo, call.Callee) {
+		if fn.IsAsync {
+			return fn
+		}
+	}
+	return nil
+}
+
 func (c *checker) refuseAsyncEffectsInViews() {
 	known := map[*ir.Func]asyncEffect{}
 	reported := map[ast.Pos]bool{}
@@ -111,6 +123,10 @@ func (c *checker) refuseAsyncEffectsInViews() {
 			}
 			c.error(call.AST.Pos, "%s waits for an answer, which a view cannot: call it from an event handler", name)
 			return
+		}
+		if fn := c.heldWaiting(call); fn != nil {
+			reported[call.AST.Pos] = true
+			c.error(call.AST.Pos, "%s, one of the functions this may call, waits, which a view cannot: call it from an event handler and show what it answered", fn.Name)
 		}
 	}
 	for _, o := range ir.Owners(c.pkg) {
@@ -161,10 +177,13 @@ func (c *checker) calledBy(call *ir.Call) []*ir.Func {
 	if l, ok := call.Callee.(*ir.Lambda); ok {
 		return []*ir.Func{l.Func}
 	}
-	if k, ok := ir.CalleeSlotKey(call.Callee); ok && c.pkg.PointsTo != nil {
+	if c.pkg.PointsTo == nil {
+		return nil
+	}
+	if k, ok := ir.CalleeSlotKey(call.Callee); ok && len(c.pkg.PointsTo.Candidates(k)) > 0 {
 		return c.pkg.PointsTo.Candidates(k)
 	}
-	return nil
+	return c.held.calls(c.pkg.PointsTo, call.Callee)
 }
 
 func callsMade(root any, f func(*ir.Call) bool) {

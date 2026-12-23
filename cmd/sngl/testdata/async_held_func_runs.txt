@@ -1,0 +1,606 @@
+# A function that waits is waited for wherever the program kept it: in a list,
+# a map, a struct in a list, an option, a generic struct, a list of lists, a
+# list grown by push, handed on or returned. Its caller read a function's type
+# off a list that does not say one of them waits, so html answered a promise,
+# android did not compile and a Go program called it on its drawing thread.
+
+sngl test --platform=none app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '9 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct action {
+    name string
+    run  func()
+}
+
+struct holder[T any] {
+    item T
+}
+
+struct menu {
+    acts list[func()]
+}
+
+func each(fs list[func()]) {
+    for var f = fs {
+        f()
+    }
+}
+
+component page ui.node {
+    var log = ""
+    var done = false
+
+    func yes(what string) => dialog.Alert.confirm(what) ? "yes" : "no"
+
+    func plain() {
+        log += "p"
+    }
+
+    func asks() {
+        log += yes("a")
+    }
+
+    func one() string {
+        return "one"
+    }
+
+    func ask() string {
+        return yes("b")
+    }
+
+    var stored list[func()] = []
+    var keyed map[string, func()] = {}
+    var acts list[action] = []
+    var grown list[func()] = []
+    var answers list[func() string] = []
+    var nested list[list[func()]] = []
+    var maybe option[func()] = null
+    var held = holder[func()]{item=plain}
+    var top = menu{acts=[]}
+
+    func fill() {
+        stored = [plain, asks, func() { log += "l" }]
+        keyed = {a=asks}
+        acts = [{name="p", run=plain}, {name="a", run=asks}]
+        grown = [plain]
+        answers = [one, ask]
+        nested = [[plain], [asks, plain]]
+        held = holder[func()]{item=asks}
+        top = menu{acts=[asks, plain]}
+    }
+
+    func last() list[func()] {
+        return [plain, asks]
+    }
+
+    ui.button #b0(text="b", @click {
+        fill()
+        for var f = stored {
+            f()
+        }
+        done = true
+    })
+    ui.button #b1(text="b", @click {
+        fill()
+        stored[1]()
+        stored[0]()
+        done = true
+    })
+    ui.button #b2(text="b", @click {
+        fill()
+        keyed["a"]()
+        for var k, f = keyed {
+            log += k
+            f()
+        }
+        done = true
+    })
+    ui.button #b3(text="b", @click {
+        fill()
+        for var a = acts {
+            log += a.name
+            a.run()
+        }
+        done = true
+    })
+    ui.button #b4(text="b", @click {
+        fill()
+        grown.push(asks)
+        var mine = grown
+        for var f = mine {
+            f()
+        }
+        done = true
+    })
+    ui.button #b5(text="b", @click {
+        fill()
+        each(stored)
+        each(last())
+        done = true
+    })
+    ui.button #b6(text="b", @click {
+        fill()
+        for var f = answers {
+            log += f() + ","
+        }
+        log += answers[1]() + answers[0]()
+        done = true
+    })
+    ui.button #b7(text="b", @click {
+        fill()
+        for var fs = nested {
+            for var f = fs {
+                f()
+            }
+        }
+        nested[1][0]()
+        done = true
+    })
+    ui.button #b8(text="b", @click {
+        fill()
+        maybe = asks
+        if maybe != null {
+            maybe()
+        }
+        var g = held.item
+        g()
+        for var f = top.acts {
+            f()
+        }
+        var pick = done ? plain : asks
+        pick()
+        done = true
+    })
+    ui.text(value=log)
+}
+
+func testList(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b0.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyesl")
+}
+
+func testIndex(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b1.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesp")
+}
+
+func testMap(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b2.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesayes")
+}
+
+func testStruct(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b3.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "ppayes")
+}
+
+func testPushed(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b4.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyes")
+}
+
+func testPassed(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b5.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyeslpyes")
+}
+
+func testAnswers(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b6.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "one,yes,yesone")
+}
+
+func testNested(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b7.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyespyes")
+}
+
+func testWrapped(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b8.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesyesyespyes")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:a1f695a27c7aa3a9224876f993a4c773
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:3c0870b70f13666c1e70192ed4da95e6
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:6df86498a83814897a720c5c32412dd0
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:8faa4080f35a91f4149158cf2d08e652
+{
+  "results": [
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:10d84a5c9228e36f5a3c76dbb660da9c
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:c104e6004dcc3b3d704d392951db6d18
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:4d149d15b73a456f3158ac089cc54d4d
+{
+  "results": [
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:8f763f094771f25262fa3164f9638703
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}

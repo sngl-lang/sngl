@@ -11,6 +11,7 @@ const (
 	SlotField                    // struct field of funcvar type, field-insensitive across instances
 	SlotListElem                 // element of a list of funcvar type
 	SlotReturn                   // function return slot when result is a funcvar
+	SlotHeld                     // what a container holds, during the check only
 	SlotLocal                    // local variable (ir.LocalVar) holding a funcvar
 )
 
@@ -24,6 +25,7 @@ type PointsToKey struct {
 	Type     *Type     // SlotField, SlotListElem
 	Field    string    // SlotField
 	LocalVar *LocalVar // SlotLocal
+	Held     any       // SlotHeld
 }
 
 func SlotVarKey(v *Var) PointsToKey     { return PointsToKey{Kind: SlotVar, Var: v} }

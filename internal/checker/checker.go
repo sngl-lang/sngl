@@ -326,17 +326,18 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 	c.verifyRefCoercions(c.pkg)
 	c.analyzeErrors()
 	c.analyzeAsync()
-	analyzePointsTo(c.pkg)
+	_, c.held = analyzePointsTo(c.pkg)
 	// A slot colored async makes a call through it async, which may make
 	// another function async and so color another slot.
 	for {
 		c.analyzeAsyncWithPointsTo()
-		if !colorAsyncSlots(c.pkg.PointsTo) {
+		if !colorAsyncSlots(c.pkg.PointsTo, c.held) {
 			break
 		}
 		c.analyzeAsync()
 	}
 	c.checkAsyncRules()
+	c.held.forget(c.pkg.PointsTo)
 	c.checkOwnedDerived()
 	c.checkRetainsOutsideNode()
 	c.checkCDeclarations(c.pkg)
@@ -360,6 +361,7 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 }
 
 type checker struct {
+	held *heldFuncs
 	// defaultsResolving is each struct type parameter whose default is
 	// being resolved (typeParamDefault), so one that names its own struct
 	// is reported rather than resolved forever.

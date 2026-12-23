@@ -128,6 +128,9 @@ func (jc *JsIRContext) mapEntry(t *ir.Type, m, key string) string {
 func (jc *JsIRContext) mapZero(t *ir.Type) string {
 	if len(t.Elems) == 2 {
 		if z := ir.ZeroExpr(t.Elems[1]); z != nil {
+			if _, fn := z.(*ir.Lambda); fn {
+				return "(" + jc.EvalExpr(z) + ")"
+			}
 			return jc.EvalExpr(z)
 		}
 	}
