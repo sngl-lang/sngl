@@ -1218,13 +1218,13 @@ const PostFunc = "__snglPost"
 // was posted: it runs the posts that arrive within a duration.
 const RunPostsFunc = "__snglRunPosts"
 
-// evalPost spells async.do inside an off-loop literal where the event loop
-// owns the Model: the closure runs against the Model the literal was made
-// from rather than the snapshot the literal reads, since what it writes is
-// what the loop shows. Anywhere else the platform's registered emitter
+// evalPost spells async.do and async.run inside an off-loop literal where the
+// event loop owns the Model: the closure runs against the Model the literal
+// was made from rather than the snapshot the literal reads, since what it
+// writes is what the loop shows. Anywhere else the platform's registered emitter
 // spells the post.
 func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
-	if gc.OffLoop == nil || gc.LiveModel == "" || n.Func.In(gc.Ctx.Pkg) == nil || n.Func.In(gc.Ctx.Pkg).Intrinsic != lower.AsyncDoIntrinsic || len(n.Args) != 1 {
+	if gc.OffLoop == nil || gc.LiveModel == "" || !lower.IsPost(n.Func.In(gc.Ctx.Pkg)) || len(n.Args) != 1 {
 		return "", false
 	}
 	l, ok := n.Args[0].Value.(*ir.Lambda)
@@ -1237,9 +1237,17 @@ func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
 	m := codegen.ModelReceiver
 	head, rest, ok := strings.Cut(body, "{")
 	if !ok || head != "func() " {
-		return PostFunc + "(" + body + ")", true
+		return gc.post(n, body), true
 	}
-	return PostFunc + "(func() {\n\t\t" + m + " := " + gc.LiveModel + "\n\t\t_ = " + m + rest + ")", true
+	return gc.post(n, "func() {\n\t\t"+m+" := "+gc.LiveModel+"\n\t\t_ = "+m+rest), true
+}
+
+func (gc *GoIRContext) post(n *ir.Call, f string) string {
+	if n.Func.In(gc.Ctx.Pkg).Intrinsic != lower.AsyncRunIntrinsic {
+		return PostFunc + "(" + f + ")"
+	}
+	gc.RequireImport(asyncRuntime)
+	return runPosted(PostFunc, f)
 }
 
 func (gc *GoIRContext) evalCall(n *ir.Call) string {
@@ -1331,7 +1339,7 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 			// name, which is also what a reference to one as a value renders
 			// (NameFunc below); the Model and instance-record paths keep the
 			// name as written.
-			return gc.recvFor(fsym) + "." + gc.StateFieldName(fname) + "(" + strings.Join(args, ", ") + ")"
+			return gc.liveRecv(n, gc.recvFor(fsym)) + "." + gc.StateFieldName(fname) + "(" + strings.Join(args, ", ") + ")"
 		}
 
 		// A declaration called is never the local or the state a name
@@ -1618,12 +1626,12 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 		// against a receiver no test file declares.
 		name := gc.StateFieldName(method)
 		if len(args) >= 1 && (args[0] == gc.RecvName() || gc.rawFieldAccess(n.Args[0].Value)) {
-			return args[0] + "." + name + "(" + strings.Join(args[1:], ", ") + ")"
+			return gc.liveRecv(n, args[0]) + "." + name + "(" + strings.Join(args[1:], ", ") + ")"
 		}
 		// Inside a component instance record, a method the component does
 		// not declare is the Model's: a write there updating the page calls
 		// the root's functions through what holds the record.
-		return gc.recvFor(n.Func.In(pkg)) + "." + name + "(" + strings.Join(args, ", ") + ")"
+		return gc.liveRecv(n, gc.recvFor(n.Func.In(pkg))) + "." + name + "(" + strings.Join(args, ", ") + ")"
 	}
 
 	// In a test body the component instance is a local — `c := newTestComponent()`
@@ -1638,7 +1646,11 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// where args[0] is the first explicit arg rather than a receiver.
 	if resolved {
 		goName := ExportName(receiverName) + ExportName(method)
-		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
+		args = gc.withModelArg(n.Func.In(pkg), args)
+		for i := range args {
+			args[i] = gc.liveRecv(n, args[i])
+		}
+		return goName + "(" + strings.Join(args, ", ") + ")"
 	}
 
 	codegen.RequireIntrinsicFallback(pkg, langGo, n)
@@ -2800,6 +2812,15 @@ func (gc *GoIRContext) StateFieldName(name string) string {
 		return ExportName(name)
 	}
 	return name
+}
+
+// liveRecv is recv, or the live Model's name where recv is the snapshot's and
+// n calls a function that posts what it does to the Model it is called on.
+func (gc *GoIRContext) liveRecv(n *ir.Call, recv string) string {
+	if name := strings.TrimPrefix(recv, "&"); gc.LiveModel != "" && name == codegen.ModelReceiver && n.Func.In(gc.Ctx.Pkg).OffLoop {
+		return strings.TrimSuffix(recv, name) + gc.LiveModel
+	}
+	return recv
 }
 
 func (gc *GoIRContext) RecvName() string {

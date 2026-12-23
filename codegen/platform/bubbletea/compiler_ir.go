@@ -938,11 +938,22 @@ func emitIRTypeMethod(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
 	if !codegen.HasBody(fn) {
 		return
 	}
+	defer withoutModel(gc, fn)()
 	for _, line := range gc.EmitTypeMethodDef(fn) {
 		b.WriteString(line)
 		b.WriteByte('\n')
 	}
 	b.WriteByte('\n')
+}
+
+// withoutModel makes a goroutine fn starts take no snapshot where fn has no
+// Model in scope to take one of, until what it returns is called.
+func withoutModel(gc *golang.GoIRContext, fn *ir.Func) func() {
+	held := gc.OffLoop
+	if !gc.Ctx.ModelParamFuncs[fn] {
+		gc.OffLoop = nil
+	}
+	return func() { gc.OffLoop = held }
 }
 
 // emitIRFreeFunc emits a top-level func under its exported name, which is what
@@ -953,6 +964,7 @@ func emitIRFreeFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
 	}
 	fnCopy := *fn
 	fnCopy.Name = gc.FreeFuncName(fn.Name)
+	defer withoutModel(gc, fn)()
 	for _, line := range gc.EmitFuncDef(&fnCopy) {
 		b.WriteString(line)
 		b.WriteByte('\n')

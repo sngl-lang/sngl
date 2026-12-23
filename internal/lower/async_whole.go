@@ -1,14 +1,9 @@
 package lower
 
 import (
-	"maps"
-	"slices"
-
-	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
 
-// shows is whether a body writes a node.
 type stateUse struct {
 	reads, writes map[*ir.Var]bool
 	shows         bool
@@ -177,14 +172,10 @@ func (st *offloadState) namesOf(root any, f func(*ir.Ident, *ir.Func)) {
 	})
 }
 
-func (st *offloadState) postOffLoop(entries []*ir.Func) error {
-	var failed error
+func (st *offloadState) runOffLoop(entries []*ir.Func) {
 	name := func(id *ir.Ident, fn *ir.Func) {
-		if failed != nil || !st.useOf(fn.Block).mutates() && !returnsNothing(fn) {
-			return
-		}
-		var cp *ir.Func
-		if cp, failed = st.offCopy(fn); failed == nil {
+		if st.needsOff(fn) {
+			cp := st.offCopy(fn)
 			id.Name, id.Sym = cp.Name, ir.SymRef(cp)
 		}
 	}
@@ -203,186 +194,44 @@ func (st *offloadState) postOffLoop(entries []*ir.Func) error {
 		}
 		st.namesOf(o.Stmts(), name)
 	}
-	if failed != nil {
-		return failed
-	}
 	for _, fn := range st.offLoop {
-		if err := st.postWrites(fn); err != nil {
-			return err
-		}
+		st.runWhole(fn.Block)
+		st.runOnLoop(fn)
 	}
-	return nil
 }
 
-func (st *offloadState) offCopy(fn *ir.Func) (*ir.Func, error) {
+func (st *offloadState) offCopy(fn *ir.Func) *ir.Func {
 	if cp := st.offs[fn]; cp != nil {
-		return cp, nil
+		return cp
 	}
-	cp := st.copyOf(fn, "__off")
+	cp := fn
+	if !st.onlyOff[fn] {
+		cp = st.copyOf(fn, "__off")
+	}
+	cp.OffLoop = true
 	st.offs[fn], st.offs[cp] = cp, cp
-	return cp, st.postWrites(cp)
+	st.runWhole(cp.Block)
+	st.runOnLoop(cp)
+	return cp
 }
 
-// postWrites posts what fn, run whole on a goroutine, writes: what its caller
-// does next is posted after it.
-func (st *offloadState) postWrites(fn *ir.Func) error {
-	if err := st.unpostable(fn, map[*ir.Func]bool{}); err != nil {
-		return err
-	}
-	var failed error
-	st.callsMade(fn, func(c *ir.Call, callee *ir.Func, _ bool) {
-		if failed != nil || !st.callWaits(c) {
-			return
-		}
-		var cp *ir.Func
-		if cp, failed = st.offCopy(callee); failed == nil {
-			c.Func = ir.RefTo(cp)
-		}
-	})
-	if failed != nil {
-		return failed
-	}
-	w := &offLoopWrites{pkg: st.pkg, n: st.posts, writes: func(s ir.Stmt) bool { return !st.stmtWaits(s) && st.writesItself(s) }}
-	fn.Block = w.block(fn.Block)
-	st.posts = w.n
-	return nil
-}
-
-// A post is still to come when fn reads what it wrote, or wants what a function
-// answers as it writes.
-func (st *offloadState) unpostable(fn *ir.Func, seen map[*ir.Func]bool) error {
-	if seen[fn] {
-		return nil
-	}
-	seen[fn] = true
-	if at := st.readsItsWrite(fn.Block, map[*ir.Var]bool{}, map[*ir.Func]bool{fn: true}); at != nil {
-		return ir.Decline(st.platform, "%s: this reads what the function wrote before it, and a function that waits and is called through a value or from one writes on %s only once it has ended: read it first, or keep it in a local", *at, platformOrThis(st.platform))
-	}
-	var failed error
-	st.callsMade(fn, func(c *ir.Call, callee *ir.Func, stands bool) {
-		switch {
-		case failed != nil:
-		case st.callWaits(c):
-			failed = st.unpostable(callee, seen)
-		case !stands:
-			failed = ir.Decline(st.platform, "%s: %s writes the program's state for its value, in a function that waits and is called through a value or from one, which %s cannot do from there: call it before", waitingCallPos(st.pkg, &ir.CallStmt{Call: c}), callee.Name, platformOrThis(st.platform))
-		}
-	})
-	return failed
-}
-
-func (st *offloadState) callsMade(fn *ir.Func, f func(c *ir.Call, callee *ir.Func, stands bool)) {
-	stands := map[*ir.Call]bool{}
-	_ = ir.Walk(fn.Block, func(n ir.Node) error {
+// runWhole is block, run whole on a goroutine or on the stack C gives it,
+// calling the copy of each function that is waited for which runs whole too.
+func (st *offloadState) runWhole(block []ir.Stmt) {
+	_ = ir.Walk(block, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Lambda:
 			return ir.SkipDir
-		case *ir.CallStmt:
-			stands[x.Call] = true
 		case *ir.Call:
 			callee := x.Func.In(st.pkg)
-			if _, declared := st.owners[callee]; declared && st.useOf(callee.Block).mutates() {
-				f(x, callee, stands[x])
+			if _, declared := st.owners[callee]; declared && st.callWaits(x) && st.needsOff(callee) {
+				x.Func = ir.RefTo(st.offCopy(callee))
 			}
 		}
 		return nil
 	})
 }
 
-func (st *offloadState) writesItself(s ir.Stmt) bool {
-	switch n := s.(type) {
-	case *ir.CallStmt:
-		return st.useOf(n).mutates()
-	case *ir.Assign, *ir.Toggle:
-		return writesNodeProp(n) || slices.ContainsFunc(placesWritten(st.pkg, n), func(e ir.Expr) bool { return st.stateOf(e) != nil })
-	}
-	return false
-}
-
-func (st *offloadState) readsItsWrite(block []ir.Stmt, written map[*ir.Var]bool, seen map[*ir.Func]bool) *ast.Pos {
-	for i, s := range block {
-		if i > 0 && followsWrite(st.pkg, s) {
-			continue
-		}
-		if n, ok := s.(*ir.For); ok {
-			for v := range st.useOf(n).writes {
-				written[v] = true
-			}
-		}
-		for _, e := range st.evaluates(s) {
-			if st.readsAny(e, written, seen) {
-				at := waitingCallPos(st.pkg, s)
-				return &at
-			}
-		}
-		for _, b := range ir.TransparentBlocks(s) {
-			if at := st.readsItsWrite(*b, written, seen); at != nil {
-				return at
-			}
-		}
-		for v := range st.useOf(s).writes {
-			written[v] = true
-		}
-	}
-	return nil
-}
-
-func (st *offloadState) readsAny(e ir.Expr, written map[*ir.Var]bool, seen map[*ir.Func]bool) bool {
-	found := false
-	_ = ir.Walk(e, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.Lambda:
-			return ir.SkipDir
-		case *ir.Call:
-			waits := st.callWaits(x)
-			for _, fn := range st.calledBy(x) {
-				if fn == nil || seen[fn] {
-					continue
-				}
-				if waits {
-					seen[fn] = true
-					found = found || st.readsItsWrite(fn.Block, maps.Clone(written), seen) != nil
-					delete(seen, fn)
-					continue
-				}
-				for v := range st.useOf(fn.Block).reads {
-					found = found || written[v]
-				}
-			}
-		case ir.Expr:
-			found = found || written[st.stateOf(x)]
-		}
-		return nil
-	})
-	return found
-}
-
-// evaluates is what a post of s leaves on the goroutine.
-func (st *offloadState) evaluates(s ir.Stmt) []ir.Expr {
-	switch n := s.(type) {
-	case *ir.Assign:
-		return []ir.Expr{n.Value}
-	case *ir.LocalVar:
-		return []ir.Expr{n.Init}
-	case *ir.Return:
-		return []ir.Expr{n.Value}
-	case *ir.If:
-		return []ir.Expr{n.Cond}
-	case *ir.Match:
-		return n.Heads()
-	case *ir.For:
-		return []ir.Expr{n.Iter}
-	case *ir.CallStmt:
-		if !st.callWaits(n.Call) {
-			var out []ir.Expr
-			for _, a := range n.Call.Args {
-				if st.stateOf(a.Value) == nil || mutatingCallReceiver(st.pkg, n.Call) != a.Value {
-					out = append(out, a.Value)
-				}
-			}
-			return out
-		}
-		return []ir.Expr{n.Call}
-	}
-	return nil
+func (st *offloadState) needsOff(fn *ir.Func) bool {
+	return st.offs[fn] != fn && (returnsNothing(fn) || !st.workOnLoop && st.touches(fn.Block))
 }

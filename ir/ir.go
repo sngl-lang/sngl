@@ -1116,6 +1116,9 @@ type Func struct {
 	HasErrorReturn bool
 	CanError       bool // set by effect analysis; true if body raises or calls a CanError func
 	IsAsync        bool // for native imports: declared async (e.g. TS Promise<T>). For SNGL funcs: set by effect analysis when body transitively calls an IsAsync func.
+	// OffLoop is a function a goroutine runs whole, which hands the drawing
+	// thread what it does with the program's state.
+	OffLoop bool `json:",omitempty"`
 	// NativeMethod is the `method` flag on a native mark: the identifier is
 	// invoked *on* its first argument rather than passed it. A host API is one
 	// shape or the other and the name cannot say which -- cairo takes the
@@ -1928,12 +1931,12 @@ func (c *Component) InsertsOf(slot *SlotDecl) SlotInserts {
 	return slot.Inserts
 }
 
-// RecordID is the field a data family's record carries when the family
-// declares content: which of the records written at the call site it is, so
-// the container's content slot can show what that one was written with.
 // EntryPrefix begins the name of the local a map entry is written through.
 const EntryPrefix = "__entry"
 
+// RecordID is the field a data family's record carries when the family
+// declares content: which of the records written at the call site it is, so
+// the container's content slot can show what that one was written with.
 const RecordID = "__id"
 
 // ContentSlotName is the hidden slot a container taking fam's records is given

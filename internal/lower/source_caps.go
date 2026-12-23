@@ -43,6 +43,7 @@ var capabilityField = map[string]func(*Features) *bool{
 	"asyncPost":         func(f *Features) *bool { return &f.AsyncPost },
 	"copyInstances":     func(f *Features) *bool { return &f.CopyInstances },
 	"asyncSpawn":        func(f *Features) *bool { return &f.AsyncSpawn },
+	"workOnLoop":        func(f *Features) *bool { return &f.WorkOnLoop },
 	"effects":           func(f *Features) *bool { return &f.Effects },
 	"navigation":        func(f *Features) *bool { return &f.Navigation },
 	"genericFuncs":      func(f *Features) *bool { return &f.GenericFuncs },

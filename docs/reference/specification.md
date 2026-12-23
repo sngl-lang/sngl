@@ -1576,15 +1576,8 @@ until the answer arrives, while the program goes on drawing and handling other
 events, and then runs from the call on. What it calls after a wait, in a
 branch or in a function it calls included, runs on the thread that draws. A
 function that waits has ended when its caller goes on, whether it is called by
-its name, for its value or through a function value.
-
-A target whose language cannot suspend a function refuses to build a program in
-which:
-
-- a loop waits;
-- a function that waits is called through a function value, or by a function so
-  called, and reads state that it wrote earlier in the same call;
-- a function that waits, writes state and answers a value may also raise.
+its name, for its value or through a function value, and what it wrote before a
+wait is what it, and everything else, reads after it.
 
 ## Expressions
 

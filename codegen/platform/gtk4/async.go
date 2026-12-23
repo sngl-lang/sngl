@@ -2,6 +2,7 @@ package gtk4
 
 import (
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
 )
@@ -16,6 +17,7 @@ func init() {
 		}
 		return "snglPost(" + tr(args[0]) + ")", nil
 	})
+	golang.RegisterRun(platformName, "snglPost")
 	codegen.RegisterShimConfirm(platformName)
 }
 
