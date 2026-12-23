@@ -106,10 +106,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	caught         string
-	n              int
-	visible__inst0 bool
-	__focusID      int
+	caught    string
+	n         int
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -120,7 +120,7 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.caught = "none"
 	m.n = 0
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -131,55 +131,10 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Check(s string) {
+func check(s string) {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "empty", Kind: "validation"})
 	}
-}
-
-func (m Model) Caught() string {
-	return m.caught
-}
-
-func (m Model) SetCaught(v string) Model {
-	m.caught = v
-	return m
-}
-
-type setCaughtMsg struct{ value string }
-
-func SetCaughtCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCaughtMsg{value: v} }
-}
-
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -191,12 +146,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCaughtMsg:
-		m = m.SetCaught(msg.value)
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -209,10 +158,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -235,7 +184,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 					m.n = m.n + 1
 				}()
-				Check("")
+				check("")
 				m.n = 2
 			}()
 		}
@@ -258,7 +207,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		content_0Focused := m.__focusID == 0
@@ -310,14 +259,14 @@ type ErrorEvent struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	caught         string
-	n              int
-	visible__inst0 bool
+	caught  string
+	n       int
+	visible bool
 
 	home    *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__n2    *fynelayout.Button
-	__n0    *widget.Label
+	vbox1   *fyne.Container
+	button1 *fynelayout.Button
+	text1   *widget.Label
 	__built bool
 }
 
@@ -326,11 +275,11 @@ func New() *Model {
 	m := &Model{}
 	m.caught = "none"
 	m.n = 0
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func Check(s string) {
+func check(s string) {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "empty", Kind: "validation"})
 	}
@@ -340,11 +289,11 @@ func (m *Model) home_closed_handler() {
 }
 
 func (m *Model) home_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.visible = __visible
+	m.home.SetVisible(m.visible)
 }
 
-func (m *Model) __n2_click_handler() {
+func (m *Model) button1_click_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -358,13 +307,13 @@ func (m *Model) __n2_click_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.caught = "window: " + __held_e.Message
-			m.__n0.SetText(m.caught)
+			m.text1.SetText(m.caught)
 			if m.n > 3 {
 				return
 			}
 			m.n = m.n + 1
 		}()
-		Check("")
+		check("")
 		m.n = 2
 	}()
 }
@@ -385,30 +334,6 @@ func (m *Model) homeVisible(visible bool) {
 	}
 }
 
-func (m *Model) Caught() string {
-	return m.caught
-}
-
-func (m *Model) SetCaught(v string) {
-	m.caught = v
-}
-
-func (m *Model) N() int {
-	return m.n
-}
-
-func (m *Model) SetN(v int) {
-	m.n = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
@@ -417,18 +342,18 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__built = true
 	m.home = fynelayout.NewToplevel()
 	m.home.SetTitle("raise")
-	m.home.SetVisible(m.visible__inst0)
+	m.home.SetVisible(m.visible)
 	m.home.OnClosed = m.home_closed_handler
 	m.home.OnVisible = m.home_visible_handler
-	m.__n1 = fynelayout.NewVBox()
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("go")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n1.Add(m.__n2)
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.caught)
-	m.__n1.Add(m.__n0)
-	m.home.Add(m.__n1)
+	m.vbox1 = fynelayout.NewVBox()
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("go")
+	m.button1.OnTapped = m.button1_click_handler
+	m.vbox1.Add(m.button1)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.caught)
+	m.vbox1.Add(m.text1)
+	m.home.Add(m.vbox1)
 	fynelayout.AppAttach(m.home)
 	return m.home.Container
 }
@@ -460,21 +385,21 @@ type ErrorEvent struct {
 	Kind    string
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 type _NamedKey struct {
@@ -633,22 +558,22 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	caught         string
-	n              int
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	home           cgo.Widget
-	__n1           cgo.Widget
-	__n2           cgo.Widget
-	__n0           cgo.Widget
+	caught    string
+	n         int
+	visible   bool
+	_attached []cgo.Widget
+	_heard    _HeardState
+	_holding  bool
+	_started  bool
+	home      cgo.Widget
+	vbox1     cgo.Widget
+	button1   cgo.Widget
+	text1     cgo.Widget
 }
 
 var m = &snglState{}
 
-func Check(s string) {
+func check(s string) {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "empty", Kind: "validation"})
 	}
@@ -943,9 +868,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -2397,9 +2322,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -2615,11 +2540,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -2918,9 +2843,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -2944,9 +2869,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -2977,9 +2902,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -3055,9 +2980,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -3104,9 +3029,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -3229,12 +3154,12 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func Home_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+func home_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.home, m.visible)
 }
 
-func __n2_clicked_handler() {
+func button1_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3248,13 +3173,13 @@ func __n2_clicked_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.caught = "window: " + __held_e.Message
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught)
 			if m.n > 3 {
 				return
 			}
 			m.n = m.n + 1
 		}()
-		Check("")
+		check("")
 		m.n = 2
 	}()
 }
@@ -3263,7 +3188,7 @@ func snglInit() {
 	m = &snglState{}
 	m.caught = "none"
 	m.n = 0
-	m.visible__inst0 = true
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -3274,22 +3199,22 @@ func snglInit() {
 func snglBuild() {
 	m.home = _rtToplevelNew()
 	_rtToplevelSetTitle(m.home, "raise")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n1, Look{Spaced: true, Spacing: 6})
-	m.__n2 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.__n2)), "go")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.__n2)), cgo.CGboolean(1))
-	_applyLook(m.__n2, Look{})
-	_rtSignalConnect(m.__n2, "clicked", __n2_clicked_handler)
-	_rtBoxAppend(m.__n1, m.__n2)
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught)
-	_applyLook(m.__n0, Look{})
-	_rtBoxAppend(m.__n1, m.__n0)
-	_rtBoxAppend(m.home, m.__n1)
+	_rtToplevelSetVisible(m.home, m.visible)
+	_rtToplevelOnVisible(m.home, home_visible_handler)
+	m.vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox1)), cgo.CGtkOrientation(1))
+	_applyLook(m.vbox1, Look{Spaced: true, Spacing: 6})
+	m.button1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button1)), "go")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.button1)), cgo.CGboolean(1))
+	_applyLook(m.button1, Look{})
+	_rtSignalConnect(m.button1, "clicked", button1_clicked_handler)
+	_rtBoxAppend(m.vbox1, m.button1)
+	m.text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught)
+	_applyLook(m.text1, Look{})
+	_rtBoxAppend(m.vbox1, m.text1)
+	_rtBoxAppend(m.home, m.vbox1)
 	_appAttach(m.home)
 }
 
@@ -3373,7 +3298,7 @@ func Handler() http.Handler {
 
 func handleHome(__w http.ResponseWriter, _ *http.Request) {
 	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	__w.Write([]byte("<!-- Code generated by sngl (html) from app.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>raise</title>\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<div style=\"display:flex;flex-direction:column\">\n  <button id=\"$1\">\n    <span>go</span>\n  </button>\n  <span id=\"__n0\" data-sngl-id=\"__n0\">\n  </span>\n</div>\n\n<script>\n(() => {\n  // sngl-entry.js\n  var state = { caught: \"none\", n: 0, visible__inst0: true };\n  function check(s) {\n    if (s.length === 0) {\n      throw Object.assign(new Error(\"empty\"), { kind: \"validation\" });\n    }\n  }\n  var $1 = document.getElementById(\"$1\");\n  var __n0 = document.querySelector('[data-sngl-id=\"__n0\"]');\n  $1.addEventListener(\"click\", function() {\n    try {\n      check(\"\");\n      state.n = 2;\n    } catch (__e) {\n      if (__e?.kind === void 0) throw __e;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      (() => {\n        let __held_error0 = e;\n        let __held_e = __held_error0;\n        state.caught = \"window: \" + __held_e.message;\n        __n0.textContent = state.caught;\n        if (state.n > 3) {\n          return;\n        }\n        state.n = state.n + 1;\n      })();\n    }\n  });\n  function __sngl_init() {\n    __n0.textContent = state.caught;\n  }\n  __sngl_init();\n})();\n</script>\n</body></html>\n"))
+	__w.Write([]byte("<!-- Code generated by sngl (html) from app.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>raise</title>\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<div style=\"display:flex;flex-direction:column\">\n  <button id=\"$1\">\n    <span>go</span>\n  </button>\n  <span data-sngl-id=\"text1\">\n  </span>\n</div>\n\n<script>\n(() => {\n  // sngl-entry.js\n  var state = { caught: \"none\", n: 0, visible: true };\n  function check(s) {\n    if (s.length === 0) {\n      throw Object.assign(new Error(\"empty\"), { kind: \"validation\" });\n    }\n  }\n  var $1 = document.getElementById(\"$1\");\n  var text1 = document.querySelector('[data-sngl-id=\"text1\"]');\n  $1.addEventListener(\"click\", function() {\n    try {\n      check(\"\");\n      state.n = 2;\n    } catch (__e) {\n      if (__e?.kind === void 0) throw __e;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      (() => {\n        let __held_error0 = e;\n        let __held_e = __held_error0;\n        state.caught = \"window: \" + __held_e.message;\n        text1.textContent = state.caught;\n        if (state.n > 3) {\n          return;\n        }\n        state.n = state.n + 1;\n      })();\n    }\n  });\n  function __sngl_init() {\n    text1.textContent = state.caught;\n  }\n  __sngl_init();\n})();\n</script>\n</body></html>\n"))
 }
 
 func main() {
@@ -3423,19 +3348,19 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
+internal class MainScreenState {
     var caught by mutableStateOf("none")
     var n by mutableStateOf(0)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3455,8 +3380,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -3467,7 +3392,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -3481,19 +3406,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -3679,21 +3604,21 @@ body { font-family: system-ui, sans-serif; }
   <button id="$1">
     <span>go</span>
   </button>
-  <span id="__n0" data-sngl-id="__n0">
+  <span data-sngl-id="text1">
   </span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { caught: "none", n: 0, visible__inst0: true };
+  var state = { caught: "none", n: 0, visible: true };
   function check(s) {
     if (s.length === 0) {
       throw Object.assign(new Error("empty"), { kind: "validation" });
     }
   }
   var $1 = document.getElementById("$1");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
     try {
       check("");
@@ -3706,7 +3631,7 @@ body { font-family: system-ui, sans-serif; }
         let __held_error0 = e;
         let __held_e = __held_error0;
         state.caught = "window: " + __held_e.message;
-        __n0.textContent = state.caught;
+        text1.textContent = state.caught;
         if (state.n > 3) {
           return;
         }
@@ -3715,21 +3640,21 @@ body { font-family: system-ui, sans-serif; }
     }
   });
   function __sngl_init() {
-    __n0.textContent = state.caught;
+    text1.textContent = state.caught;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:67b5a23f01b7048c83fdab02957b570a
+pass sha256:dcefedd883229d75a9e381e345caefaa
 -- run/go/fyne --
-pass sha256:46d6f9a02427f55b7371bee12f3d9bfe
+pass sha256:ef0ada0ba56af6376165351d45a0ae69
 -- run/go/gtk4 --
-pass sha256:8b8309b61e30ed5d6cf3ab1e251b6ead
+pass sha256:b6ebde52a09445bc0952fd4ae5751803
 -- run/go/html --
-pass sha256:23460d248f7cbede9442d8cce9306ec8
+pass sha256:62664c32765f5f4bd0a94a98aeb724c1
 -- run/kotlin/android --
-pass sha256:69373a761c2f40e1e92e3c42db5a472e
+pass sha256:e2d0f56964e060a75855ef5f8ba32109
 -- run/none/html --
-pass sha256:5ced7ffb4517ec4f23fb187b6a0b9362
+pass sha256:6bf49aca7140c342f6c936f3f1e90d94

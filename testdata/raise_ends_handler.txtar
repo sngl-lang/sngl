@@ -193,7 +193,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 
 func (m *Model) check() {
 	m.wrote = m.wrote + 1
-	Stop("from check")
+	stopFunc("from check")
 	m.wrote = m.wrote + 100
 }
 
@@ -202,7 +202,7 @@ func (m *Model) submit() {
 	m.back = m.back + 1
 }
 
-func Stop(why string) {
+func stopFunc(why string) {
 	panic(ErrorEvent{Message: why, Kind: "stop"})
 }
 
@@ -222,126 +222,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) Caught() int {
-	return m.caught
-}
-
-func (m Model) SetCaught(v int) Model {
-	m.caught = v
-	return m
-}
-
-type setCaughtMsg struct{ value int }
-
-func SetCaughtCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCaughtMsg{value: v} }
-}
-
-func (m Model) Before() int {
-	return m.before
-}
-
-func (m Model) SetBefore(v int) Model {
-	m.before = v
-	return m
-}
-
-type setBeforeMsg struct{ value int }
-
-func SetBeforeCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setBeforeMsg{value: v} }
-}
-
-func (m Model) After() int {
-	return m.after
-}
-
-func (m Model) SetAfter(v int) Model {
-	m.after = v
-	return m
-}
-
-type setAfterMsg struct{ value int }
-
-func SetAfterCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setAfterMsg{value: v} }
-}
-
-func (m Model) CallCaught() string {
-	return m.callCaught
-}
-
-func (m Model) SetCallCaught(v string) Model {
-	m.callCaught = v
-	return m
-}
-
-type setCallCaughtMsg struct{ value string }
-
-func SetCallCaughtCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCallCaughtMsg{value: v} }
-}
-
-func (m Model) CallBefore() int {
-	return m.callBefore
-}
-
-func (m Model) SetCallBefore(v int) Model {
-	m.callBefore = v
-	return m
-}
-
-type setCallBeforeMsg struct{ value int }
-
-func SetCallBeforeCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCallBeforeMsg{value: v} }
-}
-
-func (m Model) Wrote() int {
-	return m.wrote
-}
-
-func (m Model) SetWrote(v int) Model {
-	m.wrote = v
-	return m
-}
-
-type setWroteMsg struct{ value int }
-
-func SetWroteCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setWroteMsg{value: v} }
-}
-
-func (m Model) Back() int {
-	return m.back
-}
-
-func (m Model) SetBack(v int) Model {
-	m.back = v
-	return m
-}
-
-type setBackMsg struct{ value int }
-
-func SetBackCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setBackMsg{value: v} }
-}
-
-func (m Model) CallAfter() int {
-	return m.callAfter
-}
-
-func (m Model) SetCallAfter(v int) Model {
-	m.callAfter = v
-	return m
-}
-
-type setCallAfterMsg struct{ value int }
-
-func SetCallAfterCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCallAfterMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -351,22 +231,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCaughtMsg:
-		m = m.SetCaught(msg.value)
-	case setBeforeMsg:
-		m = m.SetBefore(msg.value)
-	case setAfterMsg:
-		m = m.SetAfter(msg.value)
-	case setCallCaughtMsg:
-		m = m.SetCallCaught(msg.value)
-	case setCallBeforeMsg:
-		m = m.SetCallBefore(msg.value)
-	case setWroteMsg:
-		m = m.SetWrote(msg.value)
-	case setBackMsg:
-		m = m.SetBack(msg.value)
-	case setCallAfterMsg:
-		m = m.SetCallAfter(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -605,7 +469,7 @@ func (m *Model) __init(preset map[string]bool) {
 
 func (m *Model) check() {
 	m.wrote = m.wrote + 1
-	Stop("from check")
+	stopFunc("from check")
 	m.wrote = m.wrote + 100
 }
 
@@ -614,7 +478,7 @@ func (m *Model) submit() {
 	m.back = m.back + 1
 }
 
-func Stop(why string) {
+func stopFunc(why string) {
 	panic(ErrorEvent{Message: why, Kind: "stop"})
 }
 
@@ -669,70 +533,6 @@ func (m *Model) calledClick() {
 	if m.called.OnTapped != nil {
 		m.called.OnTapped()
 	}
-}
-
-func (m *Model) Caught() int {
-	return m.caught
-}
-
-func (m *Model) SetCaught(v int) {
-	m.caught = v
-}
-
-func (m *Model) Before() int {
-	return m.before
-}
-
-func (m *Model) SetBefore(v int) {
-	m.before = v
-}
-
-func (m *Model) After() int {
-	return m.after
-}
-
-func (m *Model) SetAfter(v int) {
-	m.after = v
-}
-
-func (m *Model) CallCaught() string {
-	return m.callCaught
-}
-
-func (m *Model) SetCallCaught(v string) {
-	m.callCaught = v
-}
-
-func (m *Model) CallBefore() int {
-	return m.callBefore
-}
-
-func (m *Model) SetCallBefore(v int) {
-	m.callBefore = v
-}
-
-func (m *Model) Wrote() int {
-	return m.wrote
-}
-
-func (m *Model) SetWrote(v int) {
-	m.wrote = v
-}
-
-func (m *Model) Back() int {
-	return m.back
-}
-
-func (m *Model) SetBack(v int) {
-	m.back = v
-}
-
-func (m *Model) CallAfter() int {
-	return m.callAfter
-}
-
-func (m *Model) SetCallAfter(v int) {
-	m.callAfter = v
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
@@ -825,21 +625,21 @@ type ErrorEvent struct {
 type Test struct {
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 type _NamedKey struct {
@@ -994,18 +794,18 @@ type snglState struct {
 
 var m = &snglState{}
 
-func Check() {
+func check() {
 	m.wrote = m.wrote + 1
-	Stop("from check")
+	stopFunc("from check")
 	m.wrote = m.wrote + 100
 }
 
-func Submit() {
-	Check()
+func submit() {
+	check()
 	m.back = m.back + 1
 }
 
-func Stop(why string) {
+func stopFunc(why string) {
 	panic(ErrorEvent{Message: why, Kind: "stop"})
 }
 
@@ -1219,9 +1019,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -2332,9 +2132,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -2550,11 +2350,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -2849,9 +2649,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -2875,9 +2675,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -2908,9 +2708,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -2986,9 +2786,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -3035,9 +2835,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -3187,7 +2987,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func Direct_clicked_handler() {
+func direct_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3207,7 +3007,7 @@ func Direct_clicked_handler() {
 	}()
 }
 
-func Called_clicked_handler() {
+func called_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3221,7 +3021,7 @@ func Called_clicked_handler() {
 			m.callCaught = e.Message
 		}()
 		m.callBefore = m.callBefore + 1
-		Submit()
+		submit()
 		m.callAfter = m.callAfter + 1
 	}()
 }
@@ -3248,12 +3048,12 @@ func snglBuild() {
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.direct)), "Direct")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.direct)), cgo.CGboolean(1))
 	_applyLook(m.direct, Look{})
-	_rtSignalConnect(m.direct, "clicked", Direct_clicked_handler)
+	_rtSignalConnect(m.direct, "clicked", direct_clicked_handler)
 	m.called = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.called)), "Called")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.called)), cgo.CGboolean(1))
 	_applyLook(m.called, Look{})
-	_rtSignalConnect(m.called, "clicked", Called_clicked_handler)
+	_rtSignalConnect(m.called, "clicked", called_clicked_handler)
 }
 
 func snglTeardown() {
@@ -3386,7 +3186,7 @@ class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var caught by mutableStateOf(__snglPre(__pre, "caught") { 0 })
     var before by mutableStateOf(__snglPre(__pre, "before") { 0 })
     var after by mutableStateOf(__snglPre(__pre, "after") { 0 })
@@ -3406,7 +3206,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3424,7 +3224,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
             try {
@@ -3622,14 +3422,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b039c65d37aa22fe49183351eb513521
+pass sha256:1b9c27e6172012be5d581b7d3af79266
 -- run/go/fyne --
-pass sha256:572a71f651623449cacae808925a312c
+pass sha256:3b291ddcb385dfa2139377c4c8cb8422
 -- run/go/gtk4 --
-pass sha256:e3637a42257cc05adb25f03dad96b80d
+pass sha256:21497e2df7a2b3de1504ce1209564bad
 -- run/go/html --
 pass sha256:6e28f2ab2a34c5e4d9193e054daddf0c
 -- run/kotlin/android --
-pass sha256:dfd38312693b154ca843ee003c03aca7
+pass sha256:5a7aa938d37f9ec4f0157aa5261c98e4
 -- run/none/html --
 pass sha256:34045d0b74e4a2a62065248dbab29ae2

@@ -157,7 +157,8 @@ func emitSessionStore(b *bytes.Buffer, gc *GoIRContext) {
 // emitState writes the per-route State struct (one exported field per StateVar)
 // plus a session loader that returns the request's *snglSession (whose mutex the
 // caller locks) and a *State view onto its stored value.
-func emitState(pkg *ir.Package, b *bytes.Buffer, r codegen.HTTPRoute) {
+func emitState(b *bytes.Buffer, r codegen.HTTPRoute, gc *GoIRContext, loc routeLocals) {
+	pkg := gc.Ctx.Pkg
 	stateType := routeStateType(r)
 	fmt.Fprintf(b, "// %s is the per-session server state for route %q.\n", stateType, r.Path)
 	fmt.Fprintf(b, "type %s struct {\n", stateType)
@@ -166,6 +167,8 @@ func emitState(pkg *ir.Package, b *bytes.Buffer, r codegen.HTTPRoute) {
 	}
 	fmt.Fprintln(b, `}`)
 	fmt.Fprintln(b)
+
+	fresh := emitInitialState(b, r, gc, loc)
 
 	// Loader keyed on the route's State type. Distinct routes use distinct
 	// store keys (handler name) so their states don't collide. Returns the
@@ -178,12 +181,45 @@ func emitState(pkg *ir.Package, b *bytes.Buffer, r codegen.HTTPRoute) {
 	fmt.Fprintln(b, "\tsess.mu.Lock()")
 	fmt.Fprintf(b, "\ts, ok := sess.state.(*%s)\n", stateType)
 	fmt.Fprintln(b, "\tif !ok {")
-	fmt.Fprintf(b, "\t\ts = &%s{}\n", stateType)
+	fmt.Fprintf(b, "\t\ts = %s\n", fresh)
 	fmt.Fprintln(b, "\t\tsess.state = s")
 	fmt.Fprintln(b, "\t}")
 	fmt.Fprintln(b, "\treturn sess, s")
 	fmt.Fprintln(b, `}`)
 	fmt.Fprintln(b)
+}
+
+// emitInitialState writes the function a new session's state comes from, which
+// sets each var to its initializer in declaration order, and returns the
+// expression for one. A session outlives the request that opened it, so an
+// initializer's context is not the request's.
+func emitInitialState(b *bytes.Buffer, r codegen.HTTPRoute, gc *GoIRContext, loc routeLocals) string {
+	stateType := routeStateType(r)
+	pkg := gc.Ctx.Pkg
+	init := *gc
+	init.Ctx = gc.Ctx.Clone()
+	init.Ctx.ContextVar = "context.Background()"
+	gc.RequireImport("context")
+	var sets []string
+	for _, sv := range r.StateVars {
+		if sv.Init == nil {
+			continue
+		}
+		value := LowerBindInit(pkg, sv.Type, sv.Init, &init)
+		if value != ZeroValueGo(IRTypeToGo(pkg, sv.Type)) {
+			sets = append(sets, loc.state+"."+ExportName(sv.Name)+" = "+value)
+		}
+	}
+	if len(sets) == 0 {
+		return "&" + stateType + "{}"
+	}
+	name := "new" + ExportName(stateType)
+	fmt.Fprintf(b, "func %s() *%s {\n\t%s := &%s{}\n", name, stateType, loc.state, stateType)
+	for _, set := range sets {
+		fmt.Fprintf(b, "\t%s\n", set)
+	}
+	fmt.Fprintf(b, "\treturn %s\n}\n\n", loc.state)
+	return name + "()"
 }
 
 // emitRenderRoute writes `func renderXState(s *XState) string` that concatenates

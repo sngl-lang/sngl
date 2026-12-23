@@ -408,171 +408,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) Plain() string {
-	return m.plain
-}
-
-func (m Model) SetPlain(v string) Model {
-	m.plain = v
-	return m
-}
-
-type setPlainMsg struct{ value string }
-
-func SetPlainCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setPlainMsg{value: v} }
-}
-
-func (m Model) Under() string {
-	return m.under
-}
-
-func (m Model) SetUnder(v string) Model {
-	m.under = v
-	return m
-}
-
-type setUnderMsg struct{ value string }
-
-func SetUnderCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setUnderMsg{value: v} }
-}
-
-func (m Model) Inner() string {
-	return m.inner
-}
-
-func (m Model) SetInner(v string) Model {
-	m.inner = v
-	return m
-}
-
-type setInnerMsg struct{ value string }
-
-func SetInnerCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setInnerMsg{value: v} }
-}
-
-func (m Model) Chained() string {
-	return m.chained
-}
-
-func (m Model) SetChained(v string) Model {
-	m.chained = v
-	return m
-}
-
-type setChainedMsg struct{ value string }
-
-func SetChainedCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setChainedMsg{value: v} }
-}
-
-func (m Model) Recursed() string {
-	return m.recursed
-}
-
-func (m Model) SetRecursed(v string) Model {
-	m.recursed = v
-	return m
-}
-
-type setRecursedMsg struct{ value string }
-
-func SetRecursedCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setRecursedMsg{value: v} }
-}
-
-func (m Model) Method() string {
-	return m.method
-}
-
-func (m Model) SetMethod(v string) Model {
-	m.method = v
-	return m
-}
-
-type setMethodMsg struct{ value string }
-
-func SetMethodCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setMethodMsg{value: v} }
-}
-
-func (m Model) Lambda() string {
-	return m.lambda
-}
-
-func (m Model) SetLambda(v string) Model {
-	m.lambda = v
-	return m
-}
-
-type setLambdaMsg struct{ value string }
-
-func SetLambdaCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setLambdaMsg{value: v} }
-}
-
-func (m Model) Mapped() string {
-	return m.mapped
-}
-
-func (m Model) SetMapped(v string) Model {
-	m.mapped = v
-	return m
-}
-
-type setMappedMsg struct{ value string }
-
-func SetMappedCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setMappedMsg{value: v} }
-}
-
-func (m Model) Taken() string {
-	return m.taken
-}
-
-func (m Model) SetTaken(v string) Model {
-	m.taken = v
-	return m
-}
-
-type setTakenMsg struct{ value string }
-
-func SetTakenCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setTakenMsg{value: v} }
-}
-
-func (m Model) Clicked() string {
-	return m.clicked
-}
-
-func (m Model) SetClicked(v string) Model {
-	m.clicked = v
-	return m
-}
-
-type setClickedMsg struct{ value string }
-
-func SetClickedCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setClickedMsg{value: v} }
-}
-
-func (m Model) Provided() string {
-	return m.provided
-}
-
-func (m Model) SetProvided(v string) Model {
-	m.provided = v
-	return m
-}
-
-type setProvidedMsg struct{ value string }
-
-func SetProvidedCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setProvidedMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -582,28 +417,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setPlainMsg:
-		m = m.SetPlain(msg.value)
-	case setUnderMsg:
-		m = m.SetUnder(msg.value)
-	case setInnerMsg:
-		m = m.SetInner(msg.value)
-	case setChainedMsg:
-		m = m.SetChained(msg.value)
-	case setRecursedMsg:
-		m = m.SetRecursed(msg.value)
-	case setMethodMsg:
-		m = m.SetMethod(msg.value)
-	case setLambdaMsg:
-		m = m.SetLambda(msg.value)
-	case setMappedMsg:
-		m = m.SetMapped(msg.value)
-	case setTakenMsg:
-		m = m.SetTaken(msg.value)
-	case setClickedMsg:
-		m = m.SetClicked(msg.value)
-	case setProvidedMsg:
-		m = m.SetProvided(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -817,12 +630,12 @@ type Model struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 
-	__n2 *widget.Label
-	__n3 *widget.Label
-	tap  *fynelayout.Button
-	wrap *fynelayout.Button
-	__n0 *widget.Label
-	__n1 *widget.Label
+	text3 *widget.Label
+	text4 *widget.Label
+	tap   *fynelayout.Button
+	wrap  *fynelayout.Button
+	text1 *widget.Label
+	text2 *widget.Label
 }
 
 // New creates a Model with default values.
@@ -1008,12 +821,12 @@ func (m *Model) __effects0_settle() {
 
 func (m *Model) tap_click_handler() {
 	m.clicked = "d5"
-	m.__n1.SetText(m.clicked + " " + m.provided)
+	m.text2.SetText(m.clicked + " " + m.provided)
 }
 
 func (m *Model) wrap_click_handler() {
 	m.provided = "d7"
-	m.__n1.SetText(m.clicked + " " + m.provided)
+	m.text2.SetText(m.clicked + " " + m.provided)
 }
 
 // tapClick invokes the OnTapped callback on the #tap widget; for tests.
@@ -1030,118 +843,30 @@ func (m *Model) wrapClick() {
 	}
 }
 
-func (m *Model) Plain() string {
-	return m.plain
-}
-
-func (m *Model) SetPlain(v string) {
-	m.plain = v
-}
-
-func (m *Model) Under() string {
-	return m.under
-}
-
-func (m *Model) SetUnder(v string) {
-	m.under = v
-}
-
-func (m *Model) Inner() string {
-	return m.inner
-}
-
-func (m *Model) SetInner(v string) {
-	m.inner = v
-}
-
-func (m *Model) Chained() string {
-	return m.chained
-}
-
-func (m *Model) SetChained(v string) {
-	m.chained = v
-}
-
-func (m *Model) Recursed() string {
-	return m.recursed
-}
-
-func (m *Model) SetRecursed(v string) {
-	m.recursed = v
-}
-
-func (m *Model) Method() string {
-	return m.method
-}
-
-func (m *Model) SetMethod(v string) {
-	m.method = v
-}
-
-func (m *Model) Lambda() string {
-	return m.lambda
-}
-
-func (m *Model) SetLambda(v string) {
-	m.lambda = v
-}
-
-func (m *Model) Mapped() string {
-	return m.mapped
-}
-
-func (m *Model) SetMapped(v string) {
-	m.mapped = v
-}
-
-func (m *Model) Taken() string {
-	return m.taken
-}
-
-func (m *Model) SetTaken(v string) {
-	m.taken = v
-}
-
-func (m *Model) Clicked() string {
-	return m.clicked
-}
-
-func (m *Model) SetClicked(v string) {
-	m.clicked = v
-}
-
-func (m *Model) Provided() string {
-	return m.provided
-}
-
-func (m *Model) SetProvided(v string) {
-	m.provided = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n2 = widget.NewLabel("")
-	m.__n2.SetText("d9")
-	m.__n3 = widget.NewLabel("")
-	m.__n3.SetText("d5")
+	m.text3 = widget.NewLabel("")
+	m.text3.SetText("d9")
+	m.text4 = widget.NewLabel("")
+	m.text4.SetText("d5")
 	m.tap = fynelayout.NewButton("", nil)
 	m.tap.SetText("tap")
 	m.tap.OnTapped = m.tap_click_handler
 	m.wrap = fynelayout.NewButton("", nil)
 	m.wrap.SetText("wrap")
 	m.wrap.OnTapped = m.wrap_click_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText("d" + fmt.Sprint(m.__ctx_depth))
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(m.clicked + " " + m.provided)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText("d" + fmt.Sprint(m.__ctx_depth))
+	m.text2 = widget.NewLabel("")
+	m.text2.SetText(m.clicked + " " + m.provided)
 	m.__effects0_settle()
 	var parts []fyne.CanvasObject
-	parts = append(parts, m.__n2)
-	parts = append(parts, m.__n3)
+	parts = append(parts, m.text3)
+	parts = append(parts, m.text4)
 	parts = append(parts, m.tap)
 	parts = append(parts, m.wrap)
-	parts = append(parts, m.__n0)
-	parts = append(parts, m.__n1)
+	parts = append(parts, m.text1)
+	parts = append(parts, m.text2)
 	return container.NewVBox(parts...)
 }
 
@@ -1235,21 +960,21 @@ type ErrorEvent struct {
 type Test struct {
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 type _NamedKey struct {
@@ -1435,12 +1160,12 @@ type snglState struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
-	__n2                cgo.Widget
-	__n3                cgo.Widget
+	text3               cgo.Widget
+	text4               cgo.Widget
 	tap                 cgo.Widget
 	wrap                cgo.Widget
-	__n0                cgo.Widget
-	__n1                cgo.Widget
+	text1               cgo.Widget
+	text2               cgo.Widget
 }
 
 var m = &snglState{}
@@ -1671,9 +1396,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -2988,9 +2713,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -3206,11 +2931,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -3639,9 +3364,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -3665,9 +3390,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -3698,9 +3423,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -3776,9 +3501,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -3825,9 +3550,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -4110,14 +3835,14 @@ func __effects0_settle() {
 	}
 }
 
-func Tap_clicked_handler() {
+func tap_clicked_handler() {
 	m.clicked = "d5"
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), m.clicked+" "+m.provided)
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text2)), m.clicked+" "+m.provided)
 }
 
-func Wrap_clicked_handler() {
+func wrap_clicked_handler() {
 	m.provided = "d7"
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), m.clicked+" "+m.provided)
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text2)), m.clicked+" "+m.provided)
 }
 
 func snglInit() {
@@ -4153,35 +3878,35 @@ func snglInit() {
 
 func snglBuild() {
 	m.__root = _rtContents()
-	m.__n2 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n2)), "d9")
-	_applyLook(m.__n2, Look{})
-	m.__n3 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n3)), "d5")
-	_applyLook(m.__n3, Look{})
+	m.text3 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text3)), "d9")
+	_applyLook(m.text3, Look{})
+	m.text4 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text4)), "d5")
+	_applyLook(m.text4, Look{})
 	m.tap = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.tap)), "tap")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.tap)), cgo.CGboolean(1))
 	_applyLook(m.tap, Look{})
-	_rtSignalConnect(m.tap, "clicked", Tap_clicked_handler)
+	_rtSignalConnect(m.tap, "clicked", tap_clicked_handler)
 	m.wrap = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.wrap)), "wrap")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.wrap)), cgo.CGboolean(1))
 	_applyLook(m.wrap, Look{})
-	_rtSignalConnect(m.wrap, "clicked", Wrap_clicked_handler)
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), "d"+fmt.Sprint(m.__ctx_depth))
-	_applyLook(m.__n0, Look{})
-	m.__n1 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), m.clicked+" "+m.provided)
-	_applyLook(m.__n1, Look{})
+	_rtSignalConnect(m.wrap, "clicked", wrap_clicked_handler)
+	m.text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "d"+fmt.Sprint(m.__ctx_depth))
+	_applyLook(m.text1, Look{})
+	m.text2 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text2)), m.clicked+" "+m.provided)
+	_applyLook(m.text2, Look{})
 	__effects0_settle()
-	_rtBoxAppend(m.__root, m.__n2)
-	_rtBoxAppend(m.__root, m.__n3)
+	_rtBoxAppend(m.__root, m.text3)
+	_rtBoxAppend(m.__root, m.text4)
 	_rtBoxAppend(m.__root, m.tap)
 	_rtBoxAppend(m.__root, m.wrap)
-	_rtBoxAppend(m.__root, m.__n0)
-	_rtBoxAppend(m.__root, m.__n1)
+	_rtBoxAppend(m.__root, m.text1)
+	_rtBoxAppend(m.__root, m.text2)
 	_appAttach(m.__root)
 }
 
@@ -4265,7 +3990,7 @@ func Handler() http.Handler {
 
 func handleIndex(__w http.ResponseWriter, _ *http.Request) {
 	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	__w.Write([]byte("<!-- Code generated by sngl (html) from funcs.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<span>d9</span>\n<span>d5</span>\n<button id=\"$0\" data-sngl-id=\"tap\">\n  <span>tap</span>\n</button>\n<button id=\"$1\" data-sngl-id=\"wrap\">\n  <span>wrap</span>\n</button>\n<span id=\"__n0\" data-sngl-id=\"__n0\">\n</span>\n<span id=\"__n1\" data-sngl-id=\"__n1\">\n</span>\n\n<script>\nwindow.__snglErrors = [];\naddEventListener(\"error\", (e) => window.__snglErrors.push(String(e.message)));\naddEventListener(\"unhandledrejection\", (e) => window.__snglErrors.push(String(e.reason?.message ?? e.reason)));\nwindow.__sngl_markup = Array.from(document.body.childNodes)\n  .filter((n) => n.nodeName !== \"SCRIPT\").map((n) => n.cloneNode(true));\nwindow.__sngl_reset = (pre) => {\n  for (const n of Array.from(document.body.childNodes)) {\n    if (n.nodeName !== \"SCRIPT\") n.remove();\n  }\n  const first = document.body.firstChild;\n  for (const n of window.__sngl_markup) document.body.insertBefore(n.cloneNode(true), first);\n  window.__snglPre = pre ?? null;\n  window.__sngl_boot();\n};\nwindow.__sngl_boot = () => {\n(() => {\n  // sngl-entry.js\n  var state = { plain: \"\", under: \"\", inner: \"\", chained: \"\", recursed: \"\", method: \"\", lambda: \"\", mapped: \"\", taken: \"\", clicked: \"\", provided: \"\" };\n  var __snglPre = window.__snglPre ?? {};\n  Object.assign(state, __snglPre);\n  state.tapClick = () => $0.click();\n  state.wrapClick = () => $1.click();\n  if (typeof window !== \"undefined\") {\n    window.__sngl_state = state;\n  }\n  function main_twice(state2, __ctx_depth2) {\n    return String(__ctx_depth2 * 2);\n  }\n  function __effect0_mount() {\n    state.plain = \"d\" + String(__ctx_depth);\n    let f = (__ctxArg0) => String(__ctxArg0) + \":\" + String(__ctx_depth);\n    state.taken = f(2);\n  }\n  function __effect1_mount() {\n    state.under = \"d5\";\n    state.chained = \"rd5\";\n    state.recursed = \"5\";\n    state.method = \"10\";\n    state.lambda = [0].map((x) => \"d5\")[0];\n    state.mapped = [4].map((__ctxArg0) => String(__ctxArg0) + \":5\")[0];\n  }\n  function __effect2_mount() {\n    state.inner = \"d9\";\n  }\n  if (typeof window !== \"undefined\") {\n    Object.assign(window, { main_twice, __effect0_mount, __effect1_mount, __effect2_mount });\n  }\n  var __ctx_depth = \"__ctx_depth\" in __snglPre ? __snglPre.__ctx_depth : 1;\n  var __effect0_live = [];\n  var __effect0_desired = [];\n  var __effect1_live = [];\n  var __effect1_desired = [];\n  var __effect2_live = [];\n  var __effect2_desired = [];\n  var __effects0_settling = false;\n  var __effects0_pending = false;\n  var __effects0_torn = false;\n  var __effects0_steps = 0;\n  function __effect0_down() {\n    __effect0_desired = [];\n    __effect0_desired.push(true);\n  }\n  function __effect0_up() {\n    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {\n      if (__effect0_i >= __effect0_live.length) {\n        __effect0_mount();\n      } else if (__effect0_live[__effect0_i] !== __effect0_k) {\n        __effect0_mount();\n      }\n    }\n    __effect0_live = __effect0_desired;\n  }\n  function __effect1_down() {\n    __effect1_desired = [];\n    __effect1_desired.push(true);\n  }\n  function __effect1_up() {\n    for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {\n      if (__effect1_i >= __effect1_live.length) {\n        __effect1_mount();\n      } else if (__effect1_live[__effect1_i] !== __effect1_k) {\n        __effect1_mount();\n      }\n    }\n    __effect1_live = __effect1_desired;\n  }\n  function __effect2_down() {\n    __effect2_desired = [];\n    __effect2_desired.push(true);\n  }\n  function __effect2_up() {\n    for (const [__effect2_i, __effect2_k] of __effect2_desired.entries()) {\n      if (__effect2_i >= __effect2_live.length) {\n        __effect2_mount();\n      } else if (__effect2_live[__effect2_i] !== __effect2_k) {\n        __effect2_mount();\n      }\n    }\n    __effect2_live = __effect2_desired;\n  }\n  function __effects0_settle() {\n    if (!__effects0_torn) {\n      if (__effects0_settling) {\n        __effects0_pending = true;\n      } else {\n        __effects0_settling = true;\n        __effects0_pending = true;\n        __effects0_steps = 0;\n        while (__effects0_pending && __effects0_steps < 512) {\n          __effects0_pending = false;\n          __effects0_steps = __effects0_steps + 1;\n          __effect2_down();\n          __effect1_down();\n          __effect0_down();\n          __effect0_up();\n          __effect1_up();\n          __effect2_up();\n        }\n        __effects0_settling = false;\n        if (__effects0_pending) {\n          throw Object.assign(new Error(\"effects did not settle in 512 passes; an effect is rekeying itself\"), { kind: \"effect\" });\n        }\n      }\n    }\n  }\n  var $0 = document.getElementById(\"$0\");\n  var $1 = document.getElementById(\"$1\");\n  var __n0 = document.querySelector('[data-sngl-id=\"__n0\"]');\n  var __n1 = document.querySelector('[data-sngl-id=\"__n1\"]');\n  $0.addEventListener(\"click\", function() {\n    state.clicked = \"d5\";\n    __n1.textContent = state.clicked + \" \" + state.provided;\n  });\n  $1.addEventListener(\"click\", function() {\n    state.provided = \"d7\";\n    __n1.textContent = state.clicked + \" \" + state.provided;\n  });\n  function __sngl_init() {\n    __n0.textContent = \"d\" + String(__ctx_depth);\n    __n1.textContent = state.clicked + \" \" + state.provided;\n  }\n  __sngl_init();\n  __effects0_settle();\n})();\n};\n</script>\n</body></html>\n"))
+	__w.Write([]byte("<!-- Code generated by sngl (html) from funcs.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<span>d9</span>\n<span>d5</span>\n<button id=\"$0\" data-sngl-id=\"tap\">\n  <span>tap</span>\n</button>\n<button id=\"$1\" data-sngl-id=\"wrap\">\n  <span>wrap</span>\n</button>\n<span data-sngl-id=\"text1\">\n</span>\n<span data-sngl-id=\"text2\">\n</span>\n\n<script>\nwindow.__snglErrors = [];\naddEventListener(\"error\", (e) => window.__snglErrors.push(String(e.message)));\naddEventListener(\"unhandledrejection\", (e) => window.__snglErrors.push(String(e.reason?.message ?? e.reason)));\nwindow.__sngl_markup = Array.from(document.body.childNodes)\n  .filter((n) => n.nodeName !== \"SCRIPT\").map((n) => n.cloneNode(true));\nwindow.__sngl_reset = (pre) => {\n  for (const n of Array.from(document.body.childNodes)) {\n    if (n.nodeName !== \"SCRIPT\") n.remove();\n  }\n  const first = document.body.firstChild;\n  for (const n of window.__sngl_markup) document.body.insertBefore(n.cloneNode(true), first);\n  window.__snglPre = pre ?? null;\n  window.__sngl_boot();\n};\nwindow.__sngl_boot = () => {\n(() => {\n  // sngl-entry.js\n  var state = { plain: \"\", under: \"\", inner: \"\", chained: \"\", recursed: \"\", method: \"\", lambda: \"\", mapped: \"\", taken: \"\", clicked: \"\", provided: \"\" };\n  var __snglPre = window.__snglPre ?? {};\n  Object.assign(state, __snglPre);\n  state.tapClick = () => $0.click();\n  state.wrapClick = () => $1.click();\n  if (typeof window !== \"undefined\") {\n    window.__sngl_state = state;\n  }\n  function main_twice(state2, __ctx_depth2) {\n    return String(__ctx_depth2 * 2);\n  }\n  function __effect0_mount() {\n    state.plain = \"d\" + String(__ctx_depth);\n    let f = (__ctxArg0) => String(__ctxArg0) + \":\" + String(__ctx_depth);\n    state.taken = f(2);\n  }\n  function __effect1_mount() {\n    state.under = \"d5\";\n    state.chained = \"rd5\";\n    state.recursed = \"5\";\n    state.method = \"10\";\n    state.lambda = [0].map((x) => \"d5\")[0];\n    state.mapped = [4].map((__ctxArg0) => String(__ctxArg0) + \":5\")[0];\n  }\n  function __effect2_mount() {\n    state.inner = \"d9\";\n  }\n  if (typeof window !== \"undefined\") {\n    Object.assign(window, { main_twice, __effect0_mount, __effect1_mount, __effect2_mount });\n  }\n  var __ctx_depth = \"__ctx_depth\" in __snglPre ? __snglPre.__ctx_depth : 1;\n  var __effect0_live = [];\n  var __effect0_desired = [];\n  var __effect1_live = [];\n  var __effect1_desired = [];\n  var __effect2_live = [];\n  var __effect2_desired = [];\n  var __effects0_settling = false;\n  var __effects0_pending = false;\n  var __effects0_torn = false;\n  var __effects0_steps = 0;\n  function __effect0_down() {\n    __effect0_desired = [];\n    __effect0_desired.push(true);\n  }\n  function __effect0_up() {\n    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {\n      if (__effect0_i >= __effect0_live.length) {\n        __effect0_mount();\n      } else if (__effect0_live[__effect0_i] !== __effect0_k) {\n        __effect0_mount();\n      }\n    }\n    __effect0_live = __effect0_desired;\n  }\n  function __effect1_down() {\n    __effect1_desired = [];\n    __effect1_desired.push(true);\n  }\n  function __effect1_up() {\n    for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {\n      if (__effect1_i >= __effect1_live.length) {\n        __effect1_mount();\n      } else if (__effect1_live[__effect1_i] !== __effect1_k) {\n        __effect1_mount();\n      }\n    }\n    __effect1_live = __effect1_desired;\n  }\n  function __effect2_down() {\n    __effect2_desired = [];\n    __effect2_desired.push(true);\n  }\n  function __effect2_up() {\n    for (const [__effect2_i, __effect2_k] of __effect2_desired.entries()) {\n      if (__effect2_i >= __effect2_live.length) {\n        __effect2_mount();\n      } else if (__effect2_live[__effect2_i] !== __effect2_k) {\n        __effect2_mount();\n      }\n    }\n    __effect2_live = __effect2_desired;\n  }\n  function __effects0_settle() {\n    if (!__effects0_torn) {\n      if (__effects0_settling) {\n        __effects0_pending = true;\n      } else {\n        __effects0_settling = true;\n        __effects0_pending = true;\n        __effects0_steps = 0;\n        while (__effects0_pending && __effects0_steps < 512) {\n          __effects0_pending = false;\n          __effects0_steps = __effects0_steps + 1;\n          __effect2_down();\n          __effect1_down();\n          __effect0_down();\n          __effect0_up();\n          __effect1_up();\n          __effect2_up();\n        }\n        __effects0_settling = false;\n        if (__effects0_pending) {\n          throw Object.assign(new Error(\"effects did not settle in 512 passes; an effect is rekeying itself\"), { kind: \"effect\" });\n        }\n      }\n    }\n  }\n  var $0 = document.getElementById(\"$0\");\n  var $1 = document.getElementById(\"$1\");\n  var text1 = document.querySelector('[data-sngl-id=\"text1\"]');\n  var text2 = document.querySelector('[data-sngl-id=\"text2\"]');\n  $0.addEventListener(\"click\", function() {\n    state.clicked = \"d5\";\n    text2.textContent = state.clicked + \" \" + state.provided;\n  });\n  $1.addEventListener(\"click\", function() {\n    state.provided = \"d7\";\n    text2.textContent = state.clicked + \" \" + state.provided;\n  });\n  function __sngl_init() {\n    text1.textContent = \"d\" + String(__ctx_depth);\n    text2.textContent = state.clicked + \" \" + state.provided;\n  }\n  __sngl_init();\n  __effects0_settle();\n})();\n};\n</script>\n</body></html>\n"))
 }
 
 func main() {
@@ -4314,7 +4039,7 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __ctx_depth by mutableStateOf(__snglPre(__pre, "__ctx_depth") { 1 })
     var plain by mutableStateOf(__snglPre(__pre, "plain") { "" })
     var under by mutableStateOf(__snglPre(__pre, "under") { "" })
@@ -4330,7 +4055,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun twice(__ctx_depth: Int): String = (__ctx_depth * 2).toString()
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -4348,7 +4073,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         DisposableEffect(Unit) {
             state.plain = ("d" + state.__ctx_depth.toString())
@@ -4499,9 +4224,9 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1" data-sngl-id="wrap">
   <span>wrap</span>
 </button>
-<span id="__n0" data-sngl-id="__n0">
+<span data-sngl-id="text1">
 </span>
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text2">
 </span>
 
 <script>
@@ -4632,19 +4357,19 @@ window.__sngl_boot = () => {
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $0.addEventListener("click", function() {
     state.clicked = "d5";
-    __n1.textContent = state.clicked + " " + state.provided;
+    text2.textContent = state.clicked + " " + state.provided;
   });
   $1.addEventListener("click", function() {
     state.provided = "d7";
-    __n1.textContent = state.clicked + " " + state.provided;
+    text2.textContent = state.clicked + " " + state.provided;
   });
   function __sngl_init() {
-    __n0.textContent = "d" + String(__ctx_depth);
-    __n1.textContent = state.clicked + " " + state.provided;
+    text1.textContent = "d" + String(__ctx_depth);
+    text2.textContent = state.clicked + " " + state.provided;
   }
   __sngl_init();
   __effects0_settle();
@@ -4653,14 +4378,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1b33927329125f10670c36082ed98ab9
+pass sha256:86fdb09eb74608282710f77d67f21b7a
 -- run/go/fyne --
-pass sha256:5bd597594360e61887f9eba871dde8d9
+pass sha256:ef5e733827b2cefc13846aabc93e9e3c
 -- run/go/gtk4 --
-pass sha256:4cd07fb244d14c67276010dad79b8270
+pass sha256:84ba1648314a1d61caf3b9c0c4c21670
 -- run/go/html --
-pass sha256:9464bb055c2405dbc3830ef7c328ea1d
+pass sha256:79ad2490004e21f46a42bf2372c19baa
 -- run/kotlin/android --
-pass sha256:4d1c881458aff1e81df62b6b899089cd
+pass sha256:cecb2eea0210ea2b9be1d111cc75fff6
 -- run/none/html --
-pass sha256:db04ec9cdc6a4786abd1b5d9dd61e784
+pass sha256:b8e49430232f5fc9cf655c4b6aa188ba

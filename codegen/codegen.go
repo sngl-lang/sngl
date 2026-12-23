@@ -534,6 +534,7 @@ type HTTPAction struct {
 type StateVar struct {
 	Name string
 	Type *ir.Type
+	Init ir.Expr // what a new session holds; nil for the type's zero
 }
 
 // RouteHoleKind classifies a dynamic slot in a server-rendered page.

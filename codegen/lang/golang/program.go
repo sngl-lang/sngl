@@ -45,40 +45,8 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	gc.Ctx.FreeFuncs = placedFreeFuncs(pkg)
 	gc.AlertFunc = placedAlert
 
-	a := codegen.AnalyzeCommon(pkg)
 	var b strings.Builder
-	helpers := HelpersNeeded(pkg)
-	for _, imp := range helpers.Imports() {
-		gc.RequireImport(imp)
-	}
-	b.WriteString(helpers.Emit())
-	if pkg.UsesErrorHandling {
-		b.WriteString(ErrorEventDecl)
-	}
-	b.WriteString(EmitMergeFuncs(pkg, pkg.MergeStructs, pkg.MergeSets))
-	b.WriteString(EmitUnitTypeDecls(pkg, a.Units))
-	b.WriteString(EmitEnumTypeDecls(pkg, a.Enums))
-	structs := a.Structs
-	if pkg.CCalls != ir.CCallsWrapper {
-		// A test build's copy of the program's own is the program's,
-		// declared already, whatever package the copy names.
-		for _, sd := range libraryCStructs(pkg) {
-			if !slices.ContainsFunc(structs, func(s *ir.StructDef) bool { return s.Name == sd.Name }) {
-				structs = append(structs, sd)
-			}
-		}
-	}
-	for _, sd := range structs {
-		fmt.Fprintf(&b, "type %s struct {\n", TypeName(pkg, sd.Name))
-		for _, fd := range sd.Fields {
-			for _, p := range typeImports(pkg, fd.Type, pkg.CCalls) {
-				gc.RequireImport(p)
-			}
-			fmt.Fprintf(&b, "\t%s %s\n", ExportName(fd.Name), typeToGo(fd.Type, site{pkg: pkg, calls: pkg.CCalls, qualify: gc.Qualified}))
-		}
-		b.WriteString("}\n\n")
-	}
-	b.WriteString(PackageConstDecls(pkg, gc))
+	writeProgramDecls(&b, gc, pkg, nil)
 
 	b.WriteString("type snglState struct {\n")
 	for _, v := range pkg.Vars {
@@ -137,6 +105,47 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	}
 	_, err := io.WriteString(fe, b.String())
 	return err
+}
+
+// writeProgramDecls writes the helpers, types and consts pkg's code names, less
+// the structs already declared.
+func writeProgramDecls(b *strings.Builder, gc *GoIRContext, pkg *ir.Package, declared map[*ir.StructDef]bool) {
+	a := codegen.AnalyzeCommon(pkg)
+	helpers := HelpersNeeded(pkg)
+	for _, imp := range helpers.Imports() {
+		gc.RequireImport(imp)
+	}
+	b.WriteString(helpers.Emit())
+	if pkg.UsesErrorHandling {
+		b.WriteString(ErrorEventDecl)
+	}
+	b.WriteString(EmitMergeFuncs(pkg, pkg.MergeStructs, pkg.MergeSets))
+	b.WriteString(EmitUnitTypeDecls(pkg, a.Units))
+	b.WriteString(EmitEnumTypeDecls(pkg, a.Enums))
+	structs := a.Structs
+	if pkg.CCalls != ir.CCallsWrapper {
+		// A test build's copy of the program's own is the program's,
+		// declared already, whatever package the copy names.
+		for _, sd := range libraryCStructs(pkg) {
+			if !slices.ContainsFunc(structs, func(s *ir.StructDef) bool { return s.Name == sd.Name }) {
+				structs = append(structs, sd)
+			}
+		}
+	}
+	for _, sd := range structs {
+		if declared[sd] {
+			continue
+		}
+		fmt.Fprintf(b, "type %s struct {\n", TypeName(pkg, sd.Name))
+		for _, fd := range sd.Fields {
+			for _, p := range typeImports(pkg, fd.Type, pkg.CCalls) {
+				gc.RequireImport(p)
+			}
+			fmt.Fprintf(b, "\t%s %s\n", ExportName(fd.Name), typeToGo(fd.Type, site{pkg: pkg, calls: pkg.CCalls, qualify: gc.Qualified}))
+		}
+		b.WriteString("}\n\n")
+	}
+	b.WriteString(PackageConstDecls(pkg, gc))
 }
 
 // EntryName is the Go function WriteProgram writes for fn, one the target's

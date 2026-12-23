@@ -50,24 +50,30 @@ func (t *Translator) CompileHTTP(req *codegen.HTTPRequest) ([]*codegen.OutputFil
 	}
 
 	var routeBody bytes.Buffer
-	// An action a raise may leave is a catch block recovering the payload,
-	// which is the one place the server names it.
-	if actionsCatch(req) {
-		routeBody.WriteString(ErrorEventDecl)
-	}
 	writeHandler(&routeBody, req)
-	writeRouteParamTypes(gc.Ctx.Pkg, &routeBody, req)
+	declared := writeRouteParamTypes(gc.Ctx.Pkg, &routeBody, req)
 	if hasActions {
+		if actionsCatch(req) && !req.Pkg.UsesErrorHandling {
+			routeBody.WriteString(ErrorEventDecl)
+		}
+		var decls strings.Builder
+		writeProgramDecls(&decls, gc, req.Pkg, declared)
+		routeBody.WriteString(decls.String())
 		emitSessionStore(&routeBody, gc)
 	}
 	for _, r := range req.Routes {
 		writeRouteHandler(&routeBody, req, r, gc)
 	}
 
+	reached, err := shakeDecls(routeBody.Bytes(), "Handler")
+	if err != nil {
+		return nil, fmt.Errorf("golang: shake server.go: %w\n%s", err, routeBody.Bytes())
+	}
+
 	var body bytes.Buffer
 	fmt.Fprintf(&body, "package %s\n\n", pkgName)
 
-	extraImports := gc.Imports()
+	extraImports := gc.ImportsRead(string(reached))
 	if req.Main {
 		extraImports = append(slices.Clone(extraImports), "fmt", "log", "net")
 	}
@@ -84,7 +90,7 @@ func (t *Translator) CompileHTTP(req *codegen.HTTPRequest) ([]*codegen.OutputFil
 	fmt.Fprintln(&body, ")")
 	fmt.Fprintln(&body)
 
-	body.Write(routeBody.Bytes())
+	body.Write(reached)
 	if req.Main {
 		writeServerMain(&body, req.Listen)
 	}
@@ -124,14 +130,12 @@ func main() {
 }
 
 // writeRouteParamTypes declares the structs a route's path parameters arrive
-// in. Route mode emits no user type declarations of its own -- a Go platform's
-// generator is what writes those, and there is no platform here -- so the one
-// type the handlers themselves name has to be written where they are.
+// in, and returns which it did.
 //
 // Deduplicated by declaration: two routes may take the same params struct, and
 // two structs of one name are two declarations the checker has already
 // renamed apart.
-func writeRouteParamTypes(pkg *ir.Package, b *bytes.Buffer, req *codegen.HTTPRequest) {
+func writeRouteParamTypes(pkg *ir.Package, b *bytes.Buffer, req *codegen.HTTPRequest) map[*ir.StructDef]bool {
 	seen := map[*ir.StructDef]bool{}
 	for _, r := range req.Routes {
 		pv := routeParamsVar(r)
@@ -151,6 +155,7 @@ func writeRouteParamTypes(pkg *ir.Package, b *bytes.Buffer, req *codegen.HTTPReq
 		fmt.Fprintln(b, "}")
 		fmt.Fprintln(b)
 	}
+	return seen
 }
 
 // writeRouteFuncs emits the user functions a route's markup or actions call,
@@ -172,6 +177,10 @@ func writeRouteFuncs(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTPRo
 	for _, fn := range fns {
 		fnCopy := *fn
 		fnCopy.Name = ExportName(fn.Name)
+		if fn.IsMethod() {
+			fnCopy.Name = gc.liftedMethodName(fn.RecvName(), fn.Name)
+			fnCopy.Receiver = nil
+		}
 		// The page's lowering put its DOM patches in the body too, and a
 		// server holds no node for one to name, as an action's body does not.
 		fnCopy.Block = codegen.LogicalMutations(fn.Block)
@@ -195,8 +204,9 @@ func writeRouteFuncs(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTPRo
 // (#215's hoist) -- `keep` and `biggest` were called as `s.Keep`/`s.Biggest`
 // against a file that declared neither.
 //
-// A host identifier is not a user func and is never emitted; a method on a
-// user type is not one either, and route mode has no emitter for those.
+// A method on a user type is one, its receiver an ordinary parameter: it may
+// read state, which only the State holds. A host identifier is not a user
+// func and is never emitted.
 func routeEmittableFuncs(pkg *ir.Package) []*ir.Func {
 	var out []*ir.Func
 	seen := map[*ir.Func]bool{}
@@ -205,7 +215,7 @@ func routeEmittableFuncs(pkg *ir.Package) []*ir.Func {
 			if fn == nil || seen[fn] || len(fn.Block) == 0 {
 				continue
 			}
-			if fn.IsTest || fn.IsMethod() {
+			if fn.IsTest || fn.IsMethod() && !LiftsToFreeFunc(pkg, fn) {
 				continue
 			}
 			if fn.Foreign.Name != "" && !fn.Foreign.Marked {
@@ -256,7 +266,7 @@ func writeRouteHandler(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTP
 	loc := newRouteLocals(req.Pkg, r)
 	gc := newRouteGC(req, r, shared, loc)
 
-	emitState(gc.Ctx.Pkg, b, r)
+	emitState(b, r, gc, loc)
 	writeRouteFuncs(b, req, r, shared, loc)
 	renderFn := emitRenderRoute(b, req, r, gc, loc)
 
@@ -350,6 +360,9 @@ func newRouteLocals(pkg *ir.Package, r codegen.HTTPRoute) routeLocals {
 		for _, p := range fn.Params {
 			taken = append(taken, p.Name)
 		}
+	}
+	for _, c := range pkg.Consts {
+		taken = append(taken, c.Name)
 	}
 	reg := names.New(taken...)
 	return routeLocals{

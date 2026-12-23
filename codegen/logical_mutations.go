@@ -1,9 +1,14 @@
 package codegen
 
-import "duckfam.us/sngl/ir"
+import (
+	"slices"
 
-// LogicalMutations returns block with its DOM patches removed, leaving the
-// state mutations and every other statement. A DOM patch is an ir.Assign whose
+	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/ir"
+)
+
+// LogicalMutations returns block with its DOM patches removed, and the locals
+// only they read, leaving the state mutations and every other statement. A DOM patch is an ir.Assign whose
 // target is a field Select on an element-ref ident (`__n0.value = ...`) -- the
 // lowered client-side patch, which has no place in code a server runs.
 //
@@ -40,7 +45,52 @@ func LogicalMutations(block []ir.Stmt) []ir.Stmt {
 		}
 		out = append(out, s)
 	}
-	return out
+	return withoutUnreadLocals(out)
+}
+
+// withoutUnreadLocals drops each local nothing after it reads, or where its
+// initializer does something besides reading or a statement still sets it,
+// reads it into the blank: a host may refuse a local declared and not used.
+func withoutUnreadLocals(block []ir.Stmt) []ir.Stmt {
+	for i := len(block) - 1; i >= 0; i-- {
+		v, ok := block[i].(*ir.LocalVar)
+		if !ok || v.Sym == nil {
+			continue
+		}
+		read, written := localUses(block[i+1:], v.Name)
+		switch {
+		case read:
+		case written || v.Init != nil && ir.HasEffects(v.Init):
+			block = slices.Insert(block, i+1, ir.Stmt(&ir.Assign{
+				Target: &ir.Ident{Name: "_", Type: v.Type},
+				Op:     ast.AssignSet,
+				Value:  &ir.Ident{Name: v.Name, Sym: ir.SymRef(v.Sym), Type: v.Type},
+			}))
+		default:
+			block = slices.Delete(block, i, i+1)
+		}
+	}
+	return block
+}
+
+func localUses(stmts []ir.Stmt, name string) (read, written bool) {
+	set := map[*ir.Ident]bool{}
+	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
+		if a, ok := s.(*ir.Assign); ok && a.Op == ast.AssignSet {
+			if id, ok := a.Target.(*ir.Ident); ok && id.Name == name {
+				set[id], written = true, true
+			}
+		}
+		return nil
+	})
+	_ = ir.Walk(stmts, func(n ir.Node) error {
+		if id, ok := n.(*ir.Ident); ok && id.Name == name && !set[id] {
+			read = true
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return read, written
 }
 
 // IsDOMPatchStmt reports whether s is a lowered DOM-patch assignment

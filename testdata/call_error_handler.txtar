@@ -178,19 +178,19 @@ func (m *Model) viaFunc() {
 			}
 			m.caught = m.caught + "func:" + e.Message + ";"
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "f"
 }
 
-func Check(n int) {
+func check(n int) {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
 }
 
-func Scaled(n int) int {
-	Check(n)
+func scaled(n int) int {
+	check(n)
 	return n * 10
 }
 
@@ -218,36 +218,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) Caught() string {
-	return m.caught
-}
-
-func (m Model) SetCaught(v string) Model {
-	m.caught = v
-	return m
-}
-
-type setCaughtMsg struct{ value string }
-
-func SetCaughtCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCaughtMsg{value: v} }
-}
-
-func (m Model) After() string {
-	return m.after
-}
-
-func (m Model) SetAfter(v string) Model {
-	m.after = v
-	return m
-}
-
-type setAfterMsg struct{ value string }
-
-func SetAfterCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setAfterMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -257,10 +227,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCaughtMsg:
-		m = m.SetCaught(msg.value)
-	case setAfterMsg:
-		m = m.SetAfter(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -291,7 +257,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 					m.caught = m.caught + e.Message + "/" + e.Kind + ";"
 				}()
-				Check(5)
+				check(5)
 			}()
 			m.after = m.after + "h"
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
@@ -309,7 +275,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					}
 					m.caught = m.caught + "deep:" + e.Message + ";"
 				}()
-				Scaled(7)
+				scaled(7)
 			}()
 			m.after = m.after + "d"
 		case msg.Code == tea.KeyEnter && m.__focusID == 3:
@@ -326,7 +292,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					_ = e
 					m.caught = m.caught + "never;"
 				}()
-				Check(1)
+				check(1)
 			}()
 			m.after = m.after + "ok"
 		}
@@ -532,7 +498,7 @@ type Model struct {
 	inFunc    *fynelayout.Button
 	deep      *fynelayout.Button
 	fine      *fynelayout.Button
-	__n0      *widget.Label
+	text1     *widget.Label
 }
 
 // New creates a Model with default values.
@@ -563,22 +529,22 @@ func (m *Model) viaFunc() {
 				panic(__r)
 			}
 			m.caught = m.caught + "func:" + e.Message + ";"
-			m.__n0.SetText(m.caught + "|" + m.after)
+			m.text1.SetText(m.caught + "|" + m.after)
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "f"
-	m.__n0.SetText(m.caught + "|" + m.after)
+	m.text1.SetText(m.caught + "|" + m.after)
 }
 
-func Check(n int) {
+func check(n int) {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
 }
 
-func Scaled(n int) int {
-	Check(n)
+func scaled(n int) int {
+	check(n)
 	return n * 10
 }
 
@@ -594,12 +560,12 @@ func (m *Model) inHandler_click_handler() {
 				panic(__r)
 			}
 			m.caught = m.caught + e.Message + "/" + e.Kind + ";"
-			m.__n0.SetText(m.caught + "|" + m.after)
+			m.text1.SetText(m.caught + "|" + m.after)
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "h"
-	m.__n0.SetText(m.caught + "|" + m.after)
+	m.text1.SetText(m.caught + "|" + m.after)
 }
 
 func (m *Model) inFunc_click_handler() {
@@ -618,12 +584,12 @@ func (m *Model) deep_click_handler() {
 				panic(__r)
 			}
 			m.caught = m.caught + "deep:" + e.Message + ";"
-			m.__n0.SetText(m.caught + "|" + m.after)
+			m.text1.SetText(m.caught + "|" + m.after)
 		}()
-		Scaled(7)
+		scaled(7)
 	}()
 	m.after = m.after + "d"
-	m.__n0.SetText(m.caught + "|" + m.after)
+	m.text1.SetText(m.caught + "|" + m.after)
 }
 
 func (m *Model) fine_click_handler() {
@@ -639,12 +605,12 @@ func (m *Model) fine_click_handler() {
 			}
 			_ = e
 			m.caught = m.caught + "never;"
-			m.__n0.SetText(m.caught + "|" + m.after)
+			m.text1.SetText(m.caught + "|" + m.after)
 		}()
-		Check(1)
+		check(1)
 	}()
 	m.after = m.after + "ok"
-	m.__n0.SetText(m.caught + "|" + m.after)
+	m.text1.SetText(m.caught + "|" + m.after)
 }
 
 // inHandlerClick invokes the OnTapped callback on the #inHandler widget; for tests.
@@ -675,22 +641,6 @@ func (m *Model) fineClick() {
 	}
 }
 
-func (m *Model) Caught() string {
-	return m.caught
-}
-
-func (m *Model) SetCaught(v string) {
-	m.caught = v
-}
-
-func (m *Model) After() string {
-	return m.after
-}
-
-func (m *Model) SetAfter(v string) {
-	m.after = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.inHandler = fynelayout.NewButton("", nil)
@@ -705,14 +655,14 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.fine = fynelayout.NewButton("", nil)
 	m.fine.SetText("Fine")
 	m.fine.OnTapped = m.fine_click_handler
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText(m.caught + "|" + m.after)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.caught + "|" + m.after)
 	var parts []fyne.CanvasObject
 	parts = append(parts, m.inHandler)
 	parts = append(parts, m.inFunc)
 	parts = append(parts, m.deep)
 	parts = append(parts, m.fine)
-	parts = append(parts, m.__n0)
+	parts = append(parts, m.text1)
 	return container.NewVBox(parts...)
 }
 
@@ -804,21 +754,21 @@ type ErrorEvent struct {
 type Test struct {
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 type _NamedKey struct {
@@ -988,12 +938,12 @@ type snglState struct {
 	inFunc    cgo.Widget
 	deep      cgo.Widget
 	fine      cgo.Widget
-	__n0      cgo.Widget
+	text1     cgo.Widget
 }
 
 var m = &snglState{}
 
-func ViaFunc() {
+func viaFunc() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -1005,22 +955,22 @@ func ViaFunc() {
 				panic(__r)
 			}
 			m.caught = m.caught + "func:" + e.Message + ";"
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "f"
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 }
 
-func Check(n int) {
+func check(n int) {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
 }
 
-func Scaled(n int) int {
-	Check(n)
+func scaled(n int) int {
+	check(n)
 	return n * 10
 }
 
@@ -1250,9 +1200,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -2567,9 +2517,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -2785,11 +2735,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -3218,9 +3168,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -3244,9 +3194,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -3277,9 +3227,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -3355,9 +3305,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -3404,9 +3354,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -3588,7 +3538,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func InHandler_clicked_handler() {
+func inHandler_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3600,19 +3550,19 @@ func InHandler_clicked_handler() {
 				panic(__r)
 			}
 			m.caught = m.caught + e.Message + "/" + e.Kind + ";"
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "h"
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 }
 
-func InFunc_clicked_handler() {
-	ViaFunc()
+func inFunc_clicked_handler() {
+	viaFunc()
 }
 
-func Deep_clicked_handler() {
+func deep_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3624,15 +3574,15 @@ func Deep_clicked_handler() {
 				panic(__r)
 			}
 			m.caught = m.caught + "deep:" + e.Message + ";"
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 		}()
-		Scaled(7)
+		scaled(7)
 	}()
 	m.after = m.after + "d"
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 }
 
-func Fine_clicked_handler() {
+func fine_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3645,12 +3595,12 @@ func Fine_clicked_handler() {
 			}
 			_ = e
 			m.caught = m.caught + "never;"
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 		}()
-		Check(1)
+		check(1)
 	}()
 	m.after = m.after + "ok"
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
 }
 
 func snglInit() {
@@ -3670,30 +3620,30 @@ func snglBuild() {
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.inHandler)), "Handler")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.inHandler)), cgo.CGboolean(1))
 	_applyLook(m.inHandler, Look{})
-	_rtSignalConnect(m.inHandler, "clicked", InHandler_clicked_handler)
+	_rtSignalConnect(m.inHandler, "clicked", inHandler_clicked_handler)
 	m.inFunc = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.inFunc)), "Func")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.inFunc)), cgo.CGboolean(1))
 	_applyLook(m.inFunc, Look{})
-	_rtSignalConnect(m.inFunc, "clicked", InFunc_clicked_handler)
+	_rtSignalConnect(m.inFunc, "clicked", inFunc_clicked_handler)
 	m.deep = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.deep)), "Deep")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.deep)), cgo.CGboolean(1))
 	_applyLook(m.deep, Look{})
-	_rtSignalConnect(m.deep, "clicked", Deep_clicked_handler)
+	_rtSignalConnect(m.deep, "clicked", deep_clicked_handler)
 	m.fine = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.fine)), "Fine")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.fine)), cgo.CGboolean(1))
 	_applyLook(m.fine, Look{})
-	_rtSignalConnect(m.fine, "clicked", Fine_clicked_handler)
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), m.caught+"|"+m.after)
-	_applyLook(m.__n0, Look{})
+	_rtSignalConnect(m.fine, "clicked", fine_clicked_handler)
+	m.text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught+"|"+m.after)
+	_applyLook(m.text1, Look{})
 	_rtBoxAppend(m.__root, m.inHandler)
 	_rtBoxAppend(m.__root, m.inFunc)
 	_rtBoxAppend(m.__root, m.deep)
 	_rtBoxAppend(m.__root, m.fine)
-	_rtBoxAppend(m.__root, m.__n0)
+	_rtBoxAppend(m.__root, m.text1)
 	_appAttach(m.__root)
 }
 
@@ -3777,7 +3727,7 @@ func Handler() http.Handler {
 
 func handleIndex(__w http.ResponseWriter, _ *http.Request) {
 	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	__w.Write([]byte("<!-- Code generated by sngl (html) from call_error_handler.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<button id=\"$0\" data-sngl-id=\"inHandler\">\n  <span>Handler</span>\n</button>\n<button id=\"$1\" data-sngl-id=\"inFunc\">\n  <span>Func</span>\n</button>\n<button id=\"$2\" data-sngl-id=\"deep\">\n  <span>Deep</span>\n</button>\n<button id=\"$3\" data-sngl-id=\"fine\">\n  <span>Fine</span>\n</button>\n<span id=\"__n0\" data-sngl-id=\"__n0\">\n</span>\n\n<script>\nwindow.__snglErrors = [];\naddEventListener(\"error\", (e) => window.__snglErrors.push(String(e.message)));\naddEventListener(\"unhandledrejection\", (e) => window.__snglErrors.push(String(e.reason?.message ?? e.reason)));\nwindow.__sngl_markup = Array.from(document.body.childNodes)\n  .filter((n) => n.nodeName !== \"SCRIPT\").map((n) => n.cloneNode(true));\nwindow.__sngl_reset = (pre) => {\n  for (const n of Array.from(document.body.childNodes)) {\n    if (n.nodeName !== \"SCRIPT\") n.remove();\n  }\n  const first = document.body.firstChild;\n  for (const n of window.__sngl_markup) document.body.insertBefore(n.cloneNode(true), first);\n  window.__snglPre = pre ?? null;\n  window.__sngl_boot();\n};\nwindow.__sngl_boot = () => {\n(() => {\n  // sngl-entry.js\n  var state = { caught: \"\", after: \"\" };\n  var __snglPre = window.__snglPre ?? {};\n  Object.assign(state, __snglPre);\n  state.inHandlerClick = () => $0.click();\n  state.inFuncClick = () => $1.click();\n  state.deepClick = () => $2.click();\n  state.fineClick = () => $3.click();\n  if (typeof window !== \"undefined\") {\n    window.__sngl_state = state;\n  }\n  function main_viaFunc(state2) {\n    try {\n      check(5);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state2.caught = state2.caught + \"func:\" + e.message + \";\";\n      __n0.textContent = state2.caught + \"|\" + state2.after;\n    }\n    state2.after = state2.after + \"f\";\n    __n0.textContent = state2.caught + \"|\" + state2.after;\n  }\n  function check(n) {\n    if (n > 1) {\n      throw Object.assign(new Error(\"too big\"), { kind: \"range\" });\n    }\n  }\n  function scaled(n) {\n    check(n);\n    return n * 10;\n  }\n  if (typeof window !== \"undefined\") {\n    Object.assign(window, { main_viaFunc, check, scaled });\n  }\n  var $0 = document.getElementById(\"$0\");\n  var $1 = document.getElementById(\"$1\");\n  var $2 = document.getElementById(\"$2\");\n  var $3 = document.getElementById(\"$3\");\n  var __n0 = document.querySelector('[data-sngl-id=\"__n0\"]');\n  $0.addEventListener(\"click\", function() {\n    try {\n      check(5);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state.caught = state.caught + e.message + \"/\" + e.kind + \";\";\n      __n0.textContent = state.caught + \"|\" + state.after;\n    }\n    state.after = state.after + \"h\";\n    __n0.textContent = state.caught + \"|\" + state.after;\n  });\n  $1.addEventListener(\"click\", function() {\n    main_viaFunc(state);\n  });\n  $2.addEventListener(\"click\", function() {\n    try {\n      scaled(7);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state.caught = state.caught + \"deep:\" + e.message + \";\";\n      __n0.textContent = state.caught + \"|\" + state.after;\n    }\n    state.after = state.after + \"d\";\n    __n0.textContent = state.caught + \"|\" + state.after;\n  });\n  $3.addEventListener(\"click\", function() {\n    try {\n      check(1);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state.caught = state.caught + \"never;\";\n      __n0.textContent = state.caught + \"|\" + state.after;\n    }\n    state.after = state.after + \"ok\";\n    __n0.textContent = state.caught + \"|\" + state.after;\n  });\n  function __sngl_init() {\n    __n0.textContent = state.caught + \"|\" + state.after;\n  }\n  __sngl_init();\n})();\n};\n</script>\n</body></html>\n"))
+	__w.Write([]byte("<!-- Code generated by sngl (html) from call_error_handler.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<button id=\"$0\" data-sngl-id=\"inHandler\">\n  <span>Handler</span>\n</button>\n<button id=\"$1\" data-sngl-id=\"inFunc\">\n  <span>Func</span>\n</button>\n<button id=\"$2\" data-sngl-id=\"deep\">\n  <span>Deep</span>\n</button>\n<button id=\"$3\" data-sngl-id=\"fine\">\n  <span>Fine</span>\n</button>\n<span data-sngl-id=\"text1\">\n</span>\n\n<script>\nwindow.__snglErrors = [];\naddEventListener(\"error\", (e) => window.__snglErrors.push(String(e.message)));\naddEventListener(\"unhandledrejection\", (e) => window.__snglErrors.push(String(e.reason?.message ?? e.reason)));\nwindow.__sngl_markup = Array.from(document.body.childNodes)\n  .filter((n) => n.nodeName !== \"SCRIPT\").map((n) => n.cloneNode(true));\nwindow.__sngl_reset = (pre) => {\n  for (const n of Array.from(document.body.childNodes)) {\n    if (n.nodeName !== \"SCRIPT\") n.remove();\n  }\n  const first = document.body.firstChild;\n  for (const n of window.__sngl_markup) document.body.insertBefore(n.cloneNode(true), first);\n  window.__snglPre = pre ?? null;\n  window.__sngl_boot();\n};\nwindow.__sngl_boot = () => {\n(() => {\n  // sngl-entry.js\n  var state = { caught: \"\", after: \"\" };\n  var __snglPre = window.__snglPre ?? {};\n  Object.assign(state, __snglPre);\n  state.inHandlerClick = () => $0.click();\n  state.inFuncClick = () => $1.click();\n  state.deepClick = () => $2.click();\n  state.fineClick = () => $3.click();\n  if (typeof window !== \"undefined\") {\n    window.__sngl_state = state;\n  }\n  function main_viaFunc(state2) {\n    try {\n      check(5);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state2.caught = state2.caught + \"func:\" + e.message + \";\";\n      text1.textContent = state2.caught + \"|\" + state2.after;\n    }\n    state2.after = state2.after + \"f\";\n    text1.textContent = state2.caught + \"|\" + state2.after;\n  }\n  function check(n) {\n    if (n > 1) {\n      throw Object.assign(new Error(\"too big\"), { kind: \"range\" });\n    }\n  }\n  function scaled(n) {\n    check(n);\n    return n * 10;\n  }\n  if (typeof window !== \"undefined\") {\n    Object.assign(window, { main_viaFunc, check, scaled });\n  }\n  var $0 = document.getElementById(\"$0\");\n  var $1 = document.getElementById(\"$1\");\n  var $2 = document.getElementById(\"$2\");\n  var $3 = document.getElementById(\"$3\");\n  var text1 = document.querySelector('[data-sngl-id=\"text1\"]');\n  $0.addEventListener(\"click\", function() {\n    try {\n      check(5);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state.caught = state.caught + e.message + \"/\" + e.kind + \";\";\n      text1.textContent = state.caught + \"|\" + state.after;\n    }\n    state.after = state.after + \"h\";\n    text1.textContent = state.caught + \"|\" + state.after;\n  });\n  $1.addEventListener(\"click\", function() {\n    main_viaFunc(state);\n  });\n  $2.addEventListener(\"click\", function() {\n    try {\n      scaled(7);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state.caught = state.caught + \"deep:\" + e.message + \";\";\n      text1.textContent = state.caught + \"|\" + state.after;\n    }\n    state.after = state.after + \"d\";\n    text1.textContent = state.caught + \"|\" + state.after;\n  });\n  $3.addEventListener(\"click\", function() {\n    try {\n      check(1);\n    } catch (__err) {\n      if (__err?.kind === void 0) throw __err;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state.caught = state.caught + \"never;\";\n      text1.textContent = state.caught + \"|\" + state.after;\n    }\n    state.after = state.after + \"ok\";\n    text1.textContent = state.caught + \"|\" + state.after;\n  });\n  function __sngl_init() {\n    text1.textContent = state.caught + \"|\" + state.after;\n  }\n  __sngl_init();\n})();\n};\n</script>\n</body></html>\n"))
 }
 
 func main() {
@@ -3829,7 +3779,7 @@ class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var caught by mutableStateOf(__snglPre(__pre, "caught") { "" })
     var after by mutableStateOf(__snglPre(__pre, "after") { "" })
     fun viaFunc() {
@@ -3843,7 +3793,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3861,7 +3811,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
             try {
@@ -4028,7 +3978,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$3" data-sngl-id="fine">
   <span>Fine</span>
 </button>
-<span id="__n0" data-sngl-id="__n0">
+<span data-sngl-id="text1">
 </span>
 
 <script>
@@ -4066,10 +4016,10 @@ window.__sngl_boot = () => {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state2.caught = state2.caught + "func:" + e.message + ";";
-      __n0.textContent = state2.caught + "|" + state2.after;
+      text1.textContent = state2.caught + "|" + state2.after;
     }
     state2.after = state2.after + "f";
-    __n0.textContent = state2.caught + "|" + state2.after;
+    text1.textContent = state2.caught + "|" + state2.after;
   }
   function check(n) {
     if (n > 1) {
@@ -4087,7 +4037,7 @@ window.__sngl_boot = () => {
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     try {
       check(5);
@@ -4095,10 +4045,10 @@ window.__sngl_boot = () => {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state.caught = state.caught + e.message + "/" + e.kind + ";";
-      __n0.textContent = state.caught + "|" + state.after;
+      text1.textContent = state.caught + "|" + state.after;
     }
     state.after = state.after + "h";
-    __n0.textContent = state.caught + "|" + state.after;
+    text1.textContent = state.caught + "|" + state.after;
   });
   $1.addEventListener("click", function() {
     main_viaFunc(state);
@@ -4110,10 +4060,10 @@ window.__sngl_boot = () => {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state.caught = state.caught + "deep:" + e.message + ";";
-      __n0.textContent = state.caught + "|" + state.after;
+      text1.textContent = state.caught + "|" + state.after;
     }
     state.after = state.after + "d";
-    __n0.textContent = state.caught + "|" + state.after;
+    text1.textContent = state.caught + "|" + state.after;
   });
   $3.addEventListener("click", function() {
     try {
@@ -4122,13 +4072,13 @@ window.__sngl_boot = () => {
       if (__err?.kind === void 0) throw __err;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state.caught = state.caught + "never;";
-      __n0.textContent = state.caught + "|" + state.after;
+      text1.textContent = state.caught + "|" + state.after;
     }
     state.after = state.after + "ok";
-    __n0.textContent = state.caught + "|" + state.after;
+    text1.textContent = state.caught + "|" + state.after;
   });
   function __sngl_init() {
-    __n0.textContent = state.caught + "|" + state.after;
+    text1.textContent = state.caught + "|" + state.after;
   }
   __sngl_init();
 })();
@@ -4136,14 +4086,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7414e8d64e6065694007de38a2cc3869
+pass sha256:499eb8957a2718d8884c62c15a1499c8
 -- run/go/fyne --
-pass sha256:039aa2db669e37d31937f8466a9f7732
+pass sha256:7c19129df05b0927c6c649b50b7c0d3a
 -- run/go/gtk4 --
-pass sha256:defd53c4e4f79391cc25d7456200bc36
+pass sha256:fd07fcb11b675f3e3578f955ac31a775
 -- run/go/html --
-pass sha256:ad142ca9dcf764430d87d49a3f880661
+pass sha256:9ae8d1d54775ed81d8c4fa14a17891bf
 -- run/kotlin/android --
-pass sha256:6ccb784dc3bc9631f858cfabbbc8726a
+pass sha256:8541a800e12846e35380d4806212a44b
 -- run/none/html --
-pass sha256:b3f205a792b58942b245e19dc5f6ca59
+pass sha256:3472dd7d2347ac0b7f8cadf04cf3e3ee

@@ -131,13 +131,20 @@ type handleIndexState struct {
 	Visible bool
 }
 
+func newHandleIndexState() *handleIndexState {
+	s := &handleIndexState{}
+	s.S = "hi"
+	s.Visible = true
+	return s
+}
+
 func loadHandleIndexState(id string) (*snglSession, *handleIndexState) {
 	key := "handleIndex:" + id
 	sess := snglSessions.session(key)
 	sess.mu.Lock()
 	s, ok := sess.state.(*handleIndexState)
 	if !ok {
-		s = &handleIndexState{}
+		s = newHandleIndexState()
 		sess.state = s
 	}
 	return sess, s
@@ -194,4 +201,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:60579e537e8d6cb4f9f01ec37dcc3176
+pass sha256:0979a37bad4508766050bfd42f327b05

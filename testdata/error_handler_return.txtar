@@ -158,7 +158,7 @@ func (m *Model) viaCall() {
 			}
 			m.caught = "unreached"
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "c"
 }
@@ -173,7 +173,7 @@ func (m *Model) viaRaise() {
 	m.after = m.after + "r"
 }
 
-func Check(n int) {
+func check(n int) {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
@@ -195,36 +195,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) Caught() string {
-	return m.caught
-}
-
-func (m Model) SetCaught(v string) Model {
-	m.caught = v
-	return m
-}
-
-type setCaughtMsg struct{ value string }
-
-func SetCaughtCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCaughtMsg{value: v} }
-}
-
-func (m Model) After() string {
-	return m.after
-}
-
-func (m Model) SetAfter(v string) Model {
-	m.after = v
-	return m
-}
-
-type setAfterMsg struct{ value string }
-
-func SetAfterCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setAfterMsg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -234,10 +204,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCaughtMsg:
-		m = m.SetCaught(msg.value)
-	case setAfterMsg:
-		m = m.SetAfter(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -423,7 +389,7 @@ func (m *Model) viaCall() {
 			}
 			m.caught = "unreached"
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "c"
 }
@@ -438,7 +404,7 @@ func (m *Model) viaRaise() {
 	m.after = m.after + "r"
 }
 
-func Check(n int) {
+func check(n int) {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
@@ -464,22 +430,6 @@ func (m *Model) raiseClick() {
 	if m.raise.OnTapped != nil {
 		m.raise.OnTapped()
 	}
-}
-
-func (m *Model) Caught() string {
-	return m.caught
-}
-
-func (m *Model) SetCaught(v string) {
-	m.caught = v
-}
-
-func (m *Model) After() string {
-	return m.after
-}
-
-func (m *Model) SetAfter(v string) {
-	m.after = v
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
@@ -558,21 +508,21 @@ type ErrorEvent struct {
 type Test struct {
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 type _NamedKey struct {
@@ -744,7 +694,7 @@ type snglState struct {
 
 var m = &snglState{}
 
-func ViaCall() {
+func viaCall() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -762,12 +712,12 @@ func ViaCall() {
 			}
 			m.caught = "unreached"
 		}()
-		Check(5)
+		check(5)
 	}()
 	m.after = m.after + "c"
 }
 
-func ViaRaise() {
+func viaRaise() {
 	func() {
 		e := ErrorEvent{Message: "r", Kind: ""}
 		_ = e
@@ -777,7 +727,7 @@ func ViaRaise() {
 	m.after = m.after + "r"
 }
 
-func Check(n int) {
+func check(n int) {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
@@ -1003,9 +953,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -2320,9 +2270,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -2538,11 +2488,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -2971,9 +2921,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -2997,9 +2947,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -3030,9 +2980,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -3108,9 +3058,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -3157,9 +3107,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -3341,12 +3291,12 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func Call_clicked_handler() {
-	ViaCall()
+func call_clicked_handler() {
+	viaCall()
 }
 
-func Raise_clicked_handler() {
-	ViaRaise()
+func raise_clicked_handler() {
+	viaRaise()
 }
 
 func snglInit() {
@@ -3366,12 +3316,12 @@ func snglBuild() {
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.call)), "Call")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.call)), cgo.CGboolean(1))
 	_applyLook(m.call, Look{})
-	_rtSignalConnect(m.call, "clicked", Call_clicked_handler)
+	_rtSignalConnect(m.call, "clicked", call_clicked_handler)
 	m.raise = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.raise)), "Raise")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.raise)), cgo.CGboolean(1))
 	_applyLook(m.raise, Look{})
-	_rtSignalConnect(m.raise, "clicked", Raise_clicked_handler)
+	_rtSignalConnect(m.raise, "clicked", raise_clicked_handler)
 	_rtBoxAppend(m.__root, m.call)
 	_rtBoxAppend(m.__root, m.raise)
 	_appAttach(m.__root)
@@ -3507,7 +3457,7 @@ class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var caught by mutableStateOf(__snglPre(__pre, "caught") { "" })
     var after by mutableStateOf(__snglPre(__pre, "after") { "" })
     fun viaCall() {
@@ -3539,7 +3489,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3557,7 +3507,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
             state.viaCall()
@@ -3730,14 +3680,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a3d5f9b7b243db7e132e07b041b210df
+pass sha256:ab5563439998cbcc563cc2f4c550dfcd
 -- run/go/fyne --
-pass sha256:ca0e845e1bd1b29cda48d9e26abd4ecf
+pass sha256:56125b260bf4d854bc97b78be485c687
 -- run/go/gtk4 --
-pass sha256:90012fd37b9d532815e2525bb309d5f6
+pass sha256:93098d7becb5eaa257fb3ee793239540
 -- run/go/html --
 pass sha256:c37c6c9eb153cf0a67f6fe1cdf1c23c8
 -- run/kotlin/android --
-pass sha256:bc698a3ef75f113148f44869c6e2ff03
+pass sha256:39fae9a5a76da29498b2758256b6089b
 -- run/none/html --
 pass sha256:f82d808b92578a8ee718a4dbd7f3a6c3

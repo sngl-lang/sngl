@@ -95,16 +95,16 @@ html.site #nonehtml {
 #include <stdlib.h>
 
 typedef struct sngl_list_string sngl_list_string;
-typedef struct s___ref_string s___ref_string;
-typedef struct s___ref_bool s___ref_bool;
+typedef struct s_RefString s_RefString;
+typedef struct s_RefBool s_RefBool;
 typedef struct sngl_list_GtkWidget_p sngl_list_GtkWidget_p;
 typedef struct s_platform_gtk4___HeardState s_platform_gtk4___HeardState;
 typedef struct sngl_fn_void__void sngl_fn_void__void;
-typedef struct s___lambda2_caps s___lambda2_caps;
-typedef struct s___lambda1_caps s___lambda1_caps;
-typedef struct s_ui__menuItem__record s_ui__menuItem__record;
-typedef struct sngl_list_menuItem__record sngl_list_menuItem__record;
-typedef struct s___lambda2_caps__env s___lambda2_caps__env;
+typedef struct s_Lambda2Caps s_Lambda2Caps;
+typedef struct s_Lambda1Caps s_Lambda1Caps;
+typedef struct s_ui__MenuItemRecord s_ui__MenuItemRecord;
+typedef struct sngl_list_MenuItemRecord sngl_list_MenuItemRecord;
+typedef struct s_Lambda2Caps__env s_Lambda2Caps__env;
 typedef struct sngl_lambda2_env sngl_lambda2_env;
 typedef struct sngl_lambda3_env sngl_lambda3_env;
 typedef struct sngl_fn_bool__void sngl_fn_bool__void;
@@ -118,7 +118,7 @@ typedef struct sngl_fn_gpointer_gpointer__bool sngl_fn_gpointer_gpointer__bool;
 typedef struct s_platform_gtk4__Look s_platform_gtk4__Look;
 typedef struct s_platform_gtk4___LookState s_platform_gtk4___LookState;
 typedef struct sngl_opt__LookState sngl_opt__LookState;
-typedef struct s__sizeRequest__result s__sizeRequest__result;
+typedef struct s_SizeRequestResult s_SizeRequestResult;
 typedef struct sngl_lambda6_env sngl_lambda6_env;
 typedef struct sngl_fn_gpointer_int_int_int_gpointer__bool sngl_fn_gpointer_int_int_int_gpointer__bool;
 typedef struct s_platform_gtk4___BackState s_platform_gtk4___BackState;
@@ -152,23 +152,23 @@ typedef struct sngl_fn_cairo_t_p__void sngl_fn_cairo_t_p__void;
 typedef struct sngl_opt__ImageSourceState sngl_opt__ImageSourceState;
 typedef struct s_platform_gtk4___FlexSizes s_platform_gtk4___FlexSizes;
 typedef struct sngl_list_int sngl_list_int;
-typedef struct s__measureWidget__result s__measureWidget__result;
+typedef struct s_MeasureWidgetResult s_MeasureWidgetResult;
 typedef struct s_platform_gtk4___GridRows s_platform_gtk4___GridRows;
-typedef struct s__classMeasure__result s__classMeasure__result;
+typedef struct s_ClassMeasureResult s_ClassMeasureResult;
 typedef struct s_platform_gtk4___NamedKey s_platform_gtk4___NamedKey;
 typedef struct sngl_list__NamedKey sngl_list__NamedKey;
 typedef struct sngl_lambda20_env sngl_lambda20_env;
 typedef struct sngl_opt_string sngl_opt_string;
 typedef struct s_platform_gtk4___Allocation s_platform_gtk4___Allocation;
-typedef struct sngl_fn_string__menuItem__record sngl_fn_string__menuItem__record;
-typedef struct s___lambda1_caps__env s___lambda1_caps__env;
+typedef struct sngl_fn_string__MenuItemRecord sngl_fn_string__MenuItemRecord;
+typedef struct s_Lambda1Caps__env s_Lambda1Caps__env;
 typedef struct sngl_lambda24_env sngl_lambda24_env;
-typedef struct sngl_fn_menuItem__record__string sngl_fn_menuItem__record__string;
-typedef struct s___lambda0_caps s___lambda0_caps;
-typedef struct s___lambda0_caps__env s___lambda0_caps__env;
-typedef struct s___lambda3_caps s___lambda3_caps;
+typedef struct sngl_fn_MenuItemRecord__string sngl_fn_MenuItemRecord__string;
+typedef struct s_Lambda0Caps s_Lambda0Caps;
+typedef struct s_Lambda0Caps__env s_Lambda0Caps__env;
+typedef struct s_Lambda3Caps s_Lambda3Caps;
 typedef struct sngl_lambda27_env sngl_lambda27_env;
-typedef struct s___lambda3_caps__env s___lambda3_caps__env;
+typedef struct s_Lambda3Caps__env s_Lambda3Caps__env;
 
 typedef struct sngl_list_string {
 	sngl_string *data;
@@ -176,13 +176,13 @@ typedef struct sngl_list_string {
 	int64_t cap;
 } sngl_list_string;
 
-typedef struct s___ref_string {
+typedef struct s_RefString {
 	sngl_string value;
-} s___ref_string;
+} s_RefString;
 
-typedef struct s___ref_bool {
+typedef struct s_RefBool {
 	bool value;
-} s___ref_bool;
+} s_RefBool;
 
 typedef struct sngl_list_GtkWidget_p {
 	GtkWidget * *data;
@@ -207,34 +207,34 @@ typedef struct s_platform_gtk4___HeardState {
 	sngl_fn_void__void then;
 } s_platform_gtk4___HeardState;
 
-typedef struct s___lambda2_caps {
-	s___ref_string * language;
+typedef struct s_Lambda2Caps {
+	s_RefString * language;
 	sngl_string l;
-} s___lambda2_caps;
+} s_Lambda2Caps;
 
-typedef struct s___lambda1_caps {
-	s___ref_string * language;
-} s___lambda1_caps;
+typedef struct s_Lambda1Caps {
+	s_RefString * language;
+} s_Lambda1Caps;
 
-typedef struct sngl_list_menuItem__record {
-	s_ui__menuItem__record *data;
+typedef struct sngl_list_MenuItemRecord {
+	s_ui__MenuItemRecord *data;
 	int64_t len;
 	int64_t cap;
-} sngl_list_menuItem__record;
+} sngl_list_MenuItemRecord;
 
-typedef struct s_ui__menuItem__record {
+typedef struct s_ui__MenuItemRecord {
 	sngl_string label;
 	bool disabled;
 	bool checked;
 	bool group;
-	sngl_list_menuItem__record children;
+	sngl_list_MenuItemRecord children;
 	sngl_fn_void__void select;
-} s_ui__menuItem__record;
+} s_ui__MenuItemRecord;
 
-typedef struct s___lambda2_caps__env {
+typedef struct s_Lambda2Caps__env {
 	sngl_env hdr;
-	s___lambda2_caps caps;
-} s___lambda2_caps__env;
+	s_Lambda2Caps caps;
+} s_Lambda2Caps__env;
 
 typedef struct sngl_lambda2_env {
 	sngl_env hdr;
@@ -352,10 +352,10 @@ typedef struct sngl_opt__LookState {
 	s_platform_gtk4___LookState value;
 } sngl_opt__LookState;
 
-typedef struct s__sizeRequest__result {
-	int64_t out1;
-	int64_t out2;
-} s__sizeRequest__result;
+typedef struct s_SizeRequestResult {
+	int64_t width;
+	int64_t height;
+} s_SizeRequestResult;
 
 typedef struct sngl_lambda6_env {
 	sngl_env hdr;
@@ -537,22 +537,22 @@ typedef struct s_platform_gtk4___FlexSizes {
 	int64_t spare;
 } s_platform_gtk4___FlexSizes;
 
-typedef struct s__measureWidget__result {
-	int64_t out3;
-	int64_t out4;
-} s__measureWidget__result;
+typedef struct s_MeasureWidgetResult {
+	int64_t minimum;
+	int64_t natural;
+} s_MeasureWidgetResult;
 
 typedef struct s_platform_gtk4___GridRows {
 	sngl_list_int widths;
 	sngl_list_int ends;
 } s_platform_gtk4___GridRows;
 
-typedef struct s__classMeasure__result {
-	int64_t out4;
-	int64_t out5;
-	int64_t out6;
-	int64_t out7;
-} s__classMeasure__result;
+typedef struct s_ClassMeasureResult {
+	int64_t minimum;
+	int64_t natural;
+	int64_t minimumBaseline;
+	int64_t naturalBaseline;
+} s_ClassMeasureResult;
 
 typedef struct s_platform_gtk4___NamedKey {
 	int64_t keyval;
@@ -582,58 +582,58 @@ typedef struct s_platform_gtk4___Allocation {
 	int64_t height;
 } s_platform_gtk4___Allocation;
 
-typedef struct sngl_fn_string__menuItem__record {
-	s_ui__menuItem__record (*fn)(void *env, sngl_string);
+typedef struct sngl_fn_string__MenuItemRecord {
+	s_ui__MenuItemRecord (*fn)(void *env, sngl_string);
 	void *env;
-} sngl_fn_string__menuItem__record;
+} sngl_fn_string__MenuItemRecord;
 
-typedef struct s___lambda1_caps__env {
+typedef struct s_Lambda1Caps__env {
 	sngl_env hdr;
-	s___lambda1_caps caps;
-} s___lambda1_caps__env;
+	s_Lambda1Caps caps;
+} s_Lambda1Caps__env;
 
 typedef struct sngl_lambda24_env {
 	sngl_env hdr;
-	s_ui__menuItem__record it;
+	s_ui__MenuItemRecord it;
 } sngl_lambda24_env;
 
-typedef struct sngl_fn_menuItem__record__string {
-	sngl_string (*fn)(void *env, s_ui__menuItem__record);
+typedef struct sngl_fn_MenuItemRecord__string {
+	sngl_string (*fn)(void *env, s_ui__MenuItemRecord);
 	void *env;
-} sngl_fn_menuItem__record__string;
+} sngl_fn_MenuItemRecord__string;
 
-typedef struct s___lambda0_caps {
+typedef struct s_Lambda0Caps {
 	char unused;
-} s___lambda0_caps;
+} s_Lambda0Caps;
 
-typedef struct s___lambda0_caps__env {
+typedef struct s_Lambda0Caps__env {
 	sngl_env hdr;
-	s___lambda0_caps caps;
-} s___lambda0_caps__env;
+	s_Lambda0Caps caps;
+} s_Lambda0Caps__env;
 
-typedef struct s___lambda3_caps {
-	s___ref_bool * visible__inst0;
-} s___lambda3_caps;
+typedef struct s_Lambda3Caps {
+	s_RefBool * visible__inst0;
+} s_Lambda3Caps;
 
 typedef struct sngl_lambda27_env {
 	sngl_env hdr;
 } sngl_lambda27_env;
 
-typedef struct s___lambda3_caps__env {
+typedef struct s_Lambda3Caps__env {
 	sngl_env hdr;
-	s___lambda3_caps caps;
-} s___lambda3_caps__env;
+	s_Lambda3Caps caps;
+} s_Lambda3Caps__env;
 
 
-static void s___lambda2__inst0(s___lambda2_caps state);
-static s_ui__menuItem__record s___lambda1__inst0(s___lambda1_caps state, sngl_string l);
-static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v);
-static void s___lambda2_caps__drop(s___lambda2_caps v);
-static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn);
-static void *s___lambda2_caps__env__keep(const void *p);
-static void s___lambda2_caps__env__release(void *p);
-static void s___lambda2_caps__env__rekeep(void *p);
-static void s___lambda2_caps__env__visit(void *p, sngl_visit fn);
+static void s___lambda2__inst0(s_Lambda2Caps state);
+static s_ui__MenuItemRecord s___lambda1__inst0(s_Lambda1Caps state, sngl_string l);
+static s_Lambda2Caps s_Lambda2Caps__keep(s_Lambda2Caps v);
+static void s_Lambda2Caps__drop(s_Lambda2Caps v);
+static void s_Lambda2Caps__visit(s_Lambda2Caps v, sngl_visit fn);
+static void *s_Lambda2Caps__env__keep(const void *p);
+static void s_Lambda2Caps__env__release(void *p);
+static void s_Lambda2Caps__env__rekeep(void *p);
+static void s_Lambda2Caps__env__visit(void *p, sngl_visit fn);
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build);
 static void s_platform_gtk4___init(void);
 static void s_platform_gtk4___hold(void);
@@ -820,90 +820,90 @@ static void s___renderSlot0(GtkWidget * parent);
 static sngl_list_GtkWidget_p sngl_list_GtkWidget_p__keep(sngl_list_GtkWidget_p v);
 static void sngl_list_GtkWidget_p__drop(sngl_list_GtkWidget_p v);
 static void sngl_list_string__unshare(sngl_list_string *l);
-static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v);
-static void s___lambda1_caps__drop(s___lambda1_caps v);
-static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn);
-static void *s___lambda1_caps__env__keep(const void *p);
-static void s___lambda1_caps__env__release(void *p);
-static void s___lambda1_caps__env__rekeep(void *p);
-static void s___lambda1_caps__env__visit(void *p, sngl_visit fn);
-static s_ui__menuItem__record s_ui__menuItem__record__keep(s_ui__menuItem__record v);
-static sngl_list_menuItem__record sngl_list_menuItem__record__keep(sngl_list_menuItem__record v);
-static void s_ui__menuItem__record__drop(s_ui__menuItem__record v);
-static void sngl_list_menuItem__record__drop(sngl_list_menuItem__record v);
-static void s_ui__menuItem__record__visit(s_ui__menuItem__record v, sngl_visit fn);
-static void sngl_list_menuItem__record__visit(sngl_list_menuItem__record v, sngl_visit fn);
+static s_Lambda1Caps s_Lambda1Caps__keep(s_Lambda1Caps v);
+static void s_Lambda1Caps__drop(s_Lambda1Caps v);
+static void s_Lambda1Caps__visit(s_Lambda1Caps v, sngl_visit fn);
+static void *s_Lambda1Caps__env__keep(const void *p);
+static void s_Lambda1Caps__env__release(void *p);
+static void s_Lambda1Caps__env__rekeep(void *p);
+static void s_Lambda1Caps__env__visit(void *p, sngl_visit fn);
+static s_ui__MenuItemRecord s_ui__MenuItemRecord__keep(s_ui__MenuItemRecord v);
+static sngl_list_MenuItemRecord sngl_list_MenuItemRecord__keep(sngl_list_MenuItemRecord v);
+static void s_ui__MenuItemRecord__drop(s_ui__MenuItemRecord v);
+static void sngl_list_MenuItemRecord__drop(sngl_list_MenuItemRecord v);
+static void s_ui__MenuItemRecord__visit(s_ui__MenuItemRecord v, sngl_visit fn);
+static void sngl_list_MenuItemRecord__visit(sngl_list_MenuItemRecord v, sngl_visit fn);
 static void *sngl_lambda24_env__keep(const void *p);
 static void sngl_lambda24_env__release(void *p);
 static void sngl_lambda24_env__rekeep(void *p);
 static void sngl_lambda24_env__visit(void *p, sngl_visit fn);
 static void sngl_lambda24(void *env_);
-static void s___setsummary_value___lambda2__inst0(s___lambda2_caps state);
-static void *s___lambda0_caps__env__keep(const void *p);
-static void s___lambda0_caps__env__release(void *p);
-static void s___lambda0_caps__env__rekeep(void *p);
-static sngl_string s___lambda0(s___lambda0_caps state, s_ui__menuItem__record it);
+static void s___setsummary_value___lambda2__inst0(s_Lambda2Caps state);
+static void *s_Lambda0Caps__env__keep(const void *p);
+static void s_Lambda0Caps__env__release(void *p);
+static void s_Lambda0Caps__env__rekeep(void *p);
+static sngl_string s___lambda0(s_Lambda0Caps state, s_ui__MenuItemRecord it);
 static void s___snglTeardown(void);
 static void s_language_c__free(char * s);
-static void s___lambda3(s___lambda3_caps state, bool __visible);
+static void s___lambda3(s_Lambda3Caps state, bool __visible);
 static sngl_list_string sngl_list_string__keep(sngl_list_string v);
-static void s___ref_string__release(void *p);
-static void s___ref_string__rekeep(void *p);
-static void s___ref_bool__release(void *p);
-static void s___ref_bool__rekeep(void *p);
+static void s_RefString__release(void *p);
+static void s_RefString__rekeep(void *p);
+static void s_RefBool__release(void *p);
+static void s_RefBool__rekeep(void *p);
 static void sngl_lambda27(void *env_);
-static s___lambda3_caps s___lambda3_caps__keep(s___lambda3_caps v);
-static void s___lambda3_caps__drop(s___lambda3_caps v);
-static void s___lambda3_caps__visit(s___lambda3_caps v, sngl_visit fn);
-static void *s___lambda3_caps__env__keep(const void *p);
-static void s___lambda3_caps__env__release(void *p);
-static void s___lambda3_caps__env__rekeep(void *p);
-static void s___lambda3_caps__env__visit(void *p, sngl_visit fn);
+static s_Lambda3Caps s_Lambda3Caps__keep(s_Lambda3Caps v);
+static void s_Lambda3Caps__drop(s_Lambda3Caps v);
+static void s_Lambda3Caps__visit(s_Lambda3Caps v, sngl_visit fn);
+static void *s_Lambda3Caps__env__keep(const void *p);
+static void s_Lambda3Caps__env__release(void *p);
+static void s_Lambda3Caps__env__rekeep(void *p);
+static void s_Lambda3Caps__env__visit(void *p, sngl_visit fn);
 
-static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v) {
-	v.language = ((s___ref_string *)sngl_counted_retain(v.language));
+static s_Lambda2Caps s_Lambda2Caps__keep(s_Lambda2Caps v) {
+	v.language = ((s_RefString *)sngl_counted_retain(v.language));
 	v.l = sngl_string_keep(v.l);
 	return v;
 }
 
-static void s___lambda2_caps__drop(s___lambda2_caps v) {
+static void s_Lambda2Caps__drop(s_Lambda2Caps v) {
 	sngl_counted_release(v.language);
 	sngl_drop((v.l).ptr);
 }
 
-static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn) {
+static void s_Lambda2Caps__visit(s_Lambda2Caps v, sngl_visit fn) {
 	if ((v.language) != NULL) {
 		fn(v.language);
 	}
 }
 
-static void s___lambda2_caps__env__release(void *p) {
-	s___lambda2_caps__env *e = p;
-	s___lambda2_caps__drop(e->caps);
+static void s_Lambda2Caps__env__release(void *p) {
+	s_Lambda2Caps__env *e = p;
+	s_Lambda2Caps__drop(e->caps);
 	(void)e;
 }
 
-static void s___lambda2_caps__env__rekeep(void *p) {
-	s___lambda2_caps__env *e = p;
-	e->caps = s___lambda2_caps__keep(e->caps);
+static void s_Lambda2Caps__env__rekeep(void *p) {
+	s_Lambda2Caps__env *e = p;
+	e->caps = s_Lambda2Caps__keep(e->caps);
 	(void)e;
 }
 
-static void s___lambda2_caps__env__visit(void *p, sngl_visit fn) {
-	s___lambda2_caps__env *e = p;
-	s___lambda2_caps__visit(e->caps, fn);
+static void s_Lambda2Caps__env__visit(void *p, sngl_visit fn) {
+	s_Lambda2Caps__env *e = p;
+	s_Lambda2Caps__visit(e->caps, fn);
 	(void)e;
 }
 
-static void *s___lambda2_caps__env__keep(const void *p) {
-	s___lambda2_caps__env *e = sngl_counted_new(p, sizeof(s___lambda2_caps__env), s___lambda2_caps__env__release, s___lambda2_caps__env__rekeep, s___lambda2_caps__env__visit);
+static void *s_Lambda2Caps__env__keep(const void *p) {
+	s_Lambda2Caps__env *e = sngl_counted_new(p, sizeof(s_Lambda2Caps__env), s_Lambda2Caps__env__release, s_Lambda2Caps__env__rekeep, s_Lambda2Caps__env__visit);
 	e->hdr.counted = true;
-	s___lambda2_caps__env__rekeep(e);
+	s_Lambda2Caps__env__rekeep(e);
 	return e;
 }
 
 static void s___lambda2__inst0__fn(void *env) {
-	s___lambda2__inst0(((s___lambda2_caps__env *)env)->caps);
+	s___lambda2__inst0(((s_Lambda2Caps__env *)env)->caps);
 }
 
 static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l) {
@@ -1069,13 +1069,13 @@ static bool s_platform_gtk4__Look__eq(s_platform_gtk4__Look a, s_platform_gtk4__
 	return sngl_string_eq(a.css, b.css) && (a.width == b.width) && (a.height == b.height) && (a.grow == b.grow) && (a.cross == b.cross) && (a.textAlign == b.textAlign) && (a.lines == b.lines) && (a.wrap == b.wrap) && (a.hidden == b.hidden) && sngl_string_eq(a.cursor, b.cursor) && (a.justify == b.justify) && (a.spaced == b.spaced) && (a.spacing == b.spacing) && (a.grid == b.grid) && (a.columns == b.columns);
 }
 
-static s__sizeRequest__result sngl_ccall_gtk_widget_get_size_request__sizeRequest(GtkWidget * a0, int64_t a1, int64_t a2) {
+static s_SizeRequestResult sngl_ccall_gtk_widget_get_size_request__sizeRequest(GtkWidget * a0, int64_t a1, int64_t a2) {
 	int t1 = (int)a1;
 	int t2 = (int)a2;
-	s__sizeRequest__result r;
+	s_SizeRequestResult r;
 	gtk_widget_get_size_request(a0, &t1, &t2);
-	r.out1 = (int64_t)t1;
-	r.out2 = (int64_t)t2;
+	r.width = (int64_t)t1;
+	r.height = (int64_t)t2;
 	return r;
 }
 
@@ -1524,27 +1524,27 @@ static int64_t *sngl_list_int_at(sngl_list_int l, int64_t i) {
 	return &l.data[i];
 }
 
-static s__measureWidget__result sngl_ccall_gtk_widget_measure__measureWidget(GtkWidget * a0, GtkOrientation a1, int a2, int64_t a3, int64_t a4, int * a5, int * a6) {
+static s_MeasureWidgetResult sngl_ccall_gtk_widget_measure__measureWidget(GtkWidget * a0, GtkOrientation a1, int a2, int64_t a3, int64_t a4, int * a5, int * a6) {
 	int t3 = (int)a3;
 	int t4 = (int)a4;
-	s__measureWidget__result r;
+	s_MeasureWidgetResult r;
 	gtk_widget_measure(a0, a1, a2, &t3, &t4, a5, a6);
-	r.out3 = (int64_t)t3;
-	r.out4 = (int64_t)t4;
+	r.minimum = (int64_t)t3;
+	r.natural = (int64_t)t4;
 	return r;
 }
 
-static s__classMeasure__result sngl_ccall_GtkWidgetClass_measure__classMeasure(GtkWidgetClass * a0, GtkWidget * a1, GtkOrientation a2, int a3, int64_t a4, int64_t a5, int64_t a6, int64_t a7) {
+static s_ClassMeasureResult sngl_ccall_GtkWidgetClass_measure__classMeasure(GtkWidgetClass * a0, GtkWidget * a1, GtkOrientation a2, int a3, int64_t a4, int64_t a5, int64_t a6, int64_t a7) {
 	int t4 = (int)a4;
 	int t5 = (int)a5;
 	int t6 = (int)a6;
 	int t7 = (int)a7;
-	s__classMeasure__result r;
+	s_ClassMeasureResult r;
 	(a0)->measure(a1, a2, a3, &t4, &t5, &t6, &t7);
-	r.out4 = (int64_t)t4;
-	r.out5 = (int64_t)t5;
-	r.out6 = (int64_t)t6;
-	r.out7 = (int64_t)t7;
+	r.minimum = (int64_t)t4;
+	r.natural = (int64_t)t5;
+	r.minimumBaseline = (int64_t)t6;
+	r.naturalBaseline = (int64_t)t7;
 	return r;
 }
 
@@ -1757,135 +1757,135 @@ static void sngl_list_string__unshare(sngl_list_string *l) {
 	*l = v;
 }
 
-static sngl_list_menuItem__record sngl_list_string_map_menuItem__record(sngl_list_string l, sngl_fn_string__menuItem__record f) {
-	sngl_list_menuItem__record out = {sngl_alloc(sizeof(s_ui__menuItem__record) * (size_t)(l.len + 1)), l.len, l.len};
+static sngl_list_MenuItemRecord sngl_list_string_map_MenuItemRecord(sngl_list_string l, sngl_fn_string__MenuItemRecord f) {
+	sngl_list_MenuItemRecord out = {sngl_alloc(sizeof(s_ui__MenuItemRecord) * (size_t)(l.len + 1)), l.len, l.len};
 	for (int64_t i = 0; i < l.len; i++) {
 		out.data[i] = f.fn(f.env, l.data[i]);
 	}
 	return out;
 }
 
-static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v) {
-	v.language = ((s___ref_string *)sngl_counted_retain(v.language));
+static s_Lambda1Caps s_Lambda1Caps__keep(s_Lambda1Caps v) {
+	v.language = ((s_RefString *)sngl_counted_retain(v.language));
 	return v;
 }
 
-static void s___lambda1_caps__drop(s___lambda1_caps v) {
+static void s_Lambda1Caps__drop(s_Lambda1Caps v) {
 	sngl_counted_release(v.language);
 }
 
-static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn) {
+static void s_Lambda1Caps__visit(s_Lambda1Caps v, sngl_visit fn) {
 	if ((v.language) != NULL) {
 		fn(v.language);
 	}
 }
 
-static void s___lambda1_caps__env__release(void *p) {
-	s___lambda1_caps__env *e = p;
-	s___lambda1_caps__drop(e->caps);
+static void s_Lambda1Caps__env__release(void *p) {
+	s_Lambda1Caps__env *e = p;
+	s_Lambda1Caps__drop(e->caps);
 	(void)e;
 }
 
-static void s___lambda1_caps__env__rekeep(void *p) {
-	s___lambda1_caps__env *e = p;
-	e->caps = s___lambda1_caps__keep(e->caps);
+static void s_Lambda1Caps__env__rekeep(void *p) {
+	s_Lambda1Caps__env *e = p;
+	e->caps = s_Lambda1Caps__keep(e->caps);
 	(void)e;
 }
 
-static void s___lambda1_caps__env__visit(void *p, sngl_visit fn) {
-	s___lambda1_caps__env *e = p;
-	s___lambda1_caps__visit(e->caps, fn);
+static void s_Lambda1Caps__env__visit(void *p, sngl_visit fn) {
+	s_Lambda1Caps__env *e = p;
+	s_Lambda1Caps__visit(e->caps, fn);
 	(void)e;
 }
 
-static void *s___lambda1_caps__env__keep(const void *p) {
-	s___lambda1_caps__env *e = sngl_counted_new(p, sizeof(s___lambda1_caps__env), s___lambda1_caps__env__release, s___lambda1_caps__env__rekeep, s___lambda1_caps__env__visit);
+static void *s_Lambda1Caps__env__keep(const void *p) {
+	s_Lambda1Caps__env *e = sngl_counted_new(p, sizeof(s_Lambda1Caps__env), s_Lambda1Caps__env__release, s_Lambda1Caps__env__rekeep, s_Lambda1Caps__env__visit);
 	e->hdr.counted = true;
-	s___lambda1_caps__env__rekeep(e);
+	s_Lambda1Caps__env__rekeep(e);
 	return e;
 }
 
-static s_ui__menuItem__record s___lambda1__inst0__fn(void *env, sngl_string a0) {
-	return s___lambda1__inst0(((s___lambda1_caps__env *)env)->caps, a0);
+static s_ui__MenuItemRecord s___lambda1__inst0__fn(void *env, sngl_string a0) {
+	return s___lambda1__inst0(((s_Lambda1Caps__env *)env)->caps, a0);
 }
 
-static sngl_list_menuItem__record sngl_list_menuItem__record_cat(sngl_list_menuItem__record a, sngl_list_menuItem__record b) {
-	sngl_list_menuItem__record l = {sngl_alloc(sizeof(s_ui__menuItem__record) * (size_t)(a.len + b.len + 1)), a.len + b.len, a.len + b.len};
+static sngl_list_MenuItemRecord sngl_list_MenuItemRecord_cat(sngl_list_MenuItemRecord a, sngl_list_MenuItemRecord b) {
+	sngl_list_MenuItemRecord l = {sngl_alloc(sizeof(s_ui__MenuItemRecord) * (size_t)(a.len + b.len + 1)), a.len + b.len, a.len + b.len};
 	if (a.len > 0) {
-		memcpy(l.data, a.data, sizeof(s_ui__menuItem__record) * (size_t)a.len);
+		memcpy(l.data, a.data, sizeof(s_ui__MenuItemRecord) * (size_t)a.len);
 	}
 	if (b.len > 0) {
-		memcpy(l.data + a.len, b.data, sizeof(s_ui__menuItem__record) * (size_t)b.len);
+		memcpy(l.data + a.len, b.data, sizeof(s_ui__MenuItemRecord) * (size_t)b.len);
 	}
 	return l;
 }
 
-static sngl_list_menuItem__record sngl_list_menuItem__record__keep(sngl_list_menuItem__record v) {
-	s_ui__menuItem__record *data = sngl_keep_alloc(sizeof(s_ui__menuItem__record) * (size_t)(v.len + 1));
+static sngl_list_MenuItemRecord sngl_list_MenuItemRecord__keep(sngl_list_MenuItemRecord v) {
+	s_ui__MenuItemRecord *data = sngl_keep_alloc(sizeof(s_ui__MenuItemRecord) * (size_t)(v.len + 1));
 	if (v.len > 0) {
-		memcpy(data, v.data, sizeof(s_ui__menuItem__record) * (size_t)v.len);
+		memcpy(data, v.data, sizeof(s_ui__MenuItemRecord) * (size_t)v.len);
 	}
 	v.data = data;
 	sngl_kept_len(data, v.len);
 	v.cap = v.len;
 	for (int64_t i = 0; i < v.len; i++) {
-		v.data[i] = s_ui__menuItem__record__keep(v.data[i]);
+		v.data[i] = s_ui__MenuItemRecord__keep(v.data[i]);
 	}
 	return v;
 }
 
-static s_ui__menuItem__record s_ui__menuItem__record__keep(s_ui__menuItem__record v) {
+static s_ui__MenuItemRecord s_ui__MenuItemRecord__keep(s_ui__MenuItemRecord v) {
 	sngl_deeper();
 	v.label = sngl_string_keep(v.label);
-	v.children = sngl_list_menuItem__record__keep(v.children);
+	v.children = sngl_list_MenuItemRecord__keep(v.children);
 	v.select = sngl_fn_void__void__keep(v.select);
 	sngl_shallower();
 	return v;
 }
 
-static void sngl_list_menuItem__record__drop(sngl_list_menuItem__record v) {
+static void sngl_list_MenuItemRecord__drop(sngl_list_MenuItemRecord v) {
 	for (int64_t i = 0; i < v.len; i++) {
-		s_ui__menuItem__record__drop(v.data[i]);
+		s_ui__MenuItemRecord__drop(v.data[i]);
 	}
 	sngl_drop(v.data);
 }
 
-static void s_ui__menuItem__record__drop(s_ui__menuItem__record v) {
+static void s_ui__MenuItemRecord__drop(s_ui__MenuItemRecord v) {
 	sngl_deeper();
 	sngl_drop((v.label).ptr);
-	sngl_list_menuItem__record__drop(v.children);
+	sngl_list_MenuItemRecord__drop(v.children);
 	sngl_fn_void__void__drop(v.select);
 	sngl_shallower();
 }
 
-static void sngl_list_menuItem__record__visit(sngl_list_menuItem__record v, sngl_visit fn) {
+static void sngl_list_MenuItemRecord__visit(sngl_list_MenuItemRecord v, sngl_visit fn) {
 	for (int64_t i = 0; i < v.len; i++) {
-		s_ui__menuItem__record__visit(v.data[i], fn);
+		s_ui__MenuItemRecord__visit(v.data[i], fn);
 	}
 }
 
-static void s_ui__menuItem__record__visit(s_ui__menuItem__record v, sngl_visit fn) {
+static void s_ui__MenuItemRecord__visit(s_ui__MenuItemRecord v, sngl_visit fn) {
 	sngl_deeper();
-	sngl_list_menuItem__record__visit(v.children, fn);
+	sngl_list_MenuItemRecord__visit(v.children, fn);
 	sngl_env_visit((v.select).env, fn);
 	sngl_shallower();
 }
 
 static void sngl_lambda24_env__release(void *p) {
 	sngl_lambda24_env *e = p;
-	s_ui__menuItem__record__drop(e->it);
+	s_ui__MenuItemRecord__drop(e->it);
 	(void)e;
 }
 
 static void sngl_lambda24_env__rekeep(void *p) {
 	sngl_lambda24_env *e = p;
-	e->it = s_ui__menuItem__record__keep(e->it);
+	e->it = s_ui__MenuItemRecord__keep(e->it);
 	(void)e;
 }
 
 static void sngl_lambda24_env__visit(void *p, sngl_visit fn) {
 	sngl_lambda24_env *e = p;
-	s_ui__menuItem__record__visit(e->it, fn);
+	s_ui__MenuItemRecord__visit(e->it, fn);
 	(void)e;
 }
 
@@ -1896,7 +1896,7 @@ static void *sngl_lambda24_env__keep(const void *p) {
 	return e;
 }
 
-static sngl_list_string sngl_list_menuItem__record_map_string(sngl_list_menuItem__record l, sngl_fn_menuItem__record__string f) {
+static sngl_list_string sngl_list_MenuItemRecord_map_string(sngl_list_MenuItemRecord l, sngl_fn_MenuItemRecord__string f) {
 	sngl_list_string out = {sngl_alloc(sizeof(sngl_string) * (size_t)(l.len + 1)), l.len, l.len};
 	for (int64_t i = 0; i < l.len; i++) {
 		out.data[i] = f.fn(f.env, l.data[i]);
@@ -1904,25 +1904,25 @@ static sngl_list_string sngl_list_menuItem__record_map_string(sngl_list_menuItem
 	return out;
 }
 
-static void s___lambda0_caps__env__release(void *p) {
-	s___lambda0_caps__env *e = p;
+static void s_Lambda0Caps__env__release(void *p) {
+	s_Lambda0Caps__env *e = p;
 	(void)e;
 }
 
-static void s___lambda0_caps__env__rekeep(void *p) {
-	s___lambda0_caps__env *e = p;
+static void s_Lambda0Caps__env__rekeep(void *p) {
+	s_Lambda0Caps__env *e = p;
 	(void)e;
 }
 
-static void *s___lambda0_caps__env__keep(const void *p) {
-	s___lambda0_caps__env *e = sngl_counted_new(p, sizeof(s___lambda0_caps__env), s___lambda0_caps__env__release, s___lambda0_caps__env__rekeep, NULL);
+static void *s_Lambda0Caps__env__keep(const void *p) {
+	s_Lambda0Caps__env *e = sngl_counted_new(p, sizeof(s_Lambda0Caps__env), s_Lambda0Caps__env__release, s_Lambda0Caps__env__rekeep, NULL);
 	e->hdr.counted = true;
-	s___lambda0_caps__env__rekeep(e);
+	s_Lambda0Caps__env__rekeep(e);
 	return e;
 }
 
-static sngl_string s___lambda0__fn(void *env, s_ui__menuItem__record a0) {
-	return s___lambda0(((s___lambda0_caps__env *)env)->caps, a0);
+static sngl_string s___lambda0__fn(void *env, s_ui__MenuItemRecord a0) {
+	return s___lambda0(((s_Lambda0Caps__env *)env)->caps, a0);
 }
 
 static sngl_string sngl_list_string_join(sngl_list_string l, sngl_string sep) {
@@ -1958,70 +1958,70 @@ static sngl_list_string sngl_list_string__keep(sngl_list_string v) {
 	return v;
 }
 
-static void s___ref_string__release(void *p) {
-	s___ref_string *b = p;
+static void s_RefString__release(void *p) {
+	s_RefString *b = p;
 	sngl_drop((b->value).ptr);
 	(void)b;
 }
 
-static void s___ref_string__rekeep(void *p) {
-	s___ref_string *b = p;
+static void s_RefString__rekeep(void *p) {
+	s_RefString *b = p;
 	b->value = sngl_string_keep(b->value);
 	(void)b;
 }
 
-static void s___ref_bool__release(void *p) {
-	s___ref_bool *b = p;
+static void s_RefBool__release(void *p) {
+	s_RefBool *b = p;
 	(void)b;
 }
 
-static void s___ref_bool__rekeep(void *p) {
-	s___ref_bool *b = p;
+static void s_RefBool__rekeep(void *p) {
+	s_RefBool *b = p;
 	(void)b;
 }
 
-static s___lambda3_caps s___lambda3_caps__keep(s___lambda3_caps v) {
-	v.visible__inst0 = ((s___ref_bool *)sngl_counted_retain(v.visible__inst0));
+static s_Lambda3Caps s_Lambda3Caps__keep(s_Lambda3Caps v) {
+	v.visible__inst0 = ((s_RefBool *)sngl_counted_retain(v.visible__inst0));
 	return v;
 }
 
-static void s___lambda3_caps__drop(s___lambda3_caps v) {
+static void s_Lambda3Caps__drop(s_Lambda3Caps v) {
 	sngl_counted_release(v.visible__inst0);
 }
 
-static void s___lambda3_caps__visit(s___lambda3_caps v, sngl_visit fn) {
+static void s_Lambda3Caps__visit(s_Lambda3Caps v, sngl_visit fn) {
 	if ((v.visible__inst0) != NULL) {
 		fn(v.visible__inst0);
 	}
 }
 
-static void s___lambda3_caps__env__release(void *p) {
-	s___lambda3_caps__env *e = p;
-	s___lambda3_caps__drop(e->caps);
+static void s_Lambda3Caps__env__release(void *p) {
+	s_Lambda3Caps__env *e = p;
+	s_Lambda3Caps__drop(e->caps);
 	(void)e;
 }
 
-static void s___lambda3_caps__env__rekeep(void *p) {
-	s___lambda3_caps__env *e = p;
-	e->caps = s___lambda3_caps__keep(e->caps);
+static void s_Lambda3Caps__env__rekeep(void *p) {
+	s_Lambda3Caps__env *e = p;
+	e->caps = s_Lambda3Caps__keep(e->caps);
 	(void)e;
 }
 
-static void s___lambda3_caps__env__visit(void *p, sngl_visit fn) {
-	s___lambda3_caps__env *e = p;
-	s___lambda3_caps__visit(e->caps, fn);
+static void s_Lambda3Caps__env__visit(void *p, sngl_visit fn) {
+	s_Lambda3Caps__env *e = p;
+	s_Lambda3Caps__visit(e->caps, fn);
 	(void)e;
 }
 
-static void *s___lambda3_caps__env__keep(const void *p) {
-	s___lambda3_caps__env *e = sngl_counted_new(p, sizeof(s___lambda3_caps__env), s___lambda3_caps__env__release, s___lambda3_caps__env__rekeep, s___lambda3_caps__env__visit);
+static void *s_Lambda3Caps__env__keep(const void *p) {
+	s_Lambda3Caps__env *e = sngl_counted_new(p, sizeof(s_Lambda3Caps__env), s_Lambda3Caps__env__release, s_Lambda3Caps__env__rekeep, s_Lambda3Caps__env__visit);
 	e->hdr.counted = true;
-	s___lambda3_caps__env__rekeep(e);
+	s_Lambda3Caps__env__rekeep(e);
 	return e;
 }
 
 static void s___lambda3__fn(void *env, bool a0) {
-	s___lambda3(((s___lambda3_caps__env *)env)->caps, a0);
+	s___lambda3(((s_Lambda3Caps__env *)env)->caps, a0);
 }
 
 static sngl_list_string s_languages;
@@ -2064,8 +2064,8 @@ static char * s___rel_049cb104;
 static char * s___rel_ee79954a;
 static char * s___rel_4a2ed8c7;
 static char * s___rel_260080bd;
-static s___ref_string * s_language__inst0;
-static s___ref_bool * s_visible__inst0;
+static s_RefString * s_language;
+static s_RefBool * s_visible;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
 static s_platform_gtk4___HeardState s_platform_gtk4___heard;
 static bool s_platform_gtk4___holding;
@@ -2074,11 +2074,11 @@ static sngl_list_GtkWidget_p s___slot0;
 static GtkWidget * s___anchor0;
 static bool s___rendering0;
 static bool s___renderAgain0;
-static GtkWidget * s___n0;
+static GtkWidget * s_window1;
 static GtkWidget * s_p;
 static GtkWidget * s_summary;
 
-static void s___lambda2__inst0(s___lambda2_caps state) {
+static void s___lambda2__inst0(s_Lambda2Caps state) {
 	{
 	sngl_string __kept1 = sngl_string_keep(state.l);
 	sngl_string *__slot1 = &(state.language->value);
@@ -2089,8 +2089,8 @@ static void s___lambda2__inst0(s___lambda2_caps state) {
 	s___renderSlot0(s_p);
 }
 
-static s_ui__menuItem__record s___lambda1__inst0(s___lambda1_caps state, sngl_string l) {
-	return (s_ui__menuItem__record){.label = l, .disabled = false, .checked = sngl_string_eq(l, state.language->value), .group = false, .children = ((sngl_list_menuItem__record){0}), .select = ((sngl_fn_void__void){s___lambda2__inst0__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.language = state.language, .l = l}}}, sizeof(s___lambda2_caps__env))})};
+static s_ui__MenuItemRecord s___lambda1__inst0(s_Lambda1Caps state, sngl_string l) {
+	return (s_ui__MenuItemRecord){.label = l, .disabled = false, .checked = sngl_string_eq(l, state.language->value), .group = false, .children = ((sngl_list_MenuItemRecord){0}), .select = ((sngl_fn_void__void){s___lambda2__inst0__fn, sngl_alloc_copy(&(s_Lambda2Caps__env[]){{{s_Lambda2Caps__env__keep, false}, (s_Lambda2Caps){.language = state.language, .l = l}}}, sizeof(s_Lambda2Caps__env))})};
 }
 
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build) {
@@ -2408,9 +2408,9 @@ static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look loo
 		s.sized = true;
 		int64_t width0 = 0;
 		int64_t height0 = 0;
-		s__sizeRequest__result __ref0 = sngl_ccall_gtk_widget_get_size_request__sizeRequest(w, width0, height0);
-		width0 = __ref0.out1;
-		height0 = __ref0.out2;
+		s_SizeRequestResult __ref0 = sngl_ccall_gtk_widget_get_size_request__sizeRequest(w, width0, height0);
+		width0 = __ref0.width;
+		height0 = __ref0.height;
 		s.width0 = width0;
 		s.height0 = height0;
 	}
@@ -3700,9 +3700,9 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 		while (i < n) {
 			int64_t cmin = 0;
 			int64_t cnat = 0;
-			s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)(-1), cmin, cnat, NULL, NULL);
-			cmin = __ref0.out3;
-			cnat = __ref0.out4;
+			s_MeasureWidgetResult __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)(-1), cmin, cnat, NULL, NULL);
+			cmin = __ref0.minimum;
+			cnat = __ref0.natural;
 			widest = ((cmin > widest) ? cmin : widest);
 			widestNatural = ((cnat > widestNatural) ? cnat : widestNatural);
 			sum += cnat;
@@ -3846,11 +3846,11 @@ static s_platform_gtk4__Measured s_platform_gtk4___labelMeasure(GtkWidget * w, i
 	int64_t natural = 0;
 	int64_t minimumBaseline = -1;
 	int64_t naturalBaseline = -1;
-	s__classMeasure__result __ref0 = sngl_ccall_GtkWidgetClass_measure__classMeasure((GtkWidgetClass *)(g_type_class_peek((GType)((int64_t)gtk_label_get_type()))), w, (GtkOrientation)(orientation), (int)(at), minimum, natural, minimumBaseline, naturalBaseline);
-	minimum = __ref0.out4;
-	natural = __ref0.out5;
-	minimumBaseline = __ref0.out6;
-	naturalBaseline = __ref0.out7;
+	s_ClassMeasureResult __ref0 = sngl_ccall_GtkWidgetClass_measure__classMeasure((GtkWidgetClass *)(g_type_class_peek((GType)((int64_t)gtk_label_get_type()))), w, (GtkOrientation)(orientation), (int)(at), minimum, natural, minimumBaseline, naturalBaseline);
+	minimum = __ref0.minimum;
+	natural = __ref0.natural;
+	minimumBaseline = __ref0.minimumBaseline;
+	naturalBaseline = __ref0.naturalBaseline;
 	int64_t want = ((orientation == 0) ? l.labelWidth : l.labelHeight);
 	if (want > 0) {
 		minimum = want;
@@ -4136,9 +4136,9 @@ static s_platform_gtk4__Measured s_platform_gtk4___flexMeasureKids(GtkWidget * b
 		while (i < n) {
 			int64_t cmin = 0;
 			int64_t cnat = 0;
-			s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)(forSize), cmin, cnat, NULL, NULL);
-			cmin = __ref0.out3;
-			cnat = __ref0.out4;
+			s_MeasureWidgetResult __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)(forSize), cmin, cnat, NULL, NULL);
+			cmin = __ref0.minimum;
+			cnat = __ref0.natural;
 			minimum += cmin;
 			natural += cnat;
 			i += 1;
@@ -4156,9 +4156,9 @@ static s_platform_gtk4__Measured s_platform_gtk4___flexMeasureKids(GtkWidget * b
 		while (i < n) {
 			int64_t cmin = 0;
 			int64_t cnat = 0;
-			s__measureWidget__result __ref1 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)((sized ? (*sngl_list_int_at(sizes, i)) : -1)), cmin, cnat, NULL, NULL);
-			cmin = __ref1.out3;
-			cnat = __ref1.out4;
+			s_MeasureWidgetResult __ref1 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(orientation), (int)((sized ? (*sngl_list_int_at(sizes, i)) : -1)), cmin, cnat, NULL, NULL);
+			cmin = __ref1.minimum;
+			cnat = __ref1.natural;
 			minimum = ((cmin > minimum) ? cmin : minimum);
 			natural = ((cnat > natural) ? cnat : natural);
 			i += 1;
@@ -4177,9 +4177,9 @@ static s_platform_gtk4___FlexSizes s_platform_gtk4___flexSizes(GtkWidget * box, 
 	while (i < n) {
 		int64_t minimum = 0;
 		int64_t natural = 0;
-		s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(o), (int)(across), minimum, natural, NULL, NULL);
-		minimum = __ref0.out3;
-		natural = __ref0.out4;
+		s_MeasureWidgetResult __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(o), (int)(across), minimum, natural, NULL, NULL);
+		minimum = __ref0.minimum;
+		natural = __ref0.natural;
 		sngl_list_int_push(&(minimums), minimum);
 		sngl_list_int_push(&(naturals), natural);
 		spare -= minimum;
@@ -4237,9 +4237,9 @@ static sngl_list_int s_platform_gtk4___gridHeights(sngl_list_GtkWidget_p kids, s
 		while (i < (*sngl_list_int_at(rows.ends, r))) {
 			int64_t minimum = 0;
 			int64_t natural = 0;
-			s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(1), (int)((*sngl_list_int_at(rows.widths, i))), minimum, natural, NULL, NULL);
-			minimum = __ref0.out3;
-			natural = __ref0.out4;
+			s_MeasureWidgetResult __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(1), (int)((*sngl_list_int_at(rows.widths, i))), minimum, natural, NULL, NULL);
+			minimum = __ref0.minimum;
+			natural = __ref0.natural;
 			tall = ((natural > tall) ? natural : tall);
 			i += 1;
 		}
@@ -4280,9 +4280,9 @@ static s_platform_gtk4___GridRows s_platform_gtk4___gridRows(GtkWidget * box, in
 	while (i < n) {
 		int64_t minimum = 0;
 		int64_t natural = 0;
-		s__measureWidget__result __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(0), (int)(-1), minimum, natural, NULL, NULL);
-		minimum = __ref0.out3;
-		natural = __ref0.out4;
+		s_MeasureWidgetResult __ref0 = sngl_ccall_gtk_widget_measure__measureWidget((*sngl_list_GtkWidget_p_at(kids, i)), (GtkOrientation)(0), (int)(-1), minimum, natural, NULL, NULL);
+		minimum = __ref0.minimum;
+		natural = __ref0.natural;
 		int64_t w = natural;
 		if (width >= 0) {
 			w = ((natural < width) ? natural : width);
@@ -4397,7 +4397,7 @@ static void s___renderSlot0(GtkWidget * parent) {
 	sngl_list_GtkWidget_p__drop(*__slot22);
 	*__slot22 = __kept22;
 }
-					for (struct { sngl_list_menuItem__record l; int64_t i; } __loop23 = {sngl_list_menuItem__record_cat(sngl_list_string_map_menuItem__record(s_languages, ((sngl_fn_string__menuItem__record){s___lambda1__inst0__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.language = s_language__inst0}}}, sizeof(s___lambda1_caps__env))})), ((sngl_list_menuItem__record){0})), 0}; __loop23.i < __loop23.l.len; __loop23.i++) { s_ui__menuItem__record it = __loop23.l.data[__loop23.i];
+					for (struct { sngl_list_MenuItemRecord l; int64_t i; } __loop23 = {sngl_list_MenuItemRecord_cat(sngl_list_string_map_MenuItemRecord(s_languages, ((sngl_fn_string__MenuItemRecord){s___lambda1__inst0__fn, sngl_alloc_copy(&(s_Lambda1Caps__env[]){{{s_Lambda1Caps__env__keep, false}, (s_Lambda1Caps){.language = s_language}}}, sizeof(s_Lambda1Caps__env))})), ((sngl_list_MenuItemRecord){0})), 0}; __loop23.i < __loop23.l.len; __loop23.i++) { s_ui__MenuItemRecord it = __loop23.l.data[__loop23.i];
 						GtkWidget * pick = gtk_button_new();
 						char * __rel0 = sngl_cstring(it.label);
 						gtk_button_set_label((GtkButton *)((void *)(pick)), __rel0);
@@ -4436,13 +4436,13 @@ static void s___renderSlot0(GtkWidget * parent) {
 	}
 }
 
-static void s___setsummary_value___lambda2__inst0(s___lambda2_caps state) {
-	char * __rel0 = sngl_cstring(sngl_list_string_join(sngl_list_menuItem__record_map_string(sngl_list_menuItem__record_cat(sngl_list_string_map_menuItem__record(s_languages, ((sngl_fn_string__menuItem__record){s___lambda1__inst0__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.language = s_language__inst0}}}, sizeof(s___lambda1_caps__env))})), ((sngl_list_menuItem__record){0})), ((sngl_fn_menuItem__record__string){s___lambda0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){0}}}, sizeof(s___lambda0_caps__env))})), SNGL_STR(" ")));
+static void s___setsummary_value___lambda2__inst0(s_Lambda2Caps state) {
+	char * __rel0 = sngl_cstring(sngl_list_string_join(sngl_list_MenuItemRecord_map_string(sngl_list_MenuItemRecord_cat(sngl_list_string_map_MenuItemRecord(s_languages, ((sngl_fn_string__MenuItemRecord){s___lambda1__inst0__fn, sngl_alloc_copy(&(s_Lambda1Caps__env[]){{{s_Lambda1Caps__env__keep, false}, (s_Lambda1Caps){.language = s_language}}}, sizeof(s_Lambda1Caps__env))})), ((sngl_list_MenuItemRecord){0})), ((sngl_fn_MenuItemRecord__string){s___lambda0__fn, sngl_alloc_copy(&(s_Lambda0Caps__env[]){{{s_Lambda0Caps__env__keep, false}, (s_Lambda0Caps){0}}}, sizeof(s_Lambda0Caps__env))})), SNGL_STR(" ")));
 	gtk_label_set_label((GtkLabel *)((GtkWidget *)(s_summary)), __rel0);
 	s_language_c__free(__rel0);
 }
 
-static sngl_string s___lambda0(s___lambda0_caps state, s_ui__menuItem__record it) {
+static sngl_string s___lambda0(s_Lambda0Caps state, s_ui__MenuItemRecord it) {
 	return (it.checked ? sngl_concat(sngl_concat(SNGL_STR("["), it.label), SNGL_STR("]")) : it.label);
 }
 
@@ -4492,9 +4492,9 @@ static void s_language_c__free(char * s) {
 	free((void *)(s));
 }
 
-static void s___lambda3(s___lambda3_caps state, bool __visible) {
+static void s___lambda3(s_Lambda3Caps state, bool __visible) {
 	state.visible__inst0->value = __visible;
-	s_platform_gtk4___rtToplevelSetVisible(s___n0, state.visible__inst0->value);
+	s_platform_gtk4___rtToplevelSetVisible(s_window1, state.visible__inst0->value);
 }
 
 static void sngl_init(void) {
@@ -4538,8 +4538,8 @@ static void sngl_init(void) {
 	s___rel_ee79954a = sngl_cstring(SNGL_STR("sngl-tab-page"));
 	s___rel_4a2ed8c7 = sngl_cstring(SNGL_STR("clicked"));
 	s___rel_260080bd = sngl_cstring(SNGL_STR("sngl-looks"));
-	s_language__inst0 = ((s___ref_string *)sngl_counted_retain(((s___ref_string *)sngl_counted_new(&(s___ref_string[]){(s___ref_string){.value = sngl_string_keep(SNGL_STR("en"))}}, sizeof(s___ref_string), s___ref_string__release, s___ref_string__rekeep, NULL))));
-	s_visible__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
+	s_language = ((s_RefString *)sngl_counted_retain(((s_RefString *)sngl_counted_new(&(s_RefString[]){(s_RefString){.value = sngl_string_keep(SNGL_STR("en"))}}, sizeof(s_RefString), s_RefString__release, s_RefString__rekeep, NULL))));
+	s_visible = ((s_RefBool *)sngl_counted_retain(((s_RefBool *)sngl_counted_new(&(s_RefBool[]){(s_RefBool){.value = true}}, sizeof(s_RefBool), s_RefBool__release, s_RefBool__rekeep, NULL))));
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
 	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda27, NULL})});
 	s_platform_gtk4___holding = false;
@@ -4550,22 +4550,22 @@ static void sngl_init(void) {
 }
 
 static void sngl_build(void) {
-	s___n0 = s_platform_gtk4___rtToplevelNew();
-	s_platform_gtk4___rtToplevelSetTitle(s___n0, SNGL_STR("Languages"));
-	s_platform_gtk4___rtToplevelSetVisible(s___n0, s_visible__inst0->value);
-	s_platform_gtk4___rtToplevelOnVisible(s___n0, ((sngl_fn_bool__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.visible__inst0 = s_visible__inst0}}}, sizeof(s___lambda3_caps__env))}));
+	s_window1 = s_platform_gtk4___rtToplevelNew();
+	s_platform_gtk4___rtToplevelSetTitle(s_window1, SNGL_STR("Languages"));
+	s_platform_gtk4___rtToplevelSetVisible(s_window1, s_visible->value);
+	s_platform_gtk4___rtToplevelOnVisible(s_window1, ((sngl_fn_bool__void){s___lambda3__fn, sngl_alloc_copy(&(s_Lambda3Caps__env[]){{{s_Lambda3Caps__env__keep, false}, (s_Lambda3Caps){.visible__inst0 = s_visible}}}, sizeof(s_Lambda3Caps__env))}));
 	s_p = gtk_box_new((GtkOrientation)((int)(0)), (int)(0));
 	gtk_orientable_set_orientation((GtkOrientable *)((void *)(s_p)), (GtkOrientation)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s_p), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = true, .spacing = 6, .grid = false, .columns = 0});
 	s_summary = s_platform_gtk4___rtTextNew();
-	char * __rel0 = sngl_cstring(sngl_list_string_join(sngl_list_menuItem__record_map_string(sngl_list_menuItem__record_cat(sngl_list_string_map_menuItem__record(s_languages, ((sngl_fn_string__menuItem__record){s___lambda1__inst0__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.language = s_language__inst0}}}, sizeof(s___lambda1_caps__env))})), ((sngl_list_menuItem__record){0})), ((sngl_fn_menuItem__record__string){s___lambda0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){0}}}, sizeof(s___lambda0_caps__env))})), SNGL_STR(" ")));
+	char * __rel0 = sngl_cstring(sngl_list_string_join(sngl_list_MenuItemRecord_map_string(sngl_list_MenuItemRecord_cat(sngl_list_string_map_MenuItemRecord(s_languages, ((sngl_fn_string__MenuItemRecord){s___lambda1__inst0__fn, sngl_alloc_copy(&(s_Lambda1Caps__env[]){{{s_Lambda1Caps__env__keep, false}, (s_Lambda1Caps){.language = s_language}}}, sizeof(s_Lambda1Caps__env))})), ((sngl_list_MenuItemRecord){0})), ((sngl_fn_MenuItemRecord__string){s___lambda0__fn, sngl_alloc_copy(&(s_Lambda0Caps__env[]){{{s_Lambda0Caps__env__keep, false}, (s_Lambda0Caps){0}}}, sizeof(s_Lambda0Caps__env))})), SNGL_STR(" ")));
 	gtk_label_set_label((GtkLabel *)((GtkWidget *)(s_summary)), __rel0);
 	s_language_c__free(__rel0);
 	s_platform_gtk4___applyLook((GtkWidget *)(s_summary), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s_p), (GtkWidget *)(s_summary));
 	s___renderSlot0(s_p);
-	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n0), (GtkWidget *)(s_p));
-	s_platform_gtk4___appAttach((GtkWidget *)(s___n0));
+	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s_window1), (GtkWidget *)(s_p));
+	s_platform_gtk4___appAttach((GtkWidget *)(s_window1));
 }
 
 static void sngl_start(void *env) {
@@ -4633,7 +4633,7 @@ static void sngl_lambda20(void *env_) {
 
 static void sngl_lambda24(void *env_) {
 	sngl_lambda24_env *env = env_;
-	s_ui__menuItem__record it = env->it;
+	s_ui__MenuItemRecord it = env->it;
 	(it.select).fn((it.select).env);
 }
 
@@ -4666,12 +4666,12 @@ import (
 	"strings"
 )
 
-type MenuItem__record struct {
+type MenuItemRecord struct {
 	Label    string
 	Disabled bool
 	Checked  bool
 	Group    bool
-	Children []MenuItem__record
+	Children []MenuItemRecord
 	Select   func()
 }
 
@@ -4692,8 +4692,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	language__inst0     string
-	visible__inst0      bool
+	language            string
+	visible             bool
 	__focusID           int
 	__focusLoop0_cursor int
 	languages           []string
@@ -4706,8 +4706,8 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.language__inst0 = "en"
-	m.visible__inst0 = true
+	m.language = "en"
+	m.visible = true
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
 	m.languages = []string{"en", "fr", "de"}
@@ -4723,13 +4723,13 @@ func (m *Model) SetTerminalSize(w, h int) {
 
 func (m *Model) __focusLoop0_len() int {
 	var __focusCount int = 0
-	for range slices.Concat(func() []MenuItem__record {
+	for range slices.Concat(func() []MenuItemRecord {
 		__src := m.languages
-		__out := make([]MenuItem__record, len(__src))
+		__out := make([]MenuItemRecord, len(__src))
 		for __i, __item := range __src {
-			__out[__i] = func(l string) MenuItem__record {
-				return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-					m.language__inst0 = l
+			__out[__i] = func(l string) MenuItemRecord {
+				return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+					m.language = l
 				}}
 			}(__item)
 		}
@@ -4787,36 +4787,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) Language__inst0() string {
-	return m.language__inst0
-}
-
-func (m Model) SetLanguage__inst0(v string) Model {
-	m.language__inst0 = v
-	return m
-}
-
-type setLanguage__inst0Msg struct{ value string }
-
-func SetLanguage__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setLanguage__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -4826,10 +4796,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setLanguage__inst0Msg:
-		m = m.SetLanguage__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -4842,10 +4808,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -4856,13 +4822,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos0 := 0
-				for _, it := range slices.Concat(func() []MenuItem__record {
+				for _, it := range slices.Concat(func() []MenuItemRecord {
 					__src := m.languages
-					__out := make([]MenuItem__record, len(__src))
+					__out := make([]MenuItemRecord, len(__src))
 					for __i, __item := range __src {
-						__out[__i] = func(l string) MenuItem__record {
-							return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-								m.language__inst0 = l
+						__out[__i] = func(l string) MenuItemRecord {
+							return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+								m.language = l
 							}}
 						}(__item)
 					}
@@ -4908,17 +4874,17 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		content_0Text := strings.Join(func() []string {
-			__src := slices.Concat(func() []MenuItem__record {
+			__src := slices.Concat(func() []MenuItemRecord {
 				__src := m.languages
-				__out := make([]MenuItem__record, len(__src))
+				__out := make([]MenuItemRecord, len(__src))
 				for __i, __item := range __src {
-					__out[__i] = func(l string) MenuItem__record {
-						return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-							m.language__inst0 = l
+					__out[__i] = func(l string) MenuItemRecord {
+						return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+							m.language = l
 						}}
 					}(__item)
 				}
@@ -4926,7 +4892,7 @@ func (m Model) View() tea.View {
 			}())
 			__out := make([]string, len(__src))
 			for __i, __item := range __src {
-				__out[__i] = func(it MenuItem__record) string {
+				__out[__i] = func(it MenuItemRecord) string {
 					var __lt0 string
 					if it.Checked {
 						__lt0 = "[" + it.Label + "]"
@@ -4943,13 +4909,13 @@ func (m Model) View() tea.View {
 		var content_1 string
 		__focusPos0 := 0
 		var content_1Items []string
-		for _, it := range slices.Concat(func() []MenuItem__record {
+		for _, it := range slices.Concat(func() []MenuItemRecord {
 			__src := m.languages
-			__out := make([]MenuItem__record, len(__src))
+			__out := make([]MenuItemRecord, len(__src))
 			for __i, __item := range __src {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
+				__out[__i] = func(l string) MenuItemRecord {
+					return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+						m.language = l
 					}}
 				}(__item)
 			}
@@ -5004,26 +4970,26 @@ import (
 
 var languages []string = []string{"en", "fr", "de"}
 
-type MenuItem__record struct {
+type MenuItemRecord struct {
 	Label    string
 	Disabled bool
 	Checked  bool
 	Group    bool
-	Children []MenuItem__record
+	Children []MenuItemRecord
 	Select   func()
 }
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	language__inst0 string
-	visible__inst0  bool
-	__slot0         []fyne.CanvasObject
-	__slot0_at      fyne.CanvasObject
-	__rendering0    bool
-	__renderAgain0  bool
-	languages       []string
+	language       string
+	visible        bool
+	__slot0        []fyne.CanvasObject
+	__slot0_at     fyne.CanvasObject
+	__rendering0   bool
+	__renderAgain0 bool
+	languages      []string
 
-	__n0    *fynelayout.Toplevel
+	window1 *fynelayout.Toplevel
 	p       *fyne.Container
 	summary *widget.Label
 	__built bool
@@ -5033,8 +4999,8 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.language__inst0 = "en"
-	m.visible__inst0 = true
+	m.language = "en"
+	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
 	m.__rendering0 = false
@@ -5060,13 +5026,13 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				}
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				for _, it := range slices.Concat(func() []MenuItem__record {
+				for _, it := range slices.Concat(func() []MenuItemRecord {
 					__src := m.languages
-					__out := make([]MenuItem__record, len(__src))
+					__out := make([]MenuItemRecord, len(__src))
 					for __i, __item := range __src {
-						__out[__i] = func(l string) MenuItem__record {
-							return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-								m.language__inst0 = l
+						__out[__i] = func(l string) MenuItemRecord {
+							return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+								m.language = l
 								m.__setsummary_text()
 								m.__renderSlot0(m.p)
 							}}
@@ -5089,13 +5055,13 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 
 func (m *Model) __setsummary_text() {
 	m.summary.SetText(strings.Join(func() []string {
-		__src := slices.Concat(func() []MenuItem__record {
+		__src := slices.Concat(func() []MenuItemRecord {
 			__src := m.languages
-			__out := make([]MenuItem__record, len(__src))
+			__out := make([]MenuItemRecord, len(__src))
 			for __i, __item := range __src {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
+				__out[__i] = func(l string) MenuItemRecord {
+					return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+						m.language = l
 						m.__setsummary_text()
 						m.__renderSlot0(m.p)
 					}}
@@ -5105,7 +5071,7 @@ func (m *Model) __setsummary_text() {
 		}())
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
-			__out[__i] = func(it MenuItem__record) string {
+			__out[__i] = func(it MenuItemRecord) string {
 				var __lt0 string
 				if it.Checked {
 					__lt0 = "[" + it.Label + "]"
@@ -5119,12 +5085,12 @@ func (m *Model) __setsummary_text() {
 	}(), " "))
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) window1_closed_handler() {
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) window1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.window1.SetVisible(m.visible)
 }
 
 // pickClick invokes the OnTapped callback on the #pick widget; for tests.
@@ -5134,43 +5100,27 @@ func (m *Model) pickClick() {
 	}
 }
 
-func (m *Model) Language__inst0() string {
-	return m.language__inst0
-}
-
-func (m *Model) SetLanguage__inst0(v string) {
-	m.language__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.window1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("Languages")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
+	m.window1 = fynelayout.NewToplevel()
+	m.window1.SetTitle("Languages")
+	m.window1.SetVisible(m.visible)
+	m.window1.OnClosed = m.window1_closed_handler
+	m.window1.OnVisible = m.window1_visible_handler
 	m.p = fynelayout.NewVBox()
 	m.summary = widget.NewLabel("")
 	m.summary.SetText(strings.Join(func() []string {
-		__src := slices.Concat(func() []MenuItem__record {
+		__src := slices.Concat(func() []MenuItemRecord {
 			__src := m.languages
-			__out := make([]MenuItem__record, len(__src))
+			__out := make([]MenuItemRecord, len(__src))
 			for __i, __item := range __src {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
+				__out[__i] = func(l string) MenuItemRecord {
+					return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+						m.language = l
 						m.__setsummary_text()
 						m.__renderSlot0(m.p)
 					}}
@@ -5180,7 +5130,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 		}())
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
-			__out[__i] = func(it MenuItem__record) string {
+			__out[__i] = func(it MenuItemRecord) string {
 				var __lt0 string
 				if it.Checked {
 					__lt0 = "[" + it.Label + "]"
@@ -5194,9 +5144,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	}(), " "))
 	m.p.Add(m.summary)
 	m.__renderSlot0(m.p)
-	m.__n0.Add(m.p)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.window1.Add(m.p)
+	fynelayout.AppAttach(m.window1)
+	return m.window1.Container
 }
 
 func main() {
@@ -5229,30 +5179,30 @@ func snglOptEq[T comparable](p *T, v T) bool {
 	return p != nil && *p == v
 }
 
-type MenuItem__record struct {
+type MenuItemRecord struct {
 	Label    string
 	Disabled bool
 	Checked  bool
 	Group    bool
-	Children []MenuItem__record
+	Children []MenuItemRecord
 	Select   func()
 }
 
-type _sizeRequest__result struct {
-	Out1 int
-	Out2 int
+type SizeRequestResult struct {
+	Width  int
+	Height int
 }
 
-type _measureWidget__result struct {
-	Out3 int
-	Out4 int
+type MeasureWidgetResult struct {
+	Minimum int
+	Natural int
 }
 
-type _classMeasure__result struct {
-	Out4 int
-	Out5 int
-	Out6 int
-	Out7 int
+type ClassMeasureResult struct {
+	Minimum         int
+	Natural         int
+	MinimumBaseline int
+	NaturalBaseline int
 }
 
 type _NamedKey struct {
@@ -5413,19 +5363,19 @@ type _ImageSourceState struct {
 var languages []string = []string{"en", "fr", "de"}
 
 type snglState struct {
-	language__inst0 string
-	visible__inst0  bool
-	_attached       []cgo.Widget
-	_heard          _HeardState
-	_holding        bool
-	_started        bool
-	__slot0         []cgo.Widget
-	__anchor0       cgo.Widget
-	__rendering0    bool
-	__renderAgain0  bool
-	__n0            cgo.Widget
-	p               cgo.Widget
-	summary         cgo.Widget
+	language       string
+	visible        bool
+	_attached      []cgo.Widget
+	_heard         _HeardState
+	_holding       bool
+	_started       bool
+	__slot0        []cgo.Widget
+	__anchor0      cgo.Widget
+	__rendering0   bool
+	__renderAgain0 bool
+	window1        cgo.Widget
+	p              cgo.Widget
+	summary        cgo.Widget
 }
 
 var m = &snglState{}
@@ -5727,9 +5677,9 @@ func _applyLook(w cgo.Widget, look Look) {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
-		__ref0 := _sizeRequest__result(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
-		width0 = __ref0.Out1
-		height0 = __ref0.Out2
+		__ref0 := SizeRequestResult(cgo.GtkWidgetGetSizeRequest(w, width0, height0))
+		width0 = __ref0.Width
+		height0 = __ref0.Height
 		s.Width0 = width0
 		s.Height0 = height0
 	}
@@ -7243,9 +7193,9 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, -1, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			var __lt0 int
 			if cmin > widest {
 				__lt0 = cmin
@@ -7461,11 +7411,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
-	minimum = __ref0.Out4
-	natural = __ref0.Out5
-	minimumBaseline = __ref0.Out6
-	naturalBaseline = __ref0.Out7
+	__ref0 := ClassMeasureResult(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	minimum = __ref0.Minimum
+	natural = __ref0.Natural
+	minimumBaseline = __ref0.MinimumBaseline
+	naturalBaseline = __ref0.NaturalBaseline
 	var __lt0 int
 	if orientation == 0 {
 		__lt0 = l.LabelWidth
@@ -7764,9 +7714,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 		for i < n {
 			var cmin int = 0
 			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Minimum
+			cnat = __ref0.Natural
 			minimum += cmin
 			natural += cnat
 			i += 1
@@ -7790,9 +7740,9 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			} else {
 				__lt0 = -1
 			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
+			__ref1 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Minimum
+			cnat = __ref1.Natural
 			var __lt1 int
 			if cmin > minimum {
 				__lt1 = cmin
@@ -7823,9 +7773,9 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], o, across, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		minimums = append(minimums, minimum)
 		naturals = append(naturals, natural)
 		spare -= minimum
@@ -7901,9 +7851,9 @@ func _gridHeights(kids []cgo.Widget, rows _GridRows) []int {
 		for i < rows.Ends[r] {
 			var minimum int = 0
 			var natural int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
-			minimum = __ref0.Out3
-			natural = __ref0.Out4
+			__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 1, rows.Widths[i], minimum, natural, nil, nil))
+			minimum = __ref0.Minimum
+			natural = __ref0.Natural
 			var __lt0 int
 			if natural > tall {
 				__lt0 = natural
@@ -7950,9 +7900,9 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	for i < n {
 		var minimum int = 0
 		var natural int = 0
-		__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
-		minimum = __ref0.Out3
-		natural = __ref0.Out4
+		__ref0 := MeasureWidgetResult(cgo.GtkWidgetMeasure(kids[i], 0, -1, minimum, natural, nil, nil))
+		minimum = __ref0.Minimum
+		natural = __ref0.Natural
 		var w int = natural
 		if width >= 0 {
 			var __lt0 int
@@ -8091,13 +8041,13 @@ func __renderSlot0(parent cgo.Widget) {
 				__place0_prev := m.__slot0
 				var __place0_i int = 0
 				m.__slot0 = []cgo.Widget{}
-				for _, it := range slices.Concat(func() []MenuItem__record {
+				for _, it := range slices.Concat(func() []MenuItemRecord {
 					__src := languages
-					__out := make([]MenuItem__record, len(__src))
+					__out := make([]MenuItemRecord, len(__src))
 					for __i, __item := range __src {
-						__out[__i] = func(l string) MenuItem__record {
-							return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-								m.language__inst0 = l
+						__out[__i] = func(l string) MenuItemRecord {
+							return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+								m.language = l
 								__setsummary_value()
 								__renderSlot0(m.p)
 							}}
@@ -8137,13 +8087,13 @@ func __renderSlot0(parent cgo.Widget) {
 
 func __setsummary_value() {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.summary)), strings.Join(func() []string {
-		__src := slices.Concat(func() []MenuItem__record {
+		__src := slices.Concat(func() []MenuItemRecord {
 			__src := languages
-			__out := make([]MenuItem__record, len(__src))
+			__out := make([]MenuItemRecord, len(__src))
 			for __i, __item := range __src {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
+				__out[__i] = func(l string) MenuItemRecord {
+					return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+						m.language = l
 						__setsummary_value()
 						__renderSlot0(m.p)
 					}}
@@ -8153,7 +8103,7 @@ func __setsummary_value() {
 		}())
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
-			__out[__i] = func(it MenuItem__record) string {
+			__out[__i] = func(it MenuItemRecord) string {
 				var __lt0 string
 				if it.Checked {
 					__lt0 = "[" + it.Label + "]"
@@ -8167,15 +8117,15 @@ func __setsummary_value() {
 	}(), " "))
 }
 
-func __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+func window1_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.window1, m.visible)
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.language__inst0 = "en"
-	m.visible__inst0 = true
+	m.language = "en"
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -8187,22 +8137,22 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n0, "Languages")
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
-	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.window1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.window1, "Languages")
+	_rtToplevelSetVisible(m.window1, m.visible)
+	_rtToplevelOnVisible(m.window1, window1_visible_handler)
 	m.p = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.p)), cgo.CGtkOrientation(1))
 	_applyLook(m.p, Look{Spaced: true, Spacing: 6})
 	m.summary = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.summary)), strings.Join(func() []string {
-		__src := slices.Concat(func() []MenuItem__record {
+		__src := slices.Concat(func() []MenuItemRecord {
 			__src := languages
-			__out := make([]MenuItem__record, len(__src))
+			__out := make([]MenuItemRecord, len(__src))
 			for __i, __item := range __src {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: l == m.language__inst0, Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
+				__out[__i] = func(l string) MenuItemRecord {
+					return MenuItemRecord{Label: l, Checked: l == m.language, Children: []MenuItemRecord{}, Select: func() {
+						m.language = l
 						__setsummary_value()
 						__renderSlot0(m.p)
 					}}
@@ -8212,7 +8162,7 @@ func snglBuild() {
 		}())
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
-			__out[__i] = func(it MenuItem__record) string {
+			__out[__i] = func(it MenuItemRecord) string {
 				var __lt0 string
 				if it.Checked {
 					__lt0 = "[" + it.Label + "]"
@@ -8227,8 +8177,8 @@ func snglBuild() {
 	_applyLook(m.summary, Look{})
 	_rtBoxAppend(m.p, m.summary)
 	__renderSlot0(m.p)
-	_rtBoxAppend(m.__n0, m.p)
-	_appAttach(m.__n0)
+	_rtBoxAppend(m.window1, m.p)
+	_appAttach(m.window1)
 }
 
 func snglTeardown() {
@@ -8311,7 +8261,7 @@ func Handler() http.Handler {
 
 func handleIndex(__w http.ResponseWriter, _ *http.Request) {
 	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	__w.Write([]byte("<!-- Code generated by sngl (html) from app.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Languages</title>\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<div style=\"display:flex;flex-direction:column\">\n  <span id=\"$1\">\n  </span>\n  <span data-sngl-slot=\"0\" style=\"display:contents\"></span>\n</div>\n\n<script>\n(() => {\n  // sngl-entry.js\n  var languages = [\"en\", \"fr\", \"de\"];\n  var state = { language__inst0: \"en\", visible__inst0: true };\n  var __slot0 = [];\n  var __rendering0 = false;\n  var __renderAgain0 = false;\n  function __renderSlot0(parent) {\n    if (__rendering0) {\n      __renderAgain0 = true;\n    } else {\n      __rendering0 = true;\n      __renderAgain0 = true;\n      try {\n        while (__renderAgain0) {\n          __renderAgain0 = false;\n          let __place0_prev = __slot0;\n          let __place0_i = 0;\n          __slot0 = [];\n          for (const it of [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language__inst0, group: false, children: [], select: () => {\n            state.language__inst0 = l;\n            __setsummary_textContent();\n            __renderSlot0(__slotAnchor_0);\n          } }))]) {\n            let pick = document.createElement(\"button\");\n            pick.setAttribute(\"data-sngl-id\", \"pick\");\n            pick.disabled = false;\n            pick.addEventListener(\"click\", () => {\n              it.select();\n            });\n            pick.addEventListener(\"contextmenu\", () => {\n            });\n            let __n1 = document.createElement(\"span\");\n            __n1.textContent = it.label;\n            pick.appendChild(__n1);\n            let __place0_i_ref0 = null;\n            if (__place0_i < __place0_prev.length) {\n              __place0_i_ref0 = __place0_prev[__place0_i];\n            }\n            if (__place0_i_ref0 === pick) {\n              __place0_i = __place0_i + 1;\n            } else {\n              parent.insertBefore(pick, __place0_i_ref0);\n            }\n            __slot0.push(pick);\n          }\n          for (const __place0_prev_e of __place0_prev) {\n            if (__slot0.indexOf(__place0_prev_e) < 0) {\n              parent.removeChild(__place0_prev_e);\n            }\n          }\n        }\n      } finally {\n        __rendering0 = false;\n      }\n    }\n  }\n  function __setsummary_textContent() {\n    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language__inst0, group: false, children: [], select: () => {\n      state.language__inst0 = l;\n      __setsummary_textContent();\n      __renderSlot0(__slotAnchor_0);\n    } }))].map((it) => it.checked ? \"[\" + it.label + \"]\" : it.label).join(\" \");\n  }\n  var $1 = document.getElementById(\"$1\");\n  var __slotAnchor_0 = document.querySelector('[data-sngl-slot=\"0\"]');\n  __renderSlot0(__slotAnchor_0);\n  function __sngl_init() {\n    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language__inst0, group: false, children: [], select: () => {\n      state.language__inst0 = l;\n      __setsummary_textContent();\n      __renderSlot0(__slotAnchor_0);\n    } }))].map((it) => it.checked ? \"[\" + it.label + \"]\" : it.label).join(\" \");\n  }\n  __sngl_init();\n})();\n</script>\n</body></html>\n"))
+	__w.Write([]byte("<!-- Code generated by sngl (html) from app.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Languages</title>\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<div style=\"display:flex;flex-direction:column\">\n  <span id=\"$1\">\n  </span>\n  <span data-sngl-slot=\"0\" style=\"display:contents\"></span>\n</div>\n\n<script>\n(() => {\n  // sngl-entry.js\n  var languages = [\"en\", \"fr\", \"de\"];\n  var state = { language: \"en\", visible: true };\n  var __slot0 = [];\n  var __rendering0 = false;\n  var __renderAgain0 = false;\n  function __renderSlot0(parent) {\n    if (__rendering0) {\n      __renderAgain0 = true;\n    } else {\n      __rendering0 = true;\n      __renderAgain0 = true;\n      try {\n        while (__renderAgain0) {\n          __renderAgain0 = false;\n          let __place0_prev = __slot0;\n          let __place0_i = 0;\n          __slot0 = [];\n          for (const it of [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language, group: false, children: [], select: () => {\n            state.language = l;\n            __setsummary_textContent();\n            __renderSlot0(__slotAnchor_0);\n          } }))]) {\n            let pick = document.createElement(\"button\");\n            pick.setAttribute(\"data-sngl-id\", \"pick\");\n            pick.disabled = false;\n            pick.addEventListener(\"click\", () => {\n              it.select();\n            });\n            pick.addEventListener(\"contextmenu\", () => {\n            });\n            let span1 = document.createElement(\"span\");\n            span1.textContent = it.label;\n            pick.appendChild(span1);\n            let __place0_i_ref0 = null;\n            if (__place0_i < __place0_prev.length) {\n              __place0_i_ref0 = __place0_prev[__place0_i];\n            }\n            if (__place0_i_ref0 === pick) {\n              __place0_i = __place0_i + 1;\n            } else {\n              parent.insertBefore(pick, __place0_i_ref0);\n            }\n            __slot0.push(pick);\n          }\n          for (const __place0_prev_e of __place0_prev) {\n            if (__slot0.indexOf(__place0_prev_e) < 0) {\n              parent.removeChild(__place0_prev_e);\n            }\n          }\n        }\n      } finally {\n        __rendering0 = false;\n      }\n    }\n  }\n  function __setsummary_textContent() {\n    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language, group: false, children: [], select: () => {\n      state.language = l;\n      __setsummary_textContent();\n      __renderSlot0(__slotAnchor_0);\n    } }))].map((it) => it.checked ? \"[\" + it.label + \"]\" : it.label).join(\" \");\n  }\n  var $1 = document.getElementById(\"$1\");\n  var __slotAnchor_0 = document.querySelector('[data-sngl-slot=\"0\"]');\n  __renderSlot0(__slotAnchor_0);\n  function __sngl_init() {\n    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language, group: false, children: [], select: () => {\n      state.language = l;\n      __setsummary_textContent();\n      __renderSlot0(__slotAnchor_0);\n    } }))].map((it) => it.checked ? \"[\" + it.label + \"]\" : it.label).join(\" \");\n  }\n  __sngl_init();\n})();\n</script>\n</body></html>\n"))
 }
 
 func main() {
@@ -8358,29 +8308,29 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class MenuItem__record(
+data class MenuItemRecord(
     var label: String = "",
     var disabled: Boolean = false,
     var checked: Boolean = false,
     var group: Boolean = false,
-    var children: List<MenuItem__record> = listOf(),
+    var children: List<MenuItemRecord> = listOf(),
     var select: () -> Unit = {  -> }
 )
 
 val languages: List<String> = listOf("en", "fr", "de")
 
-class MainScreenState {
-    var language__inst0 by mutableStateOf("en")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var language by mutableStateOf("en")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -8400,8 +8350,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -8412,7 +8362,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -8426,19 +8376,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -8448,11 +8398,11 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            Text(text = listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == state.language__inst0), children = listOf<MenuItem__record>(), select = {  ->
-    state.language__inst0 = l
-}) }).toTypedArray()).map({ it: MenuItem__record -> (if (it.checked) (("[" + it.label) + "]") else it.label) }).joinToString(" "), modifier = Modifier.testTag("summary"), style = LocalTextStyle.current.merge(TextStyle.Default))
-            for (it in listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == state.language__inst0), children = listOf<MenuItem__record>(), select = {  ->
-    state.language__inst0 = l
+            Text(text = listOf(*languages.map({ l: String -> MenuItemRecord(label = l, checked = (l == state.language), children = listOf<MenuItemRecord>(), select = {  ->
+    state.language = l
+}) }).toTypedArray()).map({ it: MenuItemRecord -> (if (it.checked) (("[" + it.label) + "]") else it.label) }).joinToString(" "), modifier = Modifier.testTag("summary"), style = LocalTextStyle.current.merge(TextStyle.Default))
+            for (it in listOf(*languages.map({ l: String -> MenuItemRecord(label = l, checked = (l == state.language), children = listOf<MenuItemRecord>(), select = {  ->
+    state.language = l
 }) }).toTypedArray())) {
                 Button(onClick = {
                     it.select()
@@ -8615,7 +8565,7 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var languages = ["en", "fr", "de"];
-  var state = { language__inst0: "en", visible__inst0: true };
+  var state = { language: "en", visible: true };
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
@@ -8631,8 +8581,8 @@ body { font-family: system-ui, sans-serif; }
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          for (const it of [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language__inst0, group: false, children: [], select: () => {
-            state.language__inst0 = l;
+          for (const it of [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language, group: false, children: [], select: () => {
+            state.language = l;
             __setsummary_textContent();
             __renderSlot0(__slotAnchor_0);
           } }))]) {
@@ -8644,9 +8594,9 @@ body { font-family: system-ui, sans-serif; }
             });
             pick.addEventListener("contextmenu", () => {
             });
-            let __n1 = document.createElement("span");
-            __n1.textContent = it.label;
-            pick.appendChild(__n1);
+            let span1 = document.createElement("span");
+            span1.textContent = it.label;
+            pick.appendChild(span1);
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
@@ -8670,8 +8620,8 @@ body { font-family: system-ui, sans-serif; }
     }
   }
   function __setsummary_textContent() {
-    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language__inst0, group: false, children: [], select: () => {
-      state.language__inst0 = l;
+    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language, group: false, children: [], select: () => {
+      state.language = l;
       __setsummary_textContent();
       __renderSlot0(__slotAnchor_0);
     } }))].map((it) => it.checked ? "[" + it.label + "]" : it.label).join(" ");
@@ -8680,8 +8630,8 @@ body { font-family: system-ui, sans-serif; }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   function __sngl_init() {
-    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language__inst0, group: false, children: [], select: () => {
-      state.language__inst0 = l;
+    $1.textContent = [...languages.map((l) => ({ label: l, disabled: false, checked: l === state.language, group: false, children: [], select: () => {
+      state.language = l;
       __setsummary_textContent();
       __renderSlot0(__slotAnchor_0);
     } }))].map((it) => it.checked ? "[" + it.label + "]" : it.label).join(" ");
@@ -8691,16 +8641,16 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:66129ead717f610b4bda3c008c3e43f1
+pass sha256:aacc430fccd89e66615ad2012fbfec3a
 -- run/go/bubbletea --
-pass sha256:c6674622eb8209f5a18db4057fcad872
+pass sha256:1df9e9c639fb95b844ab9438999aca4e
 -- run/go/fyne --
-pass sha256:9c07ddf9e746aadbb5e9f9912282fb52
+pass sha256:b5dc6e83dbe968d84ba279fc60df7d3f
 -- run/go/gtk4 --
-pass sha256:12a18b38ce5dabd973134be56a991fca
+pass sha256:5624f3b9f8f7ba63c9c1215ac2b633cc
 -- run/go/html --
-pass sha256:aedc22bc47c6b84333416b6bb4ad67f9
+pass sha256:836e604417d85f1cd4f41dff4ed0d8f1
 -- run/kotlin/android --
-pass sha256:11b6023c50a9e5e36b6e0c95f280bf56
+pass sha256:430c3e47fa63f1956905165174bbb15e
 -- run/none/html --
-pass sha256:5bcefb363f0c3e499ce28f9cb6c26181
+pass sha256:a70aafdb7936273a67bb1a5dc4db4e20

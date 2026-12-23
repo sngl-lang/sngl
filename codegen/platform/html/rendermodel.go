@@ -406,7 +406,7 @@ func routeStateVars(pkg *ir.Package, win *codegen.ViewCtx) []codegen.StateVar {
 		if v.Synthesized || v.IsConst {
 			continue
 		}
-		out = append(out, codegen.StateVar{Name: v.Name, Type: v.Type})
+		out = append(out, codegen.StateVar{Name: v.Name, Type: v.Type, Init: v.Init})
 	}
 	return out
 }

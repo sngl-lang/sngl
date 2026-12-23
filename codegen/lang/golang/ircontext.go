@@ -1164,8 +1164,9 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 		// package body's as much as a component's. Asking about the component
 		// alone left a package const read as a bare name against the `m.blank`
 		// field the same build declared, once the package body was the scope.
-		// A free function is written from that scope too, and has no `m`.
-		if !gc.Ctx.FreeBody && (gc.Ctx.Component != nil || gc.Ctx.Surface != nil || gc.Ctx.App) {
+		// A free function is written from that scope too, and has no `m`; and
+		// route mode's State holds vars alone.
+		if !gc.Ctx.FreeBody && !gc.Ctx.StateFieldsExported && (gc.Ctx.Component != nil || gc.Ctx.Surface != nil || gc.Ctx.App) {
 			return gc.recvFor(sym) + "." + name
 		}
 		return name
@@ -1612,6 +1613,9 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// on one lifts to a free `TypeNameMethodName` function.
 	if isPrimitiveTypeName(receiverName) && resolved {
 		goName := gc.liftedMethodName(receiverName, method)
+		if gc.Ctx.StateFieldsExported {
+			goName = gc.RecvName() + "." + goName
+		}
 		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
 	}
 
@@ -1668,6 +1672,9 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// where args[0] is the first explicit arg rather than a receiver.
 	if resolved {
 		goName := gc.liftedMethodName(receiverName, method)
+		if gc.Ctx.StateFieldsExported {
+			goName = gc.RecvName() + "." + goName
+		}
 		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
 	}
 
