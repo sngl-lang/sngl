@@ -166,6 +166,13 @@ var orderConstraints = []orderConstraint{
 	{"DirectCalls", "NoReactivity",
 		"the same, for a render slot whose condition calls through a name"},
 
+	{"NoInlineComponents", "Settle",
+		"a splice is what writes a call site's literal into the test it decides"},
+	{"Settle", "SlotChildInstances",
+		"a child of an if that is always taken is no slot's: made an instance and then left where nothing builds one, html wrote it as an element with no name"},
+	{"Settle", "NoReactivity",
+		"a prop's dead arm subscribes it to state it never shows, and html writes the constant it folds to through an id the node no longer has"},
+
 	{"RecordArgs", "SpreadOnce",
 		"a computed record handed to an i18n entry point is read a field at a time under a spread site, which SpreadOnce binds once ahead of the statement; after it, the operand is evaluated once per placeholder"},
 	{"SpreadOnce", "NoAsyncCalls",

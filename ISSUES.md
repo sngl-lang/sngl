@@ -39,6 +39,17 @@ reports.
 
 ## Compiler and runtime bugs
 
+- **A function value holding null is not null on a compiled target**
+  (*reproduced*). `var cb func(n int) = null` then `cb == null` is true on the
+  interpreter and false on html, bubbletea, fyne, gtk4 and android: each spells
+  null of a func type as a function that does nothing
+  (`ir.IsNullToFuncConv`), so that calling it is safe, and the comparison then
+  meets a function. A null written where the comparison can see it, a call
+  site's `report=null` on a spliced component included, is folded and right;
+  a var, a struct's field and a prop of an instance built at run time are not.
+  The interpreter's half is `testdata/func_null_call.sngl`. Holding a real null
+  means guarding each call through a value that may be one.
+
 ### Break a tutorial program
 
 1. **html: a checkbox in a `for` can't be checked** (*reproduced*; a

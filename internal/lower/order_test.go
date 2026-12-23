@@ -247,7 +247,7 @@ var soleGate = map[string][]string{
 
 	// hasInstanceRuntime reads Reactivity and nothing else, so a target that
 	// keeps its reactivity gets none of the instance machinery.
-	"Reactivity": {"CanvasInstances", "ComponentProps", "InstanceBodies", "InstanceEvents", "InstanceSlots", "NoReactivity", "SlotChildInstances"},
+	"Reactivity": {"CanvasInstances", "ComponentProps", "InstanceBodies", "InstanceEvents", "InstanceSlots", "NoReactivity", "Settle", "SlotChildInstances"},
 
 	// NodeEscape has no flag of its own: the escape analysis only has
 	// something to analyze once the tree is flat.
@@ -383,7 +383,7 @@ func TestEachCapabilityGatesItsPasses(t *testing.T) {
 // a container that can only append tears its children down every render, so
 // there is no identity for a retained slot child to be asked about.
 func TestASlotChildNeedsBothCapabilities(t *testing.T) {
-	want := []string{"CanvasInstances", "ComponentProps", "InstanceBodies", "InstanceEvents", "InstanceSlots", "NoReactivity", "SlotChildInstances"}
+	want := []string{"CanvasInstances", "ComponentProps", "InstanceBodies", "InstanceEvents", "InstanceSlots", "NoReactivity", "Settle", "SlotChildInstances"}
 	if got := gatedPasses(withInsertBefore("reactivity")); !slices.Equal(got, want) {
 		t.Errorf("gated passes = %v; want %v", got, want)
 	}

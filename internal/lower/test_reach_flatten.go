@@ -331,6 +331,10 @@ func answerTestPropReads(pkg *ir.Package, fn *ir.Func, params map[*ir.Param]bool
 				changed = true
 				return e, ir.SkipDir
 			}
+			if e := callGivenMethod(pkg, n, params, reads); e != nil {
+				changed = true
+				return e, ir.SkipDir
+			}
 			sel, ok := n.(*ir.Select)
 			if !ok {
 				return n, nil

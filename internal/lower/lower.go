@@ -144,6 +144,8 @@ var passes = []pass{
 	passAsyncProps,
 	passEffectOutsideKeys,
 	passEffect,
+	// After the last pass that splices a body at its call site's values.
+	passSettle,
 	passSlotChildInstances,
 	passInstanceEvents,
 	// After passInstanceEvents, which leaves only the root's raises, and

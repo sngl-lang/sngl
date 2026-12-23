@@ -331,6 +331,11 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	}); err != nil {
 		return err
 	}
+	// Whether an event was given is a prop from here on, before anything
+	// inlines the body that asks.
+	if err := lower.EventNulls(pkg, reach); err != nil {
+		return err
+	}
 	// A record an intrinsic reads by field name is the map its runtime takes,
 	// converted before the shake so its struct is declared by no target.
 	if err := lower.RecordArgs(pkg); err != nil {
@@ -726,7 +731,7 @@ func (r *optimizerRun) foldPkg(pkg *ir.Package) *evalCtx {
 			// One a call folded before this was inlined from is folded
 			// already (inlinedBody).
 			r.refolded[f] = true
-			f.Block = foldStmts(f.Block, ctx)
+			foldBody(f, ctx)
 		}
 	}
 	for _, e := range pkg.Enums {
@@ -863,7 +868,7 @@ func (r *optimizerRun) foldFunc(f *ir.Func, ctx *evalCtx) {
 			r.cfg.pristine[f] = body
 		}
 	}
-	f.Block = foldStmts(f.Block, ctx)
+	foldBody(f, ctx)
 }
 
 // inlinedBody is the expression a call of f is inlined as, before its
@@ -886,7 +891,7 @@ func (ctx *evalCtx) inlinedBody(f *ir.Func) (ir.Expr, bool) {
 			}
 		} else if base := r.ctxs[r.root]; base != nil && !f.Frozen && r.rootFuncs[f] && !r.refolded[f] {
 			r.refolded[f] = true
-			f.Block = foldStmts(f.Block, base.child())
+			foldBody(f, base.child())
 		}
 	}
 	if len(f.Block) != 1 {
@@ -1018,7 +1023,7 @@ func foldComponent(comp *ir.Component, ctx *evalCtx) {
 		foldVar(v, ctx)
 	}
 	for _, f := range comp.Funcs {
-		f.Block = foldStmts(f.Block, ctx)
+		foldBody(f, ctx)
 	}
 	comp.Stmts = foldStmts(comp.Stmts, ctx)
 }

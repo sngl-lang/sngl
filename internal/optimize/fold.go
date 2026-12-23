@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
 )
 
@@ -73,10 +74,7 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if lit := combinedUnitLiteral(x); lit != nil {
 			return lit
 		}
-		if lit := settledNullTest(ctx.pkg, x); lit != nil {
-			return lit
-		}
-		if settled := settledLogic(ctx.pkg, x); settled != nil {
+		if settled := lower.SettledTest(ctx.pkg, x); settled != nil {
 			return settled
 		}
 	case *ir.Unary:
@@ -293,6 +291,17 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 	return e
 }
 
+// foldBody folds a declared function's body, which is left a statement where
+// all of it folds away: a function with none is a signature to the Go emitter,
+// which writes no function for what calls it.
+func foldBody(f *ir.Func, ctx *evalCtx) {
+	some := len(f.Block) > 0
+	f.Block = foldStmts(f.Block, ctx)
+	if some && len(f.Block) == 0 {
+		f.Block = []ir.Stmt{&ir.Return{}}
+	}
+}
+
 // foldStmts folds a slice of statements, removing nil results.
 // Under Documents, for loops whose iterator evaluates to a const list are
 // unrolled in place so downstream codegen sees static statements instead of
@@ -308,6 +317,9 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 				out = append(out, inlined...)
 				continue
 			}
+		}
+		if callsNull(ctx.pkg, s) {
+			continue
 		}
 		// Only under Documents; see evalCtx.unroll.
 		if fs, ok := s.(*ir.For); ok && ctx.unroll {
@@ -580,24 +592,6 @@ func foldNodeInst(n *ir.NodeInst, ctx *evalCtx) ir.Stmt {
 	return n
 }
 
-// putsValueInOption reports whether conv is a value being placed into an
-// option -- which is to say that what comes out of it is not null.
-//
-// Deliberately wider than ir.IsOptionWrap, which is the promotion of a bare T
-// into option[T] and nothing else: an argument crossing two coercions at once
-// arrives as the single conversion `option[float](2)`, an int operand under a
-// float option, and that is a value in an option too.
-func putsValueInOption(conv *ir.Conversion) bool {
-	if conv == nil || conv.Type == nil || conv.Type.Kind != ir.TypeOption || conv.Operand == nil {
-		return false
-	}
-	src := conv.Operand.ExprType()
-	if src == nil {
-		return false
-	}
-	return src.Kind != ir.TypeNull && src.Kind != ir.TypeOption
-}
-
 // unwrappedOptionOperand answers `float(option[float](2))` with `float(2)`,
 // and nil for anything that is not an unwrap of a value known to be there.
 //
@@ -609,7 +603,7 @@ func unwrappedOptionOperand(x *ir.Conversion) ir.Expr {
 		return nil
 	}
 	inner, ok := x.Operand.(*ir.Conversion)
-	if !ok || !putsValueInOption(inner) {
+	if !ok || !lower.PutsValueInOption(inner) {
 		return nil
 	}
 	if inner.Operand.ExprType().Equal(x.Type) {
@@ -618,142 +612,23 @@ func unwrappedOptionOperand(x *ir.Conversion) ir.Expr {
 	return &ir.Conversion{AST: x.AST, Type: x.Type, Operand: inner.Operand}
 }
 
-// isNullOperand reports whether e is the `null` literal, which carries a type
-// of its own rather than any option's.
-func isNullOperand(e ir.Expr) bool {
-	t := e.ExprType()
-	return t != nil && t.Kind == ir.TypeNull
-}
-
-// settledNullTest folds `x != null` and `x == null` where the type of x says
-// the answer: everything in SNGL is non-nullable but `option[T]` and the
-// `null` literal itself.
-//
-// The test is written by whoever declared the option and answered by whoever
-// filled it in, and for a component prop those are two different authors. A
-// platform override asks `if value != null`; a call site that supplied a value
-// has had its argument wrapped by the checker, so after inlining what is left
-// is a float compared against null. Unfolded, every determinate `progress` on
-// android emitted a dead branch around the live one, a `!!` on a literal, and
-// an unreachable arm whose type the host then had to agree with.
-func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
-	if x.Op != ast.BinEq && x.Op != ast.BinNeq {
-		return nil
-	}
-	var other ir.Expr
-	switch {
-	case isNullOperand(x.Left) && isNullOperand(x.Right):
-		// null against null: no operand type to read, the literals decide.
-		return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinEq)}
-	case isNullOperand(x.Right):
-		other = x.Left
-	case isNullOperand(x.Left):
-		other = x.Right
-	default:
-		return nil
-	}
-	// A value written where an option was declared reaches here as the
-	// conversion the checker inserted, whose *type* is the option. What it
-	// holds is the operand, and that is the half the test is about.
-	for {
-		conv, ok := other.(*ir.Conversion)
-		if !ok || !putsValueInOption(conv) {
-			break
-		}
-		other = conv.Operand
-	}
-	if !alwaysPresent(pkg, other.ExprType()) || !droppable(pkg, other) {
-		return nil
-	}
-	return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
-}
-
-// settledLogic answers `&&` and `||` where one operand folded to a bool and
-// the other did not: a literal that cannot decide the answer leaves the other
-// operand as the whole of it (`x && true` is `x`), and one that decides it is
-// the answer, provided what it replaces is never evaluated or is droppable --
-// `false && x` never reads x, `x && false` does.
-func settledLogic(pkg *ir.Package, x *ir.Binary) ir.Expr {
-	var decides bool
-	switch x.Op {
-	case ast.BinAnd:
-		decides = false
-	case ast.BinOr:
-		decides = true
-	default:
-		return nil
-	}
-	if b, ok := boolLiteral(x.Left); ok {
-		if b == decides {
-			return x.Left
-		}
-		return x.Right
-	}
-	if b, ok := boolLiteral(x.Right); ok {
-		if b != decides {
-			return x.Left
-		}
-		if droppable(pkg, x.Left) {
-			return x.Right
-		}
-	}
-	return nil
-}
-
-func boolLiteral(e ir.Expr) (bool, bool) {
-	lit, ok := e.(*ir.Literal)
-	if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeBool {
-		return false, false
-	}
-	b, err := strconv.ParseBool(lit.Value)
-	return b, err == nil
-}
-
-// alwaysPresent reports whether a value of t is necessarily there, so that
-// comparing one against null has an answer the type already holds.
-//
-// An allowlist, and that direction is the point: the kinds that *can* be
-// absent are not a closed set -- `option` and a func null converts to,
-// but also an unbound type parameter, a foreign handle that is a host pointer,
-// and a `remote` still in flight. Listed the other way round, each new kind
-// would join the fold by default and be wrong there in silence.
-func alwaysPresent(pkg *ir.Package, t *ir.Type) bool {
-	if t == nil {
+// callsNull reports whether s calls null, which does nothing, with arguments
+// that do nothing either.
+func callsNull(pkg *ir.Package, s ir.Stmt) bool {
+	cs, ok := s.(*ir.CallStmt)
+	if !ok || cs.Call == nil {
 		return false
 	}
-	switch t.Kind {
-	case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString,
-		ir.TypeUnit, ir.TypeEnum, ir.TypeList, ir.TypeMap:
-		return true
-	case ir.TypeStruct:
-		// A host type declaring no fields is what the host holds it as, a
-		// pointer more often than not: gtk4's Widget is a GtkWidget*, and a
-		// test's `c.w == null` of a node the program never built folded to
-		// false.
-		sd, _ := t.Decl.In(pkg).(*ir.StructDef)
-		return sd == nil || sd.Foreign.Path == "" || len(sd.Fields) > 0
+	conv, ok := cs.Call.Callee.(*ir.Conversion)
+	if !ok || !ir.IsNullToFuncConv(conv) {
+		return false
 	}
-	return false
-}
-
-// droppable reports whether evaluating e can be skipped without losing
-// anything. Every other fold in this file replaces an expression with what
-// evaluating it produced; this one replaces it with an answer read off its
-// *type*, so the operand goes unevaluated and a call inside it would never
-// run.
-func droppable(pkg *ir.Package, e ir.Expr) bool {
-	ok := true
-	_ = ir.WalkExprs(e, func(sub ir.Expr) error {
-		call, isCall := sub.(*ir.Call)
-		if !isCall {
-			return nil
+	for _, a := range cs.Call.Args {
+		if !lower.Droppable(pkg, a.Value) {
+			return false
 		}
-		if call.Func.In(pkg) == nil || call.Func.In(pkg).Purity != ir.PurityPure || call.ErrorMode != ir.ErrorNone {
-			ok = false
-		}
-		return nil
-	})
-	return ok
+	}
+	return true
 }
 
 // scaledUnitLiteral folds a unit literal scaled by a number -- `400 * 1px`,

@@ -233,6 +233,9 @@ type Arg struct {
 	// Event says the argument handles one of the component's events, with the
 	// function literal that is its Value.
 	Event bool `json:",omitempty"`
+	// ByName says a handler was given as a function by name, `change=note`,
+	// which it calls (Named): the event is null where that function is.
+	ByName bool `json:",omitempty"`
 	// Value is the checked expression: `&place` where the call site binds a
 	// two-way prop, until passPropBindings makes the binding a handler.
 	Value Expr
@@ -249,6 +252,42 @@ func (a *Arg) Func() *Func {
 		return l.Func
 	}
 	return nil
+}
+
+// Named is the function a handler given by name calls, one of the enclosing
+// component's own events among them; nil where the handler was written, or
+// names a declaration, which is never null.
+func (a *Arg) Named() Expr {
+	fn := a.Func()
+	if !a.ByName || fn == nil || len(fn.Block) != 1 {
+		return nil
+	}
+	if cs, ok := fn.Block[0].(*CallStmt); ok && cs.Call != nil {
+		return cs.Call.Callee
+	}
+	return nil
+}
+
+// NullTestedEvent is the event e compares with null, and whether e asks that
+// it was given (`change != null`) rather than left out.
+func NullTestedEvent(e Expr) (event *Param, present, ok bool) {
+	b, isBinary := e.(*Binary)
+	if !isBinary || b.Op != ast.BinEq && b.Op != ast.BinNeq {
+		return nil, false, false
+	}
+	x, null := b.Left, b.Right
+	if IsNull(x) {
+		x, null = null, x
+	}
+	id, isIdent := x.(*Ident)
+	if !isIdent || !IsNull(null) {
+		return nil, false, false
+	}
+	p, isParam := id.Sym.Raw.(*Param)
+	if !isParam || !p.Event {
+		return nil, false, false
+	}
+	return p, b.Op == ast.BinNeq, true
 }
 
 // WithFunc is a giving the literal fn in place of its own.
@@ -278,12 +317,21 @@ func (n *NodeInst) args(event bool) iter.Seq[*Arg] {
 // Handler is what n handles the event name with, or nil. Nil-safe on the
 // receiver.
 func (n *NodeInst) Handler(name string) *Func {
+	if h := n.HandlerArg(name); h != nil {
+		return h.Func()
+	}
+	return nil
+}
+
+// HandlerArg is the argument that handles the event name, or nil. Nil-safe on
+// the receiver.
+func (n *NodeInst) HandlerArg(name string) *Arg {
 	if n == nil {
 		return nil
 	}
 	for h := range n.Handlers() {
 		if h.Name == name {
-			return h.Func()
+			return h
 		}
 	}
 	return nil

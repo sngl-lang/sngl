@@ -50,13 +50,7 @@ func (env *Env) raise(event string, args []ir.CallArg) error {
 // Only through mount copies: a test's subtest runs against a snapshot of its
 // parent's state as well, which it must not write back to.
 func (env *Env) runHandler(fn *ir.Func, argEnv *Env, args []ir.CallArg) error {
-	if env.mountCopy {
-		env.writeBackMountCopies()
-		for o := env; o.mountCopy && o.origin != nil; o = o.origin {
-			env.refreshFrom(o.origin)
-		}
-		defer env.writeBackMountCopies()
-	}
+	defer env.enterMountCopy()()
 	for i, p := range fn.Params {
 		if i >= len(args) || args[i].Value == nil {
 			env.Set(p, nil)
@@ -80,6 +74,47 @@ func (env *Env) runHandler(fn *ir.Func, argEnv *Env, args []ir.CallArg) error {
 		}
 	}
 	return nil
+}
+
+// enterMountCopy brings env up to date with the scopes it is a mount copy of,
+// for a body about to run in it, and answers with what hands them back what the
+// body wrote.
+func (env *Env) enterMountCopy() func() {
+	if !env.mountCopy {
+		return func() {}
+	}
+	env.writeBackMountCopies()
+	for o := env; o.mountCopy && o.origin != nil; o = o.origin {
+		env.refreshFrom(o.origin)
+	}
+	return env.writeBackMountCopies
+}
+
+// eventGiven reports whether the call site of the instance this runs in gave
+// its event name a function: a handler it wrote, or one by name that is not
+// null (ir.Arg.Named). The instance is the one raise would answer to.
+func (env *Env) eventGiven(name string) (bool, error) {
+	for e := env; e != nil; e = e.parent {
+		if e.inst == nil {
+			continue
+		}
+		h := e.inst.HandlerArg(name)
+		if h == nil || e.parent == nil {
+			return false, nil
+		}
+		fn := h.Named()
+		if fn == nil {
+			return true, nil
+		}
+		if id, ok := fn.(*ir.Ident); ok {
+			if own, ok := id.Sym.Raw.(*ir.Param); ok && own.Event {
+				return e.parent.eventGiven(own.Name)
+			}
+		}
+		v, err := e.parent.Eval(fn)
+		return v != nil, err
+	}
+	return false, nil
 }
 
 // writeBackMountCopies carries what env wrote to each scope it is a mount copy

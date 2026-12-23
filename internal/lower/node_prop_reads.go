@@ -78,6 +78,10 @@ func lowerNodePropReads(pkg *ir.Package, _ Features, opts Options) error {
 				changed = true
 				return e, ir.SkipDir
 			}
+			if e := callGivenMethod(pkg, n, tests, nil); e != nil {
+				changed = true
+				return e, ir.SkipDir
+			}
 			sel, ok := n.(*ir.Select)
 			if !ok {
 				return n, nil
@@ -401,6 +405,35 @@ func testInstances(pkg *ir.Package, opts Options) map[*ir.Param]bool {
 func rewriteTestPropRead(pkg *ir.Package, sel *ir.Select, tests map[*ir.Param]bool, reads blockReads) ir.Expr {
 	e, _ := answerTestPropRead(pkg, sel, tests, reads)
 	return e
+}
+
+// callGivenMethod answers a test's call of a func prop, `c.d.done(6)`, whose
+// call site gave a method of its own by name (`done=note`): the call of that
+// method on the instance the site is in, `c.note(6)`, as a test writes one. A
+// method is no value a target can read off an instance. nil for any other
+// call, whose callee is answered as the read it is.
+func callGivenMethod(pkg *ir.Package, n ir.Node, tests map[*ir.Param]bool, reads blockReads) ir.Expr {
+	call, ok := n.(*ir.Call)
+	if !ok {
+		return nil
+	}
+	sel, ok := call.Callee.(*ir.Select)
+	if !ok {
+		return nil
+	}
+	id, ok := rewriteTestPropRead(pkg, sel, tests, reads).(*ir.Ident)
+	if !ok {
+		return nil
+	}
+	fn, ok := id.Sym.In(pkg).(*ir.Func)
+	if !ok || !fn.OnComponent() {
+		return nil
+	}
+	inst, _, _, _ := testNodeRef(pkg, sel.Operand, tests)
+	out := *call
+	out.Callee, out.Func = nil, ir.RefTo(fn)
+	out.Args = append([]ir.CallArg{{Value: ir.CloneExprSharingDecls(inst)}}, call.Args...)
+	return &out
 }
 
 // unnamedTestPropRead reports a read rewriteTestPropRead leaves standing that

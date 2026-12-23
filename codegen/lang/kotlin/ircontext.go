@@ -881,7 +881,13 @@ func (kc *KtIRContext) CallStmtLines(n *ir.CallStmt) []string {
 	if line := kc.mapRemove(n.Call); line != "" {
 		return []string{line}
 	}
-	return []string{kc.EvalExpr(n.Call)}
+	line := kc.EvalExpr(n.Call)
+	if strings.HasPrefix(line, "{") || strings.HasPrefix(line, "(") {
+		// Kotlin reads a line opening with either as more of a call on the
+		// line before it: its trailing lambda, or its arguments.
+		line = ";" + line
+	}
+	return []string{line}
 }
 
 // mapRemove is a map's `remove`, or "" for any other call. A map is a
@@ -1858,8 +1864,12 @@ func nullFuncStubKt(pkg *ir.Package, t *ir.Type) string {
 	}
 	arity := len(t.Sig.Params)
 	params := make([]string, arity)
-	for i := range params {
+	for i, p := range t.Sig.Params {
+		// Typed, since the stub may stand where nothing expects a type of it.
 		params[i] = "_"
+		if p.Type != nil {
+			params[i] += ": " + IRTypeToKt(pkg, p.Type)
+		}
 	}
 	zero := ktZeroFor(pkg, t.Sig.Return)
 	if arity == 0 {

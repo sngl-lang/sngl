@@ -66,7 +66,7 @@ sha256:869b2dab46f0de63a45c83e5a64c947c
   ]
 }
 -- testrun/fyne/go/app.sngl/fitting/1 --
-sha256:c0a98a06a0197a3a411d0fb69564f278
+sha256:8b4b9a49161a494d119673004348ba79
 {
   "results": [
     {

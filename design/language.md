@@ -221,7 +221,26 @@ itself, whose address is what a resolved raise and a catch block name. Calling a
 `ir.Param` (`Param.Event`), which `ir.Raised` finds. A pass that treats a
 parameter as a value the body reads -- substitution by name, a lift's captures --
 leaves that one alone, since the site declaring the event answers it, and a
-two-way prop's report shares the prop's name. `ast.Param.EventType` answers the same question of the
+two-way prop's report shares the prop's name.
+
+An event left out is null, which a body asks with `change == null`: a
+comparison of the event's own `ir.Param` (`ir.NullTestedEvent`), the one read of
+one that is no raise. The answer is the call site's, so `lower.EventNulls` makes
+it a bool prop, `__null_change`, before anything inlines: false where a handler
+is written, and `note == null` for the function a handler given by name calls
+(`Arg.ByName`, `Arg.Named`), which asks the caller's own callers where that is
+an event of the caller's. So an event forwarded through any number of
+components is null at the bottom where it is null at the top, spliced or built
+at run time (`testdata/event_null.sngl`,
+`cmd/sngl/testdata/event_null_runs.txt`). The interpreter keeps no such prop and
+walks the call sites (`eventGiven`).
+
+A test calls a required `func` prop, `c.a.done(5)`, as a call of the read
+`c.a.done`, which passNodePropReads answers with what the call site gave. A
+method given by name has no spelling as a value read off an instance, so that
+call becomes the method's (`callGivenMethod`).
+
+`ast.Param.EventType` answers the same question of the
 source, for the tools that read no IR. `ir.Convert` names a parameter a pass
 left unnamed `v<i>`.
 

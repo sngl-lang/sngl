@@ -4318,7 +4318,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 Column(modifier = Modifier.snglFlexible(false)) {
                     Button(onClick = {
-                        {  ->
+                        ;{  ->
     for (a in listOf(Action__record(label = "inc", run = {  ->
     state.count__inst0 = (state.count__inst0 + 1)
 }, pick = { __unbound0: Int ->
@@ -4342,7 +4342,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 Column(modifier = Modifier.snglFlexible(false)) {
                     Button(onClick = {
-                        {  ->
+                        ;{  ->
     for (a in listOf(Action__record(label = "boom", run = {  ->
     try {
     	throw SnglRaise(ErrorEvent("boom", "test"))
@@ -4597,6 +4597,6 @@ pass sha256:82433ed73fec82617bd6c096b7788861
 -- run/go/gtk4 --
 pass sha256:2799aff212c9dbf84b1252864d8b5807
 -- run/kotlin/android --
-pass sha256:b6bdddc3681c8526e9fbb77a35ae75e8
+pass sha256:bf1031f10bd033d233e92ae056cf9086
 -- run/none/html --
 pass sha256:37be6b2f07366eb29feb3b22acd130fc

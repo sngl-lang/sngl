@@ -218,7 +218,7 @@ sha256:de989a58b94896dbe4211211c2d1dfb6
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:0d8ba1dd2dd6459ff84a203b4975ee29
+sha256:161aa32bde005d2dfe93ed1e7691f9e8
 {
   "results": [
     {

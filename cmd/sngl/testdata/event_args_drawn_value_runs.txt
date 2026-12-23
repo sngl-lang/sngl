@@ -747,7 +747,7 @@ sha256:ad4a89ebdea9c555507530e371498220
   ]
 }
 -- testrun/fyne/go/rows.sngl/page/1 --
-sha256:dd2db3017d8b5a30b6206a9f840f53d3
+sha256:e8983fad2e076efea13049a53594ab4a
 {
   "results": [
     {
@@ -781,7 +781,7 @@ sha256:dcf2d0b994cf77c1ab8ea04da74acc30
   ]
 }
 -- testrun/gtk4/go/rows.sngl/page/1 --
-sha256:0b4744959562f269c7bc91f707b12e9e
+sha256:5d5b405b008295eb6b204f01a55cb07b
 {
   "results": [
     {

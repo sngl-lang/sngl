@@ -68,6 +68,7 @@ func funcValue(fn *ir.Func, env *Env) *LambdaValue {
 // A call snapshots the scope the lambda closed over, which writes that scope
 // (Snapshot): a lambda is called on the goroutine its env belongs to.
 func (lv *LambdaValue) Call(args []any) (any, error) {
+	defer lv.env.enterMountCopy()()
 	ended := lv.env.ended
 	if ended {
 		for o := lv.env.origin; o != nil; o = o.origin {
@@ -1836,6 +1837,10 @@ func (env *Env) evalBinary(e *ir.Binary) (any, error) {
 	if sel, path, present, ok := ir.NullTestedCopy(e); ok && len(path) > 0 {
 		return env.copyNullTest(sel, path, present)
 	}
+	if event, present, ok := ir.NullTestedEvent(e); ok {
+		given, err := env.eventGiven(event.Name)
+		return given == present, err
+	}
 	left, err := env.Eval(e.Left)
 	if err != nil {
 		return nil, err
@@ -2185,6 +2190,13 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 				return nil, err
 			}
 			return lv.Call(args)
+		}
+		// Calling null does nothing, and gives the result type's zero.
+		if t := call.Callee.ExprType(); v == nil && t != nil && t.Kind == ir.TypeFunc && t.Sig != nil {
+			if _, err := env.evalCallArgs(call.Args); err != nil {
+				return nil, err
+			}
+			return env.zeroOf(t.Sig.Return)
 		}
 	}
 	return nil, fmt.Errorf("cannot call unresolved expression")

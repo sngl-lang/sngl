@@ -152,7 +152,7 @@ sha256:64e78a1e7042f5bb60762d87b16cf167
   ]
 }
 -- testrun/win32/go/states.sngl/main/2 --
-sha256:823c933b50219bf576ef8f444675a308
+sha256:1b271788006590fd2a0799aac6d5eb03
 {
   "results": [
     {

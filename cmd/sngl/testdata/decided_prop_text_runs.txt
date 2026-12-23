@@ -1,0 +1,42 @@
+# A test a call site's literal prop decides is settled before reactivity reads
+# what the text turns on. html wrote the constant through the id of a node that
+# had none, so the click threw and nothing after it updated.
+sngl test --platform=none app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component leaf(quiet bool) ui.node {
+    var hits = 0
+    ui.text #said(value=quiet ? "quiet" : "heard{hits}")
+    ui.button #go(text="go", @click { hits += 1 })
+    ui.text #n(value="{hits}")
+}
+
+component main ui.node {
+    leaf #b(quiet=true)
+}
+
+func testLeaf(t test.Test, c main) {
+    c.b.go.click()
+    t.assert(c.b.n.value == "1")
+}
+
+ui.app {
+    main
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:5912f00c5af3a019714c48cbe38d3b17
+{
+  "results": [
+    {
+      "Desc": "Leaf",
+      "Passed": true
+    }
+  ]
+}

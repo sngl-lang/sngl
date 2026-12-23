@@ -533,7 +533,7 @@ func testACanvasPaintsTheFile(t test.Test, c main) {
     t.snapshot("canvas")
 }
 -- testrun/win32/c/controls.sngl/main/1 --
-sha256:93c2f90ea90a3bdcd3278e98a461efaa
+sha256:d419ea075fac64d29893f60b5c403c65
 {
   "results": [
     {
@@ -605,7 +605,7 @@ sha256:e42ed2ba375f13d6591df12c073fe1f0
   }
 }
 -- testrun/win32/c/layout.sngl/main/1 --
-sha256:8892796d7003e2ce10185bc0777f93b8
+sha256:69baeb28b859ce24b92fe216e3366f60
 {
   "results": [
     {
@@ -677,7 +677,7 @@ sha256:fa8ec316dc1aafde52a75e61bd3fc75a
   }
 }
 -- testrun/win32/go/controls.sngl/main/1 --
-sha256:965848b52e6b0757e1f9a1a06093b458
+sha256:a0c4c3f71c5c17389b0b8a3170ba9a65
 {
   "results": [
     {
@@ -739,7 +739,7 @@ sha256:9dccf10d823ab6fdaf88b238c964659a
   ]
 }
 -- testrun/win32/go/layout.sngl/main/1 --
-sha256:cd3484a6acab50c85b1783a6cfccf6d5
+sha256:1733d0cde2a7024c2489e394e0471db9
 {
   "results": [
     {

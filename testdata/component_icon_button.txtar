@@ -3835,7 +3835,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.prev)), "media-skip-backward-symbolic")
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), "Previous")
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.prev)), cgo.CGboolean(func() int { return 0 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), cgo.CGboolean(func() int { return 1 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), cgo.CGboolean(1))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.prev)), cgo.CGboolean(1))
 	_applyLook(m.prev, Look{})
 	_rtSignalConnect(m.prev, "clicked", Prev_clicked_handler)
@@ -3856,7 +3856,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.play)), IconName(__lt0))
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.play)), __lt1)
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.play)), cgo.CGboolean(func() int { return 1 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.play)), cgo.CGboolean(func() int { return 1 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.play)), cgo.CGboolean(1))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.play)), cgo.CGboolean(1))
 	_applyLook(m.play, Look{})
 	_rtSignalConnect(m.play, "clicked", Play_clicked_handler)
@@ -3865,7 +3865,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.next)), "media-skip-forward-symbolic")
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.next)), "Next")
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.next)), cgo.CGboolean(func() int { return 0 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.next)), cgo.CGboolean(func() int { return 1 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.next)), cgo.CGboolean(1))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.next)), cgo.CGboolean(0))
 	_applyLook(m.next, Look{})
 	_rtSignalConnect(m.next, "clicked", Next_clicked_handler)
@@ -3874,7 +3874,7 @@ func snglBuild() {
 	cgo.GtkButtonSetIconName((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "media-playback-stop-symbolic")
 	cgo.GtkWidgetSetTooltipText((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), "Stop")
 	cgo.GtkButtonSetHasFrame((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), cgo.CGboolean(func() int { return 0 }()))
-	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(func() int { return 0 }()))
+	cgo.GtkWidgetSetSensitive((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(0))
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
 	_applyLook(m.__n1, Look{})
 	_rtBoxAppend(m.__n0, m.__n1)
@@ -4414,7 +4414,7 @@ pass sha256:accd9bc03723a7c71a6952a6ea963ced
 -- run/go/fyne --
 pass sha256:5bf44df810ad875f3e6301baacb49b19
 -- run/go/gtk4 --
-pass sha256:f9a4db28614ac13969fed3a620a5891a
+pass sha256:712251d216359d04441d41ebbfcc7399
 -- run/kotlin/android --
 pass sha256:f33baeaf4c19821ca96bc94959358a0e
 -- run/none/html --

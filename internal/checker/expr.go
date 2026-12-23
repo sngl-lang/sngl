@@ -558,6 +558,10 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 			c.error(x.Pos, "#%s names the node this argument list declares, so its arguments cannot read it (recursive declaration)", x.Name)
 			return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 		}
+		if c.currentComponent != nil && c.currentComponent.EventNamed(x.Name) != nil {
+			c.error(x.Pos, "%s is an event, which is not a value: call it, compare it with null, or give it where a function is taken", x.Name)
+			return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
+		}
 		c.error(x.Pos, "undefined: %s%s%s%s", x.Name, c.captureHint(x.Name), c.stdlibHint(x.Name), c.staticThisHint(x.Name))
 		return &ir.Ident{AST: x, Type: TypInvalid, Name: x.Name}
 	}
@@ -837,7 +841,41 @@ func bareTypeParam(p *ir.Param) bool {
 	return p.Type != nil && p.Type.Kind == ir.TypeTypeParam
 }
 
+// eventNullTest is `change == null` in the body of the component declaring
+// the event change: whether the call site gave it a function
+// (ir.NullTestedEvent). An event is no value besides, so a comparison with
+// anything else is not one.
+func (c *checker) eventNullTest(x *ast.BinaryExpr) ir.Expr {
+	if x.Op != ast.BinEq && x.Op != ast.BinNeq || c.currentComponent == nil {
+		return nil
+	}
+	named := func(e ast.Expr) *ir.Prop {
+		if id, ok := e.(*ast.IdentExpr); ok && c.bareMember(e) {
+			return c.currentComponent.EventNamed(id.Name)
+		}
+		return nil
+	}
+	name, null := x.Left, x.Right
+	evt := named(name)
+	if evt == nil {
+		name, null = null, name
+		evt = named(name)
+	}
+	if id, ok := null.(*ast.IdentExpr); evt == nil || !ok || id.Name != "null" {
+		return nil
+	}
+	lit := c.checkExpr(null)
+	if t := exprType(lit); t == nil || t.Kind != ir.TypeNull {
+		return nil
+	}
+	event := &ir.Ident{AST: name.(*ast.IdentExpr), Type: evt.Type, Name: evt.Name, Sym: ir.SymRef(propParam(evt))}
+	return &ir.Binary{AST: x, Type: TypBool, Op: x.Op, Left: event, Right: lit}
+}
+
 func (c *checker) inferBinary(x *ast.BinaryExpr) ir.Expr {
+	if test := c.eventNullTest(x); test != nil {
+		return test
+	}
 	if (x.Op == ast.BinEq || x.Op == ast.BinNeq) && c.bareMember(x.Left) && !c.bareMember(x.Right) {
 		rightExpr := c.checkExpr(x.Right)
 		leftExpected := c.expected
@@ -2075,6 +2113,21 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 					retType := callRetType(sig)
 					return &ir.Call{AST: call, Type: retType, Callee: callee, Args: args}
 				}
+			}
+		}
+	}
+
+	// A func prop of an instance: `c.a.done(5)` calls the function its call
+	// site gave, as a call of the struct's field above does.
+	if receiver.Kind == ir.TypeComponent {
+		if comp, ok := receiver.Decl.In(c.pkg).(*ir.Component); ok {
+			if p := comp.PropNamed(sel.Field); p != nil && p.Type != nil && p.Type.Kind == ir.TypeFunc && p.Type.Sig != nil {
+				typ := p.Type
+				if b := componentArgBindings(receiver, comp); b != nil {
+					typ = typ.Substitute(b)
+				}
+				callee := &ir.Select{AST: sel, Type: typ, Operand: receiverExpr, Field: sel.Field}
+				return &ir.Call{AST: call, Type: callRetType(typ.Sig), Callee: callee, Args: c.checkCallArgs(call.Args, typ.Sig)}
 			}
 		}
 	}
@@ -5709,7 +5762,10 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) (props
 				}
 				seen[arg.Name] = arg.NamePos
 				if h := c.handlerByName(comp, comp.EventNamed(arg.Name), arg); h != nil {
-					handlers = append(handlers, ir.Handle(arg.Name, h))
+					given := ir.Handle(arg.Name, h)
+					_, literal := arg.Value.(*ast.LambdaExpr)
+					given.ByName = !literal
+					handlers = append(handlers, given)
 				}
 				continue
 			}
