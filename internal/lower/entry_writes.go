@@ -16,6 +16,8 @@ import (
 //	__entry0.f = v
 //	m[__entryKey0] = __entry0
 //
+// with the local made its type's zero where the map holds no such key and the
+// write is to a map further along.
 // for a language that does not claim `entryWrites`. Go's map entry is no
 // place, so `m[k].F = v` did not compile, and Kotlin's map is a read-only
 // `Map` whose `m[k]` is nullable, so neither did `m[k].f = v`. A key the map
@@ -73,14 +75,42 @@ func entryWrite(pkg *ir.Package, s ir.Stmt, name func(string) string) []ir.Stmt 
 	mt := idx.Operand.ExprType()
 	keyT, valT := mt.Elems[0], mt.Elems[1]
 	key := &ir.Var{Name: name("__entryKey"), Type: keyT, Synthesized: true}
-	entry := &ir.Var{Name: name("__entry"), Type: valT, Synthesized: true}
+	entry := &ir.Var{Name: name(ir.EntryPrefix), Type: valT, Synthesized: true}
 	bindKey := &ir.LocalVar{Name: key.Name, Type: keyT, Init: idx.Idx, Sym: key}
 	read := &ir.LocalVar{Name: entry.Name, Type: valT, Init: &ir.Index{Type: valT, Operand: ir.CloneExprSharingDecls(idx.Operand), Idx: identOf(key)}, Sym: entry}
 	store := &ir.Assign{Target: &ir.Index{Type: valT, Operand: idx.Operand, Idx: identOf(key)}, Value: identOf(entry)}
 	*at = identOf(entry)
 	out := []ir.Stmt{bindKey, read}
+	if zero := ir.ZeroExpr(valT); zero != nil && writesEntry(*slot) {
+		out = append(out, &ir.If{
+			Cond: &ir.Unary{Type: ir.TypBool, Op: ast.UnaryNot, Operand: &ir.Call{
+				Type: ir.TypBool,
+				Func: ir.RefTo(ir.IntrinsicMethod("contains", "map.contains", mt, ir.TypBool)),
+				Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(idx.Operand)}, {Value: identOf(key)}},
+			}},
+			Body: []ir.Stmt{&ir.Assign{Target: identOf(entry), Value: zero}},
+		})
+	}
 	out = append(out, entryWrite(pkg, s, name)...)
 	return append(out, store)
+}
+
+// writesEntry reports whether the place e is in a map, which Go's zero of what
+// holds it has none of to write to.
+func writesEntry(e ir.Expr) bool {
+	for {
+		switch x := e.(type) {
+		case *ir.Index:
+			if t := x.Operand.ExprType(); t != nil && t.Kind == ir.TypeMap {
+				return true
+			}
+			e = x.Operand
+		case *ir.Select:
+			e = x.Operand
+		default:
+			return false
+		}
+	}
 }
 
 // writtenPath is the place s writes through, and whether the place itself

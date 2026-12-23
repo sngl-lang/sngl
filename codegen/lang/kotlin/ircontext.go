@@ -792,14 +792,15 @@ func BridgeRecordRoot(pkg *ir.Package, sel *ir.Select) ir.Expr {
 
 // ownMap reports whether e names a map local the compiler synthesized and
 // LocalVarText declared mutable: nothing else holds it, so a write in place
-// is seen by nobody it should not be.
+// is seen by nobody it should not be. A map's entry held to be written
+// through is the map's.
 func ownMap(pkg *ir.Package, e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok {
 		return false
 	}
 	v, ok := id.Sym.In(pkg).(*ir.Var)
-	return ok && v != nil && v.Synthesized && v.Type != nil && v.Type.Kind == ir.TypeMap
+	return ok && v != nil && v.Synthesized && !strings.HasPrefix(v.Name, ir.EntryPrefix) && v.Type != nil && v.Type.Kind == ir.TypeMap
 }
 
 func isMapExpr(e ir.Expr) bool {
@@ -1011,6 +1012,9 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 				if rest, cut := strings.CutPrefix(initStr, "listOf("); cut {
 					return "var " + n.Name + " = mutableListOf<" + elem + ">(" + rest
 				}
+			}
+			if ix, ok := n.Init.(*ir.Index); ok && isMapExpr(ix.Operand) {
+				return "var " + n.Name + " = " + strings.TrimSuffix(kc.valueCopyFor(n, initStr), ".toMutableList()") + ".toMutableList()"
 			}
 		}
 		// A map the compiler made for its own function is written in place

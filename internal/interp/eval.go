@@ -1641,6 +1641,11 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	return env.indexOf(e, obj, idx)
+}
+
+// indexOf is what obj, which e's operand evaluated to, holds at idx.
+func (env *Env) indexOf(e *ir.Index, obj, idx any) (any, error) {
 	if list, ok := obj.([]any); ok {
 		i := ToInt(idx)
 		if i < 0 || i >= len(list) {
@@ -2704,7 +2709,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 			env.noteAssigned(t.Sym.Raw)
 		}
 	case *ir.Select:
-		obj, err := env.selectTarget(t.Operand)
+		obj, err := env.placeHeld(t.Operand)
 		if err != nil {
 			return nil, err
 		}
@@ -2722,7 +2727,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 	case *ir.Index:
 		// A list held in an element or an entry: `xs[0].push(5)`. The holder
 		// is shared, as a struct is, so writing its slot is the write.
-		obj, err := env.Eval(t.Operand)
+		obj, err := env.placeHeld(t.Operand)
 		if err != nil {
 			return nil, err
 		}

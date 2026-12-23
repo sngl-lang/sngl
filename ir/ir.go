@@ -1931,6 +1931,9 @@ func (c *Component) InsertsOf(slot *SlotDecl) SlotInserts {
 // RecordID is the field a data family's record carries when the family
 // declares content: which of the records written at the call site it is, so
 // the container's content slot can show what that one was written with.
+// EntryPrefix begins the name of the local a map entry is written through.
+const EntryPrefix = "__entry"
+
 const RecordID = "__id"
 
 // ContentSlotName is the hidden slot a container taking fam's records is given
