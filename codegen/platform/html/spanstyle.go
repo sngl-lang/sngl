@@ -218,7 +218,7 @@ func (g *htmlGen) spanColorWrite(id string, style ir.Expr, lowered bool) {
 		g.ctx.Helpers[spanColorHelper] = true
 		jsVal, requires := g.exprToJSReactiveCollect(f.Value)
 		g.initWrites = append(g.initWrites, updateFunc{
-			funcName: fmt.Sprintf("$u_%s_%s", id[1:], spanStyleProp),
+			funcName: g.updater(id, spanStyleProp),
 			body:     fmt.Sprintf(`%s.style.color = %s(%s);`, id, spanColorHelper, jsVal),
 			deps:     g.exprDeps(f.Value),
 			initOnly: lowered,

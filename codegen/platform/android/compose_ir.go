@@ -332,7 +332,7 @@ func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
 		args = append(args, cc.populationArgs(n)...)
 		args = append(args, cc.handlerArgs(n)...)
-		if id := userTestTag(n); id != "" && takesTestTag(n.Component.In(cc.kc.Ctx.Pkg)) {
+		if id := userTestTag(cc.kc.Ctx.Pkg, n); id != "" && takesTestTag(n.Component.In(cc.kc.Ctx.Pkg)) {
 			args = append(args, fmt.Sprintf("%s = %q", testTagParam, id))
 		}
 	}
@@ -424,7 +424,7 @@ func (cc *irComposeContext) testModifiers(n *ir.NodeInst) []string {
 	if cc.rootTagged {
 		parts = append(parts, fmt.Sprintf("then(if (%s.isEmpty()) %s else %s.%s(%s))", testTagParam, cc.kc.Name(ktModifier), cc.kc.Name(ktModifier), cc.kc.Name(ktTestTag), testTagParam))
 	}
-	if id := userTestTag(n); id != "" {
+	if id := userTestTag(cc.kc.Ctx.Pkg, n); id != "" {
 		parts = append(parts, fmt.Sprintf("%s(%q)", cc.kc.Name(ktTestTag), id))
 		// The key is read where the modifier is built: the semantics block runs
 		// later, by when a loop's counter has moved on.
@@ -489,11 +489,11 @@ func takesTestTag(comp *ir.Component) bool {
 // surfacing as a Compose testTag. Synthetic __nN ids assigned by
 // passReactivity are skipped — they aren't addressable from test
 // source anyway.
-func userTestTag(n *ir.NodeInst) string {
+func userTestTag(pkg *ir.Package, n *ir.NodeInst) string {
 	if n == nil || n.ID == "" {
 		return ""
 	}
-	if strings.HasPrefix(n.ID, "__n") {
+	if pkg.LoweredID(n.ID) {
 		return ""
 	}
 	return n.ID

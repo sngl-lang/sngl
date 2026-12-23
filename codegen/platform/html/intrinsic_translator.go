@@ -270,7 +270,7 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 	// An element a program named, built at run time -- by a factory or a
 	// slot renderer -- is marked the way the page's markup marks one, so a
 	// test's invoker can find it when it is called (emitEventInvokers).
-	if isProgramID(id) {
+	if isProgramID(t.jc.Ctx.Pkg, id) {
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: &ir.Ident{Name: id},
@@ -286,8 +286,8 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 
 // isProgramID reports whether an element's name is a `#id` the program wrote
 // rather than one the lowering or the page allocated.
-func isProgramID(id string) bool {
-	return id != "" && !strings.HasPrefix(id, "__") && !strings.HasPrefix(id, "$")
+func isProgramID(pkg *ir.Package, id string) bool {
+	return id != "" && !pkg.LoweredID(id) && !strings.HasPrefix(id, "__") && !strings.HasPrefix(id, "$")
 }
 
 // OnCreateComponent preserves the LocalVar as-is: on the WalkLowered (JS) path
@@ -309,7 +309,7 @@ func (t *htmlTranslator) OnComponentRoot(ctx context.Context, id string, inst, k
 	}}
 	// An instance a program named carries no element of its own, so its root
 	// carries the name for a test's null test of it (emitEventInvokers).
-	if name, ok := inst.(*ir.Ident); ok && isProgramID(name.Name) {
+	if name, ok := inst.(*ir.Ident); ok && isProgramID(t.jc.Ctx.Pkg, name.Name) {
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: &ir.Ident{Name: id},

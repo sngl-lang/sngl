@@ -301,7 +301,7 @@ func (t *fyneTranslator) attachCanvasClick(id, event string, handler ir.Expr) []
 			t.topLevel[i] = tap
 		}
 	}
-	if t.invokerSink != nil && !strings.HasPrefix(id, "__n") {
+	if t.invokerSink != nil && !t.gc.Ctx.Pkg.LoweredID(id) {
 		for _, e := range codegen.TriggerEventNames(t.gc.Ctx.Pkg, handler, event) {
 			t.invokerSink(fyneEventInvoker{IDLabel: id, SnglEvent: e, Field: "OnTapped", Target: tap})
 		}

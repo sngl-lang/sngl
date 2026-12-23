@@ -1,5 +1,12 @@
 package ir
 
+import (
+	"cmp"
+	"strings"
+
+	"duckfam.us/sngl/ast"
+)
+
 // Node is the common interface of every IR statement and expression. Both the
 // Stmt and Expr interfaces embed it, so any statement or expression is a Node.
 // It exists so the IR visitor (see walkexprs.go) can present a single
@@ -263,3 +270,33 @@ func (n *For) shared() bool              { return n.Frozen }
 func (n *Match) shared() bool            { return n.Frozen }
 func (n *ContextProvider) shared() bool  { return n.Frozen }
 func (n *CanvasRedrawStmt) shared() bool { return n.Frozen }
+
+// NameLoweredID records that a lowering pass made id up for n, and the
+// component a program wrote there: the one whose body n is the root of, where
+// one was spliced.
+func (p *Package) NameLoweredID(id string, n *NodeInst) {
+	name := n.Name
+	switch site := n.Site.(type) {
+	case *ast.VisualNode:
+		name = cmp.Or(site.TargetName(), name)
+	case *ast.CallStmt:
+		if target, ok := site.Call.Func.(ast.TargetExpr); ok {
+			name = cmp.Or((&ast.VisualNode{Target: target}).TargetName(), name)
+		}
+	}
+	if p.LoweredIDs == nil {
+		p.LoweredIDs = map[string]string{}
+	}
+	p.LoweredIDs[id] = name
+}
+
+// LoweredID reports whether id is one a lowering pass made up, or a name made
+// from one (`text1__box`), rather than the program's own `#id`.
+func (p *Package) LoweredID(id string) bool {
+	if strings.HasPrefix(id, "__n") {
+		return true
+	}
+	head, _, _ := strings.Cut(id, "_")
+	_, ok := p.LoweredIDs[head]
+	return ok
+}

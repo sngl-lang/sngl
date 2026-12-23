@@ -12,7 +12,7 @@ writes -- a field no Fyne widget has.
 where there is no boundary; passErrorScope resolves it to the window once the
 instance is spliced into the window's tree.
 
-deny out/go/fyne/model.go `(?m)^\s*__n0\.Text =` -- the handler's write is a setter, as the body's is
+deny out/go/fyne/model.go `(?m)^\s*text\d+\.Text =` -- the handler's write is a setter, as the body's is
 deny * `_handler\(\) \{\n\tm\.age = RequireAge` -- the component's click is a catch block too: its raise reaches the window rendering it
 
 -- app.sngl --
@@ -90,16 +90,16 @@ type ErrorEvent struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	problem        string
-	age            int
-	visible__inst0 bool
+	problem string
+	age     int
+	visible bool
 
 	home    *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__n2    *fynelayout.Button
-	__n3    *fynelayout.Button
-	__n4    *fynelayout.Button
-	__n0    *widget.Label
+	vbox1   *fyne.Container
+	button1 *fynelayout.Button
+	button2 *fynelayout.Button
+	deep1   *fynelayout.Button
+	text1   *widget.Label
 	__built bool
 }
 
@@ -108,11 +108,11 @@ func New() *Model {
 	m := &Model{}
 	m.problem = "none"
 	m.age = 0
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func RequireAge(s string) int {
+func requireAge(s string) int {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "an age is required", Kind: "validation"})
 	}
@@ -123,11 +123,11 @@ func (m *Model) home_closed_handler() {
 }
 
 func (m *Model) home_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
+	m.visible = __visible
+	m.home.SetVisible(m.visible)
 }
 
-func (m *Model) __n2_click_handler() {
+func (m *Model) button1_click_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -141,15 +141,15 @@ func (m *Model) __n2_click_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.problem = __held_e.Message
-			m.__n0.SetText("problem=" + m.problem)
+			m.text1.SetText("problem=" + m.problem)
 		}()
-		m.age = RequireAge("")
+		m.age = requireAge("")
 		m.problem = "after"
-		m.__n0.SetText("problem=" + m.problem)
+		m.text1.SetText("problem=" + m.problem)
 	}()
 }
 
-func (m *Model) __n3_click_handler() {
+func (m *Model) button2_click_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -161,13 +161,13 @@ func (m *Model) __n3_click_handler() {
 				panic(__r)
 			}
 			m.problem = "call: " + e.Kind
-			m.__n0.SetText("problem=" + m.problem)
+			m.text1.SetText("problem=" + m.problem)
 		}()
-		RequireAge("")
+		requireAge("")
 	}()
 }
 
-func (m *Model) __n4_click_handler() {
+func (m *Model) deep1_click_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -181,11 +181,11 @@ func (m *Model) __n4_click_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.problem = __held_e.Message
-			m.__n0.SetText("problem=" + m.problem)
+			m.text1.SetText("problem=" + m.problem)
 		}()
-		m.age = RequireAge("")
+		m.age = requireAge("")
 		m.problem = "deep after"
-		m.__n0.SetText("problem=" + m.problem)
+		m.text1.SetText("problem=" + m.problem)
 	}()
 }
 
@@ -205,30 +205,6 @@ func (m *Model) homeVisible(visible bool) {
 	}
 }
 
-func (m *Model) Problem() string {
-	return m.problem
-}
-
-func (m *Model) SetProblem(v string) {
-	m.problem = v
-}
-
-func (m *Model) Age() int {
-	return m.age
-}
-
-func (m *Model) SetAge(v int) {
-	m.age = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
@@ -237,26 +213,26 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__built = true
 	m.home = fynelayout.NewToplevel()
 	m.home.SetTitle("raise")
-	m.home.SetVisible(m.visible__inst0)
+	m.home.SetVisible(m.visible)
 	m.home.OnClosed = m.home_closed_handler
 	m.home.OnVisible = m.home_visible_handler
-	m.__n1 = fynelayout.NewVBox()
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("Save")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n1.Add(m.__n2)
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("Check")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n1.Add(m.__n3)
-	m.__n4 = fynelayout.NewButton("", nil)
-	m.__n4.SetText("Deep")
-	m.__n4.OnTapped = m.__n4_click_handler
-	m.__n1.Add(m.__n4)
-	m.__n0 = widget.NewLabel("")
-	m.__n0.SetText("problem=" + m.problem)
-	m.__n1.Add(m.__n0)
-	m.home.Add(m.__n1)
+	m.vbox1 = fynelayout.NewVBox()
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("Save")
+	m.button1.OnTapped = m.button1_click_handler
+	m.vbox1.Add(m.button1)
+	m.button2 = fynelayout.NewButton("", nil)
+	m.button2.SetText("Check")
+	m.button2.OnTapped = m.button2_click_handler
+	m.vbox1.Add(m.button2)
+	m.deep1 = fynelayout.NewButton("", nil)
+	m.deep1.SetText("Deep")
+	m.deep1.OnTapped = m.deep1_click_handler
+	m.vbox1.Add(m.deep1)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText("problem=" + m.problem)
+	m.vbox1.Add(m.text1)
+	m.home.Add(m.vbox1)
 	fynelayout.AppAttach(m.home)
 	return m.home.Container
 }
@@ -463,24 +439,24 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	problem        string
-	age            int
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	home           cgo.Widget
-	__n1           cgo.Widget
-	__n2           cgo.Widget
-	__n3           cgo.Widget
-	__n4           cgo.Widget
-	__n0           cgo.Widget
+	problem   string
+	age       int
+	visible   bool
+	_attached []cgo.Widget
+	_heard    _HeardState
+	_holding  bool
+	_started  bool
+	home      cgo.Widget
+	vbox1     cgo.Widget
+	button1   cgo.Widget
+	button2   cgo.Widget
+	deep1     cgo.Widget
+	text1     cgo.Widget
 }
 
 var m = &snglState{}
 
-func RequireAge(s string) int {
+func requireAge(s string) int {
 	if len(s) == 0 {
 		panic(ErrorEvent{Message: "an age is required", Kind: "validation"})
 	}
@@ -3062,12 +3038,12 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func Home_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
+func home_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.home, m.visible)
 }
 
-func __n2_clicked_handler() {
+func button1_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3081,15 +3057,15 @@ func __n2_clicked_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.problem = __held_e.Message
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), "problem="+m.problem)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "problem="+m.problem)
 		}()
-		m.age = RequireAge("")
+		m.age = requireAge("")
 		m.problem = "after"
-		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), "problem="+m.problem)
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "problem="+m.problem)
 	}()
 }
 
-func __n3_clicked_handler() {
+func button2_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3101,13 +3077,13 @@ func __n3_clicked_handler() {
 				panic(__r)
 			}
 			m.problem = "call: " + e.Kind
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), "problem="+m.problem)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "problem="+m.problem)
 		}()
-		RequireAge("")
+		requireAge("")
 	}()
 }
 
-func __n4_clicked_handler() {
+func deep1_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3121,11 +3097,11 @@ func __n4_clicked_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.problem = __held_e.Message
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), "problem="+m.problem)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "problem="+m.problem)
 		}()
-		m.age = RequireAge("")
+		m.age = requireAge("")
 		m.problem = "deep after"
-		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), "problem="+m.problem)
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "problem="+m.problem)
 	}()
 }
 
@@ -3133,7 +3109,7 @@ func snglInit() {
 	m = &snglState{}
 	m.problem = "none"
 	m.age = 0
-	m.visible__inst0 = true
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -3144,34 +3120,34 @@ func snglInit() {
 func snglBuild() {
 	m.home = _rtToplevelNew()
 	_rtToplevelSetTitle(m.home, "raise")
-	_rtToplevelSetVisible(m.home, m.visible__inst0)
-	_rtToplevelOnVisible(m.home, Home_visible_handler)
-	m.__n1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n1, Look{Spaced: true, Spacing: 6})
-	m.__n2 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.__n2)), "Save")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.__n2)), cgo.CGboolean(1))
-	_applyLook(m.__n2, Look{})
-	_rtSignalConnect(m.__n2, "clicked", __n2_clicked_handler)
-	_rtBoxAppend(m.__n1, m.__n2)
-	m.__n3 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.__n3)), "Check")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.__n3)), cgo.CGboolean(1))
-	_applyLook(m.__n3, Look{})
-	_rtSignalConnect(m.__n3, "clicked", __n3_clicked_handler)
-	_rtBoxAppend(m.__n1, m.__n3)
-	m.__n4 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.__n4)), "Deep")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.__n4)), cgo.CGboolean(1))
-	_applyLook(m.__n4, Look{})
-	_rtSignalConnect(m.__n4, "clicked", __n4_clicked_handler)
-	_rtBoxAppend(m.__n1, m.__n4)
-	m.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n0)), "problem="+m.problem)
-	_applyLook(m.__n0, Look{})
-	_rtBoxAppend(m.__n1, m.__n0)
-	_rtBoxAppend(m.home, m.__n1)
+	_rtToplevelSetVisible(m.home, m.visible)
+	_rtToplevelOnVisible(m.home, home_visible_handler)
+	m.vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox1)), cgo.CGtkOrientation(1))
+	_applyLook(m.vbox1, Look{Spaced: true, Spacing: 6})
+	m.button1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button1)), "Save")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.button1)), cgo.CGboolean(1))
+	_applyLook(m.button1, Look{})
+	_rtSignalConnect(m.button1, "clicked", button1_clicked_handler)
+	_rtBoxAppend(m.vbox1, m.button1)
+	m.button2 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button2)), "Check")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.button2)), cgo.CGboolean(1))
+	_applyLook(m.button2, Look{})
+	_rtSignalConnect(m.button2, "clicked", button2_clicked_handler)
+	_rtBoxAppend(m.vbox1, m.button2)
+	m.deep1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.deep1)), "Deep")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.deep1)), cgo.CGboolean(1))
+	_applyLook(m.deep1, Look{})
+	_rtSignalConnect(m.deep1, "clicked", deep1_clicked_handler)
+	_rtBoxAppend(m.vbox1, m.deep1)
+	m.text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "problem="+m.problem)
+	_applyLook(m.text1, Look{})
+	_rtBoxAppend(m.vbox1, m.text1)
+	_rtBoxAppend(m.home, m.vbox1)
 	_appAttach(m.home)
 }
 
@@ -3237,6 +3213,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:6424c9d88f4b0760dc38935f6c346472
+pass sha256:4730391c8a1830e28d1f9471eae4bd05
 -- run/go/gtk4 --
-pass sha256:088d1ce8b374e2941d40ae1923ad842c
+pass sha256:1e1052c189af6d774e8b4589a43f14b8

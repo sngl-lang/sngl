@@ -117,6 +117,17 @@ the build spells it and the target does not reserve it: the first copy takes the
 name, the rest keep their suffix. A package func's own locals are only in the
 way of a declaration that func names. `testdata/copy_names_settle.txtar`.
 
+A node the program gave no `#id` is `__nN` while the passes run, and
+`SettleNames` then names it for the component it came from, counted from one:
+`text1`, `input2`. The name is the one the program wrote at that place
+(`Package.NameLoweredID` reads it from the node's site), so an inlined
+override's root is `text1` and not the primitive it was replaced by. What hangs
+off the id goes with it (`text1_click_handler`, `text1__box`). A generator that
+has to tell such an id from a program's own asks `ir.Package.LoweredID`, never
+the spelling: a program may well have a `#text1` of its own, which the count
+steps over. `testdata/node_names_settle.txtar`. The in-package platform tests
+do not run `SettleNames` and still show `__nN`.
+
 **Which target shows it turns on something unrelated**, and that is worth
 knowing before reading `viewReadVars`. It exempts a var only a *handler* touches
 from making a component impure — such a var needs neither an updater nor a

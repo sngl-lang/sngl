@@ -1,9 +1,13 @@
 package lower
 
 import (
+	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"duckfam.us/sngl/ir"
 )
@@ -73,6 +77,200 @@ func SettleNames(pkg *ir.Package, f Features, opts Options) {
 	}
 	if len(r.syms) > 0 {
 		r.rewrite(pkg)
+	}
+	settleNodeIDs(pkg, names)
+}
+
+var loweredName = regexp.MustCompile(`^(__(?:set)?)n(\d+)(_.*)?$`)
+
+// settleNodeIDs names each node the program gave no `#id` after the component
+// it is of (`text1`), and what the lowering named after the node with it
+// (`__n0_click_handler`).
+//
+// Such a name is held as a string in more places than a declaration's, and no
+// program can spell one, so every name in the build is rewritten by what it
+// says.
+func settleNodeIDs(pkg *ir.Package, names *spelled) {
+	if len(pkg.LoweredIDs) == 0 {
+		return
+	}
+	used := map[string]bool{}
+	renameNodes(pkg, func(s string) string {
+		if m := loweredName.FindStringSubmatch(s); m != nil {
+			used["__n"+m[2]] = true
+		}
+		return s
+	})
+	// A name made from an id is told from a program's by its head
+	// (ir.Package.LoweredID).
+	taken := map[string]bool{}
+	take := func(ns map[string]bool) {
+		for n := range ns {
+			head, _, _ := strings.Cut(n, "_")
+			taken[head] = true
+		}
+	}
+	take(names.taken)
+	for _, f := range names.funcs {
+		take(f.names)
+	}
+	number := func(id string) int {
+		n, _ := strconv.Atoi(strings.TrimPrefix(id, "__n"))
+		return n
+	}
+	ids := slices.SortedFunc(maps.Keys(pkg.LoweredIDs), func(a, b string) int { return number(a) - number(b) })
+	last := map[string]int{}
+	fresh := map[string]string{}
+	settled := map[string]string{}
+	for _, id := range ids {
+		if !used[id] {
+			continue
+		}
+		kind := pkg.LoweredIDs[id]
+		kind = strings.TrimLeft(kind[strings.LastIndexByte(kind, '.')+1:], "_")
+		if kind == "" {
+			kind = "node"
+		}
+		first, size := utf8.DecodeRuneInString(kind)
+		kind = strings.ReplaceAll(string(unicode.ToLower(first))+kind[size:], "_", "")
+		name := kind
+		for name == kind || taken[name] {
+			last[kind]++
+			name = kind + strconv.Itoa(last[kind])
+		}
+		taken[name] = true
+		fresh[id], settled[name] = name, kind
+	}
+	maps.Copy(pkg.LoweredIDs, settled)
+	rename := func(s string) string {
+		m := loweredName.FindStringSubmatch(s)
+		if m == nil {
+			return s
+		}
+		name := fresh["__n"+m[2]]
+		switch {
+		case name == "":
+			return s
+		case m[1] == "__set":
+			first, size := utf8.DecodeRuneInString(name)
+			return "__set" + string(unicode.ToUpper(first)) + name[size:] + m[3]
+		}
+		return name + m[3]
+	}
+	renameNodes(pkg, rename)
+}
+
+func renameNodes(pkg *ir.Package, rename func(string) string) {
+	refs := func(m map[string]bool) {
+		for old, v := range maps.Clone(m) {
+			if n := rename(old); n != old {
+				delete(m, old)
+				m[n] = v
+			}
+		}
+	}
+	params := func(ps []*ir.Param) {
+		for _, p := range ps {
+			p.Name = rename(p.Name)
+		}
+	}
+	function := func(f *ir.Func) {
+		if f == nil || hostOwned(f) {
+			return
+		}
+		f.Name = rename(f.Name)
+		f.Lowered.Node = rename(f.Lowered.Node)
+		refs(f.Lowered.LocalRefs)
+		params(f.Params)
+	}
+	variable := func(v *ir.Var) {
+		if v != nil {
+			v.Name = rename(v.Name)
+		}
+	}
+	node := func(n *ir.NodeInst) {
+		if n != nil {
+			n.ID = rename(n.ID)
+			variable(n.Handle)
+		}
+	}
+	// A closure's func need not be one of the package's own.
+	followed := map[*ir.Func]bool{}
+	var visit func(n ir.Node) (ir.Node, error)
+	visit = func(n ir.Node) (ir.Node, error) {
+		switch x := n.(type) {
+		case *ir.Closure:
+			if f := x.Func.In(pkg); f != nil && !followed[f] && !hostOwned(f) {
+				followed[f] = true
+				function(f)
+				return n, ir.Rewrite(f, visit)
+			}
+		case *ir.Ident:
+			x.Name = rename(x.Name)
+		case *ir.Select:
+			x.Field = rename(x.Field)
+		case *ir.StructLit:
+			for i := range x.Fields {
+				x.Fields[i].Name = rename(x.Fields[i].Name)
+			}
+		case *ir.LocalVar:
+			x.Name = rename(x.Name)
+			variable(x.Sym)
+			node(x.CanvasNode)
+		case *ir.CanvasRedrawStmt:
+			node(x.Canvas)
+		case *ir.Lambda:
+			function(x.Func)
+		case *ir.Call:
+			if x.ErrorHandler != nil {
+				function(x.ErrorHandler.Func)
+			}
+		case *ir.ErrorBoundary:
+			if x.Handler != nil {
+				function(x.Handler.Func)
+			}
+		case *ir.NodeInst:
+			node(x)
+			for i := range x.Handlers {
+				function(x.Handlers[i].Func)
+			}
+		}
+		return n, nil
+	}
+	_ = ir.Rewrite(pkg, visit)
+	for _, h := range orphanHandlers(pkg) {
+		function(h.Func)
+		_ = ir.Rewrite(h.Func, visit)
+	}
+	for _, v := range pkg.Vars {
+		variable(v)
+	}
+	for _, f := range pkg.Funcs {
+		function(f)
+	}
+	for _, sd := range pkg.Structs {
+		for _, f := range sd.Fields {
+			if n := rename(f.Name); n != f.Name {
+				f.Name = n
+			}
+		}
+	}
+	for inst := range pkg.RuntimeInstances {
+		refs(inst.LocalRefs)
+	}
+	for _, comp := range pkg.Components {
+		refs(comp.LocalRefs)
+		for _, v := range comp.Vars {
+			variable(v)
+		}
+		for _, f := range comp.Funcs {
+			function(f)
+		}
+	}
+	for _, caps := range pkg.LiftedCaptures {
+		for s, name := range caps {
+			caps[s] = rename(name)
+		}
 	}
 }
 

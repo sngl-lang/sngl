@@ -12,8 +12,8 @@ retargets these calls has to reach a lambda held by an assignment. It reached a
 CallStmt and a CallStmt's lambda arguments, which covered the timer handler it
 was written for and not `handle = setInterval(func() { ... })`.
 
-deny out/none/html/index.html `__renderSlot0\(__n` -- the re-fire targets the slot's anchor, not the parent it was threaded with
-deny out/none/html/index.html `__renderSlot1\(__n` -- likewise for the second branch
+deny out/none/html/index.html `__renderSlot0\([a-z]+\d` -- the re-fire targets the slot's anchor, not the parent it was threaded with
+deny out/none/html/index.html `__renderSlot1\([a-z]+\d` -- likewise for the second branch
 
 targets html
 
@@ -52,7 +52,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n3" data-sngl-id="__n3" style="position:relative">
+<div data-sngl-id="stack1" style="position:relative">
   <span data-sngl-slot="0" style="display:contents"></span>
   <span data-sngl-slot="1" style="display:contents"></span>
 </div>
@@ -60,16 +60,16 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { a__inst0: 0, handle__inst0__inst0: 0, visible__inst0: true };
+  var state = { a: 0, handle: 0, visible: true };
   function __effect0_mount() {
-    state.handle__inst0__inst0 = setInterval(() => {
-      state.a__inst0 = (state.a__inst0 + 1) % 2;
+    state.handle = setInterval(() => {
+      state.a = (state.a + 1) % 2;
       __renderSlot0(__slotAnchor_0);
       __renderSlot1(__slotAnchor_1);
     }, __effect0_key);
   }
   function __effect0_unmount() {
-    clearInterval(state.handle__inst0__inst0);
+    clearInterval(state.handle);
   }
   function __snglTeardown() {
     __effects0_torn = true;
@@ -154,19 +154,19 @@ body { font-family: system-ui, sans-serif; }
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          if (state.a__inst0 === 0) {
-            let __n1 = document.createElement("span");
-            __n1.textContent = "ZERO";
+          if (state.a === 0) {
+            let text1 = document.createElement("span");
+            text1.textContent = "ZERO";
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n1) {
+            if (__place0_i_ref0 === text1) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n1, __place0_i_ref0);
+              parent.insertBefore(text1, __place0_i_ref0);
             }
-            __slot0.push(__n1);
+            __slot0.push(text1);
           }
           for (const __place0_prev_e of __place0_prev) {
             if (__slot0.indexOf(__place0_prev_e) < 0) {
@@ -191,19 +191,19 @@ body { font-family: system-ui, sans-serif; }
           let __place1_prev = __slot1;
           let __place1_i = 0;
           __slot1 = [];
-          if (state.a__inst0 === 1) {
-            let __n2 = document.createElement("span");
-            __n2.textContent = "ONE";
+          if (state.a === 1) {
+            let text2 = document.createElement("span");
+            text2.textContent = "ONE";
             let __place1_i_ref0 = null;
             if (__place1_i < __place1_prev.length) {
               __place1_i_ref0 = __place1_prev[__place1_i];
             }
-            if (__place1_i_ref0 === __n2) {
+            if (__place1_i_ref0 === text2) {
               __place1_i = __place1_i + 1;
             } else {
-              parent.insertBefore(__n2, __place1_i_ref0);
+              parent.insertBefore(text2, __place1_i_ref0);
             }
-            __slot1.push(__n2);
+            __slot1.push(text2);
           }
           for (const __place1_prev_e of __place1_prev) {
             if (__slot1.indexOf(__place1_prev_e) < 0) {
@@ -226,4 +226,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:855eca05b9ff1795437ab200520eec0d
+pass sha256:b79b232f2710f170e4b8f47a5ab1cf67

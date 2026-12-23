@@ -29,7 +29,7 @@ carried, and got null.
 	the static instance should have rendered [2]; body = "deeper"
 
 deny out/none/html/index.html `data-sngl-slot` -- a fixed position is not a slot: nothing re-renders it, so there is no anchor for one
-deny out/none/html/index.html `data-sngl-id="__n1"` -- the instance is the binding the build made; it is never looked up in the document
+deny out/none/html/index.html `data-sngl-id="chain\d+"` -- the instance is the binding the build made; it is never looked up in the document
 deny out/none/html/index.html `(?m)^  state\.__prop_` -- a factory's props live in the factory's closure, not mirrored into the page's state
 
 -- app.sngl --
@@ -68,12 +68,12 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>deeper</span>
 </button>
-<span data-sngl-inst="__n2" style="display:contents"></span>
+<span data-sngl-inst="chain1" style="display:contents"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { d__inst0: 2, visible__inst0: true };
+  var state = { d: 2, visible: true };
   function __cf_chain(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
@@ -90,7 +90,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_n = __v;
-      __n0.textContent = "[" + String(__prop_n) + "]";
+      text1.textContent = "[" + String(__prop_n) + "]";
       __renderSlot0(__slotAnchor_0);
     }
     function __set___depth(__v) {
@@ -118,28 +118,28 @@ body { font-family: system-ui, sans-serif; }
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("chain: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let __n3 = null;
+                let chain2 = null;
                 if (__inst1_live.length > __inst1_i) {
-                  __n3 = __inst1_live[__inst1_i];
-                  __n3.__set_n(__prop_n - 1);
-                  __n3.__set___depth(__prop___depth + 1);
+                  chain2 = __inst1_live[__inst1_i];
+                  chain2.__set_n(__prop_n - 1);
+                  chain2.__set___depth(__prop___depth + 1);
                 } else {
-                  let __n3__made = __cf_chain({ n: __prop_n - 1, __depth: __prop___depth + 1 });
-                  __n3 = __n3__made;
+                  let chain2__made = __cf_chain({ n: __prop_n - 1, __depth: __prop___depth + 1 });
+                  chain2 = chain2__made;
                 }
-                __inst1_next.push(__n3);
+                __inst1_next.push(chain2);
                 __inst1_i = __inst1_i + 1;
-                let __n3__el = __n3.__root;
+                let chain2__el = chain2.__root;
                 let __place0_i_ref0 = null;
                 if (__place0_i < __place0_prev.length) {
                   __place0_i_ref0 = __place0_prev[__place0_i];
                 }
-                if (__place0_i_ref0 === __n3__el) {
+                if (__place0_i_ref0 === chain2__el) {
                   __place0_i = __place0_i + 1;
                 } else {
-                  parent.insertBefore(__n3__el, __place0_i_ref0);
+                  parent.insertBefore(chain2__el, __place0_i_ref0);
                 }
-                __slot0.push(__n3__el);
+                __slot0.push(chain2__el);
               }
             }
             for (const [__inst1_i_d, _] of __inst1_live.entries()) {
@@ -167,12 +167,12 @@ body { font-family: system-ui, sans-serif; }
       }
       __inst1_live = [];
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = "[" + String(__prop_n) + "]";
+    let text1 = document.createElement("span");
+    text1.textContent = "[" + String(__prop_n) + "]";
     const __slotAnchor_0 = document.createElement("span");
     __slotAnchor_0.style.display = "contents";
     __renderSlot0(__slotAnchor_0);
-    __root.appendChild(__n0);
+    __root.appendChild(text1);
     __root.appendChild(__slotAnchor_0);
     return {
       __root,
@@ -183,16 +183,16 @@ body { font-family: system-ui, sans-serif; }
       __set___depth
     };
   }
-  var __n2__pos = document.querySelector('[data-sngl-inst="__n2"]');
-  var __n2 = __cf_chain({ n: state.d__inst0, __depth: 0 });
-  __n2__pos.appendChild(__n2.__root);
+  var chain1__pos = document.querySelector('[data-sngl-inst="chain1"]');
+  var chain1 = __cf_chain({ n: state.d, __depth: 0 });
+  chain1__pos.appendChild(chain1.__root);
   var $0 = document.getElementById("$0");
   $0.addEventListener("click", function() {
-    state.d__inst0 = state.d__inst0 + 1;
-    __n2.__set_n(state.d__inst0);
+    state.d = state.d + 1;
+    chain1.__set_n(state.d);
   });
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:b8ac642f6f3f7d37c5e3e31cc02165f4
+pass sha256:65cc6e7302d4ac356bb8a7e3b7ff725b

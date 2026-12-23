@@ -69,7 +69,7 @@ func (cc *irComposeContext) renderCanvas(n *ir.NodeInst) {
 	}
 
 	tag := ""
-	if id := userTestTag(n); id != "" {
+	if id := userTestTag(cc.kc.Ctx.Pkg, n); id != "" {
 		tag = fmt.Sprintf(".%s(%q)", cc.kc.Name(ktTestTag), id)
 	}
 

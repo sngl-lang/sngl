@@ -343,7 +343,7 @@ func emitCopyEnter(vw *viewWalk, w widgetInfo, info *irAnalysis, gc *golang.GoIR
 // handler, as Update does when the user types. The plain one drives the last
 // copy, and the `At` one, for an id a test indexes, the copy with a key.
 func emitLoopWidgetInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.GoIRContext) {
-	if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
+	if w.node.ID == "" || info.pkg.LoweredID(w.node.ID) || !info.tests {
 		return
 	}
 	val, _, _ := widgetPayloadEvents(w)

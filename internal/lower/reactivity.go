@@ -223,8 +223,9 @@ type pkgOwner struct {
 func (o pkgOwner) addVar(v *ir.Var)   { o.pkg.Vars = append(o.pkg.Vars, v) }
 func (o pkgOwner) addFunc(f *ir.Func) { o.pkg.Funcs = append(o.pkg.Funcs, f) }
 
-func (st *reactivityState) freshNodeID() string {
+func (st *reactivityState) freshNodeID(n *ir.NodeInst) string {
 	id := "__n" + strconv.Itoa(st.idCounter)
+	st.pkg.NameLoweredID(id, n)
 	st.idCounter++
 	return id
 }
@@ -523,7 +524,7 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 			// element ref for it to thread through to the slot updater.
 			kids := ir.WidgetChildren(n)
 			if n.ID == "" && childrenContainReactiveSlot(kids) {
-				n.ID = st.freshNodeID()
+				n.ID = st.freshNodeID(n)
 			}
 			pref := handleRef(n.ID, handleType(st.pkg, n))
 			if kids != nil {
@@ -823,7 +824,7 @@ func (st *reactivityState) collectFromNode(n *ir.NodeInst) {
 			continue
 		}
 		if n.ID == "" {
-			n.ID = st.freshNodeID()
+			n.ID = st.freshNodeID(n)
 		}
 		for v := range deps {
 			st.reverseDeps[v] = append(st.reverseDeps[v], reactiveProp{
@@ -2348,7 +2349,7 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 		var sub []ir.Stmt
 		if declSt.instanceRecords && isInstanceNode(st.pkg, n) {
 			if n.ID == "" {
-				n.ID = declSt.freshID()
+				n.ID = declSt.freshID(n)
 			}
 			si := st.siteInstance(n, st.owner)
 			instances = append(instances, si)

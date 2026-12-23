@@ -211,7 +211,7 @@ func (g *htmlGen) styleWriteUpdaters(id string, style ir.Expr, lowered bool) {
 		g.ctx.Helpers[cssTextHelper] = true
 		js, requires := g.exprToJSReactiveCollect(style)
 		g.initWrites = append(g.initWrites, updateFunc{
-			funcName: fmt.Sprintf("$u_%s_style", id[1:]),
+			funcName: g.updater(id, "style"),
 			body:     fmt.Sprintf(`%s.style.cssText = %s(%s);`, id, cssTextHelper, js),
 			deps:     g.exprDeps(style),
 			initOnly: lowered,
@@ -234,7 +234,7 @@ func (g *htmlGen) styleWriteUpdaters(id string, style ir.Expr, lowered bool) {
 			body = fmt.Sprintf(`%s.style.setProperty(%q, %s);`, id, w.decls[0].property, js)
 		}
 		g.initWrites = append(g.initWrites, updateFunc{
-			funcName: fmt.Sprintf("$u_%s_style_%d", id[1:], i),
+			funcName: g.updater(id, fmt.Sprintf("style_%d", i)),
 			body:     body,
 			deps:     g.exprDeps(value),
 			initOnly: lowered,

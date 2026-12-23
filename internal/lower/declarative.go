@@ -241,8 +241,9 @@ func (st *declarativeState) observeID(id string) {
 	}
 }
 
-func (st *declarativeState) freshID() string {
+func (st *declarativeState) freshID(n *ir.NodeInst) string {
 	id := "__n" + strconv.Itoa(st.nextID)
+	st.pkg.NameLoweredID(id, n)
 	st.nextID++
 	return id
 }
@@ -314,7 +315,7 @@ func (st *declarativeState) processStmtsForParent(stmts []ir.Stmt, funcs *[]*ir.
 func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func) []ir.Stmt {
 	id := n.ID
 	if id == "" {
-		id = st.freshID()
+		id = st.freshID(n)
 		n.ID = id
 	}
 

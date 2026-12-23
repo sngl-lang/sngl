@@ -315,7 +315,7 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 		}
 	}
 	upTag := ""
-	if id := userTestTag(n); id != "" {
+	if id := userTestTag(cc.kc.Ctx.Pkg, n); id != "" {
 		upTag = id + "__back"
 	}
 	shown, search := "", ""
@@ -400,7 +400,7 @@ func (cc *irComposeContext) screenSearch(screen *ir.NodeInst) (shown, args strin
 	}
 	open := arg("onSearching", "__onSearching")
 	cc.line("val %s", strings.Replace(open, "__onSearching = ", "__onSearching: (Boolean) -> Unit = ", 1))
-	args = fmt.Sprintf("searchable = %s, searching = %s, query = %s, searchHint = %s, searchTag = %q, onSearching = __onSearching, %s, %s, ", searchable, searching, query, hint, userTestTag(screen), arg("onQuery", "onQuery"), arg("onSearch", "onSearch"))
+	args = fmt.Sprintf("searchable = %s, searching = %s, query = %s, searchHint = %s, searchTag = %q, onSearching = __onSearching, %s, %s, ", searchable, searching, query, hint, userTestTag(cc.kc.Ctx.Pkg, screen), arg("onQuery", "onQuery"), arg("onSearch", "onSearch"))
 	return shown, args
 }
 

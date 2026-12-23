@@ -19,8 +19,8 @@ cell into a temporary and two stores back, spliced into one Go block: the two
 temporaries were one name, declared twice.
 
 deny out/go/bubbletea/model.go `\thits__inst\d+ +int\b` -- the rows' counts are a cell per copy, not one int every row writes
-deny out/go/fyne/model.go `m\.__n\d+ = newCounterInstance` -- each row is an instance kept by the slot, not one Model field every row overwrites
-deny out/go/gtk4/main.go `m\.__n\d+ = newCounterInstance` -- each row is an instance kept by the slot, not one state field every row overwrites
+deny out/go/fyne/model.go `m\.\w+ = newCounterInstance` -- each row is an instance kept by the slot, not one Model field every row overwrites
+deny out/go/gtk4/main.go `m\.\w+ = newCounterInstance` -- each row is an instance kept by the slot, not one state field every row overwrites
 
 targets bubbletea fyne gtk4 html android
 
@@ -77,8 +77,8 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	hits__inst0         map[string]int
-	visible__inst0      bool
+	hits                map[string]int
+	visible             bool
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -90,8 +90,8 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.hits__inst0 = map[string]int{}
-	m.visible__inst0 = true
+	m.hits = map[string]int{}
+	m.visible = true
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
 	m.__focusSettle()
@@ -159,36 +159,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) Hits__inst0() map[string]int {
-	return m.hits__inst0
-}
-
-func (m Model) SetHits__inst0(v map[string]int) Model {
-	m.hits__inst0 = v
-	return m
-}
-
-type setHits__inst0Msg struct{ value map[string]int }
-
-func SetHits__inst0Cmd(v map[string]int) tea.Cmd {
-	return func() tea.Msg { return setHits__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -198,10 +168,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setHits__inst0Msg:
-		m = m.SetHits__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -214,10 +180,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -230,8 +196,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				__focusPos0 := 0
 				for _, l := range []__anon_id_elem_c6a818{{Id: "a", Elem: "a"}, {Id: "b", Elem: "b"}, {Id: "c", Elem: "c"}} {
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.hits__inst0[l.Id] = m.hits__inst0[l.Id] + 1
-						m.hits__inst0[l.Id] = m.hits__inst0[l.Id] % 10
+						m.hits[l.Id] = m.hits[l.Id] + 1
+						m.hits[l.Id] = m.hits[l.Id] % 10
 						return
 					}
 					__focusPos0++
@@ -270,7 +236,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		__focusPos0 := 0
@@ -282,7 +248,7 @@ func (m Model) View() tea.View {
 			if content_0ItemFocused {
 				content_0ItemPrefix = ">"
 			}
-			content_0ItemText := content_0ItemPrefix + " " + (l.Elem + " " + fmt.Sprint(m.hits__inst0[l.Id]))
+			content_0ItemText := content_0ItemPrefix + " " + (l.Elem + " " + fmt.Sprint(m.hits[l.Id]))
 			content_0Item = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), content_0ItemFocused), tui.Avail(m.width), content_0ItemText).Render(content_0ItemText)
 			content_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0Item)
 			__focusPos0++
@@ -328,22 +294,22 @@ type __anon_id_elem_c6a818 struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
+	visible        bool
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
 	__inst0_live   map[string]*CounterInstance
 	__rendering0   bool
 	__renderAgain0 bool
 
-	__n1    *fynelayout.Toplevel
-	__n3    *fyne.Container
+	app1    *fynelayout.Toplevel
+	vbox1   *fyne.Container
 	__built bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
+	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
 	m.__inst0_live = map[string]*CounterInstance{}
@@ -372,7 +338,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				__inst0_next := map[string]*CounterInstance{}
 				__inst0_seen := map[string]int{}
 				for _, l := range []__anon_id_elem_c6a818{{Id: "a", Elem: "a"}, {Id: "b", Elem: "b"}, {Id: "c", Elem: "c"}} {
-					var __n2 *CounterInstance
+					var counter1 *CounterInstance
 					__key1 := fmt.Sprint(l.Id)
 					var __key1_n int = __inst0_seen[__key1]
 					__inst0_seen[__key1] = __key1_n + 1
@@ -380,16 +346,16 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 					}
 					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-						__n2 = m.__inst0_live[__key1]
-						__n2.SetLabel(l.Elem)
+						counter1 = m.__inst0_live[__key1]
+						counter1.SetLabel(l.Elem)
 					} else {
-						__n2__made := newCounterInstance(m, l.Elem)
-						__n2 = __n2__made
+						counter1__made := newCounterInstance(m, l.Elem)
+						counter1 = counter1__made
 					}
-					__inst0_next[__key1] = __n2
-					__n2__el := __n2.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__el)
-					m.__slot0 = append(m.__slot0, __n2__el)
+					__inst0_next[__key1] = counter1
+					counter1__el := counter1.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, counter1__el)
+					m.__slot0 = append(m.__slot0, counter1__el)
 				}
 				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
 					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
@@ -409,37 +375,29 @@ func (m *Model) __snglTeardown() {
 	m.__inst0_live = map[string]*CounterInstance{}
 }
 
-func (m *Model) __n1_closed_handler() {
+func (m *Model) app1_closed_handler() {
 }
 
-func (m *Model) __n1_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n1.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n1.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n1 = fynelayout.NewToplevel()
-	m.__n1.SetVisible(m.visible__inst0)
-	m.__n1.OnClosed = m.__n1_closed_handler
-	m.__n1.OnVisible = m.__n1_visible_handler
-	m.__n3 = fynelayout.NewVBox()
-	m.__renderSlot0(m.__n3)
-	m.__n1.Add(m.__n3)
-	fynelayout.AppAttach(m.__n1)
-	return m.__n1.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnClosed = m.app1_closed_handler
+	m.app1.OnVisible = m.app1_visible_handler
+	m.vbox1 = fynelayout.NewVBox()
+	m.__renderSlot0(m.vbox1)
+	m.app1.Add(m.vbox1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 // CounterInstance is one live instance of the counter component.
@@ -448,7 +406,7 @@ type CounterInstance struct {
 	__model      *Model
 	__prop_label string
 	hits         int
-	__n0         *fynelayout.Button
+	button1      *fynelayout.Button
 }
 
 func newCounterInstance(__model *Model, __a_label string) *CounterInstance {
@@ -456,15 +414,15 @@ func newCounterInstance(__model *Model, __a_label string) *CounterInstance {
 	c.__model = __model
 	c.__prop_label = __a_label
 	c.hits = 0
-	c.__n0 = fynelayout.NewButton("", nil)
-	c.__n0.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
-	c.__n0.OnTapped = func() {
+	c.button1 = fynelayout.NewButton("", nil)
+	c.button1.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
+	c.button1.OnTapped = func() {
 		c.hits = c.hits + 1
-		c.__n0.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
+		c.button1.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
 		c.hits = c.hits % 10
-		c.__n0.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
+		c.button1.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
 	}
-	c.Root = c.__n0
+	c.Root = c.button1
 	return c
 }
 
@@ -473,7 +431,7 @@ func (c *CounterInstance) SetLabel(__v string) {
 		return
 	}
 	c.__prop_label = __v
-	c.__n0.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
+	c.button1.SetText(c.__prop_label + " " + fmt.Sprint(c.hits))
 }
 
 func (c *CounterInstance) Destroy() {}
@@ -534,7 +492,7 @@ type _classMeasure__result struct {
 type Counter__inst struct {
 	__prop_label string
 	Hits         int
-	__n0         cgo.Widget
+	Button1      cgo.Widget
 	__root       cgo.Widget
 }
 
@@ -694,7 +652,7 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	visible__inst0 bool
+	visible        bool
 	_attached      []cgo.Widget
 	_heard         _HeardState
 	_holding       bool
@@ -704,8 +662,8 @@ type snglState struct {
 	__inst1_live   map[string]*Counter__inst
 	__rendering0   bool
 	__renderAgain0 bool
-	__n1           cgo.Widget
-	__n3           cgo.Widget
+	app1           cgo.Widget
+	vbox1          cgo.Widget
 }
 
 var m = &snglState{}
@@ -3394,7 +3352,7 @@ func __renderSlot0(parent cgo.Widget) {
 				__inst1_next := map[string]*Counter__inst{}
 				__inst1_seen := map[string]int{}
 				for _, l := range []__anon_id_elem_c6a818{{Id: "a", Elem: "a"}, {Id: "b", Elem: "b"}, {Id: "c", Elem: "c"}} {
-					var __n2 *Counter__inst
+					var counter1 *Counter__inst
 					__key2 := fmt.Sprint(l.Id)
 					var __key2_n int = __inst1_seen[__key2]
 					__inst1_seen[__key2] = __key2_n + 1
@@ -3402,30 +3360,30 @@ func __renderSlot0(parent cgo.Widget) {
 						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-						__n2 = m.__inst1_live[__key2]
-						Counter__set_label(__n2, l.Elem)
+						counter1 = m.__inst1_live[__key2]
+						counter__set_label(counter1, l.Elem)
 					} else {
-						__n2__made := Counter__new(l.Elem)
-						__n2 = __n2__made
+						counter1__made := counter__new(l.Elem)
+						counter1 = counter1__made
 					}
-					__inst1_next[__key2] = __n2
-					__n2__el := __n2.__root
+					__inst1_next[__key2] = counter1
+					counter1__el := counter1.__root
 					__place0_i_ref0 := snglSome(m.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n2__el) {
+					if snglOptEq(__place0_i_ref0, counter1__el) {
 						__place0_i = __place0_i + 1
 					} else if __place0_i_ref0 == nil {
-						_rtBoxAppend(parent, __n2__el)
+						_rtBoxAppend(parent, counter1__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place0_i_ref0, __n2__el)
+						_rtBoxInsertBefore(parent, *__place0_i_ref0, counter1__el)
 					}
-					m.__slot0 = append(m.__slot0, __n2__el)
+					m.__slot0 = append(m.__slot0, counter1__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
-						Counter__destroy(__inst1_live_v)
+						counter__destroy(__inst1_live_v)
 					}
 				}
 				m.__inst1_live = __inst1_next
@@ -3441,12 +3399,12 @@ func __renderSlot0(parent cgo.Widget) {
 
 func __snglTeardown() {
 	for _, __inst1_live_dv := range m.__inst1_live {
-		Counter__destroy(__inst1_live_dv)
+		counter__destroy(__inst1_live_dv)
 	}
 	m.__inst1_live = map[string]*Counter__inst{}
 }
 
-func __n1_key_handler() {
+func app1_key_handler() {
 	_rtKeyHeard()
 	_rtKeyHeld(0)
 	_rtKeyHeld(1)
@@ -3455,42 +3413,42 @@ func __n1_key_handler() {
 	_rtKeyHeld(4)
 }
 
-func __n1_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
+func app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.app1, m.visible)
 }
 
-func Counter__new(label string) *Counter__inst {
+func counter__new(label string) *Counter__inst {
 	__self := &Counter__inst{__prop_label: label}
-	__self.__n0 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.__n0)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.__n0)), cgo.CGboolean(1))
-	_applyLook(__self.__n0, Look{})
-	_rtSignalConnect(__self.__n0, "clicked", func() {
+	__self.Button1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Button1)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.Button1)), cgo.CGboolean(1))
+	_applyLook(__self.Button1, Look{})
+	_rtSignalConnect(__self.Button1, "clicked", func() {
 		__self.Hits = __self.Hits + 1
-		cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.__n0)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
+		cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Button1)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
 		__self.Hits = __self.Hits % 10
-		cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.__n0)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
+		cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Button1)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
 	})
-	__self.__root = __self.__n0
+	__self.__root = __self.Button1
 	return __self
 }
 
-func Counter__set_label(__self *Counter__inst, __v string) {
+func counter__set_label(__self *Counter__inst, __v string) {
 	if __self.__prop_label == __v {
 		return
 	}
 	__self.__prop_label = __v
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.__n0)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Button1)), __self.__prop_label+" "+fmt.Sprint(__self.Hits))
 }
 
-func Counter__destroy(__self *Counter__inst) {
+func counter__destroy(__self *Counter__inst) {
 	return
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.visible__inst0 = true
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -3503,17 +3461,17 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n1 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n1, "")
-	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.__n1)), "sngl-key", _KeyState{Run: __n1_key_handler})
-	_rtToplevelOnVisible(m.__n1, __n1_visible_handler)
-	m.__n3 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.__n3)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n3, Look{Spaced: true, Spacing: 6})
-	__renderSlot0(m.__n3)
-	_rtBoxAppend(m.__n1, m.__n3)
-	_appAttach(m.__n1)
+	m.app1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.app1, "")
+	_rtToplevelSetVisible(m.app1, m.visible)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
+	_rtToplevelOnVisible(m.app1, app1_visible_handler)
+	m.vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox1)), cgo.CGtkOrientation(1))
+	_applyLook(m.vbox1, Look{Spaced: true, Spacing: 6})
+	__renderSlot0(m.vbox1)
+	_rtBoxAppend(m.app1, m.vbox1)
+	_appAttach(m.app1)
 }
 
 func snglTeardown() {
@@ -3615,17 +3573,17 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3645,8 +3603,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -3657,7 +3615,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -3671,19 +3629,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -3878,14 +3836,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n3" data-sngl-id="__n3" style="display:flex;flex-direction:column">
+<div data-sngl-id="vbox1" style="display:flex;flex-direction:column">
   <span data-sngl-slot="0" style="display:contents"></span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
+  var state = { visible: true };
   function __snglTeardown() {
     for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
       __inst1_live_dv.__destroy();
@@ -3903,22 +3861,22 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_label = __v;
-      __n0.textContent = __prop_label + " " + String(hits);
+      span1.textContent = __prop_label + " " + String(hits);
     }
-    let __n4 = document.createElement("button");
-    __n4.disabled = false;
-    __n4.addEventListener("click", () => {
+    let button1 = document.createElement("button");
+    button1.disabled = false;
+    button1.addEventListener("click", () => {
       hits = hits + 1;
-      __n0.textContent = __prop_label + " " + String(hits);
+      span1.textContent = __prop_label + " " + String(hits);
       hits = hits % 10;
-      __n0.textContent = __prop_label + " " + String(hits);
+      span1.textContent = __prop_label + " " + String(hits);
     });
-    __n4.addEventListener("contextmenu", () => {
+    button1.addEventListener("contextmenu", () => {
     });
-    let __n0 = document.createElement("span");
-    __n0.textContent = __prop_label + " " + String(hits);
-    __n4.appendChild(__n0);
-    __root.appendChild(__n4);
+    let span1 = document.createElement("span");
+    span1.textContent = __prop_label + " " + String(hits);
+    button1.appendChild(span1);
+    __root.appendChild(button1);
     return {
       __root,
       __destroy() {
@@ -3945,7 +3903,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst1_next = /* @__PURE__ */ new Map([]);
           let __inst1_seen = /* @__PURE__ */ new Map([]);
           for (const l of [{ id: "a", elem: "a" }, { id: "b", elem: "b" }, { id: "c", elem: "c" }]) {
-            let __n2 = null;
+            let counter1 = null;
             let __key2 = String(l.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
             __inst1_seen.set(__key2, __key2_n + 1);
@@ -3953,24 +3911,24 @@ body { font-family: system-ui, sans-serif; }
               __key2 = __key2 + "#" + String(__key2_n);
             }
             if (__inst1_live.has(__key2)) {
-              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n2.__set_label(l.elem);
+              counter1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+              counter1.__set_label(l.elem);
             } else {
-              let __n2__made = __cf_counter({ label: l.elem });
-              __n2 = __n2__made;
+              let counter1__made = __cf_counter({ label: l.elem });
+              counter1 = counter1__made;
             }
-            __inst1_next.set(__key2, __n2);
-            let __n2__el = __n2.__root;
+            __inst1_next.set(__key2, counter1);
+            let counter1__el = counter1.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n2__el) {
+            if (__place0_i_ref0 === counter1__el) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
+              parent.insertBefore(counter1__el, __place0_i_ref0);
             }
-            __slot0.push(__n2__el);
+            __slot0.push(counter1__el);
           }
           for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
             if (!__inst1_next.has(__inst1_live_k)) {
@@ -3996,12 +3954,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:675cbb8c5129a36fe4c412fd3cbf6003
+pass sha256:4d97e5e5f351e117386439066fca14e8
 -- run/go/fyne --
-pass sha256:dad865973729eac31b6347ac173626d1
+pass sha256:35d3f5953484a2ee40c2c0f13c954e5e
 -- run/go/gtk4 --
-pass sha256:d89ff30e68d7e1233b25cf7b2bb414b7
+pass sha256:f034a3b1fd6d09971f4ad1de586e62db
 -- run/kotlin/android --
-pass sha256:8f7b75cb7dcbeb5a810979b3caedf6ff
+pass sha256:9f179c168a31d220c80a0f9cda2b0d5d
 -- run/none/html --
-pass sha256:b2e3212369ad075ae81a19d49fd825e6
+pass sha256:6070292f15434296500307fc9d9c3e20

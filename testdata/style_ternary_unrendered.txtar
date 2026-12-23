@@ -5,7 +5,7 @@ one statement reading it dropped, Go refused the temp as declared and not used;
 the translator reads it into the blank identifier instead
 (codegen.KeepLocalsRead). fyne reads it, into the look its box is set to.
 
-deny out/go/fyne/model.go `__n\d+\.Style|SetStyle` -- fyne sets a style on the box it is shown in, never on the widget
+deny out/go/fyne/model.go `[a-z]+\d+\.Style|SetStyle` -- fyne sets a style on the box it is shown in, never on the widget
 
 targets fyne gtk4
 
@@ -92,24 +92,24 @@ type Style struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	on             bool
-	visible__inst0 bool
+	on      bool
+	visible bool
 
-	__n0      *fynelayout.Toplevel
-	__n1      *fynelayout.Button
-	__n1__box *fynelayout.Box
-	__built   bool
+	app1         *fynelayout.Toplevel
+	button1      *fynelayout.Button
+	button1__box *fynelayout.Box
+	__built      bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
 	m.on = false
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func LookOf(s Style) fynelayout.Look {
+func lookOf(s Style) fynelayout.Look {
 	var __lt1 *Measurement
 	if s.MarginTop != nil {
 		__lt1 = s.MarginTop
@@ -349,11 +349,11 @@ func LookOf(s Style) fynelayout.Look {
 	default:
 		__lt33 = 1
 	}
-	look := fynelayout.Look{MarginTop: Inset(__lt1), MarginRight: Inset(__lt3), MarginBottom: Inset(__lt5), MarginLeft: Inset(__lt7), PaddingTop: Inset(__lt9), PaddingRight: Inset(__lt11), PaddingBottom: Inset(__lt13), PaddingLeft: Inset(__lt15), Width: __lt16, Height: __lt17, MinWidth: __lt18, MaxWidth: __lt19, MaxHeight: __lt20, Grow: __lt21, Gap: __lt22, Cross: __lt23, Justify: __lt24, Fill: __lt25, Stroke: __lt26, StrokeWidth: __lt27, Radius: __lt28, TextColor: __lt29, TextSize: __lt30, Bold: s.FontWeight == "bold" || s.FontWeight == "bolder", Italic: s.FontStyle == "italic" || s.FontStyle == "oblique", Monospace: s.FontFamily == "monospace", TextAlign: __lt31, Wrap: __lt32, Cursor: __lt33, Hidden: s.Display == "none"}
+	look := fynelayout.Look{MarginTop: inset(__lt1), MarginRight: inset(__lt3), MarginBottom: inset(__lt5), MarginLeft: inset(__lt7), PaddingTop: inset(__lt9), PaddingRight: inset(__lt11), PaddingBottom: inset(__lt13), PaddingLeft: inset(__lt15), Width: __lt16, Height: __lt17, MinWidth: __lt18, MaxWidth: __lt19, MaxHeight: __lt20, Grow: __lt21, Gap: __lt22, Cross: __lt23, Justify: __lt24, Fill: __lt25, Stroke: __lt26, StrokeWidth: __lt27, Radius: __lt28, TextColor: __lt29, TextSize: __lt30, Bold: s.FontWeight == "bold" || s.FontWeight == "bolder", Italic: s.FontStyle == "italic" || s.FontStyle == "oblique", Monospace: s.FontFamily == "monospace", TextAlign: __lt31, Wrap: __lt32, Cursor: __lt33, Hidden: s.Display == "none"}
 	return look
 }
 
-func Inset(m__l0 *Measurement) float32 {
+func inset(m__l0 *Measurement) float32 {
 	var __lt0 float32
 	if m__l0 == nil {
 		__lt0 = 0.0
@@ -363,15 +363,15 @@ func Inset(m__l0 *Measurement) float32 {
 	return __lt0
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_closed_handler() {
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n1_click_handler() {
+func (m *Model) button1_click_handler() {
 	m.on = !m.on
 	var __lt1 string
 	if m.on {
@@ -379,49 +379,33 @@ func (m *Model) __n1_click_handler() {
 	} else {
 		__lt1 = "normal"
 	}
-	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
-}
-
-func (m *Model) On() bool {
-	return m.on
-}
-
-func (m *Model) SetOn(v bool) {
-	m.on = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+	m.button1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnClosed = m.app1_closed_handler
+	m.app1.OnVisible = m.app1_visible_handler
 	var __lt0 string
 	if m.on {
 		__lt0 = "bold"
 	} else {
 		__lt0 = "normal"
 	}
-	m.__n1 = fynelayout.NewButton("", nil)
-	m.__n1__box = fynelayout.NewBox(m.__n1)
-	m.__n1.SetText("x")
-	m.__n1__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
-	m.__n1.OnTapped = m.__n1_click_handler
-	m.__n0.Add(m.__n1__box)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1__box = fynelayout.NewBox(m.button1)
+	m.button1.SetText("x")
+	m.button1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1__box)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -681,14 +665,14 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	on             bool
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	__n0           cgo.Widget
-	__n1           cgo.Widget
+	on        bool
+	visible   bool
+	_attached []cgo.Widget
+	_heard    _HeardState
+	_holding  bool
+	_started  bool
+	app1      cgo.Widget
+	button1   cgo.Widget
 }
 
 var m = &snglState{}
@@ -960,8 +944,8 @@ func _rtKeyHeld(which int) bool {
 	return false
 }
 
-func LookOf(s Style) Look {
-	look := LookHidden(s, s.Display == "none", false, 0)
+func lookOf(s Style) Look {
+	look := lookHidden(s, s.Display == "none", false, 0)
 	return look
 }
 
@@ -1211,7 +1195,7 @@ func _iconRefresh(box cgo.Widget) {
 	}
 }
 
-func LookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
+func lookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
 	var __lt0 float64
 	if s.Width == nil {
 		__lt0 = 0.0
@@ -1286,7 +1270,7 @@ func LookHidden(s Style, hidden bool, spaced bool, spacing int) Look {
 	default:
 		__lt7 = 0
 	}
-	look := Look{Css: CssOf(s), Width: __lt0, Height: __lt1, Grow: __lt2, Cross: __lt3, TextAlign: __lt4, Lines: __lt5, Wrap: __lt6, Hidden: hidden, Cursor: s.Cursor, Justify: __lt7, Spaced: spaced, Spacing: spacing}
+	look := Look{Css: cssOf(s), Width: __lt0, Height: __lt1, Grow: __lt2, Cross: __lt3, TextAlign: __lt4, Lines: __lt5, Wrap: __lt6, Hidden: hidden, Cursor: s.Cursor, Justify: __lt7, Spaced: spaced, Spacing: spacing}
 	return look
 }
 
@@ -2023,7 +2007,7 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 	}
 }
 
-func CssOf(s Style) string {
+func cssOf(s Style) string {
 	var __lt1 *Measurement
 	if s.MarginTop != nil {
 		__lt1 = s.MarginTop
@@ -2261,7 +2245,7 @@ func CssOf(s Style) string {
 	} else {
 		__lt35 = fmt.Sprint(*s.Opacity)
 	}
-	css := Decl("margin-top", Length(__lt1)) + Decl("margin-right", Length(__lt3)) + Decl("margin-bottom", Length(__lt5)) + Decl("margin-left", Length(__lt7)) + Decl("padding-top", Length(__lt9)) + Decl("padding-right", Length(__lt11)) + Decl("padding-bottom", Length(__lt13)) + Decl("padding-left", Length(__lt15)) + Decl("min-width", __lt17) + Decl("color", __lt18) + Decl("font-size", __lt20) + __lt21 + Decl("font-weight", __lt22) + Decl("font-style", __lt23) + Decl("background", __lt24) + Decl("border-radius", __lt26) + Decl("border-color", __lt27) + Decl("border-width", __lt29) + Decl("border-style", __lt30) + __lt32 + __lt33 + __lt34 + Decl("opacity", __lt35)
+	css := decl("margin-top", length(__lt1)) + decl("margin-right", length(__lt3)) + decl("margin-bottom", length(__lt5)) + decl("margin-left", length(__lt7)) + decl("padding-top", length(__lt9)) + decl("padding-right", length(__lt11)) + decl("padding-bottom", length(__lt13)) + decl("padding-left", length(__lt15)) + decl("min-width", __lt17) + decl("color", __lt18) + decl("font-size", __lt20) + __lt21 + decl("font-weight", __lt22) + decl("font-style", __lt23) + decl("background", __lt24) + decl("border-radius", __lt26) + decl("border-color", __lt27) + decl("border-width", __lt29) + decl("border-style", __lt30) + __lt32 + __lt33 + __lt34 + decl("opacity", __lt35)
 	return css
 }
 
@@ -3180,7 +3164,7 @@ func _iconDir(display cgo.Object) string {
 	return *dir
 }
 
-func Decl(name string, value string) string {
+func decl(name string, value string) string {
 	var __lt0 string
 	if value == "" {
 		__lt0 = ""
@@ -3190,7 +3174,7 @@ func Decl(name string, value string) string {
 	return __lt0
 }
 
-func Length(m__l0 *Measurement) string {
+func length(m__l0 *Measurement) string {
 	var __lt1 string
 	if m__l0 == nil {
 		__lt1 = ""
@@ -3640,7 +3624,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func __n0_key_handler() {
+func app1_key_handler() {
 	_rtKeyHeard()
 	_rtKeyHeld(0)
 	_rtKeyHeld(1)
@@ -3649,12 +3633,12 @@ func __n0_key_handler() {
 	_rtKeyHeld(4)
 }
 
-func __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+func app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.app1, m.visible)
 }
 
-func __n1_clicked_handler() {
+func button1_clicked_handler() {
 	m.on = !m.on
 	var __lt1 string
 	if m.on {
@@ -3662,13 +3646,13 @@ func __n1_clicked_handler() {
 	} else {
 		__lt1 = "normal"
 	}
-	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.button1, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt1, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 func snglInit() {
 	m = &snglState{}
 	m.on = false
-	m.visible__inst0 = true
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -3677,24 +3661,24 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n0, "")
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.__n0)), "sngl-key", _KeyState{Run: __n0_key_handler})
-	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.app1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.app1, "")
+	_rtToplevelSetVisible(m.app1, m.visible)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
+	_rtToplevelOnVisible(m.app1, app1_visible_handler)
 	var __lt0 string
 	if m.on {
 		__lt0 = "bold"
 	} else {
 		__lt0 = "normal"
 	}
-	m.__n1 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.__n1)), "x")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
-	_applyLook(m.__n1, LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
-	_rtSignalConnect(m.__n1, "clicked", __n1_clicked_handler)
-	_rtBoxAppend(m.__n0, m.__n1)
-	_appAttach(m.__n0)
+	m.button1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button1)), "x")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.button1)), cgo.CGboolean(1))
+	_applyLook(m.button1, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_rtSignalConnect(m.button1, "clicked", button1_clicked_handler)
+	_rtBoxAppend(m.app1, m.button1)
+	_appAttach(m.app1)
 }
 
 func snglTeardown() {
@@ -3759,6 +3743,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:cbb347a940af70e8439fe05d45c9e8c3
+pass sha256:479e1a748f03bcc95a85a7a124c8a0bc
 -- run/go/gtk4 --
-pass sha256:ae9fa9c6c041f1f31bdcd6a0aa0052bc
+pass sha256:18d4aa75a57295af67536bc8c306bcab

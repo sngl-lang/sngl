@@ -521,7 +521,7 @@ func (g *htmlGen) emitStaticInstances(b *strings.Builder) {
 		fmt.Fprintf(b, "%s.appendChild(%s.%s);\n",
 			ir.InstancePlaceName(si.id), si.id, instanceRootField)
 		// Marked as OnComponentRoot marks the root of one a slot builds.
-		if isProgramID(si.id) {
+		if isProgramID(g.pkg, si.id) {
 			fmt.Fprintf(b, "%s.%s.setAttribute(%q, %q);\n", si.id, instanceRootField, instanceMark, si.id)
 			if key := si.node.Prop(ir.CopyProp); key != nil && si.node.Component.In(g.pkg).KeyedCopy {
 				fmt.Fprintf(b, "%s.%s.setAttribute(%q, %s);\n", si.id, instanceRootField, copyAttr, g.exprToJS(key))

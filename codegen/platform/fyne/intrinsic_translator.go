@@ -743,7 +743,7 @@ func (t *fyneTranslator) qualifyParentExpr(e ir.Expr) ir.Expr {
 		// Synthesized __nN parents from inline AppendChild calls in
 		// window/component bodies need an `m.` qualifier; slot Funcs use
 		// the typed slotParentParam instead.
-		if id.Synthesized && strings.HasPrefix(id.Name, "__n") {
+		if id.Synthesized && t.gc.Ctx.Pkg.LoweredID(id.Name) {
 			return t.nodeFieldRef(id)
 		}
 	}
@@ -761,7 +761,7 @@ func (t *fyneTranslator) qualifyChildExpr(e ir.Expr) ir.Expr {
 		if t.isLocalRef(id.Name) {
 			return t.localRef(id)
 		}
-		if id.Synthesized && strings.HasPrefix(id.Name, "__n") {
+		if id.Synthesized && t.gc.Ctx.Pkg.LoweredID(id.Name) {
 			return t.nodeFieldRef(id)
 		}
 	}
@@ -906,15 +906,14 @@ func (t *fyneTranslator) qualifyHandlerNode(e ir.Expr, bareID string) ir.Expr {
 	return e
 }
 
-// qualifyHandlerFunc qualifies a promoted-handler ident (e.g.
-// "handleClick" with "__" prefix) to a Model method ref.
+// qualifyHandlerFunc qualifies a promoted-handler ident to a Model method ref.
 func (t *fyneTranslator) qualifyHandlerFunc(e ir.Expr) ir.Expr {
 	if id, ok := e.(*ir.Ident); ok {
 		name := id.Name
 		if strings.HasPrefix(name, "m.") {
 			return e
 		}
-		if strings.HasPrefix(name, "__") {
+		if strings.HasPrefix(name, "__") || t.gc.Ctx.Pkg.LoweredID(name) {
 			return t.nodeFieldRef(id)
 		}
 	}
@@ -1146,7 +1145,7 @@ func localSlotRenderCall(pkg *ir.Package, cs *ir.CallStmt, isLocal func(string) 
 // after the walk. A synthesized id is skipped: `c.__n0.click()` is not
 // something a test can write.
 func (t *fyneTranslator) recordInvoker(id, event string, h fyneHandler, unheard bool) {
-	if t.invokerSink == nil || id == "" || strings.HasPrefix(id, "__n") {
+	if t.invokerSink == nil || id == "" || t.gc.Ctx.Pkg.LoweredID(id) {
 		return
 	}
 	params, err := signatureParams("", event, h.Signature)

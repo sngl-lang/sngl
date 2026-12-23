@@ -16,8 +16,8 @@ stopped. And an instance's @unmount was the program's exit handler: fyne's
 `main` called `m.__snglTeardown` on a Model that has none, since the timer's
 teardown is the instance's own destroy.
 
-deny out/go/fyne/model.go `m\.__n\d+ = newTimerInstance` -- a copy is kept in the slot's instance list, not in one Model field each copy overwrites
-deny out/go/gtk4/main.go `m\.__n\d+ = newTimerInstance` -- a copy is kept in the slot's instance list, not in one state field each copy overwrites
+deny out/go/fyne/model.go `m\.\w+ = newTimerInstance` -- a copy is kept in the slot's instance list, not in one Model field each copy overwrites
+deny out/go/gtk4/main.go `m\.\w+ = newTimerInstance` -- a copy is kept in the slot's instance list, not in one state field each copy overwrites
 
 targets bubbletea fyne gtk4 html
 
@@ -85,10 +85,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	n              int
-	shown          bool
-	visible__inst0 bool
-	__focusID      int
+	n         int
+	shown     bool
+	visible   bool
+	__focusID int
 
 	__timer0      map[string]int
 	__timer0Seq   map[string]int
@@ -107,7 +107,7 @@ func New() Model {
 	m.__timer1Seq = map[string]int{}
 	m.n = 0
 	m.shown = true
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -116,51 +116,6 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m Model) N() int {
-	return m.n
-}
-
-func (m Model) SetN(v int) Model {
-	m.n = v
-	return m
-}
-
-type setNMsg struct{ value int }
-
-func SetNCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setNMsg{value: v} }
-}
-
-func (m Model) Shown() bool {
-	return m.shown
-}
-
-func (m Model) SetShown(v bool) Model {
-	m.shown = v
-	return m
-}
-
-type setShownMsg struct{ value bool }
-
-func SetShownCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setShownMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -175,12 +130,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setNMsg:
-		m = m.SetN(msg.value)
-	case setShownMsg:
-		m = m.SetShown(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case timerTickMsg0:
 		for _, p := range []__anon_id_elem_0cec9d{{Id: "100", Elem: time.Duration(100) * time.Millisecond}, {Id: "250", Elem: time.Duration(250) * time.Millisecond}} {
 			if p.Id == msg.key && m.__timer0[msg.key] == msg.gen && true {
@@ -207,10 +156,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -284,7 +233,7 @@ func (m *Model) __timer1Sync() []tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		var contentPart_0Items []string
@@ -371,7 +320,7 @@ type __anon_id_elem_0cec9d struct {
 type Model struct {
 	n                    int
 	shown                bool
-	visible__inst0       bool
+	visible              bool
 	__slot0              []fyne.CanvasObject
 	__slot0_at           fyne.CanvasObject
 	__inst0_live         map[string]*TimerInstance
@@ -385,9 +334,9 @@ type Model struct {
 	__rendering1         bool
 	__renderAgain1       bool
 
-	__n0    *fynelayout.Toplevel
-	__n4    *fynelayout.Button
-	__n1    *widget.Label
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
+	text1   *widget.Label
 	__built bool
 }
 
@@ -396,7 +345,7 @@ func New() *Model {
 	m := &Model{}
 	m.n = 0
 	m.shown = true
-	m.visible__inst0 = true
+	m.visible = true
 	m.__slot0 = nil
 	m.__slot0_at = nil
 	m.__inst0_live = map[string]*TimerInstance{}
@@ -445,7 +394,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				__inst0_seen := map[string]int{}
 				__inst0_now_interval := map[string]time.Duration{}
 				for _, p := range []__anon_id_elem_0cec9d{{Id: "100", Elem: time.Duration(100) * time.Millisecond}, {Id: "250", Elem: time.Duration(250) * time.Millisecond}} {
-					var __n2 *TimerInstance
+					var timer1 *TimerInstance
 					__key1 := fmt.Sprint(p.Id)
 					var __key1_n int = __inst0_seen[__key1]
 					__inst0_seen[__key1] = __key1_n + 1
@@ -453,26 +402,26 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 					}
 					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() && m.__inst0_was_interval[__key1] == p.Elem {
-						__n2 = m.__inst0_live[__key1]
-						__n2.SetTick(func() {
+						timer1 = m.__inst0_live[__key1]
+						timer1.SetTick(func() {
 							m.n = m.n + 1
-							m.__n1.SetText(fmt.Sprint(m.n))
+							m.text1.SetText(fmt.Sprint(m.n))
 						})
 					} else {
 						if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
 							m.__inst0_live[__key1].Destroy()
 						}
-						__n2__made := newTimerInstance(m, p.Elem, true, func() {
+						timer1__made := newTimerInstance(m, p.Elem, true, func() {
 							m.n = m.n + 1
-							m.__n1.SetText(fmt.Sprint(m.n))
+							m.text1.SetText(fmt.Sprint(m.n))
 						})
-						__n2 = __n2__made
+						timer1 = timer1__made
 					}
-					__inst0_next[__key1] = __n2
+					__inst0_next[__key1] = timer1
 					__inst0_now_interval[__key1] = p.Elem
-					__n2__el := __n2.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__el)
-					m.__slot0 = append(m.__slot0, __n2__el)
+					timer1__el := timer1.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, timer1__el)
+					m.__slot0 = append(m.__slot0, timer1__el)
 				}
 				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
 					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
@@ -508,7 +457,7 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 				__inst1_now_interval := map[string]time.Duration{}
 				for _, p := range []__anon_id_elem_0cec9d{{Id: "100", Elem: time.Duration(100) * time.Millisecond}, {Id: "250", Elem: time.Duration(250) * time.Millisecond}} {
 					if m.shown {
-						var __n3 *TimerInstance
+						var timer2 *TimerInstance
 						__key2 := fmt.Sprint(p.Id)
 						var __key2_n int = __inst1_seen[__key2]
 						__inst1_seen[__key2] = __key2_n + 1
@@ -516,26 +465,26 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 							__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 						}
 						if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() && m.__inst1_was_interval[__key2] == p.Elem {
-							__n3 = m.__inst1_live[__key2]
-							__n3.SetTick(func() {
+							timer2 = m.__inst1_live[__key2]
+							timer2.SetTick(func() {
 								m.n = m.n + 1
-								m.__n1.SetText(fmt.Sprint(m.n))
+								m.text1.SetText(fmt.Sprint(m.n))
 							})
 						} else {
 							if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
 								m.__inst1_live[__key2].Destroy()
 							}
-							__n3__made := newTimerInstance(m, p.Elem, true, func() {
+							timer2__made := newTimerInstance(m, p.Elem, true, func() {
 								m.n = m.n + 1
-								m.__n1.SetText(fmt.Sprint(m.n))
+								m.text1.SetText(fmt.Sprint(m.n))
 							})
-							__n3 = __n3__made
+							timer2 = timer2__made
 						}
-						__inst1_next[__key2] = __n3
+						__inst1_next[__key2] = timer2
 						__inst1_now_interval[__key2] = p.Elem
-						__n3__el := __n3.Root
-						fynelayout.InsertBefore(__parent, m.__slot1_at, __n3__el)
-						m.__slot1 = append(m.__slot1, __n3__el)
+						timer2__el := timer2.Root
+						fynelayout.InsertBefore(__parent, m.__slot1_at, timer2__el)
+						m.__slot1 = append(m.__slot1, timer2__el)
 					}
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
@@ -561,41 +510,17 @@ func (m *Model) __snglTeardown() {
 	m.__inst0_live = map[string]*TimerInstance{}
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_closed_handler() {
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n4_click_handler() {
+func (m *Model) button1_click_handler() {
 	m.shown = false
-	m.__renderSlot1(m.__n0.Container)
-}
-
-func (m *Model) N() int {
-	return m.n
-}
-
-func (m *Model) SetN(v int) {
-	m.n = v
-}
-
-func (m *Model) Shown() bool {
-	return m.shown
-}
-
-func (m *Model) SetShown(v bool) {
-	m.shown = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+	m.__renderSlot1(m.app1.Container)
 }
 
 // __snglBuilding is how deep the page's builds are, and __snglAfterBuild the
@@ -629,27 +554,27 @@ func __snglEndBuild() {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
 	__snglBuilding++
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("t")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__renderSlot0(m.__n0.Container)
-	m.__renderSlot1(m.__n0.Container)
-	m.__n4 = fynelayout.NewButton("", nil)
-	m.__n4.SetText("hide")
-	m.__n4.OnTapped = m.__n4_click_handler
-	m.__n0.Add(m.__n4)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(fmt.Sprint(m.n))
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("t")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnClosed = m.app1_closed_handler
+	m.app1.OnVisible = m.app1_visible_handler
+	m.__renderSlot0(m.app1.Container)
+	m.__renderSlot1(m.app1.Container)
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("hide")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(fmt.Sprint(m.n))
+	m.app1.Add(m.text1)
+	fynelayout.AppAttach(m.app1)
 	__snglEndBuild()
-	return m.__n0.Container
+	return m.app1.Container
 }
 
 // TimerInstance is one live instance of the timer component.
@@ -1053,7 +978,7 @@ type _ImageSourceState struct {
 type snglState struct {
 	n                    int
 	shown                bool
-	visible__inst0       bool
+	visible              bool
 	_attached            []cgo.Widget
 	_heard               _HeardState
 	_holding             bool
@@ -1070,9 +995,9 @@ type snglState struct {
 	__inst3_was_interval map[string]time.Duration
 	__rendering1         bool
 	__renderAgain1       bool
-	__n0                 cgo.Widget
-	__n4                 cgo.Widget
-	__n1                 cgo.Widget
+	app1                 cgo.Widget
+	button1              cgo.Widget
+	text1                cgo.Widget
 }
 
 var m = &snglState{}
@@ -3910,7 +3835,7 @@ func __renderSlot0(parent cgo.Widget) {
 				__inst1_seen := map[string]int{}
 				__inst1_now_interval := map[string]time.Duration{}
 				for _, p := range []__anon_id_elem_0cec9d{{Id: "100", Elem: time.Duration(100) * time.Millisecond}, {Id: "250", Elem: time.Duration(250) * time.Millisecond}} {
-					var __n2 *Timer__inst
+					var timer1 *Timer__inst
 					__key2 := fmt.Sprint(p.Id)
 					var __key2_n int = __inst1_seen[__key2]
 					__inst1_seen[__key2] = __key2_n + 1
@@ -3918,40 +3843,40 @@ func __renderSlot0(parent cgo.Widget) {
 						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() && m.__inst1_was_interval[__key2] == p.Elem {
-						__n2 = m.__inst1_live[__key2]
-						Timer__set_tick(__n2, func() {
+						timer1 = m.__inst1_live[__key2]
+						timer__set_tick(timer1, func() {
 							m.n = m.n + 1
-							cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), fmt.Sprint(m.n))
+							cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), fmt.Sprint(m.n))
 						})
 					} else {
 						if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-							Timer__destroy(m.__inst1_live[__key2])
+							timer__destroy(m.__inst1_live[__key2])
 						}
-						__n2__made := Timer__new(p.Elem, true, func() {
+						timer1__made := timer__new(p.Elem, true, func() {
 							m.n = m.n + 1
-							cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), fmt.Sprint(m.n))
+							cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), fmt.Sprint(m.n))
 						})
-						__n2 = __n2__made
+						timer1 = timer1__made
 					}
-					__inst1_next[__key2] = __n2
+					__inst1_next[__key2] = timer1
 					__inst1_now_interval[__key2] = p.Elem
-					__n2__el := __n2.__root
+					timer1__el := timer1.__root
 					__place0_i_ref0 := snglSome(m.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n2__el) {
+					if snglOptEq(__place0_i_ref0, timer1__el) {
 						__place0_i = __place0_i + 1
 					} else if __place0_i_ref0 == nil {
-						_rtBoxAppend(parent, __n2__el)
+						_rtBoxAppend(parent, timer1__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place0_i_ref0, __n2__el)
+						_rtBoxInsertBefore(parent, *__place0_i_ref0, timer1__el)
 					}
-					m.__slot0 = append(m.__slot0, __n2__el)
+					m.__slot0 = append(m.__slot0, timer1__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
-						Timer__destroy(__inst1_live_v)
+						timer__destroy(__inst1_live_v)
 					}
 				}
 				m.__inst1_live = __inst1_next
@@ -3987,7 +3912,7 @@ func __renderSlot1(parent cgo.Widget) {
 				__inst3_now_interval := map[string]time.Duration{}
 				for _, p := range []__anon_id_elem_0cec9d{{Id: "100", Elem: time.Duration(100) * time.Millisecond}, {Id: "250", Elem: time.Duration(250) * time.Millisecond}} {
 					if m.shown {
-						var __n3 *Timer__inst
+						var timer2 *Timer__inst
 						__key4 := fmt.Sprint(p.Id)
 						var __key4_n int = __inst3_seen[__key4]
 						__inst3_seen[__key4] = __key4_n + 1
@@ -3995,41 +3920,41 @@ func __renderSlot1(parent cgo.Widget) {
 							__key4 = __key4 + "#" + fmt.Sprint(__key4_n)
 						}
 						if func() bool { _, __ok := m.__inst3_live[__key4]; return __ok }() && m.__inst3_was_interval[__key4] == p.Elem {
-							__n3 = m.__inst3_live[__key4]
-							Timer__set_tick(__n3, func() {
+							timer2 = m.__inst3_live[__key4]
+							timer__set_tick(timer2, func() {
 								m.n = m.n + 1
-								cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), fmt.Sprint(m.n))
+								cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), fmt.Sprint(m.n))
 							})
 						} else {
 							if func() bool { _, __ok := m.__inst3_live[__key4]; return __ok }() {
-								Timer__destroy(m.__inst3_live[__key4])
+								timer__destroy(m.__inst3_live[__key4])
 							}
-							__n3__made := Timer__new(p.Elem, true, func() {
+							timer2__made := timer__new(p.Elem, true, func() {
 								m.n = m.n + 1
-								cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), fmt.Sprint(m.n))
+								cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), fmt.Sprint(m.n))
 							})
-							__n3 = __n3__made
+							timer2 = timer2__made
 						}
-						__inst3_next[__key4] = __n3
+						__inst3_next[__key4] = timer2
 						__inst3_now_interval[__key4] = p.Elem
-						__n3__el := __n3.__root
+						timer2__el := timer2.__root
 						__place2_i_ref0 := snglSome(m.__anchor1)
 						if __place2_i < len(__place2_prev) {
 							__place2_i_ref0 = snglSome(__place2_prev[__place2_i])
 						}
-						if snglOptEq(__place2_i_ref0, __n3__el) {
+						if snglOptEq(__place2_i_ref0, timer2__el) {
 							__place2_i = __place2_i + 1
 						} else if __place2_i_ref0 == nil {
-							_rtBoxAppend(parent, __n3__el)
+							_rtBoxAppend(parent, timer2__el)
 						} else {
-							_rtBoxInsertBefore(parent, *__place2_i_ref0, __n3__el)
+							_rtBoxInsertBefore(parent, *__place2_i_ref0, timer2__el)
 						}
-						m.__slot1 = append(m.__slot1, __n3__el)
+						m.__slot1 = append(m.__slot1, timer2__el)
 					}
 				}
 				for __inst3_live_k, __inst3_live_v := range m.__inst3_live {
 					if !func() bool { _, __ok := __inst3_next[__inst3_live_k]; return __ok }() {
-						Timer__destroy(__inst3_live_v)
+						timer__destroy(__inst3_live_v)
 					}
 				}
 				m.__inst3_live = __inst3_next
@@ -4046,16 +3971,16 @@ func __renderSlot1(parent cgo.Widget) {
 
 func __snglTeardown() {
 	for _, __inst3_live_dv := range m.__inst3_live {
-		Timer__destroy(__inst3_live_dv)
+		timer__destroy(__inst3_live_dv)
 	}
 	m.__inst3_live = map[string]*Timer__inst{}
 	for _, __inst1_live_dv := range m.__inst1_live {
-		Timer__destroy(__inst1_live_dv)
+		timer__destroy(__inst1_live_dv)
 	}
 	m.__inst1_live = map[string]*Timer__inst{}
 }
 
-func __n0_key_handler() {
+func app1_key_handler() {
 	_rtKeyHeard()
 	_rtKeyHeld(0)
 	_rtKeyHeld(1)
@@ -4064,34 +3989,34 @@ func __n0_key_handler() {
 	_rtKeyHeld(4)
 }
 
-func __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+func app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.app1, m.visible)
 }
 
-func __n4_clicked_handler() {
+func button1_clicked_handler() {
 	m.shown = false
-	__renderSlot1(m.__n0)
+	__renderSlot1(m.app1)
 }
 
-func Timer__new(interval time.Duration, enabled bool, tick func()) *Timer__inst {
+func timer__new(interval time.Duration, enabled bool, tick func()) *Timer__inst {
 	__self := &Timer__inst{__prop_interval: interval, __prop_enabled: enabled, __prop_tick: tick, __effect0_key: time.Duration(0) * time.Millisecond, __effect0_live: []time.Duration{}, __effect0_desired: []time.Duration{}}
 	__self.__root = _rtContents()
-	Timer__effects0_settle(__self)
+	timer__effects0_settle(__self)
 	return __self
 }
 
-func Timer__effect0_mount(__self *Timer__inst) {
+func timer__effect0_mount(__self *Timer__inst) {
 	__self.Handle = cgo.SnglEvery(int(__self.__effect0_key/time.Millisecond), func() {
 		__self.__prop_tick()
 	})
 }
 
-func Timer__effect0_unmount(__self *Timer__inst) {
+func timer__effect0_unmount(__self *Timer__inst) {
 	cgo.SnglScheduleCancel(__self.Handle)
 }
 
-func Timer__effect0_down(__self *Timer__inst) {
+func timer__effect0_down(__self *Timer__inst) {
 	__self.__effect0_desired = []time.Duration{}
 	if __self.__prop_enabled {
 		__self.__effect0_desired = append(__self.__effect0_desired, __self.__prop_interval)
@@ -4100,36 +4025,36 @@ func Timer__effect0_down(__self *Timer__inst) {
 		var __effect0_j int = len(__self.__effect0_live) - 1 - __effect0_i
 		if __effect0_j >= len(__self.__effect0_desired) {
 			__self.__effect0_key = __self.__effect0_live[__effect0_j]
-			Timer__effect0_unmount(__self)
+			timer__effect0_unmount(__self)
 		} else if __self.__effect0_desired[__effect0_j] != __self.__effect0_live[__effect0_j] {
 			__self.__effect0_key = __self.__effect0_live[__effect0_j]
-			Timer__effect0_unmount(__self)
+			timer__effect0_unmount(__self)
 		}
 	}
 }
 
-func Timer__effect0_up(__self *Timer__inst) {
+func timer__effect0_up(__self *Timer__inst) {
 	for __effect0_i, __effect0_k := range __self.__effect0_desired {
 		if __effect0_i >= len(__self.__effect0_live) {
 			__self.__effect0_key = __effect0_k
-			Timer__effect0_mount(__self)
+			timer__effect0_mount(__self)
 		} else if __self.__effect0_live[__effect0_i] != __effect0_k {
 			__self.__effect0_key = __effect0_k
-			Timer__effect0_mount(__self)
+			timer__effect0_mount(__self)
 		}
 	}
 	__self.__effect0_live = __self.__effect0_desired
 }
 
-func Timer__effect0_teardown(__self *Timer__inst) {
+func timer__effect0_teardown(__self *Timer__inst) {
 	for __effect0_ti, _ := range __self.__effect0_live {
 		__self.__effect0_key = __self.__effect0_live[len(__self.__effect0_live)-1-__effect0_ti]
-		Timer__effect0_unmount(__self)
+		timer__effect0_unmount(__self)
 	}
 	__self.__effect0_live = []time.Duration{}
 }
 
-func Timer__effects0_settle(__self *Timer__inst) {
+func timer__effects0_settle(__self *Timer__inst) {
 	if !__self.__effects0_torn {
 		if __self.__effects0_settling {
 			__self.__effects0_pending = true
@@ -4140,8 +4065,8 @@ func Timer__effects0_settle(__self *Timer__inst) {
 			for __self.__effects0_pending && __self.__effects0_steps < 512 {
 				__self.__effects0_pending = false
 				__self.__effects0_steps = __self.__effects0_steps + 1
-				Timer__effect0_down(__self)
-				Timer__effect0_up(__self)
+				timer__effect0_down(__self)
+				timer__effect0_up(__self)
 			}
 			__self.__effects0_settling = false
 			if __self.__effects0_pending {
@@ -4151,18 +4076,18 @@ func Timer__effects0_settle(__self *Timer__inst) {
 	}
 }
 
-func Timer__snglTeardown(__self *Timer__inst) {
+func timer__snglTeardown(__self *Timer__inst) {
 	__self.__effects0_torn = true
-	Timer__effect0_teardown(__self)
+	timer__effect0_teardown(__self)
 }
 
-func Timer__set_tick(__self *Timer__inst, __v func()) {
+func timer__set_tick(__self *Timer__inst, __v func()) {
 	__self.__prop_tick = __v
-	Timer__effects0_settle(__self)
+	timer__effects0_settle(__self)
 }
 
-func Timer__destroy(__self *Timer__inst) {
-	Timer__snglTeardown(__self)
+func timer__destroy(__self *Timer__inst) {
+	timer__snglTeardown(__self)
 	return
 }
 
@@ -4170,7 +4095,7 @@ func snglInit() {
 	m = &snglState{}
 	m.n = 0
 	m.shown = true
-	m.visible__inst0 = true
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -4189,24 +4114,24 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n0, "t")
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.__n0)), "sngl-key", _KeyState{Run: __n0_key_handler})
-	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
-	__renderSlot0(m.__n0)
-	__renderSlot1(m.__n0)
-	m.__n4 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.__n4)), "hide")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.__n4)), cgo.CGboolean(1))
-	_applyLook(m.__n4, Look{})
-	_rtSignalConnect(m.__n4, "clicked", __n4_clicked_handler)
-	_rtBoxAppend(m.__n0, m.__n4)
-	m.__n1 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), fmt.Sprint(m.n))
-	_applyLook(m.__n1, Look{})
-	_rtBoxAppend(m.__n0, m.__n1)
-	_appAttach(m.__n0)
+	m.app1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.app1, "t")
+	_rtToplevelSetVisible(m.app1, m.visible)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
+	_rtToplevelOnVisible(m.app1, app1_visible_handler)
+	__renderSlot0(m.app1)
+	__renderSlot1(m.app1)
+	m.button1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button1)), "hide")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.button1)), cgo.CGboolean(1))
+	_applyLook(m.button1, Look{})
+	_rtSignalConnect(m.button1, "clicked", button1_clicked_handler)
+	_rtBoxAppend(m.app1, m.button1)
+	m.text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), fmt.Sprint(m.n))
+	_applyLook(m.text1, Look{})
+	_rtBoxAppend(m.app1, m.text1)
+	_appAttach(m.app1)
 }
 
 func snglTeardown() {
@@ -4290,13 +4215,13 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>hide</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n: 0, shown: true, visible__inst0: true };
+  var state = { n: 0, shown: true, visible: true };
   function __snglTeardown() {
     for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
       __inst3_live_dv.__destroy();
@@ -4432,7 +4357,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst1_seen = /* @__PURE__ */ new Map([]);
           let __inst1_now_interval = /* @__PURE__ */ new Map([]);
           for (const p of [{ id: "100", elem: 100 }, { id: "250", elem: 250 }]) {
-            let __n2 = null;
+            let timer1 = null;
             let __key2 = String(p.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
             __inst1_seen.set(__key2, __key2_n + 1);
@@ -4440,34 +4365,34 @@ body { font-family: system-ui, sans-serif; }
               __key2 = __key2 + "#" + String(__key2_n);
             }
             if (__inst1_live.has(__key2) && __inst1_was_interval.get(__key2) === p.elem) {
-              __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n2.__set_tick(() => {
+              timer1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+              timer1.__set_tick(() => {
                 state.n = state.n + 1;
-                __n1.textContent = String(state.n);
+                text1.textContent = String(state.n);
               });
             } else {
               if (__inst1_live.has(__key2)) {
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
-              let __n2__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
+              let timer1__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
                 state.n = state.n + 1;
-                __n1.textContent = String(state.n);
+                text1.textContent = String(state.n);
               } });
-              __n2 = __n2__made;
+              timer1 = timer1__made;
             }
-            __inst1_next.set(__key2, __n2);
+            __inst1_next.set(__key2, timer1);
             __inst1_now_interval.set(__key2, p.elem);
-            let __n2__el = __n2.__root;
+            let timer1__el = timer1.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n2__el) {
+            if (__place0_i_ref0 === timer1__el) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
+              parent.insertBefore(timer1__el, __place0_i_ref0);
             }
-            __slot0.push(__n2__el);
+            __slot0.push(timer1__el);
           }
           for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
             if (!__inst1_next.has(__inst1_live_k)) {
@@ -4504,7 +4429,7 @@ body { font-family: system-ui, sans-serif; }
           let __inst3_now_interval = /* @__PURE__ */ new Map([]);
           for (const p of [{ id: "100", elem: 100 }, { id: "250", elem: 250 }]) {
             if (state.shown) {
-              let __n3 = null;
+              let timer2 = null;
               let __key4 = String(p.id);
               let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
               __inst3_seen.set(__key4, __key4_n + 1);
@@ -4512,34 +4437,34 @@ body { font-family: system-ui, sans-serif; }
                 __key4 = __key4 + "#" + String(__key4_n);
               }
               if (__inst3_live.has(__key4) && __inst3_was_interval.get(__key4) === p.elem) {
-                __n3 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
-                __n3.__set_tick(() => {
+                timer2 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
+                timer2.__set_tick(() => {
                   state.n = state.n + 1;
-                  __n1.textContent = String(state.n);
+                  text1.textContent = String(state.n);
                 });
               } else {
                 if (__inst3_live.has(__key4)) {
                   (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
                 }
-                let __n3__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
+                let timer2__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
                   state.n = state.n + 1;
-                  __n1.textContent = String(state.n);
+                  text1.textContent = String(state.n);
                 } });
-                __n3 = __n3__made;
+                timer2 = timer2__made;
               }
-              __inst3_next.set(__key4, __n3);
+              __inst3_next.set(__key4, timer2);
               __inst3_now_interval.set(__key4, p.elem);
-              let __n3__el = __n3.__root;
+              let timer2__el = timer2.__root;
               let __place2_i_ref0 = null;
               if (__place2_i < __place2_prev.length) {
                 __place2_i_ref0 = __place2_prev[__place2_i];
               }
-              if (__place2_i_ref0 === __n3__el) {
+              if (__place2_i_ref0 === timer2__el) {
                 __place2_i = __place2_i + 1;
               } else {
-                parent.insertBefore(__n3__el, __place2_i_ref0);
+                parent.insertBefore(timer2__el, __place2_i_ref0);
               }
-              __slot1.push(__n3__el);
+              __slot1.push(timer2__el);
             }
           }
           for (const [__inst3_live_k, __inst3_live_v] of __inst3_live.entries()) {
@@ -4561,7 +4486,7 @@ body { font-family: system-ui, sans-serif; }
     }
   }
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   var __slotAnchor_1 = document.querySelector('[data-sngl-slot="1"]');
@@ -4571,7 +4496,7 @@ body { font-family: system-ui, sans-serif; }
     __renderSlot1(__slotAnchor_1);
   });
   function __sngl_init() {
-    __n1.textContent = String(state.n);
+    text1.textContent = String(state.n);
   }
   __sngl_init();
   window.addEventListener("pagehide", __snglTeardown);
@@ -4579,10 +4504,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7bb1f72fd1d247ccc6b2cd0b2ee174af
+pass sha256:97228751c22253e2b87733909cbde85e
 -- run/go/fyne --
-pass sha256:9258381c9d0851dd6890f13e8b014306
+pass sha256:8c80302112253181a2b8705b5fd3ffc6
 -- run/go/gtk4 --
-pass sha256:370bcac329b319d825eb87c6fca7a148
+pass sha256:28adf29d96a076a9da62deb53362722a
 -- run/none/html --
-pass sha256:7f5859f101d2c0885ad66959b23febe9
+pass sha256:05e27345cc43ce328b4320648614293a

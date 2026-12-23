@@ -246,6 +246,7 @@ func emitSnapshotMethods(pkg *ir.Package, info *irAnalysis) (string, []string) {
 type irAnalysis struct {
 	*codegen.CommonAnalysis
 	deps *codegen.DepTracker
+	pkg  *ir.Package
 	// tests is whether the package holds a test, whose invokers are its own:
 	// a build to ship holds none, and writes none of them.
 	tests     bool
@@ -324,6 +325,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	gc.ModelIsValue = true
 	gc.OffLoop = &golang.OffLoopSnapshots{}
 	info := &irAnalysis{
+		pkg:            ctx.Pkg,
 		CommonAnalysis: ctx.Analysis,
 		deps:           ctx.Deps,
 		gc:             gc,
@@ -1544,7 +1546,7 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 		}
 		n, ok := s.(*ir.NodeInst)
 		// A window's back is esc, while it can go back.
-		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && screenGoesBack(pkg, n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
+		if ok && programID(pkg, n) && btIntrinsic(pkg, n) == "Screen" && screenGoesBack(pkg, n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
 			done[n.ID+".back"] = true
 			name := n.ID + "Back"
 			fmt.Fprintf(b, "// %s presses esc, the #%s window's way back; for tests.\n", name, n.ID)
@@ -1557,7 +1559,7 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 		// A key is pressed, as the terminal would press it: the window's
 		// handler hears the test's own KeyPress, and the key goes on through
 		// Update unless it stopped it, which the test's stop is told of.
-		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
+		if ok && programID(pkg, n) && btIntrinsic(pkg, n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
 			done[n.ID+".key"] = true
 			name := n.ID + "Key"
 			gc.RequireImport(tuiImportPath)
@@ -1575,12 +1577,12 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 		}
-		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" {
+		if ok && programID(pkg, n) && btIntrinsic(pkg, n) == "Screen" {
 			return true
 		}
 		// A layout takes no input, so nothing else answers its events; a
 		// control's are its keys' and its widget's.
-		if !ok || !programID(n) || extractBlueprint(pkg, n).Kind != bpLayout {
+		if !ok || !programID(pkg, n) || extractBlueprint(pkg, n).Kind != bpLayout {
 			return true
 		}
 		for _, h := range n.Handlers {
@@ -1786,7 +1788,7 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 		// site left unbound, or a `:value` with no handler -- still takes a
 		// test's value: into the widget, and back into the var the way
 		// Update writes it.
-		named := w.node.ID != "" && !strings.HasPrefix(w.node.ID, "__n")
+		named := w.node.ID != "" && !info.pkg.LoweredID(w.node.ID)
 		for _, ev := range []struct {
 			name string
 			want bool
@@ -1835,7 +1837,7 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 			}
 			syncMutatedInputs(b, h.Func.Block, info)
 			b.WriteString("}\n\n")
-			if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
+			if w.node.ID == "" || info.pkg.LoweredID(w.node.ID) || !info.tests {
 				continue
 			}
 			fmt.Fprintf(b, "// %s%s types v into the #%s widget and runs its @%s; for tests.\n", w.node.ID, golang.ExportName(ev.name), w.node.ID, ev.name)
@@ -1885,7 +1887,7 @@ func emitEnter(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.Go
 		fmt.Fprintf(b, "\tm.%s()\n", widgetEventMethod(w, "submit"))
 	}
 	b.WriteString("}\n\n")
-	if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests || !submits(w) {
+	if w.node.ID == "" || info.pkg.LoweredID(w.node.ID) || !info.tests || !submits(w) {
 		return
 	}
 	fmt.Fprintf(b, "// %sSubmit presses Enter in the #%s widget; for tests.\n", w.node.ID, w.node.ID)

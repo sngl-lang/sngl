@@ -12,7 +12,7 @@ filled in, and each read its `start` prop before the binding was declared
 renamed per instance -- which is what an imported one gets now.
 
 deny out/none/html/index.html `state\.\w+ = start` -- a prop is substituted where the instance is written, not read before it is bound
-deny out/none/html/index.html `__n0" data-sngl-id="__n0">\s*</span>\s*<span id="__n0"` -- two instances are two nodes
+deny out/none/html/index.html `data-sngl-id="text1">\s*</span>\s*<span data-sngl-id="text1"` -- two instances are two nodes
 
 targets bubbletea html android
 
@@ -67,10 +67,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	n__inst0       int
-	n__inst1       int
-	visible__inst0 bool
-	__focusID      int
+	n         int
+	n__inst1  int
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -79,9 +79,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.n__inst0 = 1
+	m.n = 1
 	m.n__inst1 = 10
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -108,51 +108,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m Model) SetN__inst0(v int) Model {
-	m.n__inst0 = v
-	return m
-}
-
-type setN__inst0Msg struct{ value int }
-
-func SetN__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst0Msg{value: v} }
-}
-
-func (m Model) N__inst1() int {
-	return m.n__inst1
-}
-
-func (m Model) SetN__inst1(v int) Model {
-	m.n__inst1 = v
-	return m
-}
-
-type setN__inst1Msg struct{ value int }
-
-func SetN__inst1Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst1Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -162,12 +117,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setN__inst0Msg:
-		m = m.SetN__inst0(msg.value)
-	case setN__inst1Msg:
-		m = m.SetN__inst1(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -180,10 +129,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -192,7 +141,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.n__inst0 = m.n__inst0 + 1
+			m.n = m.n + 1
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			m.n__inst1 = m.n__inst1 + 1
 		}
@@ -215,12 +164,12 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		var content_0Children []string
 		var content_0_0 string
-		content_0_0Text := "n is " + fmt.Sprint(m.n__inst0)
+		content_0_0Text := "n is " + fmt.Sprint(m.n)
 		content_0_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_0_0Text).Render(content_0_0Text)
 		content_0Children = append(content_0Children, content_0_0)
 		var content_0_1 string
@@ -302,19 +251,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var n__inst0 by mutableStateOf(1)
+internal class MainScreenState {
+    var n by mutableStateOf(1)
     var n__inst1 by mutableStateOf(10)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -334,8 +283,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -346,7 +295,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -360,19 +309,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -383,9 +332,9 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Row(modifier = Modifier.snglFlexible(true)) {
-                Text(text = ("n is " + state.n__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = ("n is " + state.n.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 Button(onClick = {
-                    state.n__inst0 = (state.n__inst0 + 1)
+                    state.n = (state.n + 1)
                 }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "add", modifier = Modifier)
                 }
@@ -544,14 +493,14 @@ body { font-family: system-ui, sans-serif; }
 
 <div style="display:flex;flex-direction:column">
   <div style="display:flex;flex-direction:row">
-    <span id="__n1" data-sngl-id="__n1">
+    <span data-sngl-id="text1">
     </span>
     <button id="$2">
       <span>add</span>
     </button>
   </div>
   <div style="display:flex;flex-direction:row">
-    <span id="__n2" data-sngl-id="__n2">
+    <span data-sngl-id="text2">
     </span>
     <button id="$4">
       <span>add</span>
@@ -562,30 +511,30 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n__inst0: 1, n__inst1: 10, visible__inst0: true };
+  var state = { n: 1, n__inst1: 10, visible: true };
   var $2 = document.getElementById("$2");
   var $4 = document.getElementById("$4");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $2.addEventListener("click", function() {
-    state.n__inst0 = state.n__inst0 + 1;
-    __n1.textContent = "n is " + String(state.n__inst0);
+    state.n = state.n + 1;
+    text1.textContent = "n is " + String(state.n);
   });
   $4.addEventListener("click", function() {
     state.n__inst1 = state.n__inst1 + 1;
-    __n2.textContent = "n is " + String(state.n__inst1);
+    text2.textContent = "n is " + String(state.n__inst1);
   });
   function __sngl_init() {
-    __n1.textContent = "n is " + String(state.n__inst0);
-    __n2.textContent = "n is " + String(state.n__inst1);
+    text1.textContent = "n is " + String(state.n);
+    text2.textContent = "n is " + String(state.n__inst1);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:5ee0426074bb6d8df682651a308b4992
+pass sha256:20384e3d3d042bd33d2c3426f80a7dcf
 -- run/kotlin/android --
-pass sha256:e0f9825f4d7e9298add850d1d7a97e1b
+pass sha256:8926f82f4b8b2a595473c492dfa46370
 -- run/none/html --
-pass sha256:12e94ba4b8814c0610486929162ce8b3
+pass sha256:522e25393eead687dc013271c4561a66

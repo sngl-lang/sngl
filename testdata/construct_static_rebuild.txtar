@@ -22,9 +22,9 @@ build error naming the platform rather than a page that drops the write.
 `__n1__pos` is why the position is bound at all: the anchor outlives the
 instance it holds. `__n1` is `var` rather than `const` for the same reason.
 
-deny out/none/html/index.html `__n1.__set_start` -- a construct prop has no setter; calling one is the emission this rebuild replaced
-deny out/none/html/index.html `const __n1 = ` -- the rebuild assigns the name, so a const binding throws on the first click
-deny out/none/html/index.html `data-sngl-id="__n1__` -- the roots the rebuild binds are its own locals, not page refs to look up: a querySelector for one renamed the local by collision
+deny out/none/html/index.html `seeded\d+\.__set_start` -- a construct prop has no setter; calling one is the emission this rebuild replaced
+deny out/none/html/index.html `const seeded\d+ = ` -- the rebuild assigns the name, so a const binding throws on the first click
+deny out/none/html/index.html `data-sngl-id="seeded\d+__` -- the roots the rebuild binds are its own locals, not page refs to look up: a querySelector for one renamed the local by collision
 
 targets html
 
@@ -70,13 +70,13 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1">
   <span>bump</span>
 </button>
-<span data-sngl-inst="__n2" style="display:contents"></span>
+<span data-sngl-inst="seeded1" style="display:contents"></span>
 <span>after</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { k__inst0: 10, visible__inst0: true };
+  var state = { k: 10, visible: true };
   function __cf_seeded(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
@@ -125,32 +125,32 @@ body { font-family: system-ui, sans-serif; }
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("seeded: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let __n3 = null;
+                let seeded2 = null;
                 if (__inst1_live.length > __inst1_i && __inst1_was_start[__inst1_i] === __prop_start) {
-                  __n3 = __inst1_live[__inst1_i];
-                  __n3.__set_more(__prop_more - 1);
-                  __n3.__set___depth(__prop___depth + 1);
+                  seeded2 = __inst1_live[__inst1_i];
+                  seeded2.__set_more(__prop_more - 1);
+                  seeded2.__set___depth(__prop___depth + 1);
                 } else {
                   if (__inst1_live.length > __inst1_i) {
                     __inst1_live[__inst1_i].__destroy();
                   }
-                  let __n3__made = __cf_seeded({ start: __prop_start, more: __prop_more - 1, __depth: __prop___depth + 1 });
-                  __n3 = __n3__made;
+                  let seeded2__made = __cf_seeded({ start: __prop_start, more: __prop_more - 1, __depth: __prop___depth + 1 });
+                  seeded2 = seeded2__made;
                 }
-                __inst1_next.push(__n3);
+                __inst1_next.push(seeded2);
                 __inst1_now_start.push(__prop_start);
                 __inst1_i = __inst1_i + 1;
-                let __n3__el = __n3.__root;
+                let seeded2__el = seeded2.__root;
                 let __place0_i_ref0 = null;
                 if (__place0_i < __place0_prev.length) {
                   __place0_i_ref0 = __place0_prev[__place0_i];
                 }
-                if (__place0_i_ref0 === __n3__el) {
+                if (__place0_i_ref0 === seeded2__el) {
                   __place0_i = __place0_i + 1;
                 } else {
-                  parent.insertBefore(__n3__el, __place0_i_ref0);
+                  parent.insertBefore(seeded2__el, __place0_i_ref0);
                 }
-                __slot0.push(__n3__el);
+                __slot0.push(seeded2__el);
               }
             }
             for (const [__inst1_i_d, _] of __inst1_live.entries()) {
@@ -179,24 +179,24 @@ body { font-family: system-ui, sans-serif; }
       }
       __inst1_live = [];
     }
-    let __n4 = document.createElement("button");
-    __n4.disabled = false;
-    __n4.addEventListener("click", () => {
+    let button1 = document.createElement("button");
+    button1.disabled = false;
+    button1.addEventListener("click", () => {
       n = n + 5;
-      __n0.textContent = "s:" + String(n);
+      text1.textContent = "s:" + String(n);
     });
-    __n4.addEventListener("contextmenu", () => {
+    button1.addEventListener("contextmenu", () => {
     });
-    let __n5 = document.createElement("span");
-    __n5.textContent = "bump inner";
-    __n4.appendChild(__n5);
-    let __n0 = document.createElement("span");
-    __n0.textContent = "s:" + String(n);
+    let span1 = document.createElement("span");
+    span1.textContent = "bump inner";
+    button1.appendChild(span1);
+    let text1 = document.createElement("span");
+    text1.textContent = "s:" + String(n);
     const __slotAnchor_0 = document.createElement("span");
     __slotAnchor_0.style.display = "contents";
     __renderSlot0(__slotAnchor_0);
-    __root.appendChild(__n4);
-    __root.appendChild(__n0);
+    __root.appendChild(button1);
+    __root.appendChild(text1);
     __root.appendChild(__slotAnchor_0);
     return {
       __root,
@@ -207,22 +207,22 @@ body { font-family: system-ui, sans-serif; }
       __set___depth
     };
   }
-  var __n2__pos = document.querySelector('[data-sngl-inst="__n2"]');
-  var __n2 = __cf_seeded({ start: state.k__inst0, more: 0, __depth: 0 });
-  __n2__pos.appendChild(__n2.__root);
+  var seeded1__pos = document.querySelector('[data-sngl-inst="seeded1"]');
+  var seeded1 = __cf_seeded({ start: state.k, more: 0, __depth: 0 });
+  seeded1__pos.appendChild(seeded1.__root);
   var $1 = document.getElementById("$1");
   $1.addEventListener("click", function() {
-    state.k__inst0 = state.k__inst0 + 1;
-    let __n2__re2 = __cf_seeded({ start: state.k__inst0, more: 0, __depth: 0 });
-    let __n2__re2__el = __n2__re2.__root;
-    let __n2__prev2__el = __n2.__root;
-    __n2__pos.insertBefore(__n2__re2__el, __n2__prev2__el);
-    __n2__pos.removeChild(__n2__prev2__el);
-    __n2.__destroy();
-    __n2 = __n2__re2;
+    state.k = state.k + 1;
+    let seeded1__re2 = __cf_seeded({ start: state.k, more: 0, __depth: 0 });
+    let seeded1__re2__el = seeded1__re2.__root;
+    let seeded1__prev2__el = seeded1.__root;
+    seeded1__pos.insertBefore(seeded1__re2__el, seeded1__prev2__el);
+    seeded1__pos.removeChild(seeded1__prev2__el);
+    seeded1.__destroy();
+    seeded1 = seeded1__re2;
   });
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:38e4ef793d26b3ef99172e427c9f972e
+pass sha256:81dfcd95ae5172ad205843816d0e8ebb

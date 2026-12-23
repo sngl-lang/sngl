@@ -248,7 +248,7 @@ func loopCopies(f *ir.For, temps []ir.Stmt, lf loopFocus, n, named *ir.NodeInst,
 	w := &viewWalk{b: &b, indent: 2, wants: isLoopFocus}
 	w.visit = func(w *viewWalk, c *ir.NodeInst, gc *golang.GoIRContext) {
 		w.counted(c, gc, func() {
-			if c == n || (programID(n) && c.ID == n.ID) {
+			if c == n || (programID(gc.Ctx.Pkg, n) && c.ID == n.ID) {
 				key := `""`
 				if k := named.Prop(ir.CopyProp); k != nil {
 					key = gc.EvalExpr(k)
@@ -278,7 +278,7 @@ func triggerOwners(pkg *ir.Package, stmts []ir.Stmt, triggered map[string]bool) 
 		for _, s := range stmts {
 			inner := owner
 			if n, ok := s.(*ir.NodeInst); ok {
-				if programID(n) {
+				if programID(pkg, n) {
 					inner = n
 				} else if owner != nil {
 					for _, ev := range extractBlueprint(pkg, n).Events {
@@ -298,14 +298,14 @@ func triggerOwners(pkg *ir.Package, stmts []ir.Stmt, triggered map[string]bool) 
 }
 
 // programID reports whether n carries an #id the program wrote.
-func programID(n *ir.NodeInst) bool {
-	return n.ID != "" && !strings.HasPrefix(n.ID, "__n")
+func programID(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n.ID != "" && !pkg.LoweredID(n.ID)
 }
 
 // triggerID is the node whose #id a test fires n's events through: n itself,
 // or the node triggerOwners found for it. nil where there is none.
 func (info *irAnalysis) triggerID(n *ir.NodeInst) *ir.NodeInst {
-	if programID(n) {
+	if programID(info.pkg, n) {
 		return n
 	}
 	return info.owners[n]

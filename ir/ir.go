@@ -140,6 +140,10 @@ type Package struct {
 	// happened.
 	LiftedCaptures map[*Func]map[Symbol]string
 
+	// LoweredIDs is each node id a lowering pass made up, for a node the
+	// program gave none, and the component the node is of (LoweredID).
+	LoweredIDs map[string]string `json:"-"`
+
 	// AddressedVars records every Var whose address is taken anywhere in the
 	// package — by user code via `&v`, or by NoLambda's lifter when emitting
 	// mutable-capture init. NoRef reads this set to decide which Vars to box.

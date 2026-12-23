@@ -270,8 +270,8 @@ ui.app {
 	// Static render must carry the data-sngl-id attribute for the
 	// reactive text node so JS lang's IsElementRef path resolves it. Which
 	// __nN it is depends on what else the page reads state for.
-	m := regexp.MustCompile(`<span id="(__n\d+)" data-sngl-id="(__n\d+)"`).FindStringSubmatch(out)
-	if m == nil || m[1] != m[2] {
+	m := regexp.MustCompile(`<span data-sngl-id="(__n\d+)"`).FindStringSubmatch(out)
+	if m == nil {
 		t.Fatalf("missing data-sngl-id attr on the reactive span; output:\n%s", out)
 	}
 	ref := m[1]

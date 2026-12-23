@@ -18,7 +18,7 @@ modifier -- because for them the unscaled case is the cheaper one.
 deny out/none/html/index.html `aspect-ratio` -- the element keeps the drawing's own size, so no box shape is reserved for it to scale into
 deny out/none/html/index.html `_snglCanvasWatch\(\$0,` -- an unscaled canvas is drawn once; nothing follows the layout box, so a resize has nothing to redraw
 deny out/go/fyne/model.go `canvas.NewRaster` -- with nothing to scale the canvas stays the cheaper Image, rasterized once rather than regenerated per redraw
-deny out/go/gtk4/main.go `gtk_widget_set_hexpand\(\(\*C\.GtkWidget\)\(unsafe\.Pointer\(m\.__n` -- the drawing area takes its natural size, so it does not claim the extra room a scaled canvas needs
+deny out/go/gtk4/main.go `GtkWidgetSetHexpand\([^\n]*m\.canvas\d` -- the drawing area takes its natural size, so it does not claim the extra room a scaled canvas needs
 deny out/kotlin/android/MainScreen.kt `color = null` -- a native has no body this compiler can run, so a constant color reaches Compose as a Color(...) call; folding the call instead yields its return type's zero, and `null` is no Color at all
 
 targets fyne gtk4 html android
@@ -64,22 +64,22 @@ type Style struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *canvas.Image
-	__n1Ctx *snglcanvas.Context
-	__built bool
+	app1       *fynelayout.Toplevel
+	canvas1    *canvas.Image
+	canvas1Ctx *snglcanvas.Context
+	__built    bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func ApplyStyle(ctx *snglcanvas.Context, style Style) {
+func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetFill(style.Fill.R, style.Fill.G, style.Fill.B, style.Fill.A)
 	ctx.SetStroke(style.Stroke.R, style.Stroke.G, style.Stroke.B, style.Stroke.A)
 	ctx.SetStrokeWidth(style.StrokeWidth)
@@ -87,47 +87,39 @@ func ApplyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetLineStyle(style.LineCap, style.LineJoin)
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_closed_handler() {
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	applyStyle(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Rect(0.0, 0.0, 200.0, 100.0)
 	ctx.Restore()
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1Ctx = snglcanvas.New(200, 100)
-	m._canvasDraw0(m.__n1Ctx)
-	m.__n1 = canvas.NewImageFromImage(m.__n1Ctx.Result())
-	m.__n1.FillMode = canvas.ImageFillOriginal
-	m.__n1.SetMinSize(fyne.NewSize(200, 100))
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnClosed = m.app1_closed_handler
+	m.app1.OnVisible = m.app1_visible_handler
+	m.canvas1Ctx = snglcanvas.New(200, 100)
+	m._canvasDraw0(m.canvas1Ctx)
+	m.canvas1 = canvas.NewImageFromImage(m.canvas1Ctx.Result())
+	m.canvas1.FillMode = canvas.ImageFillOriginal
+	m.canvas1.SetMinSize(fyne.NewSize(200, 100))
+	m.app1.Add(m.canvas1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -240,13 +232,13 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	__n0           cgo.Widget
-	__drawing0     cgo.Widget
+	visible    bool
+	_attached  []cgo.Widget
+	_heard     _HeardState
+	_holding   bool
+	_started   bool
+	app1       cgo.Widget
+	__drawing0 cgo.Widget
 }
 
 var m = &snglState{}
@@ -560,9 +552,9 @@ func _rtKeyHeld(which int) bool {
 	return false
 }
 
-func Paint(ctx cgo.CairoContext, style Style) {
+func paintFunc(ctx cgo.CairoContext, style Style) {
 	if style.Fill.A > 0 {
-		Source(ctx, style.Fill)
+		sourceFunc(ctx, style.Fill)
 		if style.Stroke.A > 0 {
 			cgo.CairoFillPreserve(ctx)
 		} else {
@@ -571,9 +563,9 @@ func Paint(ctx cgo.CairoContext, style Style) {
 	}
 	if style.Stroke.A > 0 {
 		cgo.CairoSetLineWidth(ctx, style.StrokeWidth)
-		CairoContextSetLineCap(ctx, int(slices.Index([]string{"butt", "round", "square"}, style.LineCap)))
-		CairoContextSetLineJoin(ctx, int(slices.Index([]string{"miter", "round", "bevel"}, style.LineJoin)))
-		Source(ctx, style.Stroke)
+		cairoContextSetLineCap(ctx, int(slices.Index([]string{"butt", "round", "square"}, style.LineCap)))
+		cairoContextSetLineJoin(ctx, int(slices.Index([]string{"miter", "round", "bevel"}, style.LineJoin)))
+		sourceFunc(ctx, style.Stroke)
 		cgo.CairoStroke(ctx)
 	}
 }
@@ -771,15 +763,15 @@ func _iconRefresh(box cgo.Widget) {
 	}
 }
 
-func Source(ctx cgo.CairoContext, c color.NRGBA) {
+func sourceFunc(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, float64(c.R)/255.0, float64(c.G)/255.0, float64(c.B)/255.0, float64(c.A)/255.0)
 }
 
-func CairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
+func cairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
 	cgo.CairoSetLineCap(cr, int(cap__l0))
 }
 
-func CairoContextSetLineJoin(cr cgo.CairoContext, join int) {
+func cairoContextSetLineJoin(cr cgo.CairoContext, join int) {
 	cgo.CairoSetLineJoin(cr, int(join))
 }
 
@@ -1573,7 +1565,7 @@ func _menuEntrySelect(w cgo.Widget) {
 	}
 }
 
-func __n0_key_handler() {
+func app1_key_handler() {
 	_rtKeyHeard()
 	_rtKeyHeld(0)
 	_rtKeyHeld(1)
@@ -1582,21 +1574,21 @@ func __n0_key_handler() {
 	_rtKeyHeld(4)
 }
 
-func __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+func app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.app1, m.visible)
 }
 
 func __drawing0_paint_handler(ctx cgo.CairoContext) {
 	cgo.CairoSave(ctx)
 	cgo.CairoRectangle(ctx, 0.0, 0.0, 200.0, 100.0)
-	Paint(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	paintFunc(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 204, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	cgo.CairoRestore(ctx)
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.visible__inst0 = true
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -1605,18 +1597,18 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n0, "")
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.__n0)), "sngl-key", _KeyState{Run: __n0_key_handler})
-	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.app1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.app1, "")
+	_rtToplevelSetVisible(m.app1, m.visible)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
+	_rtToplevelOnVisible(m.app1, app1_visible_handler)
 	m.__drawing0 = _rtCanvasNew()
 	_rtCanvasSetWidth(m.__drawing0, 200)
 	_rtCanvasSetHeight(m.__drawing0, 100)
 	_rtCanvasSetScaling(m.__drawing0, int(slices.Index([]string{"center", "fit", "fill", "stretch"}, "center")))
 	_rtCanvasOnPaint(m.__drawing0, __drawing0_paint_handler)
-	_rtBoxAppend(m.__n0, m.__drawing0)
-	_appAttach(m.__n0)
+	_rtBoxAppend(m.app1, m.__drawing0)
+	_appAttach(m.app1)
 }
 
 func snglTeardown() {
@@ -1777,17 +1769,17 @@ fun DrawScope.snglDrawLeave() {
     drawContext.canvas.restore()
 }
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1808,8 +1800,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -1820,7 +1812,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -1834,19 +1826,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -2058,7 +2050,7 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
+  var state = { visible: true };
   function _canvasDraw0(ctx) {
     ctx.save();
     ctx.fillStyle = "rgba(51,102,204,1)";
@@ -2109,10 +2101,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:5629c98759d0c0f821736a22193dcc92
+pass sha256:d65284299bea3328f5560cb75d713f95
 -- run/go/gtk4 --
-pass sha256:0f177f6ab394db9b280a784ddb207b53
+pass sha256:d2aa88b947fb221c09176b5a7af9e141
 -- run/kotlin/android --
-pass sha256:effd3cc1a6fc1764f2a08203991a85ba
+pass sha256:9a2ce17870e1100547af1dc39c004120
 -- run/none/html --
-pass sha256:8d5f727e65fc8eb0ca8475df55a54836
+pass sha256:6a805ddc1e6a4136b8e1dbf5177680be

@@ -68,7 +68,7 @@ from early iterations remains.
 
 Unexported names can still say what they are.
 
-- [ ] Name a node after its `#id`, else its component (`text1`, `input1`), not `__nN`.
+- [X] Name a node after its `#id`, else its component (`text1`, `input1`), not `__nN`.
 - [X] Add `__instN` only on a real collision (`Options.names`, `passInlinePure`,
   `passNoInlineComponents`).
 - [ ] Name lifted slot children after their component and node (`detailPageTabs`) and their
@@ -209,7 +209,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   46 in hello/win32, 11 with no caller, some in `_measure`; 8 on gtk4;
   `__after_…_commit__inst0() { return }` on fyne and android
   (`internal/lower/effect.go:1951-2005`, `settleHook`).
-- [ ] Empty handlers like `__n0_closed_handler` go too, where attaching one means nothing.
+- [ ] Empty handlers like `window1_closed_handler` go too, where attaching one means nothing.
 - [ ] Copy-propagate `__held_*` alias chains (`var a2 = got; var a1 = a2; var a = a1`):
   158 in android pokedex (`internal/lower/inline_pure.go:1475`).
 - [X] Write a per-copy cell directly instead of read, overwrite and store: 490 sites in

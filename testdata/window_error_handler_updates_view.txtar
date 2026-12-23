@@ -6,8 +6,8 @@ gtk4 the write came out in its lowered IR shape -- `__n0.Text = m.caught` and
 `__n0.Label = m.caught`, a name nothing declares -- and neither program
 compiled. Both the direct raise and the call to a raising function hit it.
 
-deny out/go/fyne/model.go `(?m)^\s+__n0\.` -- the label is written through the widget's setter, on the Model's field
-deny out/go/gtk4/main.go `(?m)^\s+__n0\.` -- the label is written through the runtime (`cgo.SnglTextSetValue`), on the state's field
+deny out/go/fyne/model.go `(?m)^\s+text\d+\.` -- the label is written through the widget's setter, on the Model's field
+deny out/go/gtk4/main.go `(?m)^\s+text\d+\.` -- the label is written through the runtime (`cgo.SnglTextSetValue`), on the state's field
 
 -- window.sngl --
 import android "sngl:platform/android"
@@ -99,9 +99,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	caught         string
-	visible__inst0 bool
-	__focusID      int
+	caught    string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -111,7 +111,7 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.caught = ""
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -122,7 +122,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Risky(n int) int {
+func risky(n int) int {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
@@ -145,36 +145,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) Caught() string {
-	return m.caught
-}
-
-func (m Model) SetCaught(v string) Model {
-	m.caught = v
-	return m
-}
-
-type setCaughtMsg struct{ value string }
-
-func SetCaughtCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCaughtMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -184,10 +154,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCaughtMsg:
-		m = m.SetCaught(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -200,10 +166,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -226,7 +192,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					__held_e := __held_error0
 					m.caught = __held_e.Message
 				}()
-				Risky(5)
+				risky(5)
 			}()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			func() {
@@ -265,7 +231,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		contentPart_0Focused := m.__focusID == 0
@@ -327,13 +293,13 @@ type ErrorEvent struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	caught         string
-	visible__inst0 bool
+	caught  string
+	visible bool
 
-	__n0    *fynelayout.Toplevel
+	window1 *fynelayout.Toplevel
 	call    *fynelayout.Button
 	direct  *fynelayout.Button
-	__n1    *widget.Label
+	text1   *widget.Label
 	__built bool
 }
 
@@ -341,23 +307,23 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.caught = ""
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func Risky(n int) int {
+func risky(n int) int {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
 	return n * 10
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) window1_closed_handler() {
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) window1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.window1.SetVisible(m.visible)
 }
 
 func (m *Model) call_click_handler() {
@@ -374,9 +340,9 @@ func (m *Model) call_click_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.caught = __held_e.Message
-			m.__n1.SetText(m.caught)
+			m.text1.SetText(m.caught)
 		}()
-		Risky(5)
+		risky(5)
 	}()
 }
 
@@ -394,7 +360,7 @@ func (m *Model) direct_click_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.caught = __held_e.Message
-			m.__n1.SetText(m.caught)
+			m.text1.SetText(m.caught)
 		}()
 		panic(ErrorEvent{Message: "direct", Kind: ""})
 	}()
@@ -414,45 +380,29 @@ func (m *Model) directClick() {
 	}
 }
 
-func (m *Model) Caught() string {
-	return m.caught
-}
-
-func (m *Model) SetCaught(v string) {
-	m.caught = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.window1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
+	m.window1 = fynelayout.NewToplevel()
+	m.window1.SetVisible(m.visible)
+	m.window1.OnClosed = m.window1_closed_handler
+	m.window1.OnVisible = m.window1_visible_handler
 	m.call = fynelayout.NewButton("", nil)
 	m.call.SetText("Call")
 	m.call.OnTapped = m.call_click_handler
-	m.__n0.Add(m.call)
+	m.window1.Add(m.call)
 	m.direct = fynelayout.NewButton("", nil)
 	m.direct.SetText("Raise")
 	m.direct.OnTapped = m.direct_click_handler
-	m.__n0.Add(m.direct)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(m.caught)
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.window1.Add(m.direct)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.caught)
+	m.window1.Add(m.text1)
+	fynelayout.AppAttach(m.window1)
+	return m.window1.Container
 }
 
 func main() {
@@ -655,21 +605,21 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	caught         string
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	__n0           cgo.Widget
-	call           cgo.Widget
-	direct         cgo.Widget
-	__n1           cgo.Widget
+	caught    string
+	visible   bool
+	_attached []cgo.Widget
+	_heard    _HeardState
+	_holding  bool
+	_started  bool
+	window1   cgo.Widget
+	call      cgo.Widget
+	direct    cgo.Widget
+	text1     cgo.Widget
 }
 
 var m = &snglState{}
 
-func Risky(n int) int {
+func risky(n int) int {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
@@ -3251,12 +3201,12 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+func window1_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.window1, m.visible)
 }
 
-func Call_clicked_handler() {
+func call_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3270,13 +3220,13 @@ func Call_clicked_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.caught = __held_e.Message
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), m.caught)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught)
 		}()
-		Risky(5)
+		risky(5)
 	}()
 }
 
-func Direct_clicked_handler() {
+func direct_clicked_handler() {
 	func() {
 		defer func() {
 			__r := recover()
@@ -3290,7 +3240,7 @@ func Direct_clicked_handler() {
 			__held_error0 := e
 			__held_e := __held_error0
 			m.caught = __held_e.Message
-			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), m.caught)
+			cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught)
 		}()
 		panic(ErrorEvent{Message: "direct", Kind: ""})
 	}()
@@ -3299,7 +3249,7 @@ func Direct_clicked_handler() {
 func snglInit() {
 	m = &snglState{}
 	m.caught = ""
-	m.visible__inst0 = true
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -3308,27 +3258,27 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n0, "")
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
-	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.window1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.window1, "")
+	_rtToplevelSetVisible(m.window1, m.visible)
+	_rtToplevelOnVisible(m.window1, window1_visible_handler)
 	m.call = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.call)), "Call")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.call)), cgo.CGboolean(1))
 	_applyLook(m.call, Look{})
-	_rtSignalConnect(m.call, "clicked", Call_clicked_handler)
-	_rtBoxAppend(m.__n0, m.call)
+	_rtSignalConnect(m.call, "clicked", call_clicked_handler)
+	_rtBoxAppend(m.window1, m.call)
 	m.direct = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.direct)), "Raise")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.direct)), cgo.CGboolean(1))
 	_applyLook(m.direct, Look{})
-	_rtSignalConnect(m.direct, "clicked", Direct_clicked_handler)
-	_rtBoxAppend(m.__n0, m.direct)
-	m.__n1 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), m.caught)
-	_applyLook(m.__n1, Look{})
-	_rtBoxAppend(m.__n0, m.__n1)
-	_appAttach(m.__n0)
+	_rtSignalConnect(m.direct, "clicked", direct_clicked_handler)
+	_rtBoxAppend(m.window1, m.direct)
+	m.text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.caught)
+	_applyLook(m.text1, Look{})
+	_rtBoxAppend(m.window1, m.text1)
+	_appAttach(m.window1)
 }
 
 func snglTeardown() {
@@ -3411,7 +3361,7 @@ func Handler() http.Handler {
 
 func handleIndex(__w http.ResponseWriter, _ *http.Request) {
 	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	__w.Write([]byte("<!-- Code generated by sngl (html) from window.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<button id=\"$0\">\n  <span>Call</span>\n</button>\n<button id=\"$1\">\n  <span>Raise</span>\n</button>\n<span id=\"__n1\" data-sngl-id=\"__n1\">\n</span>\n\n<script>\n(() => {\n  // sngl-entry.js\n  var state = { caught: \"\", visible__inst0: true };\n  function risky(n) {\n    if (n > 1) {\n      throw Object.assign(new Error(\"too big\"), { kind: \"range\" });\n    }\n    return n * 10;\n  }\n  var $0 = document.getElementById(\"$0\");\n  var $1 = document.getElementById(\"$1\");\n  var __n1 = document.querySelector('[data-sngl-id=\"__n1\"]');\n  $0.addEventListener(\"click\", function() {\n    try {\n      risky(5);\n    } catch (__e) {\n      if (__e?.kind === void 0) throw __e;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      let __held_error0 = e;\n      let __held_e = __held_error0;\n      state.caught = __held_e.message;\n      __n1.textContent = state.caught;\n    }\n  });\n  $1.addEventListener(\"click\", function() {\n    try {\n      throw Object.assign(new Error(\"direct\"), { kind: \"\" });\n    } catch (__e) {\n      if (__e?.kind === void 0) throw __e;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      let __held_error0 = e;\n      let __held_e = __held_error0;\n      state.caught = __held_e.message;\n      __n1.textContent = state.caught;\n    }\n  });\n  function __sngl_init() {\n    __n1.textContent = state.caught;\n  }\n  __sngl_init();\n})();\n</script>\n</body></html>\n"))
+	__w.Write([]byte("<!-- Code generated by sngl (html) from window.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<button id=\"$0\">\n  <span>Call</span>\n</button>\n<button id=\"$1\">\n  <span>Raise</span>\n</button>\n<span data-sngl-id=\"text1\">\n</span>\n\n<script>\n(() => {\n  // sngl-entry.js\n  var state = { caught: \"\", visible: true };\n  function risky(n) {\n    if (n > 1) {\n      throw Object.assign(new Error(\"too big\"), { kind: \"range\" });\n    }\n    return n * 10;\n  }\n  var $0 = document.getElementById(\"$0\");\n  var $1 = document.getElementById(\"$1\");\n  var text1 = document.querySelector('[data-sngl-id=\"text1\"]');\n  $0.addEventListener(\"click\", function() {\n    try {\n      risky(5);\n    } catch (__e) {\n      if (__e?.kind === void 0) throw __e;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      let __held_error0 = e;\n      let __held_e = __held_error0;\n      state.caught = __held_e.message;\n      text1.textContent = state.caught;\n    }\n  });\n  $1.addEventListener(\"click\", function() {\n    try {\n      throw Object.assign(new Error(\"direct\"), { kind: \"\" });\n    } catch (__e) {\n      if (__e?.kind === void 0) throw __e;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      let __held_error0 = e;\n      let __held_e = __held_error0;\n      state.caught = __held_e.message;\n      text1.textContent = state.caught;\n    }\n  });\n  function __sngl_init() {\n    text1.textContent = state.caught;\n  }\n  __sngl_init();\n})();\n</script>\n</body></html>\n"))
 }
 
 func main() {
@@ -3462,18 +3412,18 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-class MainScreenState {
+internal class MainScreenState {
     var caught by mutableStateOf("")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3493,8 +3443,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -3505,7 +3455,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -3519,19 +3469,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -3599,13 +3549,13 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1">
   <span>Raise</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { caught: "", visible__inst0: true };
+  var state = { caught: "", visible: true };
   function risky(n) {
     if (n > 1) {
       throw Object.assign(new Error("too big"), { kind: "range" });
@@ -3614,7 +3564,7 @@ body { font-family: system-ui, sans-serif; }
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     try {
       risky(5);
@@ -3625,7 +3575,7 @@ body { font-family: system-ui, sans-serif; }
       let __held_error0 = e;
       let __held_e = __held_error0;
       state.caught = __held_e.message;
-      __n1.textContent = state.caught;
+      text1.textContent = state.caught;
     }
   });
   $1.addEventListener("click", function() {
@@ -3638,25 +3588,25 @@ body { font-family: system-ui, sans-serif; }
       let __held_error0 = e;
       let __held_e = __held_error0;
       state.caught = __held_e.message;
-      __n1.textContent = state.caught;
+      text1.textContent = state.caught;
     }
   });
   function __sngl_init() {
-    __n1.textContent = state.caught;
+    text1.textContent = state.caught;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:dffc53c7c85be97fba72f5d321199244
+pass sha256:a37c53cb15cf669d4db0debe7b5ec7cb
 -- run/go/fyne --
-pass sha256:3bc684f834576d9de39eb37c17f21c4b
+pass sha256:0f49e132a36a26bb0d22efe1183a044c
 -- run/go/gtk4 --
-pass sha256:303d1fc2600aec67fe1fa6e44337aced
+pass sha256:47d6dbeb34d6a744a1d8a9cb3ee6310e
 -- run/go/html --
-pass sha256:4f41bb44f00331fffe70a0482d0fe143
+pass sha256:b91a2bef11661b9de22165e4af0aed70
 -- run/kotlin/android --
-pass sha256:51ce3aaa739b7813383689d1649cafdb
+pass sha256:6f0c220fbbdadb4ef63f634330e46ffb
 -- run/none/html --
-pass sha256:c6a15f6d4441b4f775a09264fa7ae6e9
+pass sha256:e9cd6a0a16247e99ac2c5f33cd545f29

@@ -6,8 +6,8 @@ handler only calls it. The initial writes are inlined into `__sngl_init` for
 the same reason: there is no per-prop updater to route them through, and no
 `$set_name(v)` setter either.
 
-deny out/none/html/index.html `\$u__n0_text` -- a bound prop has no updater function of its own; the write is inlined where the assignment is
-deny out/none/html/index.html `\$u__n1_text` -- the same for the second bound node, whose only writes are in `main_update` and `__sngl_init`
+deny out/none/html/index.html `\$u_text1_text` -- a bound prop has no updater function of its own; the write is inlined where the assignment is
+deny out/none/html/index.html `\$u_text2_text` -- the same for the second bound node, whose only writes are in `main_update` and `__sngl_init`
 
 targets html
 
@@ -44,9 +44,9 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
+<span data-sngl-id="text1">
 </span>
-<span id="__n2" data-sngl-id="__n2">
+<span data-sngl-id="text2">
 </span>
 <button id="$0">
   <span>Update</span>
@@ -55,26 +55,26 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { name__inst0: "World", count__inst0: 0, visible__inst0: true };
-  function update__inst0(newName, newCount) {
-    state.name__inst0 = newName;
-    __n1.textContent = state.name__inst0;
-    state.count__inst0 = newCount;
-    __n2.textContent = String(state.count__inst0);
+  var state = { name: "World", count: 0, visible: true };
+  function update(newName, newCount) {
+    state.name = newName;
+    text1.textContent = state.name;
+    state.count = newCount;
+    text2.textContent = String(state.count);
   }
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
   $0.addEventListener("click", function() {
-    update__inst0("Hello", 5);
+    update("Hello", 5);
   });
   function __sngl_init() {
-    __n1.textContent = state.name__inst0;
-    __n2.textContent = String(state.count__inst0);
+    text1.textContent = state.name;
+    text2.textContent = String(state.count);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:1d4b252f6b9d4bd44167a63cae3c0ade
+pass sha256:cc71a8645978dd652be3182370b7eb10
