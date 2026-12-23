@@ -301,7 +301,10 @@ and read the loop variable from a method that never bound it
 (`testdata/canvas_for_shape_state.txtar`).
 
 **A target granting `copyInstances` builds a program's component in a loop's
-body per copy even when it keeps no state** (gtk4). Spliced, the body is
+body per copy even when it keeps no state** (gtk4, fyne), where the loop is
+redrawn. One over constants (`redrawnLoop`) is drawn once, so its copies are
+spliced: an instance would carry setters nothing calls
+(`testdata/fyne_loop_copy_instances.txtar`). Spliced, the body is
 written into the loop's render slot, and the slot builds every copy afresh
 whenever what it iterates changes: Cog Feed's queue of 500 rows was torn down
 and built again when pausing moved one row's progress, a quarter of a second

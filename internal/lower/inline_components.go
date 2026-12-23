@@ -1324,7 +1324,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		}
 		// A target granting CopyInstances keeps a program's component in a
 		// loop's body as an instance per copy, state or none.
-		copied := st.copyInstances && rc.repeated && copiable(st.pkg, n.Component.In(st.pkg)) && st.inlinable(n.Component.In(st.pkg))
+		copied := st.copyInstances && redrawnLoop(rc.loops) && copiable(st.pkg, n.Component.In(st.pkg)) && st.inlinable(n.Component.In(st.pkg))
 		if st.captureOnly == nil && n.Component.In(st.pkg) != nil && (rc.perCopy(st.pkg, n) || copied || st.cycles[n.Component.In(st.pkg)]) {
 			if err := st.instantiateRuntime(n); err != nil {
 				return nil, false, err
@@ -2469,6 +2469,24 @@ func identAt(sel *ir.Select) *ast.IdentExpr {
 		}
 	}
 	return at
+}
+
+// redrawnLoop reports whether one of loops, outermost first, iterates something
+// that can change. Copies over constants alone are built once, so an instance
+// per copy would keep nothing a splice does not.
+func redrawnLoop(loops []*ir.For) bool {
+	values := map[ir.Symbol]bool{}
+	for _, l := range loops {
+		if l.Iter == nil || !ir.ReadsAlikeBut(l.Iter, values) {
+			return true
+		}
+		for _, v := range []*ir.LoopVar{l.KeySym, l.ValueSym} {
+			if v != nil {
+				values[v] = true
+			}
+		}
+	}
+	return false
 }
 
 // copiable reports whether a target granting CopyInstances builds c per copy

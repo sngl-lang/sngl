@@ -95,7 +95,7 @@ func ReadsAlikeBut(e Expr, values map[Symbol]bool) bool {
 		case *Lambda:
 			return SkipDir
 		case *Ident:
-			if !x.Sym.IsNil() && values[x.Sym.Raw] {
+			if x.Member != "" || !x.Sym.IsNil() && values[x.Sym.Raw] {
 				return nil
 			}
 			switch v := x.Sym.Raw.(type) {

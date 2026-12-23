@@ -460,3 +460,6 @@ bubbletea, re-checked against d254ab750.
   `remove` at all. android has a `remove` trigger
   (`cmd/sngl/testdata/chip_runs.txt`); the others want overrides of chip
   that a trigger can sit beside.
+- **html's and fyne's `ui.drawer` is always open.** Neither override reads
+  `open`, nor `side` and `size`: showcase's drawer covers the left of the page
+  from the start, and its Close does nothing. gtk4 and win32 bind `open`.

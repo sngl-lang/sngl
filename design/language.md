@@ -680,7 +680,8 @@ which suffixed `~1`, collided on other lists than the targets did
 from the iterable, every walk that evaluates the head -- a settle's rebuilt
 loops, a handler's scan, a test's read -- sees the identities the render did.
 Loops over one type of element by one identity share one
-(`testdata/loop_identity_shared.txtar`). The function is an ordinary one, not synthesized, since fyne and gtk4 emit a
+(`testdata/loop_identity_shared.txtar`). A loop over constants
+is keyed by position instead: nothing reorders it, so no records are built. The function is an ordinary one, not synthesized, since fyne and gtk4 emit a
 synthesized package func as a render slot's.
 
 An instance a slot keeps under a node of its body (`nestedInstance`) is kept

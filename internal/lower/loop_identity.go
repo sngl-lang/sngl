@@ -25,6 +25,8 @@ import (
 // the same identities the render did, which a counter beside the loop would
 // not have given them.
 //
+// A loop over constants is keyed by position, since no element of it moves.
+//
 // A loop whose element is bound by `&` is left as it is: its element is a
 // place in the list, which a record's field is not. Its copies sharing a
 // `key()` share it.
@@ -38,7 +40,7 @@ func lowerLoopIdentity(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &loopIdentityState{pkg: pkg}
+	st := &loopIdentityState{pkg: pkg, fixed: map[ir.Symbol]bool{}}
 	for _, c := range pkg.Components {
 		st.stmts(c.Stmts)
 		for _, fn := range c.Funcs {
@@ -64,6 +66,8 @@ type loopIdentityState struct {
 	base int
 	// blanks is how many loops bound to `_` this walk has named.
 	blanks int
+	// fixed is the elements of the loops over constants.
+	fixed map[ir.Symbol]bool
 }
 
 // identifiedPrefix names the function a keyed loop's records come from.
@@ -84,7 +88,7 @@ func bindLoopIdentities(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	if pkg == nil {
 		return stmts
 	}
-	st := &loopIdentityState{pkg: pkg}
+	st := &loopIdentityState{pkg: pkg, fixed: map[ir.Symbol]bool{}}
 	for _, fn := range pkg.Funcs {
 		if fn != nil && strings.HasPrefix(fn.Name, identifiedPrefix) {
 			st.base++
@@ -123,6 +127,15 @@ func (st *loopIdentityState) nameBlank(fs *ir.For) {
 // loop rewrites fs to walk its records, where it is a keyed loop over a list.
 func (st *loopIdentityState) loop(fs *ir.For) {
 	if identified(st.pkg, fs) {
+		return
+	}
+	if fs.Iter != nil && ir.ReadsAlikeBut(fs.Iter, st.fixed) {
+		fs.Identity = nil
+		for _, v := range []*ir.LoopVar{fs.KeySym, fs.ValueSym} {
+			if v != nil {
+				st.fixed[v] = true
+			}
+		}
 		return
 	}
 	st.nameBlank(fs)

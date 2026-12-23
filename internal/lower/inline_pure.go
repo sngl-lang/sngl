@@ -121,11 +121,11 @@ type inlinePureState struct {
 	// program, whose instance is left to passNoInlineComponents for the same
 	// reason: the test reaches it where the program renders it.
 	tested map[*ir.Component]bool
-	// loopDepth counts the `for`s the walk is inside. A call site under one
-	// holds many copies of the body and a substitution makes one, so a callee
-	// with state of its own may not be substituted there -- it stays a runtime
-	// instance and the platform gives each row its own record.
-	loopDepth int
+	// loops are the `for`s the walk is inside, outermost first. A call site
+	// under one holds many copies of the body and a substitution makes one, so
+	// a callee with state of its own may not be substituted there -- it stays a
+	// runtime instance and the platform gives each row its own record.
+	loops []*ir.For
 	// copyInstances is Features.CopyInstances: under a `for`, a program's
 	// component is left to passNoInlineComponents, which builds it per copy.
 	copyInstances bool
@@ -297,7 +297,7 @@ func (st *inlinePureState) isPure(c *ir.Component) bool {
 	}
 	// A lifetime is state as a var is: spliced under a `for`, every copy's
 	// effect shares one key and one handle.
-	if st.loopDepth > 0 && holdsLifetime(st.pkg, c.Stmts) {
+	if len(st.loops) > 0 && holdsLifetime(st.pkg, c.Stmts) {
 		return false
 	}
 	// A library component's state the body would splice is the body's
@@ -326,7 +326,7 @@ func (st *inlinePureState) isPure(c *ir.Component) bool {
 	// of the body per element and a substitution makes one. Two gauges with a
 	// private hit counter shared it, which is what the fyne instance-canvas
 	// fixture says.
-	if !st.overriddenHere(c) || st.loopDepth > 0 {
+	if !st.overriddenHere(c) || len(st.loops) > 0 {
 		return false
 	}
 	return len(viewReadVars(st.pkg, c)) == 0
@@ -347,7 +347,7 @@ func (st *inlinePureState) constSubstitutable(c *ir.Component) bool {
 	if c == nil || !c.Const || ownMethods(c) > 0 {
 		return false
 	}
-	return len(c.Vars) == 0 || st.loopDepth == 0
+	return len(c.Vars) == 0 || len(st.loops) == 0
 }
 
 // overriddenHere reports whether c carries a platform extension body for the
@@ -412,14 +412,14 @@ func (st *inlinePureState) inlineStmt(s ir.Stmt) ([]ir.Stmt, error) {
 		}
 		return []ir.Stmt{n}, nil
 	case *ir.For:
-		st.loopDepth++
+		st.loops = append(st.loops, n)
 		body, err := st.inlineStmts(n.Body)
 		if err != nil {
-			st.loopDepth--
+			st.loops = st.loops[:len(st.loops)-1]
 			return nil, err
 		}
 		els, err := st.inlineStmts(n.Else)
-		st.loopDepth--
+		st.loops = st.loops[:len(st.loops)-1]
 		if err != nil {
 			return nil, err
 		}
@@ -506,7 +506,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 	}
 
 	pure := st.isPure(comp) || st.constSubstitutable(comp)
-	if pure && st.copyInstances && st.loopDepth > 0 && copiable(st.pkg, comp) {
+	if pure && st.copyInstances && redrawnLoop(st.loops) && copiable(st.pkg, comp) {
 		pure = false
 	}
 	// Strict is what const promised: a target's component that did not say
