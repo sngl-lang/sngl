@@ -1009,6 +1009,27 @@ The general things it needed, each of its own:
   (`colorAsyncSlots`): C's lifted literal split itself and Kotlin's opened a
   coroutine of its own, so neither was waited for
   (`cmd/sngl/testdata/dialog_confirm_func_value_runs.txt`).
+- **Where a wait can hide is one walk** (`ir.StmtWaits`), which each question
+  about waiting asks with its own test of a call. The offload's own copy of
+  that switch left out an assignment's target, so `votes[ask()] += 1` stood on
+  the drawing thread waiting for the answer the drawing thread had to give,
+  and the program froze.
+- **What a written place is indexed by is bound first** (`passPlaceOnce`)
+  where reading it waits or writes, since a target spells such a place more
+  than once and asked each time. The place itself is never bound: a list
+  pushed onto through a local is a copy on Go, and the push was lost
+  (`waitLifter.call`, `cmd/sngl/testdata/async_wait_in_place_runs.txt`,
+  `cmd/sngl/testdata/async_push_what_is_waited_for_runs.txt`).
+- **An `@error` handler that waits runs after the call** (`hearAfter`), which
+  leaves it a flag and the fields of the error it reads: a handler runs where
+  the raise is caught, which is no place to split.
+- **A copy's literals are its own.** `runOffLoop` finds what runs on a
+  goroutine before `copyOf` clones a body, so a clone settles what it holds
+  itself (`awaitedIn`, `testdata/async_then_copy_on_loop.txtar`). A literal of
+  `save__then` wrote the state and the widgets from its goroutine.
+- **`sngl test` cannot show either fault**: a test holds the drawing thread
+  and answers in the user's place. `cmd/sngl/testdata/async_real_program_runs.txt`
+  drives a built program on its own loop under the race detector.
 - **C hands nothing back** (`#[gen.can(workOnLoop)]`). What its `async.start`
   runs is on the loop's own thread, on a stack of its own (`sngl_work.c`), so
   such a body touches the state where it stands.

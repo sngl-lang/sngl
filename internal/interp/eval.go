@@ -90,6 +90,28 @@ func (lv *LambdaValue) Call(args []any) (any, error) {
 	return res, err
 }
 
+// callElsewhere is lv called from env, whose copies of the state lv writes are
+// another's where lv was made in the scope env was taken from.
+func (env *Env) callElsewhere(lv *LambdaValue, args []any) (any, error) {
+	if env.origin == nil || !env.takenFrom(lv.env) {
+		return lv.Call(args)
+	}
+	env.writeBack()
+	defer env.refreshFrom(lv.env)
+	return lv.Call(args)
+}
+
+func (env *Env) takenFrom(scope *Env) bool {
+	for e := env; e != nil; e = e.parent {
+		for o := e.origin; o != nil; o = o.origin {
+			if o == scope {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // callWithEnv is like call but uses the provided env directly (no snapshot).
 func (lv *LambdaValue) CallWithEnv(env *Env, args []any) (any, error) {
 	for i, p := range lv.params(args) {
@@ -1651,7 +1673,6 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 	return env.indexOf(e, obj, idx)
 }
 
-// indexOf is what obj, which e's operand evaluated to, holds at idx.
 func (env *Env) indexOf(e *ir.Index, obj, idx any) (any, error) {
 	if list, ok := obj.([]any); ok {
 		i := ToInt(idx)
@@ -2245,7 +2266,7 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			return lv.Call(args)
+			return env.callElsewhere(lv, args)
 		}
 	}
 	return nil, fmt.Errorf("cannot call unresolved expression")
@@ -2293,6 +2314,18 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	// The receiver alone first: a test or component receiver evaluates the
 	// rest itself, and evaluating them here too ran each twice.
 	var evalArgs []any
+	if def := ir.LookupIntrinsic(call.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver && len(call.Args) > 0 {
+		place, err := env.settledPlace(call.Args[0].Value)
+		if err != nil {
+			return nil, err
+		}
+		if place != call.Args[0].Value {
+			cp := *call
+			cp.Args = slices.Clone(call.Args)
+			cp.Args[0].Value = place
+			call = &cp
+		}
+	}
 	if len(call.Args) > 0 {
 		recv, err := env.Eval(call.Args[0].Value)
 		if err != nil {

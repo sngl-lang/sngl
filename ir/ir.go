@@ -1935,7 +1935,6 @@ func (c *Component) InsertsOf(slot *SlotDecl) SlotInserts {
 	return slot.Inserts
 }
 
-// EntryPrefix begins the name of the local a map entry is written through.
 const EntryPrefix = "__entry"
 
 // RecordID is the field a data family's record carries when the family

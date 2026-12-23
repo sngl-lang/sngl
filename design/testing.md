@@ -190,7 +190,8 @@ wrote, so a Windows build's `app.exe` is printed with nothing built), and compil
 `-verify`, which the `[toolchain]` condition says: a step running the binary
 they built is guarded by it. A script that only checks generated Go compiles
 writes `gobuild <pkgs>` rather than `exec go build`, answered the same way
-(`testrun/gobuild/…`, of the script's whole tree); the go command's telemetry
+(`testrun/gobuild/…`, of the script's whole tree), and `gotest <pkgs>` runs
+their tests under the race detector the same way; the go command's telemetry
 is off in a script's config so its counters do not move that digest. What still
 compiles in a plain run is sngl's own behavior: the `go://` const evaluator
 `trust_eval` runs, and `serve`'s build of sngl. And a package keeping a `testdata/test_run` --

@@ -64,6 +64,8 @@ type writeLog struct {
 	// recorded: a program with no `@update` pays for no log.
 	watching int
 	held     heldViews
+	// indexes is where settledPlace keeps what each index of a place answered.
+	indexes map[*ir.Index]*ir.Var
 }
 
 func (l *writeLog) end() int { return l.base + len(l.entries) }

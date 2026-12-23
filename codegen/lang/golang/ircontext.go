@@ -1218,11 +1218,8 @@ const PostFunc = "__snglPost"
 // was posted: it runs the posts that arrive within a duration.
 const RunPostsFunc = "__snglRunPosts"
 
-// evalPost spells async.do and async.run inside an off-loop literal where the
-// event loop owns the Model: the closure runs against the Model the literal
-// was made from rather than the snapshot the literal reads, since what it
-// writes is what the loop shows. Anywhere else the platform's registered emitter
-// spells the post.
+// evalPost spells a post made off the loop: its closure writes the live
+// Model, not the snapshot the code around it reads.
 func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
 	if gc.OffLoop == nil || gc.LiveModel == "" || !lower.IsPost(n.Func.In(gc.Ctx.Pkg)) || len(n.Args) != 1 {
 		return "", false

@@ -153,6 +153,8 @@ var alwaysOn = []string{
 	"NodePropReads",
 	// An owned value a component holds is released on every target.
 	"OwnedState",
+	// Every target spells a written place more than once.
+	"PlaceOnce",
 	"PlatformExtensionBody",
 	"PropBindings",
 	// A temp a splice held an event's argument in, which a later pass left
