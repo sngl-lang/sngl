@@ -2561,6 +2561,15 @@ int sngl_ask_answer(void) {
 	return ask_yes;
 }
 
+static BOOL CALLBACK first_shown(HWND w, LPARAM found) {
+	WCHAR class[16];
+	if (!IsWindowVisible(w) || !GetClassNameW(w, class, 16) || wcscmp(class, SNGL_TOP_CLASS) != 0) {
+		return TRUE;
+	}
+	*(HWND *)found = w;
+	return FALSE;
+}
+
 static HWND window_in_use(void) {
 	HWND w = GetActiveWindow();
 	WCHAR class[8];
@@ -2568,7 +2577,13 @@ static HWND window_in_use(void) {
 	while (w != NULL && GetClassNameW(w, class, 8) && wcscmp(class, L"#32770") == 0) {
 		w = GetWindow(w, GW_OWNER);
 	}
-	return w != NULL && IsWindowVisible(w) ? w : sngl_win32_shown();
+	if (w == NULL || !IsWindowVisible(w)) {
+		w = sngl_win32_shown();
+	}
+	if (w == NULL) {
+		EnumThreadWindows(GetCurrentThreadId(), first_shown, (LPARAM)&w);
+	}
+	return w;
 }
 
 static WCHAR *wide(const char *s) {
@@ -2638,23 +2653,29 @@ static void alert_dialog(HWND over, const alert *a, const WCHAR *text) {
 	RECT r = {0, 0, px(400, dpi), 0};
 	HDC dc = GetDC(w);
 	HGDIOBJ old = SelectObject(dc, font);
-	DrawTextW(dc, text, -1, &r, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX | DT_EXPANDTABS);
+	DrawTextW(dc, text, -1, &r, DT_CALCRECT | DT_WORDBREAK | DT_EDITCONTROL | DT_NOPREFIX | DT_EXPANDTABS);
 	SelectObject(dc, old);
 	ReleaseDC(w, dc);
-	int tw = r.right, th = r.bottom, row = th > side ? th : side;
+	MONITORINFO screen = {.cbSize = sizeof screen};
+	GetMonitorInfoW(MonitorFromWindow(over, MONITOR_DEFAULTTONEAREST), &screen);
+	RECT edges = {0};
+	AdjustWindowRectEx(&edges, (DWORD)GetWindowLongPtrW(w, GWL_STYLE), FALSE, (DWORD)GetWindowLongPtrW(w, GWL_EXSTYLE));
+	int most = screen.rcWork.bottom - screen.rcWork.top - (edges.bottom - edges.top) - gap * 3 - bh;
+	int scrolls = r.bottom > most;
+	int tw = scrolls ? px(400, dpi) + GetSystemMetrics(SM_CXVSCROLL) : r.right, th = scrolls ? most : r.bottom, row = th > side ? th : side;
 	int cw = gap * 3 + side + (tw > bw ? tw : bw), ch = gap * 3 + row + bh;
 	HWND image = CreateWindowExW(0, L"STATIC", NULL, WS_CHILD | WS_VISIBLE | SS_ICON, gap, gap, side, side, w, NULL, inst, NULL);
 	SendMessageW(image, STM_SETICON, (WPARAM)LoadIconW(NULL, icon), 0);
-	HWND label = CreateWindowExW(0, L"STATIC", text, WS_CHILD | WS_VISIBLE | SS_NOPREFIX, gap * 2 + side, gap + (row - th) / 2, tw, th, w, NULL, inst, NULL);
+	DWORD look = scrolls ? WS_VSCROLL | WS_TABSTOP | ES_MULTILINE | ES_READONLY : SS_NOPREFIX | SS_EDITCONTROL;
+	WCHAR *lines = scrolls ? crlf(text) : NULL;
+	HWND label = CreateWindowExW(0, scrolls ? L"EDIT" : L"STATIC", scrolls ? lines : text, WS_CHILD | WS_VISIBLE | look, gap * 2 + side, gap + (row - th) / 2, tw, th, w, NULL, inst, NULL);
+	free(lines);
 	HWND ok = CreateWindowExW(0, L"BUTTON", L"OK", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, cw - gap - bw, gap * 2 + row, bw, bh, w, (HMENU)IDOK, inst, NULL);
 	SendMessageW(label, WM_SETFONT, (WPARAM)font, FALSE);
 	SendMessageW(ok, WM_SETFONT, (WPARAM)font, FALSE);
-	RECT at, size = {0, 0, cw, ch};
+	RECT at;
 	GetWindowRect(over, &at);
-	AdjustWindowRectEx(&size, (DWORD)GetWindowLongPtrW(w, GWL_STYLE), FALSE, (DWORD)GetWindowLongPtrW(w, GWL_EXSTYLE));
-	int ww = size.right - size.left, wh = size.bottom - size.top;
-	MONITORINFO screen = {.cbSize = sizeof screen};
-	GetMonitorInfoW(MonitorFromWindow(over, MONITOR_DEFAULTTONEAREST), &screen);
+	int ww = cw + edges.right - edges.left, wh = ch + edges.bottom - edges.top;
 	int x = max(min((at.left + at.right - ww) / 2, screen.rcWork.right - ww), screen.rcWork.left);
 	int y = max(min((at.top + at.bottom - wh) / 2, screen.rcWork.bottom - wh), screen.rcWork.top);
 	SetWindowPos(w, NULL, x, y, ww, wh, SWP_NOZORDER | SWP_NOACTIVATE);
@@ -2702,7 +2723,8 @@ static void alert_show(void *ctx) {
 	}
 	WCHAR *text = wide(a->message);
 	if (a->how == 2) {
-		toast(over, text);
+		/* A tooltip of no text is never shown. */
+		toast(over, *text ? text : L" ");
 	} else {
 		alert_dialog(over, a, text);
 	}

@@ -86,14 +86,14 @@ static GtkWindow *sngl_window_in_use(void) {
     for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
         GtkWindow *w = g_list_model_get_item(all, i);
         g_object_unref(w);
-        if (!gtk_widget_get_visible(GTK_WIDGET(w))) continue;
-        if (!found || gtk_window_is_active(w)) found = w;
+        bool active = gtk_window_is_active(w);
+        /* A dialog goes with the window it is over, and takes what is over it. */
+        while (gtk_window_get_destroy_with_parent(w) && gtk_window_get_transient_for(w)) {
+            w = gtk_window_get_transient_for(w);
+        }
+        if (gtk_widget_get_visible(GTK_WIDGET(w)) && (!found || active)) found = w;
     }
-    /* A dialog goes with the window it is over, and takes what is over it. */
-    while (found && gtk_window_get_destroy_with_parent(found) && gtk_window_get_transient_for(found)) {
-        found = gtk_window_get_transient_for(found);
-    }
-    return found && gtk_widget_get_visible(GTK_WIDGET(found)) ? found : NULL;
+    return found;
 }
 
 #if GTK_CHECK_VERSION(4, 10, 0)
@@ -159,14 +159,37 @@ static GtkWidget *sngl_alert_icon(const char *severity, int size) {
     return icon;
 }
 
-static GtkWidget *sngl_alert_row(const SnglAlert *a, int icon) {
+/* GTK has no work area to ask for, so a third of the monitor is left to the
+ * desktop's own. */
+static GtkWidget *sngl_scrolled(GtkWindow *over, GtkWidget *label) {
+    int wide, tall;
+    GdkRectangle screen = {0};
+    GdkSurface *surface = gtk_native_get_surface(GTK_NATIVE(over));
+    GdkMonitor *monitor = surface ? gdk_display_get_monitor_at_surface(gdk_surface_get_display(surface), surface) : NULL;
+    if (!monitor) return label;
+    gdk_monitor_get_geometry(monitor, &screen);
+    int most = screen.height * 2 / 3 - 150;
+    gtk_widget_measure(label, GTK_ORIENTATION_HORIZONTAL, -1, NULL, &wide, NULL, NULL);
+    gtk_widget_measure(label, GTK_ORIENTATION_VERTICAL, wide, NULL, &tall, NULL, NULL);
+    if (tall <= most) return label;
+    GtkWidget *view = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(view), GTK_POLICY_NEVER, GTK_POLICY_ALWAYS);
+    gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(view), FALSE);
+    gtk_scrolled_window_set_min_content_height(GTK_SCROLLED_WINDOW(view), MAX(most, 60));
+    gtk_scrolled_window_set_propagate_natural_width(GTK_SCROLLED_WINDOW(view), TRUE);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(view), label);
+    return view;
+}
+
+static GtkWidget *sngl_alert_row(GtkWindow *over, const SnglAlert *a, int icon) {
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *label = gtk_label_new(a->message);
     gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+    gtk_label_set_wrap_mode(GTK_LABEL(label), PANGO_WRAP_WORD_CHAR);
     gtk_label_set_max_width_chars(GTK_LABEL(label), 60);
     gtk_label_set_xalign(GTK_LABEL(label), 0);
     gtk_box_append(GTK_BOX(row), sngl_alert_icon(a->severity, icon));
-    gtk_box_append(GTK_BOX(row), label);
+    gtk_box_append(GTK_BOX(row), sngl_scrolled(over, label));
     return row;
 }
 
@@ -182,7 +205,7 @@ static void sngl_alert_dialog(GtkWindow *over, const SnglAlert *a) {
     GtkWidget *ok = gtk_button_new_with_mnemonic(g_dgettext("gtk40", "_OK"));
     gtk_widget_set_halign(ok, GTK_ALIGN_END);
     g_signal_connect_swapped(ok, "clicked", G_CALLBACK(gtk_window_destroy), dialog);
-    gtk_box_append(GTK_BOX(box), sngl_alert_row(a, 32));
+    gtk_box_append(GTK_BOX(box), sngl_alert_row(over, a, 32));
     gtk_box_append(GTK_BOX(box), ok);
     gtk_window_set_child(GTK_WINDOW(dialog), box);
     gtk_window_set_default_widget(GTK_WINDOW(dialog), ok);
@@ -218,7 +241,7 @@ static void sngl_toast(GtkWindow *over, const SnglAlert *a) {
     gtk_popover_set_has_arrow(GTK_POPOVER(popover), FALSE);
     gtk_popover_set_position(GTK_POPOVER(popover), GTK_POS_TOP);
     gtk_popover_set_pointing_to(GTK_POPOVER(popover), &at);
-    gtk_popover_set_child(GTK_POPOVER(popover), sngl_alert_row(a, 16));
+    gtk_popover_set_child(GTK_POPOVER(popover), sngl_alert_row(over, a, 16));
     gtk_widget_set_can_focus(popover, FALSE);
     gtk_widget_set_parent(popover, GTK_WIDGET(over));
     g_signal_connect_object(over, "unmap", G_CALLBACK(sngl_toast_drop), popover, G_CONNECT_SWAPPED);
