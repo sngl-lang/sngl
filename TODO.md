@@ -182,14 +182,14 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   40 bodies never read it (`codegen/lang/golang/ircontext.go:2261-2275`). Snapshot only
   when the body reads `m`, ideally only the fields it reads. Write `go func(){…}()`, not
   `go f()()`.
-- [ ] html route mode: each pokedex page is an 826KB Go string literal, three of them 99.9%
+- [X] html route mode: each pokedex page is an 826KB Go string literal, three of them 99.9%
   identical, copied per request by `__w.Write([]byte(lit))`
   (`codegen/lang/golang/http.go:493`). Share the script, use `io.WriteString`, drop the
   unused `Form`/`Mon` param structs (`http.go:147`).
 - [X] Dead `Destroy` guard in the create branch repeats the `if`'s own condition: 52 sites
   on fyne, 14 in html showcase (`internal/lower/slot_instances.go:589-603`, `discard`'s
   `has()` equals `reusable()` with no construct props).
-- [ ] android: `refresh__inst3`…`refresh__inst11` are never called; `value`, `pending`,
+- [X] android: `refresh__inst3`…`refresh__inst11` are never called; `value`, `pending`,
   `failure` in each query copy are written and never read; an unreachable `return` follows
   an exhaustive `when`.
 - [X] android: `DisposableEffect(key(...)) { val __snglEffectKey = key(...)` builds the key

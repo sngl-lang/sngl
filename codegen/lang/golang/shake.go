@@ -20,11 +20,19 @@ func shakeDecls(src []byte, roots ...string) ([]byte, error) {
 		return nil, err
 	}
 
-	named := map[string]bool{}
-	name := func(n ast.Node) {
+	// A selector's own name reaches a method, never a declaration of the file:
+	// `http.Request` is not its Request.
+	named, selected := map[string]bool{}, map[string]bool{}
+	var name func(n ast.Node)
+	name = func(n ast.Node) {
 		ast.Inspect(n, func(n ast.Node) bool {
-			if id, ok := n.(*ast.Ident); ok {
-				named[id.Name] = true
+			switch n := n.(type) {
+			case *ast.SelectorExpr:
+				selected[n.Sel.Name] = true
+				name(n.X)
+				return false
+			case *ast.Ident:
+				named[n.Name] = true
 			}
 			return true
 		})
@@ -36,10 +44,12 @@ func shakeDecls(src []byte, roots ...string) ([]byte, error) {
 	for again := true; again; {
 		again = false
 		for i, d := range f.Decls {
-			if reached[i] || !slices.ContainsFunc(declares(d), func(n string) bool { return named[n] }) {
+			fn, _ := d.(*ast.FuncDecl)
+			method := fn != nil && fn.Recv != nil
+			if reached[i] || !slices.ContainsFunc(declares(d), func(n string) bool { return named[n] || method && selected[n] }) {
 				continue
 			}
-			if fn, ok := d.(*ast.FuncDecl); ok && fn.Recv != nil && !named[receiverType(fn)] {
+			if method && !named[receiverType(fn)] {
 				continue
 			}
 			reached[i], again = true, true

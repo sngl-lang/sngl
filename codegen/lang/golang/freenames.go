@@ -179,7 +179,7 @@ var emitterNames = func() map[string]bool {
 	cmp cn color conn container content context copies ctx currentModel currentTestModel d
 	data devnull done dst e embed end err errors ext f final fmt fn focused fyne fynelayout
 	fyneprefs fynetext gchar gen golang h handler held hex hi html http i i18n id image img
-	init ip ir item iter js json k key keyring kp ks layout lipgloss ln log m main maps math
+	init io ip ir item iter js json k key keyring kp ks layout lipgloss ln log m main maps math
 	message minimal modelState mountTestComponent msg mustParseDate mustParseDateTime
 	mustParseTime mux n name net newTestComponent nm now num obj oc of ok os out overlayOpen p
 	parts path pix png pos preset prev prevAt problem protowire r rand raw reflect registry

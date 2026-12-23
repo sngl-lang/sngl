@@ -151,7 +151,7 @@ func loadHandleIndexState(id string) (*snglSession, *handleIndexState) {
 }
 
 func (s *handleIndexState) Bump() {
-	s.N += 1
+	s.N++
 	s.S = strings.ToUpper(s.S)
 }
 
@@ -201,4 +201,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:0979a37bad4508766050bfd42f327b05
+pass sha256:a7d00f41bf2d1b6999e8c473118338e9

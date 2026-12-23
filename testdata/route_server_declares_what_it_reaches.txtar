@@ -221,7 +221,7 @@ func (s *handleIndexState) RowShown(r Row) string {
 }
 
 func (s *handleIndexState) Total(xs []int) int {
-	var sum int = 0
+	sum := 0
 	for _, x := range xs {
 		sum += x
 	}
@@ -285,4 +285,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:59d34cd1438ea72aa439164d73a713ae
+pass sha256:571d05e1ac2ce4330fb950b166b127c5
