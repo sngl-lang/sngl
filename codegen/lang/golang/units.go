@@ -2,10 +2,13 @@ package golang
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
+	"time"
 
 	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/ir"
 )
 
@@ -17,10 +20,11 @@ const (
 	// lowered to time.Duration rather than its own type.
 	UnitDuration UnitGoTypeKind = iota
 	// UnitScalar is a unit with a single base suffix; lowered as
-	// `type Name float64`.
+	// `type Name float64`, or int where its base counts in one.
 	UnitScalar
 	// UnitMultiBase is a unit with two or more base suffixes; lowered as
-	// `type Name struct { Base1, Base2, ... float64 }`.
+	// `type Name struct { Base1, Base2, ... float64 }`, a base counting in
+	// int an int.
 	UnitMultiBase
 )
 
@@ -64,6 +68,14 @@ func isMultiBaseUnitType(pkg *ir.Package, t *ir.Type) bool {
 	return ud != nil && ClassifyUnit(ud) == UnitMultiBase
 }
 
+// baseGoType is the Go type b's magnitude is held in.
+func baseGoType(b *ir.UnitSuffix) string {
+	if b.Integer {
+		return "int"
+	}
+	return "float64"
+}
+
 // EmitUnitTypeDecls renders Go `type` declarations for every UnitDef in
 // units, skipping the duration special-case. Output is a series of
 // top-level decls joined by blank lines.
@@ -74,11 +86,11 @@ func EmitUnitTypeDecls(units []*ir.UnitDef) string {
 		case UnitDuration:
 			continue
 		case UnitScalar:
-			fmt.Fprintf(&b, "type %s float64\n\n", ExportName(u.Name))
+			fmt.Fprintf(&b, "type %s %s\n\n", ExportName(u.Name), baseGoType(u.Bases()[0]))
 		case UnitMultiBase:
 			fmt.Fprintf(&b, "type %s struct {\n", ExportName(u.Name))
 			for _, base := range UnitBases(u) {
-				fmt.Fprintf(&b, "\t%s float64\n", ExportName(base.Name))
+				fmt.Fprintf(&b, "\t%s %s\n", ExportName(base.Name), baseGoType(base))
 			}
 			b.WriteString("}\n\n")
 		}
@@ -104,8 +116,6 @@ func LowerUnitLiteralGo(pkg *ir.Package, lit *ir.Literal) (string, bool) {
 	case UnitDuration:
 		return durationLiteralGo(lit, mag), true
 	case UnitScalar:
-		// Reduce into the (single) base; the float64-aliased type takes
-		// a single scalar value.
 		return fmt.Sprintf("%s(%s)", ExportName(ud.Name), val), true
 	case UnitMultiBase:
 		return fmt.Sprintf("%s{%s: %s}", ExportName(ud.Name), ExportName(base), val), true
@@ -116,14 +126,21 @@ func LowerUnitLiteralGo(pkg *ir.Package, lit *ir.Literal) (string, bool) {
 // durationLiteralGo emits a Go expression for a duration literal of value
 // num expressed in suffix suf. Picks the closest standard time.* constant
 // (Millisecond/Second/Minute/Hour) so the source `1s` reads as
-// `1*time.Second` instead of `1000*time.Millisecond`.
+// `1*time.Second` instead of `1000*time.Millisecond`. A decimal of one is
+// counted in the base, 1.5s in 1500 of them: a Duration is no float.
 //
 // Parenthesized because the form is a product: unbracketed, `d / 1s` came out
 // as `d / time.Duration(1000) * time.Millisecond`, which Go groups as
 // `(d / 1000) * time.Millisecond` and is off by a factor of a million.
 func durationLiteralGo(lit *ir.Literal, mag float64) string {
+	if mag > float64(math.MaxInt64/time.Millisecond) {
+		codegen.Refuse(ir.Decline(langGo, "%s%s is longer than Go's time.Duration holds, which is 292 years", lit.Value, lit.Suffix))
+	}
 	if unitExpr, ok := goTimeConst[lit.Suffix]; ok {
 		num, _ := parseUnitNumber(lit.Value)
+		if num != math.Trunc(num) {
+			return fmt.Sprintf("(time.Duration(%s) * time.Millisecond)", ir.FormatUnitMagnitude(mag))
+		}
 		return fmt.Sprintf("(time.Duration(%s) * %s)", ir.FormatUnitMagnitude(num), unitExpr)
 	}
 	return fmt.Sprintf("(time.Duration(%s) * time.Millisecond)", ir.FormatUnitMagnitude(mag))
@@ -250,12 +267,13 @@ func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) s
 // type -- `type Tick float64`, or time.Duration -- so the scalar has to become
 // the unit's type, which an untyped constant does by itself and a variable
 // does not: `m.one * m.n` is a time.Duration times an int, which no Go
-// compiler accepts. A float on a duration is the one case converting the
-// scalar cannot express, since time.Duration is an integer count of
-// nanoseconds and `time.Duration(0.5)` is zero; the product is taken in
-// float64 and converted back, which is what a fraction of a duration means.
+// compiler accepts.
+//
+// A duration's quotient is truncated to the millisecond it counts in, since
+// a time.Duration would keep the nanoseconds of it, and a remainder is taken
+// of milliseconds.
 func goScalarUnitScale(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
-	if n.Op != ast.BinMul && n.Op != ast.BinDiv {
+	if n.Op != ast.BinMul && n.Op != ast.BinDiv && n.Op != ast.BinMod {
 		return "", false
 	}
 	ud, scalar, unitLeft := scaledUnit(pkg, n)
@@ -264,25 +282,39 @@ func goScalarUnitScale(pkg *ir.Package, n *ir.Binary, left, right string) (strin
 	}
 	kind := ClassifyUnit(ud)
 	goT := IRTypeToGo(pkg, n.ExprType())
-	scalarT := scalar.ExprType()
-	if kind == UnitDuration && scalarT.Kind == ir.TypeFloat {
-		if unitLeft {
-			left = "float64(" + left + ")"
-		} else {
-			right = "float64(" + right + ")"
-		}
-		return fmt.Sprintf("%s(%s %s %s)", goT, left, irBinaryOp(n.Op), right), true
+	if n.Op == ast.BinMod && !ud.HasIntBase() {
+		return goT + "(math.Mod(float64(" + left + "), float64(" + right + ")))", true
 	}
-	if _, lit := scalar.(*ir.Literal); lit {
+	if _, lit := scalar.(*ir.Literal); !lit {
+		if unitLeft {
+			right = goT + "(" + right + ")"
+		} else {
+			left = goT + "(" + left + ")"
+		}
+	} else if kind != UnitDuration || n.Op == ast.BinMul {
 		return "", false
 	}
-	if unitLeft {
-		right = goT + "(" + right + ")"
-	} else {
-		left = goT + "(" + left + ")"
+	switch {
+	case kind == UnitDuration && n.Op == ast.BinDiv:
+		return "(" + left + " / " + right + ")" + truncateToMs, true
+	case kind == UnitDuration && n.Op == ast.BinMod:
+		return "(" + left + " % (" + right + " * time.Millisecond))", true
 	}
 	return "(" + left + " " + irBinaryOp(n.Op) + " " + right + ")", true
 }
+
+// wholeDuration is expr, a call of a Go function or a field of a Go struct
+// whose type is t, as a duration holds it: a time.Duration Go measured has
+// nanoseconds, and a duration is a whole number of milliseconds.
+func (gc *GoIRContext) wholeDuration(t *ir.Type, expr string) string {
+	if ClassifyUnit(unitDeclOf(gc.Ctx.Pkg, t)) != UnitDuration {
+		return expr
+	}
+	gc.RequireImport("time")
+	return expr + truncateToMs
+}
+
+const truncateToMs = ".Truncate(time.Millisecond)"
 
 // scaledUnit is the single-base unit or duration one operand of n holds when
 // the other is a plain number, that number, and whether the unit is on the

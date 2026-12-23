@@ -2463,6 +2463,7 @@ type UnitSuffix struct {
 	Name     string
 	Factor   float64 // multiplier reducing this suffix into BaseName (1.0 for bases)
 	BaseName string  // the base suffix this one reduces to (== Name when this *is* a base)
+	Integer  bool    `json:",omitempty"` // its base counts in int, not float
 }
 
 // IsBase reports whether this suffix is itself a base of its unit

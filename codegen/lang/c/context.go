@@ -857,8 +857,10 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		case ir.TypeInt, ir.TypeBool, ir.TypeEnum:
 			return "(" + c.typeName(to) + ")(" + operand + ")"
 		case ir.TypeUnit:
-			// The magnitude of a single-base unit, which is its double.
-			if !multiBase(c.Ctx.Pkg, from) {
+			// The magnitude of a single-base unit, which is its number.
+			if ud := unitDef(c.Ctx.Pkg, from); ud.IsIntUnit() {
+				return "(" + c.typeName(to) + ")(" + operand + ")"
+			} else if ud.IsSingleBase() {
 				return fromDouble(operand)
 			}
 		}
@@ -867,11 +869,11 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 			return operand
 		}
 	case ir.TypeUnit:
-		// A number as a single-base unit is that many of its base, the
-		// double C holds it as: `var zero duration = 0`
+		// A number as a single-base unit is that many of its base:
+		// `var zero duration = 0`
 		// (testdata/unit_duration_name.sngl).
 		if !multiBase(c.Ctx.Pkg, to) && (from.Kind == ir.TypeInt || from.Kind == ir.TypeFloat) {
-			return "(double)(" + operand + ")"
+			return "(" + c.typeName(to) + ")(" + operand + ")"
 		}
 	}
 	return c.decline("converting %s to %s", from, to)
@@ -1042,7 +1044,9 @@ func zero(t *ir.Type, c *Context) string {
 	case ir.TypeFloat:
 		return "0.0"
 	case ir.TypeUnit:
-		if !multiBase(c.Ctx.Pkg, t) {
+		if ud := unitDef(c.Ctx.Pkg, t); ud.IsIntUnit() {
+			return "0"
+		} else if ud == nil || ud.IsSingleBase() {
 			return "0.0"
 		}
 	}

@@ -701,11 +701,7 @@ func (f *formatter) writeUnitDef(u *ast.UnitDef) {
 			if !ok {
 				continue
 			}
-			f.write(s.Name)
-			if s.Factor != nil {
-				f.write(" = ")
-				f.writeExpr(s.Factor)
-			}
+			f.writeUnitSuffix(s, s.Type != nil)
 			if i+1 < len(body) {
 				if c, ok := body[i+1].(*ast.Comment); ok && c.Inline {
 					f.writeTrailing(c)
@@ -724,13 +720,21 @@ func (f *formatter) writeUnitDef(u *ast.UnitDef) {
 			if i > 0 {
 				f.write(", ")
 			}
-			f.write(s.Name)
-			if s.Factor != nil {
-				f.write(" = ")
-				f.writeExpr(s.Factor)
-			}
+			f.writeUnitSuffix(s, s.Type != nil && !s.SharesType)
 		}
 		f.write(" }")
+	}
+}
+
+func (f *formatter) writeUnitSuffix(s *ast.UnitSuffix, typed bool) {
+	f.write(s.Name)
+	if typed {
+		f.write(" ")
+		f.writeType(s.Type)
+	}
+	if s.Factor != nil {
+		f.write(" = ")
+		f.writeExpr(s.Factor)
 	}
 }
 

@@ -1,6 +1,6 @@
 Converting a duration to a number, on every target.
 
-`unit duration { ms, s = 1000ms, m = 60s, h = 60m }` declares one base, so a
+`unit duration { ms int, s = 1000ms, m = 60s, h = 60m }` declares one base, so a
 duration is a number of ms and `int(500ms)` is 500. JavaScript and Kotlin hold
 it that way and always agreed. Go does not: a duration is a `time.Duration`
 there, whose unit is nanoseconds, and the cast handed that straight out -- so
@@ -16,12 +16,9 @@ multiplying the unit one -- and each is correct in ns right up to the cast that
 divides it out. Read the Go column: the division lands outside the parentheses
 the arithmetic already carries.
 
-A scale by a float is taken in float64 and converted back, since
-time.Duration counts whole nanoseconds and `time.Duration(0.5)` is zero.
-
-`float` divides as floats rather than converting after an integer division, so
-a duration finer than a millisecond reports a fraction here as it does
-elsewhere rather than truncating to zero.
+A quotient leaves the milliseconds: `one / n` is 333333ns in Go, so it is cut
+to the whole ones a duration counts, which JavaScript's and Kotlin's division
+of an integer is too.
 
 deny out/go/bubbletea/model.go `int\(m\.d__inst0\)` -- the bare cast is the bug: a time.Duration handed out as a number is nanoseconds
 deny out/go/bubbletea/model.go `float64\(m\.d__inst0\)\)` -- the same for the float cast, which must divide rather than widen
@@ -37,7 +34,6 @@ component main ui.node {
     var d time.duration = 500ms
     var one time.duration = 1ms
     var n = 3
-    var half = 0.5
 
     ui.text(value="i {int(d)}")
     ui.text(value="f {float(d)}")
@@ -45,7 +41,7 @@ component main ui.node {
     ui.text(value="secs {int(d + 1s)}")
     ui.text(value="scaled {int(d * 2)}")
     ui.text(value="built {int(one * n)}")
-    ui.text(value="halved {float(one * half)} {float(d * 1.5)}")
+    ui.text(value="divided {float(one / n)} {float(d * 3 / 2)}")
 }
 
 ui.app {

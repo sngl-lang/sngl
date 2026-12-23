@@ -44,6 +44,7 @@
 (override_target target: (identifier) @module)
 (struct_field name: (identifier) @property)
 (enum_member name: (identifier) @constant)
+(unit_suffix name: (identifier) @constant)
 (var_spec (identifier_list (identifier) @variable))
 (const_spec (identifier_list (identifier) @constant))
 
@@ -55,7 +56,6 @@
 (method_expression method: (identifier) @function.method.call)
 (var_handler . (identifier) @function)
 (event_arg name: (identifier) @function)
-(func_param "@" . (identifier) @function)
 
 ; Imports
 (import_declaration alias: (identifier) @module)

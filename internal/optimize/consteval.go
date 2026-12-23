@@ -874,6 +874,9 @@ func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 		if !ok {
 			return nil
 		}
+		if ud.IsIntUnit() {
+			return int(mag)
+		}
 		return mag
 	}
 	return nil

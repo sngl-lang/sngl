@@ -91,7 +91,6 @@ func multiBaseUnitBinaryJS(pkg *ir.Package, n *ir.Binary, left, right string) (s
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
-	op := binaryOpStr(n.Op)
 	leftIsRec := isMultiBaseUnitJS(pkg, n.Left.ExprType())
 	rightIsRec := isMultiBaseUnitJS(pkg, n.Right.ExprType())
 
@@ -114,13 +113,57 @@ func multiBaseUnitBinaryJS(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		lhs, rhs := left, right
 		if leftIsRec {
 			lhs = fmt.Sprintf("(%s).%s", left, b.Name)
+		} else {
+			lhs = scalarJS(n.Left, left)
 		}
 		if rightIsRec {
 			rhs = fmt.Sprintf("(%s).%s", right, b.Name)
+		} else {
+			rhs = scalarJS(n.Right, right)
 		}
-		parts = append(parts, fmt.Sprintf("%s: %s %s %s", b.Name, lhs, op, rhs))
+		v := lhs + " " + binaryOpStr(n.Op) + " " + rhs
+		if !leftIsRec || !rightIsRec {
+			v = scaleBaseJS(b, n.Op, lhs, rhs)
+		}
+		parts = append(parts, b.Name+": "+v)
 	}
 	return "{ " + strings.Join(parts, ", ") + " }", true
+}
+
+// scaleBaseJS is a base's magnitude scaled by a number, truncated where the
+// base counts in int, as an int's division is.
+func scaleBaseJS(b *ir.UnitSuffix, op ast.BinaryOp, left, right string) string {
+	v := left + " " + binaryOpStr(op) + " " + right
+	if b.Integer && op == ast.BinDiv {
+		return "Math.trunc(" + v + ")"
+	}
+	return "(" + v + ")"
+}
+
+// scalarJS is v, a number a unit is scaled by, as a Number: a magnitude is
+// one, and JavaScript multiplies none by the BigInt an int64 is.
+func scalarJS(e ir.Expr, v string) string {
+	if jsIsBigInt(e.ExprType()) {
+		return "Number(" + v + ")"
+	}
+	return v
+}
+
+// scaledSingleBaseJS is the single-base unit one operand of n is where the
+// other is the number scaling it, that number, and whether the unit is on the
+// left.
+func scaledSingleBaseJS(pkg *ir.Package, n *ir.Binary) (ud *ir.UnitDef, scalar ir.Expr, unitLeft bool) {
+	if n.Op != ast.BinMul && n.Op != ast.BinDiv && n.Op != ast.BinMod {
+		return nil, nil, false
+	}
+	l, r := ir.UnitDeclOf(pkg, n.Left.ExprType()), ir.UnitDeclOf(pkg, n.Right.ExprType())
+	switch {
+	case l != nil && r == nil && l.IsSingleBase():
+		return l, n.Right, true
+	case r != nil && l == nil && r.IsSingleBase():
+		return r, n.Left, false
+	}
+	return nil, nil, false
 }
 
 // multiBaseUnitEqualJS renders == or != over every base of a multi-base unit.

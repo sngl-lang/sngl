@@ -275,10 +275,13 @@ func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
 		return out
 	}
 	// unit / unit is the dimensionless float the two magnitudes divide to, and
-	// a duration is carried as a Long here -- so the bare `/` is Kotlin's
-	// integer division and yields a Long where a Double is declared.
+	// one counting in int divides as an integer where a Double is declared.
 	if ir.IsUnitRatio(n) {
 		return "(" + left + ".toDouble() / " + right + ".toDouble())"
+	}
+	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.ExprType()); ud != nil && n.Op != ast.BinAdd && n.Op != ast.BinSub {
+		left = scalarKt(ud.Bases()[0], UnitKtType(ud), n.Left, left)
+		right = scalarKt(ud.Bases()[0], UnitKtType(ud), n.Right, right)
 	}
 	if n.Op == ast.BinEq || n.Op == ast.BinNeq {
 		left, right = comparableList(n.Left, left), comparableList(n.Right, right)
@@ -1868,9 +1871,12 @@ func (kc *KtIRContext) evalConversion(n *ir.Conversion) string {
 	}
 	// The checker lets only a literal 0 become a unit; one of several bases
 	// is a data class, and its zero is the one built with none.
-	if isMultiBaseUnitKt(kc.Ctx.Pkg, n.Type) {
+	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.Type); ud != nil {
 		if src := n.Operand.ExprType(); src != nil && src.Kind == ir.TypeInt {
-			return exportName(ir.UnitDeclOf(kc.Ctx.Pkg, n.Type).Name) + "()"
+			if ud.IsSingleBase() {
+				return zeroKt(UnitKtType(ud))
+			}
+			return exportName(ud.Name) + "()"
 		}
 	}
 	if n.Type != nil {

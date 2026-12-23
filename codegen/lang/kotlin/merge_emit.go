@@ -73,10 +73,7 @@ func KtFieldZero(pkg *ir.Package, t *ir.Type) string {
 			if u := ir.UnitDeclOf(pkg, t); u != nil && !u.IsSingleBase() {
 				return exportName(u.Name) + "()"
 			}
-			if UnitKtType(ir.UnitDeclOf(pkg, t)) == "Long" {
-				return "0L"
-			}
-			return "0.0"
+			return zeroKt(UnitKtType(ir.UnitDeclOf(pkg, t)))
 		case ir.TypeMap:
 			return "mapOf()"
 		}

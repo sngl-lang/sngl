@@ -261,6 +261,12 @@ func buildUnitTableFromDef(u *ir.UnitDef) *unitTable {
 	}
 	for _, b := range u.Bases() {
 		t.Bases = append(t.Bases, b.Name)
+		if b.Integer {
+			if t.Ints == nil {
+				t.Ints = map[string]bool{}
+			}
+			t.Ints[b.Name] = true
+		}
 	}
 	return t
 }

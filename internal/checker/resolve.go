@@ -745,6 +745,7 @@ func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 	// expressions like `s = 1000ms` resolve against `ms` before registration.
 	localFactors := map[string]float64{}
 	localBaseNames := map[string]string{}
+	integer := map[string]bool{}
 	for i, s := range astSuffixes {
 		us := &ir.UnitSuffix{
 			Name:     s.Name,
@@ -756,6 +757,15 @@ func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 			if base, ok := unitFactorBaseName(s.Factor, localBaseNames); ok {
 				us.BaseName = base
 			}
+			us.Integer = integer[us.BaseName]
+			if s.Type != nil {
+				c.error(s.Pos, "suffix %s counts in what its base does, so it takes no type", s.Name)
+			} else if us.Integer {
+				c.wholeUnitFactor(s, us, localFactors)
+			}
+		} else if s.Type != nil {
+			us.Integer = c.unitBaseIsInt(s)
+			integer[s.Name] = us.Integer
 		}
 		localFactors[s.Name] = us.Factor
 		localBaseNames[s.Name] = us.BaseName
@@ -773,6 +783,43 @@ func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 	ud.Fields = ir.UnitFields(ud)
 	ud.Format = ir.NewDefaultFormat(ud.SymType(), ud.Pkg)
 	return ud
+}
+
+// unitBaseIsInt reports whether the type s, a base, names is int, and refuses
+// one that is neither that nor float.
+func (c *checker) unitBaseIsInt(s *ast.UnitSuffix) bool {
+	t := c.resolveType(s.Type)
+	switch {
+	case t.Equal(TypInt):
+		return true
+	case t.Kind != ir.TypeInvalid && !t.Equal(TypFloat):
+		c.error(s.Pos, "base %s counts in int or float, not %s", s.Name, t)
+	}
+	return false
+}
+
+// wholeUnitFactor settles us, a suffix of an int base, on a whole number of
+// it, so a whole number of us is one too.
+func (c *checker) wholeUnitFactor(s *ast.UnitSuffix, us *ir.UnitSuffix, local map[string]float64) {
+	num, factor := strconv.FormatFloat(us.Factor, 'f', -1, 64), 1.0
+	if ul, ok := s.Factor.(*ast.UnitLiteral); ok {
+		if f, ok := local[ul.Suffix]; ok {
+			num, factor = strings.TrimSuffix(ul.Raw, ul.Suffix), f
+		}
+	}
+	n, err := ir.UnitCount(num, factor)
+	if err == nil && n < 1 {
+		err = ir.ErrUnitNotWhole
+	}
+	switch err {
+	case ir.ErrUnitNotWhole:
+		c.error(s.Pos, "1%s is not a whole number of %s, which counts in int", s.Name, us.BaseName)
+		n = 1
+	case ir.ErrUnitTooLarge:
+		c.error(s.Pos, "1%s is more %s than an int holds on every target", s.Name, us.BaseName)
+		n = 1
+	}
+	us.Factor = n
 }
 
 // unitFactorBaseName walks a suffix's factor expression to find which base

@@ -133,6 +133,7 @@ const component main(
     entryWrites,
     workOnLoop,
     cCalls,
+    unitType,
 )]
 #[gen.name("c")]
 #[gen.native("c")]

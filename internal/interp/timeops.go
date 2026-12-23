@@ -48,7 +48,7 @@ func (env *Env) runClockIntrinsic(fn *ir.Func, args []any) (any, bool, error) {
 		if err != nil {
 			return nil, true, err
 		}
-		return env.duration(fn.Return, float64(end.Sub(start))/float64(time.Millisecond)), true, nil
+		return env.duration(fn.Return, float64(end.Sub(start).Milliseconds())), true, nil
 	}
 	return nil, false, nil
 }

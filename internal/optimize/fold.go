@@ -678,11 +678,33 @@ func scaledUnitLiteral(x *ir.Binary) *ir.Literal {
 	} else {
 		amount *= factor
 	}
+	if ud := ir.UnitDeclOf(nil, unit.Type); ud.HasIntBase() {
+		return scaledIntLiteral(x.Op, ud, unit, factor)
+	}
 	text := strconv.FormatFloat(amount, 'g', -1, 64)
 	if amount == math.Trunc(amount) && !math.IsInf(amount, 0) {
 		text = strconv.FormatInt(int64(amount), 10)
 	}
 	return &ir.Literal{Type: unit.Type, Value: text, Suffix: unit.Suffix}
+}
+
+// scaledIntLiteral is unit scaled by factor where the unit has an int base.
+// Its suffix can hold no count that is not whole of it -- 1s / 7 is 142ms --
+// so the literal is stated in the base, truncated as an int's division is.
+func scaledIntLiteral(op ast.BinaryOp, ud *ir.UnitDef, unit *ir.Literal, factor float64) *ir.Literal {
+	mag, base, ok := ir.UnitMagnitude(unit)
+	if !ok {
+		return nil
+	}
+	if op == ast.BinDiv {
+		mag /= factor
+	} else {
+		mag *= factor
+	}
+	if ud.SuffixByName(base).Integer {
+		mag = math.Trunc(mag)
+	}
+	return &ir.Literal{Type: unit.Type, Value: ir.FormatUnitMagnitude(mag), Suffix: base}
 }
 
 // combinedUnitLiteral folds `3px + 4px` into `7px` and `1rem + 2em` into

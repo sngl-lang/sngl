@@ -441,14 +441,6 @@ bubbletea, re-checked against d254ab750.
 
 Found while closing issues there and not fixed. Strings are #343.
 
-## Durations
-
-- **`time.duration` should be an integer**, as Go's `time.Duration` is, and a
-  decimal literal allowed where it converts to a whole number of the unit's
-  base; one that does not is an error. It is a `float` of milliseconds on the
-  interpreter, html and C today. So a var holding `1.5ms` prints `1.5ms` there,
-  does not build on Go or android, and android compares one with `0s` wrongly.
-
 ## Text
 
 - Go writes some JavaScript strings with `%q`, whose escapes are Go's.

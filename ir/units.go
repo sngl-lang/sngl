@@ -1,6 +1,10 @@
 package ir
 
 import (
+	"errors"
+	"math"
+	"math/big"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -32,6 +36,14 @@ func (u *UnitDef) Bases() []*UnitSuffix {
 	return out
 }
 
+// CountType is the type a magnitude of s's base has.
+func (s *UnitSuffix) CountType() *Type {
+	if s.Integer {
+		return TypInt
+	}
+	return TypFloat
+}
+
 // SuffixByName returns the named suffix of u, or nil.
 func (u *UnitDef) SuffixByName(name string) *UnitSuffix {
 	if u == nil {
@@ -48,6 +60,46 @@ func (u *UnitDef) SuffixByName(name string) *UnitSuffix {
 // IsSingleBase reports whether every suffix of u reduces to one common base,
 // which is what lets a value of u be a plain number rather than a record.
 func (u *UnitDef) IsSingleBase() bool { return len(u.Bases()) == 1 }
+
+// HasIntBase reports whether any base of u counts in int, which is what keeps
+// a value of u from being scaled by a float.
+func (u *UnitDef) HasIntBase() bool {
+	return u != nil && slices.ContainsFunc(u.Suffixes, func(s *UnitSuffix) bool { return s.Integer })
+}
+
+// IsIntUnit reports whether a value of u is one int.
+func (u *UnitDef) IsIntUnit() bool { return u.IsSingleBase() && u.HasIntBase() }
+
+// maxUnitCount is the largest count of an int base every target holds
+// exactly: JavaScript's is a double.
+const maxUnitCount = 1 << 53
+
+// ErrUnitNotWhole and ErrUnitTooLarge are why a number of an int base's suffix
+// is no count of the base.
+var (
+	ErrUnitNotWhole = errors.New("not a whole number")
+	ErrUnitTooLarge = errors.New("too large")
+)
+
+// UnitCount is num of a suffix that is factor of an int base, as a count of
+// the base: 1.5 at 1000 is 1500. It is worked out exactly, since 0.57 * 1000
+// is not 570 in a float.
+func UnitCount(num string, factor float64) (float64, error) {
+	r, ok := new(big.Rat).SetString(strings.ReplaceAll(num, "_", ""))
+	f := new(big.Rat).SetFloat64(factor)
+	if !ok || f == nil {
+		return 0, ErrUnitTooLarge
+	}
+	r.Mul(r, f)
+	switch {
+	case !r.IsInt():
+		return 0, ErrUnitNotWhole
+	case r.Num().CmpAbs(big.NewInt(maxUnitCount)) > 0:
+		return 0, ErrUnitTooLarge
+	}
+	n, _ := r.Float64()
+	return n, nil
+}
 
 // UnitDeclOf returns the UnitDef behind a unit-typed t, as v holds it, or
 // nil.
@@ -79,6 +131,9 @@ func UnitMagnitude(lit *Literal) (mag float64, base string, ok bool) {
 	if err != nil {
 		return 0, "", false
 	}
+	if suf.Integer {
+		return math.Round(n * suf.Factor), suf.BaseName, true
+	}
 	return n * suf.Factor, suf.BaseName, true
 }
 
@@ -99,8 +154,9 @@ type Fielded interface {
 	FieldList() []*StructField
 }
 
-// UnitFields is the member table a UnitDef carries: one float field per base
-// suffix, in declaration order, and none at all for a single-base unit.
+// UnitFields is the member table a UnitDef carries: one field per base
+// suffix, of the type the base counts in, in declaration order, and none at
+// all for a single-base unit.
 func UnitFields(u *UnitDef) []*StructField {
 	if u == nil || u.IsSingleBase() {
 		return nil
@@ -108,7 +164,7 @@ func UnitFields(u *UnitDef) []*StructField {
 	bases := u.Bases()
 	out := make([]*StructField, len(bases))
 	for i, b := range bases {
-		out[i] = &StructField{Name: b.Name, Type: TypFloat}
+		out[i] = &StructField{Name: b.Name, Type: b.CountType()}
 	}
 	return out
 }

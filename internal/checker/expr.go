@@ -335,7 +335,8 @@ func (c *checker) inferUnitLiteral(x *ast.UnitLiteral) ir.Expr {
 	if ud == nil {
 		return bad("%s needs a unit type here: a suffix belongs to the unit that declares it, and nothing in this position says which", x.Raw)
 	}
-	if ud.SuffixByName(x.Suffix) == nil {
+	suffix := ud.SuffixByName(x.Suffix)
+	if suffix == nil {
 		// Naming the unit that *does* declare it is what makes a shadowed
 		// library unit legible: two declarations called `duration` are two
 		// types, and the suffix is the thing that says which one was meant.
@@ -345,7 +346,29 @@ func (c *checker) inferUnitLiteral(x *ast.UnitLiteral) ir.Expr {
 		}
 		return bad("unit %s has no suffix %q", ud.Name, x.Suffix)
 	}
+	if suffix.Integer {
+		switch _, err := ir.UnitCount(num, suffix.Factor); err {
+		case ir.ErrUnitNotWhole:
+			return bad("%s is not a whole number of %s, which %s counts in", x.Raw, suffix.BaseName, ud.Name)
+		case ir.ErrUnitTooLarge:
+			return bad("%s is more %s than an int holds on every target", x.Raw, suffix.BaseName)
+		}
+	}
 	return &ir.Literal{AST: &x.LiteralExpr, Type: expected, Value: num, Suffix: x.Suffix}
+}
+
+// scaledUnit is the unit one of left and right is, a value of which x scales by
+// the number the other is. A unit with an int base takes only an integer: a
+// float times a count is no count, and nothing says which way to round it.
+func (c *checker) scaledUnit(x *ast.BinaryExpr, left, right *ir.Type) *ir.Type {
+	unit, scalar := left, right
+	if unit.Kind != ir.TypeUnit {
+		unit, scalar = right, left
+	}
+	if ir.UnitDeclOf(c.pkg, unit).HasIntBase() && scalar.Kind != ir.TypeInt {
+		c.error(x.Pos, "operator %s not defined for %s and %s: %s counts in int, so convert the %s", x.Op, left, right, unit, scalar)
+	}
+	return unit
 }
 
 // unitDeclaring finds a unit other than want that declares suffix, for a
@@ -1068,9 +1091,9 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			case left.IsNumeric() && right.IsNumeric():
 				typ = c.unifyNumeric(left, right, x.Pos, x.Op)
 			case left.Kind == ir.TypeUnit && right.IsNumeric():
-				typ = left // unit * scalar
+				typ = c.scaledUnit(x, left, right)
 			case left.IsNumeric() && right.Kind == ir.TypeUnit:
-				typ = right // scalar * unit
+				typ = c.scaledUnit(x, left, right)
 			default:
 				c.error(x.Pos, "operator * not defined for %s and %s", left, right)
 				typ = TypInvalid
@@ -1087,7 +1110,7 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			case left.IsNumeric() && right.IsNumeric():
 				typ = c.unifyNumeric(left, right, x.Pos, x.Op)
 			case left.Kind == ir.TypeUnit && right.IsNumeric():
-				typ = left // unit / scalar
+				typ = c.scaledUnit(x, left, right)
 			case left.SameUnitType(right):
 				typ = TypFloat // unit / unit → dimensionless ratio
 			default:
@@ -1106,7 +1129,7 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			case left.IsNumeric() && right.IsNumeric():
 				typ = c.unifyNumeric(left, right, x.Pos, x.Op)
 			case left.Kind == ir.TypeUnit && right.IsNumeric():
-				typ = left // unit % scalar
+				typ = c.scaledUnit(x, left, right)
 			default:
 				c.error(x.Pos, "operator %% not defined for %s and %s", left, right)
 				typ = TypInvalid

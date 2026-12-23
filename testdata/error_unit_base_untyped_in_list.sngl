@@ -1,0 +1,8 @@
+import ui "sngl:ui"
+
+// Bases sharing a type write it once, after the last, so one after it that
+// names none could be read either way.
+unit cell { col int, em } // ERROR(parse) "base em has no type in a list where others do: write `em float`, or put it on its own line or after a `;`"
+
+ui.app {
+}

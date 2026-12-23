@@ -1,0 +1,88 @@
+# A unit whose base counts in int, on every target: a decimal literal that
+# converts, a quotient truncated, a ratio that is still a float, and what one
+# prints. Each run is held to the interpreter's answers.
+#
+# A duration is one such unit and no other target than Go and Kotlin holds it
+# apart: Go's time.Duration would keep the nanoseconds of `1s / 7`, and did not
+# build `1.5s` as a number of seconds.
+
+sngl test --platform=none app.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+unit cell { col, row int, em float, wide = 3col }
+
+unit storage {
+    b int
+    kb = 1024b
+}
+
+unit loose { mm, cm = 10mm }
+
+const (
+    seventh time.duration = 1s / 7
+    share cell = 7col + 1.5em
+)
+
+component page ui.node {
+    var d time.duration = 1.5s
+    var exact time.duration = 0.57s
+    var zero time.duration = 0
+    var s storage = 1.5kb
+    var c cell = 1wide + 5row + 1.5em
+    var l loose = 5mm
+    var n = 7
+    var wide int64 = 7
+
+    ui.text #literals(value="{d} {exact} {zero} {seventh} {share}")
+    ui.text #durations(value="{d / 7} {d / n} {d / wide} {d % n} {d % 7} {d * n} {wide * d} {(zero - d) / n}")
+    ui.text #reads(value="{int(d)} {float(d)} {d / 1s} {d > zero} {d == 1500ms} {zero == 0ms}")
+    ui.text #storages(value="{s} {s / n} {s % n} {s * wide} {int(s)} {s / 1kb}")
+    ui.text #cells(value="{c} {c / n} {c / 2} {c * n} {c * wide} {c.col / 2} {c.em / 2.0} {c % 2} {c == 3col}")
+    ui.text #looses(value="{l} {l / 2} {l * 1.5} {l % 2}")
+}
+
+func testCounts(t test.Test, c page) {
+    t.assert(c.literals.value == "1500ms 570ms 0ms 142ms 7col + 1.5em")
+    t.assert(c.durations.value == "214ms 214ms 214ms 2ms 2ms 10500ms 10500ms -214ms")
+    t.assert(c.reads.value == "1500 1500 1.5 true true true")
+}
+
+func testOtherUnits(t test.Test, c page) {
+    t.assert(c.storages.value == "1536b 219b 3b 10752b 1536 1.5")
+    t.assert(c.cells.value == "3col + 5row + 1.5em 0.21428571428571427em 1col + 2row + 0.75em 21col + 35row + 10.5em 21col + 35row + 10.5em 1 0.75 1col + 1row + 1.5em false")
+    t.assert(c.looses.value == "5mm 2.5mm 7.5mm 1mm")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}

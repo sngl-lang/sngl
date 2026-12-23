@@ -195,6 +195,9 @@ func (c *converter) convertUnitDef(u *UnitDef) *ast.UnitDef {
 	}
 	for _, s := range u.Suffixes {
 		us := &ast.UnitSuffix{Name: s.Name}
+		if s.IsBase() && s.Integer {
+			us.Type = c.convertType(TypInt)
+		}
 		if !s.IsBase() {
 			us.Factor = &ast.LiteralExpr{
 				Kind: ast.LiteralFloat,

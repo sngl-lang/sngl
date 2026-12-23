@@ -1,0 +1,22 @@
+import ui "sngl:ui"
+
+// A base counts in int or float, and a suffix with a factor in what its base
+// does.
+unit named { a string } // ERROR(check) "base a counts in int or float, not string"
+
+unit sized { a int64 } // ERROR(check) "base a counts in int or float, not int64"
+
+unit twice { a int, b int = 5a } // ERROR(check) "suffix b counts in what its base does, so it takes no type"
+
+// One of a suffix is a whole number of an int base, so a whole number of it
+// always converts.
+unit part { a int, b = 0.5a } // ERROR(check) "1b is not a whole number of a, which counts in int"
+
+unit parts { a int, b = 2.5a, c = 4b } // ERROR(check) "1b is not a whole number of a, which counts in int"
+
+unit fine { a int, b = 10a, c = 2.5b }
+
+unit loose { a float, b = 0.5a }
+
+ui.app {
+}

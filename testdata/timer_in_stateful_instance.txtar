@@ -43,7 +43,7 @@ func snglOptEqual[T comparable](p, q *T) bool {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type Measurement struct {
@@ -553,7 +553,7 @@ import (
 )
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type ErrorEvent struct {
@@ -951,7 +951,7 @@ func snglOptEq[T comparable](p *T, v T) bool {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type ErrorEvent struct {
@@ -4615,10 +4615,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cb9aea753fcd96cabe78820c7559c832
+pass sha256:bca28daaec57c7f34eaa205b33b6cc28
 -- run/go/fyne --
-pass sha256:10ace80ec14bb42ae17a9d7a24976b2e
+pass sha256:738260446435fca0f2db40667869a496
 -- run/go/gtk4 --
-pass sha256:5734f61d8b16752a1158c49b0d5edd9d
+pass sha256:ebeb87b187885d34d219ba190e7d775a
 -- run/none/html --
 pass sha256:e43f6e18e58c49f6e8ea08afc2c97f4e

@@ -131,7 +131,7 @@ func snglStrTick(v Tick) string {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type Measurement struct {
@@ -780,8 +780,8 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = ("mix " + ((state.mix__inst0).let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } })), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("reduced " + ((state.reduced__inst0).let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } })), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("mix " + ((state.mix__inst0).let { __u -> listOfNotNull(if (__u.px != 0.0) _snglFloatStr(__u.px) + "px" else null, if (__u.em != 0.0) _snglFloatStr(__u.em) + "em" else null, if (__u.rem != 0.0) _snglFloatStr(__u.rem) + "rem" else null).joinToString(" + ").ifEmpty { "0px" } })), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("reduced " + ((state.reduced__inst0).let { __u -> listOfNotNull(if (__u.px != 0.0) _snglFloatStr(__u.px) + "px" else null, if (__u.em != 0.0) _snglFloatStr(__u.em) + "em" else null, if (__u.rem != 0.0) _snglFloatStr(__u.rem) + "rem" else null).joinToString(" + ").ifEmpty { "0px" } })), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = ("ticks " + (_snglFloatStr((state.ticks__inst0)) + "tk")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = ("half " + ((state.half__inst0).toString() + "ms")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = ("over " + ((state.over__inst0).toString() + "ms")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -840,8 +840,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0917b1e504c25206a0c8e59b94535be3
+pass sha256:0e66b817dc6464aae252d58911c26868
 -- run/kotlin/android --
-pass sha256:6966b95cd17429c33b42e534dcd79523
+pass sha256:35409bbf5a3c7e790f8d4b3fadbc4c3a
 -- run/none/html --
 pass sha256:137d13a2b6e571346941e62341caa698

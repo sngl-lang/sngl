@@ -306,12 +306,21 @@ func (gc *GoIRContext) Ident(n *ir.Ident) string     { return gc.evalIdent(n) }
 
 func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 	if out, ok := goMultiBaseUnitBinary(gc.Ctx.Pkg, n, left, right); ok {
+		if n.Op == ast.BinMod {
+			gc.RequireImport("math")
+		}
 		return out
 	}
 	if out, ok := goUnitRatio(n, left, right); ok {
 		return out
 	}
 	if out, ok := goScalarUnitScale(gc.Ctx.Pkg, n, left, right); ok {
+		if strings.Contains(out, "time.") {
+			gc.RequireImport("time")
+		}
+		if strings.Contains(out, "math.") {
+			gc.RequireImport("math")
+		}
 		return out
 	}
 	// A list, an option or a struct holding one, written out from its type
@@ -367,8 +376,7 @@ func isZeroLiteral(e ir.Expr) bool {
 // dimensionless float the two magnitudes divide to. Both operands are the
 // unit's host representation -- an integer time.Duration for a duration -- so
 // the bare `/` is Go's integer division and the func returning it does not
-// compile against its float64 result. Widening before the divide is also what
-// keeps a sub-millisecond ratio from truncating to zero.
+// compile against its float64 result.
 //
 // No conversion out of the representation is needed: it cancels.
 func goUnitRatio(n *ir.Binary, left, right string) (string, bool) {
@@ -395,15 +403,6 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		return "(" + left + " " + op + " " + right + ")", true
 	}
 
-	// A base is a float64 and Go will not scale one by an int; an int literal
-	// is an untyped constant and needs nothing.
-	if !leftIsStruct && isIntVar(n.Left) {
-		left = "float64(" + left + ")"
-	}
-	if !rightIsStruct && isIntVar(n.Right) {
-		right = "float64(" + right + ")"
-	}
-
 	bases := UnitBases(ud)
 	parts := make([]string, 0, len(bases))
 	for _, base := range bases {
@@ -411,14 +410,29 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		lhs := left + "." + field
 		rhs := right + "." + field
 		if !leftIsStruct {
-			lhs = left
+			lhs = baseScalarGo(base, n.Left, left)
 		}
 		if !rightIsStruct {
-			rhs = right
+			rhs = baseScalarGo(base, n.Right, right)
+		}
+		if n.Op == ast.BinMod && !base.Integer {
+			parts = append(parts, fmt.Sprintf("%s: math.Mod(%s, %s)", field, lhs, rhs))
+			continue
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s %s %s", field, lhs, op, rhs))
 	}
 	return fmt.Sprintf("%s{%s}", ExportName(ud.Name), strings.Join(parts, ", ")), true
+}
+
+// baseScalarGo is v, a number a unit is scaled by, in the type base is held
+// in, since Go scales neither a float64 by an int nor the reverse. An int
+// literal is an untyped constant and needs nothing.
+func baseScalarGo(base *ir.UnitSuffix, e ir.Expr, v string) string {
+	t := e.ExprType()
+	if _, lit := e.(*ir.Literal); lit || t == nil || t.Kind != ir.TypeInt || base.Integer && t.Bits == 0 {
+		return v
+	}
+	return baseGoType(base) + "(" + v + ")"
 }
 
 func (gc *GoIRContext) Unary(n *ir.Unary, operand string) string {
@@ -458,11 +472,11 @@ func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
 	// Select on a RawFieldAccess Ident: `c.out` is an element ref and
 	// `.value` is a prop of the element it names.
 	//
-	// Not when the inner reads a struct: `c.state.entry` is a field of a
+	// Not when the inner reads a struct or a unit: `c.state.entry` is a field of a
 	// value the component holds, and it rendered as the getter
 	// `c.stateEntry()`, which is nobody's method.
 	if inner, ok := n.Operand.(*ir.Select); ok {
-		if id, ok := inner.Operand.(*ir.Ident); ok && gc.rawFieldAccess(id) && !isStructExpr(gc.Ctx.Pkg, inner) {
+		if id, ok := inner.Operand.(*ir.Ident); ok && gc.rawFieldAccess(id) && !isStructExpr(gc.Ctx.Pkg, inner) && !isMultiBaseUnitType(gc.Ctx.Pkg, inner.ExprType()) {
 			return fmt.Sprintf("%s.%s%s()", id.Name, inner.Field, ExportName(n.Field))
 		}
 	}
@@ -478,21 +492,32 @@ func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
 	if field, ok := gc.modelField(n); ok {
 		return operand + "." + field
 	}
-	return operand + "." + goFieldName(gc.Ctx.Pkg, n.Operand.ExprType(), n.Field)
+	read := operand + "." + goFieldName(gc.Ctx.Pkg, n.Operand.ExprType(), n.Field)
+	if sd, ok := structDefOf(gc.Ctx.Pkg, n.Operand.ExprType()); ok && sd.Foreign.Path != "" && !sd.Foreign.Marked {
+		return gc.wholeDuration(n.ExprType(), read)
+	}
+	return read
+}
+
+// structDefOf is the struct a value of t, or of an option of it, is.
+func structDefOf(pkg *ir.Package, t *ir.Type) (*ir.StructDef, bool) {
+	for t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
+		t = t.Elems[0]
+	}
+	if t == nil {
+		return nil, false
+	}
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
+	return sd, ok
 }
 
 // goFieldName is how Go spells field of a value of type t: a struct a go:
 // import declared keeps the Go field's own name (`URL`), which ExportName of
 // the imported `url` is not.
 func goFieldName(pkg *ir.Package, t *ir.Type, field string) string {
-	for t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
-		t = t.Elems[0]
-	}
-	if t != nil {
-		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Path != "" {
-			if f := ir.FieldNamed(sd.Fields, field); f != nil && f.Foreign.Name != "" {
-				return f.Foreign.Name
-			}
+	if sd, ok := structDefOf(pkg, t); ok && sd.Foreign.Path != "" {
+		if f := ir.FieldNamed(sd.Fields, field); f != nil && f.Foreign.Name != "" {
+			return f.Foreign.Name
 		}
 	}
 	return ExportName(field)
@@ -652,7 +677,14 @@ func (gc *GoIRContext) structLitParts(n *ir.StructLit, fieldStrs []string) []str
 
 func (gc *GoIRContext) Spread(_ *ir.Spread, operand string) string { return operand }
 
-func (gc *GoIRContext) Call(n *ir.Call) string             { return gc.maybeWrapErrorReturn(n, gc.evalCall(n)) }
+func (gc *GoIRContext) Call(n *ir.Call) string {
+	out := gc.maybeWrapErrorReturn(n, gc.evalCall(n))
+	if fn := n.Func.In(gc.Ctx.Pkg); fn != nil && fn.Foreign.Path != "" && !fn.Foreign.Marked {
+		return gc.wholeDuration(fn.Return, out)
+	}
+	return out
+}
+
 func (gc *GoIRContext) Conversion(n *ir.Conversion) string { return gc.evalConversion(n) }
 func (gc *GoIRContext) Lambda(n *ir.Lambda) string         { return gc.evalLambda(n) }
 
@@ -2085,15 +2117,9 @@ func (gc *GoIRContext) durationToNumber(n *ir.Conversion, goType, operand string
 		return ""
 	}
 	switch n.Type.Kind {
-	case ir.TypeInt:
+	case ir.TypeInt, ir.TypeFloat:
 		gc.RequireImport("time")
 		return goType + "(" + operand + " / time.Millisecond)"
-	case ir.TypeFloat:
-		// Not `d / time.Millisecond` converted after: that is integer
-		// division, so a duration finer than a millisecond would truncate to
-		// zero where the other targets report a fraction.
-		gc.RequireImport("time")
-		return goType + "(" + operand + ") / " + goType + "(time.Millisecond)"
 	}
 	return ""
 }

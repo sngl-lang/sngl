@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"maps"
+	"math"
 	"reflect"
 	"slices"
 	"strconv"
@@ -177,6 +178,11 @@ func UnitAmounts(v any) (map[string]float64, bool) {
 	return u.Amounts, true
 }
 
+func isUnitValue(v any) bool {
+	_, ok := v.(unitValue)
+	return ok
+}
+
 // UnitLiteralValue is a unit literal's value, for an evaluator outside the
 // interpreter that holds one: the optimizer, folding a constant that holds a
 // multi-base unit, which no number can stand for. It is the interpreter's own
@@ -254,7 +260,11 @@ func UnitBinary(op ast.BinaryOp, a, b any) (val any, ok, isUnit bool) {
 				return ua.Scale(f), true, true
 			case ast.BinDiv:
 				if f != 0 {
-					return ua.Scale(1 / f), true, true
+					return ua.Div(f), true, true
+				}
+			case ast.BinMod:
+				if f != 0 {
+					return ua.Mod(f), true, true
 				}
 			}
 		}
@@ -353,17 +363,37 @@ func (u unitValue) Sub(other unitValue) unitValue {
 }
 
 func (u unitValue) Scale(factor float64) unitValue {
+	return u.each(func(_ string, v float64) float64 { return v * factor })
+}
+
+// Div is u over divisor, a base counting in int truncated as an int's
+// division is.
+func (u unitValue) Div(divisor float64) unitValue {
+	return u.each(func(b string, v float64) float64 {
+		if u.Table.isInt(b) {
+			return math.Trunc(v / divisor)
+		}
+		return v / divisor
+	})
+}
+
+// Mod is what u leaves over divisor, base by base.
+func (u unitValue) Mod(divisor float64) unitValue {
+	return u.each(func(_ string, v float64) float64 { return math.Mod(v, divisor) })
+}
+
+func (u unitValue) each(f func(base string, v float64) float64) unitValue {
 	amounts := make(map[string]float64, len(u.Amounts))
 	for b, v := range u.Amounts {
-		if v*factor != 0 {
-			amounts[b] = v * factor
+		if v = f(b, v); v != 0 {
+			amounts[b] = v
 		}
 	}
 	return newUnitValue(u.Table, u.Suffix, amounts)
 }
 
 // baseAmount reads one of the unit's per-base members -- the ones
-// ir.UnitFields registers and the checker types as a float.
+// ir.UnitFields registers, an int where the base counts in one.
 func (u unitValue) baseAmount(base string) (any, error) {
 	if u.Table == nil {
 		return nil, fmt.Errorf("no unit table for %q", base)
@@ -373,6 +403,9 @@ func (u unitValue) baseAmount(base string) (any, error) {
 		// this is a value whose table was built without one rather than a
 		// program that asked for it.
 		return nil, fmt.Errorf("no base %q on this unit", base)
+	}
+	if u.Table.isInt(base) {
+		return int(u.amountIn(base)), nil
 	}
 	return u.amountIn(base), nil
 }
@@ -455,7 +488,11 @@ type unitTable struct {
 	// Bases is ir.UnitDef.Bases in declaration order -- what a record's fields
 	// are, and the order two values are combined and printed in.
 	Bases []string
+	// Ints holds the bases that count in int.
+	Ints map[string]bool
 }
+
+func (t *unitTable) isInt(base string) bool { return t != nil && t.Ints[base] }
 
 // Env holds the mutable state for test execution.
 type Env struct {
@@ -1761,6 +1798,11 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 		return &LambdaValue{env: env, null: e.Type}, nil
 	}
 	switch e.Type.Kind {
+	case ir.TypeUnit:
+		// The checker lets a literal 0 be a unit's zero, and no other number.
+		if ud := ir.UnitDeclOf(nil, e.Type); ud != nil && !isUnitValue(v) {
+			return newUnitValue(env.unitTableFor(ud, ""), "", map[string]float64{}), nil
+		}
 	case ir.TypeInt:
 		if r, ok := opeval.ConvertInt(v, e.Type.Bits, e.Type.Unsigned); ok {
 			return r, nil
@@ -2021,7 +2063,7 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 				if r == 0 {
 					return nil, fmt.Errorf("division by zero")
 				}
-				return lu.Scale(1 / r), nil
+				return lu.Div(r), nil
 			}
 			// unit / unit is the dimensionless ratio the checker types as
 			// float. Only for a single-base unit: a multi-base value is a
@@ -2036,6 +2078,14 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 				return lu.magnitude() / d, nil
 			}
 			return nil, fmt.Errorf("cannot divide %s by %s", lu.Suffix, ru.Suffix)
+		case ast.BinMod:
+			if leftIsUnit && !rightIsUnit {
+				r := toFloat(right)
+				if r == 0 {
+					return nil, fmt.Errorf("modulo by zero")
+				}
+				return lu.Mod(r), nil
+			}
 		}
 	}
 
@@ -3208,17 +3258,21 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 // added to could not be added to.
 func (env *Env) unitTableOf(lit *ir.Literal) *unitTable {
 	if ud := ir.UnitDeclOf(nil, lit.Type); ud != nil {
-		if t := env.Units[lit.Suffix]; t != nil && t.Decl == ud {
-			return t
-		}
-		for _, t := range env.Units {
-			if t.Decl == ud {
-				return t
-			}
-		}
-		return buildUnitTableFromDef(ud)
+		return env.unitTableFor(ud, lit.Suffix)
 	}
 	return env.Units[lit.Suffix]
+}
+
+func (env *Env) unitTableFor(ud *ir.UnitDef, suffix string) *unitTable {
+	if t := env.Units[suffix]; t != nil && t.Decl == ud {
+		return t
+	}
+	for _, t := range env.Units {
+		if t.Decl == ud {
+			return t
+		}
+	}
+	return buildUnitTableFromDef(ud)
 }
 
 // makeUnitValue converts a unit literal to a unitValue.
@@ -3241,6 +3295,9 @@ func (env *Env) makeUnitValue(lit *ir.Literal) (unitValue, error) {
 		}
 		if b, ok := table.BaseOf[suffix]; ok {
 			base = b
+		}
+		if table.isInt(base) {
+			amount = math.Round(amount)
 		}
 	}
 	amounts := map[string]float64{}

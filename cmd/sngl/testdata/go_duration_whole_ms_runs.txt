@@ -1,0 +1,48 @@
+# A time.Duration Go measured has nanoseconds and a duration is a whole number
+# of milliseconds, so one a Go function answers, and one a Go struct holds, is
+# cut to the millisecond where it is read. Otherwise `half == 1ms` was false
+# for a value that prints `1ms`.
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- go.mod --
+module example.com/goin
+
+go 1.24
+-- lib/lib.go --
+package lib
+
+import "time"
+
+type Span struct{ Took time.Duration }
+
+func Half() time.Duration { return 1500 * time.Microsecond }
+
+func Try() (time.Duration, error) { return 2500 * time.Microsecond, nil }
+
+func Measure() Span { return Span{Took: 1500 * time.Microsecond} }
+-- app.sngl --
+import lib "go:example.com/goin/lib"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+component page ui.node {
+    var a time.duration = 0
+    var b time.duration = 0
+    var c time.duration = 0
+    effect(@mount {
+        a = lib.Half()
+        b = lib.Try()
+        c = lib.Measure().took
+    })
+    ui.text #eq(value="{a == 1ms} {b == 2ms} {c == 1ms}")
+}
+
+func testGo(t test.Test, c page) {
+    t.assert(c.eq.value == "true true true")
+}
+ui.app {
+    page
+}

@@ -566,7 +566,7 @@ EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
 
 EnumMember = IDENT [ Type ] [ "=" Expr ]
 
-UnitDecl = "unit" [ IDENT ] ( "{" [ ArgList ] "}" | "=" Type )
+UnitDecl = "unit" [ IDENT ] ( "{" [ UnitSuffix { ("," | ";") UnitSuffix } [ "," | ";" ] ] "}" | "=" Type )
 
 ```
 
@@ -658,30 +658,41 @@ enum Result[T any] {
 
 #### Unit types
 
-A unit type declares a set of suffixes. A suffix written bare is a **base**; a
-suffix written `name = literal` is **reduced**, defined as a multiple of an
-already-declared suffix:
+A unit type declares a set of suffixes. A suffix written `name = literal` is
+**reduced**, defined as a multiple of an already-declared suffix; any other is
+a **base**, which may name the type it counts in:
 
 ```
-unit duration { ms, s = 1000ms, m = 60s, h = 60m }
+unit duration { ms int, s = 1000ms, m = 60s, h = 60m }
 unit measurement { px, em, rem = 16em, vw, vh, pct }
 ```
 
+A base counts in `int` or `float`, and in `float` where it names neither.
+Between commas, bases sharing a type write it once, after the last, as a
+struct's fields do (`{ col, row int }`), and either every base of a list has a
+type or none does; one that differs goes on its own line or after a semicolon.
+A suffix reducing to an `int` base is a whole number of it.
+
 A value of a unit type is a magnitude per base. `duration` has one base, so a
-value is one number counted in `ms`; `measurement` has five, so
+value is one integer counted in `ms`; `measurement` has five, so
 `3px + 2em` is a single value holding 3 in `px` and 2 in `em`, and `2rem` is
 32 in `em`. Unit literals (`5ms`, `2s`) have the unit type the position
-expects (see [Unit literals](#unit-literals)).
+expects (see [Unit literals](#unit-literals)). A literal of an `int` base may
+be written with a decimal where it converts to a whole number of the base:
+`1.5s` is 1500 in `ms`, and `1.5ms` is an error.
 
 - **Arithmetic** is per base: `+` and `-` combine two values of one unit type
-  base by base, `*` and `/` by a number scale every base, and dividing two
+  base by base, `*`, `/` and `%` by a number scale every base, and dividing two
   values of a single-base unit yields a dimensionless `float`.
+- **Integer bases** divide as `int` does, truncating toward zero: `1s / 7` is
+  `142ms`. A unit with one is scaled by an integer only; `d * 1.5` is an error,
+  since nothing says which way to round it.
 - **Equality** compares every base.
 - **Ordering** (`<`, `<=`, `>`, `>=`) is defined only for a single-base unit;
   two values of a multi-base unit may each be the larger on a different base,
   so comparing them is an error.
-- **Members.** A multi-base unit has one `float` member per base — `m.px`,
-  `m.em` — reading that base's magnitude. A single-base unit has no members.
+- **Members.** A multi-base unit has one member per base — `m.px`,
+  `m.em` — reading that base's magnitude, in the type the base counts in. A single-base unit has no members.
 - **Conversion.** `int(x)` and `float(x)` read the magnitude of a single-base
   unit, counted in its base; on a multi-base unit they are an error, since
   there is no single number to produce. `string(x)` and interpolation print
@@ -3874,7 +3885,7 @@ EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
 
 EnumMember = IDENT [ Type ] [ "=" Expr ]
 
-UnitDecl = "unit" [ IDENT ] ( "{" [ ArgList ] "}" | "=" Type )
+UnitDecl = "unit" [ IDENT ] ( "{" [ UnitSuffix { ("," | ";") UnitSuffix } [ "," | ";" ] ] "}" | "=" Type )
 
 ```
 

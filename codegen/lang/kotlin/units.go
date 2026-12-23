@@ -26,13 +26,43 @@ func UnitKtType(u *ir.UnitDef) string {
 		return exportName(u.Name)
 	}
 	if u.Builtin == ir.BuiltinDuration {
-		return "Long" // milliseconds -- duration's own base
+		return "Long" // what java.time and delay() take
+	}
+	return baseKtType(u.Bases()[0])
+}
+
+// baseKtType is the Kotlin type b's magnitude is held in.
+func baseKtType(b *ir.UnitSuffix) string {
+	if b.Integer {
+		return "Int"
 	}
 	return "Double"
 }
 
-// EmitUnitDataClasses renders a `data class` per multi-base unit, one Double
-// field per base. Single-base units need none: they are a plain number.
+// zeroKt is the zero of a number of Kotlin type t.
+func zeroKt(t string) string {
+	switch t {
+	case "Long":
+		return "0L"
+	case "Int":
+		return "0"
+	}
+	return "0.0"
+}
+
+// magnitudeKt is mag as a literal of Kotlin type t.
+func magnitudeKt(t string, mag float64) string {
+	switch t {
+	case "Long":
+		return ir.FormatUnitMagnitude(mag) + "L"
+	case "Int":
+		return ir.FormatUnitMagnitude(mag)
+	}
+	return ktDouble(mag)
+}
+
+// EmitUnitDataClasses renders a `data class` per multi-base unit, one field
+// per base. Single-base units need none: they are a plain number.
 func EmitUnitDataClasses(units []*ir.UnitDef) string {
 	var b strings.Builder
 	for _, u := range units {
@@ -46,7 +76,7 @@ func EmitUnitDataClasses(units []*ir.UnitDef) string {
 			if i == len(bases)-1 {
 				comma = ""
 			}
-			fmt.Fprintf(&b, "    val %s: Double = 0.0%s\n", base.Name, comma)
+			fmt.Fprintf(&b, "    val %s: %s = %s%s\n", base.Name, baseKtType(base), zeroKt(baseKtType(base)), comma)
 		}
 		b.WriteString(")\n\n")
 	}
@@ -62,15 +92,12 @@ func UnitLiteralKt(pkg *ir.Package, n *ir.Literal) (string, bool) {
 	}
 	ud := ir.UnitDeclOf(pkg, n.Type)
 	if ud.IsSingleBase() {
-		if UnitKtType(ud) == "Long" {
-			return fmt.Sprintf("%sL", ir.FormatUnitMagnitude(mag)), true
-		}
-		return ktDouble(mag), true
+		return magnitudeKt(UnitKtType(ud), mag), true
 	}
 	// Only the base actually written is named; the data class defaults the
-	// rest to 0.0, so a literal stays one argument wide however many bases
+	// rest to zero, so a literal stays one argument wide however many bases
 	// the unit declares.
-	return fmt.Sprintf("%s(%s = %s)", exportName(ud.Name), base, ktDouble(mag)), true
+	return fmt.Sprintf("%s(%s = %s)", exportName(ud.Name), base, magnitudeKt(baseKtType(ud.SuffixByName(base)), mag)), true
 }
 
 // UnitToStringKt renders a unit-typed operand the way every target displays
@@ -91,19 +118,22 @@ func UnitToStringKt(pkg *ir.Package, n *ir.Conversion, operand string) (string, 
 	}
 	bases := ud.Bases()
 	if ud.IsSingleBase() {
-		// duration is a Long of milliseconds and every other single-base unit
-		// a Double; only the second needs the float spelling.
-		if UnitKtType(ud) == "Long" {
+		// Only a Double needs the float spelling.
+		if bases[0].Integer {
 			return fmt.Sprintf("((%s).toString() + %q)", operand, bases[0].Name), true
 		}
 		return fmt.Sprintf("(%s((%s)) + %q)", FloatStringFn, operand, bases[0].Name), true
 	}
 	terms := make([]string, 0, len(bases))
 	for _, b := range bases {
-		terms = append(terms, fmt.Sprintf("Pair(__u.%s, %q)", b.Name, b.Name))
+		text := FloatStringFn + "(__u." + b.Name + ")"
+		if b.Integer {
+			text = "__u." + b.Name + ".toString()"
+		}
+		terms = append(terms, fmt.Sprintf("if (__u.%s != %s) %s + %q else null", b.Name, zeroKt(baseKtType(b)), text, b.Name))
 	}
-	return fmt.Sprintf("((%s).let { __u -> listOf(%s).filter { it.first != 0.0 }.joinToString(%q) { %s(it.first) + it.second }.ifEmpty { %q } })",
-		operand, strings.Join(terms, ", "), ir.UnitTermSep, FloatStringFn, ir.FormatUnitZero(ud)), true
+	return fmt.Sprintf("((%s).let { __u -> listOfNotNull(%s).joinToString(%q).ifEmpty { %q } })",
+		operand, strings.Join(terms, ", "), ir.UnitTermSep, ir.FormatUnitZero(ud)), true
 }
 
 // multiBaseUnitBinaryKt distributes a binary op over the fields of a
@@ -130,13 +160,27 @@ func multiBaseUnitBinaryKt(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		lhs, rhs := left, right
 		if leftIsRec {
 			lhs = fmt.Sprintf("(%s).%s", left, b.Name)
+		} else {
+			lhs = scalarKt(b, baseKtType(b), n.Left, left)
 		}
 		if rightIsRec {
 			rhs = fmt.Sprintf("(%s).%s", right, b.Name)
+		} else {
+			rhs = scalarKt(b, baseKtType(b), n.Right, right)
 		}
 		parts = append(parts, fmt.Sprintf("%s = %s %s %s", b.Name, lhs, op, rhs))
 	}
 	return fmt.Sprintf("%s(%s)", exportName(ud.Name), strings.Join(parts, ", ")), true
+}
+
+// scalarKt is v, a number a base held in kt is scaled by. An int of another
+// width widens the product past the type of an int base, so it is converted.
+func scalarKt(b *ir.UnitSuffix, kt string, e ir.Expr, v string) string {
+	t := e.ExprType()
+	if _, lit := e.(*ir.Literal); lit || !b.Integer || t == nil || t.Kind != ir.TypeInt || t.Bits == 0 {
+		return v
+	}
+	return "(" + v + ").to" + kt + "()"
 }
 
 func isMultiBaseUnitKt(pkg *ir.Package, t *ir.Type) bool {

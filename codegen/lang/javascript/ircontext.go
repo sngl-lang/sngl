@@ -62,6 +62,14 @@ func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
 	if out, ok := enumEqualJS(jc.Ctx.Pkg, n, left, right); ok {
 		return out
 	}
+	if ud, scalar, unitLeft := scaledSingleBaseJS(jc.Ctx.Pkg, n); ud != nil {
+		if unitLeft {
+			right = scalarJS(scalar, right)
+		} else {
+			left = scalarJS(scalar, left)
+		}
+		return scaleBaseJS(ud.Bases()[0], n.Op, left, right)
+	}
 	if n.Op == ast.BinDiv && isIntIR(n.Left) && isIntIR(n.Right) {
 		// BigInt division truncates toward zero natively; Number division needs
 		// an explicit Math.trunc to match integer semantics.
