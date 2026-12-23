@@ -4,6 +4,10 @@ import dialog "sngl:dialog"
 import http "sngl:http"
 import ui "sngl:ui"
 
+struct maker {
+    make func(f func() string) list[func() string]
+}
+
 component page ui.node {
     func one() string {
         return "one"
@@ -21,6 +25,23 @@ component page ui.node {
     var loads map[string, func() string] = {a=load}
     var answers list[func() string] = [one, ask]
 
+    func none(f func() string) list[func() string] {
+        return []
+    }
+
+    func keep(f func() string) list[func() string] {
+        return [f]
+    }
+
+    var from = maker{make=keep}
+    var to = maker{make=none}
+    var made list[func() string] = []
+
+    ui.button(text="make", @click {
+        to = from
+        made = to.make(ask)
+    })
+    ui.text(value=made[0]())    // ERROR(check) "waits for an answer, which a view cannot"
     ui.text(value=answers[0]()) // ERROR(check) "waits for an answer, which a view cannot"
     ui.text(value=loads["a"]()) // ERROR(check) "load, one of the functions this may call, waits, which a view cannot"
     for var f = answers {

@@ -28,6 +28,13 @@ func collectConstraints(pkg *ir.Package) *pointsToWalker {
 
 // settled are the constraints, each class named by what it was last joined to.
 func (w *pointsToWalker) settled() []constraint {
+	for _, c := range (*w.out)[w.fielded:] {
+		if f := fieldOf(c.dst); f != nil {
+			c.dst, c.value = ir.PointsToKey{Kind: ir.SlotHeld, Held: heldField{f}}, nil
+			*w.out = append(*w.out, c)
+		}
+	}
+	w.fielded = len(*w.out)
 	settle := func(k *ir.PointsToKey) {
 		if k.Kind == ir.SlotHeld {
 			*k = w.held.slot(k.Held)
@@ -47,6 +54,8 @@ type pointsToWalker struct {
 	out  *[]constraint
 	fn   *ir.Func // enclosing function for SlotReturn keys
 	held *heldFuncs
+	// fielded counts the constraints settled has read for a heldField.
+	fielded int
 }
 
 func (w *pointsToWalker) walkPackage(pkg *ir.Package) {
@@ -436,6 +445,11 @@ func slotWaits(info *ir.PointsToInfo, k ir.PointsToKey) bool {
 func colorAsyncSlots(info *ir.PointsToInfo, held *heldFuncs) bool {
 	changed := held.color(info)
 	for key, fns := range info.Sites {
+		if t := slotType(key); t != nil && t.Sig != nil {
+			for _, fn := range fns {
+				changed = waitsAs(t.Sig, fn) || changed
+			}
+		}
 		if !slices.ContainsFunc(fns, func(f *ir.Func) bool { return f.IsAsync }) {
 			continue
 		}
@@ -455,6 +469,24 @@ func colorAsyncSlots(info *ir.PointsToInfo, held *heldFuncs) bool {
 			x.Type = waitedFor(x.Type)
 		}
 	}
+	return changed
+}
+
+// waitsAs colors what sig takes and returns as fn, held under it, does.
+func waitsAs(sig *ir.FuncSig, fn *ir.Func) bool {
+	changed := false
+	match := func(t **ir.Type, as *ir.Type) {
+		if carriesFuncs(*t) && !ir.HoldsWaited(*t) && !ir.WaitedFor(*t) && (ir.HoldsWaited(as) || ir.WaitedFor(as)) {
+			*t, changed = holdingWaited(*t), true
+		}
+	}
+	params := takenParams(fn, len(sig.Params))
+	for i, p := range sig.Params {
+		if i < len(params) {
+			match(&p.Type, params[i].Type)
+		}
+	}
+	match(&sig.Return, fn.Return)
 	return changed
 }
 

@@ -48,6 +48,9 @@ type heldExpr struct {
 type (
 	heldEvent  string
 	heldReturn struct{ fn *ir.Func }
+	// heldField is what a func-typed field was given in any value of its
+	// struct: a copy of the whole value leaves points-to nothing to follow.
+	heldField struct{ f *ir.StructField }
 )
 
 func eventClass(comp *ir.Component, name string) any {
@@ -109,6 +112,9 @@ func (w *pointsToWalker) flowsHeld(pkg *ir.Package) {
 		for _, f := range sd.Fields {
 			h.declares(f, &f.Type)
 			w.gives(f, f.Type, f.Default)
+			if isFuncType(f.Type) && f.Default != nil {
+				w.bindRHS(ir.PointsToKey{Kind: ir.SlotHeld, Held: heldField{f}}, f.Default)
+			}
 		}
 	}
 	for _, ed := range pkg.Enums {
@@ -293,7 +299,7 @@ func (w *pointsToWalker) callHeld(c *ir.Call) {
 		if c.Callee != nil && (carriesFuncs(c.Type) || slices.ContainsFunc(c.Args, func(a ir.CallArg) bool { return carriesFuncs(a.Value.ExprType()) })) {
 			h.applied = append(h.applied, c)
 		}
-	case !fn.Frozen:
+	case !fn.Frozen && fn.Intrinsic == "":
 		for i, a := range c.Args {
 			p := c.ParamFor(nil, i)
 			if p == nil {
@@ -484,6 +490,10 @@ func (w *pointsToWalker) memberClass(x *ir.Select) any {
 		} else if f != nil && holdsFuncs(f.Type) {
 			return f
 		}
+	case *ir.EnumDef:
+		if m := d.Member(x.Field); m != nil && carriesFuncs(m.Payload) {
+			return m
+		}
 	case *ir.Component:
 		for _, v := range d.Vars {
 			if v.Name == x.Field && !isFuncType(v.Type) {
@@ -558,10 +568,24 @@ func (h *heldFuncs) reached(info *ir.PointsToInfo, callee ir.Expr) []*ir.Func {
 	if l, ok := callee.(*ir.Lambda); ok {
 		return []*ir.Func{l.Func}
 	}
-	if k, ok := ir.CalleeSlotKey(callee); ok && len(info.Candidates(k)) > 0 {
-		return info.Candidates(k)
+	fns := slices.Clone(h.calls(info, callee))
+	if k, ok := ir.CalleeSlotKey(callee); ok {
+		fns = append(fns, info.Candidates(k)...)
+		if f := fieldOf(k); f != nil {
+			fns = append(fns, info.Candidates(h.slot(heldField{f}))...)
+		}
 	}
-	return h.calls(info, callee)
+	return fns
+}
+
+func fieldOf(k ir.PointsToKey) *ir.StructField {
+	if k.Kind != ir.SlotField || k.Type == nil {
+		return nil
+	}
+	if d, ok := k.Type.Decl.Raw.(*ir.StructDef); ok {
+		return fieldNamed(d, k.Field)
+	}
+	return nil
 }
 
 func payloadRead(c *ir.Call) *ir.EnumMember {
