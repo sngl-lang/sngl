@@ -206,66 +206,6 @@ func (m *Model) __effects0_settle() {
 	}
 }
 
-func (m Model) Opened() int {
-	return m.opened
-}
-
-func (m Model) SetOpened(v int) Model {
-	m.opened = v
-	return m
-}
-
-type setOpenedMsg struct{ value int }
-
-func SetOpenedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setOpenedMsg{value: v} }
-}
-
-func (m Model) Log() string {
-	return m.log
-}
-
-func (m Model) SetLog(v string) Model {
-	m.log = v
-	return m
-}
-
-type setLogMsg struct{ value string }
-
-func SetLogCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setLogMsg{value: v} }
-}
-
-func (m Model) Shown() bool {
-	return m.shown
-}
-
-func (m Model) SetShown(v bool) Model {
-	m.shown = v
-	return m
-}
-
-type setShownMsg struct{ value bool }
-
-func SetShownCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setShownMsg{value: v} }
-}
-
-func (m Model) Fd__inst0() int {
-	return m.fd__inst0
-}
-
-func (m Model) SetFd__inst0(v int) Model {
-	m.fd__inst0 = v
-	return m
-}
-
-type setFd__inst0Msg struct{ value int }
-
-func SetFd__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setFd__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -275,14 +215,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setOpenedMsg:
-		m = m.SetOpened(msg.value)
-	case setLogMsg:
-		m = m.SetLog(msg.value)
-	case setShownMsg:
-		m = m.SetShown(msg.value)
-	case setFd__inst0Msg:
-		m = m.SetFd__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -424,13 +356,13 @@ class Test {
     override fun toString() = "Test()"
 }
 
-lateinit var state: MainScreenState
+internal lateinit var state: MainScreenState
 
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     init { state = this }
     var opened by mutableStateOf(__snglPre(__pre, "opened") { 0 })
     var log by mutableStateOf(__snglPre(__pre, "log") { "" })
@@ -446,7 +378,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -464,7 +396,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = !state.shown
@@ -849,8 +781,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:90b7909c271d742e50cc5364e14c526b
+pass sha256:0a0dd5949177aafe43a98ef8d2a55201
 -- run/kotlin/android --
-pass sha256:5e7a602931876993f32bc20aa18bc988
+pass sha256:376f3dd84252b8983996d7afd96d091c
 -- run/none/html --
 pass sha256:c1e023224ffd3e216688ee36e4a26165

@@ -120,7 +120,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import us.x.host.ui.theme.appBarStyle
 
-class MainScreenState {
+internal class MainScreenState {
     var left__inst0 by mutableStateOf(false)
     var tapped__inst0 by mutableStateOf(false)
     var visible__inst0 by mutableStateOf(true)
@@ -141,7 +141,7 @@ class MainScreenState {
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -208,7 +208,7 @@ inline fun <reified T> _snglHost(context: Context): T {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val __host = LocalContext.current
     LaunchedEffect(Unit) {
         if (!(state.visible__inst0)) {
@@ -245,4 +245,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:671bf015f12d99889aa828da61798962
+pass sha256:9b6b52d7bb30be0891db54ce4ad6eded

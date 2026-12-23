@@ -58,7 +58,7 @@ from early iterations remains.
   and every other generated function on gtk4, win32, bubbletea and fyne.
 - [ ] Unexport the struct and enum types (`BoxLook`). `todo` is `package ui` and its host
   uses `ui.Todo` with JSON, so this needs `#[go.export]` on a type first.
-- [ ] Make android's `MainScreenState` members `private`/`internal`: it exposes
+- [X] Make android's `MainScreenState` `internal`, and with it its members: it exposed
   `edited__inst0`, `value__inst3`, `commit__inst0`,
   `__after_sngl_platform_android_commit__inst0`.
 - [X] `#[go.export("Name")]` names an export: a func takes the name, a var gets a getter

@@ -1013,15 +1013,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		// each new one replaces. Its reads spell `state.x` as MainScreen's do.
 		shared := len(info.shared) > 0
 		if shared {
-			body.WriteString("lateinit var state: MainScreenState\n\n")
+			body.WriteString("internal lateinit var state: MainScreenState\n\n")
 		}
 		// A test's is made where the test mounts it, from what the test set up
 		// ahead of that: each property it set starts from what it set.
 		if testMode {
 			body.WriteString("@Suppress(\"UNCHECKED_CAST\")\nprivate fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =\n    if (key in pre) pre[key] as T else init()\n\n")
-			body.WriteString("class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
+			body.WriteString("internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
 		} else {
-			body.WriteString("class MainScreenState {\n")
+			body.WriteString("internal class MainScreenState {\n")
 		}
 		if shared {
 			body.WriteString("    init { state = this }\n")
@@ -1258,12 +1258,12 @@ func emitScreenComposable(body *strings.Builder, v activityView, sc screenCompos
 	fmt.Fprintf(body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
 	fmt.Fprintf(body, "@%s\n", kc.Name(ktComposable))
 	if sc.testMode {
-		fmt.Fprintf(body, "fun %s(state: MainScreenState = %s { MainScreenState() }) {\n", v.Screen, kc.Name(ktRemember))
+		fmt.Fprintf(body, "internal fun %s(state: MainScreenState = %s { MainScreenState() }) {\n", v.Screen, kc.Name(ktRemember))
 	} else {
 		// Started where it was not -- a host's own Application that does not
 		// start it -- by the first screen drawn, which is a no-op past the
 		// first.
-		fmt.Fprintf(body, "fun %s(state: MainScreenState = SnglProcess.started(%s.current)) {\n", v.Screen, kc.Name(ktLocalContext))
+		fmt.Fprintf(body, "internal fun %s(state: MainScreenState = SnglProcess.started(%s.current)) {\n", v.Screen, kc.Name(ktLocalContext))
 	}
 
 	if sc.info.NeedsToast {

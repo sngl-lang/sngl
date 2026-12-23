@@ -103,7 +103,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 
-class MainScreenState {
+internal class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var visible__inst1 by mutableStateOf(true)
     var left__inst0 by mutableStateOf(0)
@@ -120,7 +120,7 @@ class MainScreenState {
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -211,7 +211,7 @@ inline fun <reified T> _snglHost(context: Context): T {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val __host = LocalContext.current
     LaunchedEffect(Unit) {
         if (!(state.visible__inst0)) {
@@ -251,7 +251,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlayerScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun PlayerScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val __host = LocalContext.current
     LaunchedEffect(Unit) {
         if (!(state.visible__inst1)) {
@@ -292,4 +292,4 @@ fun PlayerScreen(state: MainScreenState = SnglProcess.started(LocalContext.curre
 fun resumed__inst0() {
 }
 -- run/kotlin/android --
-pass sha256:331736edcf166d1a357f8e1a79c662cd
+pass sha256:40eb18581de497fc68bbbbb9ac222ea2

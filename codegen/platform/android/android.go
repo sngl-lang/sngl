@@ -460,7 +460,7 @@ private val __snglCurrentModel = mutableStateOf<MainScreenState?>(null)
 // with a model a test has just installed.
 var onTestModelSet: () -> Unit = {}
 
-fun setCurrentTestModel(m: MainScreenState) {
+internal fun setCurrentTestModel(m: MainScreenState) {
     __snglCurrentModel.value = m
     onTestModelSet()
 }
@@ -473,7 +473,7 @@ fun clearCurrentTestModel() {
     __snglCurrentModel.value = null
     onTestModelSet()
 }
-fun currentTestModel(): MainScreenState =
+internal fun currentTestModel(): MainScreenState =
     __snglCurrentModel.value ?: error("currentTestModel: no model set yet")
 
 @Composable
@@ -482,7 +482,7 @@ fun CurrentTestScreen() {
 }
 
 // Made where a test mounts it, from what the test set up ahead of that.
-fun newTestComponent(pre: Map<String, Any?> = emptyMap()): MainScreenState = MainScreenState(pre)
+internal fun newTestComponent(pre: Map<String, Any?> = emptyMap()): MainScreenState = MainScreenState(pre)
 `)
 	if err := writeAndroidSourceFile(sink, prefix+"TestModelAccessor.kt", req.Lang, ktOpts, accessor); err != nil {
 		return err
