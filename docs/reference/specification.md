@@ -1913,6 +1913,8 @@ call. The builtin types do:
 | an enum carrying no payload | its member's name                                                                                      | none                                                                                                                           |
 | a unit                      | its magnitude per base                                                                                 | none                                                                                                                           |
 
+How a `float` is written is the target's own, `1e+06` on one and `1000000` on
+another, and on any one target it is the same for a constant as for a var.
 A `float32` is written in the fewest digits that read back as the same
 `float32`: `{float32(0.1)}` is `0.1` on every target.
 

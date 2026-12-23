@@ -385,11 +385,13 @@ func (u unitValue) magnitude() float64 {
 // target holds the record and nothing else, so preferring the spelling here
 // is a memory only the interpreter has -- and this is the one renderer every
 // target has to match.
-func (u unitValue) String() string {
+func (u unitValue) String() string { return u.text("") }
+
+func (u unitValue) text(language string) string {
 	var parts []string
 	u.eachBase(nil, func(b string) {
 		if amt := u.amountIn(b); amt != 0 {
-			parts = append(parts, ir.FormatUnitTerm(amt, b))
+			parts = append(parts, opeval.UnitText(amt, b, language))
 		}
 	})
 	if len(parts) == 0 {
@@ -464,6 +466,7 @@ type Env struct {
 	// maxLoopIterations. A test sets it to something small, since asserting
 	// the bound by reaching the real one would run ten million iterations.
 	maxIterations int
+	language      string
 	Log           []string
 	// Locale is the active BCP-47 locale for i18n calls (default "en").
 	Locale string
@@ -715,6 +718,7 @@ func (env *Env) scopeCopy() *Env {
 		depth:         env.depth,
 		RenderDepth:   env.RenderDepth,
 		maxIterations: env.maxIterations,
+		language:      env.language,
 		Locale:        env.Locale,
 		Clock:         env.Clock,
 		ContextVals:   env.ContextVals, // shared reference — overrides visible in child envs
@@ -1732,7 +1736,10 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 		}
 		return toFloat(v), nil
 	case ir.TypeString:
-		return opeval.Text(v, e.Operand.ExprType()), nil
+		if u, ok := v.(unitValue); ok {
+			return u.text(env.language), nil
+		}
+		return opeval.Text(v, e.Operand.ExprType(), env.language), nil
 	case ir.TypeBool:
 		if b, ok := v.(bool); ok {
 			return b, nil
