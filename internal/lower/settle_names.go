@@ -324,18 +324,9 @@ func spelledNames(pkg *ir.Package) *spelled {
 		out.taken[ud.Name] = true
 	}
 	for _, comp := range pkg.Components {
-		out.taken[comp.Name] = true
+		maps.Copy(out.taken, memberNames(comp))
 		vars(comp.Vars)
 		funcs(comp.Funcs)
-		for _, p := range comp.Props {
-			out.taken[p.Name] = true
-		}
-		for _, ev := range comp.Events {
-			out.taken[ev.Name] = true
-		}
-		for _, s := range comp.Slots {
-			out.taken[s.Name] = true
-		}
 	}
 
 	var names map[string]bool
@@ -412,6 +403,27 @@ func spelledNames(pkg *ir.Package) *spelled {
 		bound(f)
 		_ = ir.Walk(f, visit)
 		out.funcs = append(out.funcs, funcSpelled{names: names, uses: uses})
+	}
+	return out
+}
+
+// memberNames is comp's name and those of what it declares.
+func memberNames(comp *ir.Component) map[string]bool {
+	out := map[string]bool{comp.Name: true}
+	for _, v := range comp.Vars {
+		out[v.Name] = true
+	}
+	for _, f := range comp.Funcs {
+		out[f.Name] = true
+	}
+	for _, p := range comp.Props {
+		out[p.Name] = true
+	}
+	for _, ev := range comp.Events {
+		out[ev.Name] = true
+	}
+	for _, s := range comp.Slots {
+		out[s.Name] = true
 	}
 	return out
 }

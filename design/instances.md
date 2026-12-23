@@ -128,6 +128,13 @@ the spelling: a program may well have a `#text1` of its own, which the count
 steps over. `testdata/node_names_settle.txtar`. The in-package platform tests
 do not run `SettleNames` and still show `__nN`.
 
+A body lifted into a component of its own is named when it is lifted
+(`internal/lower/lift_names.go`): the component after the one it was written in
+and the node it renders (`detailPageTabs`), a prop after the variable it holds,
+an event after the node and what it hears (`signClick`). A prop shares its scope
+with what the body already binds, so a capture of an outer `seats` in a body
+whose own loop binds `seats` is `seats2`. `testdata/lifted_names.txtar`.
+
 **Which target shows it turns on something unrelated**, and that is worth
 knowing before reading `viewReadVars`. It exempts a var only a *handler* touches
 from making a component impure — such a var needs neither an updater nor a

@@ -11,7 +11,7 @@ handler written on the canvas crosses as an event, so `grow += 1.0` still
 writes the page's state.
 
 deny out/go/fyne/model.go `func \(m \*Model\) _canvasDraw` -- the drawing belongs to the copy's record
-deny out/go/gtk4/main.go `func \(m \*Model\) _canvasDraw` -- as above: the paint closure is connected in the copy's `__canvas0__new`
+deny out/go/gtk4/main.go `func \(m \*Model\) _canvasDraw` -- as above: the paint closure is connected when the copy is made
 
 targets fyne gtk4 html
 
@@ -96,17 +96,17 @@ type Model struct {
 	grow           float64
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
-	__inst0_live   map[string]*__canvas0Instance
+	__inst0_live   map[string]*MainCanvasInstance
 	__rendering0   bool
 	__renderAgain0 bool
 	__slot1        []fyne.CanvasObject
 	__slot1_at     fyne.CanvasObject
-	__inst1_live   map[string]*__canvas1Instance
+	__inst1_live   map[string]*MainCanvas2Instance
 	__rendering1   bool
 	__renderAgain1 bool
 
-	__n2 *fyne.Container
-	add  *fynelayout.Button
+	vbox1 *fyne.Container
+	add   *fynelayout.Button
 }
 
 // New creates a Model with default values.
@@ -130,7 +130,7 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__slot0_at = nil
 	}
 	if !preset["__inst0_live"] {
-		m.__inst0_live = map[string]*__canvas0Instance{}
+		m.__inst0_live = map[string]*MainCanvasInstance{}
 	}
 	if !preset["__rendering0"] {
 		m.__rendering0 = false
@@ -145,7 +145,7 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__slot1_at = nil
 	}
 	if !preset["__inst1_live"] {
-		m.__inst1_live = map[string]*__canvas1Instance{}
+		m.__inst1_live = map[string]*MainCanvas2Instance{}
 	}
 	if !preset["__rendering1"] {
 		m.__rendering1 = false
@@ -170,7 +170,7 @@ func __identified0(__xs []float64) []__anon_id_elem_4ccb28 {
 	return __out
 }
 
-func ApplyStyle(ctx *snglcanvas.Context, style Style) {
+func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetFill(style.Fill.R, style.Fill.G, style.Fill.B, style.Fill.A)
 	ctx.SetStroke(style.Stroke.R, style.Stroke.G, style.Stroke.B, style.Stroke.A)
 	ctx.SetStrokeWidth(style.StrokeWidth)
@@ -195,10 +195,10 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				}
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
-				__inst0_next := map[string]*__canvas0Instance{}
+				__inst0_next := map[string]*MainCanvasInstance{}
 				__inst0_seen := map[string]int{}
 				for _, r := range __identified0(m.rs) {
-					var __n0 *__canvas0Instance
+					var node1 *MainCanvasInstance
 					__key1 := fmt.Sprint(r.Id)
 					var __key1_n int = __inst0_seen[__key1]
 					__inst0_seen[__key1] = __key1_n + 1
@@ -206,28 +206,28 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 					}
 					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-						__n0 = m.__inst0_live[__key1]
-						__n0.Set__on0(func() {
+						node1 = m.__inst0_live[__key1]
+						node1.SetCanvasClick(func() {
 							m.grow += 1.0
 							for _, __inst0_live_uv := range m.__inst0_live {
-								__inst0_live_uv.Set__p1(m.grow)
+								__inst0_live_uv.SetGrow(m.grow)
 							}
 						})
-						__n0.Set__p0(r)
-						__n0.Set__p1(m.grow)
+						node1.SetR(r)
+						node1.SetGrow(m.grow)
 					} else {
-						__n0__made := new__canvas0Instance(m, r, m.grow, func() {
+						node1__made := newMainCanvasInstance(m, r, m.grow, func() {
 							m.grow += 1.0
 							for _, __inst0_live_uv := range m.__inst0_live {
-								__inst0_live_uv.Set__p1(m.grow)
+								__inst0_live_uv.SetGrow(m.grow)
 							}
 						})
-						__n0 = __n0__made
+						node1 = node1__made
 					}
-					__inst0_next[__key1] = __n0
-					__n0__el := __n0.Root
-					fynelayout.InsertBefore(__parent, m.__slot0_at, __n0__el)
-					m.__slot0 = append(m.__slot0, __n0__el)
+					__inst0_next[__key1] = node1
+					node1__el := node1.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, node1__el)
+					m.__slot0 = append(m.__slot0, node1__el)
 				}
 				for __inst0_live_k, __inst0_live_v := range m.__inst0_live {
 					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
@@ -257,10 +257,10 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 				}
 				m.__slot1 = nil
 				m.__slot1_at = fynelayout.SlotAnchor(__parent, m.__slot1_at)
-				__inst1_next := map[string]*__canvas1Instance{}
+				__inst1_next := map[string]*MainCanvas2Instance{}
 				__inst1_seen := map[string]int{}
 				for _, r := range []__anon_id_elem_4ccb28{{Id: "3", Elem: 3.0}, {Id: "5", Elem: 5.0}} {
-					var __n1 *__canvas1Instance
+					var node2 *MainCanvas2Instance
 					__key2 := fmt.Sprint(r.Id)
 					var __key2_n int = __inst1_seen[__key2]
 					__inst1_seen[__key2] = __key2_n + 1
@@ -268,16 +268,16 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-						__n1 = m.__inst1_live[__key2]
-						__n1.Set__p0(r)
+						node2 = m.__inst1_live[__key2]
+						node2.SetR(r)
 					} else {
-						__n1__made := new__canvas1Instance(m, r)
-						__n1 = __n1__made
+						node2__made := newMainCanvas2Instance(m, r)
+						node2 = node2__made
 					}
-					__inst1_next[__key2] = __n1
-					__n1__el := __n1.Root
-					fynelayout.InsertBefore(__parent, m.__slot1_at, __n1__el)
-					m.__slot1 = append(m.__slot1, __n1__el)
+					__inst1_next[__key2] = node2
+					node2__el := node2.Root
+					fynelayout.InsertBefore(__parent, m.__slot1_at, node2__el)
+					m.__slot1 = append(m.__slot1, node2__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
@@ -294,19 +294,19 @@ func (m *Model) __snglTeardown() {
 	for _, __inst1_live_dv := range m.__inst1_live {
 		__inst1_live_dv.Destroy()
 	}
-	m.__inst1_live = map[string]*__canvas1Instance{}
+	m.__inst1_live = map[string]*MainCanvas2Instance{}
 	for _, __inst0_live_dv := range m.__inst0_live {
 		__inst0_live_dv.Destroy()
 	}
-	m.__inst0_live = map[string]*__canvas0Instance{}
+	m.__inst0_live = map[string]*MainCanvasInstance{}
 }
 
 func (m *Model) add_click_handler() {
 	m.rs = append(m.rs, 12.0)
-	m.__renderSlot0(m.__n2)
+	m.__renderSlot0(m.vbox1)
 	m.grow += 1.0
 	for _, __inst0_live_uv := range m.__inst0_live {
-		__inst0_live_uv.Set__p1(m.grow)
+		__inst0_live_uv.SetGrow(m.grow)
 	}
 }
 
@@ -317,144 +317,128 @@ func (m *Model) addClick() {
 	}
 }
 
-func (m *Model) Rs() []float64 {
-	return m.rs
-}
-
-func (m *Model) SetRs(v []float64) {
-	m.rs = v
-}
-
-func (m *Model) Grow() float64 {
-	return m.grow
-}
-
-func (m *Model) SetGrow(v float64) {
-	m.grow = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n2 = fynelayout.NewVBox()
-	m.__renderSlot0(m.__n2)
-	m.__renderSlot1(m.__n2)
+	m.vbox1 = fynelayout.NewVBox()
+	m.__renderSlot0(m.vbox1)
+	m.__renderSlot1(m.vbox1)
 	m.add = fynelayout.NewButton("", nil)
 	m.add.SetText("add")
 	m.add.OnTapped = m.add_click_handler
-	m.__n2.Add(m.add)
-	content := fyne.CanvasObject(m.__n2)
+	m.vbox1.Add(m.add)
+	content := fyne.CanvasObject(m.vbox1)
 	return content
 }
 
-// __canvas0Instance is one live instance of the __canvas0 component.
-type __canvas0Instance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	__prop___p0  __anon_id_elem_4ccb28
-	__prop___p1  float64
-	__prop___on0 func()
-	__n3         *canvas.Image
-	__n3Ctx      *snglcanvas.Context
-	__n3Tap      *fynelayout.Tap
+// MainCanvasInstance is one live instance of the mainCanvas component.
+type MainCanvasInstance struct {
+	Root               fyne.CanvasObject
+	__model            *Model
+	__prop_r           __anon_id_elem_4ccb28
+	__prop_grow        float64
+	__prop_canvasClick func()
+	canvas1            *canvas.Image
+	canvas1Ctx         *snglcanvas.Context
+	canvas1Tap         *fynelayout.Tap
 }
 
-func new__canvas0Instance(__model *Model, __a___p0 __anon_id_elem_4ccb28, __a___p1 float64, __a___on0 func()) *__canvas0Instance {
-	c := &__canvas0Instance{}
+func newMainCanvasInstance(__model *Model, __a_r __anon_id_elem_4ccb28, __a_grow float64, __a_canvasClick func()) *MainCanvasInstance {
+	c := &MainCanvasInstance{}
 	c.__model = __model
-	c.__prop___p0 = __a___p0
-	c.__prop___p1 = __a___p1
-	c.__prop___on0 = __a___on0
-	c.__n3Ctx = snglcanvas.New(40, 40)
-	c._canvasDraw0(c.__n3Ctx)
-	c.__n3 = canvas.NewImageFromImage(c.__n3Ctx.Result())
-	c.__n3.FillMode = canvas.ImageFillOriginal
-	c.__n3.SetMinSize(fyne.NewSize(40, 40))
-	c.__n3Tap = fynelayout.NewTap(c.__n3)
-	c.__n3Tap.OnTapped = func() {
+	c.__prop_r = __a_r
+	c.__prop_grow = __a_grow
+	c.__prop_canvasClick = __a_canvasClick
+	c.canvas1Ctx = snglcanvas.New(40, 40)
+	c._canvasDraw0(c.canvas1Ctx)
+	c.canvas1 = canvas.NewImageFromImage(c.canvas1Ctx.Result())
+	c.canvas1.FillMode = canvas.ImageFillOriginal
+	c.canvas1.SetMinSize(fyne.NewSize(40, 40))
+	c.canvas1Tap = fynelayout.NewTap(c.canvas1)
+	c.canvas1Tap.OnTapped = func() {
 		func() {
-			c.__prop___on0()
+			c.__prop_canvasClick()
 		}()
 	}
-	c.Root = c.__n3Tap
+	c.Root = c.canvas1Tap
 	return c
 }
 
-func (c *__canvas0Instance) Set__p0(__v __anon_id_elem_4ccb28) {
-	if c.__prop___p0 == __v {
+func (c *MainCanvasInstance) SetR(__v __anon_id_elem_4ccb28) {
+	if c.__prop_r == __v {
 		return
 	}
-	c.__prop___p0 = __v
-	c.__n3Ctx = snglcanvas.New(40, 40)
-	c._canvasDraw0(c.__n3Ctx)
-	c.__n3.Image = c.__n3Ctx.Result()
-	c.__n3.Refresh()
+	c.__prop_r = __v
+	c.canvas1Ctx = snglcanvas.New(40, 40)
+	c._canvasDraw0(c.canvas1Ctx)
+	c.canvas1.Image = c.canvas1Ctx.Result()
+	c.canvas1.Refresh()
 }
 
-func (c *__canvas0Instance) Set__p1(__v float64) {
-	if c.__prop___p1 == __v {
+func (c *MainCanvasInstance) SetGrow(__v float64) {
+	if c.__prop_grow == __v {
 		return
 	}
-	c.__prop___p1 = __v
-	c.__n3Ctx = snglcanvas.New(40, 40)
-	c._canvasDraw0(c.__n3Ctx)
-	c.__n3.Image = c.__n3Ctx.Result()
-	c.__n3.Refresh()
+	c.__prop_grow = __v
+	c.canvas1Ctx = snglcanvas.New(40, 40)
+	c._canvasDraw0(c.canvas1Ctx)
+	c.canvas1.Image = c.canvas1Ctx.Result()
+	c.canvas1.Refresh()
 }
 
-func (c *__canvas0Instance) Set__on0(__v func()) {
-	c.__prop___on0 = __v
+func (c *MainCanvasInstance) SetCanvasClick(__v func()) {
+	c.__prop_canvasClick = __v
 }
 
-func (c *__canvas0Instance) _canvasDraw0(ctx *snglcanvas.Context) {
+func (c *MainCanvasInstance) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
-	ctx.Circle(20.0, 20.0, c.__prop___p0.Elem+c.__prop___p1)
+	applyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ctx.Circle(20.0, 20.0, c.__prop_r.Elem+c.__prop_grow)
 	ctx.Restore()
 }
 
-func (c *__canvas0Instance) Destroy() {}
+func (c *MainCanvasInstance) Destroy() {}
 
-// __canvas1Instance is one live instance of the __canvas1 component.
-type __canvas1Instance struct {
-	Root        fyne.CanvasObject
-	__model     *Model
-	__prop___p0 __anon_id_elem_4ccb28
-	__n4        *canvas.Image
-	__n4Ctx     *snglcanvas.Context
+// MainCanvas2Instance is one live instance of the mainCanvas2 component.
+type MainCanvas2Instance struct {
+	Root       fyne.CanvasObject
+	__model    *Model
+	__prop_r   __anon_id_elem_4ccb28
+	canvas2    *canvas.Image
+	canvas2Ctx *snglcanvas.Context
 }
 
-func new__canvas1Instance(__model *Model, __a___p0 __anon_id_elem_4ccb28) *__canvas1Instance {
-	c := &__canvas1Instance{}
+func newMainCanvas2Instance(__model *Model, __a_r __anon_id_elem_4ccb28) *MainCanvas2Instance {
+	c := &MainCanvas2Instance{}
 	c.__model = __model
-	c.__prop___p0 = __a___p0
-	c.__n4Ctx = snglcanvas.New(40, 40)
-	c._canvasDraw1(c.__n4Ctx)
-	c.__n4 = canvas.NewImageFromImage(c.__n4Ctx.Result())
-	c.__n4.FillMode = canvas.ImageFillOriginal
-	c.__n4.SetMinSize(fyne.NewSize(40, 40))
-	c.Root = c.__n4
+	c.__prop_r = __a_r
+	c.canvas2Ctx = snglcanvas.New(40, 40)
+	c._canvasDraw1(c.canvas2Ctx)
+	c.canvas2 = canvas.NewImageFromImage(c.canvas2Ctx.Result())
+	c.canvas2.FillMode = canvas.ImageFillOriginal
+	c.canvas2.SetMinSize(fyne.NewSize(40, 40))
+	c.Root = c.canvas2
 	return c
 }
 
-func (c *__canvas1Instance) Set__p0(__v __anon_id_elem_4ccb28) {
-	if c.__prop___p0 == __v {
+func (c *MainCanvas2Instance) SetR(__v __anon_id_elem_4ccb28) {
+	if c.__prop_r == __v {
 		return
 	}
-	c.__prop___p0 = __v
-	c.__n4Ctx = snglcanvas.New(40, 40)
-	c._canvasDraw1(c.__n4Ctx)
-	c.__n4.Image = c.__n4Ctx.Result()
-	c.__n4.Refresh()
+	c.__prop_r = __v
+	c.canvas2Ctx = snglcanvas.New(40, 40)
+	c._canvasDraw1(c.canvas2Ctx)
+	c.canvas2.Image = c.canvas2Ctx.Result()
+	c.canvas2.Refresh()
 }
 
-func (c *__canvas1Instance) _canvasDraw1(ctx *snglcanvas.Context) {
+func (c *MainCanvas2Instance) _canvasDraw1(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
-	ctx.Circle(20.0, 20.0, c.__prop___p0.Elem)
+	applyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ctx.Circle(20.0, 20.0, c.__prop_r.Elem)
 	ctx.Restore()
 }
 
-func (c *__canvas1Instance) Destroy() {}
+func (c *MainCanvas2Instance) Destroy() {}
 
 func main() {
 	a := app.New()
@@ -543,18 +527,18 @@ type _classMeasure__result struct {
 	Out7 int
 }
 
-type __canvas0__inst struct {
-	__prop___p0  __anon_id_elem_4ccb28
-	__prop___p1  float64
-	__prop___on0 func()
-	__drawing0   cgo.Widget
-	__root       cgo.Widget
+type MainCanvas__inst struct {
+	__prop_r           __anon_id_elem_4ccb28
+	__prop_grow        float64
+	__prop_canvasClick func()
+	__drawing0         cgo.Widget
+	__root             cgo.Widget
 }
 
-type __canvas1__inst struct {
-	__prop___p0 __anon_id_elem_4ccb28
-	__drawing1  cgo.Widget
-	__root      cgo.Widget
+type MainCanvas2__inst struct {
+	__prop_r   __anon_id_elem_4ccb28
+	__drawing1 cgo.Widget
+	__root     cgo.Widget
 }
 
 type _NamedKey struct {
@@ -742,15 +726,15 @@ type snglState struct {
 	grow           float64
 	__slot0        []cgo.Widget
 	__anchor0      cgo.Widget
-	__inst1_live   map[string]*__canvas0__inst
+	__inst1_live   map[string]*MainCanvas__inst
 	__rendering0   bool
 	__renderAgain0 bool
 	__slot1        []cgo.Widget
 	__anchor1      cgo.Widget
-	__inst3_live   map[string]*__canvas1__inst
+	__inst3_live   map[string]*MainCanvas2__inst
 	__rendering1   bool
 	__renderAgain1 bool
-	__n2           cgo.Widget
+	vbox1          cgo.Widget
 	add            cgo.Widget
 }
 
@@ -1009,9 +993,9 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GtkWindowPresent(win)
 }
 
-func Paint(ctx cgo.CairoContext, style Style) {
+func paintFunc(ctx cgo.CairoContext, style Style) {
 	if style.Fill.A > 0 {
-		Source(ctx, style.Fill)
+		sourceFunc(ctx, style.Fill)
 		if style.Stroke.A > 0 {
 			cgo.CairoFillPreserve(ctx)
 		} else {
@@ -1020,9 +1004,9 @@ func Paint(ctx cgo.CairoContext, style Style) {
 	}
 	if style.Stroke.A > 0 {
 		cgo.CairoSetLineWidth(ctx, style.StrokeWidth)
-		CairoContextSetLineCap(ctx, int(slices.Index([]string{"butt", "round", "square"}, style.LineCap)))
-		CairoContextSetLineJoin(ctx, int(slices.Index([]string{"miter", "round", "bevel"}, style.LineJoin)))
-		Source(ctx, style.Stroke)
+		cairoContextSetLineCap(ctx, int(slices.Index([]string{"butt", "round", "square"}, style.LineCap)))
+		cairoContextSetLineJoin(ctx, int(slices.Index([]string{"miter", "round", "bevel"}, style.LineJoin)))
+		sourceFunc(ctx, style.Stroke)
 		cgo.CairoStroke(ctx)
 	}
 }
@@ -1364,15 +1348,15 @@ func _iconRefresh(box cgo.Widget) {
 	}
 }
 
-func Source(ctx cgo.CairoContext, c color.NRGBA) {
+func sourceFunc(ctx cgo.CairoContext, c color.NRGBA) {
 	cgo.CairoSetSourceRgba(ctx, float64(c.R)/255.0, float64(c.G)/255.0, float64(c.B)/255.0, float64(c.A)/255.0)
 }
 
-func CairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
+func cairoContextSetLineCap(cr cgo.CairoContext, cap__l0 int) {
 	cgo.CairoSetLineCap(cr, int(cap__l0))
 }
 
-func CairoContextSetLineJoin(cr cgo.CairoContext, join int) {
+func cairoContextSetLineJoin(cr cgo.CairoContext, join int) {
 	cgo.CairoSetLineJoin(cr, int(join))
 }
 
@@ -3502,52 +3486,52 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func __canvas0__new(__p0 __anon_id_elem_4ccb28, __p1 float64, __on0 func()) *__canvas0__inst {
-	__self := &__canvas0__inst{__prop___p0: __p0, __prop___p1: __p1, __prop___on0: __on0}
+func mainCanvas__new(r __anon_id_elem_4ccb28, grow float64, canvasClick func()) *MainCanvas__inst {
+	__self := &MainCanvas__inst{__prop_r: r, __prop_grow: grow, __prop_canvasClick: canvasClick}
 	__self.__drawing0 = _rtCanvasNew()
 	_rtCanvasSetWidth(__self.__drawing0, 40)
 	_rtCanvasSetHeight(__self.__drawing0, 40)
 	_rtCanvasSetScaling(__self.__drawing0, int(slices.Index([]string{"center", "fit", "fill", "stretch"}, "center")))
 	_rtOnClick(__self.__drawing0, func() {
-		__self.__prop___on0()
+		__self.__prop_canvasClick()
 	})
 	_rtCanvasOnPaint(__self.__drawing0, func(ctx cgo.CairoContext) {
 		cgo.CairoSave(ctx)
 		cgo.CairoNewSubPath(ctx)
-		cgo.CairoArc(ctx, 20.0, 20.0, __self.__prop___p0.Elem+__self.__prop___p1, 0.0, 6.283185307179586)
-		Paint(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+		cgo.CairoArc(ctx, 20.0, 20.0, __self.__prop_r.Elem+__self.__prop_grow, 0.0, 6.283185307179586)
+		paintFunc(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 		cgo.CairoRestore(ctx)
 	})
 	__self.__root = __self.__drawing0
 	return __self
 }
 
-func __canvas0__set___p0(__self *__canvas0__inst, __v __anon_id_elem_4ccb28) {
-	if __self.__prop___p0 == __v {
+func mainCanvas__set_r(__self *MainCanvas__inst, __v __anon_id_elem_4ccb28) {
+	if __self.__prop_r == __v {
 		return
 	}
-	__self.__prop___p0 = __v
+	__self.__prop_r = __v
 	cgo.GtkWidgetQueueDraw(__self.__drawing0)
 }
 
-func __canvas0__set___p1(__self *__canvas0__inst, __v float64) {
-	if __self.__prop___p1 == __v {
+func mainCanvas__set_grow(__self *MainCanvas__inst, __v float64) {
+	if __self.__prop_grow == __v {
 		return
 	}
-	__self.__prop___p1 = __v
+	__self.__prop_grow = __v
 	cgo.GtkWidgetQueueDraw(__self.__drawing0)
 }
 
-func __canvas0__set___on0(__self *__canvas0__inst, __v func()) {
-	__self.__prop___on0 = __v
+func mainCanvas__set_canvasClick(__self *MainCanvas__inst, __v func()) {
+	__self.__prop_canvasClick = __v
 }
 
-func __canvas0__destroy(__self *__canvas0__inst) {
+func mainCanvas__destroy(__self *MainCanvas__inst) {
 	return
 }
 
-func __canvas1__new(__p0 __anon_id_elem_4ccb28) *__canvas1__inst {
-	__self := &__canvas1__inst{__prop___p0: __p0}
+func mainCanvas2__new(r __anon_id_elem_4ccb28) *MainCanvas2__inst {
+	__self := &MainCanvas2__inst{__prop_r: r}
 	__self.__drawing1 = _rtCanvasNew()
 	_rtCanvasSetWidth(__self.__drawing1, 40)
 	_rtCanvasSetHeight(__self.__drawing1, 40)
@@ -3557,23 +3541,23 @@ func __canvas1__new(__p0 __anon_id_elem_4ccb28) *__canvas1__inst {
 	_rtCanvasOnPaint(__self.__drawing1, func(ctx cgo.CairoContext) {
 		cgo.CairoSave(ctx)
 		cgo.CairoNewSubPath(ctx)
-		cgo.CairoArc(ctx, 20.0, 20.0, __self.__prop___p0.Elem, 0.0, 6.283185307179586)
-		Paint(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+		cgo.CairoArc(ctx, 20.0, 20.0, __self.__prop_r.Elem, 0.0, 6.283185307179586)
+		paintFunc(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 		cgo.CairoRestore(ctx)
 	})
 	__self.__root = __self.__drawing1
 	return __self
 }
 
-func __canvas1__set___p0(__self *__canvas1__inst, __v __anon_id_elem_4ccb28) {
-	if __self.__prop___p0 == __v {
+func mainCanvas2__set_r(__self *MainCanvas2__inst, __v __anon_id_elem_4ccb28) {
+	if __self.__prop_r == __v {
 		return
 	}
-	__self.__prop___p0 = __v
+	__self.__prop_r = __v
 	cgo.GtkWidgetQueueDraw(__self.__drawing1)
 }
 
-func __canvas1__destroy(__self *__canvas1__inst) {
+func mainCanvas2__destroy(__self *MainCanvas2__inst) {
 	return
 }
 
@@ -3593,10 +3577,10 @@ func __renderSlot0(parent cgo.Widget) {
 				__place0_prev := m.__slot0
 				var __place0_i int = 0
 				m.__slot0 = []cgo.Widget{}
-				__inst1_next := map[string]*__canvas0__inst{}
+				__inst1_next := map[string]*MainCanvas__inst{}
 				__inst1_seen := map[string]int{}
 				for _, r := range __identified0(m.rs) {
-					var __n0 *__canvas0__inst
+					var node1 *MainCanvas__inst
 					__key2 := fmt.Sprint(r.Id)
 					var __key2_n int = __inst1_seen[__key2]
 					__inst1_seen[__key2] = __key2_n + 1
@@ -3604,42 +3588,42 @@ func __renderSlot0(parent cgo.Widget) {
 						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-						__n0 = m.__inst1_live[__key2]
-						__canvas0__set___on0(__n0, func() {
+						node1 = m.__inst1_live[__key2]
+						mainCanvas__set_canvasClick(node1, func() {
 							m.grow += 1.0
 							for _, __inst1_live_uv := range m.__inst1_live {
-								__canvas0__set___p1(__inst1_live_uv, m.grow)
+								mainCanvas__set_grow(__inst1_live_uv, m.grow)
 							}
 						})
-						__canvas0__set___p0(__n0, r)
-						__canvas0__set___p1(__n0, m.grow)
+						mainCanvas__set_r(node1, r)
+						mainCanvas__set_grow(node1, m.grow)
 					} else {
-						__n0__made := __canvas0__new(r, m.grow, func() {
+						node1__made := mainCanvas__new(r, m.grow, func() {
 							m.grow += 1.0
 							for _, __inst1_live_uv := range m.__inst1_live {
-								__canvas0__set___p1(__inst1_live_uv, m.grow)
+								mainCanvas__set_grow(__inst1_live_uv, m.grow)
 							}
 						})
-						__n0 = __n0__made
+						node1 = node1__made
 					}
-					__inst1_next[__key2] = __n0
-					__n0__el := __n0.__root
+					__inst1_next[__key2] = node1
+					node1__el := node1.__root
 					__place0_i_ref0 := snglSome(m.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n0__el) {
+					if snglOptEq(__place0_i_ref0, node1__el) {
 						__place0_i = __place0_i + 1
 					} else if __place0_i_ref0 == nil {
-						_rtBoxAppend(parent, __n0__el)
+						_rtBoxAppend(parent, node1__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place0_i_ref0, __n0__el)
+						_rtBoxInsertBefore(parent, *__place0_i_ref0, node1__el)
 					}
-					m.__slot0 = append(m.__slot0, __n0__el)
+					m.__slot0 = append(m.__slot0, node1__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
-						__canvas0__destroy(__inst1_live_v)
+						mainCanvas__destroy(__inst1_live_v)
 					}
 				}
 				m.__inst1_live = __inst1_next
@@ -3669,10 +3653,10 @@ func __renderSlot1(parent cgo.Widget) {
 				__place2_prev := m.__slot1
 				var __place2_i int = 0
 				m.__slot1 = []cgo.Widget{}
-				__inst3_next := map[string]*__canvas1__inst{}
+				__inst3_next := map[string]*MainCanvas2__inst{}
 				__inst3_seen := map[string]int{}
 				for _, r := range []__anon_id_elem_4ccb28{{Id: "3", Elem: 3.0}, {Id: "5", Elem: 5.0}} {
-					var __n1 *__canvas1__inst
+					var node2 *MainCanvas2__inst
 					__key4 := fmt.Sprint(r.Id)
 					var __key4_n int = __inst3_seen[__key4]
 					__inst3_seen[__key4] = __key4_n + 1
@@ -3680,30 +3664,30 @@ func __renderSlot1(parent cgo.Widget) {
 						__key4 = __key4 + "#" + fmt.Sprint(__key4_n)
 					}
 					if func() bool { _, __ok := m.__inst3_live[__key4]; return __ok }() {
-						__n1 = m.__inst3_live[__key4]
-						__canvas1__set___p0(__n1, r)
+						node2 = m.__inst3_live[__key4]
+						mainCanvas2__set_r(node2, r)
 					} else {
-						__n1__made := __canvas1__new(r)
-						__n1 = __n1__made
+						node2__made := mainCanvas2__new(r)
+						node2 = node2__made
 					}
-					__inst3_next[__key4] = __n1
-					__n1__el := __n1.__root
+					__inst3_next[__key4] = node2
+					node2__el := node2.__root
 					__place2_i_ref0 := snglSome(m.__anchor1)
 					if __place2_i < len(__place2_prev) {
 						__place2_i_ref0 = snglSome(__place2_prev[__place2_i])
 					}
-					if snglOptEq(__place2_i_ref0, __n1__el) {
+					if snglOptEq(__place2_i_ref0, node2__el) {
 						__place2_i = __place2_i + 1
 					} else if __place2_i_ref0 == nil {
-						_rtBoxAppend(parent, __n1__el)
+						_rtBoxAppend(parent, node2__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place2_i_ref0, __n1__el)
+						_rtBoxInsertBefore(parent, *__place2_i_ref0, node2__el)
 					}
-					m.__slot1 = append(m.__slot1, __n1__el)
+					m.__slot1 = append(m.__slot1, node2__el)
 				}
 				for __inst3_live_k, __inst3_live_v := range m.__inst3_live {
 					if !func() bool { _, __ok := __inst3_next[__inst3_live_k]; return __ok }() {
-						__canvas1__destroy(__inst3_live_v)
+						mainCanvas2__destroy(__inst3_live_v)
 					}
 				}
 				m.__inst3_live = __inst3_next
@@ -3719,21 +3703,21 @@ func __renderSlot1(parent cgo.Widget) {
 
 func __snglTeardown() {
 	for _, __inst3_live_dv := range m.__inst3_live {
-		__canvas1__destroy(__inst3_live_dv)
+		mainCanvas2__destroy(__inst3_live_dv)
 	}
-	m.__inst3_live = map[string]*__canvas1__inst{}
+	m.__inst3_live = map[string]*MainCanvas2__inst{}
 	for _, __inst1_live_dv := range m.__inst1_live {
-		__canvas0__destroy(__inst1_live_dv)
+		mainCanvas__destroy(__inst1_live_dv)
 	}
-	m.__inst1_live = map[string]*__canvas0__inst{}
+	m.__inst1_live = map[string]*MainCanvas__inst{}
 }
 
-func Add_clicked_handler() {
+func add_clicked_handler() {
 	m.rs = append(m.rs, 12.0)
-	__renderSlot0(m.__n2)
+	__renderSlot0(m.vbox1)
 	m.grow += 1.0
 	for _, __inst1_live_uv := range m.__inst1_live {
-		__canvas0__set___p1(__inst1_live_uv, m.grow)
+		mainCanvas__set_grow(__inst1_live_uv, m.grow)
 	}
 }
 
@@ -3747,28 +3731,28 @@ func snglInit() {
 	m.rs = []float64{4.0, 8.0}
 	m.grow = 0.0
 	m.__slot0 = []cgo.Widget{}
-	m.__inst1_live = map[string]*__canvas0__inst{}
+	m.__inst1_live = map[string]*MainCanvas__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
 	m.__slot1 = []cgo.Widget{}
-	m.__inst3_live = map[string]*__canvas1__inst{}
+	m.__inst3_live = map[string]*MainCanvas2__inst{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
 }
 
 func snglBuild() {
-	m.__n2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.__n2)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n2, Look{Spaced: true, Spacing: 6})
-	__renderSlot0(m.__n2)
-	__renderSlot1(m.__n2)
+	m.vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox1)), cgo.CGtkOrientation(1))
+	_applyLook(m.vbox1, Look{Spaced: true, Spacing: 6})
+	__renderSlot0(m.vbox1)
+	__renderSlot1(m.vbox1)
 	m.add = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.add)), "add")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.add)), cgo.CGboolean(1))
 	_applyLook(m.add, Look{})
-	_rtSignalConnect(m.add, "clicked", Add_clicked_handler)
-	_rtBoxAppend(m.__n2, m.add)
-	_appAttach(m.__n2)
+	_rtSignalConnect(m.add, "clicked", add_clicked_handler)
+	_rtBoxAppend(m.vbox1, m.add)
+	_appAttach(m.vbox1)
 }
 
 func snglTeardown() {
@@ -3846,7 +3830,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n2" data-sngl-id="__n2" style="display:flex;flex-direction:column">
+<div data-sngl-id="vbox1" style="display:flex;flex-direction:column">
   <span data-sngl-slot="0" style="display:contents"></span>
   <span data-sngl-slot="1" style="display:contents"></span>
   <button id="$0" data-sngl-id="add">
@@ -3911,86 +3895,86 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { __identified0, paintStyle, __snglTeardown });
   }
-  function __cf___canvas0(props) {
+  function __cf_mainCanvas(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __on0 = props.__on0 ?? (() => {
+    let r = props.r;
+    let grow = props.grow;
+    let canvasClick = props.canvasClick ?? (() => {
     });
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    let __prop___on0 = __on0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let __prop_r = r;
+    let __prop_grow = grow;
+    let __prop_canvasClick = canvasClick;
+    function __set_r(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_r, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      _snglCanvasDraw(__n3, 40, 40, "", _canvasDraw0);
+      __prop_r = __v;
+      _snglCanvasDraw(canvas1, 40, 40, "", _canvasDraw0);
     }
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    function __set_grow(__v) {
+      if (__prop_grow === __v) {
         return;
       }
-      __prop___p1 = __v;
-      _snglCanvasDraw(__n3, 40, 40, "", _canvasDraw0);
+      __prop_grow = __v;
+      _snglCanvasDraw(canvas1, 40, 40, "", _canvasDraw0);
     }
-    function __set___on0(__v) {
-      __prop___on0 = __v;
+    function __set_canvasClick(__v) {
+      __prop_canvasClick = __v;
     }
     function _canvasDraw0(ctx) {
       ctx.save();
       paintStyle(ctx, { fill: { r: 0, g: 0, b: 0, a: 0 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
       ctx.beginPath();
-      ctx.arc(20, 20, __prop___p0.elem + __prop___p1, 0, 6.283185307179586);
+      ctx.arc(20, 20, __prop_r.elem + __prop_grow, 0, 6.283185307179586);
       ctx.restore();
     }
-    let __n3 = document.createElement("canvas");
-    __n3.setAttribute("width", 40);
-    __n3.setAttribute("height", 40);
-    __n3.addEventListener("click", () => {
-      __prop___on0();
+    let canvas1 = document.createElement("canvas");
+    canvas1.setAttribute("width", 40);
+    canvas1.setAttribute("height", 40);
+    canvas1.addEventListener("click", () => {
+      __prop_canvasClick();
     });
-    __root.appendChild(__n3);
-    _snglCanvasDraw(__n3, 40, 40, "", _canvasDraw0);
+    __root.appendChild(canvas1);
+    _snglCanvasDraw(canvas1, 40, 40, "", _canvasDraw0);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1,
-      __set___on0
+      __set_r,
+      __set_grow,
+      __set_canvasClick
     };
   }
-  function __cf___canvas1(props) {
+  function __cf_mainCanvas2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __prop___p0 = __p0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let r = props.r;
+    let __prop_r = r;
+    function __set_r(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_r, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      _snglCanvasDraw(__n4, 40, 40, "", _canvasDraw1);
+      __prop_r = __v;
+      _snglCanvasDraw(canvas2, 40, 40, "", _canvasDraw1);
     }
     function _canvasDraw1(ctx) {
       ctx.save();
       paintStyle(ctx, { fill: { r: 0, g: 0, b: 0, a: 0 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
       ctx.beginPath();
-      ctx.arc(20, 20, __prop___p0.elem, 0, 6.283185307179586);
+      ctx.arc(20, 20, __prop_r.elem, 0, 6.283185307179586);
       ctx.restore();
     }
-    let __n4 = document.createElement("canvas");
-    __n4.setAttribute("width", 40);
-    __n4.setAttribute("height", 40);
-    __root.appendChild(__n4);
-    _snglCanvasDraw(__n4, 40, 40, "", _canvasDraw1);
+    let canvas2 = document.createElement("canvas");
+    canvas2.setAttribute("width", 40);
+    canvas2.setAttribute("height", 40);
+    __root.appendChild(canvas2);
+    _snglCanvasDraw(canvas2, 40, 40, "", _canvasDraw1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0
+      __set_r
     };
   }
   var __slot0 = [];
@@ -4016,7 +4000,7 @@ window.__sngl_boot = () => {
           let __inst1_next = /* @__PURE__ */ new Map([]);
           let __inst1_seen = /* @__PURE__ */ new Map([]);
           for (const r of __identified0(state.rs)) {
-            let __n0 = null;
+            let node1 = null;
             let __key2 = String(r.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
             __inst1_seen.set(__key2, __key2_n + 1);
@@ -4024,36 +4008,36 @@ window.__sngl_boot = () => {
               __key2 = __key2 + "#" + String(__key2_n);
             }
             if (__inst1_live.has(__key2)) {
-              __n0 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n0.__set___on0(() => {
+              node1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+              node1.__set_canvasClick(() => {
                 state.grow += 1;
                 for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
-                  __inst1_live_uv.__set___p1(state.grow);
+                  __inst1_live_uv.__set_grow(state.grow);
                 }
               });
-              __n0.__set___p0(r);
-              __n0.__set___p1(state.grow);
+              node1.__set_r(r);
+              node1.__set_grow(state.grow);
             } else {
-              let __n0__made = __cf___canvas0({ __p0: r, __p1: state.grow, __on0: () => {
+              let node1__made = __cf_mainCanvas({ r, grow: state.grow, canvasClick: () => {
                 state.grow += 1;
                 for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
-                  __inst1_live_uv.__set___p1(state.grow);
+                  __inst1_live_uv.__set_grow(state.grow);
                 }
               } });
-              __n0 = __n0__made;
+              node1 = node1__made;
             }
-            __inst1_next.set(__key2, __n0);
-            let __n0__el = __n0.__root;
+            __inst1_next.set(__key2, node1);
+            let node1__el = node1.__root;
             let __place0_i_ref0 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref0 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref0 === __n0__el) {
+            if (__place0_i_ref0 === node1__el) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n0__el, __place0_i_ref0);
+              parent.insertBefore(node1__el, __place0_i_ref0);
             }
-            __slot0.push(__n0__el);
+            __slot0.push(node1__el);
           }
           for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
             if (!__inst1_next.has(__inst1_live_k)) {
@@ -4087,7 +4071,7 @@ window.__sngl_boot = () => {
           let __inst3_next = /* @__PURE__ */ new Map([]);
           let __inst3_seen = /* @__PURE__ */ new Map([]);
           for (const r of [{ id: "3", elem: 3 }, { id: "5", elem: 5 }]) {
-            let __n1 = null;
+            let node2 = null;
             let __key4 = String(r.id);
             let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
             __inst3_seen.set(__key4, __key4_n + 1);
@@ -4095,24 +4079,24 @@ window.__sngl_boot = () => {
               __key4 = __key4 + "#" + String(__key4_n);
             }
             if (__inst3_live.has(__key4)) {
-              __n1 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
-              __n1.__set___p0(r);
+              node2 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
+              node2.__set_r(r);
             } else {
-              let __n1__made = __cf___canvas1({ __p0: r });
-              __n1 = __n1__made;
+              let node2__made = __cf_mainCanvas2({ r });
+              node2 = node2__made;
             }
-            __inst3_next.set(__key4, __n1);
-            let __n1__el = __n1.__root;
+            __inst3_next.set(__key4, node2);
+            let node2__el = node2.__root;
             let __place2_i_ref0 = null;
             if (__place2_i < __place2_prev.length) {
               __place2_i_ref0 = __place2_prev[__place2_i];
             }
-            if (__place2_i_ref0 === __n1__el) {
+            if (__place2_i_ref0 === node2__el) {
               __place2_i = __place2_i + 1;
             } else {
-              parent.insertBefore(__n1__el, __place2_i_ref0);
+              parent.insertBefore(node2__el, __place2_i_ref0);
             }
-            __slot1.push(__n1__el);
+            __slot1.push(node2__el);
           }
           for (const [__inst3_live_k, __inst3_live_v] of __inst3_live.entries()) {
             if (!__inst3_next.has(__inst3_live_k)) {
@@ -4176,7 +4160,7 @@ window.__sngl_boot = () => {
     __renderSlot0(__slotAnchor_0);
     state.grow += 1;
     for (const [__inst1_live_uk, __inst1_live_uv] of __inst1_live.entries()) {
-      __inst1_live_uv.__set___p1(state.grow);
+      __inst1_live_uv.__set_grow(state.grow);
     }
   });
   window.addEventListener("pagehide", __snglTeardown);
@@ -4185,8 +4169,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:63d18c69af00e37f168789ca5fb3a5ef
+pass sha256:7a76932cf1e0bc1316f40e7800211494
 -- run/go/gtk4 --
-pass sha256:04a5b7ade44a6ffb3091ffb29e9ed0b9
+pass sha256:98940d54aa48669adbacf20910537269
 -- run/none/html --
-pass sha256:f0dc974030d0d1e3c62579c9ebde218a
+pass sha256:13ef955a55bb8da9afa5229b6297e366

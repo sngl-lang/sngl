@@ -71,10 +71,8 @@ Unexported names can still say what they are.
 - [X] Name a node after its `#id`, else its component (`text1`, `input1`), not `__nN`.
 - [X] Add `__instN` only on a real collision (`Options.names`, `passInlinePure`,
   `passNoInlineComponents`).
-- [ ] Name lifted slot children after their component and node (`detailPageTabs`) and their
-  props after the variable each captures (`__p5` is `names`):
-  `internal/lower/slot_child_instances.go:191` (`__child`), `:529` (`__p`), `:355`
-  (`__on`).
+- [X] Name lifted slot children after their component and node (`detailPageTabs`) and their
+  props after the variable each captures (`__p5` is `names`).
 - [ ] Replace hash-suffixed names: `__anon_id_elem_c6a818` (173 uses in fyne pokedex),
   `__anon_key_n_a1dba7`, `Cache__list_NamedKeep__list_Named_1`.
 - [ ] Name result-struct fields after their outputs, not `Out3`/`Out4` from a global

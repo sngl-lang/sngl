@@ -10,7 +10,7 @@ the caller's loop variable.
 html, fyne and gtk4 build a factory or record from the declaration alone, so
 passInstanceSlots gives the instantiation a copy of `Card` with the population
 spliced in at the insertion. `row` is bound to `r` inside the copy; `i` crosses
-as a prop the render writes per copy (`__p0`), and the effect's `@mount`
+as a prop the render writes per copy, and the effect's `@mount`
 becomes an event whose body stays in the page's loop -- handed the key it was
 mounted with, which is what the relay's argument is. android passes the
 population as a composable parameter taking the slot's argument, and
@@ -27,7 +27,7 @@ scope, and adding an item mounts a third card whose cells read `3`.
 deny out/none/html/index.html `String\(row\)` -- the population's parameter is bound where the copy inserts it; a bare `row` names nothing in the factory
 deny out/go/fyne/model.go `fmt\.Sprint\(row\)` -- as above, for the fyne record
 deny out/go/gtk4/main.go `fmt\.Sprint\(row\)` -- as above, for the gtk4 record
-deny out/none/html/index.html `__prop___on0\(\)` -- the mount hands its key on; an empty relay drops the payload the handler reads
+deny out/none/html/index.html `__prop_effectMount\(\)` -- the mount hands its key on; an empty relay drops the payload the handler reads
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `slotContent|cell: @Composable \(Int\) -> Unit = \{\}` -- a slot is a nullable composable of its own, so an unsupplied one renders the fallback
 
 targets bubbletea fyne gtk4 html android
@@ -122,7 +122,7 @@ type Model struct {
 type modelState struct {
 	items               []int
 	mounted             string
-	rows__inst0         map[string][]int
+	rows                map[string][]int
 	rows__inst1         map[string][]int
 	__effect0_live      []string
 	__effect0_desired   []string
@@ -168,8 +168,8 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["mounted"] {
 		m.mounted = ""
 	}
-	if !preset["rows__inst0"] {
-		m.rows__inst0 = map[string][]int{}
+	if !preset["rows"] {
+		m.rows = map[string][]int{}
 	}
 	if !preset["rows__inst1"] {
 		m.rows__inst1 = map[string][]int{}
@@ -326,7 +326,7 @@ func (m *Model) __effect0_enter() {
 		m.__effect0_pathAt[i.Id] = len(m.__effect0_paths)
 		m.__effect0_paths = append(m.__effect0_paths, i.Id)
 		if __effect0_fresh {
-			m.rows__inst0[i.Id] = []int{i.Elem, i.Elem + 10}
+			m.rows[i.Id] = []int{i.Elem, i.Elem + 10}
 		}
 		m.__effect0_desired = append(m.__effect0_desired, i.Id)
 	}
@@ -345,7 +345,7 @@ func (m *Model) __effect1_down() {
 	m.__effect1_pathAt = map[string]int{}
 	for _, i := range __identified1(m.items) {
 		for _, r := range __identified0(func() []int {
-			if __v, __ok := m.rows__inst0[i.Id]; __ok {
+			if __v, __ok := m.rows[i.Id]; __ok {
 				return __v
 			}
 			return []int{}
@@ -527,66 +527,6 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) Items() []int {
-	return m.items
-}
-
-func (m Model) SetItems(v []int) Model {
-	m.items = v
-	return m
-}
-
-type setItemsMsg struct{ value []int }
-
-func SetItemsCmd(v []int) tea.Cmd {
-	return func() tea.Msg { return setItemsMsg{value: v} }
-}
-
-func (m Model) Mounted() string {
-	return m.mounted
-}
-
-func (m Model) SetMounted(v string) Model {
-	m.mounted = v
-	return m
-}
-
-type setMountedMsg struct{ value string }
-
-func SetMountedCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setMountedMsg{value: v} }
-}
-
-func (m Model) Rows__inst0() map[string][]int {
-	return m.rows__inst0
-}
-
-func (m Model) SetRows__inst0(v map[string][]int) Model {
-	m.rows__inst0 = v
-	return m
-}
-
-type setRows__inst0Msg struct{ value map[string][]int }
-
-func SetRows__inst0Cmd(v map[string][]int) tea.Cmd {
-	return func() tea.Msg { return setRows__inst0Msg{value: v} }
-}
-
-func (m Model) Rows__inst1() map[string][]int {
-	return m.rows__inst1
-}
-
-func (m Model) SetRows__inst1(v map[string][]int) Model {
-	m.rows__inst1 = v
-	return m
-}
-
-type setRows__inst1Msg struct{ value map[string][]int }
-
-func SetRows__inst1Cmd(v map[string][]int) tea.Cmd {
-	return func() tea.Msg { return setRows__inst1Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -596,14 +536,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setItemsMsg:
-		m = m.SetItems(msg.value)
-	case setMountedMsg:
-		m = m.SetMounted(msg.value)
-	case setRows__inst0Msg:
-		m = m.SetRows__inst0(msg.value)
-	case setRows__inst1Msg:
-		m = m.SetRows__inst1(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -630,13 +562,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				for _, i := range __identified1(m.items) {
 					if m.__focusLoop1_cursor == __focusPos1 {
 						__cell1_rows__inst0 := func() []int {
-							if __v, __ok := m.rows__inst0[i.Id]; __ok {
+							if __v, __ok := m.rows[i.Id]; __ok {
 								return __v
 							}
 							return []int{}
 						}()
 						__cell1_rows__inst0 = append(__cell1_rows__inst0, i.Elem+100)
-						m.rows__inst0[i.Id] = __cell1_rows__inst0
+						m.rows[i.Id] = __cell1_rows__inst0
 						m.__effects0_settle()
 						return
 					}
@@ -742,7 +674,7 @@ func (m Model) View() tea.View {
 		var part0_1Item_1 string
 		var part0_1Item_1Items []string
 		for _, r := range __identified0(func() []int {
-			if __v, __ok := m.rows__inst0[i.Id]; __ok {
+			if __v, __ok := m.rows[i.Id]; __ok {
 				return __v
 			}
 			return []int{}
@@ -886,8 +818,8 @@ type Model struct {
 	__rendering3   bool
 	__renderAgain3 bool
 
-	__n7 *fyne.Container
-	add  *fynelayout.Button
+	vbox3 *fyne.Container
+	add   *fynelayout.Button
 }
 
 // New creates a Model with default values.
@@ -1001,7 +933,7 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 				__inst1_next := map[string]*Card__slot0Instance{}
 				__inst1_seen := map[string]int{}
 				for _, i := range __identified1(m.items) {
-					var __n5 *Card__slot0Instance
+					var card1 *Card__slot0Instance
 					__key2 := fmt.Sprint(i.Id)
 					var __key2_n int = __inst1_seen[__key2]
 					__inst1_seen[__key2] = __key2_n + 1
@@ -1009,22 +941,22 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-						__n5 = m.__inst1_live[__key2]
-						__n5.Set__on0(func(k string) {
+						card1 = m.__inst1_live[__key2]
+						card1.SetEffectMount(func(k string) {
 							m.mounted = m.mounted + k + " "
 						})
-						__n5.SetStart(i.Elem)
-						__n5.Set__p0(i)
+						card1.SetStart(i.Elem)
+						card1.SetI(i)
 					} else {
-						__n5__made := newCard__slot0Instance(m, i.Elem, i, func(k string) {
+						card1__made := newCard__slot0Instance(m, i.Elem, i, func(k string) {
 							m.mounted = m.mounted + k + " "
 						})
-						__n5 = __n5__made
+						card1 = card1__made
 					}
-					__inst1_next[__key2] = __n5
-					__n5__el := __n5.Root
-					fynelayout.InsertBefore(__parent, m.__slot2_at, __n5__el)
-					m.__slot2 = append(m.__slot2, __n5__el)
+					__inst1_next[__key2] = card1
+					card1__el := card1.Root
+					fynelayout.InsertBefore(__parent, m.__slot2_at, card1__el)
+					m.__slot2 = append(m.__slot2, card1__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range m.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
@@ -1057,7 +989,7 @@ func (m *Model) __renderSlot3(__parent *fyne.Container) {
 				__inst2_next := map[string]*CardInstance{}
 				__inst2_seen := map[string]int{}
 				for _, i := range __identified2(m.items) {
-					var __n6 *CardInstance
+					var card2 *CardInstance
 					__key3 := fmt.Sprint(i.Id)
 					var __key3_n int = __inst2_seen[__key3]
 					__inst2_seen[__key3] = __key3_n + 1
@@ -1065,16 +997,16 @@ func (m *Model) __renderSlot3(__parent *fyne.Container) {
 						__key3 = __key3 + "#" + fmt.Sprint(__key3_n)
 					}
 					if func() bool { _, __ok := m.__inst2_live[__key3]; return __ok }() {
-						__n6 = m.__inst2_live[__key3]
-						__n6.SetStart(i.Elem)
+						card2 = m.__inst2_live[__key3]
+						card2.SetStart(i.Elem)
 					} else {
-						__n6__made := newCardInstance(m, i.Elem)
-						__n6 = __n6__made
+						card2__made := newCardInstance(m, i.Elem)
+						card2 = card2__made
 					}
-					__inst2_next[__key3] = __n6
-					__n6__el := __n6.Root
-					fynelayout.InsertBefore(__parent, m.__slot3_at, __n6__el)
-					m.__slot3 = append(m.__slot3, __n6__el)
+					__inst2_next[__key3] = card2
+					card2__el := card2.Root
+					fynelayout.InsertBefore(__parent, m.__slot3_at, card2__el)
+					m.__slot3 = append(m.__slot3, card2__el)
 				}
 				for __inst2_live_k, __inst2_live_v := range m.__inst2_live {
 					if !func() bool { _, __ok := __inst2_next[__inst2_live_k]; return __ok }() {
@@ -1100,8 +1032,8 @@ func (m *Model) __snglTeardown() {
 
 func (m *Model) add_click_handler() {
 	m.items = append(m.items, 3)
-	m.__renderSlot2(m.__n7)
-	m.__renderSlot3(m.__n7)
+	m.__renderSlot2(m.vbox3)
+	m.__renderSlot3(m.vbox3)
 }
 
 // addClick invokes the OnTapped callback on the #add widget; for tests.
@@ -1109,22 +1041,6 @@ func (m *Model) addClick() {
 	if m.add.OnTapped != nil {
 		m.add.OnTapped()
 	}
-}
-
-func (m *Model) Items() []int {
-	return m.items
-}
-
-func (m *Model) SetItems(v []int) {
-	m.items = v
-}
-
-func (m *Model) Mounted() string {
-	return m.mounted
-}
-
-func (m *Model) SetMounted(v string) {
-	m.mounted = v
 }
 
 // __snglBuilding is how deep the page's builds are, and __snglAfterBuild the
@@ -1158,14 +1074,14 @@ func __snglEndBuild() {
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	__snglBuilding++
-	m.__n7 = fynelayout.NewVBox()
+	m.vbox3 = fynelayout.NewVBox()
 	m.add = fynelayout.NewButton("", nil)
 	m.add.SetText("add")
 	m.add.OnTapped = m.add_click_handler
-	m.__n7.Add(m.add)
-	m.__renderSlot2(m.__n7)
-	m.__renderSlot3(m.__n7)
-	content := fyne.CanvasObject(m.__n7)
+	m.vbox3.Add(m.add)
+	m.__renderSlot2(m.vbox3)
+	m.__renderSlot3(m.vbox3)
+	content := fyne.CanvasObject(m.vbox3)
 	__snglEndBuild()
 	return content
 }
@@ -1180,7 +1096,7 @@ type CardInstance struct {
 	__slot0_at     fyne.CanvasObject
 	__rendering0   bool
 	__renderAgain0 bool
-	__n2           *fyne.Container
+	vbox1          *fyne.Container
 }
 
 func newCardInstance(__model *Model, __a_start int) *CardInstance {
@@ -1191,16 +1107,16 @@ func newCardInstance(__model *Model, __a_start int) *CardInstance {
 	c.__slot0 = nil
 	c.__rendering0 = false
 	c.__renderAgain0 = false
-	c.__n2 = fynelayout.NewVBox()
-	__n8 := fynelayout.NewButton("", nil)
-	__n8.SetText("more")
-	__n8.OnTapped = func() {
+	c.vbox1 = fynelayout.NewVBox()
+	button1 := fynelayout.NewButton("", nil)
+	button1.SetText("more")
+	button1.OnTapped = func() {
 		c.rows = append(c.rows, c.__prop_start+100)
-		c.__renderSlot0(c.__n2)
+		c.__renderSlot0(c.vbox1)
 	}
-	c.__n2.Add(__n8)
-	c.__renderSlot0(c.__n2)
-	c.Root = c.__n2
+	c.vbox1.Add(button1)
+	c.__renderSlot0(c.vbox1)
+	c.Root = c.vbox1
 	return c
 }
 
@@ -1229,10 +1145,10 @@ func (c *CardInstance) __renderSlot0(__parent *fyne.Container) {
 				c.__slot0 = nil
 				c.__slot0_at = fynelayout.SlotAnchor(__parent, c.__slot0_at)
 				for range __identified0(c.rows) {
-					__n1 := widget.NewLabel("")
-					__n1.SetText("empty")
-					fynelayout.InsertBefore(__parent, c.__slot0_at, __n1)
-					c.__slot0 = append(c.__slot0, __n1)
+					text2 := widget.NewLabel("")
+					text2.SetText("empty")
+					fynelayout.InsertBefore(__parent, c.__slot0_at, text2)
+					c.__slot0 = append(c.__slot0, text2)
 				}
 			}
 		}()
@@ -1246,8 +1162,8 @@ type Card__slot0Instance struct {
 	Root                fyne.CanvasObject
 	__model             *Model
 	__prop_start        int
-	__prop___p0         __anon_id_elem_cdfd47
-	__prop___on0        func(string)
+	__prop_i            __anon_id_elem_cdfd47
+	__prop_effectMount  func(string)
 	rows                []int
 	__effect0_key       string
 	__effect0_live      []string
@@ -1262,18 +1178,18 @@ type Card__slot0Instance struct {
 	__effects0_steps    int
 	__slot1             []fyne.CanvasObject
 	__slot1_at          fyne.CanvasObject
-	__inst0_live        map[string]*__child0Instance
+	__inst0_live        map[string]*CardWidgetInstance
 	__rendering1        bool
 	__renderAgain1      bool
-	__n4                *fyne.Container
+	vbox2               *fyne.Container
 }
 
-func newCard__slot0Instance(__model *Model, __a_start int, __a___p0 __anon_id_elem_cdfd47, __a___on0 func(string)) *Card__slot0Instance {
+func newCard__slot0Instance(__model *Model, __a_start int, __a_i __anon_id_elem_cdfd47, __a_effectMount func(string)) *Card__slot0Instance {
 	c := &Card__slot0Instance{}
 	c.__model = __model
 	c.__prop_start = __a_start
-	c.__prop___p0 = __a___p0
-	c.__prop___on0 = __a___on0
+	c.__prop_i = __a_i
+	c.__prop_effectMount = __a_effectMount
 	c.rows = []int{c.__prop_start, c.__prop_start + 10}
 	c.__effect0_key = ""
 	c.__effect0_live = []string{}
@@ -1287,26 +1203,26 @@ func newCard__slot0Instance(__model *Model, __a_start int, __a___p0 __anon_id_el
 	c.__effects0_torn = false
 	c.__effects0_steps = 0
 	c.__slot1 = nil
-	c.__inst0_live = map[string]*__child0Instance{}
+	c.__inst0_live = map[string]*CardWidgetInstance{}
 	c.__rendering1 = false
 	c.__renderAgain1 = false
-	c.__n4 = fynelayout.NewVBox()
-	__n9 := fynelayout.NewButton("", nil)
-	__n9.SetText("more")
-	__n9.OnTapped = func() {
+	c.vbox2 = fynelayout.NewVBox()
+	button2 := fynelayout.NewButton("", nil)
+	button2.SetText("more")
+	button2.OnTapped = func() {
 		c.rows = append(c.rows, c.__prop_start+100)
-		c.__renderSlot1(c.__n4)
+		c.__renderSlot1(c.vbox2)
 		c.__effects0_settle()
 	}
-	c.__n4.Add(__n9)
-	c.__renderSlot1(c.__n4)
+	c.vbox2.Add(button2)
+	c.__renderSlot1(c.vbox2)
 	__snglMountAfterBuild(c.__effects0_settle)
-	c.Root = c.__n4
+	c.Root = c.vbox2
 	return c
 }
 
 func (c *Card__slot0Instance) __effect0_mount() {
-	c.__prop___on0(c.__effect0_key)
+	c.__prop_effectMount(c.__effect0_key)
 }
 
 func (c *Card__slot0Instance) __effect0_down() {
@@ -1314,7 +1230,7 @@ func (c *Card__slot0Instance) __effect0_down() {
 	c.__effect0_paths = []string{}
 	c.__effect0_pathAt = map[string]int{}
 	for _, r := range __identified0(c.rows) {
-		c.__effect0_desired = append(c.__effect0_desired, fmt.Sprint(c.__prop___p0.Elem)+":"+fmt.Sprint(r.Elem))
+		c.__effect0_desired = append(c.__effect0_desired, fmt.Sprint(c.__prop_i.Elem)+":"+fmt.Sprint(r.Elem))
 		c.__effect0_pathAt[r.Id] = len(c.__effect0_paths)
 		c.__effect0_paths = append(c.__effect0_paths, r.Id)
 	}
@@ -1370,19 +1286,19 @@ func (c *Card__slot0Instance) SetStart(__v int) {
 	c.__prop_start = __v
 }
 
-func (c *Card__slot0Instance) Set__p0(__v __anon_id_elem_cdfd47) {
-	if c.__prop___p0 == __v {
+func (c *Card__slot0Instance) SetI(__v __anon_id_elem_cdfd47) {
+	if c.__prop_i == __v {
 		return
 	}
-	c.__prop___p0 = __v
+	c.__prop_i = __v
 	for _, __inst0_live_uv := range c.__inst0_live {
-		__inst0_live_uv.Set__p0(c.__prop___p0)
+		__inst0_live_uv.SetI(c.__prop_i)
 	}
 	c.__effects0_settle()
 }
 
-func (c *Card__slot0Instance) Set__on0(__v func(string)) {
-	c.__prop___on0 = __v
+func (c *Card__slot0Instance) SetEffectMount(__v func(string)) {
+	c.__prop_effectMount = __v
 	c.__effects0_settle()
 }
 
@@ -1403,10 +1319,10 @@ func (c *Card__slot0Instance) __renderSlot1(__parent *fyne.Container) {
 				}
 				c.__slot1 = nil
 				c.__slot1_at = fynelayout.SlotAnchor(__parent, c.__slot1_at)
-				__inst0_next := map[string]*__child0Instance{}
+				__inst0_next := map[string]*CardWidgetInstance{}
 				__inst0_seen := map[string]int{}
 				for _, r := range __identified0(c.rows) {
-					var __n3 *__child0Instance
+					var node1 *CardWidgetInstance
 					__key1 := fmt.Sprint(r.Id)
 					var __key1_n int = __inst0_seen[__key1]
 					__inst0_seen[__key1] = __key1_n + 1
@@ -1414,17 +1330,17 @@ func (c *Card__slot0Instance) __renderSlot1(__parent *fyne.Container) {
 						__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 					}
 					if func() bool { _, __ok := c.__inst0_live[__key1]; return __ok }() {
-						__n3 = c.__inst0_live[__key1]
-						__n3.Set__p0(c.__prop___p0)
-						__n3.Set__p1(r)
+						node1 = c.__inst0_live[__key1]
+						node1.SetI(c.__prop_i)
+						node1.SetR(r)
 					} else {
-						__n3__made := new__child0Instance(c.__model, c.__prop___p0, r)
-						__n3 = __n3__made
+						node1__made := newCardWidgetInstance(c.__model, c.__prop_i, r)
+						node1 = node1__made
 					}
-					__inst0_next[__key1] = __n3
-					__n3__el := __n3.Root
-					fynelayout.InsertBefore(__parent, c.__slot1_at, __n3__el)
-					c.__slot1 = append(c.__slot1, __n3__el)
+					__inst0_next[__key1] = node1
+					node1__el := node1.Root
+					fynelayout.InsertBefore(__parent, c.__slot1_at, node1__el)
+					c.__slot1 = append(c.__slot1, node1__el)
 				}
 				for __inst0_live_k, __inst0_live_v := range c.__inst0_live {
 					if !func() bool { _, __ok := __inst0_next[__inst0_live_k]; return __ok }() {
@@ -1441,46 +1357,46 @@ func (c *Card__slot0Instance) Destroy() {
 	for _, __inst0_live_dv := range c.__inst0_live {
 		__inst0_live_dv.Destroy()
 	}
-	c.__inst0_live = map[string]*__child0Instance{}
+	c.__inst0_live = map[string]*CardWidgetInstance{}
 }
 
-// __child0Instance is one live instance of the __child0 component.
-type __child0Instance struct {
-	Root        fyne.CanvasObject
-	__model     *Model
-	__prop___p0 __anon_id_elem_cdfd47
-	__prop___p1 __anon_id_elem_cdfd47
-	__n0        *widget.Label
+// CardWidgetInstance is one live instance of the cardWidget component.
+type CardWidgetInstance struct {
+	Root     fyne.CanvasObject
+	__model  *Model
+	__prop_i __anon_id_elem_cdfd47
+	__prop_r __anon_id_elem_cdfd47
+	text1    *widget.Label
 }
 
-func new__child0Instance(__model *Model, __a___p0 __anon_id_elem_cdfd47, __a___p1 __anon_id_elem_cdfd47) *__child0Instance {
-	c := &__child0Instance{}
+func newCardWidgetInstance(__model *Model, __a_i __anon_id_elem_cdfd47, __a_r __anon_id_elem_cdfd47) *CardWidgetInstance {
+	c := &CardWidgetInstance{}
 	c.__model = __model
-	c.__prop___p0 = __a___p0
-	c.__prop___p1 = __a___p1
-	c.__n0 = widget.NewLabel("")
-	c.__n0.SetText("item " + fmt.Sprint(c.__prop___p0.Elem) + " row " + fmt.Sprint(c.__prop___p1.Elem))
-	c.Root = c.__n0
+	c.__prop_i = __a_i
+	c.__prop_r = __a_r
+	c.text1 = widget.NewLabel("")
+	c.text1.SetText("item " + fmt.Sprint(c.__prop_i.Elem) + " row " + fmt.Sprint(c.__prop_r.Elem))
+	c.Root = c.text1
 	return c
 }
 
-func (c *__child0Instance) Set__p0(__v __anon_id_elem_cdfd47) {
-	if c.__prop___p0 == __v {
+func (c *CardWidgetInstance) SetI(__v __anon_id_elem_cdfd47) {
+	if c.__prop_i == __v {
 		return
 	}
-	c.__prop___p0 = __v
-	c.__n0.SetText("item " + fmt.Sprint(c.__prop___p0.Elem) + " row " + fmt.Sprint(c.__prop___p1.Elem))
+	c.__prop_i = __v
+	c.text1.SetText("item " + fmt.Sprint(c.__prop_i.Elem) + " row " + fmt.Sprint(c.__prop_r.Elem))
 }
 
-func (c *__child0Instance) Set__p1(__v __anon_id_elem_cdfd47) {
-	if c.__prop___p1 == __v {
+func (c *CardWidgetInstance) SetR(__v __anon_id_elem_cdfd47) {
+	if c.__prop_r == __v {
 		return
 	}
-	c.__prop___p1 = __v
-	c.__n0.SetText("item " + fmt.Sprint(c.__prop___p0.Elem) + " row " + fmt.Sprint(c.__prop___p1.Elem))
+	c.__prop_r = __v
+	c.text1.SetText("item " + fmt.Sprint(c.__prop_i.Elem) + " row " + fmt.Sprint(c.__prop_r.Elem))
 }
 
-func (c *__child0Instance) Destroy() {}
+func (c *CardWidgetInstance) Destroy() {}
 
 func main() {
 	a := app.New()
@@ -1579,18 +1495,18 @@ type Card__inst struct {
 	Rows           []int
 	__slot0        []cgo.Widget
 	__anchor0      cgo.Widget
-	__inst1_live   map[string]*__child1__inst
+	__inst1_live   map[string]*CardText2__inst
 	__rendering0   bool
 	__renderAgain0 bool
-	__n2           cgo.Widget
-	__n8           cgo.Widget
+	Vbox1          cgo.Widget
+	Button1        cgo.Widget
 	__root         cgo.Widget
 }
 
 type Card__slot0__inst struct {
 	__prop_start        int
-	__prop___p0         __anon_id_elem_cdfd47
-	__prop___on0        func(string)
+	__prop_i            __anon_id_elem_cdfd47
+	__prop_effectMount  func(string)
 	Rows                []int
 	__effect0_key       string
 	__effect0_live      []string
@@ -1605,23 +1521,23 @@ type Card__slot0__inst struct {
 	__effects0_steps    int
 	__slot1             []cgo.Widget
 	__anchor1           cgo.Widget
-	__inst3_live        map[string]*__child0__inst
+	__inst3_live        map[string]*CardText__inst
 	__rendering1        bool
 	__renderAgain1      bool
-	__n4                cgo.Widget
-	__n9                cgo.Widget
+	Vbox2               cgo.Widget
+	Button2             cgo.Widget
 	__root              cgo.Widget
 }
 
-type __child0__inst struct {
-	__prop___p0 __anon_id_elem_cdfd47
-	__prop___p1 __anon_id_elem_cdfd47
-	__n0        cgo.Widget
-	__root      cgo.Widget
+type CardText__inst struct {
+	__prop_i __anon_id_elem_cdfd47
+	__prop_r __anon_id_elem_cdfd47
+	Text1    cgo.Widget
+	__root   cgo.Widget
 }
 
-type __child1__inst struct {
-	__n10  cgo.Widget
+type CardText2__inst struct {
+	Text2  cgo.Widget
 	__root cgo.Widget
 }
 
@@ -1801,7 +1717,7 @@ type snglState struct {
 	__inst7_live   map[string]*Card__inst
 	__rendering3   bool
 	__renderAgain3 bool
-	__n7           cgo.Widget
+	vbox3          cgo.Widget
 	add            cgo.Widget
 }
 
@@ -4477,34 +4393,34 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func Card__new(start int) *Card__inst {
-	__self := &Card__inst{__prop_start: start, __slot0: []cgo.Widget{}, __inst1_live: map[string]*__child1__inst{}}
+func card__new(start int) *Card__inst {
+	__self := &Card__inst{__prop_start: start, __slot0: []cgo.Widget{}, __inst1_live: map[string]*CardText2__inst{}}
 	__self.Rows = []int{__self.__prop_start, __self.__prop_start + 10}
-	__self.__n2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.__n2)), cgo.CGtkOrientation(1))
-	_applyLook(__self.__n2, Look{Spaced: true, Spacing: 6})
-	__self.__n8 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.__n8)), "more")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.__n8)), cgo.CGboolean(1))
-	_applyLook(__self.__n8, Look{})
-	_rtSignalConnect(__self.__n8, "clicked", func() {
+	__self.Vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.Vbox1)), cgo.CGtkOrientation(1))
+	_applyLook(__self.Vbox1, Look{Spaced: true, Spacing: 6})
+	__self.Button1 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Button1)), "more")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.Button1)), cgo.CGboolean(1))
+	_applyLook(__self.Button1, Look{})
+	_rtSignalConnect(__self.Button1, "clicked", func() {
 		__self.Rows = append(__self.Rows, __self.__prop_start+100)
-		Card__renderSlot0(__self, __self.__n2)
+		card__renderSlot0(__self, __self.Vbox1)
 	})
-	_rtBoxAppend(__self.__n2, __self.__n8)
-	Card__renderSlot0(__self, __self.__n2)
-	__self.__root = __self.__n2
+	_rtBoxAppend(__self.Vbox1, __self.Button1)
+	card__renderSlot0(__self, __self.Vbox1)
+	__self.__root = __self.Vbox1
 	return __self
 }
 
-func Card__set_start(__self *Card__inst, __v int) {
+func card__set_start(__self *Card__inst, __v int) {
 	if __self.__prop_start == __v {
 		return
 	}
 	__self.__prop_start = __v
 }
 
-func Card__renderSlot0(__self *Card__inst, parent cgo.Widget) {
+func card__renderSlot0(__self *Card__inst, parent cgo.Widget) {
 	if __self.__rendering0 {
 		__self.__renderAgain0 = true
 	} else {
@@ -4520,10 +4436,10 @@ func Card__renderSlot0(__self *Card__inst, parent cgo.Widget) {
 				__place0_prev := __self.__slot0
 				var __place0_i int = 0
 				__self.__slot0 = []cgo.Widget{}
-				__inst1_next := map[string]*__child1__inst{}
+				__inst1_next := map[string]*CardText2__inst{}
 				__inst1_seen := map[string]int{}
 				for _, r := range __identified0(__self.Rows) {
-					var __n1 *__child1__inst
+					var node1 *CardText2__inst
 					__key2 := fmt.Sprint(r.Id)
 					var __key2_n int = __inst1_seen[__key2]
 					__inst1_seen[__key2] = __key2_n + 1
@@ -4531,29 +4447,29 @@ func Card__renderSlot0(__self *Card__inst, parent cgo.Widget) {
 						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 					}
 					if func() bool { _, __ok := __self.__inst1_live[__key2]; return __ok }() {
-						__n1 = __self.__inst1_live[__key2]
+						node1 = __self.__inst1_live[__key2]
 					} else {
-						__n1__made := __child1__new()
-						__n1 = __n1__made
+						node1__made := cardText2__new()
+						node1 = node1__made
 					}
-					__inst1_next[__key2] = __n1
-					__n1__el := __n1.__root
+					__inst1_next[__key2] = node1
+					node1__el := node1.__root
 					__place0_i_ref0 := snglSome(__self.__anchor0)
 					if __place0_i < len(__place0_prev) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
-					if snglOptEq(__place0_i_ref0, __n1__el) {
+					if snglOptEq(__place0_i_ref0, node1__el) {
 						__place0_i = __place0_i + 1
 					} else if __place0_i_ref0 == nil {
-						_rtBoxAppend(parent, __n1__el)
+						_rtBoxAppend(parent, node1__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place0_i_ref0, __n1__el)
+						_rtBoxInsertBefore(parent, *__place0_i_ref0, node1__el)
 					}
-					__self.__slot0 = append(__self.__slot0, __n1__el)
+					__self.__slot0 = append(__self.__slot0, node1__el)
 				}
 				for __inst1_live_k, __inst1_live_v := range __self.__inst1_live {
 					if !func() bool { _, __ok := __inst1_next[__inst1_live_k]; return __ok }() {
-						__child1__destroy(__inst1_live_v)
+						cardText2__destroy(__inst1_live_v)
 					}
 				}
 				__self.__inst1_live = __inst1_next
@@ -4567,57 +4483,57 @@ func Card__renderSlot0(__self *Card__inst, parent cgo.Widget) {
 	}
 }
 
-func Card__snglTeardown(__self *Card__inst) {
+func card__snglTeardown(__self *Card__inst) {
 	for _, __inst1_live_dv := range __self.__inst1_live {
-		__child1__destroy(__inst1_live_dv)
+		cardText2__destroy(__inst1_live_dv)
 	}
-	__self.__inst1_live = map[string]*__child1__inst{}
+	__self.__inst1_live = map[string]*CardText2__inst{}
 	__self.__anchor0 = cgo.Widget(unsafe.Pointer(_slotAnchor(cgo.Widget(unsafe.Pointer(nil)), __self.__anchor0)))
 }
 
-func Card__destroy(__self *Card__inst) {
-	Card__snglTeardown(__self)
+func card__destroy(__self *Card__inst) {
+	card__snglTeardown(__self)
 	return
 }
 
-func Card__slot0__new(start int, __p0 __anon_id_elem_cdfd47, __on0 func(string)) *Card__slot0__inst {
-	__self := &Card__slot0__inst{__prop_start: start, __prop___p0: __p0, __prop___on0: __on0, __effect0_live: []string{}, __effect0_desired: []string{}, __effect0_paths: []string{}, __effect0_livePaths: []string{}, __effect0_pathAt: map[string]int{}, __effect0_liveAt: map[string]int{}, __slot1: []cgo.Widget{}, __inst3_live: map[string]*__child0__inst{}}
+func card__slot0__new(start int, i __anon_id_elem_cdfd47, effectMount func(string)) *Card__slot0__inst {
+	__self := &Card__slot0__inst{__prop_start: start, __prop_i: i, __prop_effectMount: effectMount, __effect0_live: []string{}, __effect0_desired: []string{}, __effect0_paths: []string{}, __effect0_livePaths: []string{}, __effect0_pathAt: map[string]int{}, __effect0_liveAt: map[string]int{}, __slot1: []cgo.Widget{}, __inst3_live: map[string]*CardText__inst{}}
 	__self.Rows = []int{__self.__prop_start, __self.__prop_start + 10}
-	__self.__n4 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.__n4)), cgo.CGtkOrientation(1))
-	_applyLook(__self.__n4, Look{Spaced: true, Spacing: 6})
-	__self.__n9 = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.__n9)), "more")
-	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.__n9)), cgo.CGboolean(1))
-	_applyLook(__self.__n9, Look{})
-	_rtSignalConnect(__self.__n9, "clicked", func() {
+	__self.Vbox2 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.Vbox2)), cgo.CGtkOrientation(1))
+	_applyLook(__self.Vbox2, Look{Spaced: true, Spacing: 6})
+	__self.Button2 = cgo.GtkButtonNew()
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Button2)), "more")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.Button2)), cgo.CGboolean(1))
+	_applyLook(__self.Button2, Look{})
+	_rtSignalConnect(__self.Button2, "clicked", func() {
 		__self.Rows = append(__self.Rows, __self.__prop_start+100)
-		Card__slot0__renderSlot1(__self, __self.__n4)
-		Card__slot0__effects0_settle(__self)
+		card__slot0__renderSlot1(__self, __self.Vbox2)
+		card__slot0__effects0_settle(__self)
 	})
-	_rtBoxAppend(__self.__n4, __self.__n9)
-	Card__slot0__renderSlot1(__self, __self.__n4)
-	Card__slot0__effects0_settle(__self)
-	__self.__root = __self.__n4
+	_rtBoxAppend(__self.Vbox2, __self.Button2)
+	card__slot0__renderSlot1(__self, __self.Vbox2)
+	card__slot0__effects0_settle(__self)
+	__self.__root = __self.Vbox2
 	return __self
 }
 
-func Card__slot0__effect0_mount(__self *Card__slot0__inst) {
-	__self.__prop___on0(__self.__effect0_key)
+func card__slot0__effect0_mount(__self *Card__slot0__inst) {
+	__self.__prop_effectMount(__self.__effect0_key)
 }
 
-func Card__slot0__effect0_down(__self *Card__slot0__inst) {
+func card__slot0__effect0_down(__self *Card__slot0__inst) {
 	__self.__effect0_desired = []string{}
 	__self.__effect0_paths = []string{}
 	__self.__effect0_pathAt = map[string]int{}
 	for _, r := range __identified0(__self.Rows) {
-		__self.__effect0_desired = append(__self.__effect0_desired, fmt.Sprint(__self.__prop___p0.Elem)+":"+fmt.Sprint(r.Elem))
+		__self.__effect0_desired = append(__self.__effect0_desired, fmt.Sprint(__self.__prop_i.Elem)+":"+fmt.Sprint(r.Elem))
 		__self.__effect0_pathAt[r.Id] = len(__self.__effect0_paths)
 		__self.__effect0_paths = append(__self.__effect0_paths, r.Id)
 	}
 }
 
-func Card__slot0__effect0_up(__self *Card__slot0__inst) {
+func card__slot0__effect0_up(__self *Card__slot0__inst) {
 	for __effect0_i, __effect0_k := range __self.__effect0_desired {
 		var __effect0_at int = func() int {
 			if __v, __ok := __self.__effect0_liveAt[__self.__effect0_paths[__effect0_i]]; __ok {
@@ -4627,10 +4543,10 @@ func Card__slot0__effect0_up(__self *Card__slot0__inst) {
 		}()
 		if __effect0_at < 0 {
 			__self.__effect0_key = __effect0_k
-			Card__slot0__effect0_mount(__self)
+			card__slot0__effect0_mount(__self)
 		} else if __self.__effect0_live[__effect0_at] != __effect0_k {
 			__self.__effect0_key = __effect0_k
-			Card__slot0__effect0_mount(__self)
+			card__slot0__effect0_mount(__self)
 		}
 	}
 	__self.__effect0_live = __self.__effect0_desired
@@ -4638,7 +4554,7 @@ func Card__slot0__effect0_up(__self *Card__slot0__inst) {
 	__self.__effect0_liveAt = __self.__effect0_pathAt
 }
 
-func Card__slot0__effects0_settle(__self *Card__slot0__inst) {
+func card__slot0__effects0_settle(__self *Card__slot0__inst) {
 	if !__self.__effects0_torn {
 		if __self.__effects0_settling {
 			__self.__effects0_pending = true
@@ -4649,8 +4565,8 @@ func Card__slot0__effects0_settle(__self *Card__slot0__inst) {
 			for __self.__effects0_pending && __self.__effects0_steps < 512 {
 				__self.__effects0_pending = false
 				__self.__effects0_steps = __self.__effects0_steps + 1
-				Card__slot0__effect0_down(__self)
-				Card__slot0__effect0_up(__self)
+				card__slot0__effect0_down(__self)
+				card__slot0__effect0_up(__self)
 			}
 			__self.__effects0_settling = false
 			if __self.__effects0_pending {
@@ -4660,30 +4576,30 @@ func Card__slot0__effects0_settle(__self *Card__slot0__inst) {
 	}
 }
 
-func Card__slot0__set_start(__self *Card__slot0__inst, __v int) {
+func card__slot0__set_start(__self *Card__slot0__inst, __v int) {
 	if __self.__prop_start == __v {
 		return
 	}
 	__self.__prop_start = __v
 }
 
-func Card__slot0__set___p0(__self *Card__slot0__inst, __v __anon_id_elem_cdfd47) {
-	if __self.__prop___p0 == __v {
+func card__slot0__set_i(__self *Card__slot0__inst, __v __anon_id_elem_cdfd47) {
+	if __self.__prop_i == __v {
 		return
 	}
-	__self.__prop___p0 = __v
+	__self.__prop_i = __v
 	for _, __inst3_live_uv := range __self.__inst3_live {
-		__child0__set___p0(__inst3_live_uv, __self.__prop___p0)
+		cardText__set_i(__inst3_live_uv, __self.__prop_i)
 	}
-	Card__slot0__effects0_settle(__self)
+	card__slot0__effects0_settle(__self)
 }
 
-func Card__slot0__set___on0(__self *Card__slot0__inst, __v func(string)) {
-	__self.__prop___on0 = __v
-	Card__slot0__effects0_settle(__self)
+func card__slot0__set_effectMount(__self *Card__slot0__inst, __v func(string)) {
+	__self.__prop_effectMount = __v
+	card__slot0__effects0_settle(__self)
 }
 
-func Card__slot0__renderSlot1(__self *Card__slot0__inst, parent cgo.Widget) {
+func card__slot0__renderSlot1(__self *Card__slot0__inst, parent cgo.Widget) {
 	if __self.__rendering1 {
 		__self.__renderAgain1 = true
 	} else {
@@ -4699,10 +4615,10 @@ func Card__slot0__renderSlot1(__self *Card__slot0__inst, parent cgo.Widget) {
 				__place2_prev := __self.__slot1
 				var __place2_i int = 0
 				__self.__slot1 = []cgo.Widget{}
-				__inst3_next := map[string]*__child0__inst{}
+				__inst3_next := map[string]*CardText__inst{}
 				__inst3_seen := map[string]int{}
 				for _, r := range __identified0(__self.Rows) {
-					var __n3 *__child0__inst
+					var node2 *CardText__inst
 					__key4 := fmt.Sprint(r.Id)
 					var __key4_n int = __inst3_seen[__key4]
 					__inst3_seen[__key4] = __key4_n + 1
@@ -4710,31 +4626,31 @@ func Card__slot0__renderSlot1(__self *Card__slot0__inst, parent cgo.Widget) {
 						__key4 = __key4 + "#" + fmt.Sprint(__key4_n)
 					}
 					if func() bool { _, __ok := __self.__inst3_live[__key4]; return __ok }() {
-						__n3 = __self.__inst3_live[__key4]
-						__child0__set___p0(__n3, __self.__prop___p0)
-						__child0__set___p1(__n3, r)
+						node2 = __self.__inst3_live[__key4]
+						cardText__set_i(node2, __self.__prop_i)
+						cardText__set_r(node2, r)
 					} else {
-						__n3__made := __child0__new(__self.__prop___p0, r)
-						__n3 = __n3__made
+						node2__made := cardText__new(__self.__prop_i, r)
+						node2 = node2__made
 					}
-					__inst3_next[__key4] = __n3
-					__n3__el := __n3.__root
+					__inst3_next[__key4] = node2
+					node2__el := node2.__root
 					__place2_i_ref0 := snglSome(__self.__anchor1)
 					if __place2_i < len(__place2_prev) {
 						__place2_i_ref0 = snglSome(__place2_prev[__place2_i])
 					}
-					if snglOptEq(__place2_i_ref0, __n3__el) {
+					if snglOptEq(__place2_i_ref0, node2__el) {
 						__place2_i = __place2_i + 1
 					} else if __place2_i_ref0 == nil {
-						_rtBoxAppend(parent, __n3__el)
+						_rtBoxAppend(parent, node2__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place2_i_ref0, __n3__el)
+						_rtBoxInsertBefore(parent, *__place2_i_ref0, node2__el)
 					}
-					__self.__slot1 = append(__self.__slot1, __n3__el)
+					__self.__slot1 = append(__self.__slot1, node2__el)
 				}
 				for __inst3_live_k, __inst3_live_v := range __self.__inst3_live {
 					if !func() bool { _, __ok := __inst3_next[__inst3_live_k]; return __ok }() {
-						__child0__destroy(__inst3_live_v)
+						cardText__destroy(__inst3_live_v)
 					}
 				}
 				__self.__inst3_live = __inst3_next
@@ -4748,62 +4664,62 @@ func Card__slot0__renderSlot1(__self *Card__slot0__inst, parent cgo.Widget) {
 	}
 }
 
-func Card__slot0__snglTeardown(__self *Card__slot0__inst) {
+func card__slot0__snglTeardown(__self *Card__slot0__inst) {
 	for _, __inst3_live_dv := range __self.__inst3_live {
-		__child0__destroy(__inst3_live_dv)
+		cardText__destroy(__inst3_live_dv)
 	}
-	__self.__inst3_live = map[string]*__child0__inst{}
+	__self.__inst3_live = map[string]*CardText__inst{}
 	__self.__anchor1 = cgo.Widget(unsafe.Pointer(_slotAnchor(cgo.Widget(unsafe.Pointer(nil)), __self.__anchor1)))
 }
 
-func Card__slot0__destroy(__self *Card__slot0__inst) {
-	Card__slot0__snglTeardown(__self)
+func card__slot0__destroy(__self *Card__slot0__inst) {
+	card__slot0__snglTeardown(__self)
 	return
 }
 
-func __child0__new(__p0 __anon_id_elem_cdfd47, __p1 __anon_id_elem_cdfd47) *__child0__inst {
-	__self := &__child0__inst{__prop___p0: __p0, __prop___p1: __p1}
-	__self.__n0 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.__n0)), "item "+fmt.Sprint(__self.__prop___p0.Elem)+" row "+fmt.Sprint(__self.__prop___p1.Elem))
-	_applyLook(__self.__n0, Look{})
-	_rtOnClick(__self.__n0, func() {
+func cardText__new(i __anon_id_elem_cdfd47, r __anon_id_elem_cdfd47) *CardText__inst {
+	__self := &CardText__inst{__prop_i: i, __prop_r: r}
+	__self.Text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), "item "+fmt.Sprint(__self.__prop_i.Elem)+" row "+fmt.Sprint(__self.__prop_r.Elem))
+	_applyLook(__self.Text1, Look{})
+	_rtOnClick(__self.Text1, func() {
 	})
-	__self.__root = __self.__n0
+	__self.__root = __self.Text1
 	return __self
 }
 
-func __child0__set___p0(__self *__child0__inst, __v __anon_id_elem_cdfd47) {
-	if __self.__prop___p0 == __v {
+func cardText__set_i(__self *CardText__inst, __v __anon_id_elem_cdfd47) {
+	if __self.__prop_i == __v {
 		return
 	}
-	__self.__prop___p0 = __v
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.__n0)), "item "+fmt.Sprint(__self.__prop___p0.Elem)+" row "+fmt.Sprint(__self.__prop___p1.Elem))
+	__self.__prop_i = __v
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), "item "+fmt.Sprint(__self.__prop_i.Elem)+" row "+fmt.Sprint(__self.__prop_r.Elem))
 }
 
-func __child0__set___p1(__self *__child0__inst, __v __anon_id_elem_cdfd47) {
-	if __self.__prop___p1 == __v {
+func cardText__set_r(__self *CardText__inst, __v __anon_id_elem_cdfd47) {
+	if __self.__prop_r == __v {
 		return
 	}
-	__self.__prop___p1 = __v
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.__n0)), "item "+fmt.Sprint(__self.__prop___p0.Elem)+" row "+fmt.Sprint(__self.__prop___p1.Elem))
+	__self.__prop_r = __v
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), "item "+fmt.Sprint(__self.__prop_i.Elem)+" row "+fmt.Sprint(__self.__prop_r.Elem))
 }
 
-func __child0__destroy(__self *__child0__inst) {
+func cardText__destroy(__self *CardText__inst) {
 	return
 }
 
-func __child1__new() *__child1__inst {
-	__self := &__child1__inst{}
-	__self.__n10 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.__n10)), "empty")
-	_applyLook(__self.__n10, Look{})
-	_rtOnClick(__self.__n10, func() {
+func cardText2__new() *CardText2__inst {
+	__self := &CardText2__inst{}
+	__self.Text2 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text2)), "empty")
+	_applyLook(__self.Text2, Look{})
+	_rtOnClick(__self.Text2, func() {
 	})
-	__self.__root = __self.__n10
+	__self.__root = __self.Text2
 	return __self
 }
 
-func __child1__destroy(__self *__child1__inst) {
+func cardText2__destroy(__self *CardText2__inst) {
 	return
 }
 
@@ -4826,7 +4742,7 @@ func __renderSlot2(parent cgo.Widget) {
 				__inst5_next := map[string]*Card__slot0__inst{}
 				__inst5_seen := map[string]int{}
 				for _, i := range __identified1(m.items) {
-					var __n5 *Card__slot0__inst
+					var card1 *Card__slot0__inst
 					__key6 := fmt.Sprint(i.Id)
 					var __key6_n int = __inst5_seen[__key6]
 					__inst5_seen[__key6] = __key6_n + 1
@@ -4834,36 +4750,36 @@ func __renderSlot2(parent cgo.Widget) {
 						__key6 = __key6 + "#" + fmt.Sprint(__key6_n)
 					}
 					if func() bool { _, __ok := m.__inst5_live[__key6]; return __ok }() {
-						__n5 = m.__inst5_live[__key6]
-						Card__slot0__set___on0(__n5, func(k string) {
+						card1 = m.__inst5_live[__key6]
+						card__slot0__set_effectMount(card1, func(k string) {
 							m.mounted = m.mounted + k + " "
 						})
-						Card__slot0__set_start(__n5, i.Elem)
-						Card__slot0__set___p0(__n5, i)
+						card__slot0__set_start(card1, i.Elem)
+						card__slot0__set_i(card1, i)
 					} else {
-						__n5__made := Card__slot0__new(i.Elem, i, func(k string) {
+						card1__made := card__slot0__new(i.Elem, i, func(k string) {
 							m.mounted = m.mounted + k + " "
 						})
-						__n5 = __n5__made
+						card1 = card1__made
 					}
-					__inst5_next[__key6] = __n5
-					__n5__el := __n5.__root
+					__inst5_next[__key6] = card1
+					card1__el := card1.__root
 					__place4_i_ref0 := snglSome(m.__anchor2)
 					if __place4_i < len(__place4_prev) {
 						__place4_i_ref0 = snglSome(__place4_prev[__place4_i])
 					}
-					if snglOptEq(__place4_i_ref0, __n5__el) {
+					if snglOptEq(__place4_i_ref0, card1__el) {
 						__place4_i = __place4_i + 1
 					} else if __place4_i_ref0 == nil {
-						_rtBoxAppend(parent, __n5__el)
+						_rtBoxAppend(parent, card1__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place4_i_ref0, __n5__el)
+						_rtBoxInsertBefore(parent, *__place4_i_ref0, card1__el)
 					}
-					m.__slot2 = append(m.__slot2, __n5__el)
+					m.__slot2 = append(m.__slot2, card1__el)
 				}
 				for __inst5_live_k, __inst5_live_v := range m.__inst5_live {
 					if !func() bool { _, __ok := __inst5_next[__inst5_live_k]; return __ok }() {
-						Card__slot0__destroy(__inst5_live_v)
+						card__slot0__destroy(__inst5_live_v)
 					}
 				}
 				m.__inst5_live = __inst5_next
@@ -4896,7 +4812,7 @@ func __renderSlot3(parent cgo.Widget) {
 				__inst7_next := map[string]*Card__inst{}
 				__inst7_seen := map[string]int{}
 				for _, i := range __identified2(m.items) {
-					var __n6 *Card__inst
+					var card2 *Card__inst
 					__key8 := fmt.Sprint(i.Id)
 					var __key8_n int = __inst7_seen[__key8]
 					__inst7_seen[__key8] = __key8_n + 1
@@ -4904,30 +4820,30 @@ func __renderSlot3(parent cgo.Widget) {
 						__key8 = __key8 + "#" + fmt.Sprint(__key8_n)
 					}
 					if func() bool { _, __ok := m.__inst7_live[__key8]; return __ok }() {
-						__n6 = m.__inst7_live[__key8]
-						Card__set_start(__n6, i.Elem)
+						card2 = m.__inst7_live[__key8]
+						card__set_start(card2, i.Elem)
 					} else {
-						__n6__made := Card__new(i.Elem)
-						__n6 = __n6__made
+						card2__made := card__new(i.Elem)
+						card2 = card2__made
 					}
-					__inst7_next[__key8] = __n6
-					__n6__el := __n6.__root
+					__inst7_next[__key8] = card2
+					card2__el := card2.__root
 					__place6_i_ref0 := snglSome(m.__anchor3)
 					if __place6_i < len(__place6_prev) {
 						__place6_i_ref0 = snglSome(__place6_prev[__place6_i])
 					}
-					if snglOptEq(__place6_i_ref0, __n6__el) {
+					if snglOptEq(__place6_i_ref0, card2__el) {
 						__place6_i = __place6_i + 1
 					} else if __place6_i_ref0 == nil {
-						_rtBoxAppend(parent, __n6__el)
+						_rtBoxAppend(parent, card2__el)
 					} else {
-						_rtBoxInsertBefore(parent, *__place6_i_ref0, __n6__el)
+						_rtBoxInsertBefore(parent, *__place6_i_ref0, card2__el)
 					}
-					m.__slot3 = append(m.__slot3, __n6__el)
+					m.__slot3 = append(m.__slot3, card2__el)
 				}
 				for __inst7_live_k, __inst7_live_v := range m.__inst7_live {
 					if !func() bool { _, __ok := __inst7_next[__inst7_live_k]; return __ok }() {
-						Card__destroy(__inst7_live_v)
+						card__destroy(__inst7_live_v)
 					}
 				}
 				m.__inst7_live = __inst7_next
@@ -4943,19 +4859,19 @@ func __renderSlot3(parent cgo.Widget) {
 
 func __snglTeardown() {
 	for _, __inst7_live_dv := range m.__inst7_live {
-		Card__destroy(__inst7_live_dv)
+		card__destroy(__inst7_live_dv)
 	}
 	m.__inst7_live = map[string]*Card__inst{}
 	for _, __inst5_live_dv := range m.__inst5_live {
-		Card__slot0__destroy(__inst5_live_dv)
+		card__slot0__destroy(__inst5_live_dv)
 	}
 	m.__inst5_live = map[string]*Card__slot0__inst{}
 }
 
-func Add_clicked_handler() {
+func add_clicked_handler() {
 	m.items = append(m.items, 3)
-	__renderSlot2(m.__n7)
-	__renderSlot3(m.__n7)
+	__renderSlot2(m.vbox3)
+	__renderSlot3(m.vbox3)
 }
 
 func snglInit() {
@@ -4978,18 +4894,18 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n7 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.__n7)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n7, Look{Spaced: true, Spacing: 6})
+	m.vbox3 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox3)), cgo.CGtkOrientation(1))
+	_applyLook(m.vbox3, Look{Spaced: true, Spacing: 6})
 	m.add = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.add)), "add")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.add)), cgo.CGboolean(1))
 	_applyLook(m.add, Look{})
-	_rtSignalConnect(m.add, "clicked", Add_clicked_handler)
-	_rtBoxAppend(m.__n7, m.add)
-	__renderSlot2(m.__n7)
-	__renderSlot3(m.__n7)
-	_appAttach(m.__n7)
+	_rtSignalConnect(m.add, "clicked", add_clicked_handler)
+	_rtBoxAppend(m.vbox3, m.add)
+	__renderSlot2(m.vbox3)
+	__renderSlot3(m.vbox3)
+	_appAttach(m.vbox3)
 }
 
 func snglTeardown() {
@@ -5098,13 +5014,13 @@ data class __anon_id_elem_cdfd47(
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
     val items = if ("items" in __pre) (__pre["items"] as List<Int>).toMutableStateList() else mutableStateListOf(1, 2)
     var mounted by mutableStateOf(__snglPre(__pre, "mounted") { "" })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -5122,7 +5038,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.items.add(3)
@@ -5438,7 +5354,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n7" data-sngl-id="__n7" style="display:flex;flex-direction:column">
+<div data-sngl-id="vbox3" style="display:flex;flex-direction:column">
   <button id="$0" data-sngl-id="add">
     <span>add</span>
   </button>
@@ -5557,7 +5473,7 @@ window.__sngl_boot = () => {
             let __inst1_next = /* @__PURE__ */ new Map([]);
             let __inst1_seen = /* @__PURE__ */ new Map([]);
             for (const r of __identified0(rows)) {
-              let __n1 = null;
+              let node1 = null;
               let __key2 = String(r.id);
               let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
               __inst1_seen.set(__key2, __key2_n + 1);
@@ -5565,23 +5481,23 @@ window.__sngl_boot = () => {
                 __key2 = __key2 + "#" + String(__key2_n);
               }
               if (__inst1_live.has(__key2)) {
-                __n1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+                node1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               } else {
-                let __n1__made = __cf___child1({});
-                __n1 = __n1__made;
+                let node1__made = __cf_cardElement2({});
+                node1 = node1__made;
               }
-              __inst1_next.set(__key2, __n1);
-              let __n1__el = __n1.__root;
+              __inst1_next.set(__key2, node1);
+              let node1__el = node1.__root;
               let __place0_i_ref0 = null;
               if (__place0_i < __place0_prev.length) {
                 __place0_i_ref0 = __place0_prev[__place0_i];
               }
-              if (__place0_i_ref0 === __n1__el) {
+              if (__place0_i_ref0 === node1__el) {
                 __place0_i = __place0_i + 1;
               } else {
-                parent.insertBefore(__n1__el, __place0_i_ref0);
+                parent.insertBefore(node1__el, __place0_i_ref0);
               }
-              __slot0.push(__n1__el);
+              __slot0.push(node1__el);
             }
             for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
               if (!__inst1_next.has(__inst1_live_k)) {
@@ -5606,25 +5522,25 @@ window.__sngl_boot = () => {
       }
       __inst1_live = /* @__PURE__ */ new Map([]);
     }
-    let __n2 = document.createElement("div");
-    __n2.setAttribute("style", "display:flex;flex-direction:column");
-    let __n8 = document.createElement("button");
-    __n8.disabled = false;
-    __n8.addEventListener("click", () => {
+    let vbox1 = document.createElement("div");
+    vbox1.setAttribute("style", "display:flex;flex-direction:column");
+    let button1 = document.createElement("button");
+    button1.disabled = false;
+    button1.addEventListener("click", () => {
       rows.push(__prop_start + 100);
       __renderSlot0(__slotAnchor_0);
     });
-    __n8.addEventListener("contextmenu", () => {
+    button1.addEventListener("contextmenu", () => {
     });
-    let __n9 = document.createElement("span");
-    __n9.textContent = "more";
-    __n8.appendChild(__n9);
-    __n2.appendChild(__n8);
+    let span1 = document.createElement("span");
+    span1.textContent = "more";
+    button1.appendChild(span1);
+    vbox1.appendChild(button1);
     const __slotAnchor_0 = document.createElement("span");
     __slotAnchor_0.style.display = "contents";
-    __n2.appendChild(__slotAnchor_0);
+    vbox1.appendChild(__slotAnchor_0);
     __renderSlot0(__slotAnchor_0);
-    __root.appendChild(__n2);
+    __root.appendChild(vbox1);
     return {
       __root,
       __destroy() {
@@ -5637,12 +5553,12 @@ window.__sngl_boot = () => {
     const __root = document.createElement("div");
     __root.style.display = "contents";
     let start = props.start ?? 0;
-    let __p0 = props.__p0;
-    let __on0 = props.__on0 ?? ((__e0) => {
+    let i = props.i;
+    let effectMount = props.effectMount ?? ((__e0) => {
     });
     let __prop_start = start;
-    let __prop___p0 = __p0;
-    let __prop___on0 = __on0;
+    let __prop_i = i;
+    let __prop_effectMount = effectMount;
     let rows = [__prop_start, __prop_start + 10];
     let __effect0_key = "";
     let __effect0_live = [];
@@ -5660,14 +5576,14 @@ window.__sngl_boot = () => {
     let __rendering1 = false;
     let __renderAgain1 = false;
     function __effect0_mount() {
-      __prop___on0(__effect0_key);
+      __prop_effectMount(__effect0_key);
     }
     function __effect0_down() {
       __effect0_desired = [];
       __effect0_paths = [];
       __effect0_pathAt = /* @__PURE__ */ new Map([]);
       for (const r of __identified0(rows)) {
-        __effect0_desired.push(String(__prop___p0.elem) + ":" + String(r.elem));
+        __effect0_desired.push(String(__prop_i.elem) + ":" + String(r.elem));
         __effect0_pathAt.set(r.id, __effect0_paths.length);
         __effect0_paths.push(r.id);
       }
@@ -5714,18 +5630,18 @@ window.__sngl_boot = () => {
       }
       __prop_start = __v;
     }
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    function __set_i(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_i, __v)) {
         return;
       }
-      __prop___p0 = __v;
+      __prop_i = __v;
       for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
-        __inst3_live_uv.__set___p0(__prop___p0);
+        __inst3_live_uv.__set_i(__prop_i);
       }
       __effects0_settle();
     }
-    function __set___on0(__v) {
-      __prop___on0 = __v;
+    function __set_effectMount(__v) {
+      __prop_effectMount = __v;
       __effects0_settle();
     }
     function __renderSlot1(parent) {
@@ -5743,7 +5659,7 @@ window.__sngl_boot = () => {
             let __inst3_next = /* @__PURE__ */ new Map([]);
             let __inst3_seen = /* @__PURE__ */ new Map([]);
             for (const r of __identified0(rows)) {
-              let __n3 = null;
+              let node2 = null;
               let __key4 = String(r.id);
               let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
               __inst3_seen.set(__key4, __key4_n + 1);
@@ -5751,25 +5667,25 @@ window.__sngl_boot = () => {
                 __key4 = __key4 + "#" + String(__key4_n);
               }
               if (__inst3_live.has(__key4)) {
-                __n3 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
-                __n3.__set___p0(__prop___p0);
-                __n3.__set___p1(r);
+                node2 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
+                node2.__set_i(__prop_i);
+                node2.__set_r(r);
               } else {
-                let __n3__made = __cf___child0({ __p0: __prop___p0, __p1: r });
-                __n3 = __n3__made;
+                let node2__made = __cf_cardElement({ i: __prop_i, r });
+                node2 = node2__made;
               }
-              __inst3_next.set(__key4, __n3);
-              let __n3__el = __n3.__root;
+              __inst3_next.set(__key4, node2);
+              let node2__el = node2.__root;
               let __place2_i_ref0 = null;
               if (__place2_i < __place2_prev.length) {
                 __place2_i_ref0 = __place2_prev[__place2_i];
               }
-              if (__place2_i_ref0 === __n3__el) {
+              if (__place2_i_ref0 === node2__el) {
                 __place2_i = __place2_i + 1;
               } else {
-                parent.insertBefore(__n3__el, __place2_i_ref0);
+                parent.insertBefore(node2__el, __place2_i_ref0);
               }
-              __slot1.push(__n3__el);
+              __slot1.push(node2__el);
             }
             for (const [__inst3_live_k, __inst3_live_v] of __inst3_live.entries()) {
               if (!__inst3_next.has(__inst3_live_k)) {
@@ -5794,75 +5710,75 @@ window.__sngl_boot = () => {
       }
       __inst3_live = /* @__PURE__ */ new Map([]);
     }
-    let __n4 = document.createElement("div");
-    __n4.setAttribute("style", "display:flex;flex-direction:column");
-    let __n10 = document.createElement("button");
-    __n10.disabled = false;
-    __n10.addEventListener("click", () => {
+    let vbox2 = document.createElement("div");
+    vbox2.setAttribute("style", "display:flex;flex-direction:column");
+    let button2 = document.createElement("button");
+    button2.disabled = false;
+    button2.addEventListener("click", () => {
       rows.push(__prop_start + 100);
       __renderSlot1(__slotAnchor_1);
       __effects0_settle();
     });
-    __n10.addEventListener("contextmenu", () => {
+    button2.addEventListener("contextmenu", () => {
     });
-    let __n11 = document.createElement("span");
-    __n11.textContent = "more";
-    __n10.appendChild(__n11);
-    __n4.appendChild(__n10);
+    let span2 = document.createElement("span");
+    span2.textContent = "more";
+    button2.appendChild(span2);
+    vbox2.appendChild(button2);
     const __slotAnchor_1 = document.createElement("span");
     __slotAnchor_1.style.display = "contents";
-    __n4.appendChild(__slotAnchor_1);
+    vbox2.appendChild(__slotAnchor_1);
     __renderSlot1(__slotAnchor_1);
     __effects0_settle();
-    __root.appendChild(__n4);
+    __root.appendChild(vbox2);
     return {
       __root,
       __destroy() {
         __snglTeardown2();
       },
       __set_start,
-      __set___p0,
-      __set___on0
+      __set_i,
+      __set_effectMount
     };
   }
-  function __cf___child0(props) {
+  function __cf_cardElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let i = props.i;
+    let r = props.r;
+    let __prop_i = i;
+    let __prop_r = r;
+    function __set_i(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_i, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n0.textContent = "item " + String(__prop___p0.elem) + " row " + String(__prop___p1.elem);
+      __prop_i = __v;
+      text1.textContent = "item " + String(__prop_i.elem) + " row " + String(__prop_r.elem);
     }
-    function __set___p1(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p1, __v)) {
+    function __set_r(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_r, __v)) {
         return;
       }
-      __prop___p1 = __v;
-      __n0.textContent = "item " + String(__prop___p0.elem) + " row " + String(__prop___p1.elem);
+      __prop_r = __v;
+      text1.textContent = "item " + String(__prop_i.elem) + " row " + String(__prop_r.elem);
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = "item " + String(__prop___p0.elem) + " row " + String(__prop___p1.elem);
-    __root.appendChild(__n0);
+    let text1 = document.createElement("span");
+    text1.textContent = "item " + String(__prop_i.elem) + " row " + String(__prop_r.elem);
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1
+      __set_i,
+      __set_r
     };
   }
-  function __cf___child1(props) {
+  function __cf_cardElement2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __n12 = document.createElement("span");
-    __n12.textContent = "empty";
-    __root.appendChild(__n12);
+    let text2 = document.createElement("span");
+    text2.textContent = "empty";
+    __root.appendChild(text2);
     return {
       __root,
       __destroy() {
@@ -5892,7 +5808,7 @@ window.__sngl_boot = () => {
           let __inst5_next = /* @__PURE__ */ new Map([]);
           let __inst5_seen = /* @__PURE__ */ new Map([]);
           for (const i of __identified1(state.items)) {
-            let __n5 = null;
+            let card1 = null;
             let __key6 = String(i.id);
             let __key6_n = __inst5_seen.has(__key6) ? __inst5_seen.get(__key6) : 0;
             __inst5_seen.set(__key6, __key6_n + 1);
@@ -5900,30 +5816,30 @@ window.__sngl_boot = () => {
               __key6 = __key6 + "#" + String(__key6_n);
             }
             if (__inst5_live.has(__key6)) {
-              __n5 = __inst5_live.has(__key6) ? __inst5_live.get(__key6) : null;
-              __n5.__set___on0((k) => {
+              card1 = __inst5_live.has(__key6) ? __inst5_live.get(__key6) : null;
+              card1.__set_effectMount((k) => {
                 state.mounted = state.mounted + k + " ";
               });
-              __n5.__set_start(i.elem);
-              __n5.__set___p0(i);
+              card1.__set_start(i.elem);
+              card1.__set_i(i);
             } else {
-              let __n5__made = __cf_Card__slot0({ start: i.elem, __p0: i, __on0: (k) => {
+              let card1__made = __cf_Card__slot0({ start: i.elem, i, effectMount: (k) => {
                 state.mounted = state.mounted + k + " ";
               } });
-              __n5 = __n5__made;
+              card1 = card1__made;
             }
-            __inst5_next.set(__key6, __n5);
-            let __n5__el = __n5.__root;
+            __inst5_next.set(__key6, card1);
+            let card1__el = card1.__root;
             let __place4_i_ref0 = null;
             if (__place4_i < __place4_prev.length) {
               __place4_i_ref0 = __place4_prev[__place4_i];
             }
-            if (__place4_i_ref0 === __n5__el) {
+            if (__place4_i_ref0 === card1__el) {
               __place4_i = __place4_i + 1;
             } else {
-              parent.insertBefore(__n5__el, __place4_i_ref0);
+              parent.insertBefore(card1__el, __place4_i_ref0);
             }
-            __slot2.push(__n5__el);
+            __slot2.push(card1__el);
           }
           for (const [__inst5_live_k, __inst5_live_v] of __inst5_live.entries()) {
             if (!__inst5_next.has(__inst5_live_k)) {
@@ -5957,7 +5873,7 @@ window.__sngl_boot = () => {
           let __inst7_next = /* @__PURE__ */ new Map([]);
           let __inst7_seen = /* @__PURE__ */ new Map([]);
           for (const i of __identified2(state.items)) {
-            let __n6 = null;
+            let card2 = null;
             let __key8 = String(i.id);
             let __key8_n = __inst7_seen.has(__key8) ? __inst7_seen.get(__key8) : 0;
             __inst7_seen.set(__key8, __key8_n + 1);
@@ -5965,24 +5881,24 @@ window.__sngl_boot = () => {
               __key8 = __key8 + "#" + String(__key8_n);
             }
             if (__inst7_live.has(__key8)) {
-              __n6 = __inst7_live.has(__key8) ? __inst7_live.get(__key8) : null;
-              __n6.__set_start(i.elem);
+              card2 = __inst7_live.has(__key8) ? __inst7_live.get(__key8) : null;
+              card2.__set_start(i.elem);
             } else {
-              let __n6__made = __cf_Card({ start: i.elem });
-              __n6 = __n6__made;
+              let card2__made = __cf_Card({ start: i.elem });
+              card2 = card2__made;
             }
-            __inst7_next.set(__key8, __n6);
-            let __n6__el = __n6.__root;
+            __inst7_next.set(__key8, card2);
+            let card2__el = card2.__root;
             let __place6_i_ref0 = null;
             if (__place6_i < __place6_prev.length) {
               __place6_i_ref0 = __place6_prev[__place6_i];
             }
-            if (__place6_i_ref0 === __n6__el) {
+            if (__place6_i_ref0 === card2__el) {
               __place6_i = __place6_i + 1;
             } else {
-              parent.insertBefore(__n6__el, __place6_i_ref0);
+              parent.insertBefore(card2__el, __place6_i_ref0);
             }
-            __slot3.push(__n6__el);
+            __slot3.push(card2__el);
           }
           for (const [__inst7_live_k, __inst7_live_v] of __inst7_live.entries()) {
             if (!__inst7_next.has(__inst7_live_k)) {
@@ -6017,12 +5933,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:c7d858413b1f28e226fd24e3ef1be0cb
+pass sha256:111a44eaacc90a45331bfd4b00b737f9
 -- run/go/fyne --
-pass sha256:c7277dc5f8e6ff659fc732788f0825df
+pass sha256:1b9f0faea8ac6f85ddc4d3f2a2671504
 -- run/go/gtk4 --
-pass sha256:5c32d25be6967d2163bea73fd0d61626
+pass sha256:8acf84a64901505a85d3d991a4e0c207
 -- run/kotlin/android --
-pass sha256:544cd215925bc986f78453bd0898a9c0
+pass sha256:2cf5af21ed30a842c7c0420c8ce6b3bd
 -- run/none/html --
-pass sha256:3dd119bded01f85660eccc7358521ef2
+pass sha256:31082bb9c8c5e1dc08ca64aa5027fdfa

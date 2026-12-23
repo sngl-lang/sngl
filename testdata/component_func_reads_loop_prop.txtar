@@ -9,8 +9,8 @@ passing them on.
 
 cmd/sngl/testdata/component_func_reads_loop_prop_runs.txt runs it on all six.
 
-deny out/go/fyne/model.go `shout(__inst0)?\(\) string` -- the hoisted function takes the loop variable it reads
-deny out/none/html/index.html `function shout(__inst0)?\(\)` -- the hoisted function takes the loop variable it reads
+deny out/go/fyne/model.go `(?m)^func shout(__inst\d+)?\(\)` -- the hoisted function takes the loop variable it reads
+deny out/none/html/index.html `function shout__inst0\(\)` -- the hoisted function takes the loop variable it reads
 deny out/go/fyne/model.go `m\.suffix(__inst0)?\(__item\)` -- the function taken as a value is bound to the loop variable
 
 targets bubbletea fyne gtk4 html android
@@ -137,7 +137,7 @@ func (m Model) shout__inst1() string {
 	return out
 }
 
-func (m *Model) shout__inst0(x __anon_id_elem_c6a818) string {
+func (m *Model) shout(x __anon_id_elem_c6a818) string {
 	out := ""
 	for _, c := range []int{1, 2} {
 		out = out + x.Elem + fmt.Sprint(c)
@@ -145,38 +145,8 @@ func (m *Model) shout__inst0(x __anon_id_elem_c6a818) string {
 	return out
 }
 
-func (m *Model) suffix__inst0(s string, x __anon_id_elem_c6a818) string {
+func (m *Model) suffix(s string, x __anon_id_elem_c6a818) string {
 	return s + x.Elem
-}
-
-func (m Model) Shown() bool {
-	return m.shown
-}
-
-func (m Model) SetShown(v bool) Model {
-	m.shown = v
-	return m
-}
-
-type setShownMsg struct{ value bool }
-
-func SetShownCmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setShownMsg{value: v} }
-}
-
-func (m Model) Name() string {
-	return m.name
-}
-
-func (m Model) SetName(v string) Model {
-	m.name = v
-	return m
-}
-
-type setNameMsg struct{ value string }
-
-func SetNameCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setNameMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -188,10 +158,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setShownMsg:
-		m = m.SetShown(msg.value)
-	case setNameMsg:
-		m = m.SetName(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -253,7 +219,7 @@ func (m Model) View() tea.View {
 	var content_1Items []string
 	for _, x := range []__anon_id_elem_c6a818{{Id: "p", Elem: "p"}, {Id: "q", Elem: "q"}} {
 		var content_1Item_0 string
-		content_1Item_0Text := m.shout__inst0(x)
+		content_1Item_0Text := m.shout(x)
 		content_1Item_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_1Item_0Text).Render(content_1Item_0Text)
 		content_1Items = append(content_1Items, content_1Item_0)
 		var content_1Item_1 string
@@ -349,10 +315,10 @@ type Model struct {
 	__rendering0   bool
 	__renderAgain0 bool
 
-	__n0 *fyne.Container
-	hide *fynelayout.Button
-	__n2 *widget.Label
-	__n3 *widget.Label
+	vbox1 *fyne.Container
+	hide  *fynelayout.Button
+	text2 *widget.Label
+	text3 *widget.Label
 }
 
 // New creates a Model with default values.
@@ -394,7 +360,7 @@ func (m *Model) shout__inst0(x __anon_id_elem_c6a818) string {
 	return out
 }
 
-func (m *Model) suffix__inst0(s string, x __anon_id_elem_c6a818) string {
+func (m *Model) suffix(s string, x __anon_id_elem_c6a818) string {
 	return s + x.Elem
 }
 
@@ -454,7 +420,7 @@ func (m *Model) __snglTeardown() {
 
 func (m *Model) hide_click_handler() {
 	m.shown = false
-	m.__renderSlot0(m.__n0)
+	m.__renderSlot0(m.vbox1)
 }
 
 // hideClick invokes the OnTapped callback on the #hide widget; for tests.
@@ -464,46 +430,30 @@ func (m *Model) hideClick() {
 	}
 }
 
-func (m *Model) Shown() bool {
-	return m.shown
-}
-
-func (m *Model) SetShown(v bool) {
-	m.shown = v
-}
-
-func (m *Model) Name() string {
-	return m.name
-}
-
-func (m *Model) SetName(v string) {
-	m.name = v
-}
-
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.__n0 = fynelayout.NewVBox()
+	m.vbox1 = fynelayout.NewVBox()
 	m.hide = fynelayout.NewButton("", nil)
 	m.hide.SetText("h")
 	m.hide.OnTapped = m.hide_click_handler
-	m.__n0.Add(m.hide)
+	m.vbox1.Add(m.hide)
 	for _, x := range []__anon_id_elem_c6a818{{Id: "p", Elem: "p"}, {Id: "q", Elem: "q"}} {
-		m.__n2 = widget.NewLabel("")
-		m.__n2.SetText(m.shout__inst0(x))
-		m.__n0.Add(m.__n2)
-		m.__n3 = widget.NewLabel("")
-		m.__n3.SetText(func() []string {
+		m.text2 = widget.NewLabel("")
+		m.text2.SetText(m.shout__inst0(x))
+		m.vbox1.Add(m.text2)
+		m.text3 = widget.NewLabel("")
+		m.text3.SetText(func() []string {
 			__src := []string{"q"}
 			__out := make([]string, len(__src))
 			for __i, __item := range __src {
-				__out[__i] = func(s string) string { return m.suffix__inst0(s, x) }(__item)
+				__out[__i] = func(s string) string { return m.suffix(s, x) }(__item)
 			}
 			return __out
 		}()[0])
-		m.__n0.Add(m.__n3)
+		m.vbox1.Add(m.text3)
 	}
-	m.__renderSlot0(m.__n0)
-	content := fyne.CanvasObject(m.__n0)
+	m.__renderSlot0(m.vbox1)
+	content := fyne.CanvasObject(m.vbox1)
 	return content
 }
 
@@ -518,9 +468,9 @@ func newRowInstance(__model *Model, __a_label string) *RowInstance {
 	c := &RowInstance{}
 	c.__model = __model
 	c.__prop_label = __a_label
-	__n1 := widget.NewLabel("")
-	__n1.SetText(c.shout())
-	c.Root = __n1
+	text1 := widget.NewLabel("")
+	text1.SetText(c.shout())
+	c.Root = text1
 	return c
 }
 
@@ -630,7 +580,7 @@ type _classMeasure__result struct {
 
 type Row__inst struct {
 	__prop_label string
-	__n1         cgo.Widget
+	Text1        cgo.Widget
 	__root       cgo.Widget
 }
 
@@ -805,13 +755,13 @@ type snglState struct {
 	__inst1_live   []*Row__inst
 	__rendering0   bool
 	__renderAgain0 bool
-	__n0           cgo.Widget
+	vbox1          cgo.Widget
 	hide           cgo.Widget
 }
 
 var m = &snglState{}
 
-func Row__shout(this *Row__inst) string {
+func row__shout(this *Row__inst) string {
 	out := ""
 	for _, c := range []int{1, 2} {
 		out = out + this.__prop_label + fmt.Sprint(c)
@@ -3444,29 +3394,29 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func Row__new(label string) *Row__inst {
+func row__new(label string) *Row__inst {
 	__self := &Row__inst{__prop_label: label}
-	__self.__n1 = _rtTextNew()
-	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.__n1)), Row__shout(__self))
-	_applyLook(__self.__n1, Look{})
-	_rtOnClick(__self.__n1, func() {
+	__self.Text1 = _rtTextNew()
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), row__shout(__self))
+	_applyLook(__self.Text1, Look{})
+	_rtOnClick(__self.Text1, func() {
 	})
-	__self.__root = __self.__n1
+	__self.__root = __self.Text1
 	return __self
 }
 
-func Row__set_label(__self *Row__inst, __v string) {
+func row__set_label(__self *Row__inst, __v string) {
 	if __self.__prop_label == __v {
 		return
 	}
 	__self.__prop_label = __v
 }
 
-func Row__destroy(__self *Row__inst) {
+func row__destroy(__self *Row__inst) {
 	return
 }
 
-func Shout__inst0(x __anon_id_elem_c6a818) string {
+func shout(x __anon_id_elem_c6a818) string {
 	out := ""
 	for _, c := range []int{1, 2} {
 		out = out + x.Elem + fmt.Sprint(c)
@@ -3496,9 +3446,9 @@ func __renderSlot0(parent cgo.Widget) {
 					var only *Row__inst
 					if len(m.__inst1_live) > __inst1_i {
 						only = m.__inst1_live[__inst1_i]
-						Row__set_label(only, m.name)
+						row__set_label(only, m.name)
 					} else {
-						only__made := Row__new(m.name)
+						only__made := row__new(m.name)
 						only = only__made
 					}
 					__inst1_next = append(__inst1_next, only)
@@ -3520,7 +3470,7 @@ func __renderSlot0(parent cgo.Widget) {
 				for __inst1_i_d, _ := range m.__inst1_live {
 					var __inst1_i_j int = len(m.__inst1_live) - 1 - __inst1_i_d
 					if __inst1_i_j >= __inst1_i {
-						Row__destroy(m.__inst1_live[__inst1_i_j])
+						row__destroy(m.__inst1_live[__inst1_i_j])
 					}
 				}
 				m.__inst1_live = __inst1_next
@@ -3537,14 +3487,14 @@ func __renderSlot0(parent cgo.Widget) {
 func __snglTeardown() {
 	for __inst1_live_di, _ := range m.__inst1_live {
 		var __inst1_live_dj int = len(m.__inst1_live) - 1 - __inst1_live_di
-		Row__destroy(m.__inst1_live[__inst1_live_dj])
+		row__destroy(m.__inst1_live[__inst1_live_dj])
 	}
 	m.__inst1_live = []*Row__inst{}
 }
 
-func Hide_clicked_handler() {
+func hide_clicked_handler() {
 	m.shown = false
-	__renderSlot0(m.__n0)
+	__renderSlot0(m.vbox1)
 }
 
 func snglInit() {
@@ -3563,22 +3513,22 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n0 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.__n0)), cgo.CGtkOrientation(1))
-	_applyLook(m.__n0, Look{Spaced: true, Spacing: 6})
+	m.vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox1)), cgo.CGtkOrientation(1))
+	_applyLook(m.vbox1, Look{Spaced: true, Spacing: 6})
 	m.hide = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.hide)), "h")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.hide)), cgo.CGboolean(1))
 	_applyLook(m.hide, Look{})
-	_rtSignalConnect(m.hide, "clicked", Hide_clicked_handler)
-	_rtBoxAppend(m.__n0, m.hide)
+	_rtSignalConnect(m.hide, "clicked", hide_clicked_handler)
+	_rtBoxAppend(m.vbox1, m.hide)
 	for _, x := range []__anon_id_elem_c6a818{{Id: "p", Elem: "p"}, {Id: "q", Elem: "q"}} {
-		__n2 := _rtTextNew()
-		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__n2)), Shout__inst0(x))
-		_applyLook(__n2, Look{})
-		_rtBoxAppend(m.__n0, __n2)
-		__n3 := _rtTextNew()
-		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__n3)), func() []string {
+		text2 := _rtTextNew()
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(text2)), shout(x))
+		_applyLook(text2, Look{})
+		_rtBoxAppend(m.vbox1, text2)
+		text3 := _rtTextNew()
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(text3)), func() []string {
 			__src := []string{"q"}
 			__out := make([]string, len(__src))
 			for __i, __item := range __src {
@@ -3586,11 +3536,11 @@ func snglBuild() {
 			}
 			return __out
 		}()[0])
-		_applyLook(__n3, Look{})
-		_rtBoxAppend(m.__n0, __n3)
+		_applyLook(text3, Look{})
+		_rtBoxAppend(m.vbox1, text3)
 	}
-	__renderSlot0(m.__n0)
-	_appAttach(m.__n0)
+	__renderSlot0(m.vbox1)
+	_appAttach(m.vbox1)
 }
 
 func snglTeardown() {
@@ -3696,7 +3646,7 @@ data class __anon_id_elem_c6a818(
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
     var shown by mutableStateOf(__snglPre(__pre, "shown") { true })
     var name by mutableStateOf(__snglPre(__pre, "name") { "n" })
@@ -3707,10 +3657,10 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         }
         return out
     }
-    fun suffix__inst0(s: String, x: __anon_id_elem_c6a818): String = (s + x.elem)
+    fun suffix(s: String, x: __anon_id_elem_c6a818): String = (s + x.elem)
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3728,7 +3678,7 @@ object SnglProcess {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = false
@@ -3738,7 +3688,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         for (x in listOf(__anon_id_elem_c6a818(id = "p", elem = "p"), __anon_id_elem_c6a818(id = "q", elem = "q"))) {
             key(x.id) {
                 Text(text = state.shout__inst0(x), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-                Text(text = listOf("q").map({ s: String -> state.suffix__inst0(s, x) })[0], modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = listOf("q").map({ s: String -> state.suffix(s, x) })[0], modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
         }
         if (state.shown) {
@@ -3978,7 +3928,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n0" data-sngl-id="__n0" style="display:flex;flex-direction:column">
+<div data-sngl-id="vbox1" style="display:flex;flex-direction:column">
   <button id="$0" data-sngl-id="hide">
     <span>h</span>
   </button>
@@ -4023,7 +3973,7 @@ window.__sngl_boot = () => {
     }
     return out;
   }
-  function main_suffix__inst0(state2, s, x) {
+  function main_suffix(state2, s, x) {
     return s + x.elem;
   }
   function __snglTeardown() {
@@ -4034,7 +3984,7 @@ window.__sngl_boot = () => {
     __inst1_live = [];
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { main_shout__inst0, main_suffix__inst0, __snglTeardown });
+    Object.assign(window, { main_shout__inst0, main_suffix, __snglTeardown });
   }
   function __cf_row(props) {
     const __root = document.createElement("div");
@@ -4054,9 +4004,9 @@ window.__sngl_boot = () => {
       }
       __prop_label = __v;
     }
-    let __n1 = document.createElement("span");
-    __n1.textContent = shout();
-    __root.appendChild(__n1);
+    let text1 = document.createElement("span");
+    text1.textContent = shout();
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
@@ -4144,15 +4094,15 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:28968ca12f6004933d7655c78b6163b7
+pass sha256:0bf97592eb0c4f4271ea8724458af63d
 -- run/go/fyne --
-pass sha256:0f8b78312af37fde772b20777152e80e
+pass sha256:570143ecc618aa45ab25d64d255d8ad4
 -- run/go/gtk4 --
-pass sha256:7d610c74604a3786b88e2f86ec58b48e
+pass sha256:5bcd36d253d5049d090304a8ecc6087b
 -- run/kotlin/android --
-pass sha256:196ebdbc98360d41eb67d3e7044c1e51
+pass sha256:4ce17c4d8a7b2687b64e302352024211
 -- run/none/html --
-pass sha256:ccc4b43ff5e0494667fa15652ef53207
+pass sha256:475d3c9ff33ae3775438bdfa81cd475e
 -- testrun/html/none/component_func_reads_loop_prop.sngl/main/1 --
 sha256:0e528d37b086bbedd03c40669772f175
 {

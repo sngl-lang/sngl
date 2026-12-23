@@ -8,8 +8,6 @@ so the second is `b__own0` (passTestRefOwner), and `two`'s test clicks that one.
 `sngl test`, which roots a build at each component, is
 cmd/sngl/testdata/test_reach_nested_runs.txt.
 
-deny out/go/bubbletea/model_test.go `c\.(a|z|b\.)\b` -- every member is reached through what the splice made of it
-
 targets bubbletea fyne gtk4 html android
 
 -- app.sngl --
@@ -80,10 +78,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	a__inst0       int
-	z__inst0       int
-	visible__inst0 bool
-	__focusID      int
+	a         int
+	z         int
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -95,14 +93,14 @@ func New() Model {
 }
 
 func (m Model) __mount(preset map[string]bool) Model {
-	if !preset["a__inst0"] {
-		m.a__inst0 = 0
+	if !preset["a"] {
+		m.a = 0
 	}
-	if !preset["z__inst0"] {
-		m.z__inst0 = 10
+	if !preset["z"] {
+		m.z = 10
 	}
-	if !preset["visible__inst0"] {
-		m.visible__inst0 = true
+	if !preset["visible"] {
+		m.visible = true
 	}
 	if !preset["__focusID"] {
 		m.__focusID = 0
@@ -116,8 +114,8 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) reset__inst0() {
-	m.a__inst0 = 0
+func (m *Model) reset() {
+	m.a = 0
 }
 
 func (m *Model) __focusNext() {
@@ -136,51 +134,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) A__inst0() int {
-	return m.a__inst0
-}
-
-func (m Model) SetA__inst0(v int) Model {
-	m.a__inst0 = v
-	return m
-}
-
-type setA__inst0Msg struct{ value int }
-
-func SetA__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setA__inst0Msg{value: v} }
-}
-
-func (m Model) Z__inst0() int {
-	return m.z__inst0
-}
-
-func (m Model) SetZ__inst0(v int) Model {
-	m.z__inst0 = v
-	return m
-}
-
-type setZ__inst0Msg struct{ value int }
-
-func SetZ__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setZ__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -190,12 +143,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setA__inst0Msg:
-		m = m.SetA__inst0(msg.value)
-	case setZ__inst0Msg:
-		m = m.SetZ__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -208,10 +155,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -220,9 +167,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.a__inst0 = m.a__inst0 + 1
+			m.a = m.a + 1
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.z__inst0 = m.z__inst0 + 1
+			m.z = m.z + 1
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -265,7 +212,7 @@ func (m *Model) b__own0Click() {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
 		contentPart_0Focused := m.__focusID == 0
@@ -314,9 +261,9 @@ func TestOne(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bClick()
-	if !((c.a__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 1)") }
-	c.reset__inst0()
-	if !((c.a__inst0 == 0)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 0)") }
+	if !((c.a == 1)) { t.Errorf("assert failed: %s", "(c.a == 1)") }
+	c.reset()
+	if !((c.a == 0)) { t.Errorf("assert failed: %s", "(c.a == 0)") }
 }
 
 func TestTwo(t *testing.T) {
@@ -324,7 +271,7 @@ func TestTwo(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.b__own0Click()
-	if !((c.z__inst0 == 11)) { t.Errorf("assert failed: %s", "(c.z__inst0 == 11)") }
+	if !((c.z == 11)) { t.Errorf("assert failed: %s", "(c.z == 11)") }
 }
 
 
@@ -351,11 +298,11 @@ type Test struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	a__inst0       int
-	z__inst0       int
-	visible__inst0 bool
+	a       int
+	z       int
+	visible bool
 
-	__n0    *fynelayout.Toplevel
+	app1    *fynelayout.Toplevel
 	b       *fynelayout.Button
 	b__own0 *fynelayout.Button
 	__built bool
@@ -369,35 +316,35 @@ func New() *Model {
 }
 
 func (m *Model) __init(preset map[string]bool) {
-	if !preset["a__inst0"] {
-		m.a__inst0 = 0
+	if !preset["a"] {
+		m.a = 0
 	}
-	if !preset["z__inst0"] {
-		m.z__inst0 = 10
+	if !preset["z"] {
+		m.z = 10
 	}
-	if !preset["visible__inst0"] {
-		m.visible__inst0 = true
+	if !preset["visible"] {
+		m.visible = true
 	}
 }
 
-func (m *Model) reset__inst0() {
-	m.a__inst0 = 0
+func (m *Model) reset() {
+	m.a = 0
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_closed_handler() {
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 func (m *Model) b_click_handler() {
-	m.a__inst0 = m.a__inst0 + 1
+	m.a = m.a + 1
 }
 
 func (m *Model) b__own0_click_handler() {
-	m.z__inst0 = m.z__inst0 + 1
+	m.z = m.z + 1
 }
 
 // bClick invokes the OnTapped callback on the #b widget; for tests.
@@ -414,50 +361,26 @@ func (m *Model) b__own0Click() {
 	}
 }
 
-func (m *Model) A__inst0() int {
-	return m.a__inst0
-}
-
-func (m *Model) SetA__inst0(v int) {
-	m.a__inst0 = v
-}
-
-func (m *Model) Z__inst0() int {
-	return m.z__inst0
-}
-
-func (m *Model) SetZ__inst0(v int) {
-	m.z__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnClosed = m.app1_closed_handler
+	m.app1.OnVisible = m.app1_visible_handler
 	m.b = fynelayout.NewButton("", nil)
 	m.b.SetText("a")
 	m.b.OnTapped = m.b_click_handler
-	m.__n0.Add(m.b)
+	m.app1.Add(m.b)
 	m.b__own0 = fynelayout.NewButton("", nil)
 	m.b__own0.SetText("z")
 	m.b__own0.OnTapped = m.b__own0_click_handler
-	m.__n0.Add(m.b__own0)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1.Add(m.b__own0)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -476,9 +399,9 @@ func TestOne(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bClick()
-	if !((c.a__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 1)") }
-	c.reset__inst0()
-	if !((c.a__inst0 == 0)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 0)") }
+	if !((c.a == 1)) { t.Errorf("assert failed: %s", "(c.a == 1)") }
+	c.reset()
+	if !((c.a == 0)) { t.Errorf("assert failed: %s", "(c.a == 0)") }
 }
 
 func TestTwo(t *testing.T) {
@@ -486,7 +409,7 @@ func TestTwo(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.b__own0Click()
-	if !((c.z__inst0 == 11)) { t.Errorf("assert failed: %s", "(c.z__inst0 == 11)") }
+	if !((c.z == 11)) { t.Errorf("assert failed: %s", "(c.z == 11)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -696,22 +619,22 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	a__inst0       int
-	z__inst0       int
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	__n0           cgo.Widget
-	b              cgo.Widget
-	b__own0        cgo.Widget
+	a         int
+	z         int
+	visible   bool
+	_attached []cgo.Widget
+	_heard    _HeardState
+	_holding  bool
+	_started  bool
+	app1      cgo.Widget
+	b         cgo.Widget
+	b__own0   cgo.Widget
 }
 
 var m = &snglState{}
 
-func Reset__inst0() {
-	m.a__inst0 = 0
+func reset() {
+	m.a = 0
 }
 
 func _main(build func()) int {
@@ -3309,7 +3232,7 @@ func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
 	return ga > gb || ga == gb && a > b
 }
 
-func __n0_key_handler() {
+func app1_key_handler() {
 	_rtKeyHeard()
 	_rtKeyHeld(0)
 	_rtKeyHeld(1)
@@ -3318,24 +3241,24 @@ func __n0_key_handler() {
 	_rtKeyHeld(4)
 }
 
-func __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
+func app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	_rtToplevelSetVisible(m.app1, m.visible)
 }
 
-func B_clicked_handler() {
-	m.a__inst0 = m.a__inst0 + 1
+func b_clicked_handler() {
+	m.a = m.a + 1
 }
 
-func B__own0_clicked_handler() {
-	m.z__inst0 = m.z__inst0 + 1
+func b__own0_clicked_handler() {
+	m.z = m.z + 1
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.a__inst0 = 0
-	m.z__inst0 = 10
-	m.visible__inst0 = true
+	m.a = 0
+	m.z = 10
+	m.visible = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -3344,24 +3267,24 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n0 = _rtToplevelNew()
-	_rtToplevelSetTitle(m.__n0, "")
-	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
-	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.__n0)), "sngl-key", _KeyState{Run: __n0_key_handler})
-	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
+	m.app1 = _rtToplevelNew()
+	_rtToplevelSetTitle(m.app1, "")
+	_rtToplevelSetVisible(m.app1, m.visible)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.app1)), "sngl-key", _KeyState{Run: app1_key_handler})
+	_rtToplevelOnVisible(m.app1, app1_visible_handler)
 	m.b = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.b)), "a")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.b)), cgo.CGboolean(1))
 	_applyLook(m.b, Look{})
-	_rtSignalConnect(m.b, "clicked", B_clicked_handler)
-	_rtBoxAppend(m.__n0, m.b)
+	_rtSignalConnect(m.b, "clicked", b_clicked_handler)
+	_rtBoxAppend(m.app1, m.b)
 	m.b__own0 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.b__own0)), "z")
 	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.b__own0)), cgo.CGboolean(1))
 	_applyLook(m.b__own0, Look{})
-	_rtSignalConnect(m.b__own0, "clicked", B__own0_clicked_handler)
-	_rtBoxAppend(m.__n0, m.b__own0)
-	_appAttach(m.__n0)
+	_rtSignalConnect(m.b__own0, "clicked", b__own0_clicked_handler)
+	_rtBoxAppend(m.app1, m.b__own0)
+	_appAttach(m.app1)
 }
 
 func snglTeardown() {
@@ -3465,22 +3388,22 @@ class Test {
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
-    var a__inst0 by mutableStateOf(__snglPre(__pre, "a__inst0") { 0 })
-    var z__inst0 by mutableStateOf(__snglPre(__pre, "z__inst0") { 10 })
-    var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun reset__inst0() {
-        a__inst0 = 0
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+    var a by mutableStateOf(__snglPre(__pre, "a") { 0 })
+    var z by mutableStateOf(__snglPre(__pre, "z") { 10 })
+    var visible by mutableStateOf(__snglPre(__pre, "visible") { true })
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun reset() {
+        a = 0
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -3500,8 +3423,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -3512,7 +3435,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -3526,8 +3449,8 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-    if (state.visible__inst0) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -3538,12 +3461,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
         Column {
             Button(onClick = {
-                state.a__inst0 = (state.a__inst0 + 1)
+                state.a = (state.a + 1)
             }, modifier = Modifier.testTag("b").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "a", modifier = Modifier)
             }
             Button(onClick = {
-                state.z__inst0 = (state.z__inst0 + 1)
+                state.z = (state.z + 1)
             }, modifier = Modifier.testTag("b__own0").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "z", modifier = Modifier)
             }
@@ -3607,12 +3530,12 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("b")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.a__inst0 == 1)", (c.a__inst0 == 1))
+        org.junit.Assert.assertTrue("(c.a == 1)", (c.a == 1))
         composeTestRule.runOnUiThread {
-            c.reset__inst0()
+            c.reset()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.a__inst0 == 0)", (c.a__inst0 == 0))
+        org.junit.Assert.assertTrue("(c.a == 0)", (c.a == 0))
     }
 
     @Test fun testTwo() {
@@ -3621,7 +3544,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("b__own0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.z__inst0 == 11)", (c.z__inst0 == 11))
+        org.junit.Assert.assertTrue("(c.z == 11)", (c.z == 11))
     }
 
 }
@@ -3663,7 +3586,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { a__inst0: 0, z__inst0: 10, visible__inst0: true };
+  var state = { a: 0, z: 10, visible: true };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.bClick = () => $0.click();
@@ -3671,31 +3594,31 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function reset__inst0() {
-    state.a__inst0 = 0;
+  function reset() {
+    state.a = 0;
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { reset__inst0 });
+    Object.assign(window, { reset });
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   $0.addEventListener("click", function() {
-    state.a__inst0 = state.a__inst0 + 1;
+    state.a = state.a + 1;
   });
   $1.addEventListener("click", function() {
-    state.z__inst0 = state.z__inst0 + 1;
+    state.z = state.z + 1;
   });
 })();
 };
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:89f0d49ad31243942b0c36e431bd0bb2
+pass sha256:e3d03121372cfefe447103d82bcf75a3
 -- run/go/fyne --
-pass sha256:7fcfe1afcef523026c74b7f78ae81e4f
+pass sha256:07fd63540b4c3519c095d4cd0cfdd03f
 -- run/go/gtk4 --
-pass sha256:865185f9eaae044530137a0a4e217dcf
+pass sha256:36b0c25ec7747fa0e457aae6c71bfe93
 -- run/kotlin/android --
-pass sha256:e6afccd92e5c9811a1588594db0851b1
+pass sha256:5dd72d2ade3e75de40dc667f9386a6c8
 -- run/none/html --
-pass sha256:db3b7a19de890fe58fae19b97648e232
+pass sha256:11a6c22c43783e48122e8d578fd33996

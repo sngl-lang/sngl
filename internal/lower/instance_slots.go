@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -119,7 +120,12 @@ func wantsCopy(pkg *ir.Package, n *ir.NodeInst) bool {
 // into comp. A population's parameters are bound where the copy inserts it, so
 // they are the population's own and stay; a handler reading one is handed it.
 func (st *instanceSlots) liftContent(n *ir.NodeInst, comp *ir.Component) {
-	l := newLift(comp, n)
+	bodies := slices.Clone(n.Children)
+	for _, name := range ir.SlotNames(n.Slots) {
+		bodies = append(bodies, n.Slots[name].Body...)
+	}
+	l := newLift(st.pkg, comp, n, bodies)
+	maps.Copy(l.taken, memberNames(n.Component.In(st.pkg)))
 	lift := func(body []ir.Stmt, params []*ir.Param) {
 		local := handlerParams(body, declaredWithin(body))
 		for _, p := range params {
@@ -139,7 +145,7 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 	key := copyKey{orig, st.originOf(n), st.contentKey(n)}
 	lifted := &ir.Component{}
 	st.liftContent(n, lifted)
-	shape := contentShape(n)
+	shape := contentShape(n) + declaredShape(lifted)
 	for _, v := range st.copies[key] {
 		if v.shape == shape {
 			// The content is a clone of what the copy was made from, so
@@ -222,6 +228,19 @@ func contentShape(n *ir.NodeInst) string {
 	for _, name := range ir.SlotNames(n.Slots) {
 		b.WriteString("|" + name + ":")
 		shape(n.Slots[name].Body)
+	}
+	return b.String()
+}
+
+// declaredShape is the names lifting gave comp's props and events, which the
+// instantiation hands its values by.
+func declaredShape(comp *ir.Component) string {
+	var b strings.Builder
+	for _, p := range comp.Props {
+		b.WriteString("p" + p.Name + ";")
+	}
+	for _, e := range comp.Events {
+		b.WriteString("e" + e.Name + ";")
 	}
 	return b.String()
 }

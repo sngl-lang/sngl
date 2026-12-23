@@ -14,10 +14,9 @@ was already inlined and gone, so the captured names reached each backend with
 nothing declaring them: `count` as a bare identifier and `label` never
 substituted by the call site's argument.
 
-deny * `\bcount\b` -- the captured var is the owner's, so every target names the per-owner-instance clone and never the declared name
 deny * `\blabel\b` -- the captured prop is substituted by the instantiation's argument, so no target emits its name
-deny * `\bbump\b` -- the owner's method is cloned per owner instance, so every target calls the clone and never the declared name
-deny * `\bhit\b` -- `tap` captures nothing but `hit()`, so the method alone has to mark it for the splice
+deny out/none/html/index.html `(?m)^\s*count(__\w+)? = ` -- the captured var is the owner's, read and written in the page's state
+deny out/none/html/index.html `state\.(bump|hit)\b` -- the owner's method is a function of the page, not a member of its state
 
 targets bubbletea html android
 
@@ -110,17 +109,17 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	count__inst0       int
-	runs__inst0__inst0 int
+	count              int
+	runs               int
 	runs__inst1__inst0 int
 	count__inst1       int
 	runs__inst0__inst1 int
 	runs__inst1__inst1 int
-	hits__inst0        int
-	taps__inst0__inst0 int
+	hits               int
+	taps               int
 	hits__inst1        int
 	taps__inst0__inst1 int
-	visible__inst0     bool
+	visible            bool
 	__focusID          int
 
 	__clicks      tui.Clicks[snglStop]
@@ -130,17 +129,17 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.count__inst0 = 0
-	m.runs__inst0__inst0 = 0
+	m.count = 0
+	m.runs = 0
 	m.runs__inst1__inst0 = 0
 	m.count__inst1 = 0
 	m.runs__inst0__inst1 = 0
 	m.runs__inst1__inst1 = 0
-	m.hits__inst0 = 0
-	m.taps__inst0__inst0 = 0
+	m.hits = 0
+	m.taps = 0
 	m.hits__inst1 = 0
 	m.taps__inst0__inst1 = 0
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -151,16 +150,16 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) bump__inst0() {
-	m.count__inst0 = m.count__inst0 + 100
+func (m *Model) bump() {
+	m.count = m.count + 100
 }
 
 func (m *Model) bump__inst1() {
 	m.count__inst1 = m.count__inst1 + 100
 }
 
-func (m *Model) hit__inst0() {
-	m.hits__inst0 = m.hits__inst0 + 1
+func (m *Model) hit() {
+	m.hits = m.hits + 1
 }
 
 func (m *Model) hit__inst1() {
@@ -199,171 +198,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) Count__inst0() int {
-	return m.count__inst0
-}
-
-func (m Model) SetCount__inst0(v int) Model {
-	m.count__inst0 = v
-	return m
-}
-
-type setCount__inst0Msg struct{ value int }
-
-func SetCount__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCount__inst0Msg{value: v} }
-}
-
-func (m Model) Runs__inst0__inst0() int {
-	return m.runs__inst0__inst0
-}
-
-func (m Model) SetRuns__inst0__inst0(v int) Model {
-	m.runs__inst0__inst0 = v
-	return m
-}
-
-type setRuns__inst0__inst0Msg struct{ value int }
-
-func SetRuns__inst0__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setRuns__inst0__inst0Msg{value: v} }
-}
-
-func (m Model) Runs__inst1__inst0() int {
-	return m.runs__inst1__inst0
-}
-
-func (m Model) SetRuns__inst1__inst0(v int) Model {
-	m.runs__inst1__inst0 = v
-	return m
-}
-
-type setRuns__inst1__inst0Msg struct{ value int }
-
-func SetRuns__inst1__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setRuns__inst1__inst0Msg{value: v} }
-}
-
-func (m Model) Count__inst1() int {
-	return m.count__inst1
-}
-
-func (m Model) SetCount__inst1(v int) Model {
-	m.count__inst1 = v
-	return m
-}
-
-type setCount__inst1Msg struct{ value int }
-
-func SetCount__inst1Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCount__inst1Msg{value: v} }
-}
-
-func (m Model) Runs__inst0__inst1() int {
-	return m.runs__inst0__inst1
-}
-
-func (m Model) SetRuns__inst0__inst1(v int) Model {
-	m.runs__inst0__inst1 = v
-	return m
-}
-
-type setRuns__inst0__inst1Msg struct{ value int }
-
-func SetRuns__inst0__inst1Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setRuns__inst0__inst1Msg{value: v} }
-}
-
-func (m Model) Runs__inst1__inst1() int {
-	return m.runs__inst1__inst1
-}
-
-func (m Model) SetRuns__inst1__inst1(v int) Model {
-	m.runs__inst1__inst1 = v
-	return m
-}
-
-type setRuns__inst1__inst1Msg struct{ value int }
-
-func SetRuns__inst1__inst1Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setRuns__inst1__inst1Msg{value: v} }
-}
-
-func (m Model) Hits__inst0() int {
-	return m.hits__inst0
-}
-
-func (m Model) SetHits__inst0(v int) Model {
-	m.hits__inst0 = v
-	return m
-}
-
-type setHits__inst0Msg struct{ value int }
-
-func SetHits__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setHits__inst0Msg{value: v} }
-}
-
-func (m Model) Taps__inst0__inst0() int {
-	return m.taps__inst0__inst0
-}
-
-func (m Model) SetTaps__inst0__inst0(v int) Model {
-	m.taps__inst0__inst0 = v
-	return m
-}
-
-type setTaps__inst0__inst0Msg struct{ value int }
-
-func SetTaps__inst0__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setTaps__inst0__inst0Msg{value: v} }
-}
-
-func (m Model) Hits__inst1() int {
-	return m.hits__inst1
-}
-
-func (m Model) SetHits__inst1(v int) Model {
-	m.hits__inst1 = v
-	return m
-}
-
-type setHits__inst1Msg struct{ value int }
-
-func SetHits__inst1Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setHits__inst1Msg{value: v} }
-}
-
-func (m Model) Taps__inst0__inst1() int {
-	return m.taps__inst0__inst1
-}
-
-func (m Model) SetTaps__inst0__inst1(v int) Model {
-	m.taps__inst0__inst1 = v
-	return m
-}
-
-type setTaps__inst0__inst1Msg struct{ value int }
-
-func SetTaps__inst0__inst1Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setTaps__inst0__inst1Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -373,28 +207,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCount__inst0Msg:
-		m = m.SetCount__inst0(msg.value)
-	case setRuns__inst0__inst0Msg:
-		m = m.SetRuns__inst0__inst0(msg.value)
-	case setRuns__inst1__inst0Msg:
-		m = m.SetRuns__inst1__inst0(msg.value)
-	case setCount__inst1Msg:
-		m = m.SetCount__inst1(msg.value)
-	case setRuns__inst0__inst1Msg:
-		m = m.SetRuns__inst0__inst1(msg.value)
-	case setRuns__inst1__inst1Msg:
-		m = m.SetRuns__inst1__inst1(msg.value)
-	case setHits__inst0Msg:
-		m = m.SetHits__inst0(msg.value)
-	case setTaps__inst0__inst0Msg:
-		m = m.SetTaps__inst0__inst0(msg.value)
-	case setHits__inst1Msg:
-		m = m.SetHits__inst1(msg.value)
-	case setTaps__inst0__inst1Msg:
-		m = m.SetTaps__inst0__inst1(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -407,10 +219,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -419,13 +231,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.count__inst0 = m.count__inst0 + 1
-			m.runs__inst0__inst0 = m.runs__inst0__inst0 + 1
-			m.bump__inst0()
+			m.count = m.count + 1
+			m.runs = m.runs + 1
+			m.bump()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.count__inst0 = m.count__inst0 + 10
+			m.count = m.count + 10
 			m.runs__inst1__inst0 = m.runs__inst1__inst0 + 1
-			m.bump__inst0()
+			m.bump()
 		case msg.Code == tea.KeyEnter && m.__focusID == 2:
 			m.count__inst1 = m.count__inst1 + 1
 			m.runs__inst0__inst1 = m.runs__inst0__inst1 + 1
@@ -435,8 +247,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.runs__inst1__inst1 = m.runs__inst1__inst1 + 1
 			m.bump__inst1()
 		case msg.Code == tea.KeyEnter && m.__focusID == 4:
-			m.hit__inst0()
-			m.taps__inst0__inst0 = m.taps__inst0__inst0 + 1
+			m.hit()
+			m.taps = m.taps + 1
 		case msg.Code == tea.KeyEnter && m.__focusID == 5:
 			m.hit__inst1()
 			m.taps__inst0__inst1 = m.taps__inst0__inst1 + 1
@@ -460,14 +272,14 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		var content_0Children []string
 		var content_0_0 string
 		var content_0_0Children []string
 		var content_0_0_0 string
-		content_0_0_0Text := "a " + fmt.Sprint(m.count__inst0) + " " + fmt.Sprint(m.runs__inst0__inst0)
+		content_0_0_0Text := "a " + fmt.Sprint(m.count) + " " + fmt.Sprint(m.runs)
 		content_0_0_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_0_0_0Text).Render(content_0_0_0Text)
 		content_0_0Children = append(content_0_0Children, content_0_0_0)
 		var content_0_0_1 string
@@ -485,7 +297,7 @@ func (m Model) View() tea.View {
 		var content_0_1 string
 		var content_0_1Children []string
 		var content_0_1_0 string
-		content_0_1_0Text := "a " + fmt.Sprint(m.count__inst0) + " " + fmt.Sprint(m.runs__inst1__inst0)
+		content_0_1_0Text := "a " + fmt.Sprint(m.count) + " " + fmt.Sprint(m.runs__inst1__inst0)
 		content_0_1_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_0_1_0Text).Render(content_0_1_0Text)
 		content_0_1Children = append(content_0_1Children, content_0_1_0)
 		var content_0_1_1 string
@@ -555,7 +367,7 @@ func (m Model) View() tea.View {
 		content_2_0 = m.__clicks.Mark(snglStop{slot: 4, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_2_0)
 		content_2Children = append(content_2Children, content_2_0)
 		var content_2_1 string
-		content_2_1Text := fmt.Sprint(m.hits__inst0)
+		content_2_1Text := fmt.Sprint(m.hits)
 		content_2_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_1Text).Render(content_2_1Text)
 		content_2Children = append(content_2Children, content_2_1)
 		content_2 = lipgloss.JoinVertical(lipgloss.Left, content_2Children...)
@@ -626,39 +438,39 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var count__inst0 by mutableStateOf(0)
-    var runs__inst0__inst0 by mutableStateOf(0)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var count by mutableStateOf(0)
+    var runs by mutableStateOf(0)
     var runs__inst1__inst0 by mutableStateOf(0)
     var count__inst1 by mutableStateOf(0)
     var runs__inst0__inst1 by mutableStateOf(0)
     var runs__inst1__inst1 by mutableStateOf(0)
-    var hits__inst0 by mutableStateOf(0)
-    var taps__inst0__inst0 by mutableStateOf(0)
+    var hits by mutableStateOf(0)
+    var taps by mutableStateOf(0)
     var hits__inst1 by mutableStateOf(0)
     var taps__inst0__inst1 by mutableStateOf(0)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun bump__inst0() {
-        count__inst0 = (count__inst0 + 100)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun bump() {
+        count = (count + 100)
     }
     fun bump__inst1() {
         count__inst1 = (count__inst1 + 100)
     }
-    fun hit__inst0() {
-        hits__inst0 = (hits__inst0 + 1)
+    fun hit() {
+        hits = (hits + 1)
     }
     fun hit__inst1() {
         hits__inst1 = (hits__inst1 + 1)
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -678,8 +490,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -690,7 +502,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
@@ -704,19 +516,19 @@ class SnglApplication : Application() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!(state.visible)) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!(state.visible)) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -728,21 +540,21 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Column(modifier = Modifier.snglFlexible(false)) {
                 Column(modifier = Modifier.snglFlexible(false)) {
-                    Text(text = ((("a " + state.count__inst0.toString()) + " ") + state.runs__inst0__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = ((("a " + state.count.toString()) + " ") + state.runs.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     Button(onClick = {
-                        state.count__inst0 = (state.count__inst0 + 1)
-                        state.runs__inst0__inst0 = (state.runs__inst0__inst0 + 1)
-                        state.bump__inst0()
+                        state.count = (state.count + 1)
+                        state.runs = (state.runs + 1)
+                        state.bump()
                     }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
                 Column(modifier = Modifier.snglFlexible(false)) {
-                    Text(text = ((("a " + state.count__inst0.toString()) + " ") + state.runs__inst1__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = ((("a " + state.count.toString()) + " ") + state.runs__inst1__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     Button(onClick = {
-                        state.count__inst0 = (state.count__inst0 + 10)
+                        state.count = (state.count + 10)
                         state.runs__inst1__inst0 = (state.runs__inst1__inst0 + 1)
-                        state.bump__inst0()
+                        state.bump()
                     }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
@@ -772,12 +584,12 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
             Column(modifier = Modifier.snglFlexible(false)) {
                 Button(onClick = {
-                    state.hit__inst0()
-                    state.taps__inst0__inst0 = (state.taps__inst0__inst0 + 1)
+                    state.hit()
+                    state.taps = (state.taps + 1)
                 }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "tap", modifier = Modifier)
                 }
-                Text(text = state.hits__inst0.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = state.hits.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
             Column(modifier = Modifier.snglFlexible(false)) {
                 Button(onClick = {
@@ -935,14 +747,14 @@ body { font-family: system-ui, sans-serif; }
 <div style="display:flex;flex-direction:column">
   <div style="display:flex;flex-direction:column">
     <div style="display:flex;flex-direction:column">
-      <span id="__n1" data-sngl-id="__n1">
+      <span data-sngl-id="text1">
       </span>
       <button id="$3">
         <span>+</span>
       </button>
     </div>
     <div style="display:flex;flex-direction:column">
-      <span id="__n2" data-sngl-id="__n2">
+      <span data-sngl-id="text2">
       </span>
       <button id="$5">
         <span>+</span>
@@ -951,14 +763,14 @@ body { font-family: system-ui, sans-serif; }
   </div>
   <div style="display:flex;flex-direction:column">
     <div style="display:flex;flex-direction:column">
-      <span id="__n3" data-sngl-id="__n3">
+      <span data-sngl-id="text3">
       </span>
       <button id="$8">
         <span>+</span>
       </button>
     </div>
     <div style="display:flex;flex-direction:column">
-      <span id="__n4" data-sngl-id="__n4">
+      <span data-sngl-id="text4">
       </span>
       <button id="$10">
         <span>+</span>
@@ -969,14 +781,14 @@ body { font-family: system-ui, sans-serif; }
     <button id="$12">
       <span>tap</span>
     </button>
-    <span id="__n5" data-sngl-id="__n5">
+    <span data-sngl-id="text5">
     </span>
   </div>
   <div style="display:flex;flex-direction:column">
     <button id="$14">
       <span>tap</span>
     </button>
-    <span id="__n6" data-sngl-id="__n6">
+    <span data-sngl-id="text6">
     </span>
   </div>
 </div>
@@ -984,24 +796,24 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { count__inst0: 0, runs__inst0__inst0: 0, runs__inst1__inst0: 0, count__inst1: 0, runs__inst0__inst1: 0, runs__inst1__inst1: 0, hits__inst0: 0, taps__inst0__inst0: 0, hits__inst1: 0, taps__inst0__inst1: 0, visible__inst0: true };
-  function bump__inst0() {
-    state.count__inst0 = state.count__inst0 + 100;
-    __n1.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst0__inst0);
-    __n2.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst1__inst0);
+  var state = { count: 0, runs: 0, runs__inst1__inst0: 0, count__inst1: 0, runs__inst0__inst1: 0, runs__inst1__inst1: 0, hits: 0, taps: 0, hits__inst1: 0, taps__inst0__inst1: 0, visible: true };
+  function bump() {
+    state.count = state.count + 100;
+    text1.textContent = "a " + String(state.count) + " " + String(state.runs);
+    text2.textContent = "a " + String(state.count) + " " + String(state.runs__inst1__inst0);
   }
   function bump__inst1() {
     state.count__inst1 = state.count__inst1 + 100;
-    __n3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
-    __n4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
+    text3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
+    text4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
   }
-  function hit__inst0() {
-    state.hits__inst0 = state.hits__inst0 + 1;
-    __n5.textContent = String(state.hits__inst0);
+  function hit() {
+    state.hits = state.hits + 1;
+    text5.textContent = String(state.hits);
   }
   function hit__inst1() {
     state.hits__inst1 = state.hits__inst1 + 1;
-    __n6.textContent = String(state.hits__inst1);
+    text6.textContent = String(state.hits__inst1);
   }
   var $3 = document.getElementById("$3");
   var $5 = document.getElementById("$5");
@@ -1009,67 +821,67 @@ body { font-family: system-ui, sans-serif; }
   var $10 = document.getElementById("$10");
   var $12 = document.getElementById("$12");
   var $14 = document.getElementById("$14");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
-  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
-  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
-  var __n6 = document.querySelector('[data-sngl-id="__n6"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
+  var text3 = document.querySelector('[data-sngl-id="text3"]');
+  var text4 = document.querySelector('[data-sngl-id="text4"]');
+  var text5 = document.querySelector('[data-sngl-id="text5"]');
+  var text6 = document.querySelector('[data-sngl-id="text6"]');
   $3.addEventListener("click", function() {
-    state.count__inst0 = state.count__inst0 + 1;
-    __n1.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst0__inst0);
-    __n2.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst1__inst0);
-    state.runs__inst0__inst0 = state.runs__inst0__inst0 + 1;
-    __n1.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst0__inst0);
-    bump__inst0();
+    state.count = state.count + 1;
+    text1.textContent = "a " + String(state.count) + " " + String(state.runs);
+    text2.textContent = "a " + String(state.count) + " " + String(state.runs__inst1__inst0);
+    state.runs = state.runs + 1;
+    text1.textContent = "a " + String(state.count) + " " + String(state.runs);
+    bump();
   });
   $5.addEventListener("click", function() {
-    state.count__inst0 = state.count__inst0 + 10;
-    __n1.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst0__inst0);
-    __n2.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst1__inst0);
+    state.count = state.count + 10;
+    text1.textContent = "a " + String(state.count) + " " + String(state.runs);
+    text2.textContent = "a " + String(state.count) + " " + String(state.runs__inst1__inst0);
     state.runs__inst1__inst0 = state.runs__inst1__inst0 + 1;
-    __n2.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst1__inst0);
-    bump__inst0();
+    text2.textContent = "a " + String(state.count) + " " + String(state.runs__inst1__inst0);
+    bump();
   });
   $8.addEventListener("click", function() {
     state.count__inst1 = state.count__inst1 + 1;
-    __n3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
-    __n4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
+    text3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
+    text4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
     state.runs__inst0__inst1 = state.runs__inst0__inst1 + 1;
-    __n3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
+    text3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
     bump__inst1();
   });
   $10.addEventListener("click", function() {
     state.count__inst1 = state.count__inst1 + 10;
-    __n3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
-    __n4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
+    text3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
+    text4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
     state.runs__inst1__inst1 = state.runs__inst1__inst1 + 1;
-    __n4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
+    text4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
     bump__inst1();
   });
   $12.addEventListener("click", function() {
-    hit__inst0();
-    state.taps__inst0__inst0 = state.taps__inst0__inst0 + 1;
+    hit();
+    state.taps = state.taps + 1;
   });
   $14.addEventListener("click", function() {
     hit__inst1();
     state.taps__inst0__inst1 = state.taps__inst0__inst1 + 1;
   });
   function __sngl_init() {
-    __n1.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst0__inst0);
-    __n2.textContent = "a " + String(state.count__inst0) + " " + String(state.runs__inst1__inst0);
-    __n3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
-    __n4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
-    __n5.textContent = String(state.hits__inst0);
-    __n6.textContent = String(state.hits__inst1);
+    text1.textContent = "a " + String(state.count) + " " + String(state.runs);
+    text2.textContent = "a " + String(state.count) + " " + String(state.runs__inst1__inst0);
+    text3.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst0__inst1);
+    text4.textContent = "b " + String(state.count__inst1) + " " + String(state.runs__inst1__inst1);
+    text5.textContent = String(state.hits);
+    text6.textContent = String(state.hits__inst1);
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:19ac9ea02f670ccabff418ac36945daf
+pass sha256:5403c2032bf9bbffe3628a7ef2e7d934
 -- run/kotlin/android --
-pass sha256:6f98c618ff1132709c10fec928d30a77
+pass sha256:5d72cd182ecd366b89342b4027890420
 -- run/none/html --
-pass sha256:649079f52140e978a139140bd1d5405e
+pass sha256:1a66eddb0d9957f17fafb69d6c9f47b8
