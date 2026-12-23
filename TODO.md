@@ -290,7 +290,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [X] html: render a static text node in the markup, not empty and then filled by
   `__sngl_init`; set `id` or `data-sngl-id`, not both, and look up by `getElementById`;
   no unused `visible__inst0` in `state`.
-- [ ] html: unrolled loop copies each carry their own handlers and a 170-character style
+- [X] html: unrolled loop copies each carry their own handlers and a 170-character style
   (calculator: 20 × click + mousedown, 30 style attributes with 9 distinct values). One
   delegated listener and a class per distinct style.
 - [X] canvas: don't set `lineCap="butt"`/`lineJoin="miter"`, the defaults.

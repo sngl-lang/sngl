@@ -787,6 +787,12 @@ type htmlGen struct {
 
 	initWrites []updateFunc
 
+	// styled are the elements shareStyles decides the style attribute of, and
+	// restyled the variables the script writes a style or a class to.
+	sharesStyles bool
+	styled       []styledElem
+	restyled     map[string]bool
+
 	handlers []eventHandler
 	// quiet are the events a test fires that an element handles with an
 	// empty handler: no listener, but an invoker.
@@ -963,6 +969,10 @@ type eventHandler struct {
 	// the nearest enclosing one.
 	snglID string
 	body   string // JS statements
+	// template is body with a placeholder for each of args, where it hands a
+	// function any.
+	template string
+	args     []handlerArg
 	// hasParam follows the handler's declared parameter, not the event name,
 	// because that is what translation binds `e` from. A declared parameter
 	// the body never reads still sets it.
@@ -1468,9 +1478,11 @@ func (g *htmlGen) generate() (string, error) {
 	}
 	b.WriteString("</head><body>\n\n")
 
+	g.sharesStyles = true
 	for _, s := range g.irBodyStmts {
 		g.renderIRStmt(&b, s, 0)
 	}
+	g.sharesStyles = false
 
 	// Ahead of the stylesheet: an element the script builds registers its
 	// class's rule as it is translated.
@@ -1488,6 +1500,10 @@ func (g *htmlGen) generate() (string, error) {
 		scriptBuf.Reset()
 		scriptBuf.WriteString(strings.Replace(script, navPageMarker, decl, 1))
 	}
+
+	page := g.shareStyles(b.String(), scriptBuf.String())
+	b.Reset()
+	b.WriteString(page)
 
 	if len(g.Styles) > 0 {
 		var cssBuf strings.Builder
@@ -2251,7 +2267,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		}
 	}
 	if style != "" {
-		fmt.Fprintf(b, " style=\"%s\"", style)
+		b.WriteString(g.styleAttr(id, n, props, tag, style))
 	}
 	b.WriteString(attrs.String())
 	g.writeUserAttrs(b, id, n)
@@ -3117,27 +3133,6 @@ func (g *htmlGen) reactiveUpdaterCalls(mutated map[string]bool) []string {
 	return out
 }
 
-func (g *htmlGen) emitHandlers(b *strings.Builder) {
-	for _, h := range g.handlers {
-		var lines []string
-		lines = append(lines, h.body)
-		lines = append(lines, g.reactiveUpdaterCalls(h.mutated)...)
-		if g.preview {
-			lines = append(lines, "__sngl_sync_state();")
-		}
-		body := strings.Join(lines, "\n  ")
-		keyword := "function"
-		if h.isAsync {
-			keyword = "async function"
-		}
-		param := ""
-		if h.hasParam {
-			param = "e"
-		}
-		fmt.Fprintf(b, "%s.addEventListener(\"%s\", %s(%s) {\n  %s\n});\n", h.elemID, h.event, keyword, param, body)
-	}
-}
-
 func (g *htmlGen) emitSetter(b *strings.Builder, dv *ir.Var) {
 	fmt.Fprintf(b, "function $set_%s(v) {\n", dv.Name)
 	fmt.Fprintf(b, "  state.%s = v;\n", dv.Name)
@@ -3807,6 +3802,16 @@ func (g *htmlGen) addEventHandler(elemID, event string, fn *ir.Func) {
 		g.ctx.EventParam = fn.Params[0]
 	}
 	lines := g.translateBlockJC(block)
+	template, args := g.templated(block)
+	var templateLines []string
+	if len(args) > 0 {
+		names := make([]string, len(args))
+		for i, a := range args {
+			names[i] = a.placeholder()
+		}
+		g.ctx = g.ctx.WithLocals(names...)
+		templateLines = g.translateBlockJC(template)
+	}
 	g.ctx = outer
 	mutated := make(map[string]bool)
 	for _, s := range block {
@@ -3815,10 +3820,12 @@ func (g *htmlGen) addEventHandler(elemID, event string, fn *ir.Func) {
 		}
 	}
 	g.handlers = append(g.handlers, eventHandler{
-		elemID: elemID,
-		event:  event,
-		snglID: g.enclosingSnglID,
-		body:   strings.Join(lines, "\n  "),
+		elemID:   elemID,
+		event:    event,
+		snglID:   g.enclosingSnglID,
+		body:     strings.Join(lines, "\n  "),
+		template: strings.Join(templateLines, "\n  "),
+		args:     args,
 		// With no declared parameter nothing in the body can resolve to the
 		// event, so the listener takes none either.
 		hasParam: len(fn.Params) > 0,

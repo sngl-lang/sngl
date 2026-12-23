@@ -71,6 +71,7 @@ type htmlTranslator struct {
 	// element built at run time: the page walk sees only the page's markup.
 	classProps map[string][]ir.Arg
 	addStyle   func(string)
+	restyled   func(ir.Expr)
 	// sources are the image sources this scope created, by the primitive's
 	// name: an element built at run time has no declaration to ask.
 	sources map[string]string
@@ -102,7 +103,7 @@ func (g *htmlGen) newHTMLTranslator(jc *javascript.JsIRContext) *htmlTranslator 
 	tr := &htmlTranslator{
 		jc: jc, idTags: map[string]string{}, creates: map[string]*ir.Call{}, idToNode: g.idToNode, refToVar: g.refToVar, elem: g.elemDecl,
 		canvasByID: g.canvasByID, canvasByNode: g.canvasByNode, pageCanvas: g.pageCanvas,
-		classProps: map[string][]ir.Arg{}, addStyle: g.AddStyle,
+		classProps: map[string][]ir.Arg{}, addStyle: g.AddStyle, restyled: g.noteRestyled,
 		sources: map[string]string{},
 		windows: g.windowIDs(),
 		sites:   g.nodeSitesMap(),
@@ -484,6 +485,9 @@ func (t *htmlTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 			t.refuse(written, fmt.Sprintf("%q changes while the element is shown, and an element cannot change its tag: make it a constant, or write each element under an `if`", tagProp))
 		}
 		return nil
+	}
+	if prop == "class" || prop == "style" || prop == spanStyleProp {
+		t.restyled(node)
 	}
 	if prop == "class" || prop == classStyleProp || prop == classStyleDarkProp {
 		t.registerClassRules(node, prop, value)
