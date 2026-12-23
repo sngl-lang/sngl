@@ -86,14 +86,14 @@ static GtkWindow *sngl_window_in_use(void) {
     for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
         GtkWindow *w = g_list_model_get_item(all, i);
         g_object_unref(w);
-        if (!gtk_widget_get_visible(GTK_WIDGET(w))) continue;
-        if (!found || gtk_window_is_active(w)) found = w;
+        bool active = gtk_window_is_active(w);
+        /* A dialog goes with the window it is over, and takes what is over it. */
+        while (gtk_window_get_destroy_with_parent(w) && gtk_window_get_transient_for(w)) {
+            w = gtk_window_get_transient_for(w);
+        }
+        if (gtk_widget_get_visible(GTK_WIDGET(w)) && (!found || active)) found = w;
     }
-    /* A dialog goes with the window it is over, and takes what is over it. */
-    while (found && gtk_window_get_destroy_with_parent(found) && gtk_window_get_transient_for(found)) {
-        found = gtk_window_get_transient_for(found);
-    }
-    return found && gtk_widget_get_visible(GTK_WIDGET(found)) ? found : NULL;
+    return found;
 }
 
 #if GTK_CHECK_VERSION(4, 10, 0)

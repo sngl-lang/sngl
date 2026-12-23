@@ -2561,6 +2561,15 @@ int sngl_ask_answer(void) {
 	return ask_yes;
 }
 
+static BOOL CALLBACK first_shown(HWND w, LPARAM found) {
+	WCHAR class[16];
+	if (!IsWindowVisible(w) || !GetClassNameW(w, class, 16) || wcscmp(class, SNGL_TOP_CLASS) != 0) {
+		return TRUE;
+	}
+	*(HWND *)found = w;
+	return FALSE;
+}
+
 static HWND window_in_use(void) {
 	HWND w = GetActiveWindow();
 	WCHAR class[8];
@@ -2568,7 +2577,13 @@ static HWND window_in_use(void) {
 	while (w != NULL && GetClassNameW(w, class, 8) && wcscmp(class, L"#32770") == 0) {
 		w = GetWindow(w, GW_OWNER);
 	}
-	return w != NULL && IsWindowVisible(w) ? w : sngl_win32_shown();
+	if (w == NULL || !IsWindowVisible(w)) {
+		w = sngl_win32_shown();
+	}
+	if (w == NULL) {
+		EnumThreadWindows(GetCurrentThreadId(), first_shown, (LPARAM)&w);
+	}
+	return w;
 }
 
 static WCHAR *wide(const char *s) {
