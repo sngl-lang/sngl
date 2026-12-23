@@ -240,11 +240,31 @@ func (r *resolver) instOf(e ir.Expr) *splicedInstance {
 		return nil
 	}
 	if sel, ok := e.(*ir.Select); ok {
-		if copies := r.byHandle[r.nodeIn(sel.Operand, sel.Field)]; len(copies) == 1 {
+		copies := r.byHandle[r.nodeIn(sel.Operand, sel.Field)]
+		if len(copies) == 1 {
 			return copies[0]
 		}
+		return layerOf(copies, func(si *splicedInstance) bool { return si.comp == componentOf(r.pkg, sel) })
 	}
 	return nil
+}
+
+// layerOf is the one of copies that holds what is asked for, where they are
+// the components one node was spliced from -- a wrapper and the component that
+// is its root node, which the wrapper's handle was moved onto -- rather than
+// one component rendered more than once.
+func layerOf(copies []*splicedInstance, holds func(*splicedInstance) bool) *splicedInstance {
+	var found *splicedInstance
+	for _, si := range copies {
+		if !holds(si) {
+			continue
+		}
+		if found != nil {
+			return nil
+		}
+		found = si
+	}
+	return found
 }
 
 // nodeIn is the handle of the node the instance x renders under the id, or

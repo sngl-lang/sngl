@@ -561,6 +561,11 @@ moves a node out of the body that wrote it:
   (`internal/build/testdata/test_reach_library_sites.txtar`, run on all six
   by `TestTestReachLibrarySitesRun`, since only a Go test can hand a check
   library source).
+- **A component whose root node is a component's shares its handle with it.**
+  Splicing moves `#quiet` onto the root of what it renders, so `c.quiet.entry`
+  finds two spliced instances under one handle: a wrapper and what it wraps,
+  not two copies. `layerOf` takes the one that holds what the test names
+  (`cmd/sngl/testdata/test_reach_wrapper_root_runs.txt`).
 - **A program component's event a test fires runs the handler its call site
   wrote**, with the test's arguments: the component emits its events from the
   program's own code, and the test stands in for that emit. The handler
