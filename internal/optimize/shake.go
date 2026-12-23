@@ -20,7 +20,7 @@ import (
 // struct it was a list of alive with it, and every page wrote a constructor
 // for a type nothing built.
 func shakeUnused(pkg *ir.Package, documents bool) error {
-	used, build := collectUsedSymbols(pkg, documents)
+	used, build := collectUsedSymbols(pkg, documents, nil)
 
 	var consts, buildConsts []*ir.Var
 	for _, c := range slices.Concat(pkg.Consts, pkg.BuildConsts) {
@@ -660,8 +660,10 @@ func filterEnums(enums []*ir.EnumDef, used map[ir.Symbol]bool) []*ir.EnumDef {
 
 // collectUsedSymbols finds all symbols transitively reachable from roots, and
 // with documents the consts and structs reachable only from a view loop's
-// head or a view `if`'s condition, which Documents folds away.
-func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Symbol]bool) {
+// head or a view `if`'s condition, which Documents folds away. With held, a
+// function reaches only what it can run while the types held knows of are the
+// only ones C holds.
+func collectUsedSymbols(pkg *ir.Package, documents bool, held *heldTypes) (used, build map[ir.Symbol]bool) {
 	used = make(map[ir.Symbol]bool)
 	build = make(map[ir.Symbol]bool)
 	var walk, buildWalk func(ir.Symbol)
@@ -715,7 +717,11 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			walkType(pkg, s.Type, used, walk)
 			walkExpr(pkg, s.Init, used, walk)
 		case *ir.Func:
-			walkStmts(pkg, s.Block, used, walk)
+			if held != nil {
+				held.live(s, nameVisitor(pkg, walk))
+			} else {
+				walkStmts(pkg, s.Block, used, walk)
+			}
 			for _, p := range s.Params {
 				walkType(pkg, p.Type, used, walk)
 				if p.Default != nil {
@@ -870,8 +876,12 @@ func walkExpr(pkg *ir.Package, e ir.Expr, used map[ir.Symbol]bool, walk func(ir.
 // declaration: every language spells it as its runtime's map, from the
 // literal's fields.
 func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
+	_ = ir.Walk(root, nameVisitor(pkg, walk))
+}
+
+func nameVisitor(pkg *ir.Package, walk func(ir.Symbol)) func(ir.Node) error {
 	records := map[*ir.StructLit]bool{}
-	_ = ir.Walk(root, func(n ir.Node) error {
+	return func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
 			if x.Sym.In(pkg) != nil {
@@ -915,7 +925,7 @@ func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 			walkNodeRefs(pkg, x, walk)
 		}
 		return nil
-	})
+	}
 }
 
 // componentType is a component named as a type -- a node handle's, a

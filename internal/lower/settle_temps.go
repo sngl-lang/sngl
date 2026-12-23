@@ -14,6 +14,7 @@ import (
 // It runs after the build's second optimize, since a temp loses its last read
 // when the lambda it was handed to is folded away.
 func SettleTemps(pkg *ir.Package) {
+	defer dropReleasedOnly(pkg)
 	if !holdsAny(pkg) {
 		return
 	}

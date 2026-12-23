@@ -118,7 +118,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Describe(o unsafe.Pointer, key string) string {
+func describe(o unsafe.Pointer, key string) string {
 	s := func(h any) *State {
 		if v, ok := h.(State); ok {
 			return &v
@@ -183,12 +183,12 @@ func TestHeldValuesComeBack(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	o := snglC_g_cancellable_new()
 	snglC_g_object_set_data_full(o, "a", cload.Hold(State{Title: "one", Count: 1}), cload.Release())
-	if !((Describe(o, "a") == "one 1")) { t.Errorf("assert failed: %s", "(Describe(o, \"a\") == \"one 1\")") }
-	if !((Describe(o, "b") == "none")) { t.Errorf("assert failed: %s", "(Describe(o, \"b\") == \"none\")") }
+	if !((describe(o, "a") == "one 1")) { t.Errorf("assert failed: %s", "(describe(o, \"a\") == \"one 1\")") }
+	if !((describe(o, "b") == "none")) { t.Errorf("assert failed: %s", "(describe(o, \"b\") == \"none\")") }
 	snglC_g_object_set_data_full(o, "a", cload.Hold(State{Title: "two", Count: 2}), cload.Release())
 	snglC_g_object_set_data_full(o, "b", cload.Hold(State{Title: "three", Count: 3}), cload.Release())
-	if !((Describe(o, "a") == "two 2")) { t.Errorf("assert failed: %s", "(Describe(o, \"a\") == \"two 2\")") }
-	if !((Describe(o, "b") == "three 3")) { t.Errorf("assert failed: %s", "(Describe(o, \"b\") == \"three 3\")") }
+	if !((describe(o, "a") == "two 2")) { t.Errorf("assert failed: %s", "(describe(o, \"a\") == \"two 2\")") }
+	if !((describe(o, "b") == "three 3")) { t.Errorf("assert failed: %s", "(describe(o, \"b\") == \"three 3\")") }
 	snglC_g_object_unref(o)
 }
 
@@ -223,4 +223,4 @@ func init() {
 	cload.Bind(&snglC_g_object_unref, "gio-2.0", "g_object_unref")
 }
 -- run/go/bubbletea --
-pass sha256:8ffb7f016a28ab4acda2bd9c2c68a29e
+pass sha256:2273a731c8e2bffe9076fb10ac48d436

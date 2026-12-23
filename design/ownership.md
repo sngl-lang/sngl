@@ -1089,6 +1089,21 @@ the one boundary the lifetimes above stop at. Go registers the value in
 lets every value go, sanitized (`testdata/c_held_value.txtar`,
 `testdata/c_held_purego.txtar`).
 
+**A read of a held type nothing hands C is null.** A function taking a
+`c.held[T]` parameter is the only way C comes to hold a `T`, so where the
+program reaches none for a type, each read answering that type is `null` and
+what it decides is shaken (`settleUnheld`, `internal/optimize/held.go`).
+gtk4's `_boxPut` asks every box whether it is a tabs, a menu or an image by
+reading the state held on it, so a program of a text and a button carried the
+code of all three. The function that hands C a tab page's state sits behind a
+test for tabs and would keep itself alive, so the walk starts with every type
+unheld and adds what it finds until it finds no more. It runs in the fold after
+lowering and not before, since lowering splices calls that hand C a value. What it
+leaves -- a local only a settled test read, a string copied for C and released
+unread -- goes by `effectsOf` and `dropReleasedOnly`, which keep each call
+that may do something: a native says it does not by its `readonly` flag
+(`design/nodes.md`, `testdata/gtk4_unheld_widget_state.txtar`).
+
 **A var a closure writes is a counted box its holders share.** NoRef boxes
 such a var -- a function's local, a record's prop a handler of its body
 writes -- and marks the box `ir.StructDef.Counted`. C makes it a counted

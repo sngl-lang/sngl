@@ -91,9 +91,13 @@ in: 2854 of hello/gtk4's 3117 lines (164 of 190 decls) are identical across ever
 output, 2890 of 3278 across win32, about 250 of 543 in hello/bubbletea, 256 of 415 in
 hello/android.
 
-- [ ] Find why reach keeps code a program cannot run. On gtk4, `_boxPut`'s generic
-  dispatch reaches tabs, menu, image and grid code for a program with none of them. Reach
-  should follow the node kinds the program builds, not every case of the switch.
+- [X] Find why reach keeps code a program cannot run. On gtk4, `_boxPut`'s generic
+  dispatch reached tabs, menu and image code for a program with none of them: each case
+  reads a state held on the widget, and a read of a state nothing hands C is now null
+  (`internal/optimize/held.go`).
+- [ ] The same for a kind told another way: gtk4's flex and grid layouts, chosen by a field
+  of `_LookState` no program without them sets, and by a GTK type test in `_slotHost`; and
+  win32's `_layOut`, `_measure`, `_boxProc` and `_line`, whose kinds are numbers.
 - [X] Emit the Go entry forwarders (`snglEntryMain` → `_main` → `_appRun` plus 10
   `snglEntry*` for hold, present, step, reset and capture) only for test, snapshot and
   library builds (`codegen/lang/golang/program.go:127-140`), about 160–195 lines per gtk4

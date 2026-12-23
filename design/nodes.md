@@ -552,6 +552,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   a function by its name alone (`testdata/c_field.txtar`,
   `error_c_field.sngl`, `codegen/lang/c`'s `fields` run,
   `cgogen_user_package_runs.txt`, `go_cgo_purego_refused.txt`).
+  A function flagged `readonly` only reads what it is handed
+  (`ir.PurityReadonly`), so a call nothing uses the answer of may be left out:
+  `gtk_widget_get_next_sibling`. The compiler cannot see it, so an unflagged
+  call is always made.
   A pointer C takes as an integer typedef -- a Win32 message's `LPARAM`
   carrying a string, a struct or a window -- is a parameter crossing as a
   pointer (a string or its UTF-16 alias, an option of one, a `ref` to a C

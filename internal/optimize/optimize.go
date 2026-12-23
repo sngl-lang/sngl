@@ -350,6 +350,9 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 			return err
 		}
 	}
+	if cfg.runs > 0 {
+		settleUnheld(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language))
+	}
 	first := !cfg.nativeSettled
 	cfg.nativeSettled = true
 	cfg.runs++
@@ -380,6 +383,11 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 		return err
 	}
 	return declineUnrunnableNative(pkg, cfg)
+}
+
+// Shake removes what a pass after the last Optimize left nothing reaching.
+func Shake(pkg *ir.Package, cfg *Config) error {
+	return shakeUnused(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language))
 }
 
 // declineUnrunnableNative declines a program that still calls a go: or js:

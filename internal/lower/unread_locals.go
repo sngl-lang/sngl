@@ -1,6 +1,7 @@
 package lower
 
 import (
+	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
 
@@ -8,9 +9,10 @@ import (
 // claim `unreadLocals`: Go refuses to declare one. A program may bind a value
 // only for what computing it does, `var r = fetch(k)`, so a local bound to a
 // call of a declared function, or of an intrinsic that waits -- a request --
-// becomes the call, and one bound to a value
-// whose evaluation changes nothing goes. Any other is left as written. A
-// local only stored to is one nothing reads, and its stores go with it.
+// becomes the call, one compared or converted from such calls becomes them, and
+// one bound to a value whose evaluation changes nothing goes. Any other is left
+// as written. A local only stored to is one nothing reads, and its stores go
+// with it.
 //
 // Before ValueCopy, which wraps an initializer in the copy a store makes and
 // so hides the call it was.
@@ -30,21 +32,33 @@ func DropUnreadLocals(pkg *ir.Package, f Features) error {
 	return passUnreadLocals.apply(pkg, f, Options{})
 }
 
+// A local may be read by none but another that goes.
 func lowerUnreadLocals(pkg *ir.Package, _ Features, _ Options) error {
+	for dropUnreadLocals(pkg) {
+	}
+	return nil
+}
+
+func dropUnreadLocals(pkg *ir.Package) bool {
+	dropped := false
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
 		out := stmts[:0:0]
 		for i := 0; i < len(stmts); i++ {
 			s := stmts[i]
+			if test, ok := s.(*ir.If); ok && len(test.Body) == 0 && len(test.Else) == 0 && !test.Guarded() {
+				if kept, ok := effectsOf(pkg, test.Cond); ok {
+					out = append(out, kept...)
+					dropped = true
+					continue
+				}
+			}
 			lv, ok := s.(*ir.LocalVar)
-			if !ok || lv.Sym == nil || lv.Init == nil {
+			if !ok || lv.Sym == nil {
 				out = append(out, s)
 				continue
 			}
-			call, isCall := lv.Init.(*ir.Call)
-			// An intrinsic may be an operator no host writes as a
-			// statement, but not one that waits: a request is a call.
-			asCall := isCall && call.Func.In(pkg) != nil && (call.Func.In(pkg).Intrinsic == "" || call.Func.In(pkg).IsAsync)
-			if !ir.Reevaluable(lv.Init) && !asCall {
+			kept, ok := effectsOf(pkg, lv.Init)
+			if !ok {
 				out = append(out, s)
 				continue
 			}
@@ -56,17 +70,88 @@ func lowerUnreadLocals(pkg *ir.Package, _ Features, _ Options) error {
 				}
 				stmts = append(stmts[:i+1:i+1], dropStores(pkg, rest, lv.Sym)...)
 			}
-			if !ir.Reevaluable(lv.Init) {
-				out = append(out, &ir.CallStmt{Call: call})
-			}
+			out = append(out, kept...)
+			dropped = true
 		}
 		return out
 	})
-	return nil
+	return dropped
+}
+
+// effectsOf is the statements that do what evaluating e does beside its value,
+// and whether e comes apart into them.
+func effectsOf(pkg *ir.Package, e ir.Expr) ([]ir.Stmt, bool) {
+	if e == nil || silent(pkg, e) {
+		return nil, true
+	}
+	switch x := e.(type) {
+	case *ir.Call:
+		// An intrinsic may be an operator no host writes as a statement, but
+		// not one that waits: a request is a call.
+		fn := x.Func.In(pkg)
+		if fn == nil || fn.Intrinsic != "" && !fn.IsAsync {
+			return nil, false
+		}
+		return []ir.Stmt{&ir.CallStmt{Call: x}}, true
+	case *ir.Conversion:
+		return effectsOf(pkg, x.Operand)
+	case *ir.Unary:
+		return effectsOf(pkg, x.Operand)
+	case *ir.Binary:
+		if x.Op == ast.BinAnd || x.Op == ast.BinOr {
+			return nil, false
+		}
+		left, ok := effectsOf(pkg, x.Left)
+		if !ok {
+			return nil, false
+		}
+		right, ok := effectsOf(pkg, x.Right)
+		return append(left, right...), ok
+	}
+	return nil, false
+}
+
+// silent reports whether evaluating e does nothing beside answering. A function
+// calling a native nothing describes is read-only as far as the program's state
+// goes, and may still do anything to the host.
+func silent(pkg *ir.Package, e ir.Expr) bool {
+	switch e.(type) {
+	case *ir.Literal, *ir.Ident:
+		return true
+	}
+	return ir.Reevaluable(e) && callsAreSilent(pkg, e, nil)
+}
+
+func callsAreSilent(pkg *ir.Package, root any, seen map[*ir.Func]bool) bool {
+	ok := true
+	_ = ir.Walk(root, func(n ir.Node) error {
+		c, isCall := n.(*ir.Call)
+		if !isCall {
+			return nil
+		}
+		fn := c.Func.In(pkg)
+		switch {
+		case fn == nil:
+		case fn.Purity == ir.PurityPure || fn.Intrinsic != "" || seen[fn]:
+		case len(fn.Block) == 0:
+			ok = fn.Purity == ir.PurityReadonly
+		default:
+			if seen == nil {
+				seen = map[*ir.Func]bool{}
+			}
+			seen[fn] = true
+			ok = callsAreSilent(pkg, fn.Block, seen)
+		}
+		if !ok {
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return ok
 }
 
 // onlyStores reports whether every naming of sym in stmts is the target of an
-// assignment whose value changes nothing: a local only ever stored to, which
+// assignment effectsOf takes apart: a local only ever stored to, which
 // Go refuses as it does one never named.
 func onlyStores(pkg *ir.Package, stmts []ir.Stmt, sym ir.Symbol) bool {
 	names, stores := 0, 0
@@ -77,7 +162,10 @@ func onlyStores(pkg *ir.Package, stmts []ir.Stmt, sym ir.Symbol) bool {
 				names++
 			}
 		case *ir.Assign:
-			if storesTo(pkg, x, sym) && ir.Reevaluable(x.Value) && !readsSym(pkg, []ir.Stmt{&ir.Return{Value: x.Value}}, sym) {
+			if !storesTo(pkg, x, sym) || readsSym(pkg, []ir.Stmt{&ir.Return{Value: x.Value}}, sym) {
+				return nil
+			}
+			if _, ok := effectsOf(pkg, x.Value); ok {
 				stores++
 			}
 		}
@@ -95,9 +183,13 @@ func dropStores(pkg *ir.Package, stmts []ir.Stmt, sym ir.Symbol) []ir.Stmt {
 	return ir.RewriteBlocks(stmts, func(block []ir.Stmt) []ir.Stmt {
 		out := block[:0:0]
 		for _, s := range block {
-			if a, ok := s.(*ir.Assign); !ok || !storesTo(pkg, a, sym) {
+			a, ok := s.(*ir.Assign)
+			if !ok || !storesTo(pkg, a, sym) {
 				out = append(out, s)
+				continue
 			}
+			kept, _ := effectsOf(pkg, a.Value)
+			out = append(out, kept...)
 		}
 		return out
 	})

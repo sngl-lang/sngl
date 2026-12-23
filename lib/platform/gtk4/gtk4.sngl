@@ -3598,7 +3598,7 @@ func _setHalign(w Widget, align _Align)
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SetVisible")]
 func _setVisible(w Widget, visible bool)
 
-#[c.native("gtk_widget_get_next_sibling")]
+#[c.native("gtk_widget_get_next_sibling", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetNextSibling")]
 func _nextSibling(w Widget) option[Widget]
 
@@ -3682,7 +3682,7 @@ struct _BackState {
 // not hold, under "sngl-header", "sngl-header-back" and
 // "sngl-header-menu", and "sngl-header-decided" is set once it is decided.
 // A widget kept on o under key, which o does not hold.
-#[c.native("g_object_get_data")]
+#[c.native("g_object_get_data", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.DataWidget")]
 func _dataWidget(o _Object, key string) option[Widget]
 
@@ -4881,7 +4881,7 @@ func _customLayout(
     #[c.type("GtkCustomAllocateFunc")] #[c.static] allocate func(w Widget, width int, height int, baseline int),
 ) LayoutManager
 
-#[c.native("gtk_widget_get_first_child")]
+#[c.native("gtk_widget_get_first_child", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetFirstChild")]
 func _firstChild(w Widget) option[Widget]
 
@@ -6161,22 +6161,25 @@ func _rtTabsSetSelected(tabs Tabs, k int) {
 // A box's append where it is a tabs, and whether it is: page becomes the
 // notebook's last, once.
 func _tabsAdd(box Widget, page Widget) bool {
-    var nb = _notebookIn(box)
-    if _tabsOf(box) != null && nb != null {
-        var s = _tabPageOf(page)
-        if s != null {
-            if _notebookPageNum(_notebookOf(nb), page) < 0 {
-                _tabsQuiet(box, true)
-                _notebookAppend(_notebookOf(nb), page, null)
-                _tabsQuiet(box, false)
-                _notebookSetTabText(_notebookOf(nb), page, s.title)
-                _tabsSensitive(_notebookOf(nb))
-                _tabsShow(box)
-            }
-        }
-        return true
+    if _tabsOf(box) == null {
+        return false
     }
-    return false
+    var nb = _notebookIn(box)
+    if nb == null {
+        return false
+    }
+    var s = _tabPageOf(page)
+    if s != null {
+        if _notebookPageNum(_notebookOf(nb), page) < 0 {
+            _tabsQuiet(box, true)
+            _notebookAppend(_notebookOf(nb), page, null)
+            _tabsQuiet(box, false)
+            _notebookSetTabText(_notebookOf(nb), page, s.title)
+            _tabsSensitive(_notebookOf(nb))
+            _tabsShow(box)
+        }
+    }
+    return true
 }
 
 // A box's remove where it is a tabs, and whether it is.

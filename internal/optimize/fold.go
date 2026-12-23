@@ -316,9 +316,16 @@ func foldBody(f *ir.Func, ctx *evalCtx) {
 // If statements whose condition evaluates to a const bool are inlined
 // (true branch) or dropped (false branch) so downstream codegen sees static
 // structure instead of runtime conditionals.
+//
+// Nothing after a return is kept: a branch spliced in may have ended in one.
 func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 	var out []ir.Stmt
 	for _, s := range stmts {
+		if len(out) > 0 {
+			if _, ends := out[len(out)-1].(*ir.Return); ends {
+				break
+			}
+		}
 		if ni, ok := s.(*ir.NodeInst); ok && ni.Component.In(ctx.pkg) != nil {
 			if inlined := inlineComponentCall(ni, ctx); inlined != nil {
 				out = append(out, inlined...)
