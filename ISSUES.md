@@ -371,16 +371,10 @@ bubbletea, re-checked against d254ab750.
   before a two-way prop: `settings.kept(name="todos", default=[], value=&todos)`
   over `var todos option[list[Todo]]` is "cannot bind :value: … target must be
   assignable"; `settings.kept[list[Todo]](…)` or `default=[Todo{}]` checks.
-- **fyne and gtk4: a push through a two-way prop is lost.** A block built at
-  run time that pushes onto a list it was handed as a two-way prop writes
-  `__self.__prop_x = append(...)` and calls no `__on_x`, so the owner never
-  sees it: `items.push` in an `if { var c … }` block fails a test on fyne. A
-  `go` from a page holding a `var` pushes the stack's history so, and `back`
-  then finds it empty on those targets.
 - **android: a page block cannot see its stack's controller.** A page holding
   a `var` is its own composable (`__block_state0`), which calls
   `pages__nav.navigate(...)`, a local of `MainScreen`
-  (`codegen/platform/android/nav.go`). Judged from the generated Kotlin.
+  (`codegen/platform/android/nav.go`); kotlinc refuses it.
 - **A test cannot reach a node of a table column's cell, nor of a
   library table's own body.** A cell is a population by name of a
   `ui.column`, a record, which renders nothing to reach it through
