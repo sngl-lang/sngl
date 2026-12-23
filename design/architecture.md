@@ -571,6 +571,22 @@ server and a library keep the exported spelling, having no `FreeFuncs`.
 the mark may stand, and `cmd/sngl/testdata/go_export_host_runs.txt` a host
 using both before and after the UI is up.
 
+## How a generated file is settled
+
+A lowering pass, and an inlined const func, writes a statement where the source
+had an expression, and a generator writes each statement without seeing its
+neighbors. What that leaves a reader is settled once the file is whole, on the
+target language's own syntax: `golang.formatFile` over Go's AST
+(`gofile.go`, `gotemps.go`), `kotlin.Format` over Kotlin's brackets and tokens.
+A Go temp that carries a ternary's value goes where the value does, and a
+chain of "this if set, or else that" is `cmp.Or`
+(`testdata/go_chosen_values.txtar`). `cmp.Or` evaluates every argument, so
+only names, fields and literals become one, and a read of something the
+function changes is moved only past statements that evaluate nothing.
+
+Neither file has types. A rewrite that needs one takes it from the function's
+own declarations and otherwise leaves the statement as it is.
+
 ## Key Internal Packages
 
 - **`ir/`** — typed IR produced by the checker. `ir.Package`, `ir.Component`, `ir.NodeInst`, `ir.Expr`, `ir.Stmt`. Phases after the checker work from IR rather than re-reading the source, but IR is not AST-free: an operator is still an `ast.BinaryOp`/`ast.AssignOp`, and `ir.NodeInst` and `ir.VarDecl` keep the `ast.Stmt` they came from for positions and diagnostics. That is why `internal/lower`, `internal/optimize` and every platform import `ast`.

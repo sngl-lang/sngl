@@ -2081,6 +2081,13 @@ func emitScreenClose(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContex
 		b.WriteString("\t\t\treturn m, tea.Quit\n")
 		return
 	}
+	if h := sc.Node.Handler("closed"); h != nil {
+		hide := shown + " = false"
+		if slices.Equal(handlerLines(gc, h.Block), []string{hide}) {
+			fmt.Fprintf(b, "\t\t\t%s\n\t\t\treturn m, tea.Quit\n", hide)
+			return
+		}
+	}
 	fmt.Fprintf(b, "\t\t\tif %s {\n", shown)
 	emitScreenClosedHandler(b, sc.Node, info, gc, "\t\t\t\t")
 	b.WriteString("\t\t\t}\n")

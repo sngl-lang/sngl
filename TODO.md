@@ -171,14 +171,14 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   (`codegen/lang/kotlin/codec.go:122`). Emit one package-level codec per type with shared
   sub-codecs, written over several lines. Move the HTTP failure mapping copied into all 14
   call funcs into `pkg/go/snglhttp`.
-- [ ] Kotlin compiles its int/float parse `Regex` per call, inline, four times in
+- [X] Kotlin compiles its int/float parse `Regex` per call, inline, four times in
   calculator (`codegen/lang/kotlin/intrinsics.go:59,63`). JS inlines an 8-line
   `float.parse` IIFE four times (`codegen/lang/javascript/intrinsics.go:95`). Emit each as
   one helper, written when used.
 - [X] JS converts int to float with `parseFloat(x)`; it is the identity
   (`codegen/lang/javascript/numeric.go:129`). Calculator's canvas does it 8 times per
   digit cell per redraw.
-- [ ] Every async request deep-copies the whole bubbletea Model via `snapshotRef()`; 38 of
+- [X] Every async request deep-copies the whole bubbletea Model via `snapshotRef()`; 38 of
   40 bodies never read it (`codegen/lang/golang/ircontext.go:2261-2275`). Snapshot only
   when the body reads `m`, ideally only the fields it reads. Write `go func(){…}()`, not
   `go f()()`.
@@ -192,7 +192,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [ ] android: `refresh__inst3`…`refresh__inst11` are never called; `value`, `pending`,
   `failure` in each query copy are written and never read; an unreachable `return` follows
   an exhaustive `when`.
-- [ ] android: `DisposableEffect(key(...)) { val __snglEffectKey = key(...)` builds the key
+- [X] android: `DisposableEffect(key(...)) { val __snglEffectKey = key(...)` builds the key
   twice (`codegen/platform/android/effect_ir.go:35,45`). Remove the double
   `state.state__inst0.pending()` call too.
 - [ ] Per-copy keys are `fmt.Sprint(index)`, computed about 5 times per iteration and
@@ -220,7 +220,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   158 in android pokedex (`internal/lower/inline_pure.go:1475`).
 - [X] Write a per-copy cell directly instead of read, overwrite and store: 490 sites in
   bubbletea pokedex (`internal/lower/per_copy.go:1003-1018`).
-- [ ] Ternaries become `__ltN` temp chains; spliced const funcs leave 12-line nests
+- [X] Ternaries become `__ltN` temp chains; spliced const funcs leave 12-line nests
   (`side(s.margin, s.marginY, s.marginTop)` in fyne `LookOf`, `internal/lower/ternary.go`).
   `cmp.Or` has `??`'s semantics for Go option pointers.
 - [ ] Inline a plain-expression lambda instead of an IIFE per element: 38 sites in fyne;
@@ -243,8 +243,8 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   no `if m.__focusID == 0 { m.__focusID = 0 }`; one `syncFocus()`, not the five-line
   focus/blur block after every focus change (30 sites in showcase).
 - [X] No redundant parentheses (`(("Hello, " + m.name) + "!")`, `(*(x))`, 162 on gtk4).
-- [ ] No `_ = x` silencers (382 in bubbletea pokedex; `_ = os.Stderr`; `var cmd tea.Cmd; _ = cmd`).
-- [ ] win32: one comma-ok map lookup, not an IIFE test followed by a second lookup
+- [X] No `_ = x` silencers (382 in bubbletea pokedex; `_ = os.Stderr`; `var cmd tea.Cmd; _ = cmd`).
+- [X] win32: one comma-ok map lookup, not an IIFE test followed by a second lookup
   (`if !func() bool { _, __ok := m._ctls[w]; … }()`).
 - [ ] gtk4: call `_isWidget` instead of inlining `GTypeCheckInstanceIsA(…)` 30 times; a
   held-state lookup without an IIFE (45 sites); named cgo constants, not
@@ -261,7 +261,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   locale (`codegen/lang/golang/golang.go:58-64`, `codegen/lang/javascript/ircontext.go:1260`).
 - [ ] JS: target ES2022 so static class fields stay `static named = …`
   (`jsbundle.go:59`, `i18n.go:64`); drop `/* @__PURE__ */` noise where it isn't needed.
-- [ ] Ctrl-C in bubbletea: `if m.visible { m.visible = false }; if !m.visible { return Quit }`
+- [X] Ctrl-C in bubbletea: `if m.visible { m.visible = false }; if !m.visible { return Quit }`
   is just quit.
 
 ## 6. Bind nothing the program does not use

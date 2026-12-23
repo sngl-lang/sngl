@@ -21,8 +21,15 @@ func formatFile(src []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	needsCmp := false
+	simplify(fset.File(f.FileStart), f, func() bool {
+		needsCmp = needsCmp || !namesCmp(f)
+		return needsCmp
+	})
+	if needsCmp {
+		astutil.AddImport(fset, f, "cmp")
+	}
 	ast.SortImports(fset, f)
-	simplify(fset.File(f.FileStart), f)
 	var out bytes.Buffer
 	cfg := printer.Config{Mode: printer.UseSpaces | printer.TabIndent, Tabwidth: 8}
 	if err := cfg.Fprint(&out, fset, f); err != nil {
@@ -31,9 +38,21 @@ func formatFile(src []byte) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-func simplify(file *token.File, f *ast.File) {
+// namesCmp reports whether f gives the word cmp a meaning of its own.
+func namesCmp(f *ast.File) bool {
+	if slices.ContainsFunc(f.Imports, func(i *ast.ImportSpec) bool { return i.Path.Value == `"cmp"` && i.Name == nil }) {
+		return false
+	}
+	return mentions(f, "cmp") > 0
+}
+
+func simplify(file *token.File, f *ast.File, importCmp func() bool) {
 	var headers []ast.Node
+	var locals *fnLocals
 	pre := func(c *astutil.Cursor) bool {
+		if fn, ok := c.Node().(*ast.FuncDecl); ok {
+			locals = localsOf(fn, importCmp)
+		}
 		if opensHeader(c) {
 			headers = append(headers, c.Node())
 		} else if _, ok := c.Node().(*ast.BlockStmt); ok {
@@ -50,9 +69,16 @@ func simplify(file *token.File, f *ast.File) {
 			}
 		case *ast.CompositeLit:
 			elideElementTypes(n)
+		case *ast.CallExpr:
+			if e := settleCalled(n); e != nil {
+				c.Replace(e)
+			}
 		case *ast.BlockStmt:
 			n.List = dropSilencers(file, c.Parent(), n)
+			settleChosen(file, n, resultsOf(c.Parent()), locals)
 		case *ast.IfStmt:
+			settleHasKey(n)
+			locals.dropSelfArm(file, n)
 			if block, ok := n.Else.(*ast.BlockStmt); ok && len(block.List) == 1 {
 				if chained, ok := block.List[0].(*ast.IfStmt); ok {
 					joinLines(file, chained.End()-1, block.Rbrace)
@@ -184,17 +210,26 @@ func isNamed(e ast.Expr, name string) bool {
 	return ok && id.Name == name
 }
 
-func isParam(owner ast.Node, name string) bool {
-	var typ *ast.FuncType
+func funcType(owner ast.Node) *ast.FuncType {
 	switch fn := owner.(type) {
 	case *ast.FuncDecl:
-		typ = fn.Type
+		return fn.Type
 	case *ast.FuncLit:
-		typ = fn.Type
-	default:
-		return false
+		return fn.Type
 	}
-	return slices.ContainsFunc(typ.Params.List, func(f *ast.Field) bool {
+	return nil
+}
+
+func resultsOf(owner ast.Node) *ast.FieldList {
+	if typ := funcType(owner); typ != nil {
+		return typ.Results
+	}
+	return nil
+}
+
+func isParam(owner ast.Node, name string) bool {
+	typ := funcType(owner)
+	return typ != nil && slices.ContainsFunc(typ.Params.List, func(f *ast.Field) bool {
 		return slices.ContainsFunc(f.Names, func(id *ast.Ident) bool { return id.Name == name })
 	})
 }
