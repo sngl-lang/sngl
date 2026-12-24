@@ -215,8 +215,10 @@ fun area(s: Shape): Int {
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -265,16 +267,16 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("(area(Shape.Dot) == 0)", area(Shape.Dot) == 0)
-        org.junit.Assert.assertTrue("(area(Shape.Circle(2)) == 12)", area(Shape.Circle(2)) == 12)
-        org.junit.Assert.assertTrue("(area(Shape.Box(Size(wide = 2, tall = 3))) == 6)", area(Shape.Box(Size(wide = 2, tall = 3))) == 6)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (greeting(null) == \"nobody\")")
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (greeting(\"a\") == \"Hello, a\")")
+        if (!(area(Shape.Dot) == 0)) org.junit.Assert.fail("assert failed: wanted " + 0 + ", got " + area(Shape.Dot) + " (area(Shape.dot))")
+        if (!(area(Shape.Circle(2)) == 12)) org.junit.Assert.fail("assert failed: wanted " + 12 + ", got " + area(Shape.Circle(2)) + " (area(Shape{circle=2}))")
+        if (!(area(Shape.Box(Size(wide = 2, tall = 3))) == 6)) org.junit.Assert.fail("assert failed: wanted " + 6 + ", got " + area(Shape.Box(Size(wide = 2, tall = 3))) + " (area(Shape{box=Size{wide=2, tall=3}}))")
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (scaled(float32(1)) == float32(2.5))")
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (masked(uint32(26)) == uint32(5))")
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (far(int64(1)) == int64(6))")
     }
 
 }
 -- run/kotlin/android --
-pass sha256:b861a8948c716b065b980e22783eab23
+pass sha256:d4f7dd9abc3e98a95f63666cd94e336c

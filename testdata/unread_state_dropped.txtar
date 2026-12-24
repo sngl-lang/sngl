@@ -649,9 +649,9 @@ func TestLoads(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 1")) { t.Errorf("assert failed: %s", "(((c.seen + \" \") + fmt.Sprint(c.loads)) == \"n1n2 1\")") }
+	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "n1n2 1", ((c.seen + " ") + fmt.Sprint(c.loads))) }
 	c.go__r0Click()
-	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 2")) { t.Errorf("assert failed: %s", "(((c.seen + \" \") + fmt.Sprint(c.loads)) == \"n1n2 2\")") }
+	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 2")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "n1n2 2", ((c.seen + " ") + fmt.Sprint(c.loads))) }
 }
 
 
@@ -1102,9 +1102,9 @@ func TestLoads(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 1")) { t.Errorf("assert failed: %s", "(((c.seen + \" \") + fmt.Sprint(c.loads)) == \"n1n2 1\")") }
+	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "n1n2 1", ((c.seen + " ") + fmt.Sprint(c.loads))) }
 	c.go__r0Click()
-	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 2")) { t.Errorf("assert failed: %s", "(((c.seen + \" \") + fmt.Sprint(c.loads)) == \"n1n2 2\")") }
+	if !((((c.seen + " ") + fmt.Sprint(c.loads)) == "n1n2 2")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "n1n2 2", ((c.seen + " ") + fmt.Sprint(c.loads))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1321,8 +1321,10 @@ fun __identified0(__xs: List<Int>): List<IdElem> {
 fun Lifetime.end() {
     SnglCodec.end(this._id)
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1366,7 +1368,9 @@ package test.sngl.app
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -1458,11 +1462,18 @@ class SnglCodec<T>(val kind: Int) {
         // before it reads what they wrote.
         val active = java.util.concurrent.atomic.AtomicInteger()
 
+        // What f works out, off the thread the target draws on.
+        suspend fun <T> compute(f: () -> T): T = withContext(Dispatchers.Default) { f() }
+
         // Starts a body that waits -- a handler, an effect's mount -- on the
         // thread the target draws on, which a wait leaves and comes back to.
+        // What it does before its first wait is done when start returns: a
+        // coroutine launched as any other is queued, and the code after the
+        // start ran first.
+        @OptIn(ExperimentalCoroutinesApi::class)
         fun start(block: suspend () -> Unit) {
             active.incrementAndGet()
-            scope.launch {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
                     block()
                 } finally {
@@ -1816,9 +1827,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(((c.seen + \" \") + c.loads.toString()) == \"n1n2 1\")", c.seen + " " + c.loads.toString() == "n1n2 1")
+        if (!(c.seen + " " + c.loads.toString() == "n1n2 1")) org.junit.Assert.fail("assert failed: wanted \"" + "n1n2 1".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen + " " + c.loads.toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.out.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("go")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(((c.seen + \" \") + c.loads.toString()) == \"n1n2 2\")", c.seen + " " + c.loads.toString() == "n1n2 2")
+        if (!(c.seen + " " + c.loads.toString() == "n1n2 2")) org.junit.Assert.fail("assert failed: wanted \"" + "n1n2 2".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen + " " + c.loads.toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.out.value)")
     }
 
 }
@@ -2124,10 +2135,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1600bcaa1828018760d84e9aa56541d5
+pass sha256:d918a8c7925709fd0ce3808eb17adbb3
 -- run/go/fyne --
-pass sha256:7138ddbb0fc405e04cc534ab7ba189a6
+pass sha256:a82784a4f9ef36f94c5e61c68a4bec94
 -- run/kotlin/android --
-pass sha256:d6d3d343b1e503ca8e6b1de2eece14ba
+pass sha256:10676e11d2cee7df001f77003b13fee1
 -- run/none/html --
 pass sha256:3599ad43af51e25166d0834327db1f7c

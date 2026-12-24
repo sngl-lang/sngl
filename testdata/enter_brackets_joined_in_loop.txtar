@@ -545,15 +545,15 @@ func TestBothStartAgain(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.log == "6 6 ")) { t.Errorf("assert failed: %s", "(c.log == \"6 6 \")") }
+	if !((c.log == "6 6 ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "6 6 ", c.log) }
 	c.on = false
 	c.__effects0_settle()
 	c.on = true
 	c.__effects0_settle()
-	if !((c.log == "6 6 6 6 ")) { t.Errorf("assert failed: %s", "(c.log == \"6 6 6 6 \")") }
+	if !((c.log == "6 6 6 6 ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "6 6 6 6 ", c.log) }
 	c.items = []string{"a", "b", "c"}
 	c.__effects0_settle()
-	if !((c.log == "6 6 6 6 6 ")) { t.Errorf("assert failed: %s", "(c.log == \"6 6 6 6 6 \")") }
+	if !((c.log == "6 6 6 6 6 ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "6 6 6 6 6 ", c.log) }
 }
 
 
@@ -565,4 +565,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:5367bfbe3e8a62120aa78d806fcc5ac3
+pass sha256:88192d0ba975412031a2df7466f59b4f

@@ -2504,11 +2504,11 @@ func callOf(fn *ir.Func) ir.Stmt {
 }
 
 // startOf is a call of one of a bracket's handlers: started, not waited for
-// (ir.Call.Detached). A lifetime begins when its mount starts, and a mount that
+// (AsyncStartIntrinsic). A lifetime begins when its mount starts, and a mount that
 // waits on a request must not hold the settle -- every other bracket's mount,
 // the next key's included -- until the answer comes.
 func startOf(fn *ir.Func) ir.Stmt {
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(fn), Detached: true}}
+	return callStmt(AsyncStartIntrinsic, thunk([]ir.Stmt{callOf(fn)}))
 }
 
 // isEffectNode reports whether a node is a lifetime bracket, by the kind its

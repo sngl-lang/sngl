@@ -456,6 +456,9 @@ func HTTPRuntime(c *Context, sources map[string][]byte) ([]string, error) {
 	if c.file.works || c.file.requests {
 		sources[crt.WorkFile] = crt.WorkSource
 	}
+	if c.file.computes {
+		sources[crt.ComputeFile] = crt.ComputeSource
+	}
 	if !c.file.requests {
 		return nil, nil
 	}

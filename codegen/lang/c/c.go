@@ -21,7 +21,7 @@ func init() {
 	codegen.RegisterNative(langC, &Translator{})
 	// A post back to the loop is the language's on C, which starts no
 	// thread: each platform's runtime defines the sngl_post it calls.
-	codegen.DeclareLangImplements(langC, lower.AsyncStartIntrinsic, lower.AsyncDoIntrinsic)
+	codegen.DeclareLangImplements(langC, lower.AsyncSpawnIntrinsic, lower.AsyncDoIntrinsic)
 }
 
 // langC is this translator's registry key.

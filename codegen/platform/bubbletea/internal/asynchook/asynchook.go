@@ -5,15 +5,15 @@
 package asynchook
 
 var (
-	release  = make(chan struct{})
+	release  = make(chan struct{}, 1)
 	reported = make(chan int, 1)
 )
 
-// Wait blocks until Release.
+// Wait blocks until a Release.
 func Wait() { <-release }
 
-// Release lets every Wait go on.
-func Release() { close(release) }
+// Release lets one Wait go on.
+func Release() { release <- struct{}{} }
 
 // Report hands v to Reported.
 func Report(v int) { reported <- v }

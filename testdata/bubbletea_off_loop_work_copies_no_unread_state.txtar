@@ -34,7 +34,6 @@ import (
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
 	"os"
-	"time"
 )
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -77,92 +76,8 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-// __snglPosts holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
-var __snglPosts = make(chan func(), 64)
-
-// __snglPost hands f to the event loop.
-func __snglPost(f func()) { __snglPosts <- f }
-
-// __snglPostMsg is a posted closure arriving at Update.
-type __snglPostMsg func()
-
-// __snglAwaitPost waits for the next posted closure.
-func __snglAwaitPost() tea.Msg { return __snglPostMsg(<-__snglPosts) }
-
-// __snglDrainPosts runs the closures already posted, as many as were waiting
-// when it began, so the answers that arrive together are drawn once.
-func __snglDrainPosts() {
-	for range len(__snglPosts) {
-		select {
-		case f := <-__snglPosts:
-			f()
-		default:
-			return
-		}
-	}
-}
-
-// __snglRunPosts runs what was posted within d, for a test, which
-// owns the Model as Update does.
-func __snglRunPosts(d time.Duration) {
-	select {
-	case f := <-__snglPosts:
-		f()
-	case <-time.After(d):
-	}
-}
-
-// __snglSettle runs, for a waiting test, what the Model it holds asks of
-// the event loop no program runs under a test.
-var __snglSettle = func() {}
-
-// __snglSettleModel is Update after whatever the test did, whose commands --
-// each schedule's tick, armed after every Update -- run off the test's
-// goroutine, each message they answer posted back to be delivered on it.
-func (m *Model) __snglSettleModel() {
-	__snglLive = m
-	m.__snglDeliver(struct{}{})
-}
-
-// __snglLive is the Model the running test settles. A message answering a
-// command another Model's Update returned -- a test that has ended, its tick
-// still on the way -- is dropped rather than delivered to it, so it neither
-// runs that test's handlers during this one nor arms its tick again.
-var __snglLive *Model
-
-// __snglDeliver is Update and the draw after it, as the program's loop runs
-// them: a picture a waiting test's view asks for is fetched while it waits.
-func (m *Model) __snglDeliver(msg tea.Msg) {
-	nm, cmd := m.Update(msg)
-	*m = nm.(Model)
-	_ = m.View()
-	__snglRunCmd(m, cmd)
-}
-
-func __snglRunCmd(m *Model, cmd tea.Cmd) {
-	if cmd == nil {
-		return
-	}
-	go func() {
-		msg := cmd()
-		if batch, ok := msg.(tea.BatchMsg); ok {
-			for _, c := range batch {
-				__snglRunCmd(m, c)
-			}
-			return
-		}
-		if msg != nil {
-			__snglPost(func() {
-				if __snglLive == m {
-					m.__snglDeliver(msg)
-				}
-			})
-		}
-	}()
-}
 func (m Model) Init() tea.Cmd {
-	return __snglAwaitPost
+	return nil
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -170,10 +85,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case __snglPostMsg:
-		msg()
-		__snglDrainPosts()
-		cmds = append(cmds, __snglAwaitPost)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -189,16 +100,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.visible = false
 			return m, tea.Quit
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			go func() func() {
-				__live := m
-				return func() {
-					__offw0 := 2
-					__snglPost(func() {
-						m := __live
-						m.n = __offw0
-					})
-				}
-			}()()
+			m.n = 2
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -253,4 +155,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:f2a93e73fbf32311a0a5cfb79868bbed
+pass sha256:5727c47dbe7a1a1743e08a4f57203de5

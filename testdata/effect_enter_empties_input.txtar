@@ -366,9 +366,9 @@ func TestHidingTakesTheFieldAway(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.fieldPresent()) { t.Errorf("assert failed: %s", "c.fieldPresent()") }
+	if !(c.fieldPresent()) { t.Errorf("assert failed: wanted true, got false (c.field != null)") }
 	c.flipClick()
-	if !(!c.fieldPresent()) { t.Errorf("assert failed: %s", "!c.fieldPresent()") }
+	if !(!c.fieldPresent()) { t.Errorf("assert failed: wanted true, got false (c.field == null)") }
 }
 
 
@@ -380,4 +380,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:937afa1949d9dcce0400af6b850d8416
+pass sha256:11c7fceced41284dd1a606caa64be97e

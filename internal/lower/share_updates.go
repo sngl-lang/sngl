@@ -280,7 +280,7 @@ func (st *updateSharer) update(s ir.Stmt, self *ir.Expr) (string, bool) {
 		head = x.Op.String()
 		parts = []ir.Expr{x.Target, x.Value}
 	case *ir.CallStmt:
-		if x.Call.Detached || (x.AST != nil || x.Call.AST != nil) && !st.addresses(x) {
+		if (x.AST != nil || x.Call.AST != nil) && !st.addresses(x) {
 			return "", false
 		}
 		parts = []ir.Expr{x.Call}

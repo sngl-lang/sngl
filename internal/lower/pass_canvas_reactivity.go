@@ -6,6 +6,8 @@ import (
 
 var passCanvasReactivity = pass{
 	name:    "CanvasReactivity",
+	keeps:   true,
+	adds:    holdsRedraw,
 	enabled: func(c Features) bool { return c.ReactiveCanvas },
 	apply:   lowerCanvasReactivity,
 }

@@ -499,9 +499,9 @@ func TestEachCopyCountsItsOwn(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.hitClickAt("0/1")
-	if !((c.plays["0/0"] == 1)) { t.Errorf("assert failed: %s", "(c.plays[\"0/0\"] == 1)") }
-	if !((c.plays["0/1"] == 2)) { t.Errorf("assert failed: %s", "(c.plays[\"0/1\"] == 2)") }
-	if !((c.plays["1/0"] == 1)) { t.Errorf("assert failed: %s", "(c.plays[\"1/0\"] == 1)") }
+	if !((c.plays["0/0"] == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.at[0][0].plays)", 1, c.plays["0/0"]) }
+	if !((c.plays["0/1"] == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.at[0][1].plays)", 2, c.plays["0/1"]) }
+	if !((c.plays["1/0"] == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.at[1][0].plays)", 1, c.plays["1/0"]) }
 }
 
 
@@ -513,4 +513,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:682ca8080f7156d475c6de5d2c738806
+pass sha256:a70e1a08feca03c0bf86609c67d5f0c0

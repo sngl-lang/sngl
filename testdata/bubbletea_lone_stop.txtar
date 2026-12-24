@@ -230,12 +230,12 @@ func TestPress(t *testing.T) {
 	if c.morePresent() {
 		c.moreClick()
 	}
-	if !((fmt.Sprint(c.n) == "1")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.n) == \"1\")") }
+	if !((fmt.Sprint(c.n) == "1")) { t.Errorf("assert failed: wanted %q, got %q (c.count.value)", "1", fmt.Sprint(c.n)) }
 	if c.morePresent() {
 		c.moreClick()
 	}
-	if !((fmt.Sprint(c.n) == "2")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.n) == \"2\")") }
-	if !(!c.morePresent()) { t.Errorf("assert failed: %s", "!c.morePresent()") }
+	if !((fmt.Sprint(c.n) == "2")) { t.Errorf("assert failed: wanted %q, got %q (c.count.value)", "2", fmt.Sprint(c.n)) }
+	if !(!c.morePresent()) { t.Errorf("assert failed: wanted true, got false (c.more == null)") }
 }
 
 
@@ -247,4 +247,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:6076f7ef69daa44f972752de9fcfcd8c
+pass sha256:197e0b968a51e5fc9147095229c912ab

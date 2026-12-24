@@ -64,13 +64,11 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0" data-sngl-id="out">
-</span>
+<span id="$0" data-sngl-id="out"></span>
 <button id="$1" data-sngl-id="go">
   <span>Go</span>
 </button>
-<span id="$2" data-sngl-id="out__own0">
-</span>
+<span id="$2" data-sngl-id="out__own0"></span>
 <button id="$3" data-sngl-id="go__own0">
   <span>Go</span>
 </button>
@@ -98,10 +96,15 @@ window.__sngl_boot = () => {
   }
 
   // sngl-entry.js
-  var state = { greeting__inst0: "before", handler__inst0: null, greeting__inst1: "before", visible__inst0: true };
+  var state = {
+    greeting: "before",
+    handler: null,
+    greeting__inst1: "before",
+    visible: true
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
-  if (!("handler__inst0" in __snglPre)) state.handler__inst0 = fetchHello;
+  if (!("handler" in __snglPre)) state.handler = fetchHello;
   state.goClick = () => $1.click();
   state.go__own0Click = () => $3.click();
   if (typeof window !== "undefined") {
@@ -112,15 +115,15 @@ window.__sngl_boot = () => {
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
   $1.addEventListener("click", async function() {
-    state.greeting__inst0 = await fetchHello();
-    $0.textContent = state.greeting__inst0;
+    state.greeting = await fetchHello();
+    $0.textContent = state.greeting;
   });
   $3.addEventListener("click", async function() {
-    state.greeting__inst1 = await state.handler__inst0();
+    state.greeting__inst1 = await state.handler();
     $2.textContent = state.greeting__inst1;
   });
   function __sngl_init() {
-    $0.textContent = state.greeting__inst0;
+    $0.textContent = state.greeting;
     $2.textContent = state.greeting__inst1;
   }
   __sngl_init();
@@ -129,9 +132,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:1baa7934373c39a2f75890956bf38bb3
+pass sha256:24b5e517b3262df98a6251bd316d38fe
 -- testrun/html/none/component_browser_async.sngl/direct/1 --
-sha256:f9425c97a163eb365602cb159fb37efc
+sha256:1d75186f66e230c7f8a7dbfad3db12d4
 {
   "results": [
     {
@@ -141,7 +144,7 @@ sha256:f9425c97a163eb365602cb159fb37efc
   ]
 }
 -- testrun/html/none/component_browser_async.sngl/stored/1 --
-sha256:e9464d107f0af30a937b49d834a69609
+sha256:bcfcbe5ebf533df2b98fedf0b4d3698c
 {
   "results": [
     {

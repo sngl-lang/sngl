@@ -177,8 +177,10 @@ fun total(a: Int, b: Int, c: Int): Int {
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -227,12 +229,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (total(2, 2, 3) == 12)")
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (total(5, 3, 1) == 3)")
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (total(1, 2, 3) == 6)")
+        if (!true) org.junit.Assert.fail("assert failed: wanted true, got false (greeting(\"a\") == \"Hello, a!\")")
     }
 
 }
 -- run/kotlin/android --
-pass sha256:8e1576b8baf8a7e30eb2d7ce7072cd7c
+pass sha256:c11abb23cf50b0979adfaa9c2c244943

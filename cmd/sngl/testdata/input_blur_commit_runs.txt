@@ -105,7 +105,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:d8819e8b2331915326bd16378f2cf5c1
+sha256:2a15c721e7a8e3ca79f33e73e96f698d
 {
   "results": [
     {
@@ -122,56 +122,12 @@ sha256:d8819e8b2331915326bd16378f2cf5c1
     },
     {
       "Desc": "ProgramWriteThenBlurCommitsNothing",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/main/1 --
-sha256:4f8ce242e5fef10d667f3b049e123cd3
-{
-  "results": [
-    {
-      "Desc": "ChangeThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "EditThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "EnterThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "ProgramWriteThenBlurCommitsNothing",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/main/1 --
-sha256:4defd43ad60c74ba723ced706baf2844
-{
-  "results": [
-    {
-      "Desc": "EditThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "EnterThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "ProgramWriteThenBlurCommitsNothing",
-      "Passed": true
-    },
-    {
-      "Desc": "ChangeThenBlurCommitsOnce",
       "Passed": true
     }
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:3bd0609bfb04876c311dc441d7d377a1
+sha256:6e261ad7be50b5684af8075230b07c5c
 {
   "results": [
     {
@@ -193,7 +149,7 @@ sha256:3bd0609bfb04876c311dc441d7d377a1
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:e110157d9bd2ab7972800e664b3b99b5
+sha256:50f522d5fe935aed83aaa4f38113686b
 {
   "results": [
     {
@@ -210,6 +166,50 @@ sha256:e110157d9bd2ab7972800e664b3b99b5
     },
     {
       "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:33d0ed765b5e632f4163fac8f092c935
+{
+  "results": [
+    {
+      "Desc": "ChangeThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EditThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:93a1aceda7dbb93ff881ca2b0cec0abc
+{
+  "results": [
+    {
+      "Desc": "EditThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeThenBlurCommitsOnce",
       "Passed": true
     }
   ]

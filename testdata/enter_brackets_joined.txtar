@@ -320,12 +320,12 @@ func TestBothStartAgain(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.log == "6 ")) { t.Errorf("assert failed: %s", "(c.log == \"6 \")") }
+	if !((c.log == "6 ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "6 ", c.log) }
 	c.on = false
 	c.__effects0_settle()
 	c.on = true
 	c.__effects0_settle()
-	if !((c.log == "6 6 ")) { t.Errorf("assert failed: %s", "(c.log == \"6 6 \")") }
+	if !((c.log == "6 6 ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "6 6 ", c.log) }
 }
 
 
@@ -337,4 +337,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:c8d9e01146bb238ef848d0375e21a002
+pass sha256:26a50ff21f3a9baac319ed8b38d43a8a

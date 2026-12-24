@@ -1,0 +1,310 @@
+# async.compute answers what its function works out, over copies of what it
+# read where it was called: a write made while it runs does not show in it.
+
+sngl test --platform=none app.sngl
+stdout '4 tests, 0 failures'
+
+[toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
+
+sngl test --platform=html app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '4 tests, 0 failures'
+
+-- app.sngl --
+import async "sngl:async"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import seq "sngl:seq"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct Tally {
+    sum   int
+    names list[string]
+}
+
+const func double(n int) => n * 2
+
+const func squares(n int) int {
+    var t = 0
+    for var i = seq.count(n) {
+        t += double(i * i)
+    }
+    return t
+}
+
+const func sum(xs list[int]) int {
+    var t = 0
+    for var x = xs {
+        t += x
+    }
+    return t
+}
+
+const func tally(xs list[int]) => Tally{sum=sum(xs), names=xs.map(func(x) => "n{x}")}
+
+component page ui.node {
+    var n = 10
+    var total = -1
+    var xs = [1, 2, 3]
+    var got = Tally{sum=0, names=[]}
+    var log = ""
+
+    ui.button #answer(text="b", @click {
+        total = async.compute(func() => squares(n))
+    })
+    ui.button #record(text="b", @click {
+        got = async.compute(func() => tally(xs))
+    })
+    ui.button #copied(text="b", @click {
+        async.start(func() {
+            got = async.compute(func() => tally(xs))
+            log += "done"
+        })
+        n = 11
+    })
+    ui.button #twice(text="b", @click {
+        var a = async.compute(func() => squares(n))
+        var b = async.compute(func() => a + 1)
+        total = b
+    })
+    ui.text(value="{total} {got.sum} {log} {n}")
+}
+
+func testAnAnswer(t test.Test, c page) {
+    c.answer.click()
+    t.wait(func() => c.total == 570, 5000)
+    t.assert(c.total == 570)
+}
+
+func testARecord(t test.Test, c page) {
+    c.record.click()
+    t.wait(func() => c.got.sum == 6, 5000)
+    t.assert(c.got.names == ["n1", "n2", "n3"])
+}
+
+func testTheStatementAfterDoesNotWait(t test.Test, c page) {
+    c.copied.click()
+    t.wait(func() => c.log == "done", 5000)
+    t.assert(c.got.sum == 6)
+    t.assert(c.n == 11)
+}
+
+func testOneAfterAnother(t test.Test, c page) {
+    c.twice.click()
+    t.wait(func() => c.total == 571, 5000)
+    t.assert(c.total == 571)
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:7f4023032e4ffb173012edfe8ac5ba10
+{
+  "results": [
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:c6856d04952756108b7928fab3c25e32
+{
+  "results": [
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:303224e0d9c58298a51cc2cb0dcb95cc
+{
+  "results": [
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:0a201bf404616a629366adaad60e71b8
+{
+  "results": [
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:baa6db45f80eb76f0fc917aa9b6d65ba
+{
+  "results": [
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:0ad9afb8803c63cd860798fc9a6b8310
+{
+  "results": [
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:267994627252e90767e4671268b72d6d
+{
+  "results": [
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:d885dbe5b5e11e8b1711a1d4084b3f77
+{
+  "results": [
+    {
+      "Desc": "ARecord",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "TheStatementAfterDoesNotWait",
+      "Passed": true
+    }
+  ]
+}

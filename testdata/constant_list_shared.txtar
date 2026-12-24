@@ -267,11 +267,11 @@ func TestKeys(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "7 7 x!x")) { t.Errorf("assert failed: %s", "(((((rows[c.row][c.col].Label + \" \") + rows[c.col][c.row].Label) + \" \") + renamed(c.row)) == \"7 7 x!x\")") }
+	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "7 7 x!x")) { t.Errorf("assert failed: wanted %q, got %q (c.at.value)", "7 7 x!x", ((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row))) }
 	c.go__r0Click()
-	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "= = y!y")) { t.Errorf("assert failed: %s", "(((((rows[c.row][c.col].Label + \" \") + rows[c.col][c.row].Label) + \" \") + renamed(c.row)) == \"= = y!y\")") }
+	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "= = y!y")) { t.Errorf("assert failed: wanted %q, got %q (c.at.value)", "= = y!y", ((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row))) }
 	c.go__r0Click()
-	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "8 0 x!x")) { t.Errorf("assert failed: %s", "(((((rows[c.row][c.col].Label + \" \") + rows[c.col][c.row].Label) + \" \") + renamed(c.row)) == \"8 0 x!x\")") }
+	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "8 0 x!x")) { t.Errorf("assert failed: wanted %q, got %q (c.at.value)", "8 0 x!x", ((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row))) }
 }
 
 
@@ -458,11 +458,11 @@ func TestKeys(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "7 7 x!x")) { t.Errorf("assert failed: %s", "(((((rows[c.row][c.col].Label + \" \") + rows[c.col][c.row].Label) + \" \") + renamed(c.row)) == \"7 7 x!x\")") }
+	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "7 7 x!x")) { t.Errorf("assert failed: wanted %q, got %q (c.at.value)", "7 7 x!x", ((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row))) }
 	c.go__r0Click()
-	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "= = y!y")) { t.Errorf("assert failed: %s", "(((((rows[c.row][c.col].Label + \" \") + rows[c.col][c.row].Label) + \" \") + renamed(c.row)) == \"= = y!y\")") }
+	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "= = y!y")) { t.Errorf("assert failed: wanted %q, got %q (c.at.value)", "= = y!y", ((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row))) }
 	c.go__r0Click()
-	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "8 0 x!x")) { t.Errorf("assert failed: %s", "(((((rows[c.row][c.col].Label + \" \") + rows[c.col][c.row].Label) + \" \") + renamed(c.row)) == \"8 0 x!x\")") }
+	if !((((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row)) == "8 0 x!x")) { t.Errorf("assert failed: wanted %q, got %q (c.at.value)", "8 0 x!x", ((((rows[c.row][c.col].Label + " ") + rows[c.col][c.row].Label) + " ") + renamed(c.row))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1369,8 +1369,10 @@ fun renamed(at: Int): String {
     m.name = m.name + "!"
     return m.name + listOf(Mark(name = "x"), Mark(name = "y"))[at].name
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1569,11 +1571,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(((((rows[c.row][c.col].label + \" \") + rows[c.col][c.row].label) + \" \") + renamed(c.row)) == \"7 7 x!x\")", rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row) == "7 7 x!x")
+        if (!(rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row) == "7 7 x!x")) org.junit.Assert.fail("assert failed: wanted \"" + "7 7 x!x".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.at.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("go")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(((((rows[c.row][c.col].label + \" \") + rows[c.col][c.row].label) + \" \") + renamed(c.row)) == \"= = y!y\")", rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row) == "= = y!y")
+        if (!(rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row) == "= = y!y")) org.junit.Assert.fail("assert failed: wanted \"" + "= = y!y".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.at.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("go")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(((((rows[c.row][c.col].label + \" \") + rows[c.col][c.row].label) + \" \") + renamed(c.row)) == \"8 0 x!x\")", rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row) == "8 0 x!x")
+        if (!(rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row) == "8 0 x!x")) org.junit.Assert.fail("assert failed: wanted \"" + "8 0 x!x".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (rows[c.row][c.col].label + " " + rows[c.col][c.row].label + " " + renamed(c.row)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.at.value)")
     }
 
 }
@@ -1716,12 +1718,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4c19251674c84dd412f6619d7d45a903
+pass sha256:b78637449b467e7c1238d4202c2109f7
 -- run/go/fyne --
-pass sha256:b76d1d9c1eca7f4e4b579a896d3e15a8
+pass sha256:39ca88c1f4f0c1526f067f781f8fffad
 -- run/go/gtk4 --
 pass sha256:b6d39f592097ff28ce1fb30530a62f48
 -- run/kotlin/android --
-pass sha256:4a531f899fdac7bc57f9747d5a36370f
+pass sha256:8315abfad6713f0cc66f21fd3fe82213
 -- run/none/html --
 pass sha256:f5715a73d17e417256fd1ec1f16919d4

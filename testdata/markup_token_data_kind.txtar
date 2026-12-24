@@ -50,19 +50,6 @@ import (
 	"os"
 )
 
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
-
 type Run struct {
 	Kind string
 	Text string
@@ -82,60 +69,6 @@ type Palette struct {
 	Punctuation color.NRGBA
 }
 
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
-}
-
 // Model is the Bubble Tea model for this SNGL UI.
 type Model struct {
 	*modelState
@@ -143,7 +76,7 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	visible__inst0 bool
+	visible bool
 
 	width, height int
 }
@@ -151,7 +84,7 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -161,7 +94,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func TokenColor(p Palette, kind string) color.NRGBA {
+func tokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -195,273 +128,6 @@ func TokenColor(p Palette, kind string) color.NRGBA {
 	return p.Plain
 }
 
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -471,21 +137,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !(m.visible__inst0) {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -493,12 +152,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		content = ""
-		for _, r := range []Run{Run{Kind: "keyword", Text: "func"}, Run{Kind: "function", Text: "main"}} {
-			content += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind), tui.TokenColor(r.Kind, "")))).Faint(r.Kind == "comment").Render(fmt.Sprint(r.Text))
+		for _, r := range []Run{{Kind: "keyword", Text: "func"}, {Kind: "function", Text: "main"}} {
+			content += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(tokenColor(Palette{}, r.Kind), tui.TokenColor(r.Kind, "")))).Faint(r.Kind == "comment").Render(r.Text)
 		}
-		content = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content)
 	}
 	v := tea.NewView(content)
 	v.AltScreen = true
@@ -524,7 +182,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"image/color"
-	"os"
 )
 
 type Run struct {
@@ -548,23 +205,23 @@ type Palette struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	visible__inst0 bool
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *fynetext.Flow
-	__n2    *fynetext.Span
-	__n3    *fynetext.Span
-	__built bool
+	app1      *fynelayout.Toplevel
+	richText1 *fynetext.Flow
+	token1    *fynetext.Span
+	text1     *fynetext.Span
+	__built   bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func TokenColor(p Palette, kind string) color.NRGBA {
+func tokenColor(p Palette, kind string) color.NRGBA {
 	if kind == "keyword" {
 		return p.Keyword
 	}
@@ -598,45 +255,33 @@ func TokenColor(p Palette, kind string) color.NRGBA {
 	return p.Plain
 }
 
-func (m *Model) __n0_closed_handler() {
-}
-
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("t")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1 = fynetext.NewFlow()
-	for _, r := range []Run{Run{Kind: "keyword", Text: "func"}, Run{Kind: "function", Text: "main"}} {
-		m.__n2 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-		m.__n2.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
-		m.__n3 = fynetext.NewSpan(fynetext.Style())
-		m.__n3.SetText(r.Text)
-		m.__n2.Add(m.__n3)
-		m.__n1.Add(m.__n2)
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("t")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.richText1 = fynetext.NewFlow()
+	for _, r := range []Run{{Kind: "keyword", Text: "func"}, {Kind: "function", Text: "main"}} {
+		m.token1 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
+		m.token1.SetColor(tokenColor(Palette{}, r.Kind))
+		m.text1 = fynetext.NewSpan(fynetext.Style())
+		m.text1.SetText(r.Text)
+		m.token1.Add(m.text1)
+		m.richText1.Add(m.token1)
 	}
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1.Add(m.richText1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -644,7 +289,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- out/kotlin/android/MainScreen.kt --
 // Code generated by sngl (android) from main.sngl; DO NOT EDIT.
@@ -659,7 +303,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -673,7 +316,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Text
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
@@ -699,14 +341,6 @@ data class Palette(
 
 typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
-fun _snglFloatStr(n: Number): String {
-    val v = n.toDouble()
-    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
-}
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 enum class SnglToken(private val sngl: String) {
     PLAIN("plain"),
     KEYWORD("keyword"),
@@ -723,17 +357,17 @@ enum class SnglToken(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -753,8 +387,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -765,33 +399,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -802,11 +434,11 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
         Text(text = buildAnnotatedString {
             for (r in listOf(Run(kind = SnglToken.KEYWORD, text = "func"), Run(kind = SnglToken.FUNCTION, text = "main"))) {
-                withStyle(SpanStyle(color = (tokenColor(Palette(), r.kind)).let { if (it.a == 0.toUByte()) when (r.kind) { SnglToken.KEYWORD -> MaterialTheme.colorScheme.primary; SnglToken.TYPE, SnglToken.FUNCTION -> MaterialTheme.colorScheme.secondary; SnglToken.CONSTANT, SnglToken.STRING, SnglToken.NUMBER -> MaterialTheme.colorScheme.tertiary; SnglToken.COMMENT -> MaterialTheme.colorScheme.onSurfaceVariant; else -> ComposeColor.Unspecified } else ComposeColor(it.r.toInt(), it.g.toInt(), it.b.toInt(), it.a.toInt()) })) {
+                withStyle(SpanStyle(color = tokenColor(Palette(), r.kind).let { if (it.a == 0.toUByte()) when (r.kind) { SnglToken.KEYWORD -> MaterialTheme.colorScheme.primary; SnglToken.TYPE, SnglToken.FUNCTION -> MaterialTheme.colorScheme.secondary; SnglToken.CONSTANT, SnglToken.STRING, SnglToken.NUMBER -> MaterialTheme.colorScheme.tertiary; SnglToken.COMMENT -> MaterialTheme.colorScheme.onSurfaceVariant; else -> ComposeColor.Unspecified } else ComposeColor(it.r.toInt(), it.g.toInt(), it.b.toInt(), it.a.toInt()) })) {
                     append(r.text)
                 }
             }
-        }, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        }, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current)
     }
 }
 
@@ -815,35 +447,35 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
 }
 
 fun tokenColor(p: Palette, kind: SnglToken): Color {
-    if ((kind == SnglToken.KEYWORD)) {
-    	return p.keyword
+    if (kind == SnglToken.KEYWORD) {
+        return p.keyword
     }
-    if ((kind == SnglToken.TYPE)) {
-    	return p.type
+    if (kind == SnglToken.TYPE) {
+        return p.type
     }
-    if ((kind == SnglToken.FUNCTION)) {
-    	return p.function
+    if (kind == SnglToken.FUNCTION) {
+        return p.function
     }
-    if ((kind == SnglToken.VARIABLE)) {
-    	return p.variable
+    if (kind == SnglToken.VARIABLE) {
+        return p.variable
     }
-    if ((kind == SnglToken.CONSTANT)) {
-    	return p.constant
+    if (kind == SnglToken.CONSTANT) {
+        return p.constant
     }
-    if ((kind == SnglToken.STRING)) {
-    	return p.string
+    if (kind == SnglToken.STRING) {
+        return p.string
     }
-    if ((kind == SnglToken.NUMBER)) {
-    	return p.number
+    if (kind == SnglToken.NUMBER) {
+        return p.number
     }
-    if ((kind == SnglToken.COMMENT)) {
-    	return p.comment
+    if (kind == SnglToken.COMMENT) {
+        return p.comment
     }
-    if ((kind == SnglToken.OPERATOR)) {
-    	return p.operator
+    if (kind == SnglToken.OPERATOR) {
+        return p.operator
     }
-    if ((kind == SnglToken.PUNCTUATION)) {
-    	return p.punctuation
+    if (kind == SnglToken.PUNCTUATION) {
+        return p.punctuation
     }
     return p.plain
 }
@@ -868,8 +500,8 @@ data class Color(
     }
 }
 -- run/go/bubbletea --
-pass sha256:a14b9d0a115552a9c00b75d1a0644b97
+pass sha256:d38c9519da676236ad652adbe4186b2e
 -- run/go/fyne --
-pass sha256:f670a0de47185769556a5a6ab4bb2590
+pass sha256:4d647d483300505942f28de9bb0a3fc4
 -- run/kotlin/android --
-pass sha256:02825bd474873757af1ceaffa0e79ca1
+pass sha256:306186705ca9ab732157c55fbe9d1f53

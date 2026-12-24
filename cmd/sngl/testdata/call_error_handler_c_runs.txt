@@ -47,7 +47,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:99a6363043c7b076527f1dccc7616df1
+sha256:cd7c7ad0e36c921d8452d2602d7ce75b
 {
   "results": [
     {

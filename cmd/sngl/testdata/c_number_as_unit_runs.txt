@@ -50,7 +50,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:13f0481ecfa049f0b01be0725a564642
+sha256:c293643fb3d45c9bb5aacbe6aa11bd8e
 {
   "results": [
     {
@@ -60,7 +60,7 @@ sha256:13f0481ecfa049f0b01be0725a564642
   ]
 }
 -- testrun/win32/c/app.sngl/panel/1 --
-sha256:46c7495196bdeda80423e0b57eb29298
+sha256:260622fb2875d6b68576f2f67266ca8c
 {
   "results": [
     {

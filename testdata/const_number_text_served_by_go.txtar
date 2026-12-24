@@ -119,9 +119,17 @@ func snglSessionID(w http.ResponseWriter, r *http.Request) (string, bool) {
 
 // handleIndexState is the per-session server state for route "/".
 type handleIndexState struct {
-	Held           float64
-	Said           string
-	Visible__inst0 bool
+	Held    float64
+	Said    string
+	Visible bool
+}
+
+func newHandleIndexState() *handleIndexState {
+	s := &handleIndexState{}
+	s.Held = 1e+06
+	s.Said = "hi"
+	s.Visible = true
+	return s
 }
 
 func loadHandleIndexState(id string) (*snglSession, *handleIndexState) {
@@ -130,14 +138,14 @@ func loadHandleIndexState(id string) (*snglSession, *handleIndexState) {
 	sess.mu.Lock()
 	s, ok := sess.state.(*handleIndexState)
 	if !ok {
-		s = &handleIndexState{}
+		s = newHandleIndexState()
 		sess.state = s
 	}
 	return sess, s
 }
 
 func (s *handleIndexState) Say() {
-	s.Said = strings.ToUpper(("c1e+06 v" + fmt.Sprint(s.Held)))
+	s.Said = strings.ToUpper("c1e+06 v" + fmt.Sprint(s.Held))
 	s.Held += 1.0
 }
 
@@ -146,7 +154,7 @@ func renderHandleIndex(s *handleIndexState) string {
 	__b.WriteString("<span>")
 	__b.WriteString(html.EscapeString(s.Said))
 	__b.WriteString("</span><span>")
-	__b.WriteString(html.EscapeString(((("v" + fmt.Sprint(s.Held)) + " c") + "1e+06")))
+	__b.WriteString(html.EscapeString("v" + fmt.Sprint(s.Held) + " c" + "1e+06"))
 	__b.WriteString("</span><form method=\"post\"><input type=\"hidden\" name=\"_action\" value=\"0\"><button><span>go</span></button></form>")
 	return __b.String()
 }
@@ -189,4 +197,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:b2bd1403f60108f0b23fc883a7ddf1cc
+pass sha256:83392b5074448c38060bd72b8bf9a5be

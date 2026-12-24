@@ -78,6 +78,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
@@ -148,8 +149,10 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen != mine {
+						__async_got0 = true
 						return
 					}
 					go func() {
@@ -175,6 +178,9 @@ func (m *Model) __effect0_mount() {
 						}()
 					}()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -949,6 +955,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:0f0a4e2fbe0e5c494943bd828f988fc0
+pass sha256:93a54890ca083d759235b9823b13b87d
 -- run/go/gtk4 --
 pass sha256:27284c2d8076f26c71bcb9de9d76e390

@@ -675,27 +675,27 @@ go.main #tui {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:2e864813161a425d44bb200a769ec7f7
+sha256:8c66e1f9ae830453ccc6eca098c12b21
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/ids.sngl/1 --
-sha256:ffb571800a09ca6703194cfb500372f5
+sha256:4735da9ede9df099d7acf085f5b1eeff
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/bare.sngl/1 --
-sha256:67307c5a7c78c9b46ad0ea826a665721
+sha256:6ae5283cb71e27080d5bd0b9f5287995
 {
   "stdout": "phone"
 }
 -- testrun/build/android/kotlin/two.sngl/1 --
-sha256:0de64d802977cddd14dce515cf0c27d7
+sha256:00146976c27726e4165b427c0eb1a0ad
 {
   "stdout": "app"
 }
 -- testrun/build/bubbletea/go/tui/shared.sngl/1 --
-sha256:1ee19a85f9b174cd0e601d7b73f277f2
+sha256:08ede5d9148a47cc4bcdea85b5cec044
 {
   "stdout": "tui"
 }

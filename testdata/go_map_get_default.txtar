@@ -237,15 +237,15 @@ func TestDefaults(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((fmt.Sprint(c.counts[c.key]) == "0")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.counts[c.key]) == \"0\")") }
-	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "7")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == \"7\")") }
-	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "-1")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == \"-1\")") }
-	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "0")) { t.Errorf("assert failed: %s", "(fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == \"0\")") }
+	if !((fmt.Sprint(c.counts[c.key]) == "0")) { t.Errorf("assert failed: wanted %q, got %q (c.plain.value)", "0", fmt.Sprint(c.counts[c.key])) }
+	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "7")) { t.Errorf("assert failed: wanted %q, got %q (c.other.value)", "7", fmt.Sprint(snglMapGet(c.counts, c.key, 7))) }
+	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "-1")) { t.Errorf("assert failed: wanted %q, got %q (c.entry.value)", "-1", fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round)) }
+	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "0")) { t.Errorf("assert failed: wanted %q, got %q (c.held.value)", "0", fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{})))) }
 	c.go__r0Click()
-	if !((fmt.Sprint(c.counts[c.key]) == "1")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.counts[c.key]) == \"1\")") }
-	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "1")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == \"1\")") }
-	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "4")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == \"4\")") }
-	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "2")) { t.Errorf("assert failed: %s", "(fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == \"2\")") }
+	if !((fmt.Sprint(c.counts[c.key]) == "1")) { t.Errorf("assert failed: wanted %q, got %q (c.plain.value)", "1", fmt.Sprint(c.counts[c.key])) }
+	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "1")) { t.Errorf("assert failed: wanted %q, got %q (c.other.value)", "1", fmt.Sprint(snglMapGet(c.counts, c.key, 7))) }
+	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "4")) { t.Errorf("assert failed: wanted %q, got %q (c.entry.value)", "4", fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round)) }
+	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "2")) { t.Errorf("assert failed: wanted %q, got %q (c.held.value)", "2", fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{})))) }
 }
 
 
@@ -378,15 +378,15 @@ func TestDefaults(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((fmt.Sprint(c.counts[c.key]) == "0")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.counts[c.key]) == \"0\")") }
-	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "7")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == \"7\")") }
-	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "-1")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == \"-1\")") }
-	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "0")) { t.Errorf("assert failed: %s", "(fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == \"0\")") }
+	if !((fmt.Sprint(c.counts[c.key]) == "0")) { t.Errorf("assert failed: wanted %q, got %q (c.plain.value)", "0", fmt.Sprint(c.counts[c.key])) }
+	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "7")) { t.Errorf("assert failed: wanted %q, got %q (c.other.value)", "7", fmt.Sprint(snglMapGet(c.counts, c.key, 7))) }
+	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "-1")) { t.Errorf("assert failed: wanted %q, got %q (c.entry.value)", "-1", fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round)) }
+	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "0")) { t.Errorf("assert failed: wanted %q, got %q (c.held.value)", "0", fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{})))) }
 	c.go__r0Click()
-	if !((fmt.Sprint(c.counts[c.key]) == "1")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.counts[c.key]) == \"1\")") }
-	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "1")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == \"1\")") }
-	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "4")) { t.Errorf("assert failed: %s", "(fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == \"4\")") }
-	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "2")) { t.Errorf("assert failed: %s", "(fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == \"2\")") }
+	if !((fmt.Sprint(c.counts[c.key]) == "1")) { t.Errorf("assert failed: wanted %q, got %q (c.plain.value)", "1", fmt.Sprint(c.counts[c.key])) }
+	if !((fmt.Sprint(snglMapGet(c.counts, c.key, 7)) == "1")) { t.Errorf("assert failed: wanted %q, got %q (c.other.value)", "1", fmt.Sprint(snglMapGet(c.counts, c.key, 7))) }
+	if !((fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round) == "4")) { t.Errorf("assert failed: wanted %q, got %q (c.entry.value)", "4", fmt.Sprint(snglMapGet(c.entries, c.key, Entry{Round: -1}).Round)) }
+	if !((fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{}))) == "2")) { t.Errorf("assert failed: wanted %q, got %q (c.held.value)", "2", fmt.Sprint(len(snglMapGet(c.lists, c.key, []string{})))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -405,6 +405,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:ba3b7bb57199a9cd3c801757a5982eb5
+pass sha256:08935ba8b53ca5290cdf8257b1397994
 -- run/go/fyne --
-pass sha256:7a959030b7a7a36fcc27a8c4783be203
+pass sha256:438fd9845eeead9c425cd5ee9721658b

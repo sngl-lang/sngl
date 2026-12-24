@@ -327,16 +327,24 @@ func foldBody(f *ir.Func, ctx *evalCtx) {
 // Nothing after a return is kept: a branch spliced in may have ended in one.
 func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 	var out []ir.Stmt
-	for _, s := range stmts {
+	for i, s := range stmts {
 		if len(out) > 0 {
 			if _, ends := out[len(out)-1].(*ir.Return); ends {
 				break
 			}
 		}
+		// The rest stay as they are rather than going unwritten: a block
+		// here may be one the discarded copy shares with its call site.
+		if ctx.abandoned() {
+			return append(out, stmts[i:]...)
+		}
 		if ni, ok := s.(*ir.NodeInst); ok && ni.Component.In(ctx.pkg) != nil {
 			if inlined := inlineComponentCall(ni, ctx); inlined != nil {
 				out = append(out, inlined...)
 				continue
+			}
+			if ctx.abandoned() {
+				return append(out, stmts[i:]...)
 			}
 		}
 		if callsNull(ctx.pkg, s) {

@@ -2734,6 +2734,9 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 		b.WriteString(dialogHelperJS + "\n")
 	}
 	g.emitParseHelpers(b)
+	if g.ctx.Helpers[javascript.ComputeHelper] {
+		b.WriteString(javascript.ComputeHelperJS + "\n")
+	}
 	// A test calling a codec intrinsic runs in a module bundled beside the
 	// page, which finds the runtime on window.
 	testCodec := g.testsCallCodec()

@@ -270,7 +270,7 @@ DELETE FROM books WHERE id = ?;
 -- name: Logged :many
 SELECT what FROM log WHERE book = ?;
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:c6703d0860ddac71b8787cc5d67fca40
+sha256:1dd64519fa2cb0c640d9b82feaf61bbb
 {
   "results": [
     {
@@ -308,7 +308,7 @@ sha256:c6703d0860ddac71b8787cc5d67fca40
   ]
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:9f1699aa4bceadd53e494f44b47f319f
+sha256:75a9ba923c21003705621694471d1066
 {
   "results": [
     {
@@ -318,7 +318,7 @@ sha256:9f1699aa4bceadd53e494f44b47f319f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:f47f11f3fb9110d251a3d3e8e03550dc
+sha256:13863cdb4d37aea0d7069b52d19790c7
 {
   "results": [
     {
@@ -356,7 +356,7 @@ sha256:f47f11f3fb9110d251a3d3e8e03550dc
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:138211ecfbcb25ce0e17541483f0fafa
+sha256:d11b9e73cefcf839c676caf588bbc17f
 {
   "results": [
     {

@@ -141,7 +141,7 @@ targets in parallel) is not a saving.
   so did each derived function built on it: an answer of the Pokédex's Moves
   tab, 237 of Mew's moves, built them six times. One taking no parameter but
   the instance and scalars, reading only vars and what pure calls answer,
-  and called by no var's initializer and no work `async.start` begins (a
+  and called by no var's initializer and no goroutine the offload begins (a
   goroutine in Go, which would write the cell beside the drawing thread)
   keeps its answer with the count of writes it was computed at, and each
   write of a var it reads moves the count. A parameter -- the locale
@@ -285,6 +285,41 @@ targets in parallel) is not a saving.
   which is wrong where two functions name one symbol
   (`TestUnreadLocalNamedInAnotherFunc`), and only the pokedex example built for
   gtk4 said so.
+- **A recursion the optimizer will not unroll is left at the first path to say
+  so.** `inlineComponentCall` splices a recursive component until it folds to
+  its base case, and where it does not -- a tree the program holds as state --
+  throws the expansion away at `maxInlineDepth`. It built the whole of it
+  first: 255 copies of a body calling itself twice, every node's style folded
+  in each. One `TreeView` was three fifths of compiling the showcase for
+  android and bubbletea, and `testdata/budget/tree` for android allocated
+  75 MB where it allocates 6. Reaching the cap once now says the rest is not
+  worth folding (`evalCtx.abandoned`), and what is left of each block stays as
+  it was. The profile did not say so by itself: it named style folding, which
+  was cheap and done 255 times. Counting the folds by the component they were
+  under did.
+- **A pass with nothing to do is not run.** A pass that acts on one construct
+  walked the whole package to find there was none: ten times over in
+  `NoAsyncCalls`, for a program that waits for nothing. It says what it
+  `seeks`, and `lower.Lower` skips it where the package holds none, which one
+  walk counts for all of them (`internal/lower/census.go`). The count is as
+  hard to keep true as any other kept answer, so a pass that runs throws it
+  away unless it says it `keeps` it and what it `adds`, and
+  `TestCensusHoldsAcrossPasses` counts again after each that says so. A
+  category has to be what the pass acts on and no wider: counting any loop
+  with two variables, or any `async.start`, skipped nothing on gtk4, whose own
+  library has both. A gtk4 `hello` visits 12% fewer nodes. Nothing is gained
+  by seeking where the count would be taken for that pass alone, since it
+  costs the walk it saves.
+- **A type set is handed to the next pass, and to no other.**
+  `MonomorphizeEnums` runs right before `AnonStructs`, and each listed the
+  package's types. The first leaves its set (`heldTypes`) and `Lower` drops it
+  once one more pass has run, so a pass put between the two costs the second
+  walk and breaks nothing.
+- **The Go formatter is 5% of a build, and stays.** `format.Source` parses
+  what was emitted and prints it: 5% of the CPU of building `showcase` and
+  `todo` for a mix of targets, four fifths of it the printer, which writing a
+  `go/ast` directly would still run. The buffers it reads are 1.3% of what a
+  build allocates.
 - **`slotsAskedEmpty` reads a body once.** The checker asked each
   expression of a component's body whether it asks `.empty` of a slot by
   walking that expression's own subtree, from inside a walk that already
@@ -318,7 +353,9 @@ targets in parallel) is not a saving.
   whatever it compiles, the library its target reaches being copied, folded
   and lowered; `todo` adds a program's own state, loop, component, derived
   function and folded call. Each is built for html, android and gtk4, the last
-  being the target whose library is the largest.
+  being the target whose library is the largest. `tree` is a component calling
+  itself twice, built for the two targets the optimizer once wrote it out for,
+  255 copies.
   Three things are counted: bytes and allocations, the runtime's own
   `TotalAlloc` and `Mallocs` around a compile, on one thread, the least of
   five; and the nodes the build's walks visited (`ir.NodeVisits`), which

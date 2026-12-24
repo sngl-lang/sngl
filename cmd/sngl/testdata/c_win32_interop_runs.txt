@@ -314,7 +314,7 @@ const char *interop_item_text(HWND list, int i) {
 }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:9edb7e31608ce3cd5ac1e0bbd733ebce
+sha256:eb0d526280875c5810dd7640b7090ebf
 {
   "results": [
     {
@@ -348,7 +348,7 @@ sha256:9edb7e31608ce3cd5ac1e0bbd733ebce
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:9f32f14b77c88c072c1b4f142e448ba2
+sha256:056f65dfa72c3b5432c8b0cdeb47a769
 {
   "results": [
     {

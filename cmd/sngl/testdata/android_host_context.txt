@@ -123,17 +123,17 @@ android.app #phone(package="us.x.tone") {
     }
 }
 -- testrun/build/android/kotlin/generic.sngl/1 --
-sha256:8ea4143d7fd800aa26f02cd2f7552976
+sha256:07141bef51b2ffab674c723ec494cf6b
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/app.sngl/1 --
-sha256:5db0e615fc8f8605d078b43c42fa6af7
+sha256:f123bafe0e2b4e81c30defee776bd49c
 {
   "stdout": "phone"
 }
 -- testrun/build/android/kotlin/phone/slot.sngl/1 --
-sha256:3abeb849d8a6a393ad9a72e8485446e1
+sha256:5ffac65475497216fa971ba74fae7534
 {
   "stdout": "phone"
 }

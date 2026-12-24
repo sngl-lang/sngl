@@ -328,7 +328,7 @@ sha256:cde9f84b934765af7442b592eb656a17
   ]
 }
 -- testrun/html/none/app.sngl/box/1 --
-sha256:7536176f300a8f96338546f121e8ce0e
+sha256:c9a6a4fc679dd517c6d34807807a435a
 {
   "results": [
     {

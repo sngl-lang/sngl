@@ -35,7 +35,7 @@ func testHelper(t test.Test, m main) {
     same(t, m.n, 4)
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:758e0d082cfd80c0c31a6f4511ef8d5a
+sha256:e4cff0cd70e639c926d0aa23ff6cb44e
 {
   "results": [
     {

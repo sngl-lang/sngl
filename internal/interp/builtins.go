@@ -299,29 +299,29 @@ func clampByte(v int) int {
 // that references it is an initialization cycle.
 func init() {
 	// --- async (sngl:async) ---
-	// One thread, so both are the same thing: call it. The interpreter is what
-	// `sngl test` runs on, and a test wants the closure to have run by the time
-	// the assertion does -- spawning it anywhere else would make the result
-	// depend on scheduling.
-	//
-	// They are implemented rather than refused because passAsyncCapable never
-	// speaks here: `sngl test` runs the checked IR with no lowering at all, so
-	// a program naming the package got "unsupported method" from the evaluator
-	// instead, with no position.
-	runClosure := func(name string) func([]any) (any, error) {
-		return func(args []any) (any, error) {
-			if len(args) != 1 {
-				return nil, fmt.Errorf("%s: want one closure, got %d args", name, len(args))
-			}
-			lv, ok := args[0].(*LambdaValue)
-			if !ok {
-				return nil, fmt.Errorf("%s requires a closure, got %s", name, ValueTypeName(args[0]))
-			}
-			return lv.Call(nil)
+	// A request answers at once here, so what is started ends before the
+	// statement after it.
+	intrinsics["async.start"] = func(args []any) (any, error) {
+		if len(args) != 1 {
+			return nil, fmt.Errorf("start: want one closure, got %d args", len(args))
 		}
+		lv, ok := args[0].(*LambdaValue)
+		if !ok {
+			return nil, fmt.Errorf("start requires a closure, got %s", ValueTypeName(args[0]))
+		}
+		return lv.Call(nil)
 	}
-	intrinsics["async.start"] = runClosure("start")
-	intrinsics["async.do"] = runClosure("do")
+
+	intrinsics["async.compute"] = func(args []any) (any, error) {
+		if len(args) != 1 {
+			return nil, fmt.Errorf("compute: want one closure, got %d args", len(args))
+		}
+		lv, ok := args[0].(*LambdaValue)
+		if !ok {
+			return nil, fmt.Errorf("compute requires a closure, got %s", ValueTypeName(args[0]))
+		}
+		return lv.Call(nil)
+	}
 
 	intrinsics["list.filter"] = func(args []any) (any, error) {
 		list, ok := args[0].([]any)

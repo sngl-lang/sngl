@@ -59,12 +59,13 @@ func TestPassRegistryIsWellFormed(t *testing.T) {
 var alwaysOn = []string{
 	// A substitution's anonymous struct names no declaration on any target.
 	"AnonStructs",
-	// A program naming sngl:async is refused on a target with no answer for
-	// it, and every target is asked -- what differs is the answer.
-	"AssertOperands", "AsyncCapable",
+	"AssertOperands",
 	// A function a call site hands a component's prop waits as it does,
 	// wherever the component is built.
 	"AsyncProps",
+	// What a program starts is a literal, and a plain call where it waits for
+	// nothing, whatever the target.
+	"AsyncStart",
 	"BoundaryFailed",
 	// Once every raise is resolved a boundary holds nothing, on any target.
 	"BoundaryPassthrough",
@@ -76,6 +77,8 @@ var alwaysOn = []string{
 	"CSE",
 	// Every emitted function takes every parameter it declares.
 	"CallDefaults",
+	// What another thread runs reads nothing around it on any target.
+	"ClosedComputes",
 	// An owned value a statement may not make is a statement of its own on
 	// every target, since ReleaseTemps releases what a statement borrows.
 	"ConditionalTemps",
@@ -182,7 +185,7 @@ var alwaysOn = []string{
 	// A slot's `.empty` has no spelling on any target, spliced or not.
 	"SlotEmptyProps",
 	"SpreadOnce",
-	"StampUsage",
+	"StampUsage", "StartedValues",
 	// No test reaches the network unless it says so, on any target.
 	"TestAnswer",
 	"TestInstanceReach",
@@ -334,11 +337,6 @@ var soleGate = map[string][]string{
 	// reads this itself to choose between the rewrite and refusing the
 	// program, so a target that can post back still needs the first flag.
 	"AsyncPost": nil,
-
-	// Nor this one. passAsyncCapable runs for every target and reads both
-	// async flags to decide which half of the build to name in its refusal,
-	// so neither turns a pass on.
-	"AsyncSpawn": nil,
 
 	// Turns OffLoopWrites off, which runs only with AsyncCalls withheld.
 	"WorkOnLoop": nil,

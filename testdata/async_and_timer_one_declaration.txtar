@@ -13,8 +13,8 @@ two together took the compiler down at load:
 which is the whole reason the package and the timer are one merge request rather
 than two. fyne names `sngl:async` now instead of declaring its own, so there is
 one declaration of each id and the platform answers it for both callers: the
-program's `async.do` below and the tick inside the ticker's goroutine both
-come out as `fyne.Do`.
+tick inside the ticker's goroutine comes out as `fyne.Do`. The way back has no
+declaration at all since: only lowering writes it.
 
 The assertion is that this program builds at all -- reverted, the harness does
 not fail an assertion, it panics before reaching one.
@@ -33,9 +33,7 @@ ui.app(title="t") {
 
     time.timer(interval=1000ms, @tick { n = n + 1 })
     ui.button(text="go", @click {
-        async.do(func() {
-            n = n + 1
-        })
+        n = n + 1
     })
     ui.text(value=string(n))
 }
@@ -46,6 +44,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -112,13 +111,18 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen != mine {
+						__async_got0 = true
 						return
 					}
 					m.n = m.n + 1
 					m.text1.SetText(fmt.Sprint(m.n))
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -174,10 +178,8 @@ func (m *Model) app1_visible_handler(__visible bool) {
 }
 
 func (m *Model) button1_click_handler() {
-	__snglDo(func() {
-		m.n = m.n + 1
-		m.text1.SetText(fmt.Sprint(m.n))
-	})
+	m.n = m.n + 1
+	m.text1.SetText(fmt.Sprint(m.n))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -210,4 +212,4 @@ func main() {
 	m.__snglTeardown()
 }
 -- run/go/fyne --
-pass sha256:0e5252fc0728e2bfd67f45e5a46484bf
+pass sha256:57f0c546f0da065834b2411644c1aec4

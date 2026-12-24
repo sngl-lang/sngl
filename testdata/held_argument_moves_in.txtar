@@ -131,7 +131,7 @@ func TestStores(t *testing.T) {
 	m = mountTestComponent(m, nil)
 	m.upClick()
 	m.upClick()
-	if !((fmt.Sprint(m.clicks) == "2")) { t.Errorf("assert failed: %s", "(fmt.Sprint(m.clicks) == \"2\")") }
+	if !((fmt.Sprint(m.clicks) == "2")) { t.Errorf("assert failed: wanted %q, got %q (m.o.value)", "2", fmt.Sprint(m.clicks)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -213,8 +213,10 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
         Text(text = state.clicks.toString(), modifier = Modifier.testTag("o"))
     }
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -415,7 +417,7 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(m) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("up")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("up")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(m.clicks.toString() == \"2\")", m.clicks.toString() == "2")
+        if (!(m.clicks.toString() == "2")) org.junit.Assert.fail("assert failed: wanted \"" + "2".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + m.clicks.toString().replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (m.o.value)")
     }
 
 }
@@ -483,8 +485,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:349e2542a59d8acd34932be21ae86ea3
+pass sha256:5dfc628bcf1fdc50ef1a9917c44b1a4d
 -- run/kotlin/android --
-pass sha256:c931019b68e53c983cb53dfdbc7637bb
+pass sha256:a3efaa8b8a7b65d0e2b32a61e5c3c467
 -- run/none/html --
 pass sha256:3146a178406487d20308ad0218bb9ace

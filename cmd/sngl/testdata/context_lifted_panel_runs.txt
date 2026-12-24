@@ -52,7 +52,7 @@ func testAPanelReadsTheLocale(t test.Test, c page) {
     t.assert(c.lang != null && c.lang.value == "fr")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:16304003e9f9f9acf184af54c4969688
+sha256:326d19f03d1b9a9e2594c9bf7ed2a4f8
 {
   "results": [
     {
@@ -62,7 +62,7 @@ sha256:16304003e9f9f9acf184af54c4969688
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:40f6619410ad17567ce8593fe592b0b2
+sha256:417e25a51da9fd60c56e4319332e83d9
 {
   "results": [
     {
@@ -72,7 +72,7 @@ sha256:40f6619410ad17567ce8593fe592b0b2
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:11a862fb471565ac2e528c4ff203c4d9
+sha256:a88f7232a29200d5cef36b09b86866c3
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:11a862fb471565ac2e528c4ff203c4d9
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:17f8954deb285094c8f151c074735ca1
+sha256:c4d56c67c5f34e046d8b04b60ae34c1b
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:17f8954deb285094c8f151c074735ca1
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:1e983145340b887433126c2064d45b42
+sha256:5b18312b1ec7fe282e1c777c726e3aad
 {
   "results": [
     {

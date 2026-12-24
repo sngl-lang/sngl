@@ -20,6 +20,7 @@ import (
 // before the loop and released after it.
 var passConditionalTemps = pass{
 	name:    "ConditionalTemps",
+	keeps:   true,
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, _ Features, _ Options) error {
 		st := &conditionalTemps{temps: newDeclCounter(pkg)}

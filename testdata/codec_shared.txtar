@@ -393,7 +393,7 @@ func (m *Model) __focusPrev() {
 }
 
 // __snglPosts holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
+// it, each carrying the Model it writes.
 var __snglPosts = make(chan func(), 64)
 
 // __snglPost hands f to the event loop.
@@ -671,10 +671,11 @@ func TestReads(t *testing.T) {
 	c.__ctx_answer = snglSome(_closed)
 	c = mountTestComponent(c, map[string]bool{"__ctx_answer": true})
 	c.go__r0Click()
-	if !((fmt.Sprint(c.count) == "2")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.count) == \"2\")") }
-	if !((c.person == "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}")) { t.Errorf("assert failed: %s", "(c.person == \"{\\\"name\\\":\\\"p\\\",\\\"team\\\":{\\\"name\\\":\\\"t\\\",\\\"members\\\":[{\\\"name\\\":\\\"q\\\"}]}}\")") }
+	if !((fmt.Sprint(c.count) == "2")) { t.Errorf("assert failed: wanted %q, got %q (c.n.value)", "2", fmt.Sprint(c.count)) }
+	if !((c.person == "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}")) { t.Errorf("assert failed: wanted %q, got %q (c.p.value)", "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}", c.person) }
 	c.filter.Text = "y"
-	if !((sngljson.Encode[Filter](c.filter, snglCodecFilter) == "{\"text\":\"y\",\"sortBy\":\"age\"}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[Filter](c.filter, snglCodecFilter) == \"{\\\"text\\\":\\\"y\\\",\\\"sortBy\\\":\\\"age\\\"}\")") }
+	__left0 := sngljson.Encode[Filter](c.filter, snglCodecFilter)
+	if !((__left0 == "{\"text\":\"y\",\"sortBy\":\"age\"}")) { t.Errorf("assert failed: wanted %q, got %q (c.f.value)", "{\"text\":\"y\",\"sortBy\":\"age\"}", __left0) }
 }
 
 func TestNames(t *testing.T) {
@@ -682,12 +683,16 @@ func TestNames(t *testing.T) {
 	_ = c
 	c.__ctx_answer = snglSome(_closed)
 	c = mountTestComponent(c, map[string]bool{"__ctx_answer": true})
-	if !((sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == \"{\\\"item\\\":{\\\"name\\\":\\\"x\\\",\\\"order\\\":\\\"by-name\\\"}}\")") }
-	if !((sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == \"{\\\"item\\\":{\\\"method\\\":\\\"get\\\",\\\"url\\\":\\\"u\\\",\\\"headers\\\":{}}}\")") }
+	__left0 := sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest)
+	if !((__left0 == "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: wanted %q, got %q (c.m.value)", "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}", __left0) }
+	__left1 := sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp)
+	if !((__left1 == "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}")) { t.Errorf("assert failed: wanted %q, got %q (c.h.value)", "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}", __left1) }
 	c.mine.Item.Name = "y"
 	c.theirs.Item.Url = "v"
-	if !((sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == \"{\\\"item\\\":{\\\"name\\\":\\\"y\\\",\\\"order\\\":\\\"by-name\\\"}}\")") }
-	if !((sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == \"{\\\"item\\\":{\\\"method\\\":\\\"get\\\",\\\"url\\\":\\\"v\\\",\\\"headers\\\":{}}}\")") }
+	__left2 := sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest)
+	if !((__left2 == "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: wanted %q, got %q (c.m.value)", "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}", __left2) }
+	__left3 := sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp)
+	if !((__left3 == "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}")) { t.Errorf("assert failed: wanted %q, got %q (c.h.value)", "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}", __left3) }
 }
 
 
@@ -1090,11 +1095,12 @@ func TestReads(t *testing.T) {
 	c.__ctx_answer = snglSome(_closed)
 	c = mountTestComponent(c, map[string]bool{"__ctx_answer": true})
 	c.go__r0Click()
-	if !((fmt.Sprint(c.count) == "2")) { t.Errorf("assert failed: %s", "(fmt.Sprint(c.count) == \"2\")") }
-	if !((c.person == "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}")) { t.Errorf("assert failed: %s", "(c.person == \"{\\\"name\\\":\\\"p\\\",\\\"team\\\":{\\\"name\\\":\\\"t\\\",\\\"members\\\":[{\\\"name\\\":\\\"q\\\"}]}}\")") }
+	if !((fmt.Sprint(c.count) == "2")) { t.Errorf("assert failed: wanted %q, got %q (c.n.value)", "2", fmt.Sprint(c.count)) }
+	if !((c.person == "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}")) { t.Errorf("assert failed: wanted %q, got %q (c.p.value)", "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}", c.person) }
 	c.filter.Text = "y"
 	c.__wrote_filter()
-	if !((sngljson.Encode[Filter](c.filter, snglCodecFilter) == "{\"text\":\"y\",\"sortBy\":\"age\"}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[Filter](c.filter, snglCodecFilter) == \"{\\\"text\\\":\\\"y\\\",\\\"sortBy\\\":\\\"age\\\"}\")") }
+	__left0 := sngljson.Encode[Filter](c.filter, snglCodecFilter)
+	if !((__left0 == "{\"text\":\"y\",\"sortBy\":\"age\"}")) { t.Errorf("assert failed: wanted %q, got %q (c.f.value)", "{\"text\":\"y\",\"sortBy\":\"age\"}", __left0) }
 }
 
 func TestNames(t *testing.T) {
@@ -1102,14 +1108,18 @@ func TestNames(t *testing.T) {
 	_ = c
 	c.__ctx_answer = snglSome(_closed)
 	c = mountTestComponent(c, map[string]bool{"__ctx_answer": true})
-	if !((sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == \"{\\\"item\\\":{\\\"name\\\":\\\"x\\\",\\\"order\\\":\\\"by-name\\\"}}\")") }
-	if !((sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == \"{\\\"item\\\":{\\\"method\\\":\\\"get\\\",\\\"url\\\":\\\"u\\\",\\\"headers\\\":{}}}\")") }
+	__left0 := sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest)
+	if !((__left0 == "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: wanted %q, got %q (c.m.value)", "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}", __left0) }
+	__left1 := sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp)
+	if !((__left1 == "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}")) { t.Errorf("assert failed: wanted %q, got %q (c.h.value)", "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}", __left1) }
 	c.mine.Item.Name = "y"
 	c.__wrote_mine()
 	c.theirs.Item.Url = "v"
 	c.__wrote_theirs()
-	if !((sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest) == \"{\\\"item\\\":{\\\"name\\\":\\\"y\\\",\\\"order\\\":\\\"by-name\\\"}}\")") }
-	if !((sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}")) { t.Errorf("assert failed: %s", "(sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp) == \"{\\\"item\\\":{\\\"method\\\":\\\"get\\\",\\\"url\\\":\\\"v\\\",\\\"headers\\\":{}}}\")") }
+	__left2 := sngljson.Encode[BoxRequest](c.mine, snglCodecBoxRequest)
+	if !((__left2 == "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}")) { t.Errorf("assert failed: wanted %q, got %q (c.m.value)", "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}", __left2) }
+	__left3 := sngljson.Encode[BoxRequestHttp](c.theirs, snglCodecBoxRequestHttp)
+	if !((__left3 == "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}")) { t.Errorf("assert failed: wanted %q, got %q (c.h.value)", "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}", __left3) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1346,8 +1356,10 @@ fun leaves(t: Tree): Int {
 }
 
 fun _closed(r: Request__http): Response? = null
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1391,7 +1403,9 @@ package test.sngl.app
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -1483,11 +1497,18 @@ class SnglCodec<T>(val kind: Int) {
         // before it reads what they wrote.
         val active = java.util.concurrent.atomic.AtomicInteger()
 
+        // What f works out, off the thread the target draws on.
+        suspend fun <T> compute(f: () -> T): T = withContext(Dispatchers.Default) { f() }
+
         // Starts a body that waits -- a handler, an effect's mount -- on the
         // thread the target draws on, which a wait leaves and comes back to.
+        // What it does before its first wait is done when start returns: a
+        // coroutine launched as any other is queued, and the code after the
+        // start ran first.
+        @OptIn(ExperimentalCoroutinesApi::class)
         fun start(block: suspend () -> Unit) {
             active.incrementAndGet()
-            scope.launch {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
                     block()
                 } finally {
@@ -2140,13 +2161,14 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("go")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.count.toString() == \"2\")", c.count.toString() == "2")
-        org.junit.Assert.assertTrue("(c.person == \"{\\\"name\\\":\\\"p\\\",\\\"team\\\":{\\\"name\\\":\\\"t\\\",\\\"members\\\":[{\\\"name\\\":\\\"q\\\"}]}}\")", c.person == "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}")
+        if (!(c.count.toString() == "2")) org.junit.Assert.fail("assert failed: wanted \"" + "2".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.count.toString().replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.n.value)")
+        if (!(c.person == "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}")) org.junit.Assert.fail("assert failed: wanted \"" + "{\"name\":\"p\",\"team\":{\"name\":\"t\",\"members\":[{\"name\":\"q\"}]}}".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.person.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.p.value)")
         composeTestRule.runOnUiThread {
             c.filter.text = "y"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(SnglCodec.encode(c.filter, SnglCodecs.filter) == \"{\\\"text\\\":\\\"y\\\",\\\"sortBy\\\":\\\"age\\\"}\")", SnglCodec.encode(c.filter, SnglCodecs.filter) == "{\"text\":\"y\",\"sortBy\":\"age\"}")
+        val __left0 = SnglCodec.encode(c.filter, SnglCodecs.filter)
+        if (!(__left0 == "{\"text\":\"y\",\"sortBy\":\"age\"}")) org.junit.Assert.fail("assert failed: wanted \"" + "{\"text\":\"y\",\"sortBy\":\"age\"}".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + __left0.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.f.value)")
     }
 
     @Test fun testNames() {
@@ -2156,8 +2178,10 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(SnglCodec.encode(c.mine, SnglCodecs.boxRequest) == \"{\\\"item\\\":{\\\"name\\\":\\\"x\\\",\\\"order\\\":\\\"by-name\\\"}}\")", SnglCodec.encode(c.mine, SnglCodecs.boxRequest) == "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}")
-        org.junit.Assert.assertTrue("(SnglCodec.encode(c.theirs, SnglCodecs.boxRequestHttp) == \"{\\\"item\\\":{\\\"method\\\":\\\"get\\\",\\\"url\\\":\\\"u\\\",\\\"headers\\\":{}}}\")", SnglCodec.encode(c.theirs, SnglCodecs.boxRequestHttp) == "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}")
+        val __left0 = SnglCodec.encode(c.mine, SnglCodecs.boxRequest)
+        if (!(__left0 == "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}")) org.junit.Assert.fail("assert failed: wanted \"" + "{\"item\":{\"name\":\"x\",\"order\":\"by-name\"}}".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + __left0.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.m.value)")
+        val __left1 = SnglCodec.encode(c.theirs, SnglCodecs.boxRequestHttp)
+        if (!(__left1 == "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}")) org.junit.Assert.fail("assert failed: wanted \"" + "{\"item\":{\"method\":\"get\",\"url\":\"u\",\"headers\":{}}}".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + __left1.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.h.value)")
         composeTestRule.runOnUiThread {
             c.mine.item.name = "y"
         }
@@ -2166,8 +2190,10 @@ class MainScreenTest {
             c.theirs.item.url = "v"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(SnglCodec.encode(c.mine, SnglCodecs.boxRequest) == \"{\\\"item\\\":{\\\"name\\\":\\\"y\\\",\\\"order\\\":\\\"by-name\\\"}}\")", SnglCodec.encode(c.mine, SnglCodecs.boxRequest) == "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}")
-        org.junit.Assert.assertTrue("(SnglCodec.encode(c.theirs, SnglCodecs.boxRequestHttp) == \"{\\\"item\\\":{\\\"method\\\":\\\"get\\\",\\\"url\\\":\\\"v\\\",\\\"headers\\\":{}}}\")", SnglCodec.encode(c.theirs, SnglCodecs.boxRequestHttp) == "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}")
+        val __left2 = SnglCodec.encode(c.mine, SnglCodecs.boxRequest)
+        if (!(__left2 == "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}")) org.junit.Assert.fail("assert failed: wanted \"" + "{\"item\":{\"name\":\"y\",\"order\":\"by-name\"}}".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + __left2.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.m.value)")
+        val __left3 = SnglCodec.encode(c.theirs, SnglCodecs.boxRequestHttp)
+        if (!(__left3 == "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}")) org.junit.Assert.fail("assert failed: wanted \"" + "{\"item\":{\"method\":\"get\",\"url\":\"v\",\"headers\":{}}}".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + __left3.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.h.value)")
     }
 
 }
@@ -2579,10 +2605,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:eb312dda3f92c5baf4407ec4797a8564
+pass sha256:d21db4f3ff3ad38c421defabe72829ef
 -- run/go/fyne --
-pass sha256:d1c07780602446ce23defaee6b1ab368
+pass sha256:b3a05aeaffc220cad67944c127fa9c32
 -- run/kotlin/android --
-pass sha256:0c2184a8449fc479816a4f8e78c1d01c
+pass sha256:482a586712be5f4fbb66329f74715b2b
 -- run/none/html --
 pass sha256:c1f01686081295dfe23ca8afb0136f68

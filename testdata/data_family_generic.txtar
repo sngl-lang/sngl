@@ -48,84 +48,15 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
 	"os"
 	"slices"
 )
 
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
-
-type Pick__record__Method struct {
+type PickRecord struct {
 	Label string
 	Value string
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -144,8 +75,8 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	m__inst0            string
-	changed__inst0      []string
-	visible__inst0      bool
+	changed             []string
+	visible             bool
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -158,11 +89,10 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.m__inst0 = "levelUp"
-	m.changed__inst0 = []string{}
-	m.visible__inst0 = true
+	m.changed = []string{}
+	m.visible = true
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
-	m.__focusSettle()
 	return m
 }
 
@@ -172,362 +102,28 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
-}
-
 func (m *Model) __focusLoop0_len() int {
-	var __focusCount int = 0
-	for range slices.Concat(func() []Pick__record__Method {
-		__out := make([]Pick__record__Method, len([]string{"levelUp", "machine", "egg"}))
-		for __i, __item := range []string{"levelUp", "machine", "egg"} {
-			__out[__i] = func(x string) Pick__record__Method { return Pick__record__Method{Label: x, Value: x} }(__item)
-		}
-		return __out
-	}()) {
-		__focusCount = (__focusCount + 1)
-	}
-	return __focusCount
+	return 1
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return (m.__focusLoop0_len() > 0)
-	}
-	return true
-}
-
-func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
-		var __focusLen int = m.__focusLoop0_len()
-		if (m.__focusLoop0_cursor + 1) < __focusLen {
-			m.__focusLoop0_cursor = (m.__focusLoop0_cursor + 1)
-		} else {
-			m.__focusID = 0
-			m.__focusLoop0_cursor = 0
-		}
-	}
-}
-
-func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
-		if m.__focusLoop0_cursor > 0 {
-			m.__focusLoop0_cursor = (m.__focusLoop0_cursor - 1)
-		} else {
-			var __focusLen int = m.__focusLoop0_len()
-			m.__focusID = 0
-			m.__focusLoop0_cursor = (__focusLen - 1)
-		}
-	}
+	return m.__focusLoop0_len() > 0
 }
 
 func (m *Model) __focusNext() {
-	m.__focusStepNext()
+	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
+		m.__focusLoop0_cursor++
+	} else {
+		m.__focusLoop0_cursor = 0
+	}
 }
 
 func (m *Model) __focusPrev() {
-	m.__focusStepPrev()
-}
-
-func (m *Model) __focusSettle() bool {
-	if !m.__focusShown() {
-		m.__focusNext()
-		return true
+	if m.__focusLoop0_cursor > 0 {
+		m.__focusLoop0_cursor--
+	} else {
+		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
 	}
-	return false
-}
-
-func (m Model) M__inst0() string {
-	return m.m__inst0
-}
-
-func (m Model) SetM__inst0(v string) Model {
-	m.m__inst0 = v
-	return m
-}
-
-type setM__inst0Msg struct{ value string }
-
-func SetM__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setM__inst0Msg{value: v} }
-}
-
-func (m Model) Changed__inst0() []string {
-	return m.changed__inst0
-}
-
-func (m Model) SetChanged__inst0(v []string) Model {
-	m.changed__inst0 = v
-	return m
-}
-
-type setChanged__inst0Msg struct{ value []string }
-
-func SetChanged__inst0Cmd(v []string) tea.Cmd {
-	return func() tea.Msg { return setChanged__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -539,12 +135,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setM__inst0Msg:
-		m = m.SetM__inst0(msg.value)
-	case setChanged__inst0Msg:
-		m = m.SetChanged__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -557,41 +147,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !(m.visible__inst0) {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos0 := 0
-				for _, o := range slices.Concat(func() []Pick__record__Method {
-					__out := make([]Pick__record__Method, len([]string{"levelUp", "machine", "egg"}))
-					for __i, __item := range []string{"levelUp", "machine", "egg"} {
-						__out[__i] = func(x string) Pick__record__Method { return Pick__record__Method{Label: x, Value: x} }(__item)
-					}
-					return __out
-				}()) {
-					_ = o
-					if m.__focusLoop0_cursor == __focusPos0 {
-						__held_value := o.Value
-						m.m__inst0 = __held_value
-						__held_v := o.Value
-						m.changed__inst0 = append(m.changed__inst0, __held_v)
-						return
-					}
-					__focusPos0++
+			if __list := slices.Concat(func() []PickRecord {
+				__src := []string{"levelUp", "machine", "egg"}
+				__out := make([]PickRecord, len(__src))
+				for __i, x := range __src {
+					__out[__i] = PickRecord{Label: x, Value: x}
 				}
-			}()
+				return __out
+			}()); m.__focusLoop0_cursor < len(__list) {
+				o := __list[m.__focusLoop0_cursor]
+				m.m__inst0 = o.Value
+				m.changed = append(m.changed, o.Value)
+			}
 		}
 	}
-	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -622,26 +198,25 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		__focusPos0 := 0
-		_ = __focusPos0
 		var contentItems []string
-		for _, o := range slices.Concat(func() []Pick__record__Method {
-			__out := make([]Pick__record__Method, len([]string{"levelUp", "machine", "egg"}))
-			for __i, __item := range []string{"levelUp", "machine", "egg"} {
-				__out[__i] = func(x string) Pick__record__Method { return Pick__record__Method{Label: x, Value: x} }(__item)
+		for _, o := range slices.Concat(func() []PickRecord {
+			__src := []string{"levelUp", "machine", "egg"}
+			__out := make([]PickRecord, len(__src))
+			for __i, x := range __src {
+				__out[__i] = PickRecord{Label: x, Value: x}
 			}
 			return __out
 		}()) {
-			_ = o
 			var contentItem string
-			contentItemFocused := ((m.__focusID == 0) && (m.__focusLoop0_cursor == __focusPos0)) && m.__focusShown()
+			contentItemFocused := m.__focusID == 0 && m.__focusLoop0_cursor == __focusPos0 && m.__focusShown()
 			contentItemPrefix := " "
 			if contentItemFocused {
 				contentItemPrefix = ">"
 			}
-			contentItemText := contentItemPrefix + " " + fmt.Sprint(o.Label)
-			contentItem = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), contentItemFocused), tui.Avail(m.width), contentItemText).Render(contentItemText)
+			contentItemText := contentItemPrefix + " " + o.Label
+			contentItem = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), contentItemFocused), tui.Avail(m.width), contentItemText).Render(contentItemText)
 			contentItem = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentItem)
 			__focusPos0++
 			contentItems = append(contentItems, contentItem)
@@ -677,7 +252,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -693,18 +267,10 @@ import androidx.compose.material3.Text
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class Pick__record__Method(
+data class PickRecord(
     var label: String = "",
     var value: Method = Method.LEVELUP
 )
-
-fun _snglFloatStr(n: Number): String {
-    val v = n.toDouble()
-    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
-}
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
 enum class Method(private val sngl: String) {
     LEVELUP("levelUp"),
@@ -714,19 +280,19 @@ enum class Method(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-class MainScreenState {
-    var m__inst0 by mutableStateOf(Method.LEVELUP)
-    val changed__inst0 = mutableStateListOf<Method>()
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var m by mutableStateOf(Method.LEVELUP)
+    val changed = mutableStateListOf<Method>()
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -746,8 +312,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -758,33 +324,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -793,14 +357,12 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        for (o in listOf(*listOf(Method.LEVELUP, Method.MACHINE, Method.EGG).map({ x: Method -> Pick__record__Method(label = x.toString(), value = x) }).toTypedArray())) {
+        for (o in listOf(*listOf(Method.LEVELUP, Method.MACHINE, Method.EGG).map({ x: Method -> PickRecord(label = x.toString(), value = x) }).toTypedArray())) {
             Button(onClick = {
-                var __held_value = o.value
-                state.m__inst0 = __held_value
-                var __held_v = o.value
-                state.changed__inst0.add(__held_v)
-            }, modifier = Modifier.testTag("ch").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = o.label, modifier = Modifier)
+                state.m = o.value
+                state.changed.add(o.value)
+            }, modifier = Modifier.testTag("ch").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = o.label)
             }
         }
     }
@@ -835,35 +397,32 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { m__inst0: null, changed__inst0: [], visible__inst0: true };
-  state.m__inst0 = "levelUp";
+  var state = {
+    m: null,
+    changed: []
+  };
+  state.m = "levelUp";
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   $0.addEventListener("click", function() {
-    let __held_value = "levelUp";
-    state.m__inst0 = __held_value;
-    let __held_v = "levelUp";
-    state.changed__inst0.push(__held_v);
+    state.m = "levelUp";
+    state.changed.push("levelUp");
   });
   $1.addEventListener("click", function() {
-    let __held_value = "machine";
-    state.m__inst0 = __held_value;
-    let __held_v = "machine";
-    state.changed__inst0.push(__held_v);
+    state.m = "machine";
+    state.changed.push("machine");
   });
   $2.addEventListener("click", function() {
-    let __held_value = "egg";
-    state.m__inst0 = __held_value;
-    let __held_v = "egg";
-    state.changed__inst0.push(__held_v);
+    state.m = "egg";
+    state.changed.push("egg");
   });
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f892261d7e81d6491ee97e41149d6e08
+pass sha256:e85ecd2809b13c176bef4770593a713f
 -- run/kotlin/android --
-pass sha256:8e7303ebf7cdb63498d24fd5abe43719
+pass sha256:7734e036f1a98f4ad80a46d1fc3370e6
 -- run/none/html --
-pass sha256:c0501d5c25581e3e5c28a6ed9b1b2bb5
+pass sha256:5f86ad7759ab86e507f834cae1d973af

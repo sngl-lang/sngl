@@ -2,15 +2,17 @@ package bubbletea
 
 import "testing"
 
-// asyncRunSrc starts work off the event loop that waits to be let go, then
-// reports the state it reads, while a later click writes that state; and
-// keeps a closure in state that a later click calls.
+// asyncRunSrc starts work that waits to be let go, then reads and writes the
+// state a later click writes meanwhile: written as a literal, named, and held
+// in state. It also keeps a closure in state that a later click calls.
 const asyncRunSrc = `
 import async "sngl:async"
 import go "sngl:language/go"
+import time "sngl:time"
 import ui "sngl:ui"
 
 #[go.native("duckfam.us/sngl/codegen/platform/bubbletea/internal/asynchook", "asynchook.Wait")]
+#[go.async]
 func wait()
 
 #[go.native("duckfam.us/sngl/codegen/platform/bubbletea/internal/asynchook", "asynchook.Report")]
@@ -21,13 +23,28 @@ var (
     xs list[int] = [1]
     seen = 0
     later func() = func() {}
+    held func() = func() {}
 )
+
+#[go.native("time", "time.AfterFunc", schedules)]
+func afterFunc(d time.duration, f func())
+
+func bumped() {
+    n = n + 1
+}
+
+func work() {
+    wait()
+    n = n + xs[0]
+    report(n)
+}
 
 ui.app(title="Async") {
     ui.button(text="read", @click {
         async.start(func() {
             wait()
-            report(n + xs[0])
+            n = n + xs[0]
+            report(n)
         })
     })
     ui.button(text="set", @click {
@@ -45,6 +62,25 @@ ui.app(title="Async") {
     ui.button(text="fire", @click {
         later()
     })
+    ui.button(text="named", @click {
+        async.start(work)
+    })
+    ui.button(text="hold", @click {
+        held = func() {
+            n = n + 1
+        }
+    })
+    ui.button(text="held", @click {
+        async.start(held)
+    })
+    ui.button(text="after", @click {
+        afterFunc(1ms, func() {
+            n = n + 1
+        })
+    })
+    ui.button(text="afterNamed", @click {
+        afterFunc(1ms, bumped)
+    })
 }
 `
 
@@ -52,7 +88,6 @@ const asyncRunDriver = `package ui
 
 import (
 	"testing"
-	"time"
 
 	"charm.land/bubbletea/v2"
 
@@ -65,24 +100,43 @@ func press(m Model, focus int) Model {
 	return nm.(Model)
 }
 
-// Work a click started reads the state as it was when it started, while an
-// Update after it writes that state -- a list element included -- and the
-// two race on nothing.
-func TestStartedWorkReadsTheStateItStartedWith(t *testing.T) {
-	m := press(New(), 1)
-	m = press(m, 0)
-	m = press(m, 2)
-	asynchook.Release()
-	select {
-	case v := <-asynchook.Reported():
-		if v != 6 {
-			t.Fatalf("the work read n + xs[0] = %d, want the 6 it started with", v)
+// What follows a wait runs in an Update of its own: it reads what the Updates
+// since wrote, writes what the program shows, and races with none of them.
+func TestStartedWorkGoesOnInAnUpdate(t *testing.T) {
+	for _, start := range []int{0, 5} {
+		m := press(New(), 1)
+		m = press(m, start)
+		m = press(m, 2)
+		asynchook.Release()
+		next, _ := m.Update(__snglAwaitPost())
+		m = next.(Model)
+		if v := <-asynchook.Reported(); v != 18 || m.n != 18 {
+			t.Fatalf("work %d reported %d and left n=%d, want 18", start, v, m.n)
 		}
-		if m.n != 9 || m.xs[0] != 9 {
-			t.Fatalf("the later Update's writes were lost: n=%d xs[0]=%d", m.n, m.xs[0])
+	}
+}
+
+// One held in state writes the live state too.
+func TestStartedHeldFuncWritesTheLiveState(t *testing.T) {
+	m := press(New(), 6)
+	m = press(m, 1)
+	m = press(m, 7)
+	if m.n != 6 {
+		t.Fatalf("n=%d, want 6", m.n)
+	}
+}
+
+// What a scheduler of the program's own calls, from a goroutine of its own, is
+// run in an Update.
+func TestAProgramsSchedulerCallsBackInAnUpdate(t *testing.T) {
+	for _, start := range []int{8, 9} {
+		m := press(New(), start)
+		m = press(m, 1)
+		next, _ := m.Update(__snglAwaitPost())
+		m = next.(Model)
+		if m.n != 6 {
+			t.Fatalf("callback %d left n=%d, want 6", start, m.n)
 		}
-	case <-time.After(5 * time.Second):
-		t.Fatal("the work never reported")
 	}
 }
 

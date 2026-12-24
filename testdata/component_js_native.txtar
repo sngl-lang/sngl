@@ -54,8 +54,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0" data-sngl-id="go">
   <span>go</span>
 </button>
-<span id="__n0" data-sngl-id="__n0">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -75,23 +74,29 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { same: "unset", renamed: "unset" };
+  var state = {
+    same: "unset",
+    renamed: "unset"
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.goClick = () => $0.click();
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
+  function updateSameRenamed() {
+    text1.textContent = "same=" + state.same + " renamed=" + state.renamed;
+  }
   var $0 = document.getElementById("$0");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     state.same = btoa("hi");
-    __n0.textContent = "same=" + state.same + " renamed=" + state.renamed;
+    updateSameRenamed();
     state.renamed = btoa("hi");
-    __n0.textContent = "same=" + state.same + " renamed=" + state.renamed;
+    updateSameRenamed();
   });
   function __sngl_init() {
-    __n0.textContent = "same=" + state.same + " renamed=" + state.renamed;
+    text1.textContent = "same=" + state.same + " renamed=" + state.renamed;
   }
   __sngl_init();
 })();
@@ -99,9 +104,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:2b9b4856da909bf515b423310f80066e
+pass sha256:1e642dec52702774efaf06f4344f5a10
 -- testrun/html/none/component_js_native.sngl/main/1 --
-sha256:77b48ebe9526dc17b786d1327d954851
+sha256:829a718277ef24629743a9879b91ced8
 {
   "results": [
     {

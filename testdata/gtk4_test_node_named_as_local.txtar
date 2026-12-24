@@ -71,6 +71,7 @@ type RowInst struct {
 	__effect0_live      bool
 	__effects0_settling bool
 	__effects0_pending  bool
+	__ticket            string
 	F                   cgo.Widget
 	__root              cgo.Widget
 }
@@ -161,14 +162,17 @@ type _IconsState struct {
 }
 
 type snglState struct {
-	_attached    []cgo.Widget
-	_holding     bool
-	_started     bool
-	got          string
-	__root       cgo.Widget
-	__inst0_live []*RowInst
-	text__body   cgo.Widget
-	seen         cgo.Widget
+	_attached     []cgo.Widget
+	_holding      bool
+	_started      bool
+	got           string
+	__root        cgo.Widget
+	__inst0_live  []*RowInst
+	__building    bool
+	__heldTickets int
+	__held_row    map[string]*RowInst
+	text__body    cgo.Widget
+	seen          cgo.Widget
 }
 
 var m = &snglState{}
@@ -1503,7 +1507,13 @@ func row__new(start string) *RowInst {
 		func(e cgo.Widget) {
 		}(__self.F)
 	})
-	row__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = m.__heldTickets + 1
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_row[__self.__ticket] = __self
+	} else {
+		row__effects0_settle(__self)
+	}
 	__self.__root = __self.F
 	return __self
 }
@@ -1535,6 +1545,7 @@ func row__effects0_settle(__self *RowInst) {
 }
 
 func row__destroy(__self *RowInst) {
+	delete(m.__held_row, __self.__ticket)
 	return
 }
 
@@ -1562,6 +1573,20 @@ func text_clicked_handler() {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.seen)), m.got)
 }
 
+func __settleHeld() {
+	m.__building = false
+	__at := 0
+	for __at < m.__heldTickets {
+		__at = __at + 1
+		__key := fmt.Sprint(__at)
+		if _, ok := m.__held_row[__key]; ok {
+			__inst := m.__held_row[__key]
+			delete(m.__held_row, __key)
+			row__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -1569,9 +1594,13 @@ func snglInit() {
 	m._started = false
 	m.got = "none"
 	m.__inst0_live = []*RowInst{}
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_row = map[string]*RowInst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__root = _rtContents()
 	m.text__body = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.text__body)), "text")
@@ -1585,6 +1614,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__root, m.seen)
 	__renderSlot0(m.__root)
 	_appAttach(m.__root)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -1610,4 +1640,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:24790fe1b7fb16a468fb5ddff1ccadd8
+pass sha256:2a8cf5998f22b3863c6a6c18637413bf

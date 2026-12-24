@@ -198,6 +198,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -266,8 +267,10 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen != mine {
+						__async_got0 = true
 						return
 					}
 					var __lt0 float64
@@ -285,6 +288,9 @@ func (m *Model) __effect0_mount() {
 						m.updateRungLevel()
 					}
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -371,4 +377,4 @@ func main() {
 -- run/go/bubbletea --
 pass sha256:1ba3fc2b2354196e55239580831232f9
 -- run/go/fyne --
-pass sha256:8373fe103abfd9f446b16e753fe19da5
+pass sha256:6fe178817bfa0579998690a6b5e9b596

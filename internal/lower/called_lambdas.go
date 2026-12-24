@@ -67,7 +67,7 @@ func CalledBody(s ir.Stmt) ([]ir.Stmt, bool) {
 	}
 	c := cs.Call
 	l, ok := c.Callee.(*ir.Lambda)
-	if !ok || l.Func == nil || c.Detached || c.ErrorHandler != nil || c.ResolvedHandler != nil ||
+	if !ok || l.Func == nil || c.ErrorHandler != nil || c.ResolvedHandler != nil ||
 		len(l.Func.Params) > 0 || len(c.Args) > 0 || !returnsNothing(l.Func) {
 		return nil, false
 	}

@@ -335,7 +335,7 @@ sha256:09b74d44879f955dbf330a7498424474
   ]
 }
 -- testrun/html/none/app.sngl/held/1 --
-sha256:ada249041ff5dbc64c83b61796b3306d
+sha256:cdbe24d47d34e71909b2c275820ccfea
 {
   "results": [
     {

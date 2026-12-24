@@ -69,18 +69,14 @@ func readClicks(members func() list[Entry]) {
             var button = int.parse(clickField(line, "button")).or(0)
             var x = int.parse(clickField(line, "relative_x")).or(0)
             var y = int.parse(clickField(line, "relative_y")).or(0)
-            async.do(func() {
-                var ms = members()
-                var i = int.parse(instance).or(-1)
-                if i >= 0 && i < ms.length {
-                    ms[i].click(button, x, y)
-                }
-            })
+            var ms = members()
+            var i = int.parse(instance).or(-1)
+            if i >= 0 && i < ms.length {
+                ms[i].click(button, x, y)
+            }
         }
     }
-    async.do(func() {
-        exit(0)
-    })
+    exit(0)
 }
 
 #[go.native("os", "*os.File")]
@@ -96,6 +92,7 @@ struct Scanner {}
 func newScanner(f File) Scanner
 
 #[go.native("bufio", "bufio.Scanner.Scan", method)]
+#[go.async]
 func Scanner.scan() bool
 
 #[go.native("bufio", "bufio.Scanner.Text", method)]

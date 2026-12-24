@@ -156,26 +156,11 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
 	"os"
 	"slices"
 )
-
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
 
 type Stack struct {
 	Items  []int
@@ -186,62 +171,8 @@ type Counter struct {
 	N int
 }
 
-type Box__string struct {
+type Box struct {
 	Value string
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -259,12 +190,12 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	st__inst0      Stack
-	all__inst0     []Stack
-	k__inst0       int
-	out__inst0     string
-	visible__inst0 bool
-	__focusID      int
+	st        Stack
+	all       []Stack
+	k         int
+	out       string
+	visible   bool
+	__focusID int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -273,11 +204,11 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.st__inst0 = Stack{Items: []int{}}
-	m.all__inst0 = []Stack{Stack{Items: []int{}}, Stack{Items: []int{}}}
-	m.k__inst0 = 0
-	m.out__inst0 = ""
-	m.visible__inst0 = true
+	m.st = Stack{Items: []int{}}
+	m.all = []Stack{{Items: []int{}}, {Items: []int{}}}
+	m.k = 0
+	m.out = ""
+	m.visible = true
 	m.__focusID = 0
 	return m
 }
@@ -288,377 +219,115 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func StackAdd(this Stack, x int) Stack {
+func stackAdd(this Stack, x int) Stack {
 	this__own := func(_s1 Stack) Stack { _s1.Items = slices.Clone(_s1.Items); return _s1 }(this)
 	this__own.Items = append(this__own.Items, x)
-	this__own.Pushes += 1
+	this__own.Pushes++
 	return this__own
 }
 
-func StackAddTwice(this Stack, x int) Stack {
+func stackAddTwice(this Stack, x int) Stack {
 	this__own := this
-	this__own = StackAdd(this__own, x)
-	this__own = StackAdd(this__own, x)
+	this__own = stackAdd(this__own, x)
+	this__own = stackAdd(this__own, x)
 	return this__own
 }
 
-func StackPop(this Stack) Stack {
+func stackPop(this Stack) Stack {
 	this__own := func(_s1 Stack) Stack { _s1.Items = slices.Clone(_s1.Items); return _s1 }(this)
-	if __i := (len(this__own.Items) - 1); __i >= 0 && __i < len(this__own.Items) {
+	if __i := len(this__own.Items) - 1; __i >= 0 && __i < len(this__own.Items) {
 		this__own.Items = append(this__own.Items[:__i], this__own.Items[__i+1:]...)
 	}
 	return this__own
 }
 
-func Fill(s Stack) Stack {
+func fill(s Stack) Stack {
 	s__own := s
-	s__own = StackAdd(s__own, 7)
+	s__own = stackAdd(s__own, 7)
 	return s__own
 }
 
-func Reset(s Stack) Stack {
+func reset(s Stack) Stack {
 	s__own := s
 	s__own = Stack{Items: []int{}}
 	return s__own
 }
 
-func SetTo(x int, v__l0 int) int {
-	var x__own int = x
+func setTo(x int, v__l0 int) int {
+	x__own := x
 	x__own = v__l0
 	return x__own
 }
 
-func Touch(s Stack) int {
+func touch(s Stack) int {
 	s__own := s
-	s__own = StackAdd(s__own, 1)
+	s__own = stackAdd(s__own, 1)
 	return len(s__own.Items)
 }
 
-func CounterBumpCopy(this Counter) int {
+func counterBumpCopy(this Counter) int {
 	this__own := this
-	this__own.N += 1
+	this__own.N++
 	return this__own.N
 }
 
-func CounterBump(c Counter) Counter {
+func counterBump(c Counter) Counter {
 	c__own := c
-	c__own.N += 1
+	c__own.N++
 	return c__own
 }
 
-func Box__stringSet__string(this Box__string, v__l0 string) Box__string {
+func boxSet__string(this Box, v__l0 string) Box {
 	this__own := this
 	this__own.Value = v__l0
 	return this__own
 }
 
-func (m *Model) methods__inst0() {
-	m.st__inst0 = StackAdd(m.st__inst0, 1)
-	m.st__inst0 = StackAddTwice(m.st__inst0, 2)
-	var top int = m.st__inst0.Items[(len(m.st__inst0.Items) - 1)]
-	m.st__inst0 = StackPop(m.st__inst0)
-	var __cse0 int = len(m.st__inst0.Items)
-	m.out__inst0 = ((((((fmt.Sprint(__cse0) + " ") + fmt.Sprint(m.st__inst0.Pushes)) + " ") + fmt.Sprint(top)) + " ") + fmt.Sprint(__cse0))
+func (m *Model) methods() {
+	m.st = stackAdd(m.st, 1)
+	m.st = stackAddTwice(m.st, 2)
+	top := m.st.Items[len(m.st.Items)-1]
+	m.st = stackPop(m.st)
+	__cse0 := len(m.st.Items)
+	m.out = fmt.Sprint(__cse0) + " " + fmt.Sprint(m.st.Pushes) + " " + fmt.Sprint(top) + " " + fmt.Sprint(__cse0)
 }
 
-func (m *Model) refs__inst0() {
-	m.st__inst0 = Fill(m.st__inst0)
-	var n int = len(m.st__inst0.Items)
-	m.k__inst0 = SetTo(m.k__inst0, 4)
-	__at2 := Reset(m.all__inst0[1])
-	m.all__inst0[1] = __at2
-	__at3 := StackAdd(m.all__inst0[0], 3)
-	m.all__inst0[0] = __at3
-	for __forIdx0, _ := range m.all__inst0 {
-		__at0 := StackAdd(m.all__inst0[__forIdx0], 5)
-		var __at1 int = __forIdx0
-		m.all__inst0[__at1] = __at0
+func (m *Model) refs() {
+	m.st = fill(m.st)
+	n := len(m.st.Items)
+	m.k = setTo(m.k, 4)
+	__at2 := reset(m.all[1])
+	m.all[1] = __at2
+	__at3 := stackAdd(m.all[0], 3)
+	m.all[0] = __at3
+	for __forIdx0 := range m.all {
+		__at0 := stackAdd(m.all[__forIdx0], 5)
+		__at1 := __forIdx0
+		m.all[__at1] = __at0
 	}
-	m.out__inst0 = ((((((((fmt.Sprint(len(m.st__inst0.Items)) + " ") + fmt.Sprint(n)) + " ") + fmt.Sprint(m.k__inst0)) + " ") + fmt.Sprint(len(m.all__inst0[0].Items))) + " ") + fmt.Sprint(len(m.all__inst0[1].Items)))
+	m.out = fmt.Sprint(len(m.st.Items)) + " " + fmt.Sprint(n) + " " + fmt.Sprint(m.k) + " " + fmt.Sprint(len(m.all[0].Items)) + " " + fmt.Sprint(len(m.all[1].Items))
 }
 
-func (m *Model) values__inst0() {
-	var n int = Touch(m.st__inst0)
-	m.out__inst0 = ((fmt.Sprint(len(m.st__inst0.Items)) + " ") + fmt.Sprint(n))
+func (m *Model) values() {
+	n := touch(m.st)
+	m.out = fmt.Sprint(len(m.st.Items)) + " " + fmt.Sprint(n)
 }
 
-func (m *Model) receivers__inst0() {
+func (m *Model) receivers() {
 	c := Counter{N: 1}
-	var copied int = CounterBumpCopy(c)
-	c = CounterBump(c)
-	c = CounterBump(c)
-	b := Box__string{Value: "a"}
-	b = Box__stringSet__string(b, "b")
-	m.out__inst0 = ((((fmt.Sprint(c.N) + " ") + fmt.Sprint(copied)) + " ") + b.Value)
-}
-
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
+	copied := counterBumpCopy(c)
+	c = counterBump(c)
+	c = counterBump(c)
+	b := Box{Value: "a"}
+	b = boxSet__string(b, "b")
+	m.out = fmt.Sprint(c.N) + " " + fmt.Sprint(copied) + " " + b.Value
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
+	if m.__focusID == 3 {
+		m.__focusID = 0
 	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 2
-		} else {
-			if m.__focusID == 2 {
-				m.__focusID = 3
-			} else {
-				if m.__focusID == 3 {
-					m.__focusID = 0
-				}
-			}
-		}
+		m.__focusID++
 	}
 }
 
@@ -666,93 +335,8 @@ func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 3
 	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 0
-		} else {
-			if m.__focusID == 2 {
-				m.__focusID = 1
-			} else {
-				if m.__focusID == 3 {
-					m.__focusID = 2
-				}
-			}
-		}
+		m.__focusID--
 	}
-}
-
-func (m Model) St__inst0() Stack {
-	return m.st__inst0
-}
-
-func (m Model) SetSt__inst0(v Stack) Model {
-	m.st__inst0 = v
-	return m
-}
-
-type setSt__inst0Msg struct{ value Stack }
-
-func SetSt__inst0Cmd(v Stack) tea.Cmd {
-	return func() tea.Msg { return setSt__inst0Msg{value: v} }
-}
-
-func (m Model) All__inst0() []Stack {
-	return m.all__inst0
-}
-
-func (m Model) SetAll__inst0(v []Stack) Model {
-	m.all__inst0 = v
-	return m
-}
-
-type setAll__inst0Msg struct{ value []Stack }
-
-func SetAll__inst0Cmd(v []Stack) tea.Cmd {
-	return func() tea.Msg { return setAll__inst0Msg{value: v} }
-}
-
-func (m Model) K__inst0() int {
-	return m.k__inst0
-}
-
-func (m Model) SetK__inst0(v int) Model {
-	m.k__inst0 = v
-	return m
-}
-
-type setK__inst0Msg struct{ value int }
-
-func SetK__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setK__inst0Msg{value: v} }
-}
-
-func (m Model) Out__inst0() string {
-	return m.out__inst0
-}
-
-func (m Model) SetOut__inst0(v string) Model {
-	m.out__inst0 = v
-	return m
-}
-
-type setOut__inst0Msg struct{ value string }
-
-func SetOut__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setOut__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -761,19 +345,7 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
-	case setSt__inst0Msg:
-		m = m.SetSt__inst0(msg.value)
-	case setAll__inst0Msg:
-		m = m.SetAll__inst0(msg.value)
-	case setK__inst0Msg:
-		m = m.SetK__inst0(msg.value)
-	case setOut__inst0Msg:
-		m = m.SetOut__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -786,25 +358,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !(m.visible__inst0) {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.methods__inst0()
+			m.methods()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.refs__inst0()
+			m.refs()
 		case msg.Code == tea.KeyEnter && m.__focusID == 2:
-			m.values__inst0()
+			m.values()
 		case msg.Code == tea.KeyEnter && m.__focusID == 3:
-			m.receivers__inst0()
+			m.receivers()
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -825,50 +392,50 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := fmt.Sprint(m.out__inst0)
-		contentPart_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
+		contentPart_0Text := m.out
+		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Focused := (m.__focusID == 0)
+		contentPart_1Focused := m.__focusID == 0
 		contentPart_1Prefix := " "
 		if contentPart_1Focused {
 			contentPart_1Prefix = ">"
 		}
-		contentPart_1Text := contentPart_1Prefix + " " + fmt.Sprint("methods")
-		contentPart_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), contentPart_1Focused), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
+		contentPart_1Text := contentPart_1Prefix + " " + "methods"
+		contentPart_1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), contentPart_1Focused), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentPart_1 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_1)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Focused := (m.__focusID == 1)
+		contentPart_2Focused := m.__focusID == 1
 		contentPart_2Prefix := " "
 		if contentPart_2Focused {
 			contentPart_2Prefix = ">"
 		}
-		contentPart_2Text := contentPart_2Prefix + " " + fmt.Sprint("refs")
-		contentPart_2 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), contentPart_2Focused), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
+		contentPart_2Text := contentPart_2Prefix + " " + "refs"
+		contentPart_2 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), contentPart_2Focused), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentPart_2 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_2)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
-		contentPart_3Focused := (m.__focusID == 2)
+		contentPart_3Focused := m.__focusID == 2
 		contentPart_3Prefix := " "
 		if contentPart_3Focused {
 			contentPart_3Prefix = ">"
 		}
-		contentPart_3Text := contentPart_3Prefix + " " + fmt.Sprint("values")
-		contentPart_3 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), contentPart_3Focused), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
+		contentPart_3Text := contentPart_3Prefix + " " + "values"
+		contentPart_3 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), contentPart_3Focused), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
 		contentPart_3 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_3)
 		contentParts = append(contentParts, contentPart_3)
 		var contentPart_4 string
-		contentPart_4Focused := (m.__focusID == 3)
+		contentPart_4Focused := m.__focusID == 3
 		contentPart_4Prefix := " "
 		if contentPart_4Focused {
 			contentPart_4Prefix = ">"
 		}
-		contentPart_4Text := contentPart_4Prefix + " " + fmt.Sprint("receivers")
-		contentPart_4 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), contentPart_4Focused), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
+		contentPart_4Text := contentPart_4Prefix + " " + "receivers"
+		contentPart_4 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), contentPart_4Focused), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentPart_4 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_4)
 		contentParts = append(contentParts, contentPart_4)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -902,7 +469,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -913,8 +479,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -930,69 +494,61 @@ data class Counter(
     var n: Int = 0
 )
 
-data class Box__string(
+data class Box(
     var value: String = ""
 )
 
-fun _snglFloatStr(n: Number): String {
-    val v = n.toDouble()
-    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
-}
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-class MainScreenState {
-    var st__inst0 by mutableStateOf(Stack(items = listOf<Int>()))
-    val all__inst0 = mutableStateListOf(Stack(items = listOf<Int>()), Stack(items = listOf<Int>()))
-    var k__inst0 by mutableStateOf(0)
-    var out__inst0 by mutableStateOf("")
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun methods__inst0() {
-        st__inst0 = st__inst0.add(1)
-        st__inst0 = st__inst0.addTwice(2)
-        var top = st__inst0.items[(st__inst0.items.size - 1)]
-        st__inst0 = st__inst0.pop()
-        var __cse0 = st__inst0.items.size
-        out__inst0 = ((((((__cse0.toString() + " ") + st__inst0.pushes.toString()) + " ") + top.toString()) + " ") + __cse0.toString())
+internal class MainScreenState {
+    var st by mutableStateOf(Stack(items = listOf<Int>()))
+    val all = mutableStateListOf(Stack(items = listOf<Int>()), Stack(items = listOf<Int>()))
+    var k by mutableStateOf(0)
+    var out by mutableStateOf("")
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun methods() {
+        st = st.add(1)
+        st = st.addTwice(2)
+        val top = st.items[st.items.size - 1]
+        st = st.pop()
+        val __cse0 = st.items.size
+        out = __cse0.toString() + " " + st.pushes.toString() + " " + top.toString() + " " + __cse0.toString()
     }
-    fun refs__inst0() {
-        st__inst0 = fill(st__inst0)
-        var n = st__inst0.items.size
-        k__inst0 = setTo(k__inst0, 4)
-        var __at2 = reset(all__inst0[1])
-        all__inst0[1] = __at2
-        var __at3 = all__inst0[0].add(3)
-        all__inst0[0] = __at3
-        for ((__forIdx0, _) in all__inst0.withIndex()) {
-        	var __at0 = all__inst0[__forIdx0].add(5)
-        	var __at1 = __forIdx0
-        	all__inst0[__at1] = __at0
+    fun refs() {
+        st = fill(st)
+        val n = st.items.size
+        k = setTo(k, 4)
+        val __at2 = reset(all[1])
+        all[1] = __at2
+        val __at3 = all[0].add(3)
+        all[0] = __at3
+        for (__forIdx0 in all.indices) {
+            val __at0 = all[__forIdx0].add(5)
+            val __at1 = __forIdx0
+            all[__at1] = __at0
         }
-        out__inst0 = ((((((((st__inst0.items.size.toString() + " ") + n.toString()) + " ") + k__inst0.toString()) + " ") + all__inst0[0].items.size.toString()) + " ") + all__inst0[1].items.size.toString())
+        out = st.items.size.toString() + " " + n.toString() + " " + k.toString() + " " + all[0].items.size.toString() + " " + all[1].items.size.toString()
     }
-    fun values__inst0() {
-        var n = touch(st__inst0)
-        out__inst0 = ((st__inst0.items.size.toString() + " ") + n.toString())
+    fun values() {
+        val n = touch(st)
+        out = st.items.size.toString() + " " + n.toString()
     }
-    fun receivers__inst0() {
+    fun receivers() {
         var c = Counter(n = 1)
-        var copied = c.bumpCopy()
+        val copied = c.bumpCopy()
         c = c.bump()
         c = c.bump()
-        var b = Box__string(value = "a")
+        var b = Box(value = "a")
         b = b.set__string("b")
-        out__inst0 = ((((c.n.toString() + " ") + copied.toString()) + " ") + b.value)
+        out = c.n.toString() + " " + copied.toString() + " " + b.value
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1012,8 +568,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -1024,33 +580,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -1060,26 +614,26 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            Text(text = state.out__inst0, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.out, modifier = Modifier.testTag("o").safeDrawingPadding())
             Button(onClick = {
-                state.methods__inst0()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "methods", modifier = Modifier)
+                state.methods()
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "methods")
             }
             Button(onClick = {
-                state.refs__inst0()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "refs", modifier = Modifier)
+                state.refs()
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "refs")
             }
             Button(onClick = {
-                state.values__inst0()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "values", modifier = Modifier)
+                state.values()
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "values")
             }
             Button(onClick = {
-                state.receivers__inst0()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = "receivers", modifier = Modifier)
+                state.receivers()
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                Text(text = "receivers")
             }
         }
     }
@@ -1101,7 +655,7 @@ fun Stack.addTwice(x: Int): Stack {
 
 fun Stack.pop(): Stack {
     var this__own = this.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
-    this__own = this__own.copy(items = this__own.items.toMutableList().also { run { val __l = it; val __i = (this__own.items.size - 1); if (__i >= 0 && __i < __l.size) __l.removeAt(__i) } })
+    this__own = this__own.copy(items = this__own.items.toMutableList().also { run { val __l = it; val __i = this__own.items.size - 1; if (__i >= 0 && __i < __l.size) __l.removeAt(__i) } })
     return this__own
 }
 
@@ -1130,19 +684,19 @@ fun touch(s: Stack): Int {
 }
 
 fun Counter.bumpCopy(): Int {
-    var this__own = this.copy()
+    val this__own = this.copy()
     this__own.n += 1
     return this__own.n
 }
 
 fun Counter.bump(): Counter {
-    var c__own = this.copy()
+    val c__own = this.copy()
     c__own.n += 1
     return c__own
 }
 
-fun Box__string.set__string(v: String): Box__string {
-    var this__own = this.copy()
+fun Box.set__string(v: String): Box {
+    val this__own = this.copy()
     this__own.value = v
     return this__own
 }
@@ -1163,8 +717,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0">
-</span>
+<span></span>
 <button id="$1">
   <span>methods</span>
 </button>
@@ -1181,9 +734,14 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { st__inst0: null, all__inst0: null, k__inst0: 0, out__inst0: "", visible__inst0: true };
-  state.st__inst0 = { items: [], pushes: 0 };
-  state.all__inst0 = [{ items: [], pushes: 0 }, { items: [], pushes: 0 }];
+  var state = {
+    st: null,
+    all: null,
+    k: 0,
+    out: ""
+  };
+  state.st = { items: [], pushes: 0 };
+  state.all = [{ items: [], pushes: 0 }, { items: [], pushes: 0 }];
   function Stack_add(this__l0, x) {
     let this__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(this__l0);
     this__own.items.push(x);
@@ -1238,78 +796,68 @@ body { font-family: system-ui, sans-serif; }
     this__own.value = v;
     return this__own;
   }
-  function methods__inst0() {
-    state.st__inst0 = Stack_add(state.st__inst0, 1);
-    state.st__inst0 = Stack_addTwice(state.st__inst0, 2);
-    let top = state.st__inst0.items[state.st__inst0.items.length - 1];
-    state.st__inst0 = Stack_pop(state.st__inst0);
-    let __cse0 = state.st__inst0.items.length;
-    state.out__inst0 = String(__cse0) + " " + String(state.st__inst0.pushes) + " " + String(top) + " " + String(__cse0);
-    $0.textContent = state.out__inst0;
+  function methods() {
+    state.st = Stack_add(state.st, 1);
+    state.st = Stack_addTwice(state.st, 2);
+    let top = state.st.items[state.st.items.length - 1];
+    state.st = Stack_pop(state.st);
+    let __cse0 = state.st.items.length;
+    state.out = String(__cse0) + " " + String(state.st.pushes) + " " + String(top) + " " + String(__cse0);
+    $0.textContent = state.out;
   }
-  function refs__inst0() {
-    state.st__inst0 = fill(state.st__inst0);
-    let n = state.st__inst0.items.length;
-    state.k__inst0 = setTo(state.k__inst0, 4);
-    let __at2 = reset(state.all__inst0[1]);
-    state.all__inst0[1] = __at2;
-    let __at3 = Stack_add(state.all__inst0[0], 3);
-    state.all__inst0[0] = __at3;
-    for (const [__forIdx0, _] of state.all__inst0.entries()) {
-      ;
-      let __at0 = Stack_add(state.all__inst0[__forIdx0], 5);
+  function refs() {
+    state.st = fill(state.st);
+    let n = state.st.items.length;
+    state.k = setTo(state.k, 4);
+    let __at2 = reset(state.all[1]);
+    state.all[1] = __at2;
+    let __at3 = Stack_add(state.all[0], 3);
+    state.all[0] = __at3;
+    for (const __forIdx0 of state.all.keys()) {
+      let __at0 = Stack_add(state.all[__forIdx0], 5);
       let __at1 = __forIdx0;
-      state.all__inst0[__at1] = __at0;
+      state.all[__at1] = __at0;
     }
-    ;
-    state.out__inst0 = String(state.st__inst0.items.length) + " " + String(n) + " " + String(state.k__inst0) + " " + String(state.all__inst0[0].items.length) + " " + String(state.all__inst0[1].items.length);
-    $0.textContent = state.out__inst0;
+    state.out = String(state.st.items.length) + " " + String(n) + " " + String(state.k) + " " + String(state.all[0].items.length) + " " + String(state.all[1].items.length);
+    $0.textContent = state.out;
   }
-  function values__inst0() {
-    let n = touch(state.st__inst0);
-    state.out__inst0 = String(state.st__inst0.items.length) + " " + String(n);
-    $0.textContent = state.out__inst0;
+  function values() {
+    let n = touch(state.st);
+    state.out = String(state.st.items.length) + " " + String(n);
+    $0.textContent = state.out;
   }
-  function receivers__inst0() {
+  function receivers() {
     let c = { n: 1 };
     let copied = Counter_bumpCopy(c);
     c = Counter_bump(c);
     c = Counter_bump(c);
     let b = { value: "a" };
     b = Box_set(b, "b");
-    state.out__inst0 = String(c.n) + " " + String(copied) + " " + b.value;
-    $0.textContent = state.out__inst0;
+    state.out = String(c.n) + " " + String(copied) + " " + b.value;
+    $0.textContent = state.out;
   }
-  function String(v) {
-    return "" + v;
-  }
-  var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
   var $4 = document.getElementById("$4");
   $1.addEventListener("click", function() {
-    methods__inst0();
+    methods();
   });
   $2.addEventListener("click", function() {
-    refs__inst0();
+    refs();
   });
   $3.addEventListener("click", function() {
-    values__inst0();
+    values();
   });
   $4.addEventListener("click", function() {
-    receivers__inst0();
+    receivers();
   });
-  function __sngl_init() {
-    $0.textContent = state.out__inst0;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f2a27e661b3a406f13386aa390492f9b
+pass sha256:365d5f8657ee243cdf435878e8e5111b
 -- run/kotlin/android --
-pass sha256:c848896261d54e1d0290471cdad7d071
+pass sha256:38326514db5189c340aaa1226c1a49d1
 -- run/none/html --
-pass sha256:4a6f7b16a7dc1fd62a9cb73a00220d7a
+pass sha256:99ceeed14cc8f3e9d92426aba9d1e831

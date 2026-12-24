@@ -81,7 +81,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/counter/1 --
-sha256:1e4078ccb4c33375e5a60927f2e5a579
+sha256:bf19f42ed519a36c1eb357fc2d72cb86
 {
   "results": [
     {
@@ -125,7 +125,7 @@ sha256:f22ff739b00194ef068fc508d8f2bbec
   ]
 }
 -- testrun/win32/c/app.sngl/counter/1 --
-sha256:ddb25c51f72c0da75b8c071bfd70fb6b
+sha256:214f33984bed132e8709b2281c21db87
 {
   "results": [
     {

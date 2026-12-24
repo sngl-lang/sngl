@@ -757,6 +757,7 @@ const wroteMark = "_wrote"
 // __input_value_wrote0`.
 var passFoldWrites = pass{
 	name:    "FoldWrites",
+	seeks:   holdsWrote,
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, _ Features, _ Options) error {
 		ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt { return foldWrites(pkg, stmts) })

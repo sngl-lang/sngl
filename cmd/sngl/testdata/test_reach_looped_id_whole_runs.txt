@@ -151,7 +151,7 @@ sha256:5fa4a88b3929e4ce35f3b3a74daa1f0b
   ]
 }
 -- testrun/html/none/app.sngl/card/1 --
-sha256:b06c910bac493727489106482df9456c
+sha256:9602154267cf7454cc23cec0343c4073
 {
   "results": [
     {

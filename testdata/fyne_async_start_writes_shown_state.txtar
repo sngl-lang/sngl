@@ -57,32 +57,14 @@ func New() *Model {
 	return m
 }
 
-// __snglTestPosts is set by a test build, which runs what is posted when it waits.
-var __snglTestPosts chan func()
-
-// __snglDo hands f to the goroutine that owns the widgets.
-func __snglDo(f func()) {
-	if __snglTestPosts != nil {
-		__snglTestPosts <- f
-		return
-	}
-	fyne.Do(f)
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
 }
 
 func (m *Model) button1_click_handler() {
-	__async_read0 := m.n
-	go func() {
-		__offw0 := __async_read0 + 1
-		__snglDo(func() {
-			m.n = __offw0
-			m.text1.SetText(fmt.Sprint(m.n))
-		})
-	}()
+	m.n = m.n + 1
+	m.text1.SetText(fmt.Sprint(m.n))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -112,4 +94,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:d1e65da6875d3983b7304a110dcb14c1
+pass sha256:9aefd55f3307285d997b6ed4b4707f03

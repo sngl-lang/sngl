@@ -55,9 +55,8 @@ func TestValidateNoFalsePositives(t *testing.T) {
 // subset of the IR shapes, so validating the union covers each pass's output.
 //
 // Not simply the zero Features, which under the polarity would be every pass:
-// that adds passAsyncOffload, and without a target granting AsyncPost or
-// AsyncSpawn to land the answer on, passAsyncCapable refuses the program
-// rather than lowering it. The set below is the one this test has always run,
+// that adds passAsyncOffload, which refuses a program that waits where no
+// target grants AsyncPost to land the answer on. The set below is the one this test has always run,
 // written the way the record now reads.
 func allLoweringCaps() sngl.Features {
 	f := sngl.Features(lower.NoLowering())

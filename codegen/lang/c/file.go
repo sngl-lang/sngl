@@ -43,8 +43,9 @@ type file struct {
 	// requests and translates say the code calls sngl:http's client and
 	// sngl:i18n's runtime, and works that it starts work (async.start),
 	// each shipped only for a program that does.
-	requests, translates, works bool
-	err                         error
+	requests, translates, works, computes bool
+	ncomputes                             int
+	err                                   error
 }
 
 // typeDef is one type definition: its name, the text that defines it, and

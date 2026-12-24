@@ -439,11 +439,11 @@ func TestKeyMoves(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.log == "+a+1")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1\")") }
+	if !((c.log == "+a+1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1", c.log) }
 	c.moveClick()
-	if !((c.log == "+a+1-a+b")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-a+b\")") }
+	if !((c.log == "+a+1-a+b")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-a+b", c.log) }
 	c.growClick()
-	if !((c.log == "+a+1-a+b-1-b+bx+2")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-a+b-1-b+bx+2\")") }
+	if !((c.log == "+a+1-a+b-1-b+bx+2")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-a+b-1-b+bx+2", c.log) }
 }
 
 func TestBranchLeaves(t *testing.T) {
@@ -451,9 +451,9 @@ func TestBranchLeaves(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.flipClick()
-	if !((c.log == "+a+1-1")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-1\")") }
+	if !((c.log == "+a+1-1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-1", c.log) }
 	c.flipClick()
-	if !((c.log == "+a+1-1+1")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-1+1\")") }
+	if !((c.log == "+a+1-1+1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-1+1", c.log) }
 }
 
 
@@ -724,11 +724,11 @@ func TestKeyMoves(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.log == "+a+1")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1\")") }
+	if !((c.log == "+a+1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1", c.log) }
 	c.moveClick()
-	if !((c.log == "+a+1-a+b")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-a+b\")") }
+	if !((c.log == "+a+1-a+b")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-a+b", c.log) }
 	c.growClick()
-	if !((c.log == "+a+1-a+b-1-b+bx+2")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-a+b-1-b+bx+2\")") }
+	if !((c.log == "+a+1-a+b-1-b+bx+2")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-a+b-1-b+bx+2", c.log) }
 }
 
 func TestBranchLeaves(t *testing.T) {
@@ -736,9 +736,9 @@ func TestBranchLeaves(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.flipClick()
-	if !((c.log == "+a+1-1")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-1\")") }
+	if !((c.log == "+a+1-1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-1", c.log) }
 	c.flipClick()
-	if !((c.log == "+a+1-1+1")) { t.Errorf("assert failed: %s", "(c.log == \"+a+1-1+1\")") }
+	if !((c.log == "+a+1-1+1")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "+a+1-1+1", c.log) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -930,8 +930,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:62a8bd59c2f87feaaeba99d77358314a
+pass sha256:b1368e5c211eaf2f2345ba87039053d6
 -- run/go/fyne --
-pass sha256:4fa487d1bc8f61571bb34baa032fb60b
+pass sha256:4cf769748177fffd336e06b0f3475350
 -- run/none/html --
 pass sha256:929089d0d1b2f62f0dfda4856c7512ed

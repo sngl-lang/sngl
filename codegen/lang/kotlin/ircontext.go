@@ -1521,6 +1521,9 @@ func (kc *KtIRContext) evalCall(n *ir.Call) string {
 	if out, ok := kc.sqlCall(n); ok {
 		return out
 	}
+	if out, ok := kc.startCall(n); ok {
+		return out
+	}
 	// Intrinsic dispatch by ID — never by method name. Backends register only
 	// the intrinsics they emit; unregistered IDs fall through.
 	if out, imports, ok := codegen.EmitIntrinsicCall(kc.Ctx.Pkg, langKt, kc.Ctx.Platform, n, kc.EvalExpr); ok {

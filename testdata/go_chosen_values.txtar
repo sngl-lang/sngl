@@ -330,7 +330,7 @@ func TestChosen(t *testing.T) {
 		}
 		__lt1 = __lt0
 	}
-	if !((__lt1 == "nobody")) { t.Errorf("assert failed: %s", "(__lt1 == \"nobody\")") }
+	if !((__lt1 == "nobody")) { t.Errorf("assert failed: wanted %q, got %q (c.who.value)", "nobody", __lt1) }
 	c.nameInInput("Ada")
 	var __lt3 string
 	if (c.nick != "") {
@@ -344,7 +344,7 @@ func TestChosen(t *testing.T) {
 		}
 		__lt3 = __lt2
 	}
-	if !((__lt3 == "Ada")) { t.Errorf("assert failed: %s", "(__lt3 == \"Ada\")") }
+	if !((__lt3 == "Ada")) { t.Errorf("assert failed: wanted %q, got %q (c.who.value)", "Ada", __lt3) }
 	c.nickInInput("ada")
 	var __lt5 string
 	if (c.nick != "") {
@@ -358,9 +358,9 @@ func TestChosen(t *testing.T) {
 		}
 		__lt5 = __lt4
 	}
-	if !((__lt5 == "ada")) { t.Errorf("assert failed: %s", "(__lt5 == \"ada\")") }
+	if !((__lt5 == "ada")) { t.Errorf("assert failed: wanted %q, got %q (c.who.value)", "ada", __lt5) }
 	c.moreClick()
-	if !((fmt.Sprint(widest(c.sizes)) == "11")) { t.Errorf("assert failed: %s", "(fmt.Sprint(widest(c.sizes)) == \"11\")") }
+	if !((fmt.Sprint(widest(c.sizes)) == "11")) { t.Errorf("assert failed: wanted %q, got %q (c.wide.value)", "11", fmt.Sprint(widest(c.sizes))) }
 }
 
 
@@ -559,7 +559,7 @@ func TestChosen(t *testing.T) {
 		}
 		__lt1 = __lt0
 	}
-	if !((__lt1 == "nobody")) { t.Errorf("assert failed: %s", "(__lt1 == \"nobody\")") }
+	if !((__lt1 == "nobody")) { t.Errorf("assert failed: wanted %q, got %q (c.who.value)", "nobody", __lt1) }
 	c.nameInInput("Ada")
 	var __lt3 string
 	if (c.nick != "") {
@@ -573,7 +573,7 @@ func TestChosen(t *testing.T) {
 		}
 		__lt3 = __lt2
 	}
-	if !((__lt3 == "Ada")) { t.Errorf("assert failed: %s", "(__lt3 == \"Ada\")") }
+	if !((__lt3 == "Ada")) { t.Errorf("assert failed: wanted %q, got %q (c.who.value)", "Ada", __lt3) }
 	c.nickInInput("ada")
 	var __lt5 string
 	if (c.nick != "") {
@@ -587,9 +587,9 @@ func TestChosen(t *testing.T) {
 		}
 		__lt5 = __lt4
 	}
-	if !((__lt5 == "ada")) { t.Errorf("assert failed: %s", "(__lt5 == \"ada\")") }
+	if !((__lt5 == "ada")) { t.Errorf("assert failed: wanted %q, got %q (c.who.value)", "ada", __lt5) }
 	c.moreClick()
-	if !((fmt.Sprint(widest(c.sizes)) == "11")) { t.Errorf("assert failed: %s", "(fmt.Sprint(widest(c.sizes)) == \"11\")") }
+	if !((fmt.Sprint(widest(c.sizes)) == "11")) { t.Errorf("assert failed: wanted %q, got %q (c.wide.value)", "11", fmt.Sprint(widest(c.sizes))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -608,6 +608,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:7f28a25f22c8ee9b9d85be35431e9a3c
+pass sha256:1699b02b093f2b9be371d4fa67d8b269
 -- run/go/fyne --
-pass sha256:4c07446d0a769be1ff8c5bd5dbebd40f
+pass sha256:6cedfb16cc400062f13c3f7a143896c2

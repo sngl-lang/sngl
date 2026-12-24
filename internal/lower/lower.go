@@ -24,6 +24,14 @@ type pass struct {
 	name    string
 	enabled func(Features) bool
 	apply   func(*ir.Package, Features, Options) error
+	// seeks is what the pass has nothing to do without: it is skipped where
+	// the package holds none of it (census). Zero for a pass that always
+	// runs.
+	seeks construct
+	// keeps says the pass, having run, adds no construct but those in adds,
+	// so that a census taken before it still stands.
+	keeps bool
+	adds  construct
 }
 
 // passes is the fixed execution order. Earlier passes may not depend on
@@ -86,9 +94,9 @@ var passes = []pass{
 	passViewForElse,
 	passBoundaryFailed,
 	passUnit,
-	// Before passAsyncOffload, which synthesizes calls to the two ids this
-	// reads, and before anything rewrites a body out from under a position.
-	passAsyncCapable,
+	// Before anything reads what a literal calls.
+	passStartedValues,
+	passClosedComputes,
 	passAsyncReactive,
 	passOwnedState,
 	passComputed,
@@ -180,6 +188,8 @@ var passes = []pass{
 	// and all. Before the three always-on passes below, which reach a lambda
 	// body and so still see inside the two closures it leaves.
 	passAsyncOffload,
+	// After AsyncOffload, which splits what is started at its first wait.
+	passAsyncStart,
 	// After AsyncOffload, which starts the work whose writes it posts.
 	passOffLoopWrites,
 	passIndexedIter,
@@ -299,6 +309,9 @@ type Options struct {
 	// wrote it: passImplicitState leaves the read standing for the inliner,
 	// which knows which copy's cell each copy's handle means. Set by Lower.
 	handleCells map[*ir.Var]map[string]*ir.Var
+
+	// types is the type set one pass left for the next. Set by Lower.
+	types *heldTypes
 }
 
 // renamer numbers renamed declarations per name: `hits__inst0` and
@@ -355,6 +368,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	opts.blockReads = blockReads{}
 	opts.blocks = map[*ir.Component]bool{}
 	opts.handleCells = map[*ir.Var]map[string]*ir.Var{}
+	opts.types = &heldTypes{}
 	if opts.StopAfter != "" {
 		known := false
 		for _, p := range passes {
@@ -429,8 +443,15 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	pkg.Consts = slices.DeleteFunc(pkg.Consts, ir.IsHostValue)
 	pkg.Vars = slices.DeleteFunc(pkg.Vars, ir.IsHostValue)
 
+	var held census
 	for _, p := range passes {
 		if !p.enabled(feats) {
+			continue
+		}
+		if p.seeks != 0 && !held.has(pkg, p.seeks) {
+			if p.name == opts.StopAfter {
+				break
+			}
 			continue
 		}
 		// Between passes no declaration the program lists is unread: a pass
@@ -444,6 +465,10 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 			}
 			return fmt.Errorf("lower: pass %s: %w", p.name, err)
 		}
+		if err := held.after(pkg, p); err != nil {
+			return err
+		}
+		opts.types.passed()
 		if opts.StopAfter != "" && p.name == opts.StopAfter {
 			break
 		}

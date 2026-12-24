@@ -419,7 +419,7 @@ func TestFresh(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.moreClick()
 	c.fClick()
-	if !((c.out == "3 4 3 2 2 3 2")) { t.Errorf("assert failed: %s", "(c.out == \"3 4 3 2 2 3 2\")") }
+	if !((c.out == "3 4 3 2 2 3 2")) { t.Errorf("assert failed: wanted %q, got %q (c.o.value)", "3 4 3 2 2 3 2", c.out) }
 }
 
 func TestShared(t *testing.T) {
@@ -428,7 +428,7 @@ func TestShared(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.moreClick()
 	c.sClick()
-	if !((c.out == "2 2 2 1")) { t.Errorf("assert failed: %s", "(c.out == \"2 2 2 1\")") }
+	if !((c.out == "2 2 2 1")) { t.Errorf("assert failed: wanted %q, got %q (c.o.value)", "2 2 2 1", c.out) }
 }
 
 
@@ -569,8 +569,10 @@ fun bound(xs: List<Int>): List<Int> {
     val out = xs
     return out
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -623,7 +625,7 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("more")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("f")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.out == \"3 4 3 2 2 3 2\")", c.out == "3 4 3 2 2 3 2")
+        if (!(c.out == "3 4 3 2 2 3 2")) org.junit.Assert.fail("assert failed: wanted \"" + "3 4 3 2 2 3 2".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.out.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.o.value)")
     }
 
     @Test fun testShared() {
@@ -633,7 +635,7 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("more")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("s")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.out == \"2 2 2 1\")", c.out == "2 2 2 1")
+        if (!(c.out == "2 2 2 1")) org.junit.Assert.fail("assert failed: wanted \"" + "2 2 2 1".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.out.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.o.value)")
     }
 
 }
@@ -771,8 +773,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:478ee9827bae62e0d001dc80f6d087ca
+pass sha256:478742a72b22037d56300f0638bdf8ca
 -- run/kotlin/android --
-pass sha256:ca744ad48c050824b0598d56e9e07b7f
+pass sha256:ded613d935b9f7fa1ff7099348c26591
 -- run/none/html --
 pass sha256:9b759927e774b0c44aaf8eb575a1c26c

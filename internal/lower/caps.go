@@ -114,13 +114,7 @@ type Features struct {
 	// A platform claiming it must register an emitter for that id; codegen's
 	// tests check the two against each other.
 	AsyncPost bool
-	// AsyncSpawn says the language can run a closure without waiting for it,
-	// and answers lower.AsyncStartIntrinsic with the call that does -- Go's
-	// `go func(){}()`. It sits on the language axis where AsyncPost sits on
-	// the platform's, because starting work is a property of the host language
-	// and getting back to the drawing thread is a property of the surface.
-	AsyncSpawn bool
-	// WorkOnLoop says what async.start runs is on the drawing thread itself,
+	// WorkOnLoop says the work a wait is moved to runs on the drawing thread itself,
 	// on a stack of its own, so it touches the program's state where it stands.
 	WorkOnLoop bool
 	// CCalls says the build's handlers reach C: Go's through cgo, C's
@@ -373,7 +367,6 @@ func (f Features) String() string {
 		{"CopyInstances", f.CopyInstances},
 		{"InlineSlots", f.InlineSlots},
 		{"AsyncPost", f.AsyncPost},
-		{"AsyncSpawn", f.AsyncSpawn},
 		{"WorkOnLoop", f.WorkOnLoop},
 		{"CCalls", f.CCalls},
 		{"Effects", f.Effects},

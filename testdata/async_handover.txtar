@@ -1,22 +1,12 @@
-A program hands a closure over, and each half of the build answers its own.
+A program starts a closure that waits for nothing, and each target calls it.
 
-`start` and `do` are what `passAsyncOffload` has always written for a
-blocking call on a language that cannot suspend. Declaring them in `sngl:async`
-is what lets a program -- and, the reason for it, a *platform package* -- name
-the same two operations.
+`async.start` calls what it is handed and does not wait for it, so a closure
+with no wait in it is a plain call: no goroutine, and no post back to a thread
+it never left. It was once a `go func(){}()` whose write each platform had to
+be asked, by name, to take back.
 
-The two ids are answered on different axes and this pins both at once: `start`
-comes from the language, so both targets here emit Go's `go func(){}()`, while
-`do` comes from the platform and the two differ -- fyne queues onto its
-driver, gtk4 onto a GLib idle tick. One source, one language, two platforms is
-the smallest program that shows the split.
-
-Nothing here is a blocking call, so passAsyncOffload rewrites none of it: what
-each target emits is what the program asked for rather than what the compiler
-decided it needed.
-
-deny out/go/gtk4/main.go `fyne\.Do` -- do is the platform's answer, not the language's, so the two targets must not share one
-deny out/go/fyne/model.go `gtk4rt\.Post` -- likewise from the other side
+deny out/go/fyne/model.go `go func|fyne\.Do` -- nothing waits, so nothing leaves the drawing thread
+deny out/go/gtk4/main.go `n = \(n \+ 1\)\n\t+\}\)` -- likewise: the write is in the call, not in a closure posted from it
 
 targets fyne gtk4
 
@@ -29,9 +19,7 @@ ui.app(title="handover") {
 
     ui.button(text="go", @click {
         async.start(func() {
-            async.do(func() {
-                n = n + 1
-            })
+            n = n + 1
         })
     })
 }
@@ -64,29 +52,13 @@ func New() *Model {
 	return m
 }
 
-// __snglTestPosts is set by a test build, which runs what is posted when it waits.
-var __snglTestPosts chan func()
-
-// __snglDo hands f to the goroutine that owns the widgets.
-func __snglDo(f func()) {
-	if __snglTestPosts != nil {
-		__snglTestPosts <- f
-		return
-	}
-	fyne.Do(f)
-}
-
 func (m *Model) app1_visible_handler(__visible bool) {
 	m.visible = __visible
 	m.app1.SetVisible(m.visible)
 }
 
 func (m *Model) button1_click_handler() {
-	go func() {
-		__snglDo(func() {
-			m.n = m.n + 1
-		})
-	}()
+	m.n = m.n + 1
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -710,11 +682,7 @@ func app1_visible_handler(__visible bool) {
 }
 
 func button1_clicked_handler() {
-	go func() {
-		snglPost(func() {
-			m.n = m.n + 1
-		})
-	}()
+	m.n = m.n + 1
 }
 
 func snglInit() {
@@ -761,6 +729,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:8d3dca9fabccf9f8eeec858d7349769d
+pass sha256:6c45178567a754f691905c1ba36d82b3
 -- run/go/gtk4 --
-pass sha256:d52dc8abfdd4cec2750a65a4dde1d816
+pass sha256:458fad0ee390e9a2a0ea6c4b94051b4b

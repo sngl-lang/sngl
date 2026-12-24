@@ -427,7 +427,7 @@ const char *peek_dpi(HWND any, int dpi, const char *text) {
 	return out;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:3e153936c50e4a164b2c1c09d2efb2fa
+sha256:61d16a539c5edde54a7ccd3b179eb613
 {
   "results": [
     {
@@ -472,7 +472,7 @@ sha256:3e153936c50e4a164b2c1c09d2efb2fa
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:789d5e5ea6c3798906a3d0cd064d141e
+sha256:050a8bd2616503d2e70cdb6a6e289cda
 {
   "results": [
     {

@@ -203,7 +203,7 @@ func TestLabel(t *testing.T) {
 	__snglTestComponent := newTestComponent()
 	_ = __snglTestComponent
 	__snglTestComponent = mountTestComponent(__snglTestComponent, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (labelOf(true, 3) == \"on 3\")") }
 }
 
 
@@ -316,7 +316,7 @@ func TestLabel(t *testing.T) {
 	__snglTestComponent := newTestComponent()
 	_ = __snglTestComponent
 	__snglTestComponent = mountTestComponent(__snglTestComponent, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (labelOf(true, 3) == \"on 3\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -335,6 +335,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:792f4df134fd3505fc4c826a7401d0ac
+pass sha256:7434c0a54aa727fab33d2e9a80d2ca8a
 -- run/go/fyne --
-pass sha256:aa9792271ce6ce9e6b916ae81677f4e4
+pass sha256:fc9248062acf2107b26b466995250872

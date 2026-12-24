@@ -49,6 +49,14 @@ func findComponentPkg(root *ir.Package, comp *ir.Component) *ir.Package {
 	return walk(root)
 }
 
+// abandoned reports whether what ctx folds is part of a recursion already
+// known not to reach its base case, which its outermost call throws away. The
+// first path to maxInlineDepth says so; folding the other 2^depth-1 copies of
+// the body first was three fifths of compiling a program with one tree view.
+func (ctx *evalCtx) abandoned() bool {
+	return ctx.unrolling && ctx.inlineCapped != nil && *ctx.inlineCapped
+}
+
 // inlineComponentCall attempts to replace a user-component NodeInst with a
 // cloned-and-folded copy of the component's body, with the call's prop
 // values bound into the body's parameter symbols. Returns nil when the call
@@ -289,6 +297,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	var sawCapped bool
 	if outermost && ctx.inlineCapped != nil {
 		sawCapped, *ctx.inlineCapped = *ctx.inlineCapped, false
+		childCtx.unrolling = true
 	}
 
 	folded := foldStmts(cloned, childCtx)

@@ -198,7 +198,7 @@ sha256:f4b05ad1d97304a85a669821dbcce453
   ]
 }
 -- testrun/html/none/app.sngl/groups/1 --
-sha256:53c44aabdb7bccdc51fb89b6ecc334b9
+sha256:626c274edd904070d820f6a62dbb68d8
 {
   "results": [
     {

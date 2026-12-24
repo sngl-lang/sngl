@@ -79,30 +79,37 @@ type _IconsState struct {
 }
 
 type snglState struct {
-	items                 []string
-	seen                  int
-	visible               bool
-	_attached             []cgo.Widget
-	_holding              bool
-	_started              bool
-	__memoEpoch           int
-	__memo_shown__inst0   []string
-	__memoAt_shown__inst0 int
-	app1                  cgo.Widget
-	vbox1                 cgo.Widget
-	text1                 cgo.Widget
-	text2                 cgo.Widget
-	button1               cgo.Widget
+	items                   []string
+	seen                    int
+	visible                 bool
+	_attached               []cgo.Widget
+	_holding                bool
+	_started                bool
+	__memoEpoch             int
+	__memo_counted__inst0   []string
+	__memoAt_counted__inst0 int
+	__memo_shown__inst0     []string
+	__memoAt_shown__inst0   int
+	app1                    cgo.Widget
+	vbox1                   cgo.Widget
+	text1                   cgo.Widget
+	text2                   cgo.Widget
+	button1                 cgo.Widget
 }
 
 var m = &snglState{}
 
 func counted() []string {
+	if m.__memoAt_counted__inst0 == m.__memoEpoch {
+		return m.__memo_counted__inst0
+	}
 	__list0 := []string{}
 	for _, s := range m.items {
 		__list0 = append(__list0, s+"#")
 	}
-	return __list0
+	m.__memo_counted__inst0 = __list0
+	m.__memoAt_counted__inst0 = m.__memoEpoch
+	return m.__memo_counted__inst0
 }
 
 func shownFunc() []string {
@@ -689,12 +696,7 @@ func app1_visible_handler(__visible bool) {
 }
 
 func button1_clicked_handler() {
-	go func() {
-		__offw0 := len(counted())
-		snglPost(func() {
-			m.seen = __offw0
-		})
-	}()
+	m.seen = len(counted())
 }
 
 func snglInit() {
@@ -706,6 +708,8 @@ func snglInit() {
 	m._holding = false
 	m._started = false
 	m.__memoEpoch = 0
+	m.__memo_counted__inst0 = []string{}
+	m.__memoAt_counted__inst0 = -1
 	m.__memo_shown__inst0 = []string{}
 	m.__memoAt_shown__inst0 = -1
 }
@@ -758,4 +762,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:860c87f30cfd964ae68381c0712df6f6
+pass sha256:3d53ea2b3f5ddcbe54e2a45d1eef239d

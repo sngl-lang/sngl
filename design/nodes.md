@@ -1568,9 +1568,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   enters an operator's operands, a member read and an index
   (`cmd/sngl/testdata/window_menu_under_if_runs.txt`).
 
-  **The hand-over it also held is `async.do`**, which a platform package may
-  name: `#[intrinsic("async.do")] func do(f func())` dispatches through
-  `LookupPlatformIntrinsic` exactly as a blocking call's posted tail does, and
+  **The hand-over it also held is the compiler's** (`lower.AsyncDoIntrinsic`),
+  which no package may name: `go.select` waits, so its arms are handed to the
+  drawing thread as any code between waits is. The post dispatches through
+  `LookupPlatformIntrinsic`, and
   on fyne emits `__snglDo`, the model's helper calling `fyne.Do` -- or, in a
   test build, queueing the closure for `t.wait` to run on the test's own
   goroutine (`agentPosts`): fyne's test driver runs `fyne.Do` on the goroutine
@@ -1580,14 +1581,9 @@ declaration itself. Two things about the name that are easy to get wrong:
   last test's Model posted and the last test never waited for is dropped as the
   next test starts (`__snglDropPosts`): run, it drew the old Model's widgets
   inside the next test's waits, seconds on fyne's test driver for a page whose
-  every answer redraws a list (`cmd/sngl/testdata/test_drops_last_tests_posts_runs.txt`). So a callback that must reach the drawing
-  thread asks for that in one word instead of a package re-spelling it. The id
-  is also the second thing `nativeCallbackFuncs` treats as scheduling, for the
-  reason the `schedules` flag exists: a post runs its closure from the loop the
-  platform owns, so a blocking call written inside one is on the drawing thread
-  unless this pass takes the closure as an entry point. There is no *one*
-  declaration to put the flag on -- the pass synthesizes calls to the id
-  itself, and a platform package may declare its own -- so the pass names it.
+  every answer redraws a list (`cmd/sngl/testdata/test_drops_last_tests_posts_runs.txt`). A scheduler a program declares itself may call
+  back from a goroutine of its own, as `time.AfterFunc` does, so its callback is
+  posted too (`postCallbacks`); a library's calls back on the loop.
   fyne, gtk4 and bubbletea answer the id; inside a literal bubbletea runs off
   its loop, the Go emitter spells the post itself (`GoIRContext.evalPost`),
   since the Model the post writes is the one the literal was made from.

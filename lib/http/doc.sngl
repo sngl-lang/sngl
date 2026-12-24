@@ -23,8 +23,7 @@
 //
 // A call waits, as any async function does: Go makes it off the thread the
 // target draws on, JavaScript awaits a `fetch` and Kotlin suspends on a
-// coroutine. bubbletea answers no `async.do` yet, so a request there is refused
-// at the call that waits.
+// coroutine.
 //
 // Not yet: a header or cookie parameter beyond the `headers` map, a body
 // beyond a string, streaming, a timeout setting and credentials.

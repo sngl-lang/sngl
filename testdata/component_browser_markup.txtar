@@ -142,7 +142,7 @@ body { font-family: system-ui, sans-serif; }
 </button>
 <input id="$6" placeholder="" type="text" data-sngl-id="input"/>
 <label style="gap:4px;display:inline-flex;align-items:center" data-sngl-id="check">
-  <input id="__n0" data-sngl-id="__n0" type="checkbox"/>
+  <input data-sngl-id="input1" type="checkbox"/>
   <span>ok</span>
 </label>
 <span class="sngl-image sngl-image-contain" style="display:inline-block" aria-label="pic" role="img" data-sngl-id="image">
@@ -160,10 +160,10 @@ body { font-family: system-ui, sans-serif; }
 </fieldset>
 <textarea id="$12" placeholder="" rows="3" data-sngl-id="area"></textarea>
 <div style="display:flex;flex-direction:column" data-sngl-id="tabs">
-  <div id="__n10" data-sngl-id="__n10" style="gap:4px;display:flex;border-bottom:1px solid #ccc" role="tablist">
+  <div data-sngl-id="div2" style="gap:4px;display:flex;border-bottom:1px solid #ccc" role="tablist">
     <span data-sngl-slot="2" style="display:contents"></span>
   </div>
-  <sngl-swipe id="__n11" data-sngl-id="__n11">
+  <sngl-swipe data-sngl-id="element1">
     <span data-sngl-slot="3" style="display:contents"></span>
   </sngl-swipe>
 </div>
@@ -177,25 +177,24 @@ body { font-family: system-ui, sans-serif; }
     </thead>
     <tbody>
       <tr style="background-color:#00000000">
-        <td style="padding:8px;border-bottom:1px solid #eee">
+        <td class="style1">
           <span>1</span>
         </td>
-        <td style="padding:8px;border-bottom:1px solid #eee">
+        <td class="style1">
           <span>2</span>
         </td>
       </tr>
       <tr style="background-color:#00000000">
-        <td style="padding:8px;border-bottom:1px solid #eee">
+        <td class="style1">
           <span>3</span>
         </td>
-        <td style="padding:8px;border-bottom:1px solid #eee">
+        <td class="style1">
           <span>4</span>
         </td>
       </tr>
     </tbody>
   </table>
-  <sngl-reach-end>
-  </sngl-reach-end>
+  <sngl-reach-end></sngl-reach-end>
 </div>
 <ul id="$15" style="padding-left:16px;list-style-type:none" data-sngl-id="tree">
   <li style="padding-left:0px">root</li>
@@ -218,8 +217,9 @@ body { font-family: system-ui, sans-serif; }
 .sngl-image-scaleDown img { object-fit: scale-down; }
 .sngl-scroll-vertical { overflow-x: hidden; overflow-y: auto; }
 .sngl-scroll-horizontal { overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; }
-.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > [data-sngl-slot] > *, .sngl-scroll-horizontal > [data-sngl-inst] > * { flex: none; }
+.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > :where([data-sngl-slot], [data-sngl-inst]) > * { flex: none; }
 .sngl-scroll-both { overflow: auto; }
+.style1 { padding:8px; border-bottom:1px solid #eee; }
 </style>
 
 <script>
@@ -240,24 +240,28 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { name: "Bob", fruit: "b", pick: "y", note: "hi", sel: 0, open: true, checked__inst0: true, selected__inst0: "" };
+  var choiceRecords = [{ label: "a", value: "a" }, { label: "b", value: "b" }, { label: "c", value: "c" }];
+  var choiceRecords2 = [{ label: "x", value: "x" }, { label: "y", value: "y" }];
+  var tabRecords = [{ label: "One", disabled: false, __id: 0 }, { label: "Two", disabled: false, __id: 1 }];
+  var values = [{ id: "2", elem: { title: "A", flex: 1, __id: 2 } }, { id: "3", elem: { title: "B", flex: 1, __id: 3 } }];
+  if (typeof window !== "undefined") {
+    Object.assign(window, { choiceRecords, choiceRecords2, tabRecords, values });
+  }
+  var state = {
+    name: "Bob",
+    fruit: "b",
+    pick: "y",
+    note: "hi",
+    sel: 0,
+    open: true,
+    checked: true,
+    selected: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.inputInput = (p) => {
     Object.assign($6, p);
     $6.dispatchEvent(Object.assign(new Event("input"), p));
-  };
-  state.inputChange = (p) => {
-    Object.assign($6, p);
-    $6.dispatchEvent(Object.assign(new Event("change"), p));
-  };
-  state.inputKeydown = (p) => {
-    Object.assign($6, p);
-    $6.dispatchEvent(Object.assign(new Event("keydown"), p));
-  };
-  state.inputBlur = (p) => {
-    Object.assign($6, p);
-    $6.dispatchEvent(Object.assign(new Event("blur"), p));
   };
   state.selectChange = (p) => {
     Object.assign($10, p);
@@ -267,292 +271,264 @@ window.__sngl_boot = () => {
     Object.assign($12, p);
     $12.dispatchEvent(Object.assign(new Event("input"), p));
   };
-  state.areaChange = (p) => {
-    Object.assign($12, p);
-    $12.dispatchEvent(Object.assign(new Event("change"), p));
-  };
   state.treeSelected = (p) => {
     Object.assign($15, p);
     $15.dispatchEvent(Object.assign(new Event("selected"), p));
   };
   state.checkChange = (p) => {
-    Object.assign(__n0, p);
-    __n0.dispatchEvent(Object.assign(new Event("change"), p));
+    Object.assign(input1, p);
+    input1.dispatchEvent(Object.assign(new Event("change"), p));
   };
   state.tabsSwipe = (p) => {
-    Object.assign(__n11, p);
-    __n11.dispatchEvent(Object.assign(new Event("swipe"), p));
+    Object.assign(element1, p);
+    element1.dispatchEvent(Object.assign(new Event("swipe"), p));
   };
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
   function has(t, markup, parts) {
     for (const p of parts) {
-      ;
       if (markup.indexOf(p) < 0) {
-        ;
         if (!(markup === p)) t.error("assert failed: wanted " + JSON.stringify(markup) + " (markup), got " + JSON.stringify(p) + " (p)");
       }
-      ;
     }
-    ;
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
-      ;
       if (o.label === label) {
-        ;
         return i;
       }
-      ;
     }
-    ;
     return -1;
   }
   function swipedTo(disabled, from, by) {
     let k = from + by;
     while (k >= 0 && k < disabled.length && disabled[k]) {
-      ;
       k += by;
     }
-    ;
     return k >= 0 && k < disabled.length ? k : from;
   }
   function plus(a, b) {
     return a === "" ? b : b === "" ? a : a + " + " + b;
   }
-  function widgets_pickLabel__inst0(state2, l) {
-    let at = choiceLabeled([{ label: "a", value: "a" }, { label: "b", value: "b" }, { label: "c", value: "c" }], l);
-    if (at >= 0 && [{ label: "a", value: "a" }, { label: "b", value: "b" }, { label: "c", value: "c" }][at].value !== state2.fruit) {
-      ;
-      state2.fruit = [{ label: "a", value: "a" }, { label: "b", value: "b" }, { label: "c", value: "c" }][at].value;
-      for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-        ;
-        __inst1_live[__inst1_live_ui].__set___p1(state2.fruit);
+  function widgets_pickLabel(state2, l) {
+    let at = choiceLabeled(choiceRecords, l);
+    if (at >= 0 && choiceRecords[at].value !== state2.fruit) {
+      state2.fruit = choiceRecords[at].value;
+      for (const __inst0_live_uv of __inst0_live) {
+        __inst0_live_uv.__set_fruit(state2.fruit);
       }
-      ;
     }
-    ;
   }
-  function widgets_pickValue__inst0(state2, v) {
+  function widgets_pickValue(state2, v) {
     if (v !== state2.pick) {
-      ;
       state2.pick = v;
-      for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
-        ;
-        __inst3_live[__inst3_live_ui].__set___p1(state2.pick);
+      for (const __inst1_live_uv of __inst1_live) {
+        __inst1_live_uv.__set_pick(state2.pick);
       }
-      ;
     }
-    ;
   }
   function __snglTeardown() {
-    for (const [__inst7_live_dk, __inst7_live_dv] of __inst7_live.entries()) {
-      ;
-      __inst7_live_dv.__destroy();
-    }
-    ;
-    __inst7_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst5_live_dk, __inst5_live_dv] of __inst5_live.entries()) {
-      ;
-      __inst5_live_dv.__destroy();
-    }
-    ;
-    __inst5_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst3_live_di, _] of __inst3_live.entries()) {
-      ;
+    for (const __inst3_live_di of __inst3_live.keys()) {
       let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
       __inst3_live[__inst3_live_dj].__destroy();
     }
-    ;
     __inst3_live = [];
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
+    for (const __inst2_live_di of __inst2_live.keys()) {
+      let __inst2_live_dj = __inst2_live.length - 1 - __inst2_live_di;
+      __inst2_live[__inst2_live_dj].__destroy();
+    }
+    __inst2_live = [];
+    for (const __inst1_live_di of __inst1_live.keys()) {
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
+    }
+    __inst0_live = [];
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { has, choiceLabeled, swipedTo, plus, widgets_pickLabel__inst0, widgets_pickValue__inst0, __snglTeardown });
+    Object.assign(window, { has, choiceLabeled, swipedTo, plus, widgets_pickLabel, widgets_pickValue, __snglTeardown });
   }
-  function __cf___child0(props) {
+  function __cf_widgetsElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    function __set___p0(__v) {
-      __prop___p0 = __v;
-      __n1.value = __prop___p0.label;
-      __n1.selected = __prop___p0.value === __prop___p1;
-      __n1.textContent = __prop___p0.label;
+    let opt = props.opt;
+    let fruit = props.fruit;
+    let __prop_opt = opt;
+    let __prop_fruit = fruit;
+    function __set_opt(__v) {
+      __prop_opt = __v;
+      option1.value = __prop_opt.label;
+      option1.selected = __prop_opt.value === __prop_fruit;
+      option1.textContent = __prop_opt.label;
     }
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    function __set_fruit(__v) {
+      if (__prop_fruit === __v) {
         return;
       }
-      __prop___p1 = __v;
-      __n1.selected = __prop___p0.value === __prop___p1;
+      __prop_fruit = __v;
+      option1.selected = __prop_opt.value === __prop_fruit;
     }
-    let __n1 = document.createElement("option");
-    __n1.value = __prop___p0.label;
-    __n1.selected = __prop___p0.value === __prop___p1;
-    __n1.textContent = __prop___p0.label;
-    __root.appendChild(__n1);
+    let option1 = document.createElement("option");
+    option1.value = __prop_opt.label;
+    option1.selected = __prop_opt.value === __prop_fruit;
+    option1.textContent = __prop_opt.label;
+    __root.appendChild(option1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1
+      __set_opt,
+      __set_fruit
     };
   }
-  function __cf___child1(props) {
+  function __cf_widgetsElement2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __on0 = props.__on0 ?? ((__e0) => {
+    let opt = props.opt;
+    let pick = props.pick;
+    let elementChange = props.elementChange ?? ((__e0) => {
     });
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    let __prop___on0 = __on0;
-    function __set___p0(__v) {
-      __prop___p0 = __v;
-      __n2.value = __prop___p0.label;
-      __n2.checked = __prop___p0.value === __prop___p1;
-      __n3.textContent = __prop___p0.label;
+    let __prop_opt = opt;
+    let __prop_pick = pick;
+    let __prop_elementChange = elementChange;
+    function __set_opt(__v) {
+      __prop_opt = __v;
+      input2.value = __prop_opt.label;
+      input2.checked = __prop_opt.value === __prop_pick;
+      span1.textContent = __prop_opt.label;
     }
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    function __set_pick(__v) {
+      if (__prop_pick === __v) {
         return;
       }
-      __prop___p1 = __v;
-      __n2.checked = __prop___p0.value === __prop___p1;
+      __prop_pick = __v;
+      input2.checked = __prop_opt.value === __prop_pick;
     }
-    function __set___on0(__v) {
-      __prop___on0 = __v;
+    function __set_elementChange(__v) {
+      __prop_elementChange = __v;
     }
-    let __n14 = document.createElement("label");
-    __n14.setAttribute("style", "gap:4px;display:inline-flex;align-items:center");
-    let __n2 = document.createElement("input");
-    __n2.value = __prop___p0.label;
-    __n2.checked = __prop___p0.value === __prop___p1;
-    __n2.disabled = false;
-    __n2.setAttribute("type", "radio");
-    __n2.addEventListener("change", (__on0_0) => {
-      __prop___on0(__on0_0);
+    let label1 = document.createElement("label");
+    label1.setAttribute("style", "gap:4px;display:inline-flex;align-items:center");
+    let input2 = document.createElement("input");
+    input2.value = __prop_opt.label;
+    input2.checked = __prop_opt.value === __prop_pick;
+    input2.disabled = false;
+    input2.setAttribute("type", "radio");
+    input2.addEventListener("change", (elementChange_e) => {
+      __prop_elementChange(elementChange_e);
     });
-    __n14.appendChild(__n2);
-    let __n3 = document.createElement("span");
-    __n3.textContent = __prop___p0.label;
-    __n14.appendChild(__n3);
-    __root.appendChild(__n14);
+    label1.appendChild(input2);
+    let span1 = document.createElement("span");
+    span1.textContent = __prop_opt.label;
+    label1.appendChild(span1);
+    __root.appendChild(label1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1,
-      __set___on0
+      __set_opt,
+      __set_pick,
+      __set_elementChange
     };
   }
-  function __cf___child2(props) {
+  function __cf_widgetsElement3(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __p2 = props.__p2;
-    let __on0 = props.__on0 ?? (() => {
+    let t = props.t;
+    let k = props.k;
+    let sel = props.sel;
+    let elementClick = props.elementClick ?? (() => {
     });
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    let __prop___p2 = __p2;
-    let __prop___on0 = __on0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && (a.elem.label === b.elem.label && a.elem.disabled === b.elem.disabled && a.elem.__id === b.elem.__id))(__prop___p0, __v)) {
+    let __prop_t = t;
+    let __prop_k = k;
+    let __prop_sel = sel;
+    let __prop_elementClick = elementClick;
+    function __set_t(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.label === b.label && a.disabled === b.disabled && a.__id === b.__id)(__prop_t, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n4.textContent = __prop___p0.elem.label;
-      __n4.disabled = __prop___p0.elem.disabled;
+      __prop_t = __v;
+      button1.textContent = __prop_t.label;
+      button1.disabled = __prop_t.disabled;
     }
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    function __set_k(__v) {
+      if (__prop_k === __v) {
         return;
       }
-      __prop___p1 = __v;
-      __n4.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
-      _snglSetStyles(__n4.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop___p1 === __prop___p2 ? "2px solid currentColor" : "2px solid transparent" }]);
-      __n4.style.setProperty("font-weight", (__prop___p1 === __prop___p2 ? "bold" : "normal") === "normal" ? "normal" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bold" ? "bold" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "lighter" ? "lighter" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bolder" ? "bolder" : "");
+      __prop_k = __v;
+      button1.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
+      _snglSetStyles(button1.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop_k === __prop_sel ? "2px solid currentColor" : "2px solid transparent" }]);
+      button1.style.setProperty("font-weight", (__prop_k === __prop_sel ? "bold" : "normal") === "normal" ? "normal" : (__prop_k === __prop_sel ? "bold" : "normal") === "bold" ? "bold" : (__prop_k === __prop_sel ? "bold" : "normal") === "lighter" ? "lighter" : (__prop_k === __prop_sel ? "bold" : "normal") === "bolder" ? "bolder" : "");
     }
-    function __set___p2(__v) {
-      if (__prop___p2 === __v) {
+    function __set_sel(__v) {
+      if (__prop_sel === __v) {
         return;
       }
-      __prop___p2 = __v;
-      __n4.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
-      _snglSetStyles(__n4.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop___p1 === __prop___p2 ? "2px solid currentColor" : "2px solid transparent" }]);
-      __n4.style.setProperty("font-weight", (__prop___p1 === __prop___p2 ? "bold" : "normal") === "normal" ? "normal" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bold" ? "bold" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "lighter" ? "lighter" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bolder" ? "bolder" : "");
+      __prop_sel = __v;
+      button1.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
+      _snglSetStyles(button1.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop_k === __prop_sel ? "2px solid currentColor" : "2px solid transparent" }]);
+      button1.style.setProperty("font-weight", (__prop_k === __prop_sel ? "bold" : "normal") === "normal" ? "normal" : (__prop_k === __prop_sel ? "bold" : "normal") === "bold" ? "bold" : (__prop_k === __prop_sel ? "bold" : "normal") === "lighter" ? "lighter" : (__prop_k === __prop_sel ? "bold" : "normal") === "bolder" ? "bolder" : "");
     }
-    function __set___on0(__v) {
-      __prop___on0 = __v;
+    function __set_elementClick(__v) {
+      __prop_elementClick = __v;
     }
-    let __n4 = document.createElement("button");
-    __n4.textContent = __prop___p0.elem.label;
-    __n4.disabled = __prop___p0.elem.disabled;
-    __n4.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
-    _snglSetStyles(__n4.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop___p1 === __prop___p2 ? "2px solid currentColor" : "2px solid transparent" }]);
-    __n4.style.setProperty("font-weight", (__prop___p1 === __prop___p2 ? "bold" : "normal") === "normal" ? "normal" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bold" ? "bold" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "lighter" ? "lighter" : (__prop___p1 === __prop___p2 ? "bold" : "normal") === "bolder" ? "bolder" : "");
-    __n4.setAttribute("role", "tab");
-    __n4.addEventListener("click", () => {
-      __prop___on0();
+    let button1 = document.createElement("button");
+    button1.textContent = __prop_t.label;
+    button1.disabled = __prop_t.disabled;
+    button1.setAttribute("style", "padding-top:8px;padding-right:16px;padding-bottom:8px;padding-left:16px;background-color:#00000000;cursor:pointer");
+    _snglSetStyles(button1.style, [{ property: "border", value: "none" }, { property: "border-radius", value: "0px" }, { property: "border-bottom", value: __prop_k === __prop_sel ? "2px solid currentColor" : "2px solid transparent" }]);
+    button1.style.setProperty("font-weight", (__prop_k === __prop_sel ? "bold" : "normal") === "normal" ? "normal" : (__prop_k === __prop_sel ? "bold" : "normal") === "bold" ? "bold" : (__prop_k === __prop_sel ? "bold" : "normal") === "lighter" ? "lighter" : (__prop_k === __prop_sel ? "bold" : "normal") === "bolder" ? "bolder" : "");
+    button1.setAttribute("role", "tab");
+    button1.addEventListener("click", () => {
+      __prop_elementClick();
     });
-    __root.appendChild(__n4);
+    __root.appendChild(button1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1,
-      __set___p2,
-      __set___on0
+      __set_t,
+      __set_k,
+      __set_sel,
+      __set_elementClick
     };
   }
-  function __cf___child3(props) {
+  function __cf_widgetsElement4(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __p2 = props.__p2;
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    let __prop___p2 = __p2;
+    let k = props.k;
+    let sel = props.sel;
+    let t = props.t;
+    let __prop_k = k;
+    let __prop_sel = sel;
+    let __prop_t = t;
     let __slot4 = [];
     let __rendering4 = false;
     let __renderAgain4 = false;
-    function __set___p0(__v) {
-      if (__prop___p0 === __v) {
+    function __set_k(__v) {
+      if (__prop_k === __v) {
         return;
       }
-      __prop___p0 = __v;
-      __n5.hidden = __prop___p0 !== __prop___p1;
+      __prop_k = __v;
+      div1.hidden = __prop_k !== __prop_sel;
     }
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    function __set_sel(__v) {
+      if (__prop_sel === __v) {
         return;
       }
-      __prop___p1 = __v;
-      __n5.hidden = __prop___p0 !== __prop___p1;
+      __prop_sel = __v;
+      div1.hidden = __prop_k !== __prop_sel;
     }
-    function __set___p2(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && (a.elem.label === b.elem.label && a.elem.disabled === b.elem.disabled && a.elem.__id === b.elem.__id))(__prop___p2, __v)) {
+    function __set_t(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.label === b.label && a.disabled === b.disabled && a.__id === b.__id)(__prop_t, __v)) {
         return;
       }
-      __prop___p2 = __v;
+      __prop_t = __v;
       __renderSlot4(__slotAnchor_4);
     }
     function __renderSlot4(parent) {
@@ -564,381 +540,116 @@ window.__sngl_boot = () => {
         try {
           while (__renderAgain4) {
             __renderAgain4 = false;
-            let __place8_prev = __slot4;
-            let __place8_i = 0;
+            let __placed = __slot4;
             __slot4 = [];
-            if (__prop___p2.elem.__id === 0) {
-              let __n12 = document.createElement("span");
-              __n12.textContent = "panel";
-              let __place8_i_ref0 = null;
-              if (__place8_i < __place8_prev.length) {
-                __place8_i_ref0 = __place8_prev[__place8_i];
-              }
-              if (__place8_i_ref0 === __n12) {
-                __place8_i = __place8_i + 1;
-              } else {
-                parent.insertBefore(__n12, __place8_i_ref0);
-              }
-              __slot4.push(__n12);
-            } else {
-              if (__prop___p2.elem.__id === 1) {
-                let __n13 = document.createElement("span");
-                __n13.textContent = "other";
-                let __place8_i_ref1 = null;
-                if (__place8_i < __place8_prev.length) {
-                  __place8_i_ref1 = __place8_prev[__place8_i];
-                }
-                if (__place8_i_ref1 === __n13) {
-                  __place8_i = __place8_i + 1;
-                } else {
-                  parent.insertBefore(__n13, __place8_i_ref1);
-                }
-                __slot4.push(__n13);
-              }
+            if (__prop_t.__id === 0) {
+              let text1 = document.createElement("span");
+              text1.textContent = "panel";
+              __slot4.push(text1);
+            } else if (__prop_t.__id === 1) {
+              let text2 = document.createElement("span");
+              text2.textContent = "other";
+              __slot4.push(text2);
             }
-            for (const __place8_prev_e of __place8_prev) {
-              if (__slot4.indexOf(__place8_prev_e) < 0) {
-                parent.removeChild(__place8_prev_e);
-              }
-            }
+            __place(parent, __placed, __slot4);
           }
         } finally {
           __rendering4 = false;
         }
       }
     }
-    let __n5 = document.createElement("div");
-    __n5.hidden = __prop___p0 !== __prop___p1;
-    __n5.setAttribute("role", "tabpanel");
+    let div1 = document.createElement("div");
+    div1.hidden = __prop_k !== __prop_sel;
+    div1.setAttribute("role", "tabpanel");
     const __slotAnchor_4 = document.createElement("span");
     __slotAnchor_4.style.display = "contents";
-    __n5.appendChild(__slotAnchor_4);
+    div1.appendChild(__slotAnchor_4);
     __renderSlot4(__slotAnchor_4);
-    __root.appendChild(__n5);
+    __root.appendChild(div1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1,
-      __set___p2
+      __set_k,
+      __set_sel,
+      __set_t
     };
   }
-  var __slot0 = [];
+  var __inst0_live = [];
   var __inst1_live = [];
-  var __rendering0 = false;
-  var __renderAgain0 = false;
-  var __slot1 = [];
+  var __inst2_live = [];
   var __inst3_live = [];
-  var __rendering1 = false;
-  var __renderAgain1 = false;
-  var __slot2 = [];
-  var __inst5_live = /* @__PURE__ */ new Map([]);
-  var __rendering2 = false;
-  var __renderAgain2 = false;
-  var __slot3 = [];
-  var __inst7_live = /* @__PURE__ */ new Map([]);
-  var __rendering3 = false;
-  var __renderAgain3 = false;
-  function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
-          for (const opt of [{ label: "a", value: "a" }, { label: "b", value: "b" }, { label: "c", value: "c" }]) {
-            let __n6 = null;
-            if (__inst1_live.length > __inst1_i) {
-              __n6 = __inst1_live[__inst1_i];
-              __n6.__set___p0(opt);
-              __n6.__set___p1(state.fruit);
-            } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
-              }
-              let __n6__made = __cf___child0({ __p0: opt, __p1: state.fruit });
-              __n6 = __n6__made;
-            }
-            __inst1_next.push(__n6);
-            __inst1_i = __inst1_i + 1;
-            let __n6__el = __n6.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n6__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n6__el, __place0_i_ref0);
-            }
-            __slot0.push(__n6__el);
-          }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
-            }
-          }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
       }
     }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
+  function __renderSlot0(parent) {
+    let __inst0_next = [];
+    for (const opt of choiceRecords) {
+      let node1 = __cf_widgetsElement({ opt, fruit: state.fruit });
+      __inst0_next.push(node1);
+      let node1__el = node1.__root;
+      parent.appendChild(node1__el);
+    }
+    __inst0_live = __inst0_next;
   }
   function __renderSlot1(parent) {
-    if (__rendering1) {
-      __renderAgain1 = true;
-    } else {
-      __rendering1 = true;
-      __renderAgain1 = true;
-      try {
-        while (__renderAgain1) {
-          __renderAgain1 = false;
-          let __place2_prev = __slot1;
-          let __place2_i = 0;
-          __slot1 = [];
-          let __inst3_next = [];
-          let __inst3_i = 0;
-          for (const opt of [{ label: "x", value: "x" }, { label: "y", value: "y" }]) {
-            let __n7 = null;
-            if (__inst3_live.length > __inst3_i) {
-              __n7 = __inst3_live[__inst3_i];
-              __n7.__set___on0((e) => {
-                let at = choiceLabeled([{ label: "x", value: "x" }, { label: "y", value: "y" }], e.currentTarget.value);
-                if (at >= 0) {
-                  ;
-                  widgets_pickValue__inst0(state, [{ label: "x", value: "x" }, { label: "y", value: "y" }][at].value);
-                }
-                ;
-              });
-              __n7.__set___p0(opt);
-              __n7.__set___p1(state.pick);
-            } else {
-              if (__inst3_live.length > __inst3_i) {
-                __inst3_live[__inst3_i].__destroy();
-              }
-              let __n7__made = __cf___child1({ __p0: opt, __p1: state.pick, __on0: (e) => {
-                let at = choiceLabeled([{ label: "x", value: "x" }, { label: "y", value: "y" }], e.currentTarget.value);
-                if (at >= 0) {
-                  ;
-                  widgets_pickValue__inst0(state, [{ label: "x", value: "x" }, { label: "y", value: "y" }][at].value);
-                }
-                ;
-              } });
-              __n7 = __n7__made;
-            }
-            __inst3_next.push(__n7);
-            __inst3_i = __inst3_i + 1;
-            let __n7__el = __n7.__root;
-            let __place2_i_ref0 = null;
-            if (__place2_i < __place2_prev.length) {
-              __place2_i_ref0 = __place2_prev[__place2_i];
-            }
-            if (__place2_i_ref0 === __n7__el) {
-              __place2_i = __place2_i + 1;
-            } else {
-              parent.insertBefore(__n7__el, __place2_i_ref0);
-            }
-            __slot1.push(__n7__el);
-          }
-          for (const [__inst3_i_d, _] of __inst3_live.entries()) {
-            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
-            if (__inst3_i_j >= __inst3_i) {
-              __inst3_live[__inst3_i_j].__destroy();
-            }
-          }
-          __inst3_live = __inst3_next;
-          for (const __place2_prev_e of __place2_prev) {
-            if (__slot1.indexOf(__place2_prev_e) < 0) {
-              parent.removeChild(__place2_prev_e);
-            }
-          }
+    let __inst1_next = [];
+    for (const opt of choiceRecords2) {
+      let node2 = __cf_widgetsElement2({ opt, pick: state.pick, elementChange: (e) => {
+        let at = choiceLabeled(choiceRecords2, e.currentTarget.value);
+        if (at >= 0) {
+          widgets_pickValue(state, choiceRecords2[at].value);
         }
-      } finally {
-        __rendering1 = false;
-      }
+      } });
+      __inst1_next.push(node2);
+      let node2__el = node2.__root;
+      parent.appendChild(node2__el);
     }
+    __inst1_live = __inst1_next;
   }
   function __renderSlot2(parent) {
-    if (__rendering2) {
-      __renderAgain2 = true;
-    } else {
-      __rendering2 = true;
-      __renderAgain2 = true;
-      try {
-        while (__renderAgain2) {
-          __renderAgain2 = false;
-          let __place4_prev = __slot2;
-          let __place4_i = 0;
-          __slot2 = [];
-          let __inst5_next = /* @__PURE__ */ new Map([]);
-          let __inst5_seen = /* @__PURE__ */ new Map([]);
-          for (const [k, t] of [{ id: "0", elem: { label: "One", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Two", disabled: false, __id: 1 } }].entries()) {
-            let __n8 = null;
-            let __key6 = String(t.id);
-            let __key6_n = __inst5_seen.has(__key6) ? __inst5_seen.get(__key6) : 0;
-            __inst5_seen.set(__key6, __key6_n + 1);
-            if (__key6_n > 0) {
-              __key6 = __key6 + "#" + String(__key6_n);
-            }
-            if (__inst5_live.has(__key6)) {
-              __n8 = __inst5_live.has(__key6) ? __inst5_live.get(__key6) : null;
-              __n8.__set___on0(() => {
-                state.sel = k;
-                for (const [__inst5_live_uk, __inst5_live_uv] of __inst5_live.entries()) {
-                  ;
-                  __inst5_live_uv.__set___p2(state.sel);
-                }
-                ;
-                for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
-                  ;
-                  __inst7_live_uv.__set___p1(state.sel);
-                }
-                ;
-              });
-              __n8.__set___p0(t);
-              __n8.__set___p1(k);
-              __n8.__set___p2(state.sel);
-            } else {
-              if (__inst5_live.has(__key6)) {
-                (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
-              }
-              let __n8__made = __cf___child2({ __p0: t, __p1: k, __p2: state.sel, __on0: () => {
-                state.sel = k;
-                for (const [__inst5_live_uk, __inst5_live_uv] of __inst5_live.entries()) {
-                  ;
-                  __inst5_live_uv.__set___p2(state.sel);
-                }
-                ;
-                for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
-                  ;
-                  __inst7_live_uv.__set___p1(state.sel);
-                }
-                ;
-              } });
-              __n8 = __n8__made;
-            }
-            __inst5_next.set(__key6, __n8);
-            let __n8__el = __n8.__root;
-            let __place4_i_ref0 = null;
-            if (__place4_i < __place4_prev.length) {
-              __place4_i_ref0 = __place4_prev[__place4_i];
-            }
-            if (__place4_i_ref0 === __n8__el) {
-              __place4_i = __place4_i + 1;
-            } else {
-              parent.insertBefore(__n8__el, __place4_i_ref0);
-            }
-            __slot2.push(__n8__el);
-          }
-          for (const [__inst5_live_k, __inst5_live_v] of __inst5_live.entries()) {
-            if (!__inst5_next.has(__inst5_live_k)) {
-              __inst5_live_v.__destroy();
-            }
-          }
-          __inst5_live = __inst5_next;
-          for (const __place4_prev_e of __place4_prev) {
-            if (__slot2.indexOf(__place4_prev_e) < 0) {
-              parent.removeChild(__place4_prev_e);
-            }
-          }
+    let __inst2_next = [];
+    for (const [k, t] of tabRecords.entries()) {
+      let node3 = __cf_widgetsElement3({ t, k, sel: state.sel, elementClick: () => {
+        state.sel = k;
+        for (const __inst2_live_uv of __inst2_live) {
+          __inst2_live_uv.__set_sel(state.sel);
         }
-      } finally {
-        __rendering2 = false;
-      }
+        for (const __inst3_live_uv of __inst3_live) {
+          __inst3_live_uv.__set_sel(state.sel);
+        }
+      } });
+      __inst2_next.push(node3);
+      let node3__el = node3.__root;
+      parent.appendChild(node3__el);
     }
+    __inst2_live = __inst2_next;
   }
   function __renderSlot3(parent) {
-    if (__rendering3) {
-      __renderAgain3 = true;
-    } else {
-      __rendering3 = true;
-      __renderAgain3 = true;
-      try {
-        while (__renderAgain3) {
-          __renderAgain3 = false;
-          let __place6_prev = __slot3;
-          let __place6_i = 0;
-          __slot3 = [];
-          let __inst7_next = /* @__PURE__ */ new Map([]);
-          let __inst7_seen = /* @__PURE__ */ new Map([]);
-          for (const [k, t] of [{ id: "0", elem: { label: "One", disabled: false, __id: 0 } }, { id: "1", elem: { label: "Two", disabled: false, __id: 1 } }].entries()) {
-            let __n9 = null;
-            let __key8 = String(t.id);
-            let __key8_n = __inst7_seen.has(__key8) ? __inst7_seen.get(__key8) : 0;
-            __inst7_seen.set(__key8, __key8_n + 1);
-            if (__key8_n > 0) {
-              __key8 = __key8 + "#" + String(__key8_n);
-            }
-            if (__inst7_live.has(__key8)) {
-              __n9 = __inst7_live.has(__key8) ? __inst7_live.get(__key8) : null;
-              __n9.__set___p0(k);
-              __n9.__set___p1(state.sel);
-              __n9.__set___p2(t);
-            } else {
-              if (__inst7_live.has(__key8)) {
-                (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
-              }
-              let __n9__made = __cf___child3({ __p0: k, __p1: state.sel, __p2: t });
-              __n9 = __n9__made;
-            }
-            __inst7_next.set(__key8, __n9);
-            let __n9__el = __n9.__root;
-            let __place6_i_ref0 = null;
-            if (__place6_i < __place6_prev.length) {
-              __place6_i_ref0 = __place6_prev[__place6_i];
-            }
-            if (__place6_i_ref0 === __n9__el) {
-              __place6_i = __place6_i + 1;
-            } else {
-              parent.insertBefore(__n9__el, __place6_i_ref0);
-            }
-            __slot3.push(__n9__el);
-          }
-          for (const [__inst7_live_k, __inst7_live_v] of __inst7_live.entries()) {
-            if (!__inst7_next.has(__inst7_live_k)) {
-              __inst7_live_v.__destroy();
-            }
-          }
-          __inst7_live = __inst7_next;
-          for (const __place6_prev_e of __place6_prev) {
-            if (__slot3.indexOf(__place6_prev_e) < 0) {
-              parent.removeChild(__place6_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering3 = false;
-      }
+    let __inst3_next = [];
+    for (const [k, t] of tabRecords.entries()) {
+      let node4 = __cf_widgetsElement4({ k, sel: state.sel, t });
+      __inst3_next.push(node4);
+      let node4__el = node4.__root;
+      parent.appendChild(node4__el);
     }
-  }
-  function String(v) {
-    return "" + v;
-  }
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
+    __inst3_live = __inst3_next;
   }
   if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
     connectedCallback() {
@@ -1025,13 +736,13 @@ window.__sngl_boot = () => {
     for (const d of ds) st.removeProperty(d.property);
     for (const d of ds) if (d.value !== "") st.setProperty(d.property, d.value);
   }
+  var $6 = document.getElementById("$6");
   var $10 = document.getElementById("$10");
   var $12 = document.getElementById("$12");
   var $15 = document.getElementById("$15");
   var $16 = document.getElementById("$16");
-  var $6 = document.getElementById("$6");
-  var __n11 = document.getElementById("__n11");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var element1 = document.querySelector('[data-sngl-id="element1"]');
+  var input1 = document.querySelector('[data-sngl-id="input1"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   var __slotAnchor_1 = document.querySelector('[data-sngl-slot="1"]');
@@ -1043,63 +754,35 @@ window.__sngl_boot = () => {
   $6.addEventListener("input", function(e) {
     state.name = e.currentTarget.value;
     $6.value = state.name;
-    _snglMarkEdited(e.currentTarget);
   });
-  $6.addEventListener("change", function(e) {
-    if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-      ;
-      state.name = e.currentTarget.value;
-      $6.value = state.name;
-    }
-    ;
-  });
-  $6.addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      ;
-      _snglCommitEdit(e.currentTarget);
-    }
-    ;
-  });
-  $6.addEventListener("blur", function(e) {
-    _snglCommitEdit(e.currentTarget);
-  });
-  __n0.addEventListener("change", function(e) {
-    state.checked__inst0 = e.currentTarget.checked;
-    __n0.checked = state.checked__inst0;
+  input1.addEventListener("change", function(e) {
+    state.checked = e.currentTarget.checked;
+    input1.checked = state.checked;
   });
   $10.addEventListener("change", function(e) {
-    widgets_pickLabel__inst0(state, e.currentTarget.value);
+    widgets_pickLabel(state, e.currentTarget.value);
   });
   $12.addEventListener("input", function(e) {
     state.note = e.currentTarget.value;
   });
-  $12.addEventListener("change", function(e) {
-    state.note = e.currentTarget.value;
-  });
-  __n11.addEventListener("swipe", function(e) {
+  element1.addEventListener("swipe", function(e) {
     let k = swipedTo([false, false], state.sel, e.detail);
     if (k !== state.sel) {
-      ;
       state.sel = k;
-      for (const [__inst5_live_uk, __inst5_live_uv] of __inst5_live.entries()) {
-        ;
-        __inst5_live_uv.__set___p2(state.sel);
+      for (const __inst2_live_uv of __inst2_live) {
+        __inst2_live_uv.__set_sel(state.sel);
       }
-      ;
-      for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
-        ;
-        __inst7_live_uv.__set___p1(state.sel);
+      for (const __inst3_live_uv of __inst3_live) {
+        __inst3_live_uv.__set_sel(state.sel);
       }
-      ;
     }
-    ;
   });
   $15.addEventListener("selected", function(e) {
-    state.selected__inst0 = e;
+    state.selected = e;
   });
   function __sngl_init() {
     $6.value = state.name;
-    __n0.checked = state.checked__inst0;
+    input1.checked = state.checked;
     $16.hidden = state.open === false;
     $16.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
@@ -1110,9 +793,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:5df80d7a4d9d36188131c6959fe27204
+pass sha256:4ebaadfa07b629cceecc0db0febe898f
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
-sha256:2b4dce578174f4de0d08a36571eded81
+sha256:2a59422905b8ded825017d7f2410d820
 {
   "results": [
     {

@@ -36,7 +36,7 @@ typedef struct sngl_chunk {
 
 enum { sngl_chunk_size = 64 * 1024 };
 
-static sngl_chunk *sngl_arena;
+static _Thread_local sngl_chunk *sngl_arena;
 
 void *sngl_alloc(size_t n) {
 	size_t align = sizeof(max_align_t);
@@ -69,11 +69,11 @@ typedef struct sngl_kept_block {
 	int64_t holders;
 	int64_t len;
 } sngl_kept_block;
-static sngl_kept_block *sngl_kept;
-static size_t sngl_kept_cap, sngl_kept_live, sngl_kept_used;
-static void **sngl_dropped;
-static size_t sngl_dropped_len, sngl_dropped_cap;
-static int sngl_depth;
+static _Thread_local sngl_kept_block *sngl_kept;
+static _Thread_local size_t sngl_kept_cap, sngl_kept_live, sngl_kept_used;
+static _Thread_local void **sngl_dropped;
+static _Thread_local size_t sngl_dropped_len, sngl_dropped_cap;
+static _Thread_local int sngl_depth;
 
 /* A slot whose block was taken out, which a probe goes past. */
 #define SNGL_TOMB ((uintptr_t)1)
@@ -319,7 +319,7 @@ static void sngl_push(sngl_blocks *l, sngl_counted *c) {
 /* The counted blocks no holder has taken, which the turn's end gives back
  * if none has by then; those a holder let go of and another still holds,
  * which may be held only by a cycle; and those the try found are. */
-static sngl_blocks sngl_pending, sngl_tried, sngl_garbage;
+static _Thread_local sngl_blocks sngl_pending, sngl_tried, sngl_garbage;
 
 /* sngl_undrop takes p, dropped this turn, back: kept, and not freed as the
  * turn ends. */
@@ -334,12 +334,12 @@ static void sngl_undrop(void *p) {
 }
 
 /* How deep the value being kept, given back or visited is (sngl_deeper). */
-static int sngl_depth_in_value;
+static _Thread_local int sngl_depth_in_value;
 
 /* The blocks given back whose contents are yet to be let go of, and
  * whether a loop letting go of them is running. */
-static sngl_blocks sngl_releasing;
-static bool sngl_letting_go;
+static _Thread_local sngl_blocks sngl_releasing;
+static _Thread_local bool sngl_letting_go;
 
 /* sngl_let_go lets go of what each block given back holds, and drops it.
  * Letting go of one may give back another, which joins the list rather
@@ -433,7 +433,7 @@ static void sngl_visit_in(sngl_counted *c, sngl_visit fn) {
 /* The blocks a walk has reached and is yet to visit: the gray and the
  * scanning walks share one, and the black walk, which a scan starts, has
  * its own. */
-static sngl_blocks sngl_work, sngl_black_work;
+static _Thread_local sngl_blocks sngl_work, sngl_black_work;
 
 static sngl_counted *sngl_pop(sngl_blocks *l) {
 	return l->len == 0 ? NULL : l->at[--l->len];
@@ -612,6 +612,54 @@ void sngl_turn_end(void) {
 	}
 }
 
+void sngl_thread_leave(sngl_thread_left *left) {
+	while (sngl_pending.len > 0) {
+		sngl_counted *c = sngl_pending.at[--sngl_pending.len];
+		if (c->h.count <= 0 && !c->h.gone) {
+			sngl_give_back(c);
+		}
+	}
+	sngl_collect_cycles();
+	left->arena = sngl_arena;
+	left->dropped = sngl_dropped;
+	left->ndropped = sngl_dropped_len;
+	left->kept = sngl_kept;
+	left->nkept = sngl_kept_cap;
+	sngl_blocks *lists[] = {&sngl_pending, &sngl_tried, &sngl_garbage, &sngl_releasing, &sngl_work, &sngl_black_work};
+	for (size_t i = 0; i < sizeof lists / sizeof *lists; i++) {
+		free(lists[i]->at);
+	}
+}
+
+void sngl_thread_join(sngl_thread_left *left) {
+	/* Behind the chunk being written, which the turn's end keeps. */
+	sngl_chunk *c = left->arena;
+	if (sngl_arena == NULL) {
+		sngl_arena = c;
+	} else if (c != NULL) {
+		sngl_chunk *last = c;
+		while (last->next != NULL) {
+			last = last->next;
+		}
+		last->next = sngl_arena->next;
+		sngl_arena->next = c;
+	}
+	/* Kept by no holder here, so the turn's to give back. */
+	sngl_kept_block *kept = left->kept;
+	for (size_t i = 0; i < left->nkept; i++) {
+		if (kept[i].p != 0 && kept[i].p != SNGL_TOMB) {
+			sngl_track(kept[i].p);
+			sngl_drop((void *)kept[i].p);
+		}
+	}
+	free(kept);
+	for (size_t i = 0; i < left->ndropped; i++) {
+		sngl_track((uintptr_t)left->dropped[i]);
+		sngl_drop(left->dropped[i]);
+	}
+	free(left->dropped);
+}
+
 void *sngl_heap_copy(const void *p, size_t n) {
 	void *q = malloc(n == 0 ? 1 : n);
 	if (q == NULL) {
@@ -774,8 +822,8 @@ _Noreturn void sngl_panic(const char *msg) {
 	abort();
 }
 
-sngl_catch *sngl_catching;
-struct sngl_raised sngl_raised;
+_Thread_local sngl_catch *sngl_catching;
+_Thread_local struct sngl_raised sngl_raised;
 
 _Noreturn void sngl_raise(sngl_string message, sngl_string kind) {
 	sngl_catch *c = sngl_catching;

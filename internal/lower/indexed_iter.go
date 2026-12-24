@@ -34,6 +34,8 @@ import (
 // the passed case, where nothing is known about the bounds.
 var passIndexedIter = pass{
 	name:    "IndexedIter",
+	seeks:   holdsIndexed,
+	keeps:   true,
 	enabled: func(Features) bool { return true },
 	apply:   lowerIndexedIter,
 }

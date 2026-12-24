@@ -414,7 +414,7 @@ bubbletea program calling libm takes 0.2 s called directly and 0.1 s
 through purego. `wrapper` stays the default for that.
 
 **A platform's entry calls the runtime through functions of the program's
-own.** The entry, the test agent, `async.do`'s post, a test's wait and the
+own.** The entry, the test agent, the post, a test's wait and the
 carried files call `sngl_rt.go`'s `snglWin32Run`, `snglPost` and the rest
 (`goshim.go` in each platform), which hand the call to the wrapper package
 or, called directly, make it themselves, a closure crossing as a context
@@ -467,7 +467,7 @@ Go's `assets.go` embeds each file and hands it over before the program builds
 (`sngl_win32_carry_file`, which copies it). The runtime looks a URL up in
 both.
 
-**`async.do` posts through the runtime's `sngl_post`**, as C's does: a
+**What follows a wait posts through the runtime's `sngl_post`**, as C's does: a
 platform intrinsic (`codegen/platform/win32/async.go`) calls the wrapper
 `SnglPost` with the closure.
 

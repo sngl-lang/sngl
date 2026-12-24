@@ -855,15 +855,7 @@ data class Style(
     var listStyleType: SnglListStyle? = null
 )
 
-data class Color(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
 enum class Tone(private val sngl: String) {
     CALM("calm"),
@@ -1131,6 +1123,26 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
 fun nonNegative(v: Double): Double = if (v < 0.0) 0.0 else v
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
+    }
+}
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -1333,6 +1345,6 @@ pass sha256:a0c99b524f3aa2715e2d29c0c8e24c10
 -- run/go/fyne --
 pass sha256:b00e64b8550cf460d2470cbf5df84dbb
 -- run/kotlin/android --
-pass sha256:1652a067650a47c9a95f2ce8dc8d9563
+pass sha256:9e52e982b37cba649511bf5f829562ea
 -- run/none/html --
 pass sha256:0dc188714942e2d89723bfa08dfc54ba

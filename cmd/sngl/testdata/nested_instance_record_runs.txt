@@ -74,7 +74,7 @@ func testAChipOfARow(t test.Test, c shelf) {
     t.assert(c.item[0][1] == null)
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:ba0a1198dcb60fcc2011bcc2e5ce3425
+sha256:bbcbb4c23b5dc4ce5c69f26639c9a57b
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:ba0a1198dcb60fcc2011bcc2e5ce3425
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:0adf5428496e5373482928e2c866a5f3
+sha256:3df89ec6fe601886a96db513c2036cc5
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:0adf5428496e5373482928e2c866a5f3
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:60db12424b9193dfa47b6a7bca976a1e
+sha256:f1ffe81b884f5f5d4bb24b9ca19db06f
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:60db12424b9193dfa47b6a7bca976a1e
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:d6b37a47d948c412fe84a58fc95e61ba
+sha256:3b07713a060662f3b0b1145bffc5df3e
 {
   "results": [
     {
@@ -114,7 +114,7 @@ sha256:d6b37a47d948c412fe84a58fc95e61ba
   ]
 }
 -- testrun/html/none/app.sngl/shelf/1 --
-sha256:b25f641f35b65bb0e7de3f05eba1caca
+sha256:dd34e8451a7990946a0789a7e93ea48c
 {
   "results": [
     {

@@ -78,7 +78,7 @@ func ExprWaits(e Expr, waits func(*Call) bool) bool {
 }
 
 func callsAsync(x *Call) bool {
-	return !x.Detached && (x.Func.Raw != nil && x.Func.Raw.IsAsync || CallsAsyncValue(x))
+	return x.Func.Raw != nil && x.Func.Raw.IsAsync || CallsAsyncValue(x)
 }
 
 // BlockHasFuncvarAsyncCall returns true if any statement in stmts contains a
@@ -94,7 +94,7 @@ func BlockHasFuncvarAsyncCall(stmts []Stmt, pts *PointsToInfo) bool {
 			return true
 		}
 		// Funcvar call: Func is nil, Callee carries the funcvar expression.
-		if x.Detached || x.Func.Raw != nil {
+		if x.Func.Raw != nil {
 			return false
 		}
 		k, ok := CalleeSlotKey(x.Callee)

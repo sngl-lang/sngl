@@ -102,7 +102,6 @@ component server(
     viewMatches,
     matchValues,
     optionMatches,
-    asyncSpawn,
     cCalls,
     asyncReactive,
     implicitRecv,

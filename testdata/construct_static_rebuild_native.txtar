@@ -379,10 +379,10 @@ func TestRebuildsInPlace(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((("s:" + fmt.Sprint(c.sReadN())) == "s:11")) { t.Errorf("assert failed: %s", "((\"s:\" + fmt.Sprint(c.sReadN())) == \"s:11\")") }
-	if !((("s:" + fmt.Sprint(c.boxedReadN())) == "s:12")) { t.Errorf("assert failed: %s", "((\"s:\" + fmt.Sprint(c.boxedReadN())) == \"s:12\")") }
+	if !((("s:" + fmt.Sprint(c.sReadN())) == "s:11")) { t.Errorf("assert failed: wanted %q, got %q (c.s.o.value)", "s:11", ("s:" + fmt.Sprint(c.sReadN()))) }
+	if !((("s:" + fmt.Sprint(c.boxedReadN())) == "s:12")) { t.Errorf("assert failed: wanted %q, got %q (c.boxed.o.value)", "s:12", ("s:" + fmt.Sprint(c.boxedReadN()))) }
 	c.inc__reach0Click()
-	if !((("s:" + fmt.Sprint(c.in__reach0ReadN())) == "s:2")) { t.Errorf("assert failed: %s", "((\"s:\" + fmt.Sprint(c.in__reach0ReadN())) == \"s:2\")") }
+	if !((("s:" + fmt.Sprint(c.in__reach0ReadN())) == "s:2")) { t.Errorf("assert failed: wanted %q, got %q (c.deep.in.o.value)", "s:2", ("s:" + fmt.Sprint(c.in__reach0ReadN()))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -2416,6 +2416,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:b6f8e83e832e68c50117631802b825db
+pass sha256:77f1c51b47f79d252ba6abc2415effbc
 -- run/go/gtk4 --
 pass sha256:e2b58b11b2288ba04b888c3cc890b23e

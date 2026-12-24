@@ -90,81 +90,12 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
 	"os"
 )
 
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
-
 type Test struct {
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
 }
 
 type ErrorEvent struct {
@@ -187,15 +118,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	caught              string
-	after               string
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__focusID           int
+	caught         string
+	after          string
+	__effect0_live bool
+	__focusID      int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -214,22 +140,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.after = ""
 	}
 	if !preset["__effect0_live"] {
-		m.__effect0_live = []bool{}
-	}
-	if !preset["__effect0_desired"] {
-		m.__effect0_desired = []bool{}
-	}
-	if !preset["__effects0_settling"] {
-		m.__effects0_settling = false
-	}
-	if !preset["__effects0_pending"] {
-		m.__effects0_pending = false
-	}
-	if !preset["__effects0_torn"] {
-		m.__effects0_torn = false
-	}
-	if !preset["__effects0_steps"] {
-		m.__effects0_steps = 0
+		m.__effect0_live = false
 	}
 	if !preset["__focusID"] {
 		m.__focusID = 0
@@ -244,263 +155,11 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Risky(n int) int {
+func risky(n int) int {
 	if n > 1 {
 		panic(ErrorEvent{Message: "too big", Kind: "range"})
 	}
-	return (n * 10)
-}
-
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
+	return n * 10
 }
 
 func (m *Model) __effect0_mount() {
@@ -514,60 +173,21 @@ func (m *Model) __effect0_mount() {
 			if !__ok {
 				panic(__r)
 			}
-			_ = e
-			m.caught = ((m.caught + e.Message) + ";")
+			m.caught = m.caught + e.Message + ";"
 		}()
-		Risky(3)
+		risky(3)
 	}()
 }
 
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []bool{}
-	m.__effect0_desired = append(m.__effect0_desired, true)
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_mount()
-		} else {
-			if m.__effect0_live[__effect0_i] != __effect0_k {
-				m.__effect0_mount()
-			}
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
-}
-
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
-				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_mount()
 }
 
 func (m *Model) __focusNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
 	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 0
-		}
+		m.__focusID = 0
 	}
 }
 
@@ -575,40 +195,8 @@ func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
 	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 0
-		}
+		m.__focusID = 0
 	}
-}
-
-func (m Model) Caught() string {
-	return m.caught
-}
-
-func (m Model) SetCaught(v string) Model {
-	m.caught = v
-	return m
-}
-
-type setCaughtMsg struct{ value string }
-
-func SetCaughtCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setCaughtMsg{value: v} }
-}
-
-func (m Model) After() string {
-	return m.after
-}
-
-func (m Model) SetAfter(v string) Model {
-	m.after = v
-	return m
-}
-
-type setAfterMsg struct{ value string }
-
-func SetAfterCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setAfterMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -620,10 +208,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCaughtMsg:
-		m = m.SetCaught(msg.value)
-	case setAfterMsg:
-		m = m.SetAfter(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -652,11 +236,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !__ok {
 						panic(__r)
 					}
-					_ = e
-					m.caught = ((m.caught + e.Message) + ";")
+					m.caught = m.caught + e.Message + ";"
 				}()
-				Risky(5)
-				m.after = (m.after + "s")
+				risky(5)
+				m.after = m.after + "s"
 			}()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			f := func() {
@@ -672,12 +255,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if !__ok {
 						panic(__r)
 					}
-					_ = e
-					m.caught = (((m.caught + "lam:") + e.Message) + ";")
+					m.caught = m.caught + "lam:" + e.Message + ";"
 				}()
 				f()
 			}()
-			m.after = (m.after + "l")
+			m.after = m.after + "l"
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -721,28 +303,28 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	part0Focused := (m.__focusID == 0)
+	part0Focused := m.__focusID == 0
 	part0Prefix := " "
 	if part0Focused {
 		part0Prefix = ">"
 	}
-	part0Text := part0Prefix + " " + fmt.Sprint("Stmt")
-	part0 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0Focused), tui.Avail(m.width), part0Text).Render(part0Text)
+	part0Text := part0Prefix + " " + "Stmt"
+	part0 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0Focused), tui.Avail(m.width), part0Text).Render(part0Text)
 	part0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0)
 	parts = append(parts, part0)
 	var part1 string
-	part1Focused := (m.__focusID == 1)
+	part1Focused := m.__focusID == 1
 	part1Prefix := " "
 	if part1Focused {
 		part1Prefix = ">"
 	}
-	part1Text := part1Prefix + " " + fmt.Sprint("Lambda")
-	part1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part1Focused), tui.Avail(m.width), part1Text).Render(part1Text)
+	part1Text := part1Prefix + " " + "Lambda"
+	part1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part1Focused), tui.Avail(m.width), part1Text).Render(part1Text)
 	part1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part1)
 	parts = append(parts, part1)
 	var part2 string
-	part2Text := fmt.Sprint(((m.caught + "|") + m.after))
-	part2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part2Text).Render(part2Text)
+	part2Text := m.caught + "|" + m.after
+	part2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part2Text).Render(part2Text)
 	parts = append(parts, part2)
 	content := lipgloss.JoinVertical(lipgloss.Left, parts...)
 	content = m.__clicks.Scan(content, 0, 0)
@@ -803,6 +385,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -817,7 +400,122 @@ func Handler() http.Handler {
 
 func handleIndex(__w http.ResponseWriter, _ *http.Request) {
 	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	__w.Write([]byte("<!-- Code generated by sngl (html) from boundary_catches_called_raise.sngl; DO NOT EDIT. -->\n\n<!DOCTYPE html>\n<html><head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <style>\n* { margin: 0; padding: 0; box-sizing: border-box; }\nbody { font-family: system-ui, sans-serif; }\n  </style>\n</head><body>\n\n<button id=\"$0\" data-sngl-id=\"stmt\">\n  <span>Stmt</span>\n</button>\n<button id=\"$1\" data-sngl-id=\"lam\">\n  <span>Lambda</span>\n</button>\n<span id=\"__n0\" data-sngl-id=\"__n0\">\n</span>\n\n<script>\nwindow.__snglErrors = [];\naddEventListener(\"error\", (e) => window.__snglErrors.push(String(e.message)));\naddEventListener(\"unhandledrejection\", (e) => window.__snglErrors.push(String(e.reason?.message ?? e.reason)));\nwindow.__sngl_markup = Array.from(document.body.childNodes)\n  .filter((n) => n.nodeName !== \"SCRIPT\").map((n) => n.cloneNode(true));\nwindow.__sngl_reset = (pre) => {\n  for (const n of Array.from(document.body.childNodes)) {\n    if (n.nodeName !== \"SCRIPT\") n.remove();\n  }\n  const first = document.body.firstChild;\n  for (const n of window.__sngl_markup) document.body.insertBefore(n.cloneNode(true), first);\n  window.__snglPre = pre ?? null;\n  window.__sngl_boot();\n};\nwindow.__sngl_boot = () => {\n(() => {\n  // sngl-entry.js\n  var state = { caught: \"\", after: \"\" };\n  var __snglPre = window.__snglPre ?? {};\n  Object.assign(state, __snglPre);\n  state.stmtClick = () => $0.click();\n  state.lamClick = () => $1.click();\n  if (typeof window !== \"undefined\") {\n    window.__sngl_state = state;\n  }\n  function risky(n) {\n    if (n > 1) {\n      ;\n      throw Object.assign(new Error(\"too big\"), { kind: \"range\" });\n    }\n    ;\n    return n * 10;\n  }\n  function __effect0_mount() {\n    try {\n      ;\n      risky(3);\n    } catch (__e) {\n      ;\n      if (__e?.kind === void 0) throw __e;\n      ;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      state.caught = state.caught + e.message + \";\";\n      __n0.textContent = state.caught + \"|\" + state.after;\n    }\n    ;\n  }\n  if (typeof window !== \"undefined\") {\n    Object.assign(window, { risky, __effect0_mount });\n  }\n  var __effect0_live = [];\n  var __effect0_desired = [];\n  var __effects0_settling = false;\n  var __effects0_pending = false;\n  var __effects0_torn = false;\n  var __effects0_steps = 0;\n  function __effect0_down() {\n    __effect0_desired = [];\n    __effect0_desired.push(true);\n  }\n  function __effect0_up() {\n    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {\n      if (__effect0_i >= __effect0_live.length) {\n        __effect0_mount();\n      } else {\n        if (__effect0_live[__effect0_i] !== __effect0_k) {\n          __effect0_mount();\n        }\n      }\n    }\n    __effect0_live = __effect0_desired;\n  }\n  function __effects0_settle() {\n    if (!__effects0_torn) {\n      if (__effects0_settling) {\n        __effects0_pending = true;\n      } else {\n        __effects0_settling = true;\n        __effects0_pending = true;\n        __effects0_steps = 0;\n        while (__effects0_pending && __effects0_steps < 512) {\n          __effects0_pending = false;\n          __effects0_steps = __effects0_steps + 1;\n          __effect0_down();\n          __effect0_up();\n        }\n        __effects0_settling = false;\n        if (__effects0_pending) {\n          throw Object.assign(new Error(\"effects did not settle in 512 passes; an effect is rekeying itself\"), { kind: \"effect\" });\n        }\n      }\n    }\n  }\n  var $0 = document.getElementById(\"$0\");\n  var $1 = document.getElementById(\"$1\");\n  var __n0 = document.querySelector('[data-sngl-id=\"__n0\"]');\n  $0.addEventListener(\"click\", function() {\n    try {\n      ;\n      risky(5);\n      state.after = state.after + \"s\";\n      __n0.textContent = state.caught + \"|\" + state.after;\n    } catch (__e) {\n      ;\n      if (__e?.kind === void 0) throw __e;\n      ;\n      let e = { message: __e.message, kind: __e.kind };\n      void e;\n      state.caught = state.caught + e.message + \";\";\n      __n0.textContent = state.caught + \"|\" + state.after;\n    }\n    ;\n  });\n  $1.addEventListener(\"click\", function() {\n    let f = () => {\n      throw Object.assign(new Error(\"lam\"), { kind: \"\" });\n    };\n    try {\n      ;\n      f();\n    } catch (__err) {\n      ;\n      if (__err?.kind === void 0) throw __err;\n      ;\n      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\" };\n      state.caught = state.caught + \"lam:\" + e.message + \";\";\n      __n0.textContent = state.caught + \"|\" + state.after;\n    }\n    ;\n    state.after = state.after + \"l\";\n    __n0.textContent = state.caught + \"|\" + state.after;\n  });\n  function __sngl_init() {\n    __n0.textContent = state.caught + \"|\" + state.after;\n  }\n  __sngl_init();\n  __effects0_settle();\n})();\n};\n</script>\n</body></html>\n"))
+	io.WriteString(__w, `<!-- Code generated by sngl (html) from boundary_catches_called_raise.sngl; DO NOT EDIT. -->
+
+<!DOCTYPE html>
+<html><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; }
+  </style>
+</head><body>
+
+<button id="$0" data-sngl-id="stmt">
+  <span>Stmt</span>
+</button>
+<button id="$1" data-sngl-id="lam">
+  <span>Lambda</span>
+</button>
+<span data-sngl-id="text1"></span>
+
+<script>
+window.__snglErrors = [];
+addEventListener("error", (e) => window.__snglErrors.push(String(e.message)));
+addEventListener("unhandledrejection", (e) => window.__snglErrors.push(String(e.reason?.message ?? e.reason)));
+window.__sngl_markup = Array.from(document.body.childNodes)
+  .filter((n) => n.nodeName !== "SCRIPT").map((n) => n.cloneNode(true));
+window.__sngl_reset = (pre) => {
+  for (const n of Array.from(document.body.childNodes)) {
+    if (n.nodeName !== "SCRIPT") n.remove();
+  }
+  const first = document.body.firstChild;
+  for (const n of window.__sngl_markup) document.body.insertBefore(n.cloneNode(true), first);
+  window.__snglPre = pre ?? null;
+  window.__sngl_boot();
+};
+window.__sngl_boot = () => {
+(() => {
+  // sngl-entry.js
+  var state = {
+    caught: "",
+    after: ""
+  };
+  var __snglPre = window.__snglPre ?? {};
+  Object.assign(state, __snglPre);
+  state.stmtClick = () => $0.click();
+  state.lamClick = () => $1.click();
+  if (typeof window !== "undefined") {
+    window.__sngl_state = state;
+  }
+  function risky(n) {
+    if (n > 1) {
+      throw Object.assign(new Error("too big"), { kind: "range" });
+    }
+    return n * 10;
+  }
+  function __effect0_mount() {
+    try {
+      risky(3);
+    } catch (__e) {
+      if (__e?.kind === void 0) throw __e;
+      let e = { message: __e.message, kind: __e.kind };
+      void e;
+      state.caught = state.caught + e.message + ";";
+      text1.textContent = state.caught + "|" + state.after;
+    }
+  }
+  if (typeof window !== "undefined") {
+    Object.assign(window, { risky, __effect0_mount });
+  }
+  function __effects0_settle() {
+    __effect0_mount();
+  }
+  function updateAfterCaught() {
+    text1.textContent = state.caught + "|" + state.after;
+  }
+  var $0 = document.getElementById("$0");
+  var $1 = document.getElementById("$1");
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  $0.addEventListener("click", function() {
+    try {
+      risky(5);
+      state.after = state.after + "s";
+      updateAfterCaught();
+    } catch (__e) {
+      if (__e?.kind === void 0) throw __e;
+      let e = { message: __e.message, kind: __e.kind };
+      void e;
+      state.caught = state.caught + e.message + ";";
+      text1.textContent = state.caught + "|" + state.after;
+    }
+  });
+  $1.addEventListener("click", function() {
+    let f = () => {
+      throw Object.assign(new Error("lam"), { kind: "" });
+    };
+    try {
+      f();
+    } catch (__err) {
+      if (__err?.kind === void 0) throw __err;
+      let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
+      state.caught = state.caught + "lam:" + e.message + ";";
+      updateAfterCaught();
+    }
+    state.after = state.after + "l";
+    updateAfterCaught();
+  });
+  function __sngl_init() {
+    text1.textContent = state.caught + "|" + state.after;
+  }
+  __sngl_init();
+  __effects0_settle();
+})();
+};
+</script>
+</body></html>
+`)
 }
 
 func main() {
@@ -841,7 +539,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -853,8 +550,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -866,24 +561,16 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(n: Number): String {
-    val v = n.toDouble()
-    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
-}
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var caught by mutableStateOf(__snglPre(__pre, "caught") { "" })
     var after by mutableStateOf(__snglPre(__pre, "after") { "" })
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -899,55 +586,80 @@ object SnglProcess {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         DisposableEffect(Unit) {
             try {
-            	risky(3)
+                risky(3)
             } catch (__e: SnglRaise) {
-            	val e = __e.event
-            	state.caught = ((state.caught + e.message) + ";")
+                val e = __e.event
+                state.caught = state.caught + e.message + ";"
             }
             onDispose {
             }
         }
         Button(onClick = {
             try {
-            	risky(5)
-            	state.after = (state.after + "s")
+                risky(5)
+                state.after = state.after + "s"
             } catch (__e: SnglRaise) {
-            	val e = __e.event
-            	state.caught = ((state.caught + e.message) + ";")
+                val e = __e.event
+                state.caught = state.caught + e.message + ";"
             }
-        }, modifier = Modifier.testTag("stmt").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-            Text(text = "Stmt", modifier = Modifier)
+        }, modifier = Modifier.testTag("stmt").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+            Text(text = "Stmt")
         }
         Button(onClick = {
-            var f = {  ->
-    throw SnglRaise(ErrorEvent("lam", ""))
-}
-            try {
-            	f()
-            } catch (__err: SnglRaise) {
-            	val e = __err.event
-            	state.caught = (((state.caught + "lam:") + e.message) + ";")
+            val f = {  ->
+                throw SnglRaise(ErrorEvent("lam", ""))
             }
-            state.after = (state.after + "l")
-        }, modifier = Modifier.testTag("lam").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-            Text(text = "Lambda", modifier = Modifier)
+            try {
+                f()
+            } catch (__err: SnglRaise) {
+                val e = __err.event
+                state.caught = state.caught + "lam:" + e.message + ";"
+            }
+            state.after = state.after + "l"
+        }, modifier = Modifier.testTag("lam").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+            Text(text = "Lambda")
         }
-        Text(text = ((state.caught + "|") + state.after), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = state.caught + "|" + state.after, modifier = Modifier.safeDrawingPadding())
     }
 }
 
 fun risky(n: Int): Int {
-    if ((n > 1)) {
-    	throw SnglRaise(ErrorEvent("too big", "range"))
+    if (n > 1) {
+        throw SnglRaise(ErrorEvent("too big", "range"))
     }
-    return (n * 10)
+    return n * 10
 }
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
+
+fun _snglParseInt(s: String, base: Int): Int? =
+    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
+
+private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
+
+fun _snglParseFloat(s: String): Double? =
+    if (!_snglFloatText.matches(s)) {
+        null
+    } else {
+        when (s.lowercase().trimStart('+', '-')) {
+            "nan" -> Double.NaN
+            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+            else -> s.toDouble().takeIf { it.isFinite() }
+        }
+    }
+
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from boundary_catches_called_raise.sngl; DO NOT EDIT.
 
@@ -976,7 +688,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        if (!((c.caught == "too big;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("too big;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.caught).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
+        if (!(c.caught == "too big;")) org.junit.Assert.fail("assert failed: wanted \"" + "too big;".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.caught.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
     }
 
     @Test fun testHandlerCallIsCaught() {
@@ -985,8 +697,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("stmt")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        if (!((c.caught == "too big;too big;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("too big;too big;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.caught).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
-        if (!((c.after == ""))) org.junit.Assert.fail("assert failed: wanted \"" + ("").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.after).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.after)")
+        if (!(c.caught == "too big;too big;")) org.junit.Assert.fail("assert failed: wanted \"" + "too big;too big;".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.caught.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
+        if (!(c.after == "")) org.junit.Assert.fail("assert failed: wanted \"" + "".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.after.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.after)")
     }
 
     @Test fun testLambdaCallCatchesItsOwn() {
@@ -995,8 +707,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("lam")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        if (!((c.caught == "too big;lam:lam;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("too big;lam:lam;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.caught).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
-        if (!((c.after == "l"))) org.junit.Assert.fail("assert failed: wanted \"" + ("l").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.after).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.after)")
+        if (!(c.caught == "too big;lam:lam;")) org.junit.Assert.fail("assert failed: wanted \"" + "too big;lam:lam;".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.caught.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
+        if (!(c.after == "l")) org.junit.Assert.fail("assert failed: wanted \"" + "l".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.after.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.after)")
     }
 
 }
@@ -1019,8 +731,7 @@ body { font-family: system-ui, sans-serif; }
 <button id="$1" data-sngl-id="lam">
   <span>Lambda</span>
 </button>
-<span id="__n0" data-sngl-id="__n0">
-</span>
+<span data-sngl-id="text1"></span>
 
 <script>
 window.__snglErrors = [];
@@ -1040,7 +751,10 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { caught: "", after: "" };
+  var state = {
+    caught: "",
+    after: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.stmtClick = () => $0.click();
@@ -1050,114 +764,63 @@ window.__sngl_boot = () => {
   }
   function risky(n) {
     if (n > 1) {
-      ;
       throw Object.assign(new Error("too big"), { kind: "range" });
     }
-    ;
     return n * 10;
   }
   function __effect0_mount() {
     try {
-      ;
       risky(3);
     } catch (__e) {
-      ;
       if (__e?.kind === void 0) throw __e;
-      ;
       let e = { message: __e.message, kind: __e.kind };
       void e;
       state.caught = state.caught + e.message + ";";
-      __n0.textContent = state.caught + "|" + state.after;
+      text1.textContent = state.caught + "|" + state.after;
     }
-    ;
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { risky, __effect0_mount });
   }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(true);
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_mount();
-        }
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_mount();
+  }
+  function updateAfterCaught() {
+    text1.textContent = state.caught + "|" + state.after;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("click", function() {
     try {
-      ;
       risky(5);
       state.after = state.after + "s";
-      __n0.textContent = state.caught + "|" + state.after;
+      updateAfterCaught();
     } catch (__e) {
-      ;
       if (__e?.kind === void 0) throw __e;
-      ;
       let e = { message: __e.message, kind: __e.kind };
       void e;
       state.caught = state.caught + e.message + ";";
-      __n0.textContent = state.caught + "|" + state.after;
+      text1.textContent = state.caught + "|" + state.after;
     }
-    ;
   });
   $1.addEventListener("click", function() {
     let f = () => {
       throw Object.assign(new Error("lam"), { kind: "" });
     };
     try {
-      ;
       f();
     } catch (__err) {
-      ;
       if (__err?.kind === void 0) throw __err;
-      ;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state.caught = state.caught + "lam:" + e.message + ";";
-      __n0.textContent = state.caught + "|" + state.after;
+      updateAfterCaught();
     }
-    ;
     state.after = state.after + "l";
-    __n0.textContent = state.caught + "|" + state.after;
+    updateAfterCaught();
   });
   function __sngl_init() {
-    __n0.textContent = state.caught + "|" + state.after;
+    text1.textContent = state.caught + "|" + state.after;
   }
   __sngl_init();
   __effects0_settle();
@@ -1166,10 +829,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8e3b6ed88dfdf2cfa71005130151ae50
+pass sha256:a39d2535b496c714ff258dcbd215aa20
 -- run/go/html --
-pass sha256:4c9bc7f5aa0ec3ed15d0c4e5951cb599
+pass sha256:09a2673ec7a14b6471dfe7cd8d931237
 -- run/kotlin/android --
-pass sha256:9787c4fe01ccdcd45d5ebda2326a5831
+pass sha256:36f597e98315b5098ae1be5efc1728b8
 -- run/none/html --
-pass sha256:224a7adce2dca6dcc0c4625cb3bf8ad4
+pass sha256:131390c512b1e8b592f59da45e80e386

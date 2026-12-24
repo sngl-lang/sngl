@@ -316,11 +316,12 @@ func TestNames(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + " ") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1))))) == "5 wide")) { t.Errorf("assert failed: %s", "(((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + \" \") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1))))) == \"5 wide\")") }
-	if !((rowShown(row(c.at, len__r0(c.word))) == "row 4")) { t.Errorf("assert failed: %s", "(rowShown(row(c.at, len__r0(c.word))) == \"row 4\")") }
+	if !((((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + " ") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1))))) == "5 wide")) { t.Errorf("assert failed: wanted %q, got %q (c.sums.value)", "5 wide", ((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + " ") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1)))))) }
+	if !((rowShown(row(c.at, len__r0(c.word))) == "row 4")) { t.Errorf("assert failed: wanted %q, got %q (c.named.value)", "row 4", rowShown(row(c.at, len__r0(c.word)))) }
 	c.addClick()
-	if !((((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + " ") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1))))) == "11 wide")) { t.Errorf("assert failed: %s", "(((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + \" \") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1))))) == \"11 wide\")") }
-	if !((strconv.Itoa(total(c.ns)) == "7")) { t.Errorf("assert failed: %s", "(strconv.Itoa(total(c.ns)) == \"7\")") }
+	if !((((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + " ") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1))))) == "11 wide")) { t.Errorf("assert failed: wanted %q, got %q (c.sums.value)", "11 wide", ((fmt.Sprint((total(c.ns) + init__r0((len(c.ns) - 1)))) + " ") + layoutFunc((total(c.ns) + init__r0((len(c.ns) - 1)))))) }
+	__left0 := strconv.Itoa(total(c.ns))
+	if !((__left0 == "7")) { t.Errorf("assert failed: wanted %q, got %q (c.quoted.value)", "7", __left0) }
 }
 
 
@@ -488,11 +489,12 @@ func TestNames(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + " ") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1))))) == "5 wide")) { t.Errorf("assert failed: %s", "(((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + \" \") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1))))) == \"5 wide\")") }
-	if !((rowShown(row(c.at, len__r0(c.word))) == "row 4")) { t.Errorf("assert failed: %s", "(rowShown(row(c.at, len__r0(c.word))) == \"row 4\")") }
+	if !((((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + " ") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1))))) == "5 wide")) { t.Errorf("assert failed: wanted %q, got %q (c.sums.value)", "5 wide", ((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + " ") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1)))))) }
+	if !((rowShown(row(c.at, len__r0(c.word))) == "row 4")) { t.Errorf("assert failed: wanted %q, got %q (c.named.value)", "row 4", rowShown(row(c.at, len__r0(c.word)))) }
 	c.addClick()
-	if !((((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + " ") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1))))) == "11 wide")) { t.Errorf("assert failed: %s", "(((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + \" \") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1))))) == \"11 wide\")") }
-	if !((strconv.Itoa(total(c.ns)) == "7")) { t.Errorf("assert failed: %s", "(strconv.Itoa(total(c.ns)) == \"7\")") }
+	if !((((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + " ") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1))))) == "11 wide")) { t.Errorf("assert failed: wanted %q, got %q (c.sums.value)", "11 wide", ((fmt.Sprint((total(c.ns) + initFunc((len(c.ns) - 1)))) + " ") + layout__r0((total(c.ns) + initFunc((len(c.ns) - 1)))))) }
+	__left0 := strconv.Itoa(total(c.ns))
+	if !((__left0 == "7")) { t.Errorf("assert failed: wanted %q, got %q (c.quoted.value)", "7", __left0) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1197,8 +1199,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:7e700491a0c9259537bf7325cc745ced
+pass sha256:e1dd5d58f28d06a9a259922057b1b391
 -- run/go/fyne --
-pass sha256:aba4d7d4d0f4ea5f441dd90bbb53b6cc
+pass sha256:34c16044b378951eaccfaf8aa88070d5
 -- run/go/gtk4 --
 pass sha256:cffd39ec2009e50cafbdc983b3ad4d5c

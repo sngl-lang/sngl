@@ -7,7 +7,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// A Go program's `async.do` posts its closure to the message loop through
+// A Go program's post hands its closure to the message loop through
 // the runtime's sngl_post, as C's does itself: Win32 windows are their
 // thread's, and the goroutine the work ran on is another.
 func init() {

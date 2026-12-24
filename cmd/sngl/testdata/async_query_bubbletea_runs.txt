@@ -1,4 +1,4 @@
-# bubbletea answers async.do by posting the closure back through Update
+# bubbletea posts what follows a wait back through Update
 # (#272), so a query whose fetch waits runs there: the wait is on a goroutine,
 # and what the mount writes after it lands in the Model the loop owns. The
 # latest attempt wins and an unmounted query's answer lands nowhere, as on
@@ -133,7 +133,7 @@ app {
     quickRows
 }
 -- testrun/bubbletea/go/app.sngl/detail/1 --
-sha256:365f24be77b9a9f4fc4a5f6991f8d6dd
+sha256:8a5fe3b6c89cbae261cec6b8f52022a0
 {
   "results": [
     {
@@ -147,7 +147,7 @@ sha256:365f24be77b9a9f4fc4a5f6991f8d6dd
   ]
 }
 -- testrun/bubbletea/go/app.sngl/dropped/1 --
-sha256:25d3a5d4ce0aa8aa76eca3709b33e1d0
+sha256:a783ae15d283603e5b7b587de9f85b28
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:25d3a5d4ce0aa8aa76eca3709b33e1d0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/quickRows/1 --
-sha256:44f9eaf3b78be5bec2a464ae8b67347f
+sha256:fd99f72e505904fac0a2b8418cc66f0e
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:44f9eaf3b78be5bec2a464ae8b67347f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/rows/1 --
-sha256:fe34d9a4e815c839441d877708e7fa07
+sha256:51f04c1a43769921cafd18e098b9a98f
 {
   "results": [
     {

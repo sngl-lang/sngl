@@ -98,7 +98,7 @@ func (me *monoEnums) instance(ed *ir.EnumDef, args []*ir.Type) *ir.EnumDef {
 var passMonomorphizeEnums = pass{
 	name:    "MonomorphizeEnums",
 	enabled: func(c Features) bool { return !c.GenericFuncs },
-	apply: func(pkg *ir.Package, _ Features, _ Options) error {
+	apply: func(pkg *ir.Package, _ Features, opts Options) error {
 		if pkg == nil {
 			return nil
 		}
@@ -109,7 +109,9 @@ var passMonomorphizeEnums = pass{
 		for _, sd := range pkg.Structs {
 			names[sd.Name] = true
 		}
-		monomorphizeEnums(typesOf(pkg), names)
+		types := typesOf(pkg)
+		monomorphizeEnums(types, names)
+		opts.types.leave(types)
 		return nil
 	},
 }

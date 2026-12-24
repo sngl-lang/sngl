@@ -31,7 +31,7 @@ ui.app {
     main
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:7e897ecfe558818026190d2cb9bba755
+sha256:7d49b4d9361776192a4eac2500e91555
 {
   "results": [
     {

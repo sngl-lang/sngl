@@ -10,6 +10,7 @@ import (
 
 var passTernary = pass{
 	name:    "NoTernary",
+	keeps:   true,
 	enabled: func(c Features) bool { return !c.Ternary },
 	apply:   lowerTernary,
 }

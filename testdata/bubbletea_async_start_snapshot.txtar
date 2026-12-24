@@ -54,10 +54,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"maps"
 	"os"
-	"slices"
-	"time"
 )
 
 type Row struct {
@@ -125,92 +122,8 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-// __snglPosts holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
-var __snglPosts = make(chan func(), 64)
-
-// __snglPost hands f to the event loop.
-func __snglPost(f func()) { __snglPosts <- f }
-
-// __snglPostMsg is a posted closure arriving at Update.
-type __snglPostMsg func()
-
-// __snglAwaitPost waits for the next posted closure.
-func __snglAwaitPost() tea.Msg { return __snglPostMsg(<-__snglPosts) }
-
-// __snglDrainPosts runs the closures already posted, as many as were waiting
-// when it began, so the answers that arrive together are drawn once.
-func __snglDrainPosts() {
-	for range len(__snglPosts) {
-		select {
-		case f := <-__snglPosts:
-			f()
-		default:
-			return
-		}
-	}
-}
-
-// __snglRunPosts runs what was posted within d, for a test, which
-// owns the Model as Update does.
-func __snglRunPosts(d time.Duration) {
-	select {
-	case f := <-__snglPosts:
-		f()
-	case <-time.After(d):
-	}
-}
-
-// __snglSettle runs, for a waiting test, what the Model it holds asks of
-// the event loop no program runs under a test.
-var __snglSettle = func() {}
-
-// __snglSettleModel is Update after whatever the test did, whose commands --
-// each schedule's tick, armed after every Update -- run off the test's
-// goroutine, each message they answer posted back to be delivered on it.
-func (m *Model) __snglSettleModel() {
-	__snglLive = m
-	m.__snglDeliver(struct{}{})
-}
-
-// __snglLive is the Model the running test settles. A message answering a
-// command another Model's Update returned -- a test that has ended, its tick
-// still on the way -- is dropped rather than delivered to it, so it neither
-// runs that test's handlers during this one nor arms its tick again.
-var __snglLive *Model
-
-// __snglDeliver is Update and the draw after it, as the program's loop runs
-// them: a picture a waiting test's view asks for is fetched while it waits.
-func (m *Model) __snglDeliver(msg tea.Msg) {
-	nm, cmd := m.Update(msg)
-	*m = nm.(Model)
-	_ = m.View()
-	__snglRunCmd(m, cmd)
-}
-
-func __snglRunCmd(m *Model, cmd tea.Cmd) {
-	if cmd == nil {
-		return
-	}
-	go func() {
-		msg := cmd()
-		if batch, ok := msg.(tea.BatchMsg); ok {
-			for _, c := range batch {
-				__snglRunCmd(m, c)
-			}
-			return
-		}
-		if msg != nil {
-			__snglPost(func() {
-				if __snglLive == m {
-					m.__snglDeliver(msg)
-				}
-			})
-		}
-	}()
-}
 func (m Model) Init() tea.Cmd {
-	return __snglAwaitPost
+	return nil
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -218,10 +131,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case __snglPostMsg:
-		msg()
-		__snglDrainPosts()
-		cmds = append(cmds, __snglAwaitPost)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -241,21 +150,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			__async_read0 := m.n
-			_ = __async_read0
-			go func() func() {
-				__live := m
-				m := m.snapshot()
-				return func() {
-					if __async_read0+len(m.rows[0].Tags)+len(m.counts) < 0 {
-						__offw0 := 0
-						__snglPost(func() {
-							m := __live
-							m.n = __offw0
-						})
-					}
-				}
-			}()()
+			if m.n+len(m.rows[0].Tags)+len(m.counts) < 0 {
+				m.n = 0
+			}
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			m.later = func() {
 				m.n = m.n + 1
@@ -331,28 +228,5 @@ func main() {
 		os.Exit(1)
 	}
 }
-
-// snapshot is a copy of the Model sharing no state with it,
-// for work that runs off the event loop.
-func (m Model) snapshot() Model {
-	s := *m.modelState
-	s.rows = func(_s1 []Row) []Row {
-		if _s1 == nil {
-			return nil
-		}
-		_out2 := make([]Row, len(_s1))
-		for _i3, _e4 := range _s1 {
-			_out2[_i3] = func(_s5 Row) Row { _s5.Tags = slices.Clone(_s5.Tags); return _s5 }(_e4)
-		}
-		return _out2
-	}(s.rows)
-	s.counts = maps.Clone(s.counts)
-	return Model{&s}
-}
-
-func (m Model) snapshotRef() *Model {
-	s := m.snapshot()
-	return &s
-}
 -- run/go/bubbletea --
-pass sha256:a5504dc6f24faf647c37495d09ed521e
+pass sha256:017127ff0f4618f2c942815623841f8f

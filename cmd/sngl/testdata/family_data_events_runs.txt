@@ -112,7 +112,7 @@ app {
     failing
 }
 -- testrun/android/kotlin/app.sngl/failing/1 --
-sha256:da1c8a193b1ce2cdcdd72483d726f823
+sha256:cc5442cb091110cf540e2eccbc3e5d74
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:da1c8a193b1ce2cdcdd72483d726f823
   ]
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:d4465561091340dbb6a43d03d5655a4a
+sha256:909d88916f72c2e3beabe17c2a47f2df
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:d4465561091340dbb6a43d03d5655a4a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/failing/1 --
-sha256:92d9a5b6ade7eae643d9b4a7e020ea8f
+sha256:7ff75c7ff8e5c67bc537a59c6334b6e2
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:92d9a5b6ade7eae643d9b4a7e020ea8f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:fb087800d07d86e81d224eb1e0d60da5
+sha256:5951d409c470a54e6bb2a888697a1532
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:fb087800d07d86e81d224eb1e0d60da5
   ]
 }
 -- testrun/fyne/go/app.sngl/failing/1 --
-sha256:9518a4cf9c83138b9541cbe9069ed775
+sha256:eb13fc323a2e272fb88479c9a2bdb380
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:9518a4cf9c83138b9541cbe9069ed775
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:761507736cedc7964d339c5a23e390ee
+sha256:ceaab775d708b8418233be5bae0209c1
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:761507736cedc7964d339c5a23e390ee
   ]
 }
 -- testrun/gtk4/go/app.sngl/failing/1 --
-sha256:6fd81e97c02e1e166a6560b64bdc9c98
+sha256:689a5befb153e9c663ef8602b6e32c2e
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:6fd81e97c02e1e166a6560b64bdc9c98
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d11fb103e3193cc9a6455c16f60b4b24
+sha256:ed56217dfd45188a3fc4fb6270626c67
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:d11fb103e3193cc9a6455c16f60b4b24
   ]
 }
 -- testrun/html/none/app.sngl/failing/1 --
-sha256:9a6528c6f0c21602bd966ac14378a846
+sha256:4e32964287f0d34ca79a0b06052f5839
 {
   "results": [
     {
@@ -202,7 +202,7 @@ sha256:9a6528c6f0c21602bd966ac14378a846
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:02c8310e9803e79cb492e49c66ba7ed9
+sha256:f85e6f1041b627922c117fab4cf619f6
 {
   "results": [
     {

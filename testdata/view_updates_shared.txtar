@@ -183,13 +183,13 @@ func TestEachWriteUpdatesTheView(t *testing.T) {
 	_ = g
 	g = mountTestComponent(g, nil)
 	g.boClick()
-	if !(((("Hello, " + g.name) + "!") == "Hello, bo!")) { t.Errorf("assert failed: %s", "(((\"Hello, \" + g.name) + \"!\") == \"Hello, bo!\")") }
-	if !((((g.name + " ") + fmt.Sprint(g.n)) == "bo 1")) { t.Errorf("assert failed: %s", "(((g.name + \" \") + fmt.Sprint(g.n)) == \"bo 1\")") }
-	if !((g.tally == "one")) { t.Errorf("assert failed: %s", "(g.tally == \"one\")") }
+	if !(((("Hello, " + g.name) + "!") == "Hello, bo!")) { t.Errorf("assert failed: wanted %q, got %q (g.hello.value)", "Hello, bo!", (("Hello, " + g.name) + "!")) }
+	if !((((g.name + " ") + fmt.Sprint(g.n)) == "bo 1")) { t.Errorf("assert failed: wanted %q, got %q (g.both.value)", "bo 1", ((g.name + " ") + fmt.Sprint(g.n))) }
+	if !((g.tally == "one")) { t.Errorf("assert failed: wanted %q, got %q (g.said.value)", "one", g.tally) }
 	g.cyClick()
-	if !(((("Hello, " + g.name) + "!") == "Hello, cy!")) { t.Errorf("assert failed: %s", "(((\"Hello, \" + g.name) + \"!\") == \"Hello, cy!\")") }
-	if !((((g.name + " ") + fmt.Sprint(g.n)) == "cy 2")) { t.Errorf("assert failed: %s", "(((g.name + \" \") + fmt.Sprint(g.n)) == \"cy 2\")") }
-	if !((g.tally == "two")) { t.Errorf("assert failed: %s", "(g.tally == \"two\")") }
+	if !(((("Hello, " + g.name) + "!") == "Hello, cy!")) { t.Errorf("assert failed: wanted %q, got %q (g.hello.value)", "Hello, cy!", (("Hello, " + g.name) + "!")) }
+	if !((((g.name + " ") + fmt.Sprint(g.n)) == "cy 2")) { t.Errorf("assert failed: wanted %q, got %q (g.both.value)", "cy 2", ((g.name + " ") + fmt.Sprint(g.n))) }
+	if !((g.tally == "two")) { t.Errorf("assert failed: wanted %q, got %q (g.said.value)", "two", g.tally) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -2350,7 +2350,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:6d3e1604998a89a3508a9fd3f252feed
+pass sha256:50b26f701c7ad1c6cad26b1761533cff
 -- run/go/gtk4 --
 pass sha256:27f2fe63a3726aeee9d1d1eac3f3d93b
 -- run/go/win32 --

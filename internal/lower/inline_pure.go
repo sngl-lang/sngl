@@ -1474,6 +1474,8 @@ const heldPrefix = "__held_"
 // or into a handler a later pass rewrites.
 var passPruneHeld = pass{
 	name:    "PruneHeld",
+	seeks:   holdsHeld,
+	keeps:   true,
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, _ Features, _ Options) error {
 		pruneHeld(pkg)

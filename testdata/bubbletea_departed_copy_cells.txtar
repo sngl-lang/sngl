@@ -737,12 +737,12 @@ func TestADroppedCopyEndsWithItsStateAndReturnsAfresh(t *testing.T) {
 	c.hitClickAt("0")
 	c.hitClickAt("1")
 	c.dropClick()
-	if !((len(c.ended) == 1)) { t.Errorf("assert failed: %s", "(len(c.ended) == 1)") }
-	if !((c.ended[0] == "Alpha 1")) { t.Errorf("assert failed: %s", "(c.ended[0] == \"Alpha 1\")") }
-	if !((c.plays[__identified0(c.songs)[0].Id] == 1)) { t.Errorf("assert failed: %s", "(c.plays[__identified0(c.songs)[0].Id] == 1)") }
+	if !((len(c.ended) == 1)) { t.Errorf("assert failed: wanted %v, got %v (ended.length())", 1, len(c.ended)) }
+	if !((c.ended[0] == "Alpha 1")) { t.Errorf("assert failed: wanted %q, got %q (ended[0])", "Alpha 1", c.ended[0]) }
+	if !((c.plays[__identified0(c.songs)[0].Id] == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.row[0].plays)", 1, c.plays[__identified0(c.songs)[0].Id]) }
 	c.backClick()
-	if !((c.plays[__identified0(c.songs)[0].Id] == 1)) { t.Errorf("assert failed: %s", "(c.plays[__identified0(c.songs)[0].Id] == 1)") }
-	if !((c.plays[__identified0(c.songs)[1].Id] == 0)) { t.Errorf("assert failed: %s", "(c.plays[__identified0(c.songs)[1].Id] == 0)") }
+	if !((c.plays[__identified0(c.songs)[0].Id] == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.row[0].plays)", 1, c.plays[__identified0(c.songs)[0].Id]) }
+	if !((c.plays[__identified0(c.songs)[1].Id] == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.row[1].plays)", 0, c.plays[__identified0(c.songs)[1].Id]) }
 }
 
 
@@ -754,4 +754,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:fcbba9d9b0a51fbe892d7ca40f7b3694
+pass sha256:b1e357d7acce69fbd8fbfb910352f2b2

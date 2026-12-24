@@ -531,14 +531,14 @@ func TestOnce(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((len(c.names) == 2)) { t.Errorf("assert failed: %s", "(len(c.names) == 2)") }
-	if !((len(c.notes) == 2)) { t.Errorf("assert failed: %s", "(len(c.notes) == 2)") }
-	if !((c.notes[1] == "y")) { t.Errorf("assert failed: %s", "(c.notes[1] == \"y\")") }
+	if !((len(c.names) == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.r.length)", 2, len(c.names)) }
+	if !((len(c.notes) == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.note.length)", 2, len(c.notes)) }
+	if !((c.notes[1] == "y")) { t.Errorf("assert failed: wanted %q, got %q (c.note[1].value)", "y", c.notes[1]) }
 	c.hitClickAt("1")
 	c.growClick()
-	if !((((((c.names[0] + " ") + fmt.Sprint(c.size)) + " ") + fmt.Sprint(c.rReadHitsAt("0"))) == "a 2 0")) { t.Errorf("assert failed: %s", "(((((c.names[0] + \" \") + fmt.Sprint(c.size)) + \" \") + fmt.Sprint(c.rReadHitsAt(\"0\"))) == \"a 2 0\")") }
-	if !((((((c.names[1] + " ") + fmt.Sprint(c.size)) + " ") + fmt.Sprint(c.rReadHitsAt("1"))) == "b 2 1")) { t.Errorf("assert failed: %s", "(((((c.names[1] + \" \") + fmt.Sprint(c.size)) + \" \") + fmt.Sprint(c.rReadHitsAt(\"1\"))) == \"b 2 1\")") }
-	if !((len(c.more) == 2)) { t.Errorf("assert failed: %s", "(len(c.more) == 2)") }
+	if !((((((c.names[0] + " ") + fmt.Sprint(c.size)) + " ") + fmt.Sprint(c.rReadHitsAt("0"))) == "a 2 0")) { t.Errorf("assert failed: wanted %q, got %q (c.r[0].label.value)", "a 2 0", ((((c.names[0] + " ") + fmt.Sprint(c.size)) + " ") + fmt.Sprint(c.rReadHitsAt("0")))) }
+	if !((((((c.names[1] + " ") + fmt.Sprint(c.size)) + " ") + fmt.Sprint(c.rReadHitsAt("1"))) == "b 2 1")) { t.Errorf("assert failed: wanted %q, got %q (c.r[1].label.value)", "b 2 1", ((((c.names[1] + " ") + fmt.Sprint(c.size)) + " ") + fmt.Sprint(c.rReadHitsAt("1")))) }
+	if !((len(c.more) == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.m.length)", 2, len(c.more)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3488,8 +3488,10 @@ fun __identified1(__xs: List<Int>): List<IdElem2> {
     }
     return __out
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3688,14 +3690,14 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.names.size == 2)", c.names.size == 2)
-        org.junit.Assert.assertTrue("(c.notes.size == 2)", c.notes.size == 2)
-        org.junit.Assert.assertTrue("(c.notes[1] == \"y\")", c.notes[1] == "y")
+        if (!(c.names.size == 2)) org.junit.Assert.fail("assert failed: wanted " + 2 + ", got " + c.names.size + " (c.r.length)")
+        if (!(c.notes.size == 2)) org.junit.Assert.fail("assert failed: wanted " + 2 + ", got " + c.notes.size + " (c.note.length)")
+        if (!(c.notes[1] == "y")) org.junit.Assert.fail("assert failed: wanted \"" + "y".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + c.notes[1].replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.note[1].value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("grow")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(((((c.names[0] + \" \") + c.size.toString()) + \" \") + (SnglInstances[\"r[\" + \"0\" + \"]\"]!![\"hits\"]!!(listOf()) as Int).toString()) == \"a 2 0\")", c.names[0] + " " + c.size.toString() + " " + (SnglInstances["r[" + "0" + "]"]!!["hits"]!!(listOf()) as Int).toString() == "a 2 0")
-        org.junit.Assert.assertTrue("(((((c.names[1] + \" \") + c.size.toString()) + \" \") + (SnglInstances[\"r[\" + \"1\" + \"]\"]!![\"hits\"]!!(listOf()) as Int).toString()) == \"b 2 1\")", c.names[1] + " " + c.size.toString() + " " + (SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int).toString() == "b 2 1")
-        org.junit.Assert.assertTrue("(c.more.size == 2)", c.more.size == 2)
+        if (!(c.names[0] + " " + c.size.toString() + " " + (SnglInstances["r[" + "0" + "]"]!!["hits"]!!(listOf()) as Int).toString() == "a 2 0")) org.junit.Assert.fail("assert failed: wanted \"" + "a 2 0".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.names[0] + " " + c.size.toString() + " " + (SnglInstances["r[" + "0" + "]"]!!["hits"]!!(listOf()) as Int).toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.r[0].label.value)")
+        if (!(c.names[1] + " " + c.size.toString() + " " + (SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int).toString() == "b 2 1")) org.junit.Assert.fail("assert failed: wanted \"" + "b 2 1".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.names[1] + " " + c.size.toString() + " " + (SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int).toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.r[1].label.value)")
+        if (!(c.more.size == 2)) org.junit.Assert.fail("assert failed: wanted " + 2 + ", got " + c.more.size + " (c.m.length)")
     }
 
 }
@@ -4047,12 +4049,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:d5a4e9f4e17420c647c921045903d9ad
+pass sha256:d27692d06b711a6d664c90e45c170586
 -- run/go/gtk4 --
 pass sha256:bc16991f74699b2db8a63dafeb531c3c
 -- run/go/win32 --
 pass sha256:4705a5544e425b654927bafca76f49a5
 -- run/kotlin/android --
-pass sha256:de73347f50e9352caa140f9d5e0b648a
+pass sha256:27c4ce1742805b11e9afa478ccac5cc1
 -- run/none/html --
 pass sha256:125cd81bce2373ed8c4c4fa24718d822

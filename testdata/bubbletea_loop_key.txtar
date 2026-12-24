@@ -337,9 +337,9 @@ func TestPick(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.pickClickAt("1")
-	if !((c.last == "b")) { t.Errorf("assert failed: %s", "(c.last == \"b\")") }
+	if !((c.last == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.picked.value)", "b", c.last) }
 	c.pickClickAt("2")
-	if !((c.last == "c")) { t.Errorf("assert failed: %s", "(c.last == \"c\")") }
+	if !((c.last == "c")) { t.Errorf("assert failed: wanted %q, got %q (c.picked.value)", "c", c.last) }
 }
 
 
@@ -351,4 +351,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:1d15473f81bd3cae11c010a05d5fcac1
+pass sha256:95df3e36d6db8a315c5e0082d9a2d501
