@@ -213,7 +213,13 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 	kept := handleReaders(st.pkg, n)
 	st.liftHandlers(n, l, nil, kept)
 	declared := declaredWithin([]ir.Stmt{n})
-	for fn := range kept {
+	var relayed []*ir.Func
+	eachHandler(n, func(fn *ir.Func) {
+		if kept[fn] {
+			relayed = append(relayed, fn)
+		}
+	})
+	for _, fn := range relayed {
 		relayWrites(st.pkg, fn, l, declared)
 	}
 	local := handlerParams(n, boundWithin(n))
