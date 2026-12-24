@@ -31,7 +31,7 @@ exec sed -i -E 's/__inst[0-9]+//g' out_nested/index.html out_root/index.html
 cmpgen out_nested/index.html out_root/index.html
 
 # The window's own var is the page's state, and the handler writes it there.
-grep 'var state = \{ hits: 0[,}]' out_nested/index.html
+grep 'var state = \{\n\s+hits: 0,?\n' out_nested/index.html
 grep 'state.hits = state.hits \+ 1' out_nested/index.html
 
 # The reactive slot is declared before it is read, and re-fired by the write.

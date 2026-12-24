@@ -37,6 +37,7 @@ struct Entry {
 component main node {
     var e = Entry{title = "hello"}
     text(value=e.title)
+    button(text="Rename", @click { e.title += "!" })
 }
 
 app {

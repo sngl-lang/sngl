@@ -522,7 +522,6 @@ func testPanels(t test.Test, c panels) {
                 Button 0,2
                 Button 0,1
                 Button 0,0
-                SnglBox -
             SnglBox 1,0
               SnglBox 0,0
                 Static 11,0
@@ -537,7 +536,6 @@ func testPanels(t test.Test, c panels) {
                 Static 2,0
                 Static 1,0
                 Static 0,0
-                SnglBox -
             SysTabControl32 0,0
               SnglBox 0,0
                 Static 0,0
@@ -566,7 +564,6 @@ func testPanels(t test.Test, c panels) {
                 Button 0,2
                 Button 0,1
                 Button 0,0
-                SnglBox -
             SnglBox 1,0
               SnglBox 0,0
                 Static 11,0
@@ -581,7 +578,6 @@ func testPanels(t test.Test, c panels) {
                 Static 2,0
                 Static 1,0
                 Static 0,0
-                SnglBox -
             SysTabControl32 0,0
               SnglBox 0,0
                 Static 1,0
@@ -611,7 +607,6 @@ func testPanels(t test.Test, c panels) {
                 Button 0,2
                 Button 0,1
                 Button 0,0
-                SnglBox -
             SnglBox 1,0
               SnglBox 0,0
                 Static 11,0
@@ -626,7 +621,6 @@ func testPanels(t test.Test, c panels) {
                 Static 2,0
                 Static 1,0
                 Static 0,0
-                SnglBox -
             SysTabControl32 0,0
               SnglBox 0,0
                 Static 1,0
@@ -656,7 +650,6 @@ func testPanels(t test.Test, c panels) {
                 Button 0,2
                 Button 0,1
                 Button 0,0
-                SnglBox -
             SnglBox 1,0
               SnglBox 0,0
                 Static 11,0
@@ -671,7 +664,6 @@ func testPanels(t test.Test, c panels) {
                 Static 2,0
                 Static 1,0
                 Static 0,0
-                SnglBox -
             SysTabControl32 0,0
               SnglBox 0,0
                 Static 1,0
@@ -700,7 +692,6 @@ func testPanels(t test.Test, c panels) {
                 Button 0,2
                 Button 0,1
                 Button 0,0
-                SnglBox -
             SnglBox 1,0
               SnglBox 0,0
                 Static 11,0
@@ -715,7 +706,6 @@ func testPanels(t test.Test, c panels) {
                 Static 2,0
                 Static 1,0
                 Static 0,0
-                SnglBox -
             SysTabControl32 0,0
               SnglBox 0,0
                 Static 1,0
@@ -1048,7 +1038,7 @@ int peek_lbutton(HWND any, const char *text) {
 	return 1;
 }
 -- testrun/win32/c/app.sngl/controls/1 --
-sha256:38749198c387981fd8c472d61ad76d10
+sha256:dd51f425e76e5c8d59e3666b3ee11cba
 {
   "results": [
     {
@@ -1058,7 +1048,7 @@ sha256:38749198c387981fd8c472d61ad76d10
   ]
 }
 -- testrun/win32/c/app.sngl/controls/2 --
-sha256:d4e74923268ac43b0ee1e1a83049c7b1
+sha256:73673232e57b8479db891222364f4ddc
 {
   "results": [
     {
@@ -1068,7 +1058,7 @@ sha256:d4e74923268ac43b0ee1e1a83049c7b1
   ]
 }
 -- testrun/win32/c/app.sngl/grids/1 --
-sha256:6764855957c6319a05f94ea89307e6fa
+sha256:fe5f845a33389e67ec257a22853c57f5
 {
   "results": [
     {
@@ -1078,7 +1068,7 @@ sha256:6764855957c6319a05f94ea89307e6fa
   ]
 }
 -- testrun/win32/c/app.sngl/grids/2 --
-sha256:39ab8423b2bf13b28a951f58c7d1c33a
+sha256:c16f737478f48ac1dc9ae55a89ecd219
 {
   "results": [
     {
@@ -1088,7 +1078,7 @@ sha256:39ab8423b2bf13b28a951f58c7d1c33a
   ]
 }
 -- testrun/win32/c/app.sngl/lines/1 --
-sha256:04b4bf0da1c18d40c7af0aa2e16d79c6
+sha256:e5c7687a5c3ae73fe4c42a062e9ea720
 {
   "results": [
     {
@@ -1098,7 +1088,7 @@ sha256:04b4bf0da1c18d40c7af0aa2e16d79c6
   ]
 }
 -- testrun/win32/c/app.sngl/lines/2 --
-sha256:315dcc3daaf14886937392cf6821629a
+sha256:a16d9aa9c7e260aae54301733895d15e
 {
   "results": [
     {
@@ -1108,7 +1098,7 @@ sha256:315dcc3daaf14886937392cf6821629a
   ]
 }
 -- testrun/win32/c/app.sngl/panels/1 --
-sha256:eefd1db41ea27b295c1e098e91ba2c3f
+sha256:c85e658eaf2409a7b55f2f100028d3bd
 {
   "results": [
     {
@@ -1118,7 +1108,7 @@ sha256:eefd1db41ea27b295c1e098e91ba2c3f
   ]
 }
 -- testrun/win32/c/app.sngl/panels/2 --
-sha256:84b95ad5de35e4aa1e38193b0a7f17ef
+sha256:a842e1ba4938354536fa874b514d43de
 {
   "results": [
     {
@@ -1128,7 +1118,7 @@ sha256:84b95ad5de35e4aa1e38193b0a7f17ef
   ]
 }
 -- testrun/win32/c/app.sngl/presses/1 --
-sha256:e59544c96877d1bfad796fddd21173a6
+sha256:e31df55970a60db99cfaa32cf51f3af4
 {
   "results": [
     {
@@ -1138,7 +1128,7 @@ sha256:e59544c96877d1bfad796fddd21173a6
   ]
 }
 -- testrun/win32/c/app.sngl/presses/2 --
-sha256:555807f50b359234ef7becd5059bd44c
+sha256:348d839fe1ec4c76786130135234d330
 {
   "results": [
     {
@@ -1148,7 +1138,7 @@ sha256:555807f50b359234ef7becd5059bd44c
   ]
 }
 -- testrun/win32/go/app.sngl/controls/1 --
-sha256:fac9f7639156b24ddbc8fff5783e3553
+sha256:783d5ec7eba19dcd4d9492875acdd6d3
 {
   "results": [
     {
@@ -1158,7 +1148,7 @@ sha256:fac9f7639156b24ddbc8fff5783e3553
   ]
 }
 -- testrun/win32/go/app.sngl/controls/2 --
-sha256:35247f0f6797fd93a9a915c6c8f4c1e4
+sha256:f1bac360bc0cdf1165edcf27756caac0
 {
   "results": [
     {
@@ -1168,7 +1158,7 @@ sha256:35247f0f6797fd93a9a915c6c8f4c1e4
   ]
 }
 -- testrun/win32/go/app.sngl/grids/1 --
-sha256:ebb55c77f9f63615735c2ea9f88ca6d7
+sha256:afcac1ec41059af4a07e227ad8f8f7c1
 {
   "results": [
     {
@@ -1178,7 +1168,7 @@ sha256:ebb55c77f9f63615735c2ea9f88ca6d7
   ]
 }
 -- testrun/win32/go/app.sngl/grids/2 --
-sha256:e8f2fad4c05f100756bc7854c50d8b90
+sha256:ecfbfd9e06efbdbc745e6c9c86d97e46
 {
   "results": [
     {
@@ -1188,7 +1178,7 @@ sha256:e8f2fad4c05f100756bc7854c50d8b90
   ]
 }
 -- testrun/win32/go/app.sngl/lines/1 --
-sha256:fd0fa5b53ca4e4eaeb38a7894642aca8
+sha256:f9ba6831db0e49a9db966d4506570d25
 {
   "results": [
     {
@@ -1198,7 +1188,7 @@ sha256:fd0fa5b53ca4e4eaeb38a7894642aca8
   ]
 }
 -- testrun/win32/go/app.sngl/lines/2 --
-sha256:d586d1704bb984b9c699274a67c6962d
+sha256:3440b994e56a72785fee3b370b26221b
 {
   "results": [
     {
@@ -1208,7 +1198,7 @@ sha256:d586d1704bb984b9c699274a67c6962d
   ]
 }
 -- testrun/win32/go/app.sngl/panels/1 --
-sha256:77091cf148a45e890cd916af53528b6f
+sha256:89bdd9ddb250dba9335d0c0e368ed1bf
 {
   "results": [
     {
@@ -1218,7 +1208,7 @@ sha256:77091cf148a45e890cd916af53528b6f
   ]
 }
 -- testrun/win32/go/app.sngl/panels/2 --
-sha256:3cdb46681bd2f7cdaf0776262b425fb7
+sha256:960e194baf79f20b55ec23d09d00907f
 {
   "results": [
     {
@@ -1228,7 +1218,7 @@ sha256:3cdb46681bd2f7cdaf0776262b425fb7
   ]
 }
 -- testrun/win32/go/app.sngl/presses/1 --
-sha256:416750e7d39344c844a86bf5e97fd53c
+sha256:7c03a3075beb56cec8b8846cd8733a1a
 {
   "results": [
     {
@@ -1238,7 +1228,7 @@ sha256:416750e7d39344c844a86bf5e97fd53c
   ]
 }
 -- testrun/win32/go/app.sngl/presses/2 --
-sha256:4b3167a7efb4df05a2f1ecc586414ade
+sha256:bc235dfc177d906666a2f46299532e8c
 {
   "results": [
     {

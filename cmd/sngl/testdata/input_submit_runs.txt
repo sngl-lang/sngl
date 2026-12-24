@@ -92,7 +92,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:81d31b710e672d90cc22b16d93873251
+sha256:dfaa3dbdbde63809a6b22dea113f26a5
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:c2666109ca66690a00e9ddcde70fed31
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:1bc18a179bf1f5ba498f77cc0ba64026
+sha256:327f7d69cecd8e2e3fea5897ba6c5359
 {
   "results": [
     {
@@ -212,7 +212,7 @@ sha256:ebf7d2849c4e322612da716904bb9c82
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:3c991619c06cba23f2538b14126eb9d8
+sha256:83b4feab37438c3c91298cd72c94fe38
 {
   "results": [
     {

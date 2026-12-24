@@ -1256,7 +1256,7 @@ sha256:1040806f258c44a26340a2c6b8b5b901
   ]
 }
 -- testrun/gtk4/c/controls.sngl/main/1 --
-sha256:12912bd5a8b74e316daa129ccb8a268c
+sha256:335229ebabcb7cd84e15a506743e4b51
 {
   "results": [
     {

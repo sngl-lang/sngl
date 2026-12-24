@@ -36,11 +36,9 @@ stdout ' → Effect → '
 #
 # SlotChildInstances runs on all three: a slot body's node that reads state is
 # lifted into a record the slot keeps, so a write patches it where it stands
-# rather than re-rendering the slot. Converting the rows that read nothing is
-# html's alone, on InsertBefore, because retaining those buys the placement
-# match and nothing else -- inside the pass, so the list cannot show it.
+# rather than re-rendering the slot.
 sngl dump --stage lowered --language go --platform fyne --list main.sngl
-stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,ImplicitRecv,ViewStatements,InstanceState,AsyncPost,AsyncSpawn,CCalls,Match,MatchValue,StringBuilders,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas$'
+stdout '^caps: Toggle,Lambda,Ref,Unit,Enum,Computed,ImplicitRecv,ViewStatements,InstanceState,InsertBefore,PlaceSlot,CopyInstances,AsyncPost,AsyncSpawn,CCalls,Match,MatchValue,StringBuilders,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas$'
 stdout ' → SlotChildInstances → '
 
 # gtk4 and win32 are placed. gtk4 also grants CopyInstances, which gates no
@@ -61,7 +59,7 @@ stdout ' → Placement → '
 # parameter, while a page script is JavaScript, which does -- which is why
 # GenericComponents is held: a component built at run time is the page's.
 sngl dump --stage lowered --language go --platform html --list main.sngl
-stdout '^caps: Toggle,Ternary,Lambda,Ref,Unit,Enum,AsyncCalls,Computed,ListLambdas,Declarative,InstanceState,InsertBefore,InlineSlots,Navigation,GenericComponents,Match,UnreadLocals,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas,NavigationHrefs$'
+stdout '^caps: Toggle,Ternary,Lambda,Ref,Unit,Enum,AsyncCalls,Computed,ListLambdas,Declarative,InstanceState,InsertBefore,InlineSlots,Navigation,GenericComponents,Match,StructComponents,StdlibContextParam,Canvas,ReactiveCanvas,NavigationHrefs$'
 stdout ' → SlotChildInstances → '
 stdout ' → CallDefaults → TestAnswer → Monomorphize → '
 
@@ -76,7 +74,7 @@ stdout ' → CallDefaults → TestAnswer → Navigation → '
 # target, and on one holding the capability lowers only the stacks in a surface
 # other than the document, which android renders none of.
 sngl dump --stage lowered --language kotlin --platform android --list main.sngl
-stdout '^caps: Toggle,Ternary,Lambda,Ref,Unit,Enum,AsyncReactive,AsyncCalls,Computed,ListLambdas,Reactivity,Declarative,ImplicitRecv,ViewStatements,InstanceState,Effects,Navigation,Match,MatchValue,ViewMatch,OptionMatch,StringBuilders,UnreadLocals,ValueTriggers,StructComponents,StdlibContextParam,Canvas$'
+stdout '^caps: Toggle,Ternary,Lambda,Ref,Unit,Enum,AsyncReactive,AsyncCalls,Computed,ListLambdas,Reactivity,Declarative,ImplicitRecv,ViewStatements,InstanceState,Effects,Navigation,Match,MatchValue,ViewMatch,OptionMatch,StringBuilders,ValueTriggers,StructComponents,StdlibContextParam,Canvas$'
 stdout ' → Effect → '
 stdout ' → Navigation → '
 
