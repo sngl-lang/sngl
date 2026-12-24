@@ -1068,16 +1068,12 @@ func syncAfterExport(lines []string, fn *ir.Func, info *irAnalysis) []string {
 	return slices.Concat(lines[:1], []string{"\tdefer func() {", sync, "\t}()"}, lines[1:])
 }
 
-func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext, cfg Config, invokerSink btInvokerSink) {
-	b.WriteString("func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {\n")
-	// Accumulate every command into a batch. Each widget forward and each
-	// message handler may produce a command (a timer re-arm, a spinner tick, a
-	// textinput blink); a single shared `cmd` would let later assignments clobber
-	// earlier ones (e.g. the spinner's unconditional Update silently dropping a
-	// gated timer's re-arm tick, freezing the timer after one fire).
-	b.WriteString("\tvar cmds []tea.Cmd\n")
-	b.WriteString("\tvar cmd tea.Cmd\n")
-	b.WriteString("\t_ = cmd\n")
+func emitIRUpdate(out *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext, cfg Config, invokerSink btInvokerSink) {
+	out.WriteString("func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {\n")
+	b := &strings.Builder{}
+	if screenSearch(ctx.Pkg, info) != nil || slices.ContainsFunc(info.widgets, func(w widgetInfo) bool { return w.model.Update != "" }) {
+		out.WriteString("\tvar cmd tea.Cmd\n")
+	}
 	if ctx.Pkg.UsesConfirm {
 		fmt.Fprintf(b, "\tif %s.Hear(msg) {\n\t\treturn m, nil\n\t}\n", questionsVar)
 	}
@@ -1089,8 +1085,7 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	// background UI is frozen — its Tab focus-nav, key-activation handlers, and
 	// widget message-forwarding are gated on !overlayOpen, and Escape closes the
 	// open overlay rather than reaching the background. `overlayOpen` is the OR
-	// of every overlay's `if open` gate condition. _ = overlayOpen guards the
-	// no-overlay case (the var is declared but the gates below are absent).
+	// of every overlay's `if open` gate condition.
 	hasOverlays := len(info.overlays) > 0
 	if hasOverlays {
 		var openExprs []string
@@ -1103,7 +1098,6 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 			openExprs = []string{"false"}
 		}
 		fmt.Fprintf(b, "\toverlayOpen := %s\n", strings.Join(openExprs, " || "))
-		b.WriteString("\t_ = overlayOpen\n")
 	}
 
 	emitFloatsGuard(b, info)
@@ -1312,8 +1306,17 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 			b.WriteString("\tm.__focusSettle()\n")
 		}
 	}
-	b.WriteString("\treturn m, tea.Batch(cmds...)\n")
+	// Batched, since one shared `cmd` lets a later widget's command clobber a
+	// timer's re-arm.
+	if strings.Contains(b.String(), "cmds") {
+		out.WriteString("\tvar cmds []tea.Cmd\n")
+		b.WriteString("\treturn m, tea.Batch(cmds...)\n")
+	} else {
+		b.WriteString("\treturn m, nil\n")
+	}
 	b.WriteString("}\n\n")
+	out.WriteString(b.String())
+	b = out
 	if info.hasFocus {
 		emitSyncFocus(b, info)
 		emitPress(b, info)
@@ -1536,7 +1539,7 @@ func emitBtEventInvokers(pkg *ir.Package, b *strings.Builder, invokers []btEvent
 		fmt.Fprintf(b, "func (m *Model) %s(%s) {\n", name, strings.Join(params, ", "))
 		fmt.Fprintf(b, "\tprev := m.__focusID\n")
 		fmt.Fprintf(b, "\tm.__focusID = %d\n", inv.SlotIdx)
-		invokerUpdate(b, inv.KeyExpr, pressing)
+		invokerUpdate(b, inv.KeyExpr, pressing, posts)
 		fmt.Fprintf(b, "\tm.__focusID = prev\n")
 		drawAfterUpdate(b)
 		keepCmd(b, posts)
@@ -1545,11 +1548,15 @@ func emitBtEventInvokers(pkg *ir.Package, b *strings.Builder, invokers []btEvent
 }
 
 // invokerUpdate sends an invoker's key through Update.
-func invokerUpdate(b *strings.Builder, key string, pressing bool) {
+func invokerUpdate(b *strings.Builder, key string, pressing, posts bool) {
 	if pressing {
 		fmt.Fprintf(b, "\tm.%s = true\n", pressingField)
 	}
-	fmt.Fprintf(b, "\tnm, cmd := m.Update(%s)\n", key)
+	cmd := "_"
+	if posts {
+		cmd = "cmd"
+	}
+	fmt.Fprintf(b, "\tnm, %s := m.Update(%s)\n", cmd, key)
 	b.WriteString("\t*m = nm.(Model)\n")
 	if pressing {
 		fmt.Fprintf(b, "\tm.%s = false\n", pressingField)
@@ -1649,7 +1656,7 @@ func emitBtLoopInvokers(b *strings.Builder, inv btEventInvoker, name string, par
 		b.WriteString("\tif pos < 0 {\n\t\treturn\n\t}\n")
 		fmt.Fprintf(b, "\tprev, prevAt := m.__focusID, m.%s\n", inv.Cursor)
 		fmt.Fprintf(b, "\tm.__focusID, m.%s = %d, pos\n", inv.Cursor, inv.SlotIdx)
-		invokerUpdate(b, inv.KeyExpr, pressing)
+		invokerUpdate(b, inv.KeyExpr, pressing, posts)
 		fmt.Fprintf(b, "\tm.__focusID, m.%s = prev, prevAt\n", inv.Cursor)
 		drawAfterUpdate(b)
 		keepCmd(b, posts)

@@ -320,13 +320,7 @@ func (jc *JsIRContext) CallStmtLines(n *ir.CallStmt) []string {
 			return []string{line}
 		}
 	}
-	line := jc.EvalExpr(n.Call)
-	if strings.HasPrefix(line, "(") || strings.HasPrefix(line, "[") {
-		// A line opening with either continues the one before it where that
-		// one ends in no semicolon.
-		line = ";" + line
-	}
-	return []string{line}
+	return []string{jc.EvalExpr(n.Call)}
 }
 
 // raiseFailure turns a bubbling `fails` native's exception into a raise, so the
