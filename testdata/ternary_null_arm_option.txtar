@@ -161,7 +161,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 func boxLook(s Style, words bool) lipgloss.Style {
 	if func(_a1, _b2 Style) bool {
 		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && _a1.FlexDirection == _b2.FlexDirection && _a1.AlignItems == _b2.AlignItems && _a1.JustifyContent == _b2.JustifyContent && _a1.Position == _b2.Position && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && _a1.FontFamily == _b2.FontFamily && _a1.FontWeight == _b2.FontWeight && _a1.FontStyle == _b2.FontStyle && _a1.TextAlign == _b2.TextAlign && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && _a1.WhiteSpace == _b2.WhiteSpace && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && _a1.Border == _b2.Border && _a1.BorderBottom == _b2.BorderBottom && _a1.BorderLeft == _b2.BorderLeft && _a1.BorderCollapse == _b2.BorderCollapse && _a1.BorderStyle == _b2.BorderStyle && snglOptEqual(_a1.Opacity, _b2.Opacity) && _a1.Cursor == _b2.Cursor && _a1.Display == _b2.Display && _a1.ListStyleType == _b2.ListStyleType
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+	}(s, Style{}) {
 		return lipgloss.NewStyle()
 	}
 	l := lipgloss.NewStyle()
@@ -349,7 +349,7 @@ func (m Model) View() tea.View {
 		}
 		var contentPart_2 string
 		contentPart_2Text := "x"
-		contentPart_2 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: background, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
+		contentPart_2 = tui.Within(boxLook(Style{Background: background}, true), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var __lt1 *color.NRGBA
 		if !m.on {
@@ -357,7 +357,7 @@ func (m Model) View() tea.View {
 		}
 		var contentPart_5 string
 		contentPart_5Text := "y"
-		contentPart_5 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: __lt1, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
+		contentPart_5 = tui.Within(boxLook(Style{Background: __lt1}, true), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
 		contentParts = append(contentParts, contentPart_5)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
 	}
@@ -605,12 +605,12 @@ func (m *Model) text1_click_handler() {
 	if m.on {
 		background = snglSome(color.NRGBA{R: 255, A: 255})
 	}
-	m.text1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: background, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text1__box.SetLook(lookOf(Style{Background: background}))
 	var __lt2 *color.NRGBA
 	if !m.on {
 		__lt2 = snglSome(color.NRGBA{G: 255, A: 255})
 	}
-	m.text2__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: __lt2, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text2__box.SetLook(lookOf(Style{Background: __lt2}))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -629,7 +629,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.text1 = widget.NewLabel("")
 	m.text1__box = fynelayout.NewBox(m.text1)
 	m.text1.SetText("x")
-	m.text1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: background, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text1__box.SetLook(lookOf(Style{Background: background}))
 	m.window1.Add(m.text1__box)
 	var __lt3 *color.NRGBA
 	if !m.on {
@@ -638,7 +638,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.text2 = widget.NewLabel("")
 	m.text2__box = fynelayout.NewBox(m.text2)
 	m.text2.SetText("y")
-	m.text2__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: __lt3, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text2__box.SetLook(lookOf(Style{Background: __lt3}))
 	m.window1.Add(m.text2__box)
 	fynelayout.AppAttach(m.window1)
 	return m.window1.Container
@@ -2662,12 +2662,12 @@ func text1_click_handler() {
 	if m.on {
 		background = snglSome(color.NRGBA{R: 255, A: 255})
 	}
-	_applyLook(m.text1, lookOf(style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: background, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text1, lookOf(style{Background: background}))
 	var __lt2 *color.NRGBA
 	if !m.on {
 		__lt2 = snglSome(color.NRGBA{G: 255, A: 255})
 	}
-	_applyLook(m.text2, lookOf(style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: __lt2, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text2, lookOf(style{Background: __lt2}))
 }
 
 func snglInit() {
@@ -2690,7 +2690,7 @@ func snglBuild() {
 	}
 	m.text1 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "x")
-	_applyLook(m.text1, lookOf(style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: background, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text1, lookOf(style{Background: background}))
 	_rtOnClick(m.text1, text1_click_handler)
 	_rtBoxAppend(m.window1, m.text1)
 	var __lt3 *color.NRGBA
@@ -2699,7 +2699,7 @@ func snglBuild() {
 	}
 	m.text2 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text2)), "y")
-	_applyLook(m.text2, lookOf(style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: __lt3, BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text2, lookOf(style{Background: __lt3}))
 	_rtBoxAppend(m.window1, m.text2)
 	_appAttach(m.window1)
 }
@@ -2793,10 +2793,10 @@ data class Style(
     var maxWidth: Measurement? = null,
     var maxHeight: Measurement? = null,
     var flex: Double? = null,
-    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
-    var alignItems: SnglAlignment = SnglAlignment.UNSET,
-    var justifyContent: SnglJustification = SnglJustification.UNSET,
-    var position: SnglPosition = SnglPosition.UNSET,
+    var flexDirection: SnglFlexDirection? = null,
+    var alignItems: SnglAlignment? = null,
+    var justifyContent: SnglJustification? = null,
+    var position: SnglPosition? = null,
     var top: Measurement? = null,
     var bottom: Measurement? = null,
     var left: Measurement? = null,
@@ -2805,11 +2805,11 @@ data class Style(
     var color: Color? = null,
     var fontSize: Measurement? = null,
     var fontFamily: String = "",
-    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
-    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
-    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
+    var fontWeight: SnglFontWeight? = null,
+    var fontStyle: SnglFontStyle? = null,
+    var textAlign: SnglTextAlign? = null,
     var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
+    var whiteSpace: SnglWhiteSpace? = null,
     var background: Color? = null,
     var borderRadius: Measurement? = null,
     var borderColor: Color? = null,
@@ -2818,11 +2818,11 @@ data class Style(
     var borderBottom: String = "",
     var borderLeft: String = "",
     var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
+    var borderStyle: SnglBorderStyle? = null,
     var opacity: Double? = null,
     var cursor: String = "",
-    var display: SnglDisplay = SnglDisplay.UNSET,
-    var listStyleType: SnglListStyle = SnglListStyle.UNSET
+    var display: SnglDisplay? = null,
+    var listStyleType: SnglListStyle? = null
 )
 
 data class Color(
@@ -2836,7 +2836,6 @@ data class Color(
 }
 
 enum class SnglFlexDirection(private val sngl: String) {
-    UNSET("unset"),
     ROW("row"),
     COLUMN("column"),
     ROWREVERSE("rowReverse"),
@@ -2846,7 +2845,6 @@ enum class SnglFlexDirection(private val sngl: String) {
 }
 
 enum class SnglAlignment(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -2857,7 +2855,6 @@ enum class SnglAlignment(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -2869,7 +2866,6 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglPosition(private val sngl: String) {
-    UNSET("unset"),
     STATIC("static"),
     RELATIVE("relative"),
     ABSOLUTE("absolute"),
@@ -2880,7 +2876,6 @@ enum class SnglPosition(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -2890,7 +2885,6 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglFontStyle(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     ITALIC("italic"),
     OBLIQUE("oblique");
@@ -2899,7 +2893,6 @@ enum class SnglFontStyle(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -2909,7 +2902,6 @@ enum class SnglTextAlign(private val sngl: String) {
 }
 
 enum class SnglWhiteSpace(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     PRE("pre"),
     PREWRAP("preWrap"),
@@ -2920,7 +2912,6 @@ enum class SnglWhiteSpace(private val sngl: String) {
 }
 
 enum class SnglBorderStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     SOLID("solid"),
     DASHED("dashed"),
@@ -2931,7 +2922,6 @@ enum class SnglBorderStyle(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -2944,7 +2934,6 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglListStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     DISC("disc"),
     CIRCLE("circle"),
@@ -3124,10 +3113,10 @@ val snglFlexShare: (Float) -> Modifier = { w ->
     Modifier.composed { LocalFlexShare.current?.invoke(w) ?: Modifier.fillMaxSize() }
 }
 -- run/go/bubbletea --
-pass sha256:925120f36589ed8cc6e56d5c9203f5a6
+pass sha256:4f8ccf28d1363b08e8a86db96ca1bd2d
 -- run/go/fyne --
-pass sha256:b33c1952642904426a243aafe241eed3
+pass sha256:aae1929b9347a934876e264ef1813362
 -- run/go/gtk4 --
-pass sha256:44621f441b0574777cfbce3d9af8b2de
+pass sha256:8ed370a308a7a0f360886e36471c06bf
 -- run/kotlin/android --
-pass sha256:1f099c76a4f1118a48a8ed5be6d52477
+pass sha256:ddacd13e983e3db45dce2378482446cd

@@ -148,7 +148,7 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 238, G: 238, B: 238, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), Background: snglSome(color.NRGBA{R: 238, G: 238, B: 238, A: 255})}
 	m.visible = true
 	return m
 }
@@ -354,4 +354,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:7b31804c700c2c99f9f0977384c55077
+pass sha256:5ab65671688a372b4dc1566da8b88247

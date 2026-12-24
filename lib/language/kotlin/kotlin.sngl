@@ -25,6 +25,7 @@ import gen "sngl:x/gen"
     matches,
     matchValues,
     optionMatches,
+    enumOptionMatches,
     stringBuilders,
 )]
 #[gen.name("kotlin")]

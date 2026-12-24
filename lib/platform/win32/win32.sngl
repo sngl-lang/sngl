@@ -3087,7 +3087,7 @@ func _set_Span_spanStyle(w Span, spanStyle markup.SpanStyle) {
 }
 
 // A style's weight, slant and family as a span's, the two enums in the same
-// order with `inherit` where a style is `unset`.
+// order with `inherit` where a style writes none.
 const func baseOf(s ui.Style) markup.SpanStyle {
     var weight = markup.Weight.inherit
     if s.fontWeight == ui.FontWeight.normal {

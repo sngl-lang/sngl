@@ -184,6 +184,10 @@ func emitProtoWriter(pkg *ir.Package, b *strings.Builder, n *ir.Codec) {
 		c := f.Codec
 		switch c.Kind {
 		case ir.CodecOption:
+			if BareOption(pkg, c.Type) {
+				fmt.Fprintf(b, "\tif %s != \"\" {\n\t\tb = %s\n\t}\n", field, protoAppend(pkg, "b", num, f.Proto, field, c.Elem))
+				continue
+			}
 			fmt.Fprintf(b, "\tif %s != nil {\n\t\tb = %s\n\t}\n", field, protoAppend(pkg, "b", num, f.Proto, "(*"+field+")", c.Elem))
 		case ir.CodecList:
 			if protoPackedKind(f.Proto) {
@@ -346,6 +350,9 @@ func emitProtoReader(pkg *ir.Package, b *strings.Builder, n *ir.Codec) {
 			fmt.Fprintf(b, "\t\t\t%s[key] = val\n\t\t\tn = k\n", field)
 		case ir.CodecOption:
 			protoReadValue(pkg, b, "\t\t\t", "b", "typ", f.Proto, c.Elem, at, func(v string) string {
+				if BareOption(pkg, c.Type) {
+					return field + " = " + v
+				}
 				return "{\n\t\t\t\tx := " + v + "\n\t\t\t\t" + field + " = &x\n\t\t\t}"
 			})
 		default:

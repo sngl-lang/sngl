@@ -2539,7 +2539,7 @@ func button1_clicked_handler() {
 	} else {
 		__lt0 = 2
 	}
-	_applyLook(m.grid1, gridLookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, snglSome(__lt0)))
+	_applyLook(m.grid1, gridLookOf(Style{}, snglSome(__lt0)))
 }
 
 func snglInit() {
@@ -2574,7 +2574,7 @@ func snglBuild() {
 	}
 	m.grid1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.grid1)), cgo.CGtkOrientation(0))
-	_applyLook(m.grid1, gridLookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, snglSome(__lt1)))
+	_applyLook(m.grid1, gridLookOf(Style{}, snglSome(__lt1)))
 	m.text1 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "one")
 	_applyLook(m.text1, Look{Width: 80.0})
@@ -4427,6 +4427,6 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:69b0cddf38ed6907ec2f10f54c2647b0
+pass sha256:a47a0b301d78500c1ee77a167951cb4a
 -- run/go/win32 --
 pass sha256:96ae6b8fddbf395e2d3a9696aa8e2546

@@ -663,7 +663,7 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 // isConstLeaf is a value reading nothing: a literal.
 func isConstLeaf(e ir.Expr) bool {
 	_, ok := e.(*ir.Literal)
-	return ok
+	return ok || ir.IsNullLiteral(e)
 }
 
 // exprWaits recurses by hand rather than through ir.Walk because it must stop

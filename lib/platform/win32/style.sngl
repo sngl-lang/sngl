@@ -88,12 +88,12 @@ const func rgb(c option[color]) int {
 
 // Where a line box places its children across it: the runtime's A_STRETCH,
 // A_START, A_CENTER or A_END.
-const func alignOf(a ui.Alignment) int {
+const func alignOf(a option[ui.Alignment]) int {
     return match a {
         start, baseline => 1
         center => 2
         end => 3
-        unset, stretch => 0
+        null, stretch => 0
     }
 }
 

@@ -2218,7 +2218,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -2306,7 +2305,7 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                 __activity.finish()
             }
         }
-        Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(SnglJustification.UNSET, Dp(8.0f))) {
+        Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(null, Dp(8.0f))) {
             SnglScroll(modifier = Modifier.testTag("down").then(Modifier.height(Dp(120.0f))), direction = "vertical", onReachEnd = {}) {
                 Column(modifier = Modifier.snglFlexible(false)) {
                     for (i in values) {
@@ -2315,7 +2314,7 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                 }
             }
             SnglScroll(modifier = Modifier.testTag("across"), direction = "horizontal", onReachEnd = {}) {
-                Row(modifier = Modifier.snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(8.0f))) {
+                Row(modifier = Modifier.snglFlexible(true), horizontalArrangement = rowSpacing(null, Dp(8.0f))) {
                     for (i in values) {
                         Text(text = "column " + i.toString(), modifier = Modifier.width(Dp(120.0f)))
                     }
@@ -2336,9 +2335,9 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun columnSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Vertical = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterVertically); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.Bottom); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) }
+fun columnSpacing(j: SnglJustification?, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Vertical = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterVertically); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.Bottom); null, SnglJustification.START -> Arrangement.spacedBy(gap) }
 
-fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) }
+fun rowSpacing(j: SnglJustification?, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); null, SnglJustification.START -> Arrangement.spacedBy(gap) }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -2669,6 +2668,6 @@ pass sha256:c908037d1a90bcb2e2a22f684ec6d6e6
 -- run/go/gtk4 --
 pass sha256:c20b1077fcfdee770ed41dda652b2ddc
 -- run/kotlin/android --
-pass sha256:1ca90f571b9cf9e4ff396546f11afc67
+pass sha256:787077b9cae7eedc2d52996f5f76c0d7
 -- run/none/html --
 pass sha256:24f22d82c4cc2af612ed2e7c5e2c9169

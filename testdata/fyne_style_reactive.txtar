@@ -405,8 +405,8 @@ func (m *Model) button2_click_handler() {
 	} else {
 		__lt0 = color.NRGBA{R: 51, G: 51, B: 51, A: 128}
 	}
-	m.text2__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt0), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(m.active*4+12), Em: Measurement{Px: 1}.Em * float64(m.active*4+12), Rem: Measurement{Px: 1}.Rem * float64(m.active*4+12)}), FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
-	m.vbox1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 16, G: 16, B: 16, A: 255}), BorderRadius: snglSome(Measurement{Px: Measurement{Px: 2}.Px * float64(m.active), Em: Measurement{Px: 2}.Em * float64(m.active), Rem: Measurement{Px: 2}.Rem * float64(m.active)}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text2__box.SetLook(lookOf(Style{Color: snglSome(__lt0), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(m.active*4+12), Em: Measurement{Px: 1}.Em * float64(m.active*4+12), Rem: Measurement{Px: 1}.Rem * float64(m.active*4+12)}), FontStyle: "italic"}))
+	m.vbox1__box.SetLook(lookOf(Style{Background: snglSome(color.NRGBA{R: 16, G: 16, B: 16, A: 255}), BorderRadius: snglSome(Measurement{Px: Measurement{Px: 2}.Px * float64(m.active), Em: Measurement{Px: 2}.Em * float64(m.active), Rem: Measurement{Px: 2}.Rem * float64(m.active)})}))
 	for _, __inst1_live_uv := range m.__inst1_live {
 		__inst1_live_uv.SetActive(m.active)
 	}
@@ -443,11 +443,11 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.text2 = widget.NewLabel("")
 	m.text2__box = fynelayout.NewBox(m.text2)
 	m.text2.SetText("hint")
-	m.text2__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt1), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(m.active*4+12), Em: Measurement{Px: 1}.Em * float64(m.active*4+12), Rem: Measurement{Px: 1}.Rem * float64(m.active*4+12)}), FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text2__box.SetLook(lookOf(Style{Color: snglSome(__lt1), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(m.active*4+12), Em: Measurement{Px: 1}.Em * float64(m.active*4+12), Rem: Measurement{Px: 1}.Rem * float64(m.active*4+12)}), FontStyle: "italic"}))
 	m.app1.Add(m.text2__box)
 	m.vbox1 = fynelayout.NewVBox()
 	m.vbox1__box = fynelayout.NewBox(m.vbox1)
-	m.vbox1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 16, G: 16, B: 16, A: 255}), BorderRadius: snglSome(Measurement{Px: Measurement{Px: 2}.Px * float64(m.active), Em: Measurement{Px: 2}.Em * float64(m.active), Rem: Measurement{Px: 2}.Rem * float64(m.active)}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.vbox1__box.SetLook(lookOf(Style{Background: snglSome(color.NRGBA{R: 16, G: 16, B: 16, A: 255}), BorderRadius: snglSome(Measurement{Px: Measurement{Px: 2}.Px * float64(m.active), Em: Measurement{Px: 2}.Em * float64(m.active), Rem: Measurement{Px: 2}.Rem * float64(m.active)})}))
 	m.text3 = widget.NewLabel("")
 	m.text3__box = fynelayout.NewBox(m.text3)
 	m.text3.SetText("static")
@@ -490,7 +490,7 @@ func newRowInstance(__model *Model, __a_label string) *RowInstance {
 	c.button1 = fynelayout.NewButton("", nil)
 	c.button1__box = fynelayout.NewBox(c.button1)
 	c.button1.SetText(c.__prop_label)
-	c.button1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt1), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.button1__box.SetLook(lookOf(Style{FontWeight: __lt0, Background: snglSome(__lt1)}))
 	c.button1.OnTapped = func() {
 		c.on = !c.on
 		var fontWeight string
@@ -505,7 +505,7 @@ func newRowInstance(__model *Model, __a_label string) *RowInstance {
 		} else {
 			__lt3 = color.NRGBA{B: 255, A: 255}
 		}
-		c.button1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: fontWeight, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt3), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+		c.button1__box.SetLook(lookOf(Style{FontWeight: fontWeight, Background: snglSome(__lt3)}))
 	}
 	c.Root = c.button1__box
 	return c
@@ -545,7 +545,7 @@ func newAppWidgetInstance(__model *Model, __a_t IdElem, __a_active int) *AppWidg
 	c.text1 = widget.NewLabel("")
 	c.text1__box = fynelayout.NewBox(c.text1)
 	c.text1.SetText(c.__prop_t.Elem)
-	c.text1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt1), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.text1__box.SetLook(lookOf(Style{Color: snglSome(__lt1)}))
 	c.Root = c.text1__box
 	return c
 }
@@ -569,7 +569,7 @@ func (c *AppWidgetInstance) SetActive(__v int) {
 	} else {
 		__lt0 = color.NRGBA{G: 255, A: 255}
 	}
-	c.text1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt0), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.text1__box.SetLook(lookOf(Style{Color: snglSome(__lt0)}))
 }
 
 func (c *AppWidgetInstance) Destroy() {}
@@ -582,4 +582,4 @@ func main() {
 	m.__snglTeardown()
 }
 -- run/go/fyne --
-pass sha256:3d20bf61cf56a33181c1ba94608f5b0e
+pass sha256:3317e2ce30411e998e39e2ac4a00e18f

@@ -4853,6 +4853,9 @@ body { font-family: system-ui, sans-serif; }
     asked__inst1: -1,
     life__inst1: null
   };
+  state.page = null;
+  state.pet__inst0 = null;
+  state.failure__inst0 = null;
   state.life = { _id: 0 };
   state.life__inst1 = { _id: 0 };
   async function petBreedRetrieveCall(id, life, __ctx_server) {
@@ -5821,4 +5824,4 @@ pass sha256:3d7406cc0023e0fb4a009973001a876a
 -- run/kotlin/android --
 pass sha256:ee90e2ea1282db68f10d2b3f694e4e1a
 -- run/none/html --
-pass sha256:cc50e4f13af1508f0b0fd3f4cbe0f91c
+pass sha256:78e34c1dea98fab64d295062dd511f94

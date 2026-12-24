@@ -152,7 +152,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -238,7 +237,7 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                 __activity.finish()
             }
         }
-        Column(modifier = Modifier.padding(Dp(16.0f), Dp(16.0f), Dp(16.0f), Dp(16.0f)).snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(SnglJustification.UNSET, Dp(8.0f))) {
+        Column(modifier = Modifier.padding(Dp(16.0f), Dp(16.0f), Dp(16.0f), Dp(16.0f)).snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(null, Dp(8.0f))) {
             Text(text = "plain")
             Text(text = "title", modifier = Modifier.padding(Dp(0.0f), Dp(16.0f), Dp(0.0f), Dp(0.0f)), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 153, alpha = 255), fontWeight = FontWeight.Bold)))
             Text(text = "framed", modifier = Modifier.clip(RoundedCornerShape(Dp(4.0f))).border(Dp(1.0f), androidx.compose.ui.graphics.Color(red = 0, green = 0, blue = 0, alpha = 255), RoundedCornerShape(Dp(4.0f))).padding(Dp(1.0f), Dp(1.0f), Dp(1.0f), Dp(1.0f)), style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Center)))
@@ -250,7 +249,7 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun columnSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Vertical = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterVertically); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.Bottom); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) }
+fun columnSpacing(j: SnglJustification?, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Vertical = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterVertically); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.Bottom); null, SnglJustification.START -> Arrangement.spacedBy(gap) }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -378,4 +377,4 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/bubbletea --
 pass sha256:690370af170f3a93d2aea5d2466c7d28
 -- run/kotlin/android --
-pass sha256:ab76fea0bbde86cd0900643f25956983
+pass sha256:40392badcfc0a03d28716280b384f533

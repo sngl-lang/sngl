@@ -244,7 +244,7 @@ func (m *Model) button1_click_handler() {
 	} else {
 		fontWeight = "normal"
 	}
-	m.button1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: fontWeight, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.button1__box.SetLook(lookOf(Style{FontWeight: fontWeight}))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -265,7 +265,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.button1 = fynelayout.NewButton("", nil)
 	m.button1__box = fynelayout.NewBox(m.button1)
 	m.button1.SetText("x")
-	m.button1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: fontWeight, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.button1__box.SetLook(lookOf(Style{FontWeight: fontWeight}))
 	m.button1.OnTapped = m.button1_click_handler
 	m.app1.Add(m.button1__box)
 	fynelayout.AppAttach(m.app1)
@@ -2250,7 +2250,7 @@ func button1_clicked_handler() {
 	} else {
 		fontWeight = "normal"
 	}
-	_applyLook(m.button1, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: fontWeight, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.button1, lookOf(Style{FontWeight: fontWeight}))
 }
 
 func snglInit() {
@@ -2276,7 +2276,7 @@ func snglBuild() {
 	m.button1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button1)), "x")
 	cgo.GtkWidgetSetCanFocus(m.button1, cgo.CGboolean(1))
-	_applyLook(m.button1, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: fontWeight, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.button1, lookOf(Style{FontWeight: fontWeight}))
 	_rtSignalConnect(m.button1, "clicked", button1_clicked_handler)
 	_rtBoxAppend(m.app1, m.button1)
 	_appAttach(m.app1)
@@ -2304,6 +2304,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:b34e35609bed7b67da2e4c99e6a9f8b1
+pass sha256:a78312f65bccc7e8a7b6f5cf896b3964
 -- run/go/gtk4 --
-pass sha256:07eef87c67a0f3e455039877a2ae6359
+pass sha256:092712b5c30f99615b139ff0dd7830a4

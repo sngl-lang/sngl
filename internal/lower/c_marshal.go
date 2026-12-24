@@ -283,6 +283,11 @@ func (m *cMarshal) call(c *ir.Call) error {
 		return nil
 	}
 	for i, p := range fn.Params {
+		// C declares an option parameter as a pointer, whose null is NULL
+		// rather than the option type's own.
+		if arg := &c.Args[off+i]; p.Type != nil && p.Type.Kind == ir.TypeOption && isNull(m.pkg, arg.Value) {
+			arg.Value = &ir.Literal{Type: ir.TypNull, Value: "null"}
+		}
 		// A held value crosses as the pointer to the copy the translator
 		// keeps, whatever T is (sngl:language/c's held).
 		if arg := &c.Args[off+i]; p.CAlias.IsCHeld() {

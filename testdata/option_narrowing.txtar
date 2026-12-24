@@ -327,6 +327,7 @@ body { font-family: system-ui, sans-serif; }
   var state = {
     maybe__inst0: null
   };
+  state.maybe__inst0 = null;
   function __snglTeardown() {
     for (const __inst0_live_di of __inst0_live.keys()) {
       let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
@@ -465,4 +466,4 @@ pass sha256:9fd40be71ef0aee5b5e11712971b3ae2
 -- run/kotlin/android --
 pass sha256:17c4d3252a552e242796557ee7779dbb
 -- run/none/html --
-pass sha256:b128ef8bd79fe99578f06ff577d8019a
+pass sha256:da1925cc27d8a0f613aeec8f1be0454f

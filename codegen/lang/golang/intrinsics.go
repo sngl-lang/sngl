@@ -46,7 +46,12 @@ func init() {
 		}
 		return "snglparse.Int(" + a[0] + ", " + base + ")"
 	})
-	regImp("option.or", []string{"duckfam.us/sngl/pkg/go/snglopt"}, func(a []string) string { return "snglopt.Or(" + a[0] + ", " + a[1] + ")" })
+	regTypedImp("option.or", func(pkg *ir.Package, a []string, ts []*ir.Type) (string, []string) {
+		if BareOption(pkg, ts[0]) {
+			return "cmp.Or(" + a[0] + ", " + a[1] + ")", []string{"cmp"}
+		}
+		return "snglopt.Or(" + a[0] + ", " + a[1] + ")", []string{"duckfam.us/sngl/pkg/go/snglopt"}
+	})
 	regImp("float.parse", []string{"duckfam.us/sngl/pkg/go/snglparse"}, func(a []string) string { return "snglparse.Float(" + a[0] + ")" })
 	// A number no character is is U+FFFD, which Go's conversion answers for
 	// a surrogate half, and for one out of range once it is out of the way:

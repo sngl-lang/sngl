@@ -527,6 +527,7 @@ window.__sngl_boot = () => {
   };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
+  if (!("limit" in __snglPre)) state.limit = null;
   if (!("name" in __snglPre)) state.name = "a";
   state.sameClick = () => $0.click();
   state.setClick = () => $1.click();
@@ -627,4 +628,4 @@ pass sha256:355c4cb16e93f7acfd7b811ec739ae38
 -- run/kotlin/android --
 pass sha256:0104cd6bf9d1f70bb04b1af052104674
 -- run/none/html --
-pass sha256:a990fa6b114f8ab6c886bb99795c3691
+pass sha256:3d1c4f5ed39e4fd29bb1a643ee9d85ac

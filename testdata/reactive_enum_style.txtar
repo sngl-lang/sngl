@@ -247,7 +247,7 @@ func seedOf(s Style) SpanStyle {
 func boxLook(s Style, words bool) lipgloss.Style {
 	if func(_a1, _b2 Style) bool {
 		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && _a1.FlexDirection == _b2.FlexDirection && _a1.AlignItems == _b2.AlignItems && _a1.JustifyContent == _b2.JustifyContent && _a1.Position == _b2.Position && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && _a1.FontFamily == _b2.FontFamily && _a1.FontWeight == _b2.FontWeight && _a1.FontStyle == _b2.FontStyle && _a1.TextAlign == _b2.TextAlign && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && _a1.WhiteSpace == _b2.WhiteSpace && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && _a1.Border == _b2.Border && _a1.BorderBottom == _b2.BorderBottom && _a1.BorderLeft == _b2.BorderLeft && _a1.BorderCollapse == _b2.BorderCollapse && _a1.BorderStyle == _b2.BorderStyle && snglOptEqual(_a1.Opacity, _b2.Opacity) && _a1.Cursor == _b2.Cursor && _a1.Display == _b2.Display && _a1.ListStyleType == _b2.ListStyleType
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+	}(s, Style{}) {
 		return lipgloss.NewStyle()
 	}
 	l := lipgloss.NewStyle()
@@ -469,7 +469,7 @@ func (m Model) View() tea.View {
 		}
 		var content_3 string
 		content_3Text := "weight"
-		content_3 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: fontWeight, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
+		content_3 = tui.Within(boxLook(Style{FontWeight: fontWeight}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
 		contentChildren = append(contentChildren, content_3)
 		var fontStyle string
 		if m.on {
@@ -485,7 +485,7 @@ func (m Model) View() tea.View {
 		}
 		var content_8 string
 		content_8Text := "slant"
-		content_8 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: fontStyle, TextAlign: textAlign, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_8Text).Render(content_8Text)
+		content_8 = tui.Within(boxLook(Style{FontStyle: fontStyle, TextAlign: textAlign}, true), tui.Avail(m.width), content_8Text).Render(content_8Text)
 		contentChildren = append(contentChildren, content_8)
 		var content_9 string
 		content_9Text := "still"
@@ -509,7 +509,7 @@ func (m Model) View() tea.View {
 		}
 		var content_14 string
 		content_14Text := "nested"
-		content_14 = tui.Within(boxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: __lt4, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_14Text).Render(content_14Text)
+		content_14 = tui.Within(boxLook(Style{TextAlign: __lt4}, true), tui.Avail(m.width), content_14Text).Render(content_14Text)
 		contentChildren = append(contentChildren, content_14)
 		var content_15 string
 		content_15Text := "grown"
@@ -553,11 +553,11 @@ func (m Model) View() tea.View {
 		}
 		var content_28 string
 		content_28Text := "box"
-		content_28 = tui.Within(boxLook(Style{Padding: snglSome(__lt6), Width: snglSome(__lt7), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt11), FontSize: snglSome(__lt8), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderWidth: snglSome(__lt10), BorderStyle: "unset", Opacity: snglSome(__lt9), Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_28Text).Render(content_28Text)
+		content_28 = tui.Within(boxLook(Style{Padding: snglSome(__lt6), Width: snglSome(__lt7), Color: snglSome(__lt11), FontSize: snglSome(__lt8), BorderWidth: snglSome(__lt10), Opacity: snglSome(__lt9)}, true), tui.Avail(m.width), content_28Text).Render(content_28Text)
 		contentChildren = append(contentChildren, content_28)
 		var content_29 string
 		content_29Text := "scaled"
-		content_29 = tui.Within(boxLook(Style{PaddingLeft: snglSome(Measurement{Px: Measurement{Px: 8}.Px * float64(m.n), Em: Measurement{Px: 8}.Em * float64(m.n), Rem: Measurement{Px: 8}.Rem * float64(m.n)}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_29Text).Render(content_29Text)
+		content_29 = tui.Within(boxLook(Style{PaddingLeft: snglSome(Measurement{Px: Measurement{Px: 8}.Px * float64(m.n), Em: Measurement{Px: 8}.Em * float64(m.n), Rem: Measurement{Px: 8}.Rem * float64(m.n)})}, true), tui.Avail(m.width), content_29Text).Render(content_29Text)
 		contentChildren = append(contentChildren, content_29)
 		var __lt14 string
 		if m.on {
@@ -572,7 +572,7 @@ func (m Model) View() tea.View {
 			__lt15 = Measurement{Px: 12}
 		}
 		var content_34 string
-		content_34Seed := seedOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt15), FontWeight: __lt14, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+		content_34Seed := seedOf(Style{FontSize: snglSome(__lt15), FontWeight: __lt14})
 		content_34 = ""
 		content_34 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_34Seed.Color, ""))).Bold(content_34Seed.FontWeight == "bold" || content_34Seed.FontWeight == "bolder").Italic(content_34Seed.FontStyle == "italic" || content_34Seed.FontStyle == "oblique").Underline(content_34Seed.Underline).Strikethrough(content_34Seed.Strike).Faint(content_34Seed.FontWeight == "lighter").Render("flow ")
 		var __lt16 string
@@ -710,10 +710,10 @@ data class Style(
     var maxWidth: Measurement? = null,
     var maxHeight: Measurement? = null,
     var flex: Double? = null,
-    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
-    var alignItems: SnglAlignment = SnglAlignment.UNSET,
-    var justifyContent: SnglJustification = SnglJustification.UNSET,
-    var position: SnglPosition = SnglPosition.UNSET,
+    var flexDirection: SnglFlexDirection? = null,
+    var alignItems: SnglAlignment? = null,
+    var justifyContent: SnglJustification? = null,
+    var position: SnglPosition? = null,
     var top: Measurement? = null,
     var bottom: Measurement? = null,
     var left: Measurement? = null,
@@ -722,11 +722,11 @@ data class Style(
     var color: Color? = null,
     var fontSize: Measurement? = null,
     var fontFamily: String = "",
-    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
-    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
-    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
+    var fontWeight: SnglFontWeight? = null,
+    var fontStyle: SnglFontStyle? = null,
+    var textAlign: SnglTextAlign? = null,
     var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
+    var whiteSpace: SnglWhiteSpace? = null,
     var background: Color? = null,
     var borderRadius: Measurement? = null,
     var borderColor: Color? = null,
@@ -735,11 +735,11 @@ data class Style(
     var borderBottom: String = "",
     var borderLeft: String = "",
     var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
+    var borderStyle: SnglBorderStyle? = null,
     var opacity: Double? = null,
     var cursor: String = "",
-    var display: SnglDisplay = SnglDisplay.UNSET,
-    var listStyleType: SnglListStyle = SnglListStyle.UNSET
+    var display: SnglDisplay? = null,
+    var listStyleType: SnglListStyle? = null
 )
 
 data class Color(
@@ -753,7 +753,6 @@ data class Color(
 }
 
 enum class SnglFlexDirection(private val sngl: String) {
-    UNSET("unset"),
     ROW("row"),
     COLUMN("column"),
     ROWREVERSE("rowReverse"),
@@ -763,7 +762,6 @@ enum class SnglFlexDirection(private val sngl: String) {
 }
 
 enum class SnglAlignment(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -774,7 +772,6 @@ enum class SnglAlignment(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -786,7 +783,6 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglPosition(private val sngl: String) {
-    UNSET("unset"),
     STATIC("static"),
     RELATIVE("relative"),
     ABSOLUTE("absolute"),
@@ -797,7 +793,6 @@ enum class SnglPosition(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -807,7 +802,6 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglFontStyle(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     ITALIC("italic"),
     OBLIQUE("oblique");
@@ -816,7 +810,6 @@ enum class SnglFontStyle(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -826,7 +819,6 @@ enum class SnglTextAlign(private val sngl: String) {
 }
 
 enum class SnglWhiteSpace(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     PRE("pre"),
     PREWRAP("preWrap"),
@@ -837,7 +829,6 @@ enum class SnglWhiteSpace(private val sngl: String) {
 }
 
 enum class SnglBorderStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     SOLID("solid"),
     DASHED("dashed"),
@@ -848,7 +839,6 @@ enum class SnglBorderStyle(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -861,7 +851,6 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglListStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     DISC("disc"),
     CIRCLE("circle"),
@@ -955,12 +944,12 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
                 Text(text = "toggle")
             }
-            Text(text = "weight", modifier = modifierOf(Style(fontWeight = if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = if ((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) == SnglFontWeight.UNSET) LocalTextStyle.current else LocalTextStyle.current.merge(TextStyle(fontWeight = when (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold })))
-            Text(text = "slant", modifier = modifierOf(Style(fontStyle = if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL, textAlign = if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = if (!((if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) != SnglFontStyle.UNSET || (if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) != SnglTextAlign.UNSET)) LocalTextStyle.current else LocalTextStyle.current.merge(TextStyle(fontStyle = when (if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }, textAlign = when (if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))
+            Text(text = "weight", modifier = modifierOf(Style(fontWeight = if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(fontWeight = when (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) { null -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold })))
+            Text(text = "slant", modifier = modifierOf(Style(fontStyle = if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL, textAlign = if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(fontStyle = when (if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) { null -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }, textAlign = when (if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) { null -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))
             Text(text = "still", style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Center)))
             Text(text = "left", modifier = Modifier.alpha(1.0f).border(Dp(0.0f), androidx.compose.ui.graphics.Color(red = 0, green = 0, blue = 0, alpha = 255), RectangleShape), style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Start)))
             Text(text = "justified", style = LocalTextStyle.current.merge(TextStyle(textAlign = TextAlign.Justify)))
-            Text(text = "nested", modifier = modifierOf(Style(textAlign = if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = if ((if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT) == SnglTextAlign.UNSET) LocalTextStyle.current else LocalTextStyle.current.merge(TextStyle(textAlign = when (if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))
+            Text(text = "nested", modifier = modifierOf(Style(textAlign = if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(textAlign = when (if (state.on) SnglTextAlign.CENTER else if (state.n > 2) SnglTextAlign.LEFT else SnglTextAlign.RIGHT) { null -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))
             Text(text = "grown", modifier = modifierOf(Style(fontSize = Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(fontSize = TextUnit((Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2).px + 16.0 * (Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2).em + Measurement(px = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).px * 2, em = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).em * 2, rem = (if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0)).rem * 2).rem)).toFloat(), TextUnitType.Sp))))
             Text(text = "box", modifier = modifierOf(Style(padding = if (state.on) Measurement(px = 16.0) else Measurement(px = 8.0), width = if (state.on) Measurement(px = 160.0) else Measurement(px = 80.0), color = if (state.on) Color(r = 255u) else Color(g = 255u), fontSize = if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0), borderWidth = if (state.on) Measurement(px = 1.0) else Measurement(px = 0.0), opacity = if (state.on) 0.5 else 1.0), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color(red = (if (state.on) 255.toUByte() else 0.toUByte()).toInt(), green = (if (state.on) 0.toUByte() else 255.toUByte()).toInt(), blue = 0, alpha = 255), fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp))))
             Text(text = "scaled", modifier = Modifier.padding(Dp((nonNegative(Measurement(px = Measurement(px = 8.0).px * state.n, em = Measurement(px = 8.0).em * state.n, rem = Measurement(px = 8.0).rem * state.n).px + 16.0 * (Measurement(px = Measurement(px = 8.0).px * state.n, em = Measurement(px = 8.0).em * state.n, rem = Measurement(px = 8.0).rem * state.n).em + Measurement(px = Measurement(px = 8.0).px * state.n, em = Measurement(px = 8.0).em * state.n, rem = Measurement(px = 8.0).rem * state.n).rem)) + 0.0).toFloat()), Dp(0.0f), Dp(0.0f), Dp(0.0f)))
@@ -977,7 +966,7 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                 withStyle(SpanStyle(color = if (state.on) ComposeColor.Unspecified else ComposeColor(red = 255, green = 0, blue = 0, alpha = 255))) {
                     append(" tinted")
                 }
-            }, modifier = modifierOf(Style(fontSize = if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0), fontWeight = if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = when (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold })))
+            }, modifier = modifierOf(Style(fontSize = if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0), fontWeight = if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = when (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) { null -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold })))
         }
     }
 }
@@ -1167,6 +1156,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:ac8cea38d332825c44983d50b3361dc4
+pass sha256:7fb9b5c0c137946701eecbe2967f7c72
 -- run/kotlin/android --
-pass sha256:425919d2de1369d80300dcd3c684a853
+pass sha256:d277c21467c7000efbf0988d904b749a

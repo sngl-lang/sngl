@@ -1777,7 +1777,6 @@ class Test {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -1834,7 +1833,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
             })
             Text(text = "a")
         }
-        Row(modifier = Modifier.testTag("sw"), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(12.0f)), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.testTag("sw"), horizontalArrangement = rowSpacing(null, Dp(12.0f)), verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = state.checked, onCheckedChange = { on ->
                 state.checked = on
                 state.lit = on
@@ -1860,7 +1859,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
     }
 }
 
-fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) }
+fun rowSpacing(j: SnglJustification?, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); null, SnglJustification.START -> Arrangement.spacedBy(gap) }
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 
@@ -2356,6 +2355,7 @@ window.__sngl_boot = () => {
   };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
+  if (!("picked" in __snglPre)) state.picked = null;
   if (!("checked" in __snglPre)) state.checked = state.lit;
   state.fieldInput = (p) => {
     Object.assign($2, p);
@@ -2442,6 +2442,6 @@ pass sha256:9e746c541c4b4314cff5e67104d7502c
 -- run/go/gtk4 --
 pass sha256:e454d22ef7baf425f17c8c0544f3e866
 -- run/kotlin/android --
-pass sha256:70b5dfe0f5511c9ab9401863e8ad4a75
+pass sha256:debfc81eef6b7b74354af41c2a6687ee
 -- run/none/html --
-pass sha256:7224f9e02715d9785e9d54c33da23ee3
+pass sha256:f7e161dfaf751b2bb070aafd3ad01bf5

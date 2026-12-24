@@ -60,7 +60,7 @@ ui.app {
     styled
 }
 -- testrun/gtk4/go/app.sngl/flips/1 --
-sha256:b07e55a77fabd734e8a975dfd1e1232e
+sha256:1fb864dc6a3b3fa5b1e935330e73f36f
 {
   "results": [
     {

@@ -100,7 +100,7 @@ func (m Model) View() tea.View {
 		content_0 := lipgloss.NewStyle().Render("left")
 		contentChildren = append(contentChildren, tui.Fixed(content_0))
 		__lt0 := snglSome(1.0)
-		contentChildren = append(contentChildren, tui.Grow(growOf(__lt0, "unset"), func(content_2Cells int) string {
+		contentChildren = append(contentChildren, tui.Grow(growOf(__lt0, ""), func(content_2Cells int) string {
 			var content_2 string
 			content_2Text := ""
 			content_2 = tui.Within(tui.Sized(lipgloss.NewStyle(), true, content_2Cells), content_2Cells, content_2Text).Render(content_2Text)
@@ -1774,7 +1774,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1dae781d69fabbdb675719af4748e161
+pass sha256:e62af1b67764f954d47d8efe147240dd
 -- run/go/fyne --
 pass sha256:dcb0aee80d3809b901e257a1e321bf0f
 -- run/go/gtk4 --

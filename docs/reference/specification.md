@@ -1602,8 +1602,7 @@ its type's zero value where the declaration gives none: an `option` is
 `null`, a number `0`, a string empty, an enum its first member and a struct
 its own fields' defaults. A literal leaving a field out and one writing that
 value are the same value, and nothing can tell them apart. A value whose
-absence means something is an `option`, or an enum leading with a member that
-says so (`ui.Style`'s `unset`). Fields are written in order, and a spread
+absence means something is an `option`, as most fields of `ui.Style` are. Fields are written in order, and a spread
 writes each field of its operand that does not hold its type's zero value over
 what came before it, a declared default other than the zero included. A field
 written after a spread is the literal's own whatever it holds. So

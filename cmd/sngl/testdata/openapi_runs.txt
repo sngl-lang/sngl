@@ -500,7 +500,7 @@ sha256:e6bb60090e6cc64dd4f4336c347a43cf
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:bbbca3f288e47dc870d535c23b0412d4
+sha256:3c6c07c961cc9f029a91dd39ee0504ee
 {
   "results": [
     {
@@ -518,7 +518,7 @@ sha256:bbbca3f288e47dc870d535c23b0412d4
   ]
 }
 -- testrun/html/none/app.sngl/pager/1 --
-sha256:bb0c624a011bfa883ff2b452c9488ecd
+sha256:4973472b226795579dd3f9d8b5ba47fb
 {
   "results": [
     {

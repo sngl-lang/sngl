@@ -139,6 +139,8 @@ func PutsValueInOption(conv *ir.Conversion) bool {
 	return src.Kind != ir.TypeNull && src.Kind != ir.TypeOption
 }
 
+func holdsNull(e ir.Expr) bool { return ir.IsNull(e) || ir.IsNullLiteral(e) }
+
 // settledNullTest folds `x != null` and `x == null` where the type of x says
 // the answer: everything in SNGL is non-nullable but `option[T]` and the
 // `null` literal itself.
@@ -156,12 +158,12 @@ func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 	}
 	var other ir.Expr
 	switch {
-	case ir.IsNull(x.Left) && ir.IsNull(x.Right):
+	case holdsNull(x.Left) && holdsNull(x.Right):
 		// null against null: no operand type to read, the literals decide.
 		return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinEq)}
-	case ir.IsNull(x.Right):
+	case holdsNull(x.Right):
 		other = x.Left
-	case ir.IsNull(x.Left):
+	case holdsNull(x.Left):
 		other = x.Right
 	default:
 		return nil

@@ -52,6 +52,7 @@ var capabilityField = map[string]func(*Features) *bool{
 	"matchValues":       func(f *Features) *bool { return &f.MatchValue },
 	"viewMatches":       func(f *Features) *bool { return &f.ViewMatch },
 	"optionMatches":     func(f *Features) *bool { return &f.OptionMatch },
+	"enumOptionMatches": func(f *Features) *bool { return &f.EnumOptionMatch },
 	"stringBuilders":    func(f *Features) *bool { return &f.StringBuilders },
 	"entryWrites":       func(f *Features) *bool { return &f.EntryWrites },
 	"unreadLocals":      func(f *Features) *bool { return &f.UnreadLocals },

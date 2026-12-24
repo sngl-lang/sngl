@@ -53,9 +53,23 @@ enum field `""`, which no member is
 field at its type's zero as unset everywhere but html, which read presence
 instead, so `{padding=16px, paddingTop=0px}` was 16 on top on four targets and
 0 on the fifth (`style_side_zero_runs.txt`). A field whose absence means
-something is an option, or an enum leading with a member saying so:
-`ui.Style`'s lengths, colors and numbers are options and each of its enums
-leads with `unset`. A host's own struct holds what its host gives a field
+something is an option, as `ui.Style`'s lengths, colors, numbers and enums
+are. Its enums led with an `unset` member instead until that cost Go eleven
+fields spelled `"unset"` in every Style literal, `""` being no member of an
+enum there.
+
+**Go holds an option of a plain enum as the enum's own string, `""` for
+null** (`BareOption` in `codegen/lang/golang/enums.go`): no member is spelled
+`""`, so the zero value is free to mean none, and a Style reads
+`Style{AlignItems: "end"}` and `s.AlignItems == "end"` with no pointer to
+take, compare through or test. An option of that option is a pointer to the
+string, and an enum carrying a payload is a struct and stays a pointer.
+`sngljson` tells one by its Go kind, a string where any other option is a
+pointer. For a null to print as `""` it has to say what it is a null of, so
+the checker types each arm of a ternary and of a value `match` as the
+option they agree on, and `ir.NullOf` spells a null an option's type
+carries (`cmd/sngl/testdata/option_enum_runs.txt`,
+`testdata/option_enum.txtar`). A host's own struct holds what its host gives a field
 left out, so `Field` does not answer for one.
 
 The fields left out are not written into the IR. The checker did that for a

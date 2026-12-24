@@ -901,12 +901,21 @@ func (c *checker) inferBinary(x *ast.BinaryExpr) ir.Expr {
 	// inline enum has no name to qualify a member with, so this is the
 	// only way to compare one against a member.
 	if x.Op == ast.BinEq || x.Op == ast.BinNeq {
-		if lt := comparedEnum(exprType(leftExpr)); lt != nil {
-			rightExpected = lt
+		lt := exprType(leftExpr)
+		if en := comparedEnum(lt); en != nil {
+			rightExpected = en
+		} else if st := optionElem(lt); unnamedStruct(x.Right) && st != nil && st.Kind == ir.TypeStruct {
+			rightExpected = st
 		}
 	}
 	rightExpr := c.checkExprExpecting(x.Right, rightExpected)
 	return c.finishBinary(x, leftExpr, rightExpr)
+}
+
+// unnamedStruct reports whether e is a struct literal naming no type.
+func unnamedStruct(e ast.Expr) bool {
+	s, ok := e.(*ast.StructExpr)
+	return ok && s.Name == "" && s.Anon == nil && s.Native == nil
 }
 
 // comparedEnum is the enum a comparison operand of type t holds -- t itself,
@@ -1283,6 +1292,7 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 			typ = et
 		}
 	}
+	thenExpr, elseExpr = armOfOption(thenExpr, typ), armOfOption(elseExpr, typ)
 	// Both ternary arms must share a numeric type. An untyped literal arm
 	// adapts to the other arm's concrete type; two concrete-but-different
 	// numeric arms need an explicit conversion (no implicit promotion).
@@ -1307,6 +1317,19 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 		c.error(x.Pos, "ternary branches have mismatched types %s and %s", w, g)
 	}
 	return &ir.Ternary{AST: x, Type: typ, Cond: condExpr, Then: thenExpr, Else: elseExpr}
+}
+
+// armOfOption is an arm's value as the option typ the arms join to: a bare
+// value promoted into it, and null converted to it, since the null of one
+// option is not always spelled as another's is.
+func armOfOption(arm ir.Expr, typ *ir.Type) ir.Expr {
+	if typ == nil || typ.Kind != ir.TypeOption {
+		return arm
+	}
+	if t := exprType(arm); t != nil && t.Kind == ir.TypeNull {
+		return wrapIfNeeded(arm, typ)
+	}
+	return wrapOptionIfNeeded(arm, typ)
 }
 
 // stringReprBesideString reports whether one of a and b is a string and the

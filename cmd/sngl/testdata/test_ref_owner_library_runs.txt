@@ -87,7 +87,7 @@ sha256:7bae6bf2a49bf269d1ccc9874def1cbf
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:c0eedf7baaca4e69cb05cbfaf33c8290
+sha256:f1edad79f0092955a9e39e56f9afc2dc
 {
   "results": [
     {

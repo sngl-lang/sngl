@@ -2870,7 +2870,6 @@ class Test {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -2957,7 +2956,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
                     state.shown += 10
                 }
             }) {
-                Row(modifier = Modifier.snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(8.0f))) {
+                Row(modifier = Modifier.snglFlexible(true), horizontalArrangement = rowSpacing(null, Dp(8.0f))) {
                     for (i in 0 until state.shown) {
                         key(i.toString()) {
                             Text(text = "column " + i.toString(), modifier = Modifier.width(Dp(160.0f)))
@@ -2986,7 +2985,7 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) }
+fun rowSpacing(j: SnglJustification?, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); null, SnglJustification.START -> Arrangement.spacedBy(gap) }
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 
@@ -3549,6 +3548,6 @@ pass sha256:ec7824dc3d1c50593119fbe39e1c57cd
 -- run/go/gtk4 --
 pass sha256:00dee4102543cdedf40d7e44ffa117e9
 -- run/kotlin/android --
-pass sha256:eeef0d91cbd15cb7e0ee7e9e46da8533
+pass sha256:05edb2ea87197726f4c76ec208c31083
 -- run/none/html --
 pass sha256:639a102564ef1042f5cc90141dc400c8

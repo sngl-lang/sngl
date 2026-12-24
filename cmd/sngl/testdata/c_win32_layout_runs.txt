@@ -1038,7 +1038,7 @@ int peek_lbutton(HWND any, const char *text) {
 	return 1;
 }
 -- testrun/win32/c/app.sngl/controls/1 --
-sha256:dd51f425e76e5c8d59e3666b3ee11cba
+sha256:53e8c5bfe39222eb9db6ffe91ce551d0
 {
   "results": [
     {
@@ -1048,7 +1048,7 @@ sha256:dd51f425e76e5c8d59e3666b3ee11cba
   ]
 }
 -- testrun/win32/c/app.sngl/controls/2 --
-sha256:73673232e57b8479db891222364f4ddc
+sha256:34e8e79a27b91bd58068507a78788d30
 {
   "results": [
     {
@@ -1078,7 +1078,7 @@ sha256:c16f737478f48ac1dc9ae55a89ecd219
   ]
 }
 -- testrun/win32/c/app.sngl/lines/1 --
-sha256:e5c7687a5c3ae73fe4c42a062e9ea720
+sha256:71f94d9cee3dbc9be0c52a17e07f64fe
 {
   "results": [
     {
@@ -1088,7 +1088,7 @@ sha256:e5c7687a5c3ae73fe4c42a062e9ea720
   ]
 }
 -- testrun/win32/c/app.sngl/lines/2 --
-sha256:a16d9aa9c7e260aae54301733895d15e
+sha256:ddc6eca59dffa0c2b18aeec5eed296ec
 {
   "results": [
     {
@@ -1138,7 +1138,7 @@ sha256:348d839fe1ec4c76786130135234d330
   ]
 }
 -- testrun/win32/go/app.sngl/controls/1 --
-sha256:783d5ec7eba19dcd4d9492875acdd6d3
+sha256:b1e088895eab750ef98cbc8391028b3f
 {
   "results": [
     {
@@ -1148,7 +1148,7 @@ sha256:783d5ec7eba19dcd4d9492875acdd6d3
   ]
 }
 -- testrun/win32/go/app.sngl/controls/2 --
-sha256:f1bac360bc0cdf1165edcf27756caac0
+sha256:1f552b16c456931ab326ce3ade3a6db1
 {
   "results": [
     {
@@ -1178,7 +1178,7 @@ sha256:ecfbfd9e06efbdbc745e6c9c86d97e46
   ]
 }
 -- testrun/win32/go/app.sngl/lines/1 --
-sha256:f9ba6831db0e49a9db966d4506570d25
+sha256:d6b9cc19f1ba8f1bdab0d77895028fca
 {
   "results": [
     {
@@ -1188,7 +1188,7 @@ sha256:f9ba6831db0e49a9db966d4506570d25
   ]
 }
 -- testrun/win32/go/app.sngl/lines/2 --
-sha256:3440b994e56a72785fee3b370b26221b
+sha256:d90b348a552661c58243dbfe54fff7a0
 {
   "results": [
     {

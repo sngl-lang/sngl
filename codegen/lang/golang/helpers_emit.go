@@ -174,7 +174,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			recordValueHelpers(pkg, &h, n.Type)
 		case *ir.Conversion:
 			recordValueHelpers(pkg, &h, n.Type)
-			if ir.IsOptionWrap(n) {
+			if ir.IsOptionWrap(n) && !BareOption(pkg, n.Type) {
 				h.NeedSome = true
 			}
 			h.needUnitString(UnitStringConversion(pkg, n))
@@ -182,7 +182,7 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			recordProtoHelpers(&h, n)
 			h.RecordMapGet(n)
 		case *ir.Binary:
-			if _, _, ok := OptionCompare(n); ok {
+			if _, _, ok := OptionCompare(n); ok && !bareCompare(pkg, n) {
 				h.NeedOptEq = true
 			}
 			(&goEqualer{pkg: pkg, h: &h}).binary(n, "a", "b")

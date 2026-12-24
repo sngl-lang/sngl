@@ -760,7 +760,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 		if __key1_n > 0 {
 			__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 		}
-		avatar2 := newAvatarInstance(m, r.Elem, "medium", "circle", "", Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, func() {
+		avatar2 := newAvatarInstance(m, r.Elem, "medium", "circle", "", Style{}, func() {
 		})
 		__inst0_next[__key1] = avatar2
 		avatar2__el := avatar2.Root
@@ -793,9 +793,9 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 						avatar3.SetSize("medium")
 						avatar3.SetVariant("circle")
 						avatar3.SetAlt("")
-						avatar3.SetStyle(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+						avatar3.SetStyle(Style{})
 					} else {
-						avatar3__made := newAvatarInstance(m, "if", "medium", "circle", "", Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, func() {
+						avatar3__made := newAvatarInstance(m, "if", "medium", "circle", "", Style{}, func() {
 						})
 						avatar3 = avatar3__made
 					}
@@ -3081,7 +3081,7 @@ func __renderSlot0(parent cgo.Widget) {
 		if __key1_n > 0 {
 			__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 		}
-		avatar2 := avatar__new(r.Elem, "medium", "circle", "", Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, func() {
+		avatar2 := avatar__new(r.Elem, "medium", "circle", "", Style{}, func() {
 		})
 		__inst0_next[__key1] = avatar2
 		avatar2__el := avatar2.__root
@@ -3115,9 +3115,9 @@ func __renderSlot1(parent cgo.Widget) {
 						avatar__set_size(avatar3, "medium")
 						avatar__set_variant(avatar3, "circle")
 						avatar__set_alt(avatar3, "")
-						avatar__set_style(avatar3, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+						avatar__set_style(avatar3, Style{})
 					} else {
-						avatar3__made := avatar__new("if", "medium", "circle", "", Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, func() {
+						avatar3__made := avatar__new("if", "medium", "circle", "", Style{}, func() {
 						})
 						avatar3 = avatar3__made
 					}
@@ -3359,10 +3359,10 @@ data class Style(
     var maxWidth: Measurement? = null,
     var maxHeight: Measurement? = null,
     var flex: Double? = null,
-    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
-    var alignItems: SnglAlignment = SnglAlignment.UNSET,
-    var justifyContent: SnglJustification = SnglJustification.UNSET,
-    var position: SnglPosition = SnglPosition.UNSET,
+    var flexDirection: SnglFlexDirection? = null,
+    var alignItems: SnglAlignment? = null,
+    var justifyContent: SnglJustification? = null,
+    var position: SnglPosition? = null,
     var top: Measurement? = null,
     var bottom: Measurement? = null,
     var left: Measurement? = null,
@@ -3371,11 +3371,11 @@ data class Style(
     var color: Color? = null,
     var fontSize: Measurement? = null,
     var fontFamily: String = "",
-    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
-    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
-    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
+    var fontWeight: SnglFontWeight? = null,
+    var fontStyle: SnglFontStyle? = null,
+    var textAlign: SnglTextAlign? = null,
     var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
+    var whiteSpace: SnglWhiteSpace? = null,
     var background: Color? = null,
     var borderRadius: Measurement? = null,
     var borderColor: Color? = null,
@@ -3384,11 +3384,11 @@ data class Style(
     var borderBottom: String = "",
     var borderLeft: String = "",
     var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
+    var borderStyle: SnglBorderStyle? = null,
     var opacity: Double? = null,
     var cursor: String = "",
-    var display: SnglDisplay = SnglDisplay.UNSET,
-    var listStyleType: SnglListStyle = SnglListStyle.UNSET
+    var display: SnglDisplay? = null,
+    var listStyleType: SnglListStyle? = null
 )
 
 data class Color(
@@ -3417,7 +3417,6 @@ enum class SnglAvatarVariant(private val sngl: String) {
 }
 
 enum class SnglFlexDirection(private val sngl: String) {
-    UNSET("unset"),
     ROW("row"),
     COLUMN("column"),
     ROWREVERSE("rowReverse"),
@@ -3427,7 +3426,6 @@ enum class SnglFlexDirection(private val sngl: String) {
 }
 
 enum class SnglAlignment(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -3438,7 +3436,6 @@ enum class SnglAlignment(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -3450,7 +3447,6 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglPosition(private val sngl: String) {
-    UNSET("unset"),
     STATIC("static"),
     RELATIVE("relative"),
     ABSOLUTE("absolute"),
@@ -3461,7 +3457,6 @@ enum class SnglPosition(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -3471,7 +3466,6 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglFontStyle(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     ITALIC("italic"),
     OBLIQUE("oblique");
@@ -3480,7 +3474,6 @@ enum class SnglFontStyle(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -3490,7 +3483,6 @@ enum class SnglTextAlign(private val sngl: String) {
 }
 
 enum class SnglWhiteSpace(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     PRE("pre"),
     PREWRAP("preWrap"),
@@ -3501,7 +3493,6 @@ enum class SnglWhiteSpace(private val sngl: String) {
 }
 
 enum class SnglBorderStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     SOLID("solid"),
     DASHED("dashed"),
@@ -3512,7 +3503,6 @@ enum class SnglBorderStyle(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -3525,7 +3515,6 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglListStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     DISC("disc"),
     CIRCLE("circle"),
@@ -3937,7 +3926,7 @@ body { font-family: system-ui, sans-serif; }
     let size = props.size ?? "medium";
     let variant = props.variant ?? "circle";
     let alt = props.alt ?? "";
-    let style = props.style ?? { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" };
+    let style = props.style ?? { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null };
     let click = props.click ?? (() => {
     });
     let __prop_initials = initials;
@@ -4093,7 +4082,7 @@ body { font-family: system-ui, sans-serif; }
       if (__key1_n > 0) {
         __key1 = __key1 + "#" + String(__key1_n);
       }
-      let avatar1 = __cf_avatar({ initials: r.elem, size: "medium", variant: "circle", alt: "", style: { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" } });
+      let avatar1 = __cf_avatar({ initials: r.elem, size: "medium", variant: "circle", alt: "", style: { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null } });
       __inst0_next.set(__key1, avatar1);
       let avatar1__el = avatar1.__root;
       parent.appendChild(avatar1__el);
@@ -4121,9 +4110,9 @@ body { font-family: system-ui, sans-serif; }
               avatar2.__set_size("medium");
               avatar2.__set_variant("circle");
               avatar2.__set_alt("");
-              avatar2.__set_style({ padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" });
+              avatar2.__set_style({ padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null });
             } else {
-              let avatar2__made = __cf_avatar({ initials: "if", size: "medium", variant: "circle", alt: "", style: { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" } });
+              let avatar2__made = __cf_avatar({ initials: "if", size: "medium", variant: "circle", alt: "", style: { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null } });
               avatar2 = avatar2__made;
             }
             __inst1_next.push(avatar2);
@@ -4178,10 +4167,10 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:d1df1ffdfb3687ecb8f8df76cf32fc05
 -- run/go/fyne --
-pass sha256:f930b7e52a1a988c03aa0ee08eda57c8
+pass sha256:c01c3572385e1a37fb87915decf03234
 -- run/go/gtk4 --
-pass sha256:9b1b613c4fd08a4bf3e179aa018a6ce2
+pass sha256:cb0008d23237049de4d90131a1cea5ee
 -- run/kotlin/android --
-pass sha256:5dbc64e46e447f519289ea9e721c505b
+pass sha256:27f9ccc3136dba6b925d80db9bbf0910
 -- run/none/html --
-pass sha256:982bd708a54644514e2b73f58288ce64
+pass sha256:2cf25a39567bae5dc507072cbfa8158a

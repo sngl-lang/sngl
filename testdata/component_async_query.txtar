@@ -158,6 +158,7 @@ window.__sngl_boot = () => {
   };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
+  if (!("length" in __snglPre)) state.length = null;
   if (!("life" in __snglPre)) state.life = { _id: 0 };
   if (!("life__inst0__inst0" in __snglPre)) state.life__inst0__inst0 = { _id: 0 };
   state.fastClick = () => $2.click();
@@ -353,7 +354,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:357ba7500626685e19d547466d1b576a
+pass sha256:26695ee30d93e0e967a8b5ae9b39cf87
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
 sha256:415e1c29064e69b6dec6871107dd3dd2
 {
@@ -365,7 +366,7 @@ sha256:415e1c29064e69b6dec6871107dd3dd2
   ]
 }
 -- testrun/html/none/component_async_query.sngl/latest/1 --
-sha256:7f6ce5dfa347311aced144e114122bdd
+sha256:3bdeee87b51698e3784c677281a0ed85
 {
   "results": [
     {

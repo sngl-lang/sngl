@@ -92,7 +92,7 @@ sha256:6d0d7c653ef42dbe7266d870a13b3691
   ]
 }
 -- testrun/html/none/app.sngl/picker/1 --
-sha256:6066a6f460b7d9a9e840e4d69bb22de7
+sha256:03bba7fe50be307250292f480e022580
 {
   "results": [
     {

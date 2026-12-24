@@ -2049,12 +2049,12 @@ func app1_visible_handler(__visible bool) {
 
 func button1_clicked_handler() {
 	m.tone = color.NRGBA{R: 153, G: 51, B: 102, A: 255}
-	_applyLook(m.text2, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(m.tone), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text2, lookOf(Style{Color: snglSome(m.tone)}))
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 238, G: 238, B: 238, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.held = Style{PaddingX: snglSome(Measurement{Px: 8}), Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontSize: snglSome(Measurement{Em: 1}), Background: snglSome(color.NRGBA{R: 238, G: 238, B: 238, A: 255})}
 	m.tone = color.NRGBA{R: 51, G: 102, B: 153, A: 255}
 	m.visible = true
 	m._attached = []cgo.Widget{}
@@ -2084,7 +2084,7 @@ func snglBuild() {
 	_rtBoxAppend(m.vbox1, m.labelled1)
 	m.text2 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text2)), "reactive")
-	_applyLook(m.text2, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(m.tone), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text2, lookOf(Style{Color: snglSome(m.tone)}))
 	_rtBoxAppend(m.vbox1, m.text2)
 	m.button1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.button1)), "recolor")
@@ -2148,4 +2148,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:f43a84a4e330cb97ba4ff2eb80837540
+pass sha256:2be002044413e5eed6a3753616161899

@@ -53,6 +53,9 @@ func (c *checker) inferMatch(x *ast.MatchExpr) ir.Expr {
 			c.error(arm.Pos, "match arms have mismatched types %s and %s", want, t)
 		}
 	}
+	for _, arm := range arms.Arms {
+		arm.Value = armOfOption(arm.Value, want)
+	}
 	return &ir.MatchExpr{AST: x, Type: want, MatchArms: arms}
 }
 

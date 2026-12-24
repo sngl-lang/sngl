@@ -1082,7 +1082,7 @@ func tabsPast(pkg *ir.Package, stmts []ir.Stmt) bool {
 // foldedBool is what e says where the build can read it here: a literal, the
 // negation of one, an `&&` or `||` a literal side decides, a comparison of
 // two ints or bools its literals settle, or an equality between two members
-// of one enum -- what an override's `style.display != ui.Display.none` is once
+// of one enum, or a null -- what an override's `style.display != ui.Display.none` is once
 // a Style literal's field is read into it, and on C once passEnum has made the
 // members ints; and what a recursion's `depth < 2` is, spliced at its last
 // level. The optimizer folds the rest, after the lowering.
@@ -1142,12 +1142,22 @@ func foldedComparison(pkg *ir.Package, x *ir.Binary) (value, known bool) {
 		r, ok := foldedBool(pkg, x.Right)
 		return (l == r) == (x.Op == ast.BinEq), ok
 	}
-	l, lok := enumMember(pkg, x.Left)
-	r, rok := enumMember(pkg, x.Right)
-	if !lok || !rok || !x.Left.ExprType().Equal(x.Right.ExprType()) {
+	left, right := unwrapOption(x.Left), unwrapOption(x.Right)
+	l, lok := enumMember(pkg, left)
+	r, rok := enumMember(pkg, right)
+	lnull, rnull := holdsNull(left), holdsNull(right)
+	if !lok && !lnull || !rok && !rnull || lok && rok && !left.ExprType().Equal(right.ExprType()) {
 		return false, false
 	}
-	return (l == r) == (x.Op == ast.BinEq), true
+	return (lnull == rnull && l == r) == (x.Op == ast.BinEq), true
+}
+
+// unwrapOption is the value e puts in an option, or e where it puts none.
+func unwrapOption(e ir.Expr) ir.Expr {
+	if conv, ok := e.(*ir.Conversion); ok && ir.IsOptionWrap(conv) {
+		return conv.Operand
+	}
+	return e
 }
 
 // foldedInt is the int e's literals settle: one, or a sum or difference of

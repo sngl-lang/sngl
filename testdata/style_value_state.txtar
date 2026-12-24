@@ -184,9 +184,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.s = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontSize: snglSome(Measurement{Px: 14}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.s = Style{Color: snglSome(color.NRGBA{R: 255, A: 255}), FontSize: snglSome(Measurement{Px: 14})}
 	m.on = false
-	m.kept = []Style{{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}}
+	m.kept = []Style{{Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255})}}
 	m.rows = []string{"a"}
 	m.visible = true
 	m.__focusID = 0
@@ -235,7 +235,7 @@ func growOf(flex *float64, display string) float64 {
 func boxLook(s Style, words bool) lipgloss.Style {
 	if func(_a1, _b2 Style) bool {
 		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && _a1.FlexDirection == _b2.FlexDirection && _a1.AlignItems == _b2.AlignItems && _a1.JustifyContent == _b2.JustifyContent && _a1.Position == _b2.Position && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && _a1.FontFamily == _b2.FontFamily && _a1.FontWeight == _b2.FontWeight && _a1.FontStyle == _b2.FontStyle && _a1.TextAlign == _b2.TextAlign && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && _a1.WhiteSpace == _b2.WhiteSpace && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && _a1.Border == _b2.Border && _a1.BorderBottom == _b2.BorderBottom && _a1.BorderLeft == _b2.BorderLeft && _a1.BorderCollapse == _b2.BorderCollapse && _a1.BorderStyle == _b2.BorderStyle && snglOptEqual(_a1.Opacity, _b2.Opacity) && _a1.Cursor == _b2.Cursor && _a1.Display == _b2.Display && _a1.ListStyleType == _b2.ListStyleType
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+	}(s, Style{}) {
 		return lipgloss.NewStyle()
 	}
 	l := lipgloss.NewStyle()
@@ -435,7 +435,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.s = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			m.s = Style{Color: snglSome(color.NRGBA{B: 255, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "bold"}
 			m.on = !m.on
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			m.s.Color = snglSome(color.NRGBA{G: 255, A: 255})
@@ -490,33 +490,33 @@ func (m Model) View() tea.View {
 		}
 		var __lt0 Style
 		if m.on {
-			__lt0 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt0 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 		} else {
-			__lt0 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt0 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 		}
 		var __lt1 Style
 		if m.on {
-			__lt1 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt1 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 		} else {
-			__lt1 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt1 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 		}
 		var __lt2 Style
 		if m.on {
-			__lt2 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt2 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 		} else {
-			__lt2 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt2 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 		}
 		var __lt3 Style
 		if m.on {
-			__lt3 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt3 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 		} else {
-			__lt3 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt3 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 		}
 		var __lt4 Style
 		if m.on {
-			__lt4 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt4 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 		} else {
-			__lt4 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+			__lt4 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 		}
 		var contentPart_13 string
 		_ = __lt3
@@ -676,9 +676,9 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.s = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontSize: snglSome(Measurement{Px: 14}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.s = Style{Color: snglSome(color.NRGBA{R: 255, A: 255}), FontSize: snglSome(Measurement{Px: 14})}
 	m.on = false
-	m.kept = []Style{{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}}
+	m.kept = []Style{{Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255})}}
 	m.rows = []string{"a"}
 	m.visible = true
 	m.__slot0 = nil
@@ -886,7 +886,7 @@ func (m *Model) app1_visible_handler(__visible bool) {
 }
 
 func (m *Model) button1_click_handler() {
-	m.s = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.s = Style{Color: snglSome(color.NRGBA{B: 255, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "bold"}
 	m.text2__box.SetLook(lookOf(m.s))
 	for _, __inst0_live_uv := range m.__inst0_live {
 		__inst0_live_uv.SetS(m.s)
@@ -894,9 +894,9 @@ func (m *Model) button1_click_handler() {
 	m.on = !m.on
 	var __lt0 Style
 	if m.on {
-		__lt0 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt0 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 	} else {
-		__lt0 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt0 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 	}
 	m.text3__box.SetLook(lookOf(__lt0))
 }
@@ -935,9 +935,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.app1.Add(m.text2__box)
 	var __lt1 Style
 	if m.on {
-		__lt1 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt1 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 	} else {
-		__lt1 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt1 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 	}
 	m.text3 = widget.NewLabel("")
 	m.text3__box = fynelayout.NewBox(m.text3)
@@ -3301,7 +3301,7 @@ func app1_visible_handler(__visible bool) {
 }
 
 func button1_clicked_handler() {
-	m.s = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.s = Style{Color: snglSome(color.NRGBA{B: 255, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "bold"}
 	_applyLook(m.text2, lookOf(m.s))
 	for _, __inst0_live_uv := range m.__inst0_live {
 		appText__set_s(__inst0_live_uv, m.s)
@@ -3309,9 +3309,9 @@ func button1_clicked_handler() {
 	m.on = !m.on
 	var __lt0 Style
 	if m.on {
-		__lt0 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt0 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 	} else {
-		__lt0 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt0 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 	}
 	_applyLook(m.text3, lookOf(__lt0))
 }
@@ -3356,9 +3356,9 @@ func appText__destroy(__self *AppTextInst) {
 
 func snglInit() {
 	m = &snglState{}
-	m.s = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontSize: snglSome(Measurement{Px: 14}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.s = Style{Color: snglSome(color.NRGBA{R: 255, A: 255}), FontSize: snglSome(Measurement{Px: 14})}
 	m.on = false
-	m.kept = []Style{{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}}
+	m.kept = []Style{{Background: snglSome(color.NRGBA{G: 255, B: 255, A: 255})}}
 	m.rows = []string{"a"}
 	m.visible = true
 	m._attached = []cgo.Widget{}
@@ -3393,9 +3393,9 @@ func snglBuild() {
 	_rtBoxAppend(m.app1, m.text2)
 	var __lt1 Style
 	if m.on {
-		__lt1 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt1 = Style{Color: snglSome(color.NRGBA{R: 255, A: 255})}
 	} else {
-		__lt1 = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+		__lt1 = Style{Color: snglSome(color.NRGBA{B: 255, A: 255})}
 	}
 	m.text3 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text3)), "picked")
@@ -3513,10 +3513,10 @@ data class Style(
     var maxWidth: Measurement? = null,
     var maxHeight: Measurement? = null,
     var flex: Double? = null,
-    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
-    var alignItems: SnglAlignment = SnglAlignment.UNSET,
-    var justifyContent: SnglJustification = SnglJustification.UNSET,
-    var position: SnglPosition = SnglPosition.UNSET,
+    var flexDirection: SnglFlexDirection? = null,
+    var alignItems: SnglAlignment? = null,
+    var justifyContent: SnglJustification? = null,
+    var position: SnglPosition? = null,
     var top: Measurement? = null,
     var bottom: Measurement? = null,
     var left: Measurement? = null,
@@ -3525,11 +3525,11 @@ data class Style(
     var color: Color? = null,
     var fontSize: Measurement? = null,
     var fontFamily: String = "",
-    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
-    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
-    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
+    var fontWeight: SnglFontWeight? = null,
+    var fontStyle: SnglFontStyle? = null,
+    var textAlign: SnglTextAlign? = null,
     var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
+    var whiteSpace: SnglWhiteSpace? = null,
     var background: Color? = null,
     var borderRadius: Measurement? = null,
     var borderColor: Color? = null,
@@ -3538,11 +3538,11 @@ data class Style(
     var borderBottom: String = "",
     var borderLeft: String = "",
     var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
+    var borderStyle: SnglBorderStyle? = null,
     var opacity: Double? = null,
     var cursor: String = "",
-    var display: SnglDisplay = SnglDisplay.UNSET,
-    var listStyleType: SnglListStyle = SnglListStyle.UNSET
+    var display: SnglDisplay? = null,
+    var listStyleType: SnglListStyle? = null
 )
 
 data class IdElem(
@@ -3561,7 +3561,6 @@ data class Color(
 }
 
 enum class SnglFlexDirection(private val sngl: String) {
-    UNSET("unset"),
     ROW("row"),
     COLUMN("column"),
     ROWREVERSE("rowReverse"),
@@ -3571,7 +3570,6 @@ enum class SnglFlexDirection(private val sngl: String) {
 }
 
 enum class SnglAlignment(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -3582,7 +3580,6 @@ enum class SnglAlignment(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -3594,7 +3591,6 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglPosition(private val sngl: String) {
-    UNSET("unset"),
     STATIC("static"),
     RELATIVE("relative"),
     ABSOLUTE("absolute"),
@@ -3605,7 +3601,6 @@ enum class SnglPosition(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -3615,7 +3610,6 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglFontStyle(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     ITALIC("italic"),
     OBLIQUE("oblique");
@@ -3624,7 +3618,6 @@ enum class SnglFontStyle(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -3634,7 +3627,6 @@ enum class SnglTextAlign(private val sngl: String) {
 }
 
 enum class SnglWhiteSpace(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     PRE("pre"),
     PREWRAP("preWrap"),
@@ -3645,7 +3637,6 @@ enum class SnglWhiteSpace(private val sngl: String) {
 }
 
 enum class SnglBorderStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     SOLID("solid"),
     DASHED("dashed"),
@@ -3656,7 +3647,6 @@ enum class SnglBorderStyle(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -3669,7 +3659,6 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglListStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     DISC("disc"),
     CIRCLE("circle"),
@@ -3772,12 +3761,12 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                 }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
                     Text(text = "tint")
                 }
-                Text(text = "styled", modifier = flexed(if (state.s == Style()) Modifier else styleModifier(state.s, true), state.s.flex, snglFlexShare).safeDrawingPadding(), style = textStyle(state.s, LocalTextStyle.current), overflow = if (state.s.maxLines == null) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = when (state.s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }, maxLines = if (state.s.maxLines == null) Int.MAX_VALUE else state.s.maxLines!!)
+                Text(text = "styled", modifier = flexed(if (state.s == Style()) Modifier else styleModifier(state.s, true), state.s.flex, snglFlexShare).safeDrawingPadding(), style = textStyle(state.s, LocalTextStyle.current), overflow = if (state.s.maxLines == null) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = when (state.s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; null, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }, maxLines = if (state.s.maxLines == null) Int.MAX_VALUE else state.s.maxLines!!)
                 Text(text = "picked", modifier = modifierOf(if (state.on) Style(color = Color(r = 255u)) else Style(color = Color(b = 255u)), snglFlexShare).safeDrawingPadding(), style = textStyle(if (state.on) Style(color = Color(r = 255u)) else Style(color = Color(b = 255u)), LocalTextStyle.current))
-                Text(text = "kept", modifier = flexed(if (state.kept[0] == Style()) Modifier else styleModifier(state.kept[0], true), state.kept[0].flex, snglFlexShare).safeDrawingPadding(), style = textStyle(state.kept[0], LocalTextStyle.current), overflow = if (state.kept[0].maxLines == null) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = when (state.kept[0].whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }, maxLines = if (state.kept[0].maxLines == null) Int.MAX_VALUE else state.kept[0].maxLines!!)
+                Text(text = "kept", modifier = flexed(if (state.kept[0] == Style()) Modifier else styleModifier(state.kept[0], true), state.kept[0].flex, snglFlexShare).safeDrawingPadding(), style = textStyle(state.kept[0], LocalTextStyle.current), overflow = if (state.kept[0].maxLines == null) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = when (state.kept[0].whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; null, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }, maxLines = if (state.kept[0].maxLines == null) Int.MAX_VALUE else state.kept[0].maxLines!!)
                 for (r in __identified0(state.rows)) {
                     key(r.id) {
-                        Text(text = r.elem, modifier = flexed(if (state.s == Style()) Modifier else styleModifier(state.s, true), state.s.flex, snglFlexShare).safeDrawingPadding(), style = textStyle(state.s, LocalTextStyle.current), overflow = if (state.s.maxLines == null) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = when (state.s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }, maxLines = if (state.s.maxLines == null) Int.MAX_VALUE else state.s.maxLines!!)
+                        Text(text = r.elem, modifier = flexed(if (state.s == Style()) Modifier else styleModifier(state.s, true), state.s.flex, snglFlexShare).safeDrawingPadding(), style = textStyle(state.s, LocalTextStyle.current), overflow = if (state.s.maxLines == null) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = when (state.s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; null, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }, maxLines = if (state.s.maxLines == null) Int.MAX_VALUE else state.s.maxLines!!)
                     }
                 }
             }
@@ -3806,7 +3795,7 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
 
 fun modifierOf(s: Style, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = flexed(if (s == Style()) Modifier else styleModifier(s, true), s.flex, share)
 
-fun textStyle(s: Style, base: androidx.compose.ui.text.TextStyle): androidx.compose.ui.text.TextStyle = if (!(s.color != null || s.fontSize != null || s.fontWeight != SnglFontWeight.UNSET || s.fontStyle != SnglFontStyle.UNSET || s.fontFamily != "" || s.textAlign != SnglTextAlign.UNSET)) base else base.merge(TextStyle(color = if (s.color == null) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = s.color!!.r.toInt(), green = s.color!!.g.toInt(), blue = s.color!!.b.toInt(), alpha = s.color!!.a.toInt()), fontSize = if (s.fontSize == null) TextUnit.Unspecified else TextUnit((s.fontSize!!.px + 16.0 * (s.fontSize!!.em + s.fontSize!!.rem)).toFloat(), TextUnitType.Sp), fontWeight = when (s.fontWeight) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }, fontStyle = when (s.fontStyle) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }, fontFamily = when (s.fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }, textAlign = when (s.textAlign) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify }))
+fun textStyle(s: Style, base: androidx.compose.ui.text.TextStyle): androidx.compose.ui.text.TextStyle = if (!(s.color != null || s.fontSize != null || s.fontWeight != null || s.fontStyle != null || s.fontFamily != "" || s.textAlign != null)) base else base.merge(TextStyle(color = if (s.color == null) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = s.color!!.r.toInt(), green = s.color!!.g.toInt(), blue = s.color!!.b.toInt(), alpha = s.color!!.a.toInt()), fontSize = if (s.fontSize == null) TextUnit.Unspecified else TextUnit((s.fontSize!!.px + 16.0 * (s.fontSize!!.em + s.fontSize!!.rem)).toFloat(), TextUnitType.Sp), fontWeight = when (s.fontWeight) { null -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }, fontStyle = when (s.fontStyle) { null -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }, fontFamily = when (s.fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }, textAlign = when (s.textAlign) { null -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify }))
 
 fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = if (flex == null || flex <= 0.0) m else m.then(share(flex.toFloat()))
 
@@ -3921,8 +3910,8 @@ body { display: flex; flex-direction: column; }
     kept: null,
     rows: ["a"]
   };
-  state.s = { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 255, g: 0, b: 0, a: 255 }, fontSize: { px: 14, em: 0, rem: 0 }, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" };
-  state.kept = [{ padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: { r: 0, g: 255, b: 255, a: 255 }, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" }];
+  state.s = { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 255, g: 0, b: 0, a: 255 }, fontSize: { px: 14, em: 0, rem: 0 }, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null };
+  state.kept = [{ padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: null, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: { r: 0, g: 255, b: 255, a: 255 }, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null }];
   function __identified0(__xs) {
     let __seen = new Map([]);
     let __out = [];
@@ -4120,7 +4109,7 @@ body { display: flex; flex-direction: column; }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
-    state.s = { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 0, g: 0, b: 255, a: 255 }, fontSize: { px: 20, em: 0, rem: 0 }, fontFamily: "", fontWeight: "bold", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" };
+    state.s = { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 0, g: 0, b: 255, a: 255 }, fontSize: { px: 20, em: 0, rem: 0 }, fontFamily: "", fontWeight: "bold", fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null };
     _snglSetStyles(text2.style, [{ property: "border", value: state.s.border }, { property: "border-radius", value: state.s.borderRadius === null ? "" : state.s.borderRadius.em === 0 && state.s.borderRadius.rem === 0 ? String(state.s.borderRadius.px) + "px" : state.s.borderRadius.px === 0 && state.s.borderRadius.rem === 0 ? String(state.s.borderRadius.em) + "em" : state.s.borderRadius.px === 0 && state.s.borderRadius.em === 0 ? String(state.s.borderRadius.rem) + "rem" : "calc(" + plus(plus(state.s.borderRadius.px === 0 ? "" : String(state.s.borderRadius.px) + "px", state.s.borderRadius.em === 0 ? "" : String(state.s.borderRadius.em) + "em"), state.s.borderRadius.rem === 0 ? "" : String(state.s.borderRadius.rem) + "rem") + ")" }, { property: "border-width", value: state.s.borderWidth === null ? "" : state.s.borderWidth.em === 0 && state.s.borderWidth.rem === 0 ? String(state.s.borderWidth.px) + "px" : state.s.borderWidth.px === 0 && state.s.borderWidth.rem === 0 ? String(state.s.borderWidth.em) + "em" : state.s.borderWidth.px === 0 && state.s.borderWidth.em === 0 ? String(state.s.borderWidth.rem) + "rem" : "calc(" + plus(plus(state.s.borderWidth.px === 0 ? "" : String(state.s.borderWidth.px) + "px", state.s.borderWidth.em === 0 ? "" : String(state.s.borderWidth.em) + "em"), state.s.borderWidth.rem === 0 ? "" : String(state.s.borderWidth.rem) + "rem") + ")" }, { property: "border-style", value: state.s.borderStyle === "none" ? "none" : state.s.borderStyle === "solid" ? "solid" : state.s.borderStyle === "dashed" ? "dashed" : state.s.borderStyle === "dotted" ? "dotted" : state.s.borderStyle === "double" ? "double" : state.s.borderWidth !== null && state.s.border === "" ? "solid" : "" }, { property: "border-color", value: state.s.borderColor === null ? "" : ((c) => "#" + (c.a === 255 ? [c.r, c.g, c.b] : [c.r, c.g, c.b, c.a]).map((v) => v.toString(16).padStart(2, "0")).join(""))(state.s.borderColor) }, { property: "border-collapse", value: state.s.borderCollapse }, { property: "border-bottom", value: state.s.borderBottom }, { property: "border-left", value: state.s.borderLeft }]);
     _snglSetStyles(text2.style, [{ property: "margin", value: state.s.marginX === null && state.s.marginY === null && state.s.marginTop === null && state.s.marginRight === null && state.s.marginBottom === null && state.s.marginLeft === null ? state.s.margin === null ? "" : state.s.margin.em === 0 && state.s.margin.rem === 0 ? String(state.s.margin.px) + "px" : state.s.margin.px === 0 && state.s.margin.rem === 0 ? String(state.s.margin.em) + "em" : state.s.margin.px === 0 && state.s.margin.em === 0 ? String(state.s.margin.rem) + "rem" : "calc(" + plus(plus(state.s.margin.px === 0 ? "" : String(state.s.margin.px) + "px", state.s.margin.em === 0 ? "" : String(state.s.margin.em) + "em"), state.s.margin.rem === 0 ? "" : String(state.s.margin.rem) + "rem") + ")" : "" }, { property: "margin-top", value: state.s.marginX === null && state.s.marginY === null && state.s.marginTop === null && state.s.marginRight === null && state.s.marginBottom === null && state.s.marginLeft === null ? "" : lengthOf(state.s.marginTop !== null ? state.s.marginTop : state.s.marginY !== null ? state.s.marginY : state.s.margin) }, { property: "margin-right", value: state.s.marginX === null && state.s.marginY === null && state.s.marginTop === null && state.s.marginRight === null && state.s.marginBottom === null && state.s.marginLeft === null ? "" : lengthOf(state.s.marginRight !== null ? state.s.marginRight : state.s.marginX !== null ? state.s.marginX : state.s.margin) }, { property: "margin-bottom", value: state.s.marginX === null && state.s.marginY === null && state.s.marginTop === null && state.s.marginRight === null && state.s.marginBottom === null && state.s.marginLeft === null ? "" : lengthOf(state.s.marginBottom !== null ? state.s.marginBottom : state.s.marginY !== null ? state.s.marginY : state.s.margin) }, { property: "margin-left", value: state.s.marginX === null && state.s.marginY === null && state.s.marginTop === null && state.s.marginRight === null && state.s.marginBottom === null && state.s.marginLeft === null ? "" : lengthOf(state.s.marginLeft !== null ? state.s.marginLeft : state.s.marginX !== null ? state.s.marginX : state.s.margin) }]);
     _snglSetStyles(text2.style, [{ property: "padding", value: state.s.paddingX === null && state.s.paddingY === null && state.s.paddingTop === null && state.s.paddingRight === null && state.s.paddingBottom === null && state.s.paddingLeft === null ? state.s.padding === null ? "" : state.s.padding.em === 0 && state.s.padding.rem === 0 ? String(state.s.padding.px) + "px" : state.s.padding.px === 0 && state.s.padding.rem === 0 ? String(state.s.padding.em) + "em" : state.s.padding.px === 0 && state.s.padding.em === 0 ? String(state.s.padding.rem) + "rem" : "calc(" + plus(plus(state.s.padding.px === 0 ? "" : String(state.s.padding.px) + "px", state.s.padding.em === 0 ? "" : String(state.s.padding.em) + "em"), state.s.padding.rem === 0 ? "" : String(state.s.padding.rem) + "rem") + ")" : "" }, { property: "padding-top", value: state.s.paddingX === null && state.s.paddingY === null && state.s.paddingTop === null && state.s.paddingRight === null && state.s.paddingBottom === null && state.s.paddingLeft === null ? "" : lengthOf(state.s.paddingTop !== null ? state.s.paddingTop : state.s.paddingY !== null ? state.s.paddingY : state.s.padding) }, { property: "padding-right", value: state.s.paddingX === null && state.s.paddingY === null && state.s.paddingTop === null && state.s.paddingRight === null && state.s.paddingBottom === null && state.s.paddingLeft === null ? "" : lengthOf(state.s.paddingRight !== null ? state.s.paddingRight : state.s.paddingX !== null ? state.s.paddingX : state.s.padding) }, { property: "padding-bottom", value: state.s.paddingX === null && state.s.paddingY === null && state.s.paddingTop === null && state.s.paddingRight === null && state.s.paddingBottom === null && state.s.paddingLeft === null ? "" : lengthOf(state.s.paddingBottom !== null ? state.s.paddingBottom : state.s.paddingY !== null ? state.s.paddingY : state.s.padding) }, { property: "padding-left", value: state.s.paddingX === null && state.s.paddingY === null && state.s.paddingTop === null && state.s.paddingRight === null && state.s.paddingBottom === null && state.s.paddingLeft === null ? "" : lengthOf(state.s.paddingLeft !== null ? state.s.paddingLeft : state.s.paddingX !== null ? state.s.paddingX : state.s.padding) }]);
@@ -4153,7 +4142,7 @@ body { display: flex; flex-direction: column; }
       __inst0_live_uv.__set_s(state.s);
     }
     state.on = !state.on;
-    text3.style.cssText = _snglCSSText(css(state.on ? { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 255, g: 0, b: 0, a: 255 }, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" } : { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 0, g: 0, b: 255, a: 255 }, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" }));
+    text3.style.cssText = _snglCSSText(css(state.on ? { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 255, g: 0, b: 0, a: 255 }, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null } : { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 0, g: 0, b: 255, a: 255 }, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null }));
   });
   $1.addEventListener("click", function() {
     state.s.color = { r: 0, g: 255, b: 0, a: 255 };
@@ -4220,7 +4209,7 @@ body { display: flex; flex-direction: column; }
     text2.style.setProperty("list-style-type", state.s.listStyleType === "none" ? "none" : state.s.listStyleType === "disc" ? "disc" : state.s.listStyleType === "circle" ? "circle" : state.s.listStyleType === "square" ? "square" : state.s.listStyleType === "decimal" ? "decimal" : "");
     _snglSetStyles(text2.style, [{ property: "-webkit-line-clamp", value: state.s.maxLines === null ? "" : String(state.s.maxLines) }, { property: "-webkit-box-orient", value: state.s.maxLines === null ? "" : "vertical" }]);
     text2.style.setProperty("overflow", state.s.maxLines === null ? "" : "hidden");
-    text3.style.cssText = _snglCSSText(css(state.on ? { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 255, g: 0, b: 0, a: 255 }, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" } : { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: "unset", alignItems: "unset", justifyContent: "unset", position: "unset", top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 0, g: 0, b: 255, a: 255 }, fontSize: null, fontFamily: "", fontWeight: "unset", fontStyle: "unset", textAlign: "unset", maxLines: null, whiteSpace: "unset", background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: "unset", opacity: null, cursor: "", display: "unset", listStyleType: "unset" }));
+    text3.style.cssText = _snglCSSText(css(state.on ? { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 255, g: 0, b: 0, a: 255 }, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null } : { padding: null, paddingTop: null, paddingRight: null, paddingBottom: null, paddingLeft: null, paddingX: null, paddingY: null, margin: null, marginTop: null, marginRight: null, marginBottom: null, marginLeft: null, marginX: null, marginY: null, gap: null, width: null, minWidth: null, height: null, maxWidth: null, maxHeight: null, flex: null, flexDirection: null, alignItems: null, justifyContent: null, position: null, top: null, bottom: null, left: null, right: null, zIndex: null, color: { r: 0, g: 0, b: 255, a: 255 }, fontSize: null, fontFamily: "", fontWeight: null, fontStyle: null, textAlign: null, maxLines: null, whiteSpace: null, background: null, borderRadius: null, borderColor: null, borderWidth: null, border: "", borderBottom: "", borderLeft: "", borderCollapse: "", borderStyle: null, opacity: null, cursor: "", display: null, listStyleType: null }));
     _snglSetStyles(text4.style, [{ property: "border", value: state.kept[0].border }, { property: "border-radius", value: state.kept[0].borderRadius === null ? "" : state.kept[0].borderRadius.em === 0 && state.kept[0].borderRadius.rem === 0 ? String(state.kept[0].borderRadius.px) + "px" : state.kept[0].borderRadius.px === 0 && state.kept[0].borderRadius.rem === 0 ? String(state.kept[0].borderRadius.em) + "em" : state.kept[0].borderRadius.px === 0 && state.kept[0].borderRadius.em === 0 ? String(state.kept[0].borderRadius.rem) + "rem" : "calc(" + plus(plus(state.kept[0].borderRadius.px === 0 ? "" : String(state.kept[0].borderRadius.px) + "px", state.kept[0].borderRadius.em === 0 ? "" : String(state.kept[0].borderRadius.em) + "em"), state.kept[0].borderRadius.rem === 0 ? "" : String(state.kept[0].borderRadius.rem) + "rem") + ")" }, { property: "border-width", value: state.kept[0].borderWidth === null ? "" : state.kept[0].borderWidth.em === 0 && state.kept[0].borderWidth.rem === 0 ? String(state.kept[0].borderWidth.px) + "px" : state.kept[0].borderWidth.px === 0 && state.kept[0].borderWidth.rem === 0 ? String(state.kept[0].borderWidth.em) + "em" : state.kept[0].borderWidth.px === 0 && state.kept[0].borderWidth.em === 0 ? String(state.kept[0].borderWidth.rem) + "rem" : "calc(" + plus(plus(state.kept[0].borderWidth.px === 0 ? "" : String(state.kept[0].borderWidth.px) + "px", state.kept[0].borderWidth.em === 0 ? "" : String(state.kept[0].borderWidth.em) + "em"), state.kept[0].borderWidth.rem === 0 ? "" : String(state.kept[0].borderWidth.rem) + "rem") + ")" }, { property: "border-style", value: state.kept[0].borderStyle === "none" ? "none" : state.kept[0].borderStyle === "solid" ? "solid" : state.kept[0].borderStyle === "dashed" ? "dashed" : state.kept[0].borderStyle === "dotted" ? "dotted" : state.kept[0].borderStyle === "double" ? "double" : state.kept[0].borderWidth !== null && state.kept[0].border === "" ? "solid" : "" }, { property: "border-color", value: state.kept[0].borderColor === null ? "" : ((c) => "#" + (c.a === 255 ? [c.r, c.g, c.b] : [c.r, c.g, c.b, c.a]).map((v) => v.toString(16).padStart(2, "0")).join(""))(state.kept[0].borderColor) }, { property: "border-collapse", value: state.kept[0].borderCollapse }, { property: "border-bottom", value: state.kept[0].borderBottom }, { property: "border-left", value: state.kept[0].borderLeft }]);
     _snglSetStyles(text4.style, [{ property: "margin", value: state.kept[0].marginX === null && state.kept[0].marginY === null && state.kept[0].marginTop === null && state.kept[0].marginRight === null && state.kept[0].marginBottom === null && state.kept[0].marginLeft === null ? state.kept[0].margin === null ? "" : state.kept[0].margin.em === 0 && state.kept[0].margin.rem === 0 ? String(state.kept[0].margin.px) + "px" : state.kept[0].margin.px === 0 && state.kept[0].margin.rem === 0 ? String(state.kept[0].margin.em) + "em" : state.kept[0].margin.px === 0 && state.kept[0].margin.em === 0 ? String(state.kept[0].margin.rem) + "rem" : "calc(" + plus(plus(state.kept[0].margin.px === 0 ? "" : String(state.kept[0].margin.px) + "px", state.kept[0].margin.em === 0 ? "" : String(state.kept[0].margin.em) + "em"), state.kept[0].margin.rem === 0 ? "" : String(state.kept[0].margin.rem) + "rem") + ")" : "" }, { property: "margin-top", value: state.kept[0].marginX === null && state.kept[0].marginY === null && state.kept[0].marginTop === null && state.kept[0].marginRight === null && state.kept[0].marginBottom === null && state.kept[0].marginLeft === null ? "" : lengthOf(state.kept[0].marginTop !== null ? state.kept[0].marginTop : state.kept[0].marginY !== null ? state.kept[0].marginY : state.kept[0].margin) }, { property: "margin-right", value: state.kept[0].marginX === null && state.kept[0].marginY === null && state.kept[0].marginTop === null && state.kept[0].marginRight === null && state.kept[0].marginBottom === null && state.kept[0].marginLeft === null ? "" : lengthOf(state.kept[0].marginRight !== null ? state.kept[0].marginRight : state.kept[0].marginX !== null ? state.kept[0].marginX : state.kept[0].margin) }, { property: "margin-bottom", value: state.kept[0].marginX === null && state.kept[0].marginY === null && state.kept[0].marginTop === null && state.kept[0].marginRight === null && state.kept[0].marginBottom === null && state.kept[0].marginLeft === null ? "" : lengthOf(state.kept[0].marginBottom !== null ? state.kept[0].marginBottom : state.kept[0].marginY !== null ? state.kept[0].marginY : state.kept[0].margin) }, { property: "margin-left", value: state.kept[0].marginX === null && state.kept[0].marginY === null && state.kept[0].marginTop === null && state.kept[0].marginRight === null && state.kept[0].marginBottom === null && state.kept[0].marginLeft === null ? "" : lengthOf(state.kept[0].marginLeft !== null ? state.kept[0].marginLeft : state.kept[0].marginX !== null ? state.kept[0].marginX : state.kept[0].margin) }]);
     _snglSetStyles(text4.style, [{ property: "padding", value: state.kept[0].paddingX === null && state.kept[0].paddingY === null && state.kept[0].paddingTop === null && state.kept[0].paddingRight === null && state.kept[0].paddingBottom === null && state.kept[0].paddingLeft === null ? state.kept[0].padding === null ? "" : state.kept[0].padding.em === 0 && state.kept[0].padding.rem === 0 ? String(state.kept[0].padding.px) + "px" : state.kept[0].padding.px === 0 && state.kept[0].padding.rem === 0 ? String(state.kept[0].padding.em) + "em" : state.kept[0].padding.px === 0 && state.kept[0].padding.em === 0 ? String(state.kept[0].padding.rem) + "rem" : "calc(" + plus(plus(state.kept[0].padding.px === 0 ? "" : String(state.kept[0].padding.px) + "px", state.kept[0].padding.em === 0 ? "" : String(state.kept[0].padding.em) + "em"), state.kept[0].padding.rem === 0 ? "" : String(state.kept[0].padding.rem) + "rem") + ")" : "" }, { property: "padding-top", value: state.kept[0].paddingX === null && state.kept[0].paddingY === null && state.kept[0].paddingTop === null && state.kept[0].paddingRight === null && state.kept[0].paddingBottom === null && state.kept[0].paddingLeft === null ? "" : lengthOf(state.kept[0].paddingTop !== null ? state.kept[0].paddingTop : state.kept[0].paddingY !== null ? state.kept[0].paddingY : state.kept[0].padding) }, { property: "padding-right", value: state.kept[0].paddingX === null && state.kept[0].paddingY === null && state.kept[0].paddingTop === null && state.kept[0].paddingRight === null && state.kept[0].paddingBottom === null && state.kept[0].paddingLeft === null ? "" : lengthOf(state.kept[0].paddingRight !== null ? state.kept[0].paddingRight : state.kept[0].paddingX !== null ? state.kept[0].paddingX : state.kept[0].padding) }, { property: "padding-bottom", value: state.kept[0].paddingX === null && state.kept[0].paddingY === null && state.kept[0].paddingTop === null && state.kept[0].paddingRight === null && state.kept[0].paddingBottom === null && state.kept[0].paddingLeft === null ? "" : lengthOf(state.kept[0].paddingBottom !== null ? state.kept[0].paddingBottom : state.kept[0].paddingY !== null ? state.kept[0].paddingY : state.kept[0].padding) }, { property: "padding-left", value: state.kept[0].paddingX === null && state.kept[0].paddingY === null && state.kept[0].paddingTop === null && state.kept[0].paddingRight === null && state.kept[0].paddingBottom === null && state.kept[0].paddingLeft === null ? "" : lengthOf(state.kept[0].paddingLeft !== null ? state.kept[0].paddingLeft : state.kept[0].paddingX !== null ? state.kept[0].paddingX : state.kept[0].padding) }]);
@@ -4256,12 +4245,12 @@ body { display: flex; flex-direction: column; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7b4a85f64bffaccbbbc43d8e9c828b6d
+pass sha256:24c66de10480717d94aba0c6b17746f9
 -- run/go/fyne --
-pass sha256:05b6d798ce345a50d6f8b2fbc4d8aaf7
+pass sha256:91100417367b37c27283c1a20fb3fc07
 -- run/go/gtk4 --
-pass sha256:f5a2b63d54b060a4c389088d817c97d2
+pass sha256:1f1e16bf2a28beb9a458a18eb6d929a8
 -- run/kotlin/android --
-pass sha256:54b5c011ee47675170fd19c7185f2bf3
+pass sha256:139834a5f160b6ae6c3ecb0d5e48d295
 -- run/none/html --
-pass sha256:7ec7ee656a6635cd151477aea0981eba
+pass sha256:097ce2b7b43a05f09155d4fd53ef10bc

@@ -43,6 +43,9 @@ func mergeWrites(pkg *ir.Package, t *ir.Type, v string) string {
 	if t == nil {
 		return v + " != nil"
 	}
+	if BareOption(pkg, t) {
+		return v + ` != ""`
+	}
 	switch t.Kind {
 	case ir.TypeOption, ir.TypeRef, ir.TypeFunc:
 		return v + " != nil"

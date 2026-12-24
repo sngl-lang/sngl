@@ -30,6 +30,7 @@ import gen "sngl:x/gen"
     matchValues,
     viewMatches,
     optionMatches,
+    enumOptionMatches,
     stringBuilders,
 )]
 #[gen.name("none")]

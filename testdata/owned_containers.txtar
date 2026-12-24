@@ -779,6 +779,7 @@ body { font-family: system-ui, sans-serif; }
   };
   state.fs = [{ fd: 1 }];
   state.byName = new Map([["a", { fd: 2 }]]);
+  state.current = null;
   state.e__inst0 = { name: "first", f: { fd: 3 } };
   function close(f) {
     state.closed.push(f.fd);
@@ -900,4 +901,4 @@ pass sha256:3ab7f2f3681bf80486373f88e7540f71
 -- run/kotlin/android --
 pass sha256:8431850f68bfc40a2d787c50e21d7694
 -- run/none/html --
-pass sha256:9ab6c3aaa23e143e422507acdd40e6cb
+pass sha256:08965ebb20e84b2bf27e32f3d87f04c5

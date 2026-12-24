@@ -92,7 +92,7 @@ func testANestedLoopBuildsEachGrid(t test.Test, c nested) {
     t.assert(c.first[1][0].value == "c")
 }
 -- testrun/android/kotlin/app.sngl/groups/1 --
-sha256:dbc17c17fbb132c6bf050d97fe8cad68
+sha256:a1d6a6d4e10b09ba17f56ab4f356ea72
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:dbc17c17fbb132c6bf050d97fe8cad68
   ]
 }
 -- testrun/android/kotlin/app.sngl/indexed/1 --
-sha256:f01fa13da2c62326329b3a0842c0ac6b
+sha256:25bc0bfd17369b429dd580ec9bc00f99
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:f01fa13da2c62326329b3a0842c0ac6b
   ]
 }
 -- testrun/android/kotlin/app.sngl/nested/1 --
-sha256:181874b5767239a79b53667dd65f3bf8
+sha256:9e92b7b03d619ad9ea00ecb29224f611
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:181874b5767239a79b53667dd65f3bf8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/groups/1 --
-sha256:241ed0c2580d97562288aba1eadc3149
+sha256:f28d4e494d8e9aa05df7c8469df009ea
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:241ed0c2580d97562288aba1eadc3149
   ]
 }
 -- testrun/bubbletea/go/app.sngl/indexed/1 --
-sha256:b4ad1727388f59ba050e89f7289837c8
+sha256:5dc5c9ae7915325a1f92fa3439a75ee7
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:b4ad1727388f59ba050e89f7289837c8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/nested/1 --
-sha256:04f1f1c62684e1c8453f10c9049bb7f8
+sha256:5d41d2fd653cafaee8e018ccd8eb86d0
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:04f1f1c62684e1c8453f10c9049bb7f8
   ]
 }
 -- testrun/fyne/go/app.sngl/groups/1 --
-sha256:b004638dfe696258c78edca389c73db0
+sha256:f582425455c1e2ee2ad2952a78c2339f
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:b004638dfe696258c78edca389c73db0
   ]
 }
 -- testrun/fyne/go/app.sngl/indexed/1 --
-sha256:9aceddcfd4193a69da5f380ac6761d65
+sha256:9f43d7a2e2e98a0bcd8cf5efbbe8caac
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:9aceddcfd4193a69da5f380ac6761d65
   ]
 }
 -- testrun/fyne/go/app.sngl/nested/1 --
-sha256:0da276a2a28da182340ca2ced94654a3
+sha256:ffab76f1f7aa71bfba307427cd3efb18
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:0da276a2a28da182340ca2ced94654a3
   ]
 }
 -- testrun/gtk4/go/app.sngl/groups/1 --
-sha256:1fbe2dc51195998ceef85c44282a2240
+sha256:ceaf2db1e03157aa47ae3dd2bd9ca288
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:1fbe2dc51195998ceef85c44282a2240
   ]
 }
 -- testrun/gtk4/go/app.sngl/indexed/1 --
-sha256:033b3e214f64222c9c363ad83862f3e0
+sha256:eba486ae86c0c7e41e94ff807590b911
 {
   "results": [
     {
@@ -202,7 +202,7 @@ sha256:033b3e214f64222c9c363ad83862f3e0
   ]
 }
 -- testrun/gtk4/go/app.sngl/nested/1 --
-sha256:fba93b0353fbcefaa7573504efc9bff0
+sha256:2894e1a59964763b1311b47a7b2618eb
 {
   "results": [
     {

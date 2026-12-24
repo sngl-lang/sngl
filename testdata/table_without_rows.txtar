@@ -2082,7 +2082,7 @@ func appBox__renderSlot0(__self *AppBoxInst, parent cgo.HWND) {
 				}())) {
 					vbox1 := _rtBox(true)
 					_setVertical(vbox1, true)
-					_look(vbox1, boxLookOf(Style{Flex: snglSome(col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+					_look(vbox1, boxLookOf(Style{Flex: snglSome(col.Elem.Flex)}, 6))
 					if col.Elem.__id == 0 {
 						text2 := _rtText()
 						_setText(text2, __self.__prop_item.Elem)
@@ -2112,7 +2112,7 @@ func appText__new(col IdElem) *AppTextInst {
 	__self := &AppTextInst{__prop_col: col}
 	__self.Text1 = _rtText()
 	_setText(__self.Text1, _heading(__self.__prop_col.Elem.Title, "", "none"))
-	_look(__self.Text1, lookOf(Style{Flex: snglSome(__self.__prop_col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_look(__self.Text1, lookOf(Style{Flex: snglSome(__self.__prop_col.Elem.Flex), FontWeight: "bold"}))
 	_onClick(__self.Text1, func() {
 	})
 	__self.__root = __self.Text1
@@ -2125,7 +2125,7 @@ func appText__set_col(__self *AppTextInst, __v IdElem) {
 	}
 	__self.__prop_col = __v
 	_setText(__self.Text1, _heading(__self.__prop_col.Elem.Title, "", "none"))
-	_look(__self.Text1, lookOf(Style{Flex: snglSome(__self.__prop_col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_look(__self.Text1, lookOf(Style{Flex: snglSome(__self.__prop_col.Elem.Flex), FontWeight: "bold"}))
 }
 
 func appText__destroy(__self *AppTextInst) {
@@ -2206,4 +2206,4 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/win32 --
-pass sha256:edad67acba72493f43ceab12e319c8bb
+pass sha256:f14721387ab81af72f595feb0821106a

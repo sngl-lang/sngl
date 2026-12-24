@@ -271,7 +271,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.app1.Add(m.vbox2__box)
 	m.vbox1 = fynelayout.NewVBox()
 	m.vbox1__box = fynelayout.NewBox(m.vbox1)
-	m.vbox1__box.SetLook(lookOf(Style{Padding: snglSome(m.pad), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.vbox1__box.SetLook(lookOf(Style{Padding: snglSome(m.pad), Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255})}))
 	m.text4 = widget.NewLabel("")
 	m.text4.SetText("b")
 	m.vbox1.Add(m.text4)
@@ -279,12 +279,12 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.text1 = widget.NewLabel("")
 	m.text1__box = fynelayout.NewBox(m.text1)
 	m.text1.SetText("c")
-	m.text1__box.SetLook(lookOf(Style{Padding: snglSome(m.pad), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text1__box.SetLook(lookOf(Style{Padding: snglSome(m.pad), Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255})}))
 	m.app1.Add(m.text1__box)
 	m.text2 = widget.NewLabel("")
 	m.text2__box = fynelayout.NewBox(m.text2)
 	m.text2.SetText("d")
-	m.text2__box.SetLook(lookOf(Style{Padding: snglSome(m.pad), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.text2__box.SetLook(lookOf(Style{Padding: snglSome(m.pad), Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255})}))
 	m.app1.Add(m.text2__box)
 	fynelayout.AppAttach(m.app1)
 	return m.app1.Container
@@ -2334,7 +2334,7 @@ func snglBuild() {
 	_rtBoxAppend(m.app1, m.vbox2)
 	m.vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.vbox1)), cgo.CGtkOrientation(1))
-	_applyLook(m.vbox1, boxLookOf(Style{Padding: snglSome(m.pad), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	_applyLook(m.vbox1, boxLookOf(Style{Padding: snglSome(m.pad), Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255})}, 6))
 	m.text4 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text4)), "b")
 	_applyLook(m.text4, Look{})
@@ -2342,11 +2342,11 @@ func snglBuild() {
 	_rtBoxAppend(m.app1, m.vbox1)
 	m.text1 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), "c")
-	_applyLook(m.text1, lookOf(Style{Padding: snglSome(m.pad), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text1, lookOf(Style{Padding: snglSome(m.pad), Background: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255})}))
 	_rtBoxAppend(m.app1, m.text1)
 	m.text2 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text2)), "d")
-	_applyLook(m.text2, lookOf(Style{Padding: snglSome(m.pad), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text2, lookOf(Style{Padding: snglSome(m.pad), Color: snglSome(color.NRGBA{R: 51, G: 102, B: 153, A: 255})}))
 	_rtBoxAppend(m.app1, m.text2)
 	_appAttach(m.app1)
 }
@@ -2416,8 +2416,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:95d423d3fc338584c6bf5b394f98e50e
+pass sha256:a8437d967aaea4a47b64e23eb885af0b
 -- run/go/gtk4 --
-pass sha256:712d414f443bf77e40a7cf74b9bd05d4
+pass sha256:6507cd3795fd0872a8c5824d50c1286b
 -- run/none/html --
 pass sha256:388a827a727f669edfe5d944d2374a34

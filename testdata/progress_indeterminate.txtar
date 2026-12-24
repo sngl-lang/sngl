@@ -196,7 +196,7 @@ type Model struct {
 
 	window1   *fynelayout.Toplevel
 	progress1 *widget.Label
-	label1    *widget.Label
+	progress2 *widget.Label
 	__built   bool
 }
 
@@ -225,9 +225,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.progress1 = widget.NewLabel("")
 	m.progress1.SetText("2")
 	m.window1.Add(m.progress1)
-	m.label1 = widget.NewLabel("")
-	m.label1.SetText("working")
-	m.window1.Add(m.label1)
+	m.progress2 = widget.NewLabel("")
+	m.progress2.SetText("working")
+	m.window1.Add(m.progress2)
 	fynelayout.AppAttach(m.window1)
 	return m.window1.Container
 }
@@ -284,13 +284,13 @@ type _IconsState struct {
 }
 
 type snglState struct {
-	visible         bool
-	_attached       []cgo.Widget
-	_holding        bool
-	_started        bool
-	window1         cgo.Widget
-	progress1       cgo.Widget
-	gtkProgressBar1 cgo.Widget
+	visible   bool
+	_attached []cgo.Widget
+	_holding  bool
+	_started  bool
+	window1   cgo.Widget
+	progress1 cgo.Widget
+	progress2 cgo.Widget
 }
 
 var m = &snglState{}
@@ -864,11 +864,11 @@ func snglBuild() {
 	cgo.GtkProgressBarSetText(cgo.PGtkProgressBar(unsafe.Pointer(m.progress1)), "")
 	cgo.GtkProgressBarSetShowText(cgo.PGtkProgressBar(unsafe.Pointer(m.progress1)), cgo.CGboolean(0))
 	_rtBoxAppend(m.window1, m.progress1)
-	m.gtkProgressBar1 = cgo.GtkProgressBarNew()
-	cgo.GtkProgressBarSetFraction(cgo.PGtkProgressBar(unsafe.Pointer(m.gtkProgressBar1)), 0.0)
-	cgo.GtkProgressBarSetText(cgo.PGtkProgressBar(unsafe.Pointer(m.gtkProgressBar1)), "working")
-	cgo.GtkProgressBarSetShowText(cgo.PGtkProgressBar(unsafe.Pointer(m.gtkProgressBar1)), cgo.CGboolean(0))
-	_rtBoxAppend(m.window1, m.gtkProgressBar1)
+	m.progress2 = cgo.GtkProgressBarNew()
+	cgo.GtkProgressBarSetFraction(cgo.PGtkProgressBar(unsafe.Pointer(m.progress2)), 0.0)
+	cgo.GtkProgressBarSetText(cgo.PGtkProgressBar(unsafe.Pointer(m.progress2)), "working")
+	cgo.GtkProgressBarSetShowText(cgo.PGtkProgressBar(unsafe.Pointer(m.progress2)), cgo.CGboolean(0))
+	_rtBoxAppend(m.window1, m.progress2)
 	_appAttach(m.window1)
 }
 
@@ -1030,9 +1030,9 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:385d36bc8e6fc6f7be2a017d620a1f5f
 -- run/go/fyne --
-pass sha256:209bba00d1ce0c6945c3872b2142fcd5
+pass sha256:6403ebdbe81e5d1405903531eaaec522
 -- run/go/gtk4 --
-pass sha256:a50568c07bd054b233340c59e154a40e
+pass sha256:a2e294d704aed93c1e0518398a586a09
 -- run/kotlin/android --
 pass sha256:c565d42d978024d8dfab14f0fe71a11d
 -- run/none/html --

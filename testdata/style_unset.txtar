@@ -1825,7 +1825,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -1911,7 +1910,7 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                 __activity.finish()
             }
         }
-        Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(SnglJustification.UNSET, Dp(8.0f))) {
+        Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(null, Dp(8.0f))) {
             Button(onClick = {}, modifier = Modifier.widthIn(Dp(200.0f), Dp.Unspecified), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
                 Text(text = "left")
             }
@@ -1926,7 +1925,7 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun columnSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Vertical = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterVertically); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.Bottom); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) }
+fun columnSpacing(j: SnglJustification?, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Vertical = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterVertically); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.Bottom); null, SnglJustification.START -> Arrangement.spacedBy(gap) }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -2058,4 +2057,4 @@ pass sha256:40f21310d8e9faa57ac59c6cf2c451a4
 -- run/go/gtk4 --
 pass sha256:06541bf1a67b6f9d7cf14f1fbe42e22a
 -- run/kotlin/android --
-pass sha256:757e4b17754c373c6a5e16220850e631
+pass sha256:ccf65774e70df778cd46c92d2e2724ee

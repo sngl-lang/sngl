@@ -467,7 +467,7 @@ func (lit *StructLit) Field(name string) Expr {
 	if d == nil {
 		return nil
 	}
-	return FieldZero(lit.Type, d)
+	return fieldRead(lit.Type, d)
 }
 
 // EachField calls fn with every field lit holds, in its declaration's order,
@@ -486,7 +486,7 @@ func (lit *StructLit) EachField(fn func(FieldInit)) {
 			fn(lit.Fields[i])
 			continue
 		}
-		if v := FieldZero(lit.Type, d); v != nil {
+		if v := fieldRead(lit.Type, d); v != nil {
 			fn(FieldInit{Name: d.Name, Value: v})
 		}
 	}

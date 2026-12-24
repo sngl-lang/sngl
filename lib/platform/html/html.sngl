@@ -2131,11 +2131,11 @@ const func lineOf(s ui.Style) string {
         dashed => "dashed"
         dotted => "dotted"
         double => "double"
-        unset => s.borderWidth != null && s.border == "" ? "solid" : ""
+        null => s.borderWidth != null && s.border == "" ? "solid" : ""
     }
 }
 
-const func displayOf(d ui.Display) string {
+const func displayOf(d option[ui.Display]) string {
     return match d {
         flex => "flex"
         block => "block"
@@ -2144,32 +2144,32 @@ const func displayOf(d ui.Display) string {
         inlineFlex => "inline-flex"
         ui.Display.none => "none"
         grid => "grid"
-        unset => ""
+        null => ""
     }
 }
 
-const func directionOf(d ui.FlexDirection) string {
+const func directionOf(d option[ui.FlexDirection]) string {
     return match d {
         row => "row"
         column => "column"
         rowReverse => "row-reverse"
         columnReverse => "column-reverse"
-        unset => ""
+        null => ""
     }
 }
 
-const func alignmentOf(a ui.Alignment) string {
+const func alignmentOf(a option[ui.Alignment]) string {
     return match a {
         start => "start"
         center => "center"
         end => "end"
         stretch => "stretch"
         baseline => "baseline"
-        unset => ""
+        null => ""
     }
 }
 
-const func justificationOf(j ui.Justification) string {
+const func justificationOf(j option[ui.Justification]) string {
     return match j {
         start => "start"
         center => "center"
@@ -2177,68 +2177,68 @@ const func justificationOf(j ui.Justification) string {
         spaceBetween => "space-between"
         spaceAround => "space-around"
         spaceEvenly => "space-evenly"
-        unset => ""
+        null => ""
     }
 }
 
-const func positionOf(p ui.Position) string {
+const func positionOf(p option[ui.Position]) string {
     return match p {
         ui.Position.static => "static"
         relative => "relative"
         absolute => "absolute"
         fixed => "fixed"
         sticky => "sticky"
-        unset => ""
+        null => ""
     }
 }
 
-const func weightOf(w ui.FontWeight) string {
+const func weightOf(w option[ui.FontWeight]) string {
     return match w {
         normal => "normal"
         bold => "bold"
         lighter => "lighter"
         bolder => "bolder"
-        unset => ""
+        null => ""
     }
 }
 
-const func slantOf(st ui.FontStyle) string {
+const func slantOf(st option[ui.FontStyle]) string {
     return match st {
         normal => "normal"
         italic => "italic"
         oblique => "oblique"
-        unset => ""
+        null => ""
     }
 }
 
-const func textAlignOf(a ui.TextAlign) string {
+const func textAlignOf(a option[ui.TextAlign]) string {
     return match a {
         left => "left"
         center => "center"
         right => "right"
         justify => "justify"
-        unset => ""
+        null => ""
     }
 }
 
-const func whiteSpaceOf(w ui.WhiteSpace) string {
+const func whiteSpaceOf(w option[ui.WhiteSpace]) string {
     return match w {
         normal => "normal"
         pre => "pre"
         preWrap => "pre-wrap"
         preLine => "pre-line"
         nowrap => "nowrap"
-        unset => ""
+        null => ""
     }
 }
 
-const func listStyleOf(l ui.ListStyle) string {
+const func listStyleOf(l option[ui.ListStyle]) string {
     return match l {
         ui.ListStyle.none => "none"
         disc => "disc"
         circle => "circle"
         square => "square"
         decimal => "decimal"
-        unset => ""
+        null => ""
     }
 }

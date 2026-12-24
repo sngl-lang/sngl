@@ -178,6 +178,9 @@ type Features struct {
 	// switch would compare the option's pointer, so Go withholds it, and so
 	// does JavaScript; passMatch writes such a match as the chain.
 	OptionMatch bool
+	// EnumOptionMatch is OptionMatch for an option of an enum whose members
+	// carry nothing, which Go holds as the member's name or "".
+	EnumOptionMatch bool
 	// StringBuilders says the language holds sngl:builtin's builder as a
 	// buffer of its own -- Go's `[]byte`, Kotlin's `StringBuilder` -- and
 	// answers its intrinsics. Withheld, passStringBuilders writes a builder
@@ -309,6 +312,7 @@ func NoLowering() Features {
 		MatchValue:        true,
 		ViewMatch:         true,
 		OptionMatch:       true,
+		EnumOptionMatch:   true,
 		StringBuilders:    true,
 		EntryWrites:       true,
 		UnreadLocals:      true,
@@ -376,6 +380,7 @@ func (f Features) String() string {
 		{"MatchValue", f.MatchValue},
 		{"ViewMatch", f.ViewMatch},
 		{"OptionMatch", f.OptionMatch},
+		{"EnumOptionMatch", f.EnumOptionMatch},
 		{"StringBuilders", f.StringBuilders},
 		{"EntryWrites", f.EntryWrites},
 		{"UnreadLocals", f.UnreadLocals},

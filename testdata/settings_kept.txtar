@@ -2709,7 +2709,11 @@ window.__sngl_boot = () => {
   };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
+  if (!("language" in __snglPre)) state.language = null;
+  if (!("count" in __snglPre)) state.count = null;
   if (!("memory" in __snglPre)) state.memory = new Map([]);
+  if (!("held__inst0__inst0" in __snglPre)) state.held__inst0__inst0 = null;
+  if (!("held__inst1__inst0" in __snglPre)) state.held__inst1__inst0 = null;
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
@@ -3041,4 +3045,4 @@ pass sha256:3eb08f16fe8de288ba731ab813e041ee
 -- run/kotlin/android --
 pass sha256:ffab1ac84f4a4753ca60a2bf73cb055d
 -- run/none/html --
-pass sha256:b9705167211d602c51be2704af6d1a48
+pass sha256:567b500a2d4cf176c352e3bab6fd1f9e

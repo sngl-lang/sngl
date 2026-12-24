@@ -452,7 +452,7 @@ func (m *Model) heat_click_handler() {
 	} else {
 		__lt1 = color.NRGBA{B: 255, A: 255}
 	}
-	m.cell1__box.SetLook(lookOf(Style{Width: snglSome(Measurement{Px: 48}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt1), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.cell1__box.SetLook(lookOf(Style{Width: snglSome(Measurement{Px: 48}), Color: snglSome(__lt1)}))
 }
 
 // heatClick invokes the OnTapped callback on the #heat widget; for tests.
@@ -481,7 +481,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.cell1 = widget.NewLabel("")
 	m.cell1__box = fynelayout.NewBox(m.cell1)
 	m.cell1.SetText("hue")
-	m.cell1__box.SetLook(lookOf(Style{Width: snglSome(Measurement{Px: 48}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt0), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.cell1__box.SetLook(lookOf(Style{Width: snglSome(Measurement{Px: 48}), Color: snglSome(__lt0)}))
 	m.heat = fynelayout.NewButton("", nil)
 	m.heat.SetText("heat")
 	m.heat.OnTapped = m.heat_click_handler
@@ -603,10 +603,10 @@ data class Style(
     var maxWidth: Measurement? = null,
     var maxHeight: Measurement? = null,
     var flex: Double? = null,
-    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
-    var alignItems: SnglAlignment = SnglAlignment.UNSET,
-    var justifyContent: SnglJustification = SnglJustification.UNSET,
-    var position: SnglPosition = SnglPosition.UNSET,
+    var flexDirection: SnglFlexDirection? = null,
+    var alignItems: SnglAlignment? = null,
+    var justifyContent: SnglJustification? = null,
+    var position: SnglPosition? = null,
     var top: Measurement? = null,
     var bottom: Measurement? = null,
     var left: Measurement? = null,
@@ -615,11 +615,11 @@ data class Style(
     var color: Color? = null,
     var fontSize: Measurement? = null,
     var fontFamily: String = "",
-    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
-    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
-    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
+    var fontWeight: SnglFontWeight? = null,
+    var fontStyle: SnglFontStyle? = null,
+    var textAlign: SnglTextAlign? = null,
     var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
+    var whiteSpace: SnglWhiteSpace? = null,
     var background: Color? = null,
     var borderRadius: Measurement? = null,
     var borderColor: Color? = null,
@@ -628,11 +628,11 @@ data class Style(
     var borderBottom: String = "",
     var borderLeft: String = "",
     var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
+    var borderStyle: SnglBorderStyle? = null,
     var opacity: Double? = null,
     var cursor: String = "",
-    var display: SnglDisplay = SnglDisplay.UNSET,
-    var listStyleType: SnglListStyle = SnglListStyle.UNSET
+    var display: SnglDisplay? = null,
+    var listStyleType: SnglListStyle? = null
 )
 
 data class Color(
@@ -646,7 +646,6 @@ data class Color(
 }
 
 enum class SnglFlexDirection(private val sngl: String) {
-    UNSET("unset"),
     ROW("row"),
     COLUMN("column"),
     ROWREVERSE("rowReverse"),
@@ -656,7 +655,6 @@ enum class SnglFlexDirection(private val sngl: String) {
 }
 
 enum class SnglAlignment(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -667,7 +665,6 @@ enum class SnglAlignment(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -679,7 +676,6 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglPosition(private val sngl: String) {
-    UNSET("unset"),
     STATIC("static"),
     RELATIVE("relative"),
     ABSOLUTE("absolute"),
@@ -690,7 +686,6 @@ enum class SnglPosition(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -700,7 +695,6 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglFontStyle(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     ITALIC("italic"),
     OBLIQUE("oblique");
@@ -709,7 +703,6 @@ enum class SnglFontStyle(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -719,7 +712,6 @@ enum class SnglTextAlign(private val sngl: String) {
 }
 
 enum class SnglWhiteSpace(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     PRE("pre"),
     PREWRAP("preWrap"),
@@ -730,7 +722,6 @@ enum class SnglWhiteSpace(private val sngl: String) {
 }
 
 enum class SnglBorderStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     SOLID("solid"),
     DASHED("dashed"),
@@ -741,7 +732,6 @@ enum class SnglBorderStyle(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -754,7 +744,6 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglListStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     DISC("disc"),
     CIRCLE("circle"),
@@ -944,6 +933,6 @@ class MainScreenTest {
 -- run/go/bubbletea --
 pass sha256:707d3967961668962141fb94a2f752cb
 -- run/go/fyne --
-pass sha256:8a38bd84e294f4e5d3165802090fe4b3
+pass sha256:75708fbcb5d86efe00c4e9b4de6788e9
 -- run/kotlin/android --
-pass sha256:58d1ebcea5e27850b2b1fd6aab4ed5f8
+pass sha256:534e8777be5b0bc6448298d6aa7e3830

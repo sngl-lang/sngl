@@ -283,7 +283,7 @@ func (m *Model) button1_click_handler() {
 	} else {
 		__lt1 = color.NRGBA{R: 51, G: 153, B: 51, A: 255}
 	}
-	m.badge1__box.SetLook(lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt1), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
+	m.badge1__box.SetLook(lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), Background: snglSome(__lt1), BorderRadius: snglSome(Measurement{Px: 12}), Display: "inlineBlock"}))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
@@ -320,7 +320,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.badge1 = widget.NewLabel("")
 	m.badge1__box = fynelayout.NewBox(m.badge1)
 	m.badge1.SetText("Shifting")
-	m.badge1__box.SetLook(lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt0), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
+	m.badge1__box.SetLook(lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), Background: snglSome(__lt0), BorderRadius: snglSome(Measurement{Px: 12}), Display: "inlineBlock"}))
 	m.hbox1.Add(m.badge1__box)
 	m.vbox1.Add(m.hbox1__box)
 	m.vbox2 = fynelayout.NewVBox()
@@ -346,4 +346,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:3bc48bd20d5025cacbeefd73caa58e4e
+pass sha256:f9dc0a0bf76363e5a8be4b2a266a2773

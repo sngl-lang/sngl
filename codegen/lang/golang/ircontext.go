@@ -340,7 +340,7 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 	}
 	// option[T] against a T: Go's option is *T, and comparing the pointer
 	// with a value does not compile. Each operand is evaluated once.
-	if optLeft, _, ok := OptionCompare(n); ok {
+	if optLeft, _, ok := OptionCompare(n); ok && !bareCompare(gc.Ctx.Pkg, n) {
 		opt, val := left, right
 		if !optLeft {
 			opt, val = right, left
@@ -350,6 +350,14 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 			return "!" + eq
 		}
 		return eq
+	}
+	if bareCompare(gc.Ctx.Pkg, n) {
+		if ir.IsNullLiteral(n.Left) {
+			left = `""`
+		}
+		if ir.IsNullLiteral(n.Right) {
+			right = `""`
+		}
 	}
 	// A divisor the program wrote as zero is a division by zero when it
 	// runs, as the interpreter's is; Go refuses one it can see at compile
@@ -1996,6 +2004,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 	// conversion would give `*string(nil)`, which is not valid Go.
 	if lit, ok := n.Operand.(*ir.Literal); ok && lit.Type != nil && lit.Type.Kind == ir.TypeNull {
 		if n.Type != nil {
+			if BareOption(gc.Ctx.Pkg, n.Type) {
+				return `""`
+			}
 			switch n.Type.Kind {
 			case ir.TypeOption, ir.TypeRef, ir.TypeMap, ir.TypeList, ir.TypeFunc:
 				return "nil"
@@ -2018,6 +2029,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 	// rejects it. The branch's own fixture read a narrowed path as a call
 	// argument, where nothing follows the unwrap and either spelling compiles.
 	if ir.IsOptionUnwrap(n) {
+		if BareOption(gc.Ctx.Pkg, n.Operand.ExprType()) {
+			return gc.EvalExpr(n.Operand)
+		}
 		return "(*(" + gc.EvalExpr(n.Operand) + "))"
 	}
 	// And the promotion the other way. Not `&(x)`: `&` needs an addressable
@@ -2026,6 +2040,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 	// must not let a later write to `b` reach h. The helper takes its argument
 	// by value and addresses the copy, which answers both at once.
 	if ir.IsOptionWrap(n) {
+		if BareOption(gc.Ctx.Pkg, n.Type) {
+			return gc.EvalExpr(n.Operand)
+		}
 		// A literal is Go's int or float64 to snglSome's inference, which a
 		// sized option is not: `snglSome(264)` is a *int.
 		if _, lit := n.Operand.(*ir.Literal); lit && n.Type != nil && len(n.Type.Elems) == 1 && n.Type.Elems[0].IsSized() {
@@ -2560,6 +2577,9 @@ func typeToGo(t *ir.Type, at site) string {
 		}
 		return "unsafe.Pointer"
 	case ir.TypeOption:
+		if BareOption(at.pkg, t) {
+			return "string"
+		}
 		if len(t.Elems) > 0 {
 			return "*" + typeToGo(t.Elems[0], at)
 		}
@@ -2713,6 +2733,9 @@ func IRLiteralToGo(pkg *ir.Package, e ir.Expr) string {
 		// return type's zero instead of panicking on a nil func.
 		if ir.IsNullToFuncConv(n) {
 			return nullFuncStubGo(pkg, n.Type)
+		}
+		if BareOption(pkg, n.Type) && ir.IsNullLiteral(n.Operand) {
+			return `""`
 		}
 		return IRLiteralToGo(pkg, n.Operand)
 	case *ir.Literal:
@@ -3150,12 +3173,19 @@ func OptionCompare(n *ir.Binary) (optionLeft, valueRight, ok bool) {
 	return false, false, false
 }
 
+// bareCompare reports whether n compares an option Go holds with no pointer,
+// which its own == compares with a value, another option or null.
+func bareCompare(pkg *ir.Package, n *ir.Binary) bool {
+	return (n.Op == ast.BinEq || n.Op == ast.BinNeq) &&
+		(BareOption(pkg, n.Left.ExprType()) || BareOption(pkg, n.Right.ExprType()))
+}
+
 // Match writes a match statement as a switch: a tagless one for a headless
 // match, and the arm taken unasked as the default.
 func (gc *GoIRContext) Match(n *ir.Match, subject string, patterns, bodies [][]string) []string {
 	lines := []string{switchHead(&n.MatchArms, subject)}
 	for i := range n.Arms {
-		lines = append(lines, switchCase(&n.MatchArms, i, patterns[i]))
+		lines = append(lines, switchCase(gc.Ctx.Pkg, &n.MatchArms, i, patterns[i]))
 		lines = append(lines, irwalk.IndentLines(gc.Indent(), bodies[i])...)
 	}
 	return append(lines, "}")
@@ -3178,7 +3208,7 @@ func (gc *GoIRContext) SwitchCase(m *ir.MatchArms, i int) string {
 	for _, p := range m.Arms[i].Patterns {
 		pats = append(pats, gc.EvalExpr(p))
 	}
-	return switchCase(m, i, pats)
+	return switchCase(gc.Ctx.Pkg, m, i, pats)
 }
 
 func switchHead(m *ir.MatchArms, subject string) string {
@@ -3188,9 +3218,17 @@ func switchHead(m *ir.MatchArms, subject string) string {
 	return "switch " + subject + " {"
 }
 
-func switchCase(m *ir.MatchArms, i int, patterns []string) string {
+func switchCase(pkg *ir.Package, m *ir.MatchArms, i int, patterns []string) string {
 	if m.Unasked(i) {
 		return "default:"
+	}
+	if m.Subject != nil && BareOption(pkg, m.Subject.ExprType()) {
+		patterns = slices.Clone(patterns)
+		for j, p := range m.Arms[i].Patterns {
+			if ir.IsNullLiteral(p) {
+				patterns[j] = `""`
+			}
+		}
 	}
 	return "case " + strings.Join(patterns, ", ") + ":"
 }

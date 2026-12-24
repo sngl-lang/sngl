@@ -51,7 +51,7 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 	}
 	switch v := val.(type) {
 	case nil:
-		return &ir.Literal{Type: ir.TypNull, Value: "null"}
+		return ir.NullOf(typ)
 	case interp.EnumValue:
 		// A payload enum's value is the literal naming its member, as it is
 		// written: `{ok=2}`, or the member's Ident where it carries nothing.

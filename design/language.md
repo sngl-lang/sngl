@@ -757,11 +757,12 @@ consteval's `evalExpr`).
 
 **`passMatch` writes the chain wherever the target cannot emit a match**
 (`internal/lower/match.go`), first in the pipeline and again before NoTernary
-(`MatchLate`), for one a pass between carried out of an imperative body. Four
+(`MatchLate`), for one a pass between carried out of an imperative body. Five
 capabilities decide it, and a target that has heard of none gets the chain:
 `matches` (a statement, in a function, a handler or a lambda), `matchValues`
 (an expression there), `viewMatches` (both in a view body or an initializer)
-and `optionMatches` (a subject that is an option). Go, Kotlin and JavaScript
+`optionMatches` (a subject that is an option) and `enumOptionMatches` (an
+option of an enum whose members carry nothing). Go, Kotlin and JavaScript
 declare `matches`; Go and Kotlin `matchValues`, Go's being a switch assigning a
 temp that passTernary writes (`liftMatch`, marked `Match.FromValue` as the if a
 ternary becomes is `If.FromTernary`; `ir.ComputesValue` asks either), and
@@ -769,7 +770,9 @@ JavaScript, which has no switch expression, withholds it; android and
 bubbletea declare `viewMatches`, and html, whose script is JavaScript,
 takes back `matches` and withdraws the other three. Only Kotlin
 declares `optionMatches`: its `when` takes `null ->` beside the element's
-values, where Go's switch would compare an option's pointer. Whatever is
+values, where Go's switch would compare an option's pointer. Go declares
+`enumOptionMatches`, holding such an option as a string (`BareOption`), and
+html keeps it, a JavaScript `switch` comparing null as `===` does. Whatever is
 declared, two shapes are the chain on every target: a subject a host's switch
 compares differently from `==` (`MatchArms.Switchable`: anything but a bool, a
 number, a string or an enum, or an option of one where the language declares

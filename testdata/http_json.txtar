@@ -3532,6 +3532,7 @@ body { font-family: system-ui, sans-serif; }
     attempt: 0,
     life: null
   };
+  state.answer = null;
   state.life = { _id: 0 };
   async function lookup(name, life) {
     let __match0 = _snglResponse(await _snglHTTPSend("get", _snglWithQuery("http://127.0.0.1:47819/echo/" + encodeURIComponent(name).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()), { size: 20, tags: ["a"] }, _snglQuery_Page), null, null, life._id));
@@ -3850,4 +3851,4 @@ pass sha256:62d9903781588e039dfb622e2b490d35
 -- run/kotlin/android --
 pass sha256:4af93150c70ac456f32bfd8abd8b8de9
 -- run/none/html --
-pass sha256:9d7b364c071ce33d30eef3d55b9179d3
+pass sha256:d3f318e942bc9960a1552c7edb6483ce

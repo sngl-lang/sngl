@@ -1,0 +1,323 @@
+# An option of an enum means the same on every language, however each holds one:
+# Go as the enum's own string with "" for null, where any other option is a
+# pointer. Unset, set, laid under a spread, held in a list, a map and a
+# payload, and written as JSON.
+#
+# match.sngl's arms are a bare value and a null, which the match's own type
+# makes options of alike.
+
+mkdir none html bubbletea fyne gtk4 android
+
+cp app.sngl none/app.sngl
+sngl test --platform=none none/app.sngl
+stdout 'ok +5 tests, 0 failures'
+
+cp app.sngl html/app.sngl
+sngl test --platform=html html/app.sngl
+stdout 'ok +5 tests, 0 failures'
+
+cp app.sngl bubbletea/app.sngl
+sngl test --platform=bubbletea bubbletea/app.sngl
+stdout 'ok +5 tests, 0 failures'
+
+cp app.sngl fyne/app.sngl
+sngl test --platform=fyne fyne/app.sngl
+stdout 'ok +5 tests, 0 failures'
+
+cp app.sngl gtk4/app.sngl
+sngl test --platform=gtk4 gtk4/app.sngl
+stdout 'ok +5 tests, 0 failures'
+
+cp app.sngl android/app.sngl
+sngl test --platform=android android/app.sngl
+stdout 'ok +5 tests, 0 failures'
+
+mkdir match
+cp match.sngl match/app.sngl
+sngl test --platform=none match/app.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=bubbletea match/app.sngl
+stdout 'ok +1 tests, 0 failures'
+
+-- app.sngl --
+import json "sngl:json"
+import test "sngl:test"
+import ui "sngl:ui"
+
+enum Tone { calm, loud }
+
+enum Mark {
+    none
+    tone Tone
+}
+
+struct Look {
+    pad  option[int]
+    tone option[Tone]
+}
+
+var held Look = {}
+var picked option[Tone] = null
+var given Tone = Tone.loud
+
+func over(o Look) Look {
+    return {pad=8, tone=Tone.calm, ...o}
+}
+
+func name(t option[Tone]) string {
+    if t == null {
+        return "none"
+    }
+    return "{t}"
+}
+
+func asked(t option[Tone]) string {
+    return match t {
+        Tone.calm => "calm"
+        Tone.loud => "loud"
+        null => "null"
+    }
+}
+
+func rank(t option[Tone]) string {
+    match t {
+        null, Tone.calm {
+            return "low"
+        }
+        Tone.loud {
+            return "high"
+        }
+    }
+}
+
+func answer(set bool) option[Tone] {
+    if set {
+        return given
+    }
+    return null
+}
+
+func twice(set bool, inner option[Tone]) option[option[Tone]] {
+    return set ? inner : null
+}
+
+func testUnset(t test.Test) {
+    t.assert(held.tone == null)
+    t.assert(held.tone != Tone.calm)
+    t.assert(name(held.tone) == "none")
+    t.assert(asked(held.tone) == "null")
+    t.assert(rank(held.tone) == "low")
+    t.assert(answer(false) == null)
+    t.assert(answer(false).or(Tone.calm) == Tone.calm)
+}
+
+func testSet(t test.Test) {
+    picked = given
+    t.assert(picked == Tone.loud)
+    t.assert(picked != null)
+    t.assert(picked == answer(true))
+    t.assert(name(picked) == "loud")
+    t.assert(asked(picked) == "loud")
+    t.assert(rank(picked) == "high")
+    t.assert(picked.or(Tone.calm) == Tone.loud)
+    picked = null
+    t.assert(picked == null)
+    t.assert(picked == answer(false))
+}
+
+func testSpread(t test.Test) {
+    t.assert(over(held).tone == Tone.calm)
+    t.assert(over({tone=given}).tone == Tone.loud)
+    t.assert(over(held) == {pad=8, tone=Tone.calm})
+}
+
+func testHeldInside(t test.Test) {
+    var all list[option[Tone]] = [null, given]
+    t.assert(all[0] == null)
+    t.assert(all[1] == given)
+    var by map[string, option[Tone]] = {"a"=answer(true), "b"=answer(false)}
+    t.assert(by["a"] == Tone.loud)
+    t.assert(by["b"] == null)
+    var m Mark = Mark{tone=given}
+    t.assert(m.tone == Tone.loud)
+    t.assert(m.tone != null)
+}
+
+func testCodec(t test.Test) {
+    t.assert(json.encode(over(held)) == "\{\"pad\":8,\"tone\":\"calm\"\}")
+    t.assert(json.encode(held) == "\{\}")
+    var back = json.decode[Look]("\{\"tone\":\"loud\"\}")
+    if back.ok != null {
+        t.assert(back.ok.tone == Tone.loud)
+    }
+    var bare = json.decode[Look]("\{\"tone\":null\}")
+    if bare.ok != null {
+        t.assert(bare.ok.tone == null)
+    }
+}
+
+ui.app {
+    ui.text(value="{name(picked)} {rank(picked)} {asked(held.tone)} {over(held).tone}")
+    ui.button(text="Set", @click { picked = picked == null ? Tone.calm : null })
+    if picked != null {
+        ui.text(value="{picked}")
+    }
+}
+
+-- match.sngl --
+import test "sngl:test"
+
+var held int = 8
+
+func pick(n int) option[int] {
+    return match n {
+        8 => n + 1
+        9 => null
+        else => null
+    }
+}
+
+func testSame(t test.Test) {
+    t.assert(pick(held) == 9)
+    t.assert(pick(held + 1) == null)
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:ee24e39c2298dcdfcca2e6f4dfe5c96a
+{
+  "results": [
+    {
+      "Desc": "Codec",
+      "Passed": true
+    },
+    {
+      "Desc": "HeldInside",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    },
+    {
+      "Desc": "Unset",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/_/1 --
+sha256:8b64ccf1d15af07c337b8d2d9b10849f
+{
+  "results": [
+    {
+      "Desc": "Codec",
+      "Passed": true
+    },
+    {
+      "Desc": "HeldInside",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    },
+    {
+      "Desc": "Unset",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/_/2 --
+sha256:1dae2ca6159242ef6e903233cc08d918
+{
+  "results": [
+    {
+      "Desc": "Same",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/_/1 --
+sha256:86dc969d9b92a986d7dfefb187386226
+{
+  "results": [
+    {
+      "Desc": "Codec",
+      "Passed": true
+    },
+    {
+      "Desc": "HeldInside",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    },
+    {
+      "Desc": "Unset",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/_/1 --
+sha256:adb923b5162db7ad89275062dec808d2
+{
+  "results": [
+    {
+      "Desc": "Codec",
+      "Passed": true
+    },
+    {
+      "Desc": "HeldInside",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    },
+    {
+      "Desc": "Unset",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/_/1 --
+sha256:5ac67f4503ec8b37b7c3e3debaaa4e51
+{
+  "results": [
+    {
+      "Desc": "Codec",
+      "Passed": true
+    },
+    {
+      "Desc": "HeldInside",
+      "Passed": true
+    },
+    {
+      "Desc": "Set",
+      "Passed": true
+    },
+    {
+      "Desc": "Spread",
+      "Passed": true
+    },
+    {
+      "Desc": "Unset",
+      "Passed": true
+    }
+  ]
+}

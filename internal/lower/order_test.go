@@ -281,10 +281,11 @@ var soleGate = map[string][]string{
 
 	// Read by passMatch rather than gating it: each says which matches the
 	// target emits as one, and the pass writes the rest as the chain.
-	"Match":       nil,
-	"MatchValue":  nil,
-	"ViewMatch":   nil,
-	"OptionMatch": nil,
+	"Match":           nil,
+	"MatchValue":      nil,
+	"ViewMatch":       nil,
+	"OptionMatch":     nil,
+	"EnumOptionMatch": nil,
 
 	"StringBuilders": {"StringBuilders"},
 	"EntryWrites":    {"EntryWrites"},

@@ -290,7 +290,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.text1 = widget.NewLabel("")
 	m.text1__box = fynelayout.NewBox(m.text1)
 	m.text1.SetText("wait")
-	m.text1__box.SetLook(lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Cursor: cursor, Display: "unset", ListStyleType: "unset"}))
+	m.text1__box.SetLook(lookOf(Style{Cursor: cursor}))
 	m.vbox1.Add(m.text1__box)
 	m.app1.Add(m.vbox1__box)
 	fynelayout.AppAttach(m.app1)
@@ -304,4 +304,4 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/fyne --
-pass sha256:a904ea790ee7bfb88a804e34ef356258
+pass sha256:e52da65e5dc48b566742583959eeb951

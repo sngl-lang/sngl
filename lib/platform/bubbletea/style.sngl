@@ -74,7 +74,7 @@ const func side(all option[ui.measurement], axis option[ui.measurement], own opt
 
 // The share of its parent's free space a `flex` child grows into; none where
 // the Style names none, or draws nothing.
-const func growOf(flex option[float], display ui.Display) => flex == null || display == ui.Display.none ? 0.0 : flex
+const func growOf(flex option[float], display option[ui.Display]) => flex == null || display == ui.Display.none ? 0.0 : flex
 
 // What a box does with text that does not fit it, and whether it is drawn,
 // as tui.Fit's fields say. `nowrap` and `pre` break no line. Handed the two
@@ -82,29 +82,29 @@ const func growOf(flex option[float], display ui.Display) => flex == null || dis
 // cannot read still folds to the Fit it says here; and one expression, so the
 // inliner writes the record at each node, where focus order reads whether a
 // box hides what it holds.
-const func fitOf(whiteSpace ui.WhiteSpace, display ui.Display) => Fit{
+const func fitOf(whiteSpace option[ui.WhiteSpace], display option[ui.Display]) => Fit{
     wrap = wrapOf(whiteSpace),
     hidden = display == ui.Display.none,
 }
 
-const func wrapOf(whiteSpace ui.WhiteSpace) int {
+const func wrapOf(whiteSpace option[ui.WhiteSpace]) int {
     return match whiteSpace {
         nowrap => 1
         pre => 2
-        unset, normal, preWrap, preLine => 0
+        null, normal, preWrap, preLine => 0
     }
 }
 
 // Where a vbox's or an hbox's children sit along it in the space they leave,
 // as tui.Join's justify.
-const func justifyOf(j ui.Justification) int {
+const func justifyOf(j option[ui.Justification]) int {
     return match j {
         center => 1
         end => 2
         spaceBetween => 3
         spaceAround => 4
         spaceEvenly => 5
-        unset, start => 0
+        null, start => 0
     }
 }
 
@@ -118,15 +118,15 @@ const func borderOf(s ui.Style) Border {
     }
 }
 
-const func slanted(st ui.FontStyle) => st == ui.FontStyle.italic || st == ui.FontStyle.oblique
+const func slanted(st option[ui.FontStyle]) => st == ui.FontStyle.italic || st == ui.FontStyle.oblique
 
-const func outlined(b ui.BorderStyle) => b == ui.BorderStyle.solid || b == ui.BorderStyle.dashed || b == ui.BorderStyle.dotted || b == ui.BorderStyle.double
+const func outlined(b option[ui.BorderStyle]) => b == ui.BorderStyle.solid || b == ui.BorderStyle.dashed || b == ui.BorderStyle.dotted || b == ui.BorderStyle.double
 
-const func alignOf(a ui.TextAlign) Position {
+const func alignOf(a option[ui.TextAlign]) Position {
     return match a {
         center => posCenter
         right => posRight
-        unset, left, justify => posLeft
+        null, left, justify => posLeft
     }
 }
 
@@ -143,7 +143,7 @@ const func flowLookOf(s ui.Style) => boxLook(s, false)
 // alignment, a border, a margin or a padding, or a size. A Style asking for
 // none -- a gap, a flex, where a box's children sit -- leaves a box's block
 // as it was joined.
-const func drawsBox(s ui.Style) => s.color != null || s.background != null || s.fontWeight != ui.FontWeight.unset || s.opacity != null || s.fontStyle != ui.FontStyle.unset || s.textAlign != ui.TextAlign.unset || s.borderWidth != null || s.borderStyle != ui.BorderStyle.unset || s.margin != null || s.marginX != null || s.marginY != null || s.marginTop != null || s.marginRight != null || s.marginBottom != null || s.marginLeft != null || s.padding != null || s.paddingX != null || s.paddingY != null || s.paddingTop != null || s.paddingRight != null || s.paddingBottom != null || s.paddingLeft != null || s.width != null || s.height != null || s.maxWidth != null || s.maxHeight != null || s.maxLines != null
+const func drawsBox(s ui.Style) => s.color != null || s.background != null || s.fontWeight != null || s.opacity != null || s.fontStyle != null || s.textAlign != null || s.borderWidth != null || s.borderStyle != null || s.margin != null || s.marginX != null || s.marginY != null || s.marginTop != null || s.marginRight != null || s.marginBottom != null || s.marginLeft != null || s.padding != null || s.paddingX != null || s.paddingY != null || s.paddingTop != null || s.paddingRight != null || s.paddingBottom != null || s.paddingLeft != null || s.width != null || s.height != null || s.maxWidth != null || s.maxHeight != null || s.maxLines != null
 
 const func boxLook(s ui.Style, words bool) Look {
     if s == blank {
@@ -229,11 +229,11 @@ const func lineCap(height int, lines int) int {
 // Where a vbox's or an hbox's children sit across its axis, as the fraction
 // a lipgloss.Position is: a number rather than the constants, so a literal
 // Style folds to one.
-const func crossOf(a ui.Alignment) float {
+const func crossOf(a option[ui.Alignment]) float {
     return match a {
         center => 0.5
         end => 1.0
-        unset, start, stretch, baseline => 0.0
+        null, start, stretch, baseline => 0.0
     }
 }
 
@@ -245,12 +245,12 @@ const func seedOf(s ui.Style) markup.SpanStyle {
             bold, bolder => markup.Weight.bold
             lighter => markup.Weight.lighter
             normal => markup.Weight.normal
-            unset => markup.Weight.inherit
+            null => markup.Weight.inherit
         },
         fontStyle = match s.fontStyle {
             italic, oblique => markup.Slant.italic
             normal => markup.Slant.normal
-            unset => markup.Slant.inherit
+            null => markup.Slant.inherit
         },
     }
 }

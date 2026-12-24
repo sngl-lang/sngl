@@ -210,6 +210,7 @@ body { font-family: system-ui, sans-serif; }
   var state = {
     picked: null
   };
+  state.picked = null;
   var $1 = document.getElementById("$1");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   var text2 = document.querySelector('[data-sngl-id="text2"]');
@@ -228,4 +229,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:599ec4ae535c03b752163f81665652a0
 -- run/none/html --
-pass sha256:e13853ba6411d282bce8400536f505ed
+pass sha256:0f783c173a8ba098ffe8d9d2f806398a

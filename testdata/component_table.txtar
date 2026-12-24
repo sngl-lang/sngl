@@ -258,7 +258,7 @@ func (m Model) View() tea.View {
 	content_0_0W, _ := tui.Inner(content_0_0Look, content_0W, 0)
 	var content_0_0Children []tui.Part
 	for _, col := range values {
-		content_0_0Children = append(content_0_0Children, tui.Grow(growOf(snglSome(col.Elem.Flex), "unset"), func(content_0_0_0_b0Cells int) string {
+		content_0_0Children = append(content_0_0Children, tui.Grow(growOf(snglSome(col.Elem.Flex), ""), func(content_0_0_0_b0Cells int) string {
 			var content_0_0_0_b0 string
 			content_0_0_0_b0Text := _heading(col.Elem.Title, "", "none")
 			content_0_0_0_b0 = tui.Within(tui.Sized(lipgloss.NewStyle().Bold(true), true, content_0_0_0_b0Cells), content_0_0_0_b0Cells, content_0_0_0_b0Text).Render(content_0_0_0_b0Text)
@@ -303,7 +303,7 @@ func (m Model) View() tea.View {
 			__focusPos0++
 			content_0_2ItemChildren = append(content_0_2ItemChildren, tui.Fixed(content_0_2Item_2))
 			for _, col := range values {
-				content_0_2ItemChildren = append(content_0_2ItemChildren, tui.Grow(growOf(snglSome(col.Elem.Flex), "unset"), func(content_0_2Item_3_b0Cells int) string {
+				content_0_2ItemChildren = append(content_0_2ItemChildren, tui.Grow(growOf(snglSome(col.Elem.Flex), ""), func(content_0_2Item_3_b0Cells int) string {
 					var content_0_2Item_3_b0 string
 					content_0_2Item_3_b0Look := tui.Sized(lipgloss.NewStyle(), true, content_0_2Item_3_b0Cells)
 					content_0_2Item_3_b0W, _ := tui.Inner(content_0_2Item_3_b0Look, content_0_2Item_3_b0Cells, content_0_2ItemH)
@@ -695,7 +695,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 		m.text2 = widget.NewLabel("")
 		m.text2__box = fynelayout.NewBox(m.text2)
 		m.text2.SetText(_heading(col.Elem.Title, "", "none"))
-		m.text2__box.SetLook(lookOf(Style{Flex: snglSome(col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+		m.text2__box.SetLook(lookOf(Style{Flex: snglSome(col.Elem.Flex), FontWeight: "bold"}))
 		m.hbox2.Add(m.text2__box)
 	}
 	m.vbox2.Add(m.hbox2__box)
@@ -735,7 +735,7 @@ func newMainContainerInstance(__model *Model, __a_i int, __a_idx int, __a_item [
 	}
 	c.hbox1 = fynelayout.NewHBox()
 	c.hbox1__box = fynelayout.NewBox(c.hbox1)
-	c.hbox1__box.SetLook(lookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt4), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.hbox1__box.SetLook(lookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), AlignItems: "center", Background: snglSome(__lt4)}))
 	var __lt5 string
 	if c.__prop_i == c.__prop_idx {
 		__lt5 = "●"
@@ -762,7 +762,7 @@ func (c *MainContainerInstance) SetI(__v int) {
 	if c.__prop_i == c.__prop_idx {
 		__lt0 = color.NRGBA{G: 102, B: 204, A: 51}
 	}
-	c.hbox1__box.SetLook(lookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt0), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.hbox1__box.SetLook(lookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), AlignItems: "center", Background: snglSome(__lt0)}))
 	var __lt1 string
 	if c.__prop_i == c.__prop_idx {
 		__lt1 = "●"
@@ -781,7 +781,7 @@ func (c *MainContainerInstance) SetIdx(__v int) {
 	if c.__prop_i == c.__prop_idx {
 		__lt2 = color.NRGBA{G: 102, B: 204, A: 51}
 	}
-	c.hbox1__box.SetLook(lookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt2), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.hbox1__box.SetLook(lookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), AlignItems: "center", Background: snglSome(__lt2)}))
 	var __lt3 string
 	if c.__prop_i == c.__prop_idx {
 		__lt3 = "●"
@@ -855,7 +855,7 @@ func newMainContainerContainerInstance(__model *Model, __a_col IdElem, __a_item 
 	c.__renderAgain2 = false
 	c.vbox1 = fynelayout.NewVBox()
 	c.vbox1__box = fynelayout.NewBox(c.vbox1)
-	c.vbox1__box.SetLook(lookOf(Style{Flex: snglSome(c.__prop_col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.vbox1__box.SetLook(lookOf(Style{Flex: snglSome(c.__prop_col.Elem.Flex)}))
 	c.__renderSlot2(c.vbox1)
 	c.Root = c.vbox1__box
 	return c
@@ -866,7 +866,7 @@ func (c *MainContainerContainerInstance) SetCol(__v IdElem) {
 		return
 	}
 	c.__prop_col = __v
-	c.vbox1__box.SetLook(lookOf(Style{Flex: snglSome(c.__prop_col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	c.vbox1__box.SetLook(lookOf(Style{Flex: snglSome(c.__prop_col.Elem.Flex)}))
 	c.__renderSlot2(c.vbox1)
 }
 
@@ -3493,7 +3493,7 @@ func mainGtkBox__new(i int, idx int, item []string, gtkButtonClicked func()) *Ma
 	}
 	__self.Hbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.Hbox1)), cgo.CGtkOrientation(0))
-	_applyLook(__self.Hbox1, boxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt4), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	_applyLook(__self.Hbox1, boxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), AlignItems: "center", Background: snglSome(__lt4)}, 6))
 	var __lt5 string
 	if __self.__prop_i == __self.__prop_idx {
 		__lt5 = "●"
@@ -3522,7 +3522,7 @@ func mainGtkBox__set_idx(__self *MainGtkBoxInst, __v int) {
 	if __self.__prop_i == __self.__prop_idx {
 		__lt2 = color.NRGBA{G: 102, B: 204, A: 51}
 	}
-	_applyLook(__self.Hbox1, boxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt2), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	_applyLook(__self.Hbox1, boxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), AlignItems: "center", Background: snglSome(__lt2)}, 6))
 	var __lt3 string
 	if __self.__prop_i == __self.__prop_idx {
 		__lt3 = "●"
@@ -3566,7 +3566,7 @@ func mainGtkBoxGtkBox__new(col IdElem, item []string) *MainGtkBoxGtkBoxInst {
 	__self := &MainGtkBoxGtkBoxInst{__prop_col: col, __prop_item: item, __slot2: []cgo.Widget{}, __inst2_live: []*MainGtkBoxGtkBoxTextInst{}, __inst3_live: []*MainGtkBoxGtkBoxText2Inst{}}
 	__self.Vbox1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(__self.Vbox1)), cgo.CGtkOrientation(1))
-	_applyLook(__self.Vbox1, boxLookOf(Style{Flex: snglSome(__self.__prop_col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	_applyLook(__self.Vbox1, boxLookOf(Style{Flex: snglSome(__self.__prop_col.Elem.Flex)}, 6))
 	mainGtkBoxGtkBox__renderSlot2(__self, __self.Vbox1)
 	__self.__root = __self.Vbox1
 	return __self
@@ -3755,7 +3755,7 @@ func snglBuild() {
 	for _, col := range values {
 		text2 := _rtTextNew()
 		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(text2)), _heading(col.Elem.Title, "", "none"))
-		_applyLook(text2, lookOf(Style{Flex: snglSome(col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+		_applyLook(text2, lookOf(Style{Flex: snglSome(col.Elem.Flex), FontWeight: "bold"}))
 		_rtBoxAppend(m.hbox2, text2)
 	}
 	_rtBoxAppend(m.vbox2, m.hbox2)
@@ -3884,10 +3884,10 @@ data class Style(
     var maxWidth: Measurement? = null,
     var maxHeight: Measurement? = null,
     var flex: Double? = null,
-    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
-    var alignItems: SnglAlignment = SnglAlignment.UNSET,
-    var justifyContent: SnglJustification = SnglJustification.UNSET,
-    var position: SnglPosition = SnglPosition.UNSET,
+    var flexDirection: SnglFlexDirection? = null,
+    var alignItems: SnglAlignment? = null,
+    var justifyContent: SnglJustification? = null,
+    var position: SnglPosition? = null,
     var top: Measurement? = null,
     var bottom: Measurement? = null,
     var left: Measurement? = null,
@@ -3896,11 +3896,11 @@ data class Style(
     var color: Color? = null,
     var fontSize: Measurement? = null,
     var fontFamily: String = "",
-    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
-    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
-    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
+    var fontWeight: SnglFontWeight? = null,
+    var fontStyle: SnglFontStyle? = null,
+    var textAlign: SnglTextAlign? = null,
     var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
+    var whiteSpace: SnglWhiteSpace? = null,
     var background: Color? = null,
     var borderRadius: Measurement? = null,
     var borderColor: Color? = null,
@@ -3909,11 +3909,11 @@ data class Style(
     var borderBottom: String = "",
     var borderLeft: String = "",
     var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
+    var borderStyle: SnglBorderStyle? = null,
     var opacity: Double? = null,
     var cursor: String = "",
-    var display: SnglDisplay = SnglDisplay.UNSET,
-    var listStyleType: SnglListStyle = SnglListStyle.UNSET
+    var display: SnglDisplay? = null,
+    var listStyleType: SnglListStyle? = null
 )
 
 data class Color(
@@ -3927,7 +3927,6 @@ data class Color(
 }
 
 enum class SnglFlexDirection(private val sngl: String) {
-    UNSET("unset"),
     ROW("row"),
     COLUMN("column"),
     ROWREVERSE("rowReverse"),
@@ -3937,7 +3936,6 @@ enum class SnglFlexDirection(private val sngl: String) {
 }
 
 enum class SnglAlignment(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -3948,7 +3946,6 @@ enum class SnglAlignment(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -3960,7 +3957,6 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglPosition(private val sngl: String) {
-    UNSET("unset"),
     STATIC("static"),
     RELATIVE("relative"),
     ABSOLUTE("absolute"),
@@ -3971,7 +3967,6 @@ enum class SnglPosition(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -3981,7 +3976,6 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglFontStyle(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     ITALIC("italic"),
     OBLIQUE("oblique");
@@ -3990,7 +3984,6 @@ enum class SnglFontStyle(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -4000,7 +3993,6 @@ enum class SnglTextAlign(private val sngl: String) {
 }
 
 enum class SnglWhiteSpace(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     PRE("pre"),
     PREWRAP("preWrap"),
@@ -4011,7 +4003,6 @@ enum class SnglWhiteSpace(private val sngl: String) {
 }
 
 enum class SnglBorderStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     SOLID("solid"),
     DASHED("dashed"),
@@ -4022,7 +4013,6 @@ enum class SnglBorderStyle(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -4035,7 +4025,6 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglListStyle(private val sngl: String) {
-    UNSET("unset"),
     NONE("none"),
     DISC("disc"),
     CIRCLE("circle"),
@@ -4086,7 +4075,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
     SnglList(modifier = state.__ctx_flexShare(1.0f).safeDrawingPadding(), gap = Dp(0.0f), paddingLeft = Dp(0.0f), paddingTop = Dp(0.0f), paddingRight = Dp(0.0f), paddingBottom = Dp(0.0f), onReachEnd = {}) {
         item {
             SnglListRow {
-                Row(modifier = Modifier.padding(Dp(0.0f), Dp(4.0f), Dp(0.0f), Dp(4.0f)).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(8.0f))) {
+                Row(modifier = Modifier.padding(Dp(0.0f), Dp(4.0f), Dp(0.0f), Dp(4.0f)).snglFlexible(true), horizontalArrangement = rowSpacing(null, Dp(8.0f))) {
                     for (col in values) {
                         key(col.id) {
                             Text(text = _heading(col.elem.title, "", SnglSortDirection.NONE), modifier = if (col.elem.flex <= 0.0) Modifier else Modifier.weight(col.elem.flex.toFloat()).fillMaxHeight().snglFlexed(), style = LocalTextStyle.current.merge(TextStyle(fontWeight = FontWeight.Bold)))
@@ -4104,7 +4093,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
         } else {
             itemsIndexed(state.people) { i, item ->
                 SnglListRow {
-                    Row(modifier = modifierOf(Style(paddingY = Measurement(px = 4.0), gap = Measurement(px = 8.0), alignItems = SnglAlignment.CENTER, background = if (i == state.idx) Color(g = 102u, b = 204u, a = 51u) else Color(a = 0u)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(8.0f)), verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = modifierOf(Style(paddingY = Measurement(px = 4.0), gap = Measurement(px = 8.0), alignItems = SnglAlignment.CENTER, background = if (i == state.idx) Color(g = 102u, b = 204u, a = 51u) else Color(a = 0u)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(null, Dp(8.0f)), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = {
                             state.idx = i
                         }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
@@ -4194,7 +4183,7 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
 
 fun nonNegative(v: Double): Double = if (v < 0.0) 0.0 else v
 
-fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) }
+fun rowSpacing(j: SnglJustification?, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); null, SnglJustification.START -> Arrangement.spacedBy(gap) }
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 fun _snglFloatStr(v: Double): String =
@@ -4933,13 +4922,13 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:dd1e822a976edd8580725612ab6c2f81
+pass sha256:15ae9a0346815313ef31726b2f407652
 -- run/go/fyne --
-pass sha256:6bebfef1a3eb1c22e7e3299ec54f5784
+pass sha256:1eecb1d161c0d58daf903cabc98cd4f7
 -- run/go/gtk4 --
-pass sha256:6b2c1e8ecb4e71f789351881bf012ff4
+pass sha256:fce426195013a4b09c7027d0e4ed93df
 -- run/kotlin/android --
-pass sha256:2a11e2cff3c851ea36ec9fbcba184978
+pass sha256:ef92e748ae1b7da3e3e140817ce8cd6b
 -- run/none/html --
 pass sha256:024e2be81aeb73c7cde8e5a1c6b1ee85
 -- testrun/html/none/component_table.sngl/main/1 --

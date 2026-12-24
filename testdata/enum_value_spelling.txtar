@@ -418,7 +418,7 @@ import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
 data class Look(
-    var weight: SnglFontWeight = SnglFontWeight.UNSET
+    var weight: SnglFontWeight = SnglFontWeight.NORMAL
 )
 
 enum class Mood(private val sngl: String) {
@@ -435,7 +435,6 @@ enum class Empty(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
-    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -447,7 +446,6 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
-    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -460,7 +458,6 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
-    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -470,7 +467,6 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
-    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -773,6 +769,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:3b0199d902bdcec052220ecdbd6245a5
 -- run/kotlin/android --
-pass sha256:aa5b84cccccb94187030d4a06ee78d86
+pass sha256:6c1cdb4387d639ea25dc0f52d16ef16d
 -- run/none/html --
 pass sha256:10aa2c16f45508fefe39b24408e2c0ee

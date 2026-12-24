@@ -246,7 +246,7 @@ type Model struct {
 // modelState is what every copy of a Model shares.
 type modelState struct {
 	d                   string
-	maybe               *string
+	maybe               string
 	tally               *int
 	axis                string
 	flips               []string
@@ -272,7 +272,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.d = "up"
 	}
 	if !preset["maybe"] {
-		m.maybe = nil
+		m.maybe = ""
 	}
 	if !preset["tally"] {
 		m.tally = nil
@@ -489,18 +489,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			var __lt2 string
+			var __lt1 string
 			switch m.d {
 			case "up":
-				__lt2 = "right"
+				__lt1 = "right"
 			case "right":
-				__lt2 = "down"
+				__lt1 = "down"
 			case "down":
-				__lt2 = "left"
+				__lt1 = "left"
 			default:
-				__lt2 = "up"
+				__lt1 = "up"
 			}
-			m.d = __lt2
+			m.d = __lt1
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			m.taps++
 		case msg.Code == tea.KeyEnter && m.__focusID == 2 && (m.__pressing || m.__focusShown()):
@@ -519,18 +519,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}()
 		case msg.Code == tea.KeyEnter && m.__focusID == 3 && (m.__pressing || m.__focusShown()):
-			var __lt4 string
+			var __lt3 string
 			switch m.d__inst1 {
 			case "up":
-				__lt4 = "right"
+				__lt3 = "right"
 			case "right":
-				__lt4 = "down"
+				__lt3 = "down"
 			case "down":
-				__lt4 = "left"
+				__lt3 = "left"
 			default:
-				__lt4 = "up"
+				__lt3 = "up"
 			}
-			m.d__inst1 = __lt4
+			m.d__inst1 = __lt3
 		}
 	}
 	m.__focusSettle()
@@ -687,14 +687,15 @@ func (m *Model) spinClick() {
 }
 
 func (m *Model) backPresent() bool {
-	var __lt1 string
-	_ = __lt1
-	if m.maybe == nil {
-		__lt1 = "none"
-	} else if snglOptEq(m.maybe, "up") {
-		__lt1 = "up"
-	} else {
-		__lt1 = "other"
+	var __lt0 string
+	_ = __lt0
+	switch m.maybe {
+	case "":
+		__lt0 = "none"
+	case "up":
+		__lt0 = "up"
+	default:
+		__lt0 = "other"
 	}
 	switch m.d__inst1 {
 	case "up":
@@ -702,26 +703,27 @@ func (m *Model) backPresent() bool {
 		return true
 	default:
 	}
-	var __lt3 string
-	_ = __lt3
+	var __lt2 string
+	_ = __lt2
 	switch m.d__inst1 {
 	case "up":
-		__lt3 = "facing up"
+		__lt2 = "facing up"
 	default:
-		__lt3 = "turned"
+		__lt2 = "turned"
 	}
 	return false
 }
 
 func (m *Model) northPresent() bool {
-	var __lt1 string
-	_ = __lt1
-	if m.maybe == nil {
-		__lt1 = "none"
-	} else if snglOptEq(m.maybe, "up") {
-		__lt1 = "up"
-	} else {
-		__lt1 = "other"
+	var __lt0 string
+	_ = __lt0
+	switch m.maybe {
+	case "":
+		__lt0 = "none"
+	case "up":
+		__lt0 = "up"
+	default:
+		__lt0 = "other"
 	}
 	switch m.d__inst1 {
 	case "up":
@@ -729,26 +731,27 @@ func (m *Model) northPresent() bool {
 	case "down", "left":
 	default:
 	}
-	var __lt3 string
-	_ = __lt3
+	var __lt2 string
+	_ = __lt2
 	switch m.d__inst1 {
 	case "up":
-		__lt3 = "facing up"
+		__lt2 = "facing up"
 	default:
-		__lt3 = "turned"
+		__lt2 = "turned"
 	}
 	return false
 }
 
 func (m *Model) pickPresentAt(key string) bool {
-	var __lt1 string
-	_ = __lt1
-	if m.maybe == nil {
-		__lt1 = "none"
-	} else if snglOptEq(m.maybe, "up") {
-		__lt1 = "up"
-	} else {
-		__lt1 = "other"
+	var __lt0 string
+	_ = __lt0
+	switch m.maybe {
+	case "":
+		__lt0 = "none"
+	case "up":
+		__lt0 = "up"
+	default:
+		__lt0 = "other"
 	}
 	for __copy0, p := range __identified0(m.picks) {
 		switch p.Elem {
@@ -759,13 +762,13 @@ func (m *Model) pickPresentAt(key string) bool {
 		default:
 		}
 	}
-	var __lt3 string
-	_ = __lt3
+	var __lt2 string
+	_ = __lt2
 	switch m.d__inst1 {
 	case "up":
-		__lt3 = "facing up"
+		__lt2 = "facing up"
 	default:
-		__lt3 = "turned"
+		__lt2 = "turned"
 	}
 	return false
 }
@@ -783,16 +786,17 @@ func (m Model) View() tea.View {
 		contentPart_1Text := m.axis
 		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
-		var __lt1 string
-		if m.maybe == nil {
-			__lt1 = "none"
-		} else if snglOptEq(m.maybe, "up") {
-			__lt1 = "up"
-		} else {
-			__lt1 = "other"
+		var __lt0 string
+		switch m.maybe {
+		case "":
+			__lt0 = "none"
+		case "up":
+			__lt0 = "up"
+		default:
+			__lt0 = "other"
 		}
 		var contentPart_4 string
-		contentPart_4Text := __lt1
+		contentPart_4Text := __lt0
 		contentPart_4 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentParts = append(contentParts, contentPart_4)
 		var contentPart_5 string
@@ -862,15 +866,15 @@ func (m Model) View() tea.View {
 		if contentPart_9 != "" {
 			contentParts = append(contentParts, contentPart_9)
 		}
-		var __lt3 string
+		var __lt2 string
 		switch m.d__inst1 {
 		case "up":
-			__lt3 = "facing up"
+			__lt2 = "facing up"
 		default:
-			__lt3 = "turned"
+			__lt2 = "turned"
 		}
 		var contentPart_12 string
-		contentPart_12Text := __lt3
+		contentPart_12Text := __lt2
 		contentPart_12 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_12Text).Render(contentPart_12Text)
 		contentParts = append(contentParts, contentPart_12)
 		var contentPart_13 string
@@ -939,7 +943,7 @@ func TestComponent(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if !((c.axis == "vertical")) { t.Errorf("assert failed: %s", "(c.axis == \"vertical\")") }
-	if !((c.maybe == nil)) { t.Errorf("assert failed: %s", "(c.maybe == nil)") }
+	if !((c.maybe == "")) { t.Errorf("assert failed: %s", "(c.maybe == \"\")") }
 	if !((c.flips[0] == "down")) { t.Errorf("assert failed: %s", "(c.flips[0] == \"down\")") }
 	c.turnClick()
 	if (c.d == "right") {
@@ -1004,7 +1008,7 @@ type IdElem struct {
 // Model holds the state for this SNGL UI.
 type Model struct {
 	d              string
-	maybe          *string
+	maybe          string
 	tally          *int
 	axis           string
 	flips          []string
@@ -1045,7 +1049,7 @@ func (m *Model) __init(preset map[string]bool) {
 		m.d = "up"
 	}
 	if !preset["maybe"] {
-		m.maybe = nil
+		m.maybe = ""
 	}
 	if !preset["tally"] {
 		m.tally = nil
@@ -1328,9 +1332,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.text1.SetText(m.axis)
 	m.app1.Add(m.text1)
 	var __lt1 string
-	if m.maybe == nil {
+	if m.maybe == "" {
 		__lt1 = "none"
-	} else if snglOptEq(m.maybe, "up") {
+	} else if m.maybe == "up" {
 		__lt1 = "up"
 	} else {
 		__lt1 = "other"
@@ -1412,7 +1416,7 @@ func TestComponent(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	if !((c.axis == "vertical")) { t.Errorf("assert failed: %s", "(c.axis == \"vertical\")") }
-	if !((c.maybe == nil)) { t.Errorf("assert failed: %s", "(c.maybe == nil)") }
+	if !((c.maybe == "")) { t.Errorf("assert failed: %s", "(c.maybe == \"\")") }
 	if !((c.flips[0] == "down")) { t.Errorf("assert failed: %s", "(c.flips[0] == \"down\")") }
 	c.turnClick()
 	if (c.d == "right") {
@@ -1511,7 +1515,7 @@ type _IconsState struct {
 
 type snglState struct {
 	d              string
-	maybe          *string
+	maybe          string
 	tally          *int
 	axis           string
 	flips          []string
@@ -2486,7 +2490,7 @@ func spin_clicked_handler() {
 func snglInit() {
 	m = &snglState{}
 	m.d = "up"
-	m.maybe = nil
+	m.maybe = ""
 	m.tally = nil
 	m.axis = func() string {
 		switch m.d {
@@ -2534,9 +2538,9 @@ func snglBuild() {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text1)), m.axis)
 	_rtBoxAppend(m.app1, m.text1)
 	var __lt1 string
-	if m.maybe == nil {
+	if m.maybe == "" {
 		__lt1 = "none"
-	} else if snglOptEq(m.maybe, "up") {
+	} else if m.maybe == "up" {
 		__lt1 = "up"
 	} else {
 		__lt1 = "other"
@@ -3019,6 +3023,8 @@ window.__sngl_boot = () => {
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("d" in __snglPre)) state.d = "up";
+  if (!("maybe" in __snglPre)) state.maybe = null;
+  if (!("tally" in __snglPre)) state.tally = null;
   if (!("axis" in __snglPre)) state.axis = state.d === "up" || state.d === "down" ? "vertical" : "horizontal";
   if (!("flips" in __snglPre)) state.flips = ["up", "left"].map((x) => x === "up" ? "down" : "up");
   if (!("d__inst1" in __snglPre)) state.d__inst1 = "up";
@@ -3222,12 +3228,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:684b93314522a8c6b0503b4ac4c82388
+pass sha256:77c64f7e4ef229b830adda987c0431a6
 -- run/go/fyne --
-pass sha256:b674059dcd6926d1f32867d6b017ee8d
+pass sha256:2db4550f9a0674f2b4d579ee1b590da8
 -- run/go/gtk4 --
-pass sha256:ec7db01d8641d6abd621938669048d92
+pass sha256:afe6c673aa5e49f7c41a2cbc74e2359c
 -- run/kotlin/android --
 pass sha256:bf4dba439c3900c75f530ba44cf837a6
 -- run/none/html --
-pass sha256:94452c59824bbdd359878e1a3d56b8c5
+pass sha256:c9693de90f6de6994ded08df185aaa77

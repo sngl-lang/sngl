@@ -14,7 +14,7 @@ import (
 // in a view body for a platform that does not declare `viewMatches`, and
 // anywhere for a match the host's switch would compare differently from `==`
 // (ir.MatchArms.Switchable, which an option subject is only where the
-// language declares `optionMatches`).
+// language declares `optionMatches`, or `enumOptionMatches` for an enum).
 //
 // A kept match whose arm breaks out of a loop around it (ir.Match.BreaksOut)
 // labels the loop and names it in each such break (labelLoops), since Go's
@@ -86,7 +86,7 @@ func lowerMatches(pkg *ir.Package, f Features, late bool) error {
 		}
 	}
 	held := func(n ir.Node, m *ir.MatchArms, can bool) bool {
-		return can && m.Switchable(f.OptionMatch) && !test[n] && !view[n]
+		return can && m.Switchable(f.OptionMatch, f.EnumOptionMatch) && !test[n] && !view[n]
 	}
 	err := ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
 		switch x := n.(type) {

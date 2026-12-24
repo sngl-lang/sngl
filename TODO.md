@@ -233,7 +233,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   `m[k]` (`codegen/lang/golang/intrinsics.go:224-227`).
 - [X] Go `fmt.Sprint` around a string, 578 in pokedex (`codegen/platform/bubbletea/view_ir.go:846,1656,1659`,
   `markup.go:323`).
-- [ ] An unset enum is the string `"unset"`, so every `Style` literal spells out 11 of them
+- [X] An unset enum is the string `"unset"`, so every `Style` literal spells out 11 of them
   (1611 in showcase on bubbletea). Make unset the target's zero value. Spell out no
   zero-valued field (`Fill: color.NRGBA{}`), and drop zero assignments after `&T{}`.
 - [X] Use `!drawsBox(s)` instead of bubbletea's 50-field `s == blank` closure

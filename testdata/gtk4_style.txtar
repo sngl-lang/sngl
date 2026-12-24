@@ -144,16 +144,16 @@ func __merge_Style(base, ov Style) Style {
 	if ov.Flex != nil {
 		base.Flex = ov.Flex
 	}
-	if ov.FlexDirection != "unset" {
+	if ov.FlexDirection != "" {
 		base.FlexDirection = ov.FlexDirection
 	}
-	if ov.AlignItems != "unset" {
+	if ov.AlignItems != "" {
 		base.AlignItems = ov.AlignItems
 	}
-	if ov.JustifyContent != "unset" {
+	if ov.JustifyContent != "" {
 		base.JustifyContent = ov.JustifyContent
 	}
-	if ov.Position != "unset" {
+	if ov.Position != "" {
 		base.Position = ov.Position
 	}
 	if ov.Top != nil {
@@ -180,19 +180,19 @@ func __merge_Style(base, ov Style) Style {
 	if ov.FontFamily != "" {
 		base.FontFamily = ov.FontFamily
 	}
-	if ov.FontWeight != "unset" {
+	if ov.FontWeight != "" {
 		base.FontWeight = ov.FontWeight
 	}
-	if ov.FontStyle != "unset" {
+	if ov.FontStyle != "" {
 		base.FontStyle = ov.FontStyle
 	}
-	if ov.TextAlign != "unset" {
+	if ov.TextAlign != "" {
 		base.TextAlign = ov.TextAlign
 	}
 	if ov.MaxLines != nil {
 		base.MaxLines = ov.MaxLines
 	}
-	if ov.WhiteSpace != "unset" {
+	if ov.WhiteSpace != "" {
 		base.WhiteSpace = ov.WhiteSpace
 	}
 	if ov.Background != nil {
@@ -219,7 +219,7 @@ func __merge_Style(base, ov Style) Style {
 	if ov.BorderCollapse != "" {
 		base.BorderCollapse = ov.BorderCollapse
 	}
-	if ov.BorderStyle != "unset" {
+	if ov.BorderStyle != "" {
 		base.BorderStyle = ov.BorderStyle
 	}
 	if ov.Opacity != nil {
@@ -228,10 +228,10 @@ func __merge_Style(base, ov Style) Style {
 	if ov.Cursor != "" {
 		base.Cursor = ov.Cursor
 	}
-	if ov.Display != "unset" {
+	if ov.Display != "" {
 		base.Display = ov.Display
 	}
-	if ov.ListStyleType != "unset" {
+	if ov.ListStyleType != "" {
 		base.ListStyleType = ov.ListStyleType
 	}
 	return base
@@ -2962,7 +2962,7 @@ func __renderSlot0(parent cgo.Widget) {
 		if __key1_n > 0 {
 			__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 		}
-		cell1 := cell__new(s.Elem, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 221, G: 221, A: 255}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+		cell1 := cell__new(s.Elem, Style{FontStyle: "italic", Background: snglSome(color.NRGBA{R: 221, G: 221, A: 255})})
 		__inst0_next[__key1] = cell1
 		cell1__el := cell1.__root
 		_rtBoxAppend(parent, cell1__el)
@@ -2983,15 +2983,15 @@ func button1_clicked_handler() {
 	} else {
 		__lt2 = color.NRGBA{B: 204, A: 255}
 	}
-	_applyLook(m.text2, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt2), FontSize: snglSome(Measurement{Px: 28}), FontWeight: "bold", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text2, lookOf(Style{Color: snglSome(__lt2), FontSize: snglSome(Measurement{Px: 28}), FontWeight: "bold", TextAlign: "center"}))
 	var __lt3 color.NRGBA
 	if m.on {
 		__lt3 = color.NRGBA{R: 255, A: 255}
 	} else {
 		__lt3 = color.NRGBA{G: 170, A: 255}
 	}
-	_applyLook(m.badge1, lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt3), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
-	m.held = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(Measurement{Em: 1}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	_applyLook(m.badge1, lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), Background: snglSome(__lt3), BorderRadius: snglSome(Measurement{Px: 12}), Display: "inlineBlock"}))
+	m.held = Style{FontSize: snglSome(Measurement{Em: 1})}
 	_applyLook(m.text3, lookOf(m.held))
 }
 
@@ -2999,7 +2999,7 @@ func cell__new(value string, style Style) *CellInst {
 	__self := &CellInst{__prop_value: value, __prop_style: style}
 	__self.Text1 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Text1)), __self.__prop_value)
-	_applyLook(__self.Text1, lookOf(__merge_Style(Style{Width: snglSome(Measurement{Px: 80}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, __self.__prop_style)))
+	_applyLook(__self.Text1, lookOf(__merge_Style(Style{Width: snglSome(Measurement{Px: 80})}, __self.__prop_style)))
 	_rtOnClick(__self.Text1, func() {
 	})
 	__self.__root = __self.Text1
@@ -3013,7 +3013,7 @@ func cell__destroy(__self *CellInst) {
 func snglInit() {
 	m = &snglState{}
 	m.on = false
-	m.held = Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 170, A: 255}), FontSize: snglSome(Measurement{Px: 20}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}
+	m.held = Style{Color: snglSome(color.NRGBA{R: 170, A: 255}), FontSize: snglSome(Measurement{Px: 20})}
 	m.names = []string{"a", "b"}
 	m.picture = loadPicture("https://example.com/dot.png")
 	m.visible = true
@@ -3042,7 +3042,7 @@ func snglBuild() {
 	}
 	m.text2 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text2)), "title")
-	_applyLook(m.text2, lookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt0), FontSize: snglSome(Measurement{Px: 28}), FontWeight: "bold", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_applyLook(m.text2, lookOf(Style{Color: snglSome(__lt0), FontSize: snglSome(Measurement{Px: 28}), FontWeight: "bold", TextAlign: "center"}))
 	_rtBoxAppend(m.vbox1, m.text2)
 	var __lt1 color.NRGBA
 	if m.on {
@@ -3052,7 +3052,7 @@ func snglBuild() {
 	}
 	m.badge1 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.badge1)), "badge")
-	_applyLook(m.badge1, lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt1), BorderRadius: snglSome(Measurement{Px: 12}), BorderStyle: "unset", Display: "inlineBlock", ListStyleType: "unset"}))
+	_applyLook(m.badge1, lookOf(Style{PaddingX: snglSome(Measurement{Px: 8}), PaddingY: snglSome(Measurement{Px: 2}), Color: snglSome(color.NRGBA{R: 255, G: 255, B: 255, A: 255}), Background: snglSome(__lt1), BorderRadius: snglSome(Measurement{Px: 12}), Display: "inlineBlock"}))
 	_rtBoxAppend(m.vbox1, m.badge1)
 	m.text3 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.text3)), "held")
@@ -3105,4 +3105,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:d3ac3e630924e682cdf68962ce8f9003
+pass sha256:87165124326f8e10f9202e67b6c18ae9

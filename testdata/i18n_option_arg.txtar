@@ -1363,6 +1363,8 @@ window.__sngl_boot = () => {
   };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
+  if (!("name" in __snglPre)) state.name = null;
+  if (!("count" in __snglPre)) state.count = null;
   state.showClick = () => $0.click();
   state.setClick = () => $1.click();
   if (typeof window !== "undefined") {
@@ -1393,4 +1395,4 @@ pass sha256:7b399cbf73877281ae0fd0f4aa92921f
 -- run/kotlin/android --
 pass sha256:9ab1fbfbd257b484a461bd53ba0a7ee3
 -- run/none/html --
-pass sha256:5fc0fcc05345ec932eb5c078e52a5ea7
+pass sha256:a372ec414d3a7b68af2e66bb9cf7d94b

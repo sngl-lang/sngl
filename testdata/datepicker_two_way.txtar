@@ -1481,6 +1481,7 @@ body { font-family: system-ui, sans-serif; }
     picked: null,
     changes: 0
   };
+  state.picked = null;
   var $0 = document.getElementById("$0");
   var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("change", function(e) {
@@ -1506,4 +1507,4 @@ pass sha256:f6dea563418cf086cdcdbc3a98a935f6
 -- run/kotlin/android --
 pass sha256:c804a184c3e40db1a7d7a6b77df6215e
 -- run/none/html --
-pass sha256:3359b72d2ef6f266161e4b1e026593f9
+pass sha256:82485a56b858e9c794133e246444fddd

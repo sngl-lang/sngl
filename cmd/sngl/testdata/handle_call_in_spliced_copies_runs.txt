@@ -194,7 +194,7 @@ sha256:f84dfff80ffce87ea31cbd1bc3a41b31
   ]
 }
 -- testrun/html/none/app.sngl/pair/1 --
-sha256:83fc4983e58a0b314609967db35a9251
+sha256:f78fb997a26c265328ac73691bb32260
 {
   "results": [
     {
@@ -204,7 +204,7 @@ sha256:83fc4983e58a0b314609967db35a9251
   ]
 }
 -- testrun/html/none/unbound.sngl/pair/1 --
-sha256:b922b2df1094b48b823dd89dd2682e99
+sha256:788ffd834c187c43cf95a1da39ecbf17
 {
   "results": [
     {
