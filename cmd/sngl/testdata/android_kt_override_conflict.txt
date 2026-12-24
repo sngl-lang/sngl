@@ -4,10 +4,10 @@
 # func's, and the funcs naming a method agree on when super runs.
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --out=out returning.sngl
-stderr 'second__inst0: #\[kt.override\("onKeyUp"\)\] returns a value, so one func overrides it; first__inst0 overrides it too'
+stderr 'second: #\[kt.override\("onKeyUp"\)\] returns a value, so one func overrides it; first overrides it too'
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --out=out mixed.sngl
-stderr 'late__inst0: #\[kt.override\("onStop"\)\] is super=after here and super=before on early__inst0'
+stderr 'late: #\[kt.override\("onStop"\)\] is super=after here and super=before on early'
 
 -- returning.sngl --
 import kt "sngl:language/kotlin"

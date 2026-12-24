@@ -54,7 +54,9 @@ type irComposeContext struct {
 	slotReceivers map[*ir.SlotDecl]string
 	// tickSeq names each timer's handler uniquely within a composable, so
 	// two timers' don't collide.
-	tickSeq    int
+	tickSeq int
+	// effectSeq does the same for the keys effects are bound to.
+	effectSeq  int
 	unmountSeq int
 	// content is the node the activity's composable, contentScreen, is
 	// composed in place of, where its body is written around it
@@ -340,7 +342,7 @@ func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
 		args = append(args, cc.populationArgs(n)...)
 		args = append(args, cc.handlerArgs(n)...)
-		if id := userTestTag(n); id != "" && takesTestTag(n.Component.In(cc.kc.Ctx.Pkg)) {
+		if id := userTestTag(cc.kc.Ctx.Pkg, n); id != "" && takesTestTag(n.Component.In(cc.kc.Ctx.Pkg)) {
 			args = append(args, fmt.Sprintf("%s = %q", testTagParam, id))
 		}
 	}
@@ -432,7 +434,7 @@ func (cc *irComposeContext) testModifiers(n *ir.NodeInst) []string {
 	if cc.rootTagged {
 		parts = append(parts, fmt.Sprintf("then(if (%s.isEmpty()) %s else %s.%s(%s))", testTagParam, cc.kc.Name(ktModifier), cc.kc.Name(ktModifier), cc.kc.Name(ktTestTag), testTagParam))
 	}
-	if id := userTestTag(n); id != "" {
+	if id := userTestTag(cc.kc.Ctx.Pkg, n); id != "" {
 		parts = append(parts, fmt.Sprintf("%s(%q)", cc.kc.Name(ktTestTag), id))
 		// The key is read where the modifier is built: the semantics block runs
 		// later, by when a loop's counter has moved on.
@@ -497,11 +499,11 @@ func takesTestTag(comp *ir.Component) bool {
 // surfacing as a Compose testTag. Synthetic __nN ids assigned by
 // passReactivity are skipped — they aren't addressable from test
 // source anyway.
-func userTestTag(n *ir.NodeInst) string {
+func userTestTag(pkg *ir.Package, n *ir.NodeInst) string {
 	if n == nil || n.ID == "" {
 		return ""
 	}
-	if strings.HasPrefix(n.ID, "__n") {
+	if pkg.LoweredID(n.ID) {
 		return ""
 	}
 	return n.ID
@@ -546,7 +548,7 @@ const channelsInt = "it.r.toInt(), it.g.toInt(), it.b.toInt(), it.a.toInt()"
 
 // channelInt is a Color literal's UByte channel as the Int Compose takes.
 func channelInt(v string) string {
-	if n, ok := strings.CutSuffix(v, ".toUByte()"); ok && n != "" && strings.Trim(n, "0123456789") == "" {
+	if n, ok := strings.CutSuffix(v, "u"); ok && n != "" && strings.Trim(n, "0123456789") == "" {
 		return n
 	}
 	return "(" + v + ").toInt()"
@@ -607,14 +609,6 @@ func composeIntrinsic(pkg *ir.Package, n *ir.NodeInst) (*ir.Component, string) {
 	return n.Component.In(pkg), name
 }
 
-// isDeclaredDefault reports whether v names the host value a prop's default
-// names.
-func isDeclaredDefault(pkg *ir.Package, v, def ir.Expr) bool {
-	a, ok := v.(*ir.Ident)
-	b, ok2 := def.(*ir.Ident)
-	return ok && ok2 && a.Sym.In(pkg) != nil && a.Sym.In(pkg) == b.Sym.In(pkg)
-}
-
 // renderIntrinsic emits a declared composable from its declaration:
 // `composable` is the intrinsic id past the namespace, each declared prop is
 // the Compose argument of that name in declaration order, and children are a
@@ -653,7 +647,7 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 			v := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			// An argument that is the declaration's default -- Compose's own,
 			// a Column's Arrangement.Top -- is left to Compose.
-			if v == nil || isDeclaredDefault(cc.kc.Ctx.Pkg, v, p.Default) {
+			if v == nil || kotlin.HostDefault(cc.kc.Ctx.Pkg, comp, v, p.Default) {
 				continue
 			}
 			if lam, ok := v.(*ir.Lambda); ok {

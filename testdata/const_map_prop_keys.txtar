@@ -27,17 +27,16 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	key            int
-	visible__inst0 bool
+	key     int
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *widget.Label
-	__n2    *fynelayout.Button
+	app1    *fynelayout.Toplevel
+	named1  *widget.Label
+	button1 *fynelayout.Button
 	__built bool
 }
 
@@ -45,59 +44,39 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.key = 1
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n2_click_handler() {
+func (m *Model) button1_click_handler() {
 	m.key = 2
-	m.__n1.SetText(map[int]string{2: "two", 1: "one"}[m.key])
-}
-
-func (m *Model) Key() int {
-	return m.key
-}
-
-func (m *Model) SetKey(v int) {
-	m.key = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+	m.named1.SetText(map[int]string{2: "two", 1: "one"}[m.key])
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("Keys")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(map[int]string{2: "two", 1: "one"}[m.key])
-	m.__n0.Add(m.__n1)
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("next")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n0.Add(m.__n2)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("Keys")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.named1 = widget.NewLabel("")
+	m.named1.SetText(map[int]string{2: "two", 1: "one"}[m.key])
+	m.app1.Add(m.named1)
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("next")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -105,7 +84,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:48740a429c2033d853596c3dcc9b172f
+pass sha256:b58ed2490e648abe2a91ca3a2f77341e

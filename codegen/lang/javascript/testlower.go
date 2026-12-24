@@ -125,6 +125,9 @@ func lowerTestBody(irPkg *ir.Package, fn *ir.Func, methodFields map[string]bool,
 	for _, p := range fn.Params {
 		ctx = ctx.WithLocal(p.Name)
 	}
+	for _, name := range codegen.BodyLocals(fn.Block) {
+		ctx = ctx.WithLocal(name)
+	}
 	block, fields := codegen.LowerRefNullTests(codegen.LowerInstanceReads(windowOwnReads(irPkg, fn.Block), irPkg), ctx.MethodFields)
 	ctx.MethodFields = fields
 	return lowerTestStmts(irPkg, block, NewIRContext(ctx))

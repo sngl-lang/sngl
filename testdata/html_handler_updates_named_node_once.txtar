@@ -43,8 +43,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="$0">
-  </span>
+  <span id="$0">kept 1</span>
   <button id="$1">
     <span>shrink</span>
   </button>
@@ -53,28 +52,27 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { p__inst0: { px: 16, em: 0, rem: 0 }, w__inst0: 1, visible__inst0: true };
+  var state = {
+    p: { px: 16, em: 0, rem: 0 },
+    w: 1
+  };
   function plus(a, b) {
     return a === "" ? b : b === "" ? a : a + " + " + b;
-  }
-  function String(v) {
-    return "" + v;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   $1.addEventListener("click", function() {
-    state.p__inst0 = { px: 8, em: 0, rem: 0 };
-    $0.style.setProperty("padding", state.p__inst0.em === 0 && state.p__inst0.rem === 0 ? String(state.p__inst0.px) + "px" : state.p__inst0.px === 0 && state.p__inst0.rem === 0 ? String(state.p__inst0.em) + "em" : state.p__inst0.px === 0 && state.p__inst0.em === 0 ? String(state.p__inst0.rem) + "rem" : "calc(" + plus(plus(state.p__inst0.px === 0 ? "" : String(state.p__inst0.px) + "px", state.p__inst0.em === 0 ? "" : String(state.p__inst0.em) + "em"), state.p__inst0.rem === 0 ? "" : String(state.p__inst0.rem) + "rem") + ")");
-    state.w__inst0 = 2;
-    $0.textContent = "kept " + String(state.w__inst0);
+    state.p = { px: 8, em: 0, rem: 0 };
+    $0.style.setProperty("padding", state.p.em === 0 && state.p.rem === 0 ? String(state.p.px) + "px" : state.p.px === 0 && state.p.rem === 0 ? String(state.p.em) + "em" : state.p.px === 0 && state.p.em === 0 ? String(state.p.rem) + "rem" : "calc(" + plus(plus(state.p.px === 0 ? "" : String(state.p.px) + "px", state.p.em === 0 ? "" : String(state.p.em) + "em"), state.p.rem === 0 ? "" : String(state.p.rem) + "rem") + ")");
+    state.w = 2;
+    $0.textContent = "kept " + String(state.w);
   });
   function __sngl_init() {
-    $0.style.setProperty("padding", state.p__inst0.em === 0 && state.p__inst0.rem === 0 ? String(state.p__inst0.px) + "px" : state.p__inst0.px === 0 && state.p__inst0.rem === 0 ? String(state.p__inst0.em) + "em" : state.p__inst0.px === 0 && state.p__inst0.em === 0 ? String(state.p__inst0.rem) + "rem" : "calc(" + plus(plus(state.p__inst0.px === 0 ? "" : String(state.p__inst0.px) + "px", state.p__inst0.em === 0 ? "" : String(state.p__inst0.em) + "em"), state.p__inst0.rem === 0 ? "" : String(state.p__inst0.rem) + "rem") + ")");
-    $0.textContent = "kept " + String(state.w__inst0);
+    $0.style.setProperty("padding", state.p.em === 0 && state.p.rem === 0 ? String(state.p.px) + "px" : state.p.px === 0 && state.p.rem === 0 ? String(state.p.em) + "em" : state.p.px === 0 && state.p.em === 0 ? String(state.p.rem) + "rem" : "calc(" + plus(plus(state.p.px === 0 ? "" : String(state.p.px) + "px", state.p.em === 0 ? "" : String(state.p.em) + "em"), state.p.rem === 0 ? "" : String(state.p.rem) + "rem") + ")");
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:91a86541d5677bf7a0d7f5a9f90a1e5a
+pass sha256:50267613d440090981327cf6ec83092e

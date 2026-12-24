@@ -72,12 +72,12 @@ go.main #gofyne {
     }
 }
 -- testrun/run/fyne/go/gofyne/app.sngl/1 --
-sha256:976676a02f08f3a662f2b3eb35f91069
+sha256:cd55e17ce1da5f2ba1a860e3683695d9
 {
   "stdout": "before 0\nafter\ntick 0\n"
 }
 -- testrun/run/fyne/go/gofyne/app.sngl/2 --
-sha256:5f6906dc868f37e214c7a29f0a8c1381
+sha256:a734766a81001da68187f5d0dbf30ac1
 {
   "stdout": "before 2\ntick 2\n"
 }

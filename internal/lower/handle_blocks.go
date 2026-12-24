@@ -58,9 +58,11 @@ func lowerHandleBlocks(pkg *ir.Package, caps Features, _ Options) error {
 	hb := &handleBlocks{pkg: pkg, st: st, callers: callers}
 	for i := 0; i < len(pkg.Components); i++ {
 		if c := pkg.Components[i]; c != nil {
+			hb.st.owner = c.Name
 			hb.walk(&c.Stmts, false, c.Family.In(pkg))
 		}
 	}
+	hb.st.owner = ""
 	hb.walk(&pkg.Body, false, nil)
 	return nil
 }
@@ -220,13 +222,12 @@ func (hb *handleBlocks) keptHandlers(stmts []ir.Stmt) (map[*ir.Func]bool, map[*i
 // with their calls through handles.
 func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, handles map[*ir.Var]bool, fam *ir.Component) *ir.NodeInst {
 	st := hb.st
-	comp := &ir.Component{Name: "__block" + strconv.Itoa(st.n), Family: ir.RefTo(fam)}
+	comp := &ir.Component{Name: st.componentName("block"), Family: ir.RefTo(fam)}
 	if fam == nil {
 		comp.Family = ir.RefTo(blockFamily(st.pkg, stmts))
 	}
-	st.n++
 	inst := &ir.NodeInst{Name: comp.Name, Component: ir.RefTo(comp)}
-	l := newLift(comp, inst)
+	l := newLift(st.pkg, comp, inst, stmts)
 	inner := varsWithin(stmts)
 	_ = ir.Walk(stmts, func(n ir.Node) error {
 		switch x := n.(type) {
@@ -236,12 +237,12 @@ func (hb *handleBlocks) synthesize(stmts []ir.Stmt, kept map[*ir.Func]bool, hand
 			}
 			for h := range x.Handlers() {
 				if !kept[h.Func()] {
-					liftHandler(st.pkg, h.Func(), l, nil, inner)
+					liftHandler(st.pkg, handlerName(st.pkg, x, h), h.Func(), l, nil, inner)
 				}
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil && !kept[x.Handler] {
-				liftHandler(st.pkg, x.Handler, l, nil, inner)
+				liftHandler(st.pkg, "boundaryError", x.Handler, l, nil, inner)
 			}
 		}
 		return nil
@@ -347,9 +348,7 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 		out := make([]ir.Stmt, 0, len(stmts))
 		for _, s := range stmts {
 			readWrote(pkg, s, wrote)
-			raise := func(params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.CallStmt {
-				name := "__on" + strconv.Itoa(l.events)
-				l.events++
+			raise := func(name string, params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.CallStmt {
 				event := ir.NewEvent(name, params)
 				l.comp.Props = append(l.comp.Props, event)
 				l.inst.Props = append(l.inst.Props, ir.Handle(name, &ir.Func{Params: params, Block: site}))
@@ -366,11 +365,11 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				if !relayed(pkg, x.Target, bound) {
 					break
 				}
-				name := "__on" + strconv.Itoa(l.events)
+				name := l.event("set" + upperFirst(valueName(pkg, x.Target)))
 				p, read := param(name+"_v", x.Target.ExprType())
 				id, whole := x.Target.(*ir.Ident)
 				if !whole {
-					out = append(out, raise([]*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Op: x.Op, Value: read}}, []ir.CallArg{{Value: x.Value}}))
+					out = append(out, raise(name, []*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Op: x.Op, Value: read}}, []ir.CallArg{{Value: x.Value}}))
 					delete(wrote, exprRoot(pkg, x.Target))
 					continue
 				}
@@ -381,14 +380,14 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				tmp := &ir.Var{Name: name + wroteMark, Type: p.Type, Synthesized: true}
 				out = append(out,
 					&ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: computeAssignNewVal(cur, x.Op, x.Value, p.Type), Sym: tmp},
-					raise([]*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Value: read}}, []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp), Synthesized: true}}}))
+					raise(name, []*ir.Param{p}, []ir.Stmt{&ir.Assign{AST: x.AST, Target: x.Target, Value: read}}, []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp), Synthesized: true}}}))
 				wrote[id.Sym.In(pkg)] = tmp
 				continue
 			case *ir.Toggle:
 				if !relayed(pkg, x.Target, bound) {
 					break
 				}
-				out = append(out, raise(nil, []ir.Stmt{s}, nil))
+				out = append(out, raise(l.event("toggle"+upperFirst(valueName(pkg, x.Target))), nil, []ir.Stmt{s}, nil))
 				delete(wrote, exprRoot(pkg, x.Target))
 				continue
 			case *ir.CallStmt:
@@ -396,15 +395,16 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 					if ours[x] {
 						break
 					}
+					name := l.event("raise" + upperFirst(plainName(event.Name)))
 					site := ir.Raise(event)
 					site.AST, site.Call.AST = x.AST, raised.AST
 					var params []*ir.Param
 					for i, a := range raised.Args {
-						p, read := param("__on"+strconv.Itoa(l.events)+"_"+strconv.Itoa(i), a.Value.ExprType())
+						p, read := param(name+"_"+strconv.Itoa(i), a.Value.ExprType())
 						params = append(params, p)
 						site.Call.Args = append(site.Call.Args, ir.CallArg{Name: a.Name, Value: read})
 					}
-					out = append(out, raise(params, []ir.Stmt{site}, raised.Args))
+					out = append(out, raise(name, params, []ir.Stmt{site}, raised.Args))
 					continue
 				}
 				recv := mutatingCallReceiver(pkg, x.Call)
@@ -412,16 +412,17 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 					break
 				}
 				call := *x.Call
+				name := l.event(valueName(pkg, x.Call) + upperFirst(valueName(pkg, recv)))
 				call.Args = slices.Clone(call.Args)
 				var params []*ir.Param
 				var args []ir.CallArg
 				for i := 1; i < len(call.Args); i++ {
-					p, read := param("__on"+strconv.Itoa(l.events)+"_"+strconv.Itoa(i), call.Args[i].Value.ExprType())
+					p, read := param(name+"_"+strconv.Itoa(i), call.Args[i].Value.ExprType())
 					params = append(params, p)
 					args = append(args, ir.CallArg{Value: call.Args[i].Value})
 					call.Args[i].Value = read
 				}
-				out = append(out, raise(params, []ir.Stmt{&ir.CallStmt{Call: &call}}, args))
+				out = append(out, raise(name, params, []ir.Stmt{&ir.CallStmt{Call: &call}}, args))
 				delete(wrote, exprRoot(pkg, recv))
 				continue
 			}

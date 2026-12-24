@@ -96,6 +96,12 @@ type Features struct {
 	// less direct. A platform claiming this must implement
 	// codegen.ChildInserter.
 	InsertBefore bool
+
+	// PlaceSlot says the platform puts a render slot's entries in order
+	// itself, in one call handed what the slot held and what it now holds,
+	// where InsertBefore alone has lowering write the func that does. A
+	// platform claiming this must implement codegen.SlotPlacer.
+	PlaceSlot bool
 	// InlineSlots says a reactive `if` or `for` may render into a span.
 	// Withheld, the flow holding one is the render slot instead.
 	InlineSlots bool
@@ -169,6 +175,9 @@ type Features struct {
 	// switch would compare the option's pointer, so Go withholds it, and so
 	// does JavaScript; passMatch writes such a match as the chain.
 	OptionMatch bool
+	// EnumOptionMatch is OptionMatch for an option of an enum whose members
+	// carry nothing, which Go holds as the member's name or "".
+	EnumOptionMatch bool
 	// StringBuilders says the language holds sngl:builtin's builder as a
 	// buffer of its own -- Go's `[]byte`, Kotlin's `StringBuilder` -- and
 	// answers its intrinsics. Withheld, passStringBuilders writes a builder
@@ -181,9 +190,10 @@ type Features struct {
 	// local, the write to the local and the local stored back: Go's map
 	// entry is no place, and Kotlin's map is a read-only Map.
 	EntryWrites bool
-	// UnreadLocals says the language declares a local nothing reads, as
-	// JavaScript and Kotlin do. Withheld, passUnreadLocals makes such a
-	// local the call it was bound to, or drops it: Go refuses one.
+	// UnreadLocals says a local nothing reads is kept. Withheld,
+	// passUnreadLocals makes such a local the call it was bound to, or drops
+	// it: Go refuses one, and in any other language it says something is used
+	// that is not.
 	UnreadLocals bool
 	// ValueTriggers says a test build raises an event the target overrides
 	// with the value the test hands it, wherever the trigger does not reach
@@ -263,6 +273,10 @@ func (f Features) LowersNothing() bool {
 	return f.String() == NoLowering().String()
 }
 
+// placesSlots reports whether a render keeps a slot's entries and puts them in
+// order, rather than taking them all out and building them again.
+func (f Features) placesSlots() bool { return f.InsertBefore || f.PlaceSlot }
+
 // NoLowering is the Features under which no capability-gated pass runs: every
 // construct claimed, nothing granted, nothing requested.
 //
@@ -295,6 +309,7 @@ func NoLowering() Features {
 		MatchValue:        true,
 		ViewMatch:         true,
 		OptionMatch:       true,
+		EnumOptionMatch:   true,
 		StringBuilders:    true,
 		EntryWrites:       true,
 		UnreadLocals:      true,
@@ -348,6 +363,7 @@ func (f Features) String() string {
 		{"ViewStatements", f.ViewStatements},
 		{"InstanceState", f.InstanceState},
 		{"InsertBefore", f.InsertBefore},
+		{"PlaceSlot", f.PlaceSlot},
 		{"CopyInstances", f.CopyInstances},
 		{"InlineSlots", f.InlineSlots},
 		{"AsyncPost", f.AsyncPost},
@@ -361,6 +377,7 @@ func (f Features) String() string {
 		{"MatchValue", f.MatchValue},
 		{"ViewMatch", f.ViewMatch},
 		{"OptionMatch", f.OptionMatch},
+		{"EnumOptionMatch", f.EnumOptionMatch},
 		{"StringBuilders", f.StringBuilders},
 		{"EntryWrites", f.EntryWrites},
 		{"UnreadLocals", f.UnreadLocals},

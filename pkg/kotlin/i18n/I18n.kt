@@ -404,7 +404,7 @@ object I18n {
     }
 
     /**
-     * Called from generated Application.onCreate to load assets/i18n.manifest.json.
+     * Called from SnglProcess.start, when the process starts, to load assets/i18n.manifest.json.
      * Replaces any previously created translator with one backed by the manifest.
      */
     @JvmStatic
@@ -434,7 +434,13 @@ object I18n {
         return prior ?: t
     }
 
-    @JvmStatic fun translate(locale: String, key: String, inlinedTemplate: String, args: Map<String, Any?>): String =
+    @JvmStatic fun tr(message: String, args: Map<String, Any?> = emptyMap()): String =
+        trIn(defaultLocale(), message, args)
+
+    @JvmStatic fun trIn(locale: String, message: String, args: Map<String, Any?> = emptyMap()): String =
+        translatorFor(locale).tr(message, message, args)
+
+    @JvmStatic fun translate(locale: String, key: String, inlinedTemplate: String, args: Map<String, Any?> = emptyMap()): String =
         translatorFor(locale).tr(key, inlinedTemplate, args)
 
     @JvmStatic fun format(locale: String, template: String, args: Map<String, Any?>): String =

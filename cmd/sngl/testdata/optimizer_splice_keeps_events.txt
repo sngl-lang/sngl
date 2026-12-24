@@ -9,7 +9,7 @@
 
 sngl generate --platform fyne --language go --opt rootComponent=main --out out app.sngl
 ! grep 'emit\(' out/model.go
-grep 'm.taps = \(m.taps \+ 1\)' out/model.go
+grep 'm.taps = m.taps \+ 1' out/model.go
 
 -- app.sngl --
 import ui "sngl:ui"

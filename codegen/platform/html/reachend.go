@@ -84,7 +84,7 @@ const reachEndHelper = `if (!customElements.get("sngl-reach-end")) customElement
 var scrollRules = []string{
 	".sngl-scroll-vertical { overflow-x: hidden; overflow-y: auto; }",
 	".sngl-scroll-horizontal { overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; }",
-	".sngl-scroll-horizontal > *, .sngl-scroll-horizontal > [data-sngl-slot] > *, .sngl-scroll-horizontal > [data-sngl-inst] > * { flex: none; }",
+	".sngl-scroll-horizontal > *, .sngl-scroll-horizontal > :where([data-sngl-slot], [data-sngl-inst]) > * { flex: none; }",
 	".sngl-scroll-both { overflow: auto; }",
 }
 

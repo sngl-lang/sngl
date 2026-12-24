@@ -55,17 +55,16 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	reading        string
-	visible__inst0 bool
+	reading string
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n2    *fyne.Container
-	__n1    *widget.Label
+	app1    *fynelayout.Toplevel
+	vbox1   *fyne.Container
+	shown1  *widget.Label
 	__built bool
 }
 
@@ -73,51 +72,31 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.reading = "42"
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func (m *Model) __n0_closed_handler() {
-}
-
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) Reading() string {
-	return m.reading
-}
-
-func (m *Model) SetReading(v string) {
-	m.reading = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n2 = fynelayout.NewVBox()
-	m.__n1 = widget.NewLabel("…")
-	m.__n1.SetText(m.reading)
-	m.__n2.Add(m.__n1)
-	m.__n0.Add(m.__n2)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.vbox1 = fynelayout.NewVBox()
+	m.shown1 = widget.NewLabel("…")
+	m.shown1.SetText(m.reading)
+	m.vbox1.Add(m.shown1)
+	m.app1.Add(m.vbox1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -125,7 +104,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:b4bc376bf017cb4dac3b146a7e2f9128
+pass sha256:e9c4942fdf9dd272da9e5fd2f194df60

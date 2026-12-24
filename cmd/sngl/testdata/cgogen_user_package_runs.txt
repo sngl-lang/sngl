@@ -48,7 +48,7 @@ cmp mathx/mathx.sngl marked.sngl
 cmp mathx/cgo/wrappers.go wrappers.first
 
 sngl generate --language go --platform bubbletea -o out app.sngl
-grep 'SplitAdd__result\(cgo\.SplitAdd\(7, 8, carry\)\)' out/model.go
+grep 'SplitAddResult\(cgo\.SplitAdd\(7, 8, carry\)\)' out/model.go
 ! grep 'import "C"' out/model.go
 ! grep 'C\.split_state' out/model.go
 
@@ -490,7 +490,7 @@ func testItFreesWhatCHandsOver(t test.Test) {
 }
 
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:93556d2a6f644af97f9a6c4600208151
+sha256:77e0d95545005e643fef64a1b069c71c
 {
   "results": [
     {

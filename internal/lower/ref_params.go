@@ -355,13 +355,19 @@ func (rp *refParams) declareResult(f *ir.Func) {
 	}
 	for _, k := range outs {
 		t := valueType(f.Params[k].Type)
-		def.Fields = append(def.Fields, &ir.StructField{Name: "out" + strconv.Itoa(k), Type: t, Default: ir.ZeroExpr(t)})
+		def.Fields = append(def.Fields, &ir.StructField{Name: ir.HandedBackName(f, k), Type: t, Default: ir.ZeroExpr(t)})
 	}
 	rp.pkg.Structs = append(rp.pkg.Structs, def)
 	if rp.result == nil {
 		rp.result = map[*ir.Func]*ir.StructDef{}
 	}
 	rp.result[f] = def
+}
+
+// handedBack is the field of def holding the i'th of the n parameters it hands
+// back, which follow what the func returns.
+func handedBack(def *ir.StructDef, n, i int) string {
+	return def.Fields[len(def.Fields)-n+i].Name
 }
 
 func resultName(f *ir.Func) string {
@@ -736,7 +742,7 @@ func (h *refHoister) bind(c *ir.Call, def *ir.StructDef, ts []ir.Expr) (*ir.Iden
 		if ts[i] == nil {
 			continue
 		}
-		field := "out" + strconv.Itoa(k)
+		field := handedBack(def, len(ts), i)
 		stmts = append(stmts, &ir.Assign{Target: ts[i], Op: ast.AssignSet, Value: &ir.Select{Operand: tmp(), Field: field, Type: valueType(c.Func.In(h.pkg).Params[k].Type)}})
 	}
 	return tmp(), stmts
@@ -823,9 +829,9 @@ func (rp *refParams) rewriteBody(f *ir.Func) {
 		if result != nil {
 			lit.Fields = append(lit.Fields, ir.FieldInit{Name: "result", Value: result})
 		}
-		for _, k := range rp.outs[f] {
+		for i, k := range rp.outs[f] {
 			v := own[f.Params[k]]
-			lit.Fields = append(lit.Fields, ir.FieldInit{Name: "out" + strconv.Itoa(k), Value: &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type}})
+			lit.Fields = append(lit.Fields, ir.FieldInit{Name: handedBack(def, len(rp.outs[f]), i), Value: &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type}})
 		}
 		return lit
 	}

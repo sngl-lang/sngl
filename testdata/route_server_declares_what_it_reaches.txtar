@@ -1,0 +1,288 @@
+A route with a server action runs the page on a Go server, whose file is a
+program of its own: it declares the types and functions its handlers and
+render reach, starts each session at the program's initial state, and carries
+nothing else.
+
+It declared no type, so `Row` was undefined, and no method on one. It started
+each session at the zero value of every var, so the page the server rendered
+first was not the program's. And a local the page's patches alone read was
+left behind them, which Go refuses.
+
+deny out/go/html/server.go `Unused|unused` -- nothing the routes do not reach is written
+deny out/go/html/server.go `__cse` -- a local only the page's patches read is dropped with them
+
+-- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+import strings "go:strings"
+
+enum Level {
+    low
+    high
+}
+
+struct Row {
+    id    int
+    name  string
+    level Level = Level.low
+}
+
+func Row.shown(r Row) string {
+    if r.id > limits[r.level == Level.high ? 1 : 0] {
+        return "far {r.name}"
+    }
+    return "{r.name} {r.id}"
+}
+
+struct Unused {
+    a int
+}
+
+func Unused.text(u Unused) => "unused {u.a}"
+
+func unused(n int) string {
+    if n > 3 {
+        return Unused{a=n}.text()
+    }
+    return ""
+}
+
+const limits = [9, 20]
+var ns = [1, 2]
+var at = Row{id=1, name="ab"}
+var count = ns.length
+var tapped = false
+
+func total(xs list[int]) int {
+    var sum = 0
+    for var x = xs {
+        sum += x
+    }
+    return sum
+}
+
+func raise(r Row) Row {
+    if r.level == Level.high {
+        return r
+    }
+    return Row{id=r.id + total(ns), name=strings.ToUpper(r.name), level=Level.high}
+}
+
+go.main {
+    html.server {
+        ui.window(title="t") {
+            ui.text(value="{total(ns)} {total(ns) + 1} {count} {tapped}")
+            ui.text(value=at.shown())
+            ui.button(text="go", @click {
+                ns.push(4)
+                at = raise(at)
+                tapped = true
+            })
+        }
+    }
+}
+-- out/go/html/server.go --
+package main
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	"html"
+	"log"
+	"net"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Handler returns an http.Handler wired with every route.
+func Handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /", handleIndex)
+	mux.HandleFunc("POST /", handleIndexAction)
+	return mux
+}
+
+type Row struct {
+	Id    int
+	Name  string
+	Level string
+}
+
+var limits []int = []int{9, 20}
+
+// snglSession is one cookie's server state, guarded by its own mutex so a
+// handler can hold the lock across the whole render/mutation.
+type snglSession struct {
+	mu         sync.Mutex
+	state      any
+	lastAccess time.Time
+}
+
+// snglSessionStore is a minimal cookie-keyed in-memory session store. Each
+// distinct cookie maps to its own per-route state value. Sessions idle
+// longer than snglSessionTTL (30 * time.Minute) are evicted lazily on access to bound
+// the map's growth.
+type snglSessionStore struct {
+	mu   sync.Mutex
+	data map[string]*snglSession
+}
+
+const snglSessionTTL = 30 * time.Minute
+
+var snglSessions = &snglSessionStore{data: map[string]*snglSession{}}
+
+// snglSession returns the *snglSession for key, creating it if absent. Idle
+// sessions are evicted first. The caller must lock the returned session.
+func (st *snglSessionStore) session(key string) *snglSession {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	now := time.Now()
+	for k, sess := range st.data {
+		if now.Sub(sess.lastAccess) > snglSessionTTL {
+			delete(st.data, k)
+		}
+	}
+	sess := st.data[key]
+	if sess == nil {
+		sess = &snglSession{}
+		st.data[key] = sess
+	}
+	sess.lastAccess = now
+	return sess
+}
+
+// snglSessionID returns the caller's session id, minting and setting a
+// hardened cookie when absent. ok is false (and a 500 already written) if
+// a fresh id could not be generated.
+func snglSessionID(w http.ResponseWriter, r *http.Request) (string, bool) {
+	if c, err := r.Cookie("sngl_session"); err == nil && c.Value != "" {
+		return c.Value, true
+	}
+	var buf [16]byte
+	if _, err := rand.Read(buf[:]); err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return "", false
+	}
+	id := hex.EncodeToString(buf[:])
+	http.SetCookie(w, &http.Cookie{
+		Name:     "sngl_session",
+		Value:    id,
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
+	return id, true
+}
+
+// handleIndexState is the per-session server state for route "/".
+type handleIndexState struct {
+	Ns      []int
+	At      Row
+	Count   int
+	Tapped  bool
+	Visible bool
+}
+
+func newHandleIndexState() *handleIndexState {
+	s := &handleIndexState{}
+	s.Ns = []int{1, 2}
+	s.At = Row{Id: 1, Name: "ab", Level: "low"}
+	s.Count = len(s.Ns)
+	s.Visible = true
+	return s
+}
+
+func loadHandleIndexState(id string) (*snglSession, *handleIndexState) {
+	key := "handleIndex:" + id
+	sess := snglSessions.session(key)
+	sess.mu.Lock()
+	s, ok := sess.state.(*handleIndexState)
+	if !ok {
+		s = newHandleIndexState()
+		sess.state = s
+	}
+	return sess, s
+}
+
+func (s *handleIndexState) RowShown(r Row) string {
+	if r.Id > limits[func() int {
+		if r.Level == "high" {
+			return 1
+		}
+		return 0
+	}()] {
+		return "far " + r.Name
+	}
+	return r.Name + " " + fmt.Sprint(r.Id)
+}
+
+func (s *handleIndexState) Total(xs []int) int {
+	sum := 0
+	for _, x := range xs {
+		sum += x
+	}
+	return sum
+}
+
+func (s *handleIndexState) Raise(r Row) Row {
+	if r.Level == "high" {
+		return r
+	}
+	return Row{Id: r.Id + s.Total(s.Ns), Name: strings.ToUpper(r.Name), Level: "high"}
+}
+
+func renderHandleIndex(s *handleIndexState) string {
+	var __b strings.Builder
+	__b.WriteString("<span>")
+	__b.WriteString(html.EscapeString(fmt.Sprint(s.Total(s.Ns)) + " " + fmt.Sprint(s.Total(s.Ns)+1) + " " + fmt.Sprint(s.Count) + " " + fmt.Sprint(s.Tapped)))
+	__b.WriteString("</span><span>")
+	__b.WriteString(html.EscapeString(s.RowShown(s.At)))
+	__b.WriteString("</span><form method=\"post\"><input type=\"hidden\" name=\"_action\" value=\"0\"><button><span>go</span></button></form>")
+	return __b.String()
+}
+
+func handleIndex(__w http.ResponseWriter, __r *http.Request) {
+	__w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	id, ok := snglSessionID(__w, __r)
+	if !ok {
+		return
+	}
+	sess, s := loadHandleIndexState(id)
+	defer sess.mu.Unlock()
+	__w.Write([]byte(renderHandleIndex(s)))
+}
+
+func handleIndexAction(__w http.ResponseWriter, __r *http.Request) {
+	id, ok := snglSessionID(__w, __r)
+	if !ok {
+		return
+	}
+	sess, s := loadHandleIndexState(id)
+	defer sess.mu.Unlock()
+	switch __r.FormValue("_action") {
+	case "0":
+		s.Ns = append(s.Ns, 4)
+		s.At = s.Raise(s.At)
+		s.Tapped = true
+	}
+	http.Redirect(__w, __r, "/", http.StatusSeeOther)
+}
+
+func main() {
+	ln, err := net.Listen("tcp", ":8080")
+	if err != nil {
+		log.Fatal(err)
+	}
+	host, port, _ := net.SplitHostPort(ln.Addr().String())
+	if ip := net.ParseIP(host); ip == nil || ip.IsUnspecified() {
+		host = "localhost"
+	}
+	fmt.Println("http://" + net.JoinHostPort(host, port))
+	log.Fatal(http.Serve(ln, Handler()))
+}
+-- run/go/html --
+pass sha256:571d05e1ac2ce4330fb950b166b127c5

@@ -94,7 +94,7 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	}
 	value, ok := ctx.inlinedBody(f)
 	if !ok {
-		return nil // only inline single-expression functions
+		return reducedCall(call, f, ctx)
 	}
 	ret := &ir.Return{Value: value}
 	if callsFunc(ctx.pkg, ret.Value, f) {
@@ -123,6 +123,10 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	// way it goes, and with base 10 it is `string(x)`.
 	body := settledBranches(ret.Value, subs, ctx)
 	if !argsCopyable(ctx.pkg, subs, func(p *ir.Param) int { return paramReads(ctx.pkg, body, p) }, func(p *ir.Param) bool { return readsOnlyFields(ctx.pkg, body, p) }) {
+		return nil
+	}
+
+	if !slices.ContainsFunc(call.Args, func(a ir.CallArg) bool { return isStructLit(a.Value) || isConstExpr(a.Value, ctx) }) && ctx.wrapsNatives(f, body) {
 		return nil
 	}
 
@@ -159,6 +163,45 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 		result = lower.ImmediateTernaries(ctx.pkg, result, "__lti")
 	}
 	return result
+}
+
+// wrapsNatives reports whether body, a library function's, is a nest of the
+// host's own calls a name says better: gtk4's `_is(w, t)` is an instance check
+// of three casts, and `_gbool(b)` a cast of a conditional, which Go writes as
+// a closure called where it stands. A method of a builtin type is spliced whatever it holds,
+// since no output declares one.
+func (ctx *evalCtx) wrapsNatives(f *ir.Func, body ir.Expr) (wraps bool) {
+	if f.PkgPath() == "" || f.RecvParam != nil || len(f.RecvTypeParams) > 0 {
+		return false
+	}
+	if ctx.run != nil {
+		if known, ok := ctx.run.wraps[body]; ok {
+			return known
+		}
+		defer func() { ctx.run.wraps[body] = wraps }()
+	}
+	n := 0
+	conditional := func(e ir.Expr) {
+		if _, ok := e.(*ir.Ternary); ok {
+			n += 2
+		}
+	}
+	_ = ir.WalkExprs(body, func(e ir.Expr) error {
+		switch x := e.(type) {
+		case *ir.Call:
+			if g := x.Func.In(ctx.pkg); g != nil && (g.Foreign.Path != "" || isUnfoldableNative(g)) {
+				n++
+				if g.IsCCast() && len(x.Args) == 1 {
+					conditional(x.Args[0].Value)
+				}
+			}
+		case *ir.CConvert:
+			n++
+			conditional(x.Operand)
+		}
+		return nil
+	})
+	return n > 2
 }
 
 // callSubs binds each of f's parameters to what call passes it, its default
@@ -225,14 +268,13 @@ func callSubs(call *ir.Call, f *ir.Func) (map[*ir.Param]ir.Expr, bool) {
 // and evaluates it once.
 func argsCopyable(pkg *ir.Package, subs map[*ir.Param]ir.Expr, reads func(*ir.Param) int, onlyFields func(*ir.Param) bool) bool {
 	for p, arg := range subs {
-		n := reads(p)
 		if !effectFree(pkg, arg) {
-			if n != 1 {
+			if reads(p) != 1 {
 				return false
 			}
 			continue
 		}
-		if n > 1 && !cheapToCopy(arg) && !(isStructLit(arg) && onlyFields(p)) {
+		if !cheapToCopy(arg) && reads(p) > 1 && !(isStructLit(arg) && onlyFields(p)) {
 			return false
 		}
 	}
@@ -631,6 +673,8 @@ func cheapToCopy(e ir.Expr) bool {
 			return cheap(x.Operand)
 		case *ir.Binary:
 			return cheap(x.Left) && cheap(x.Right)
+		case *ir.StructLit:
+			return cheapToCopy(x)
 		}
 		return false
 	}
@@ -665,6 +709,10 @@ func readsOnlyFields(pkg *ir.Package, e ir.Expr, p *ir.Param) bool {
 //
 // Cost is not its question; inlineCall asks that separately.
 func effectFree(pkg *ir.Package, e ir.Expr) bool {
+	switch e.(type) {
+	case nil, *ir.Literal, *ir.Ident:
+		return true
+	}
 	free := true
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch n := x.(type) {
@@ -694,77 +742,97 @@ func effectFree(pkg *ir.Package, e ir.Expr) bool {
 }
 
 func substituteParams(pkg *ir.Package, e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
+	return substitution{params: subs}.expr(pkg, e)
+}
+
+// substitution is what stands for each parameter, and each local, an
+// expression reads.
+type substitution struct {
+	params map[*ir.Param]ir.Expr
+	locals map[ir.Symbol]ir.Expr
+}
+
+func (subs substitution) of(sym ir.Symbol) (ir.Expr, bool) {
+	if p, ok := sym.(*ir.Param); ok {
+		e, bound := subs.params[p]
+		return e, bound
+	}
+	e, bound := subs.locals[sym]
+	return e, bound
+}
+
+func (subs substitution) expr(pkg *ir.Package, e ir.Expr) ir.Expr {
 	if e == nil {
 		return nil
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		if p, ok := x.Sym.In(pkg).(*ir.Param); ok {
-			if arg, found := subs[p]; found {
-				return cloneExpr(arg)
-			}
+		if v, bound := subs.of(x.Sym.In(pkg)); bound {
+			return cloneExpr(v)
 		}
 		return x
 	case *ir.Binary:
-		x.Left = substituteParams(pkg, x.Left, subs)
-		x.Right = substituteParams(pkg, x.Right, subs)
+		x.Left = subs.expr(pkg, x.Left)
+		x.Right = subs.expr(pkg, x.Right)
 	case *ir.Unary:
-		x.Operand = substituteParams(pkg, x.Operand, subs)
+		x.Operand = subs.expr(pkg, x.Operand)
 	case *ir.Ternary:
-		x.Cond = substituteParams(pkg, x.Cond, subs)
-		x.Then = substituteParams(pkg, x.Then, subs)
-		x.Else = substituteParams(pkg, x.Else, subs)
+		x.Cond = subs.expr(pkg, x.Cond)
+		x.Then = subs.expr(pkg, x.Then)
+		x.Else = subs.expr(pkg, x.Else)
 	case *ir.MatchExpr:
-		x.Subject = substituteParams(pkg, x.Subject, subs)
+		x.Subject = subs.expr(pkg, x.Subject)
 		for _, arm := range x.Arms {
 			for i := range arm.Patterns {
-				arm.Patterns[i] = substituteParams(pkg, arm.Patterns[i], subs)
+				arm.Patterns[i] = subs.expr(pkg, arm.Patterns[i])
 			}
-			arm.Value = substituteParams(pkg, arm.Value, subs)
+			arm.Value = subs.expr(pkg, arm.Value)
 		}
 	case *ir.Call:
 		// A call through a func-typed parameter names it as its callee:
 		// `f()` in `func call(f func() T) => f()`.
-		x.Callee = substituteParams(pkg, x.Callee, subs)
-		x.Receiver = substituteParams(pkg, x.Receiver, subs)
+		x.Callee = subs.expr(pkg, x.Callee)
+		x.Receiver = subs.expr(pkg, x.Receiver)
 		for i := range x.Args {
-			x.Args[i].Value = substituteParams(pkg, x.Args[i].Value, subs)
+			x.Args[i].Value = subs.expr(pkg, x.Args[i].Value)
 		}
 	case *ir.Conversion:
-		x.Operand = substituteParams(pkg, x.Operand, subs)
+		x.Operand = subs.expr(pkg, x.Operand)
 	case *ir.CConvert:
-		x.Operand = substituteParams(pkg, x.Operand, subs)
+		x.Operand = subs.expr(pkg, x.Operand)
 	case *ir.Select:
 		// A field of a struct literal argument is that field's value: copying
 		// the whole literal into every field read, for literalField to cut
 		// back down, was most of what splicing html's css per node cost.
 		if id, ok := x.Operand.(*ir.Ident); ok {
-			if p, ok := id.Sym.In(pkg).(*ir.Param); ok {
-				if sl, ok := subs[p].(*ir.StructLit); ok {
-					if v := literalField(pkg, &ir.Select{Operand: sl, Field: x.Field}); v != nil {
+			if arg, ok := subs.of(id.Sym.In(pkg)); ok {
+				if sl, ok := arg.(*ir.StructLit); ok {
+					if v, written := fieldOf(pkg, sl, x.Field); written {
 						return cloneExpr(v)
+					} else if v != nil {
+						return v
 					}
 				}
 			}
 		}
-		x.Operand = substituteParams(pkg, x.Operand, subs)
+		x.Operand = subs.expr(pkg, x.Operand)
 	case *ir.Index:
-		x.Operand = substituteParams(pkg, x.Operand, subs)
-		x.Idx = substituteParams(pkg, x.Idx, subs)
+		x.Operand = subs.expr(pkg, x.Operand)
+		x.Idx = subs.expr(pkg, x.Idx)
 	case *ir.ListLit:
 		for i := range x.Elems {
-			x.Elems[i] = substituteParams(pkg, x.Elems[i], subs)
+			x.Elems[i] = subs.expr(pkg, x.Elems[i])
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
-			x.Fields[i].Value = substituteParams(pkg, x.Fields[i].Value, subs)
+			x.Fields[i].Value = subs.expr(pkg, x.Fields[i].Value)
 		}
 	case *ir.Spread:
-		x.Operand = substituteParams(pkg, x.Operand, subs)
+		x.Operand = subs.expr(pkg, x.Operand)
 	case *ir.MapLitIR:
 		for i := range x.Entries {
-			x.Entries[i].Key = substituteParams(pkg, x.Entries[i].Key, subs)
-			x.Entries[i].Value = substituteParams(pkg, x.Entries[i].Value, subs)
+			x.Entries[i].Key = subs.expr(pkg, x.Entries[i].Key)
+			x.Entries[i].Value = subs.expr(pkg, x.Entries[i].Value)
 		}
 	case *ir.Literal, *ir.ContextRead, *ir.SlotEmpty:
 		// No parameter references.
@@ -780,11 +848,7 @@ func substituteParams(pkg *ir.Package, e ir.Expr, subs map[*ir.Param]ir.Expr) ir
 				if !isIdent {
 					return e, nil
 				}
-				p, isParam := id.Sym.In(pkg).(*ir.Param)
-				if !isParam {
-					return e, nil
-				}
-				if rep, bound := subs[p]; bound {
+				if rep, bound := subs.of(id.Sym.In(pkg)); bound {
 					return cloneExpr(rep), nil
 				}
 				return e, nil
@@ -793,10 +857,10 @@ func substituteParams(pkg *ir.Package, e ir.Expr, subs map[*ir.Param]ir.Expr) ir
 	case *ir.Closure:
 		// Its body is reached where passLambda declared it; its state is made here.
 		if x.State != nil {
-			substituteParams(pkg, x.State, subs)
+			subs.expr(pkg, x.State)
 		}
 	default:
-		panic(fmt.Sprintf("substituteParams: unhandled expr %T", x))
+		panic(fmt.Sprintf("substitution: unhandled expr %T", x))
 	}
 	return e
 }

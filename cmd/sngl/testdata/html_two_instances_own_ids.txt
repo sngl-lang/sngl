@@ -19,10 +19,10 @@ exists out/index.html
 ! grep 'out__1\.textContent' out/index.html
 
 # Two state slots, two elements, and each handler writes only its own.
-grep '\$0.textContent = String\(state.n__inst0\)' out/index.html
+grep '\$0.textContent = String\(state.n\)' out/index.html
 grep '\$1.textContent = String\(state.n__inst1\)' out/index.html
 ! grep '\$0.textContent = String\(state.n__inst1\)' out/index.html
-! grep '\$1.textContent = String\(state.n__inst0\)' out/index.html
+! grep '\$1.textContent = String\(state.n(__inst0)?\)' out/index.html
 
 -- app.sngl --
 import . "sngl:ui"

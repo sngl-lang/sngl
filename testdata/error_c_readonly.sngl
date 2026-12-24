@@ -1,0 +1,15 @@
+// `#[c.native("f", readonly)]` says a C function only reads what it is handed,
+// so a call whose answer nothing uses may be left out. It describes a
+// function, never a type.
+import c "sngl:language/c"
+
+c.link(include="things.h")
+
+#[c.native("thing *")]
+struct Thing {}
+
+#[c.native("thing_next", readonly)]
+func next(t Thing) option[Thing]
+
+#[c.native("other *", readonly)] // ERROR(check) "#[c.native(\"other *\")] carries readonly, which describes a function"
+struct Other {}

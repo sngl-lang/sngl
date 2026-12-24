@@ -48,7 +48,7 @@ func testTheSecondSeesNoUnmountOfTheFirst(t test.Test, c app) {
     t.assert(log.format(",") == "+a")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:415605e9a5b272d7b92ecc4885eb44c1
+sha256:e659aeb567e961bf1be9e0afcab224ea
 {
   "results": [
     {
@@ -62,7 +62,7 @@ sha256:415605e9a5b272d7b92ecc4885eb44c1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:ad5ce1b54d56818700eb8a737671883c
+sha256:dd7937b03165f5e457fa5e15916d2ad6
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:ad5ce1b54d56818700eb8a737671883c
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:b14c606eff9fef6f769afbe91e7d7315
+sha256:f4c9b0066bf945974925bae8644e1976
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:b14c606eff9fef6f769afbe91e7d7315
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:af055d21bfcb571cd2a2722a43abccab
+sha256:f6dd8607226884709fb43d79cadd4774
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:af055d21bfcb571cd2a2722a43abccab
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:74af2b3b0bbe134a3eebcc664d814c18
+sha256:e6834d880360f4e8d7934bbd23fc01ba
 {
   "results": [
     {

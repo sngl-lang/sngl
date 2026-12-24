@@ -209,6 +209,9 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		return evalExpr(unprovidedDefault(x, ctx), ctx)
 	case *ir.Binary:
 		left, lok := evalExpr(x.Left, ctx)
+		if b, isBool := left.(bool); lok && isBool && (x.Op == ast.BinOr && b || x.Op == ast.BinAnd && !b) {
+			return b, true
+		}
 		right, rok := evalExpr(x.Right, ctx)
 		if !lok || !rok {
 			return nil, false
@@ -299,7 +302,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		// constant Style without its `a`, and its hex read 0 there.
 		result := interp.NewStruct(x.Def.In(ctx.pkg), x.Type)
 		ok := true
-		x.EachField(func(f ir.FieldInit) {
+		x.LookFields(func(f ir.FieldInit) {
 			if !ok {
 				return
 			}

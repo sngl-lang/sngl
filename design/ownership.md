@@ -757,8 +757,8 @@ and neither the translator's strings:
   not the body had such a slot; a body whose top is one node binds that node
   as the Root, so the box was never parented, never sunk and never
   unreferenced -- a leak LSan sees once nothing in Go points at the record.
-  The constructor makes it only where a render names it
-  (`instance.go`, `testdata/gtk4_instance_root_box.txtar`). Bisected with
+  The record has it only where a render names it
+  (`dropUnusedRoots`, `testdata/gtk4_instance_root_box.txtar`). Bisected with
   small programs under the same harness: a toggled instance, a `for` of
   cards, a dropdown, a `nav.stack`, tabs and remote pictures were each clean
   until the Go heap was collected before the check: a dead record still held
@@ -1088,6 +1088,42 @@ the one boundary the lifetimes above stop at. Go registers the value in
 `cload.Hold`. `codegen/lang/c`'s `held` run counts the kept blocks after C
 lets every value go, sanitized (`testdata/c_held_value.txtar`,
 `testdata/c_held_purego.txtar`).
+
+**A read of a held type nothing hands C is null.** A function taking a
+`c.held[T]` parameter is the only way C comes to hold a `T`, so where the
+program reaches none for a type, each read answering that type is `null` and
+what it decides is shaken (`settleUnheld`, `internal/optimize/held.go`).
+gtk4's `_boxPut` asks every box whether it is a tabs, a menu or an image by
+reading the state held on it, so a program of a text and a button carried the
+code of all three. The function that hands C a tab page's state sits behind a
+test for tabs and would keep itself alive, so the walk starts with every type
+unheld and adds what it finds until it finds no more. It runs in the fold after
+lowering and not before, since lowering splices calls that hand C a value. What it
+leaves -- a local only a settled test read, a string copied for C and released
+unread -- goes by `effectsOf` and `dropReleasedOnly`, which keep each call
+that may do something: a native says it does not by its `readonly` flag
+(`design/nodes.md`, `testdata/gtk4_unheld_widget_state.txtar`).
+
+**A platform's own state is read for the constants it may hold.** Where a kind
+is a number or a flag and not a type -- gtk4's `_LookState.grid`, win32's
+`_Ctl.kind` -- the same walk keeps every constant stored in each scalar field
+of a platform package's struct and handed to each parameter of a function only
+calls reach (`internal/optimize/stored.go`), and a test every one of them
+answers alike is settled. The walk repeats until nothing is added, so a store
+inside a branch is counted only once that branch can run. Arithmetic is known
+only of one constant and another: a counter adding one to itself took a walk of
+the whole program for each value up to the limit, 22 on gtk4 where 5 do, and
+doubled what a compile there allocates. A field is unknown as
+soon as something unread may write it: its address taken, a native building the
+struct, a conversion from another. A program's own structs are left alone,
+since a decoder or a host may build one. It runs after the bodies are folded,
+when what a call hands over is a literal, and each function it settles is
+folded again (`testdata/platform_layout_kinds_unused.txtar`, and
+`platform_layout_kinds_chosen.txtar` for what must stay). A test beside a
+native call settles only where the call is `readonly` or a cast, so a getter of
+a platform package is flagged. What the state cannot tell stays: gtk4's
+`_slotHost` asks GTK for a widget's type, and its flex layout answers a child
+GTK itself finds expanding.
 
 **A var a closure writes is a counted box its holders share.** NoRef boxes
 such a var -- a function's local, a record's prop a handler of its body

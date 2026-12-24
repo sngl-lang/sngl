@@ -121,11 +121,11 @@ type inlinePureState struct {
 	// program, whose instance is left to passNoInlineComponents for the same
 	// reason: the test reaches it where the program renders it.
 	tested map[*ir.Component]bool
-	// loopDepth counts the `for`s the walk is inside. A call site under one
-	// holds many copies of the body and a substitution makes one, so a callee
-	// with state of its own may not be substituted there -- it stays a runtime
-	// instance and the platform gives each row its own record.
-	loopDepth int
+	// loops are the `for`s the walk is inside, outermost first. A call site
+	// under one holds many copies of the body and a substitution makes one, so
+	// a callee with state of its own may not be substituted there -- it stays a
+	// runtime instance and the platform gives each row its own record.
+	loops []*ir.For
 	// copyInstances is Features.CopyInstances: under a `for`, a program's
 	// component is left to passNoInlineComponents, which builds it per copy.
 	copyInstances bool
@@ -297,7 +297,7 @@ func (st *inlinePureState) isPure(c *ir.Component) bool {
 	}
 	// A lifetime is state as a var is: spliced under a `for`, every copy's
 	// effect shares one key and one handle.
-	if st.loopDepth > 0 && holdsLifetime(st.pkg, c.Stmts) {
+	if len(st.loops) > 0 && holdsLifetime(st.pkg, c.Stmts) {
 		return false
 	}
 	// A library component's state the body would splice is the body's
@@ -326,7 +326,7 @@ func (st *inlinePureState) isPure(c *ir.Component) bool {
 	// of the body per element and a substitution makes one. Two gauges with a
 	// private hit counter shared it, which is what the fyne instance-canvas
 	// fixture says.
-	if !st.overriddenHere(c) || st.loopDepth > 0 {
+	if !st.overriddenHere(c) || len(st.loops) > 0 {
 		return false
 	}
 	return len(viewReadVars(st.pkg, c)) == 0
@@ -347,7 +347,7 @@ func (st *inlinePureState) constSubstitutable(c *ir.Component) bool {
 	if c == nil || !c.Const || ownMethods(c) > 0 {
 		return false
 	}
-	return len(c.Vars) == 0 || st.loopDepth == 0
+	return len(c.Vars) == 0 || len(st.loops) == 0
 }
 
 // overriddenHere reports whether c carries a platform extension body for the
@@ -412,14 +412,14 @@ func (st *inlinePureState) inlineStmt(s ir.Stmt) ([]ir.Stmt, error) {
 		}
 		return []ir.Stmt{n}, nil
 	case *ir.For:
-		st.loopDepth++
+		st.loops = append(st.loops, n)
 		body, err := st.inlineStmts(n.Body)
 		if err != nil {
-			st.loopDepth--
+			st.loops = st.loops[:len(st.loops)-1]
 			return nil, err
 		}
 		els, err := st.inlineStmts(n.Else)
-		st.loopDepth--
+		st.loops = st.loops[:len(st.loops)-1]
 		if err != nil {
 			return nil, err
 		}
@@ -506,7 +506,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 	}
 
 	pure := st.isPure(comp) || st.constSubstitutable(comp)
-	if pure && st.copyInstances && st.loopDepth > 0 && copiable(st.pkg, comp) {
+	if pure && st.copyInstances && redrawnLoop(st.loops) && copiable(st.pkg, comp) {
 		pure = false
 	}
 	// Strict is what const promised: a target's component that did not say
@@ -763,7 +763,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 			if _, ok := provided[v]; ok {
 				continue
 			}
-			clone := cloneHoistedVar(v, st.names.next(v.Name, "inst"), typeArgs)
+			clone := cloneHoistedVar(comp, v, st.names.next(v.Name, "inst"), typeArgs)
 			renames[v] = clone.Name
 			symRenames[v] = clone
 			*st.hoist = append(*st.hoist, clone)
@@ -1093,6 +1093,7 @@ func substituteSlotsCloning(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeI
 // substituteEvents replaces every raise of an event with a
 // user-provided event handler with the handler's body.
 func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst) []ir.Stmt {
+	answerHeard(pkg, stmts, site)
 	return substituteEventsIn(pkg, stmts, site, nil)
 }
 
@@ -1101,6 +1102,7 @@ func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst) []ir.
 // a temp is named apart from, but no handler's: a parameter a handler names
 // and the emit passes nothing for is not one this function can take.
 func substituteEventsInFunc(pkg *ir.Package, fn *ir.Func, site *ir.NodeInst) []ir.Stmt {
+	answerHeard(pkg, fn.Block, site)
 	return substituteEventsUnder(pkg, fn.Block, site, nil, nil, fn)
 }
 
@@ -1452,9 +1454,9 @@ func sealedScalars(pkg *ir.Package, enclosing *ir.Func) map[ir.Symbol]bool {
 // something is still evaluated, once, and a parameter the handler only writes
 // still needs the temp it writes: a bare call is a statement of its own, and
 // anything else is declared and read back into itself, since Go refuses a
-// local nothing reads. A pure one is dropped.
+// local nothing reads. One that only reads is dropped.
 func unreadHeld(decl *ir.LocalVar, written bool) []ir.Stmt {
-	if !written && !ir.HasEffects(decl.Init) {
+	if !written && ir.Discardable(decl.Init) {
 		return nil
 	}
 	if c, ok := decl.Init.(*ir.Call); ok && !written {
@@ -2289,7 +2291,7 @@ func dropEmptyLoops(pkg *ir.Package, body []ir.Stmt) []ir.Stmt {
 				// reactivity reads it, rather than by the fold after: an
 				// element it built for a branch the fold then dropped was
 				// numbered and updated all the same.
-				if b, ok := foldedBool(pkg, x.Cond); ok && x.Catch == nil && x.Finally == nil {
+				if b, ok := foldedBool(pkg, x.Cond); ok && !x.Guarded() {
 					if b {
 						out = append(out, x.Body...)
 					} else {

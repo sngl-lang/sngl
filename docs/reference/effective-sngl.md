@@ -1608,6 +1608,27 @@ go.main {
 
 When `run` returns, the tree has unmounted, so every `@unmount` has run and every node-lifetime value is released; timers have stopped; and every application-lifetime value is released. The code after `run()` holds nothing the windows made. There is one application per process: a second `run()` ends the process with an error naming the handler, so a program that wants the window again keeps it open. A test is an application too, torn down when the test function returns.
 
+**State a host reads and writes.** A generated Go package is a program's own code, not an API: its names are the compiler's and change with it. What a host program may use, name with `#[go.export]`:
+
+```sngl
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+#[go.export("Draft")]
+var draft = ""
+
+go.library(package="editor") {
+    bubbletea.program {
+        ui.window {
+            ui.input(value=&draft)
+        }
+    }
+}
+```
+
+A var is exported as a getter and a setter, a func or a type under the name given, so the host writes `m := editor.New()`, `m.SetDraft("…")` before it starts the program and `m.Draft()` once it has ended. The setter is a write like any other: the input shows it and an effect keyed on it runs. Mark a struct the var holds as well, or the host cannot write its type. State the host has no business with stays unmarked, and moving it or renaming it breaks nothing.
+
 **What is released twice.** Nothing the compiler reaches is held, so the shapes to avoid are the ones it releases twice: a var of a component or a package assigned another var's value, a var's value pushed into a list or stored in a field, and a function that answers its argument, since the caller takes the answer for a new value. For a type with a retain the first two are what the retain is for, and the third is written `=> ref(f)`. For one without, make the value where it is held: a second var calls `open` again, a list is pushed what `open` answers, and a function that would hand back a var's value hands back its fields instead. A `#[retains]` call no component encloses is refused outright; the specification's *Owned values* has the rules.
 
 **Finding a leak.** The interpreter tracks every owned value, so `sngl test` is the leak checker: a test whose teardown finds a value still held fails naming where it was made, and a double release or a use after release fails where it happens, naming the allocation, the release and the use. A target's natives have no body the interpreter can run, so a binding leak-checks under the target's overrides with the natives stubbed:

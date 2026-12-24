@@ -1021,13 +1021,6 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		body.WriteString("class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)\n\n")
 	}
 
-	// string(float) is a helper rather than a method call: Kotlin's own
-	// Double.toString writes a fraction a whole number does not have.
-	body.WriteString(kotlin.FloatStringDecl)
-	body.WriteString("\n")
-	body.WriteString(kotlin.SplitDecl)
-	body.WriteString("\n")
-
 	if composesUntracked(ctx) {
 		body.WriteString(untrackedKtDecl)
 	}
@@ -1093,15 +1086,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		// each new one replaces. Its reads spell `state.x` as MainScreen's do.
 		shared := len(info.shared) > 0
 		if shared {
-			body.WriteString("lateinit var state: MainScreenState\n\n")
+			body.WriteString("internal lateinit var state: MainScreenState\n\n")
 		}
 		// A test's is made where the test mounts it, from what the test set up
 		// ahead of that: each property it set starts from what it set.
 		if testMode {
 			body.WriteString("@Suppress(\"UNCHECKED_CAST\")\nprivate fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =\n    if (key in pre) pre[key] as T else init()\n\n")
-			body.WriteString("class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
+			body.WriteString("internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
 		} else {
-			body.WriteString("class MainScreenState {\n")
+			body.WriteString("internal class MainScreenState {\n")
 		}
 		if shared {
 			body.WriteString("    init { state = this }\n")
@@ -1304,6 +1297,8 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		ctx.Fail(err)
 	}
 
+	body.WriteString(kotlin.HelperDecls(body.String(), testMode))
+
 	// The imports were collected during pass 1 and dynamically during pass 2;
 	// the FileEmitter puts them and the package clause above the body.
 	return ktSource{
@@ -1338,15 +1333,14 @@ type screenComposable struct {
 // MainScreen's, so only MainScreen calls the teardown.
 func emitScreenComposable(body *strings.Builder, v activityView, sc screenComposable) *codegen.Screen {
 	kc, ctx := sc.kc, sc.ctx
-	fmt.Fprintf(body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
 	fmt.Fprintf(body, "@%s\n", kc.Name(ktComposable))
 	if sc.testMode {
-		fmt.Fprintf(body, "fun %s(state: MainScreenState = %s { MainScreenState() }) {\n", v.Screen, kc.Name(ktRemember))
+		fmt.Fprintf(body, "internal fun %s(state: MainScreenState = %s { MainScreenState() }) {\n", v.Screen, kc.Name(ktRemember))
 	} else {
 		// Started where it was not -- a host's own Application that does not
 		// start it -- by the first screen drawn, which is a no-op past the
 		// first.
-		fmt.Fprintf(body, "fun %s(state: MainScreenState = SnglProcess.started(%s.current)) {\n", v.Screen, kc.Name(ktLocalContext))
+		fmt.Fprintf(body, "internal fun %s(state: MainScreenState = SnglProcess.started(%s.current)) {\n", v.Screen, kc.Name(ktLocalContext))
 	}
 
 	if sc.info.NeedsToast {
@@ -1746,7 +1740,7 @@ func emitIRKtMemberFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext)
 
 	if codegen.HasBody(fn) {
 		fmt.Fprintf(b, "    %sfun %s(%s)%s {\n", ktSuspend(fn), fn.Name, paramStr, retType)
-		for _, stmt := range fn.Block {
+		for _, stmt := range codegen.WithoutDeadReturn(fn.Block) {
 			for _, line := range localKC.EvalStmt(stmt) {
 				fmt.Fprintf(b, "        %s\n", line)
 			}
@@ -1846,7 +1840,7 @@ func emitIRKtFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext) {
 	// Block body
 	if codegen.HasBody(fn) {
 		fmt.Fprintf(b, "\n%sfun %s(%s)%s {\n", ktSuspend(fn), fn.Name, paramStr, retType)
-		for _, stmt := range fn.Block {
+		for _, stmt := range codegen.WithoutDeadReturn(fn.Block) {
 			for _, line := range localKC.EvalStmt(stmt) {
 				fmt.Fprintf(b, "    %s\n", line)
 			}

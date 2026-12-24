@@ -49,14 +49,16 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { h__inst0: null, visible__inst0: true };
-  state.h__inst0 = { run: fetchHello };
+  var state = {
+    h: null
+  };
+  state.h = { run: fetchHello };
   var $0 = document.getElementById("$0");
   $0.addEventListener("click", async function() {
-    await state.h__inst0.run();
+    await state.h.run();
   });
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:940db54b72e704bf891ae71dcb031c19
+pass sha256:4caba5e4dbf9391100a886d33741d620

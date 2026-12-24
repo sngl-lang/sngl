@@ -329,7 +329,7 @@ service Library {
   rpc Echo(stream GetBookRequest) returns (stream Book);
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:dbccb4ee77dffdab32cace4029c53930
+sha256:e9d86f02ee661f37dc5a28837b066794
 {
   "results": [
     {
@@ -375,7 +375,7 @@ sha256:dbccb4ee77dffdab32cace4029c53930
   ]
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:3bd480116a3bbf0b436ba24a8d455a86
+sha256:261983b8617793969a80bf790c2e5c11
 {
   "results": [
     {
@@ -385,7 +385,7 @@ sha256:3bd480116a3bbf0b436ba24a8d455a86
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:269ffec1a68bdbadae55079482b879a7
+sha256:6f01c0d5fd251239a65e358d8ce453d4
 {
   "results": [
     {
@@ -431,7 +431,7 @@ sha256:269ffec1a68bdbadae55079482b879a7
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:bcc7e65f35deaad8422f953386a9aac5
+sha256:1e031830c7c67bc2ad5dc5269ea2d3de
 {
   "results": [
     {
@@ -441,7 +441,7 @@ sha256:bcc7e65f35deaad8422f953386a9aac5
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:dc9a3e5a3c013e55195dc35cf35fc300
+sha256:e60b763b15ca3852c7a857db78a43361
 {
   "results": [
     {
@@ -487,7 +487,7 @@ sha256:dc9a3e5a3c013e55195dc35cf35fc300
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:af15910d5c560fc8dda218dbb0dd7a03
+sha256:049a9b2363e83358635d130ed834fc4d
 {
   "results": [
     {
@@ -497,7 +497,7 @@ sha256:af15910d5c560fc8dda218dbb0dd7a03
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:6b9ef6ddcbdfaea4599fceb041848260
+sha256:be2307c24812e4fd8fe52b480ee09ec3
 {
   "results": [
     {
@@ -543,7 +543,7 @@ sha256:6b9ef6ddcbdfaea4599fceb041848260
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:ace02d0ad7613d1a12945158e90df34b
+sha256:80279d9b4580cb3535783f4ded7ada86
 {
   "results": [
     {

@@ -55,37 +55,34 @@ body { font-family: system-ui, sans-serif; }
   <button id="$3">
     <span>c</span>
   </button>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1"></span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { chosen__inst0: "", visible__inst0: true };
-  function pick__inst0(label) {
-    state.chosen__inst0 = label;
-    __n1.textContent = state.chosen__inst0;
+  var state = {
+    chosen: ""
+  };
+  function pick(label) {
+    state.chosen = label;
+    text1.textContent = state.chosen;
   }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  $1.addEventListener("click", function() {
-    pick__inst0("a");
-  });
-  $2.addEventListener("click", function() {
-    pick__inst0("b");
-  });
-  $3.addEventListener("click", function() {
-    pick__inst0("c");
-  });
-  function __sngl_init() {
-    __n1.textContent = state.chosen__inst0;
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  for (const [$el, $label] of [
+    [$1, "a"],
+    [$2, "b"],
+    [$3, "c"]
+  ]) {
+    $el.addEventListener("click", function() {
+      pick($label);
+    });
   }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:88d3cf70d7fcdd6398ce009b2f12b0c3
+pass sha256:cfaf7ace3fed9b478e6813756152a70f

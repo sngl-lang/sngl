@@ -55,7 +55,7 @@ func testFills(t test.Test, c main) {
     t.assert(c.said == "ñxñé|éñx|é|é|é  .")
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:874f5314b7bd1b8674fce5fe16795344
+sha256:8b7d61309cbeb59b191f1d2a81a74de7
 {
   "results": [
     {
@@ -69,7 +69,7 @@ sha256:874f5314b7bd1b8674fce5fe16795344
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:0184e5b5ca0c79895f6d79ed0fec4b57
+sha256:932dc3effe5f2d0ea7c16febefb99b82
 {
   "results": [
     {
@@ -83,7 +83,7 @@ sha256:0184e5b5ca0c79895f6d79ed0fec4b57
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:abd14d2809dedfdb70dde70ed1f03afe
+sha256:4339d253d6a73e9b16cbfb3c61e7f288
 {
   "results": [
     {

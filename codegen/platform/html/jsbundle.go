@@ -14,6 +14,7 @@ import (
 	"duckfam.us/sngl/codegen/lang/javascript"
 	"duckfam.us/sngl/codegen/scheme/js"
 	"duckfam.us/sngl/codegen/testharness"
+	i18nruntime "duckfam.us/sngl/pkg/js/i18n"
 )
 
 // bundleNativeScript runs the rendered <script> body — which contains real
@@ -56,17 +57,15 @@ func bundleNativeScript(entry string, fsys fs.FS, minify, maps bool, outDir stri
 		Write:             false,
 		Format:            api.FormatIIFE,
 		Platform:          api.PlatformBrowser,
-		Target:            api.ES2020,
+		Target:            api.ES2022,
 		Sourcemap:         sourcemapOpt,
 		Loader:            jsbundle.Loaders(),
 		MinifyWhitespace:  minify,
 		MinifyIdentifiers: minify,
 		MinifySyntax:      minify,
-		// Without minify, keep unused state/helpers in place so the emitted
-		// script matches the SNGL source. Tree-shake only under minify.
-		TreeShaking: ternaryTreeShaking(minify),
-		Plugins:     []api.Plugin{virtFSPlugin(fsys, js.VirtualRoot)},
-		LogLevel:    api.LogLevelWarning,
+		TreeShaking:       api.TreeShakingTrue,
+		Plugins:           []api.Plugin{virtFSPlugin(fsys, js.VirtualRoot)},
+		LogLevel:          api.LogLevelWarning,
 	})
 	if err := jsbundle.Err(res.Errors); err != nil {
 		return "", err
@@ -121,6 +120,8 @@ func stripTrailingSourceMapURL(b []byte) []byte {
 	return []byte(s[:idx])
 }
 
+const pureMark = "/* @__PURE__ */ "
+
 // maybeMinifyCSS returns src verbatim when minify is false, or the esbuild-
 // minified form otherwise. Used at <style> block call sites so the branching
 // stays out of the renderer.
@@ -145,13 +146,6 @@ func minifyCSS(src string) (string, error) {
 		return "", err
 	}
 	return string(res.Code), nil
-}
-
-func ternaryTreeShaking(on bool) api.TreeShaking {
-	if on {
-		return api.TreeShakingTrue
-	}
-	return api.TreeShakingFalse
 }
 
 // virtFSPlugin builds an esbuild plugin that resolves every import against
@@ -180,6 +174,24 @@ func virtFSPlugin(fsys fs.FS, virtRoot string) api.Plugin {
 						Path:      filepath.Join(dir, rel),
 						Namespace: "file",
 					}, nil
+				})
+			const runtime = "sngl-runtime"
+			pb.OnResolve(api.OnResolveOptions{Filter: "^sngl/"},
+				func(args api.OnResolveArgs) (api.OnResolveResult, error) {
+					return api.OnResolveResult{Path: strings.TrimPrefix(args.Path, "sngl/"), Namespace: runtime}, nil
+				})
+			pb.OnResolve(api.OnResolveOptions{Filter: `^\./`, Namespace: runtime},
+				func(args api.OnResolveArgs) (api.OnResolveResult, error) {
+					return api.OnResolveResult{Path: path.Clean(args.Path), Namespace: runtime}, nil
+				})
+			pb.OnLoad(api.OnLoadOptions{Filter: ".*", Namespace: runtime},
+				func(args api.OnLoadArgs) (api.OnLoadResult, error) {
+					data, err := i18nruntime.Files.ReadFile(args.Path)
+					if err != nil {
+						return api.OnLoadResult{}, err
+					}
+					contents := string(data)
+					return api.OnLoadResult{Contents: &contents, Loader: api.LoaderJS}, nil
 				})
 			pb.OnResolve(api.OnResolveOptions{Filter: ".*"},
 				func(args api.OnResolveArgs) (api.OnResolveResult, error) {

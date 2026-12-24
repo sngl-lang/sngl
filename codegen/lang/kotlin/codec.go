@@ -2,7 +2,6 @@ package kotlin
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -70,19 +69,19 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 	str := ir.TypString
 	switch n.Func.In(kc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
-		return fmt.Sprintf("SnglCodec.encode(%s, %s)", arg("value"), ktCodec(kc.Ctx.Pkg, ir.PlanCodec(t, format))), true
+		return fmt.Sprintf("SnglCodec.encode(%s, %s)", arg("value"), ktCodecNode(kc.Ctx.Pkg, ir.PlanCodec(t, format).Root)), true
 	case ir.JSONDecodeIntrinsic:
 		failed := kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__r.error!!", str)))
 		ok := kc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__r.value", t)))
-		return fmt.Sprintf("run { val __r = SnglCodec.decode(%s, %s); if (__r.error != null) %s else %s }", arg("text"), ktCodec(kc.Ctx.Pkg, ir.PlanCodec(t, format)), failed, ok), true
+		return fmt.Sprintf("run { val __r = SnglCodec.decode(%s, %s); if (__r.error != null) %s else %s }", arg("text"), ktCodecNode(kc.Ctx.Pkg, ir.PlanCodec(t, format).Root), failed, ok), true
 	}
 	method := `"get"`
 	if n.Func.In(kc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method") + ".toString()"
 	}
 	url := arg("url")
-	if t != nil && len(ir.PlanCodec(t, format).Root.Fields) > 0 {
-		url = fmt.Sprintf("SnglCodec.withQuery(%s, %s, %s)", url, arg("query"), ktCodec(kc.Ctx.Pkg, ir.PlanCodec(t, format)))
+	if t != nil && !codegen.EmptyQuery(t, format) {
+		url = fmt.Sprintf("SnglCodec.withQuery(%s, %s, %s)", url, arg("query"), ktCodecNode(kc.Ctx.Pkg, ir.PlanCodec(t, format).Root))
 	}
 	headers := arg("headers")
 	if n.ArgFor("headers") == nil {
@@ -98,13 +97,7 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 	if hook != nil {
 		sendURL = "__u"
 	}
-	st, ht, bt := codegen.ResponseFieldTypes(n.Type)
-	msg := codegen.HostValue("__r.message", str)
-	resp := codegen.CodecResponse(kc.Ctx.Pkg, n.Type, codegen.HostValue("__r.status", st), codegen.HostValue("__r.headers", ht), codegen.HostValue("__r.body", bt))
-	call := fmt.Sprintf("run { val __r = SnglCodec.send(%s, %s, %s, %s, %s); if (__r.failed) (if (__r.cancelled) %s else if (__r.timeout) %s else %s) else %s }",
-		method, sendURL, headers, arg("body"), life,
-		kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "cancelled", msg)), kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "timeout", msg)), kc.EvalExpr(codegen.ResultFailed(kc.Ctx.Pkg, n.Type, "transport", msg)),
-		kc.EvalExpr(codegen.ResultOK(n.Type, resp)))
+	call := fmt.Sprintf("snglResponse(SnglCodec.send(%s, %s, %s, %s, %s))", method, sendURL, headers, arg("body"), life)
 	if hook != nil {
 		none := codegen.HostValue(Quote(codegen.NoAnswer)+" + __u", str)
 		got := codegen.HostValue("__a", ir.MemberPayload(n.Type, "ok"))
@@ -116,29 +109,57 @@ func (kc *KtIRContext) codecCall(n *ir.Call) (string, bool) {
 	return call, true
 }
 
-// ktCodec spells a codec plan as a SnglCodec: an expression, or a block
-// declaring each struct and enum first where the plan names any, so a type
-// that holds itself points back at its own. A struct carries how to build
-// one from its fields' values and how to read them back, which is what
-// Kotlin, having no reflection here, cannot find out for itself. Every codec
-// is typed by its value (SnglCodec<T>), so neither holds a cast: a field is
-// `a.at(i)`, typed by the constructor parameter it is passed to. Each was
-// `a[i] as T`, which Kotlin cannot check for a List<T> or a Map, and warned
-// about at every such field.
-func ktCodec(pkg *ir.Package, p *ir.CodecPlan) string {
-	if len(p.Named) == 0 {
-		return ktCodecNode(pkg, p.Root)
+// CodecDecls is SnglCodecs.kt: each codec the program's calls hand SnglCodec,
+// and the function that makes a request's Result of what SnglCodec answered.
+// It is empty where the program needs neither.
+//
+// A struct carries how to build one from its fields' values and how to read
+// them back, which is what Kotlin, having no reflection here, cannot find out
+// for itself. Every codec is typed by its value (SnglCodec<T>), so neither
+// holds a cast: a field is `a.at(i)`, typed by the constructor parameter it is
+// passed to. Each was `a[i] as T`, which Kotlin cannot check for a List<T> or a
+// Map, and warned about at every such field.
+func CodecDecls(pkg *ir.Package, ktPkg string) string {
+	c := codegen.CodecsOf(pkg)
+	if len(c.Groups) == 0 && c.Response == nil {
+		return ""
 	}
 	var b strings.Builder
-	b.WriteString("run { ")
-	for _, n := range p.Named {
-		kind := "STRUCT"
-		if n.Kind == ir.CodecEnum {
-			kind = "ENUM"
+	fmt.Fprintf(&b, "package %s\n", ktPkg)
+	for _, format := range []ir.CodecFormat{ir.CodecJSON, ir.CodecQuery} {
+		var decls strings.Builder
+		for _, g := range c.Groups {
+			if (g.Nodes[0].Format == ir.CodecQuery) == (format == ir.CodecQuery) {
+				ktCodecGroup(pkg, &decls, g)
+			}
 		}
-		fmt.Fprintf(&b, "val c%d = SnglCodec<%s>(SnglCodec.%s); ", n.ID, IRTypeToKt(pkg, n.Type), kind)
+		if decls.Len() > 0 {
+			fmt.Fprintf(&b, "\nobject %s {\n%s}\n", ktCodecObject(format), decls.String())
+		}
 	}
-	for _, n := range p.Named {
+	if c.Response != nil {
+		kc := NewIRContext(codegen.NewExprCtx(pkg))
+		t := c.Response
+		st, ht, bt := codegen.ResponseFieldTypes(t)
+		msg := codegen.HostValue("r.message", ir.TypString)
+		failed := func(kind string) string { return kc.EvalExpr(codegen.ResultFailed(pkg, t, kind, msg)) }
+		ok := codegen.CodecResponse(pkg, t, codegen.HostValue("r.status", st), codegen.HostValue("r.headers", ht), codegen.HostValue("r.body", bt))
+		fmt.Fprintf(&b, "\nfun snglResponse(r: SnglCodec.Response): %s = when {\n!r.failed -> %s\nr.cancelled -> %s\nr.timeout -> %s\nelse -> %s\n}\n",
+			IRTypeToKt(pkg, t), kc.EvalExpr(codegen.ResultOK(t, ok)), failed("cancelled"), failed("timeout"), failed("transport"))
+	}
+	return Format(b.String())
+}
+
+func ktCodecObject(format ir.CodecFormat) string {
+	if format == ir.CodecQuery {
+		return "SnglQueries"
+	}
+	return "SnglCodecs"
+}
+
+func ktCodecGroup(pkg *ir.Package, b *strings.Builder, g codegen.CodecGroup) {
+	for _, n := range g.Nodes {
+		name, typ := ktCodecName(pkg, n), IRTypeToKt(pkg, n.Type)
 		if n.Kind == ir.CodecEnum {
 			wires := make([]string, len(n.Members))
 			values := make([]string, len(n.Members))
@@ -146,30 +167,55 @@ func ktCodec(pkg *ir.Package, p *ir.CodecPlan) string {
 				wires[i] = Quote(m.WireName())
 				values[i] = EnumName(n.Type.Decl.In(pkg)) + "." + EnumEntry(m.Name)
 			}
-			fmt.Fprintf(&b, "c%d.wires = listOf(%s); c%d.values = listOf(%s); ", n.ID, strings.Join(wires, ", "), n.ID, strings.Join(values, ", "))
+			fmt.Fprintf(b, "val %s = SnglCodec<%s>(SnglCodec.ENUM).also {\nit.wires = listOf(%s)\nit.values = listOf(%s)\n}\n", name, typ, strings.Join(wires, ", "), strings.Join(values, ", "))
 			continue
 		}
-		cls := IRTypeToKt(pkg, n.Type)
-		fields := make([]string, len(n.Fields))
-		args := make([]string, len(n.Fields))
+		fmt.Fprintf(b, "val %s = SnglCodec<%s>(SnglCodec.STRUCT).also {\n", name, typ)
+		if !g.Recursive {
+			fmt.Fprintf(b, "it.fields = %s\n", ktCodecFields(pkg, n))
+		}
+		fmt.Fprintf(b, "it.make = { a ->\n%s(\n", typ)
+		for i, f := range n.Fields {
+			fmt.Fprintf(b, "%s = a.at(%d),\n", SafeIdent(f.Name), i)
+		}
 		reads := make([]string, len(n.Fields))
 		for i, f := range n.Fields {
-			fields[i] = fmt.Sprintf("SnglCodecField(%s, %s)", Quote(f.Wire), ktCodecNode(pkg, f.Codec))
-			args[i] = fmt.Sprintf("%s = a.at(%d)", SafeIdent(f.Name), i)
 			reads[i] = "v." + SafeIdent(f.Name)
 		}
-		fmt.Fprintf(&b, "c%d.fields = listOf(%s); ", n.ID, strings.Join(fields, ", "))
-		fmt.Fprintf(&b, "c%d.make = { a -> %s(%s) }; ", n.ID, cls, strings.Join(args, ", "))
-		fmt.Fprintf(&b, "c%d.read = { v -> listOf<Any?>(%s) }; ", n.ID, strings.Join(reads, ", "))
+		fmt.Fprintf(b, ")\n}\nit.read = { v -> listOf<Any?>(%s) }\n}\n", strings.Join(reads, ", "))
 	}
-	fmt.Fprintf(&b, "%s }", ktCodecNode(pkg, p.Root))
+	if !g.Recursive {
+		return
+	}
+	b.WriteString("init {\n")
+	for _, n := range g.Nodes {
+		fmt.Fprintf(b, "%s.fields = %s\n", ktCodecName(pkg, n), ktCodecFields(pkg, n))
+	}
+	b.WriteString("}\n")
+}
+
+func ktCodecName(pkg *ir.Package, n *ir.Codec) string {
+	name := codegen.CodecName(pkg, n)
+	return SafeIdent(strings.ToLower(name[:1]) + name[1:])
+}
+
+func ktCodecFields(pkg *ir.Package, n *ir.Codec) string {
+	if len(n.Fields) == 0 {
+		return "emptyList()"
+	}
+	var b strings.Builder
+	b.WriteString("listOf(\n")
+	for _, f := range n.Fields {
+		fmt.Fprintf(&b, "SnglCodecField(%s, %s),\n", Quote(f.Wire), ktCodecNode(pkg, f.Codec))
+	}
+	b.WriteString(")")
 	return b.String()
 }
 
 func ktCodecNode(pkg *ir.Package, c *ir.Codec) string {
 	switch c.Kind {
 	case ir.CodecStruct, ir.CodecEnum:
-		return "c" + strconv.Itoa(c.ID)
+		return ktCodecObject(c.Format) + "." + ktCodecName(pkg, c)
 	case ir.CodecOption:
 		return "SnglCodec.option(" + ktCodecNode(pkg, c.Elem) + ")"
 	case ir.CodecList:

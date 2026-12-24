@@ -68,7 +68,9 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { last: "" };
+  var state = {
+    last: ""
+  };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.optClick = () => $0.click();
@@ -89,4 +91,4 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:90a7c1c7d8d62919c6dbebde0d61b9f2
+pass sha256:ef8c70ecd57e76d2376edbdcac67f2e0

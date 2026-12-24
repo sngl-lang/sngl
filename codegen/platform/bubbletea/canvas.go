@@ -84,7 +84,7 @@ func canvasStdlibDecls(structs []*ir.StructDef) string {
 // rendered output, so it joins into the surrounding lipgloss layout normally.
 func (vc *irViewContext) renderCanvas(n *ir.NodeInst, c *codegen.Canvas, resultVar string) {
 	cols, rows := terminalCells(c.Width, c.Height)
-	vc.requireImport(snglCanvasImportPath)
+	vc.gc.RequireImportAs(snglCanvasImportPath, snglCanvasAlias)
 	vc.requireImport(tuiImportPath)
 	vc.requireImport("image")
 	// The emitted Style struct decl references color.NRGBA.

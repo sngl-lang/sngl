@@ -69,6 +69,15 @@ type fyneHandler struct {
 	// window and then delivered to what is focused. Empty has the trigger run
 	// Field.
 	Press fyneNative
+	// Report says the host only tells of the event, so an empty handler is
+	// attached nowhere.
+	Report bool
+}
+
+// ignores reports whether a handler of the event with this body is left off
+// the widget.
+func (h fyneHandler) ignores(body []ir.Stmt) bool {
+	return (h.Report || h.Set.Name != "") && len(body) == 0
 }
 
 // fyneSpec is one widget's construction, decoded from the SNGL `Spec` record
@@ -215,7 +224,7 @@ func decodeSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpe
 		return markupSpec(pkg, tag, props)
 	}
 	if tag == toplevelTag {
-		return toplevelSpec(props), nil
+		return toplevelSpec(pkg, props), nil
 	}
 	if sp := imageSpecFor(tag, props); sp != nil {
 		return sp, nil
@@ -282,6 +291,9 @@ func decodeSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpe
 				var h fyneHandler
 				h.Field = specString(tag, "Handler.field", structField(sl, "field"))
 				h.Signature = specString(tag, "Handler.signature", structField(sl, "signature"))
+				if report, ok := structField(sl, "report").(*ir.Literal); ok {
+					h.Report = report.Value == "true"
+				}
 				if _, err := signatureParams(tag, on, h.Signature); err != nil {
 					return nil, err
 				}

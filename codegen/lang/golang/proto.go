@@ -65,7 +65,7 @@ func recordProtoHelpers(h *HelperSet, e ir.Expr) {
 func protoFuncName(pkg *ir.Package, n *ir.Codec) string {
 	name := IRTypeToGo(pkg, n.Type)
 	if ed, ok := n.Type.Decl.In(pkg).(*ir.EnumDef); ok && !ed.Carries() {
-		name = ExportName(ed.Name)
+		name = TypeName(pkg, ed.Name)
 	}
 	var b strings.Builder
 	for _, r := range name {
@@ -92,9 +92,9 @@ func (gc *GoIRContext) grpcCall(n *ir.Call) (string, bool) {
 		return `""`
 	}
 	ctx := "context.Background()"
-	if life := n.ArgFor("life"); life != nil {
+	if life := codegen.HandleID(n.ArgFor("life")); life != nil {
 		gc.RequireImport(asyncRuntime)
-		ctx = "snglasync.Context(" + gc.EvalExpr(&ir.Select{Operand: life, Field: "_id", Type: ir.TypInt}) + ")"
+		ctx = "snglasync.Context(" + gc.EvalExpr(life) + ")"
 	} else {
 		gc.RequireImport("context")
 	}
@@ -184,6 +184,10 @@ func emitProtoWriter(pkg *ir.Package, b *strings.Builder, n *ir.Codec) {
 		c := f.Codec
 		switch c.Kind {
 		case ir.CodecOption:
+			if BareOption(pkg, c.Type) {
+				fmt.Fprintf(b, "\tif %s != \"\" {\n\t\tb = %s\n\t}\n", field, protoAppend(pkg, "b", num, f.Proto, field, c.Elem))
+				continue
+			}
 			fmt.Fprintf(b, "\tif %s != nil {\n\t\tb = %s\n\t}\n", field, protoAppend(pkg, "b", num, f.Proto, "(*"+field+")", c.Elem))
 		case ir.CodecList:
 			if protoPackedKind(f.Proto) {
@@ -346,6 +350,9 @@ func emitProtoReader(pkg *ir.Package, b *strings.Builder, n *ir.Codec) {
 			fmt.Fprintf(b, "\t\t\t%s[key] = val\n\t\t\tn = k\n", field)
 		case ir.CodecOption:
 			protoReadValue(pkg, b, "\t\t\t", "b", "typ", f.Proto, c.Elem, at, func(v string) string {
+				if BareOption(pkg, c.Type) {
+					return field + " = " + v
+				}
 				return "{\n\t\t\t\tx := " + v + "\n\t\t\t\t" + field + " = &x\n\t\t\t}"
 			})
 		default:

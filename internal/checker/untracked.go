@@ -28,9 +28,10 @@ func markUntracked(m *mark) error {
 	return fmt.Errorf("#[untracked] cannot mark %s; only a var and a function write or are written", ast.DeclFormName(m.decl))
 }
 
-var blockVarMarks = map[markKey]bool{{"macro", "untracked"}: true}
+var blockVarMarks = map[markKey]bool{{"macro", "untracked"}: true, {"language/go", "export"}: true}
 
 func (c *checker) applyLocalMarks(decl *ast.VarDecl, v *ir.Var) {
+	defer c.enterProgramDecl(v)()
 	for _, attr := range decl.MacroAttrs() {
 		c.applyMark(attr, decl, v, blockVarMarks, "a var declared in a block")
 	}

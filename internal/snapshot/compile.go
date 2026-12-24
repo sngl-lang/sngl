@@ -51,7 +51,8 @@ func compilePreviewHTMLDoc(pkg *ir.Package, platform, lang string) ([]byte, erro
 	if err != nil {
 		return nil, err
 	}
-	if err := lower.Lower(pkg, feats, lower.Options{Platform: "html"}); err != nil {
+	lowerOpts := lower.Options{Platform: "html"}
+	if err := lower.Lower(pkg, feats, lowerOpts); err != nil {
 		return nil, fmt.Errorf("lower: %w", err)
 	}
 	// Unconditional. It used to run only when the target had capabilities to lower
@@ -61,6 +62,9 @@ func compilePreviewHTMLDoc(pkg *ir.Package, platform, lang string) ([]byte, erro
 	// nothing has looked at.
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		return nil, fmt.Errorf("optimize2: %w", err)
+	}
+	if err := optimize.Finish(pkg, optCfg, feats, lowerOpts); err != nil {
+		return nil, fmt.Errorf("finish: %w", err)
 	}
 	previewDoc := ir.Convert(pkg)
 

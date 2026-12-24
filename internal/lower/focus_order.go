@@ -94,11 +94,20 @@ func lowerFocusInOwner(pkg *ir.Package, stmts []ir.Stmt, vars *[]*ir.Var, funcs 
 	}
 
 	shown := focusShownExprs(pkg, stmts, slots)
-	if !slices.ContainsFunc(shown, func(e ir.Expr) bool { return e != nil }) {
-		*funcs = append(*funcs,
-			buildFocusNav("__focusNext", slots, focusIDIdent, true),
-			buildFocusNav("__focusPrev", slots, focusIDIdent, false),
-		)
+	someHidden := slices.ContainsFunc(shown, func(e ir.Expr) bool { return e != nil })
+	var shownFn *ir.Func
+	if someHidden {
+		shownFn = buildFocusShown(slots, shown, focusIDIdent)
+		*funcs = append(*funcs, shownFn)
+	}
+	// A lone stop has no other to pass over to, whatever it shows.
+	if lone := len(slots) == 1; lone || !someHidden {
+		if !lone || slots[0].isLoop {
+			*funcs = append(*funcs,
+				buildFocusNav("__focusNext", slots, focusIDIdent, true),
+				buildFocusNav("__focusPrev", slots, focusIDIdent, false),
+			)
+		}
 		return
 	}
 	// Some stop may draw nothing, and Tab passes over one that does: a step
@@ -107,11 +116,10 @@ func lowerFocusInOwner(pkg *ir.Package, stmts []ir.Stmt, vars *[]*ir.Var, funcs 
 	// none of them comes back to where it was. Settle moves focus off a stop
 	// that stopped being shown, and says whether it did; the target calls it
 	// once the program has changed what it shows.
-	shownFn := buildFocusShown(slots, shown, focusIDIdent)
 	stepNext := buildFocusNav("__focusStepNext", slots, focusIDIdent, true)
 	stepPrev := buildFocusNav("__focusStepPrev", slots, focusIDIdent, false)
 	next := buildFocusSkip("__focusNext", stepNext, shownFn, len(slots))
-	*funcs = append(*funcs, shownFn, stepNext, stepPrev, next,
+	*funcs = append(*funcs, stepNext, stepPrev, next,
 		buildFocusSkip("__focusPrev", stepPrev, shownFn, len(slots)),
 		&ir.Func{
 			Name:        "__focusSettle",
@@ -279,6 +287,9 @@ func callFocusFunc(f *ir.Func, t *ir.Type) *ir.Call {
 
 // buildFocusShown builds __focusShown, whether the stop focus is on is drawn.
 func buildFocusShown(slots []focusSlot, shown []ir.Expr, focusIDIdent func() *ir.Ident) *ir.Func {
+	if len(slots) == 1 {
+		return &ir.Func{Name: "__focusShown", Return: ir.TypBool, Synthesized: true, Block: []ir.Stmt{&ir.Return{Value: shown[0]}}}
+	}
 	var block []ir.Stmt
 	for i := range slots {
 		if shown[i] == nil {
@@ -296,14 +307,38 @@ func buildFocusShown(slots []focusSlot, shown []ir.Expr, focusIDIdent func() *ir
 // buildFocusSkip builds a move that takes step, then takes it again while the
 // stop reached is not shown, at most once per other stop.
 func buildFocusSkip(name string, step, shown *ir.Func, stops int) *ir.Func {
-	block := []ir.Stmt{&ir.CallStmt{Call: callFocusFunc(step, ir.TypVoid)}}
-	for range stops - 1 {
-		block = append(block, &ir.If{
-			Cond: notExpr(callFocusFunc(shown, ir.TypBool)),
-			Body: []ir.Stmt{&ir.CallStmt{Call: callFocusFunc(step, ir.TypVoid)}},
-		})
+	again := func() ir.Stmt { return &ir.CallStmt{Call: callFocusFunc(step, ir.TypVoid)} }
+	block := []ir.Stmt{again()}
+	hidden := notExpr(callFocusFunc(shown, ir.TypBool))
+	switch {
+	case stops == 2:
+		block = append(block, &ir.If{Cond: hidden, Body: []ir.Stmt{again()}})
+	case stops > 2:
+		tries := &ir.Var{Name: "tries", Type: ir.TypInt, Synthesized: true}
+		ref := func() *ir.Ident {
+			return &ir.Ident{Name: tries.Name, Type: ir.TypInt, Sym: ir.SymRef(tries), Synthesized: true}
+		}
+		loop := &ir.For{
+			Iter: &ir.Binary{
+				Type:  ir.TypBool,
+				Op:    ast.BinAnd,
+				Left:  &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: ref(), Right: intLiteralLit(stops)},
+				Right: hidden,
+			},
+			Body: []ir.Stmt{again(), focusAdd(ref, 1)},
+		}
+		block = append(block, &ir.LocalVar{Name: tries.Name, Type: ir.TypInt, Init: intLiteralLit(1), Sym: tries}, loop)
 	}
 	return &ir.Func{Name: name, Return: ir.TypVoid, Synthesized: true, Block: block}
+}
+
+// focusAdd moves a position by n.
+func focusAdd(at func() *ir.Ident, n int) ir.Stmt {
+	op := ast.AssignAdd
+	if n < 0 {
+		op, n = ast.AssignSub, -n
+	}
+	return &ir.Assign{Target: at(), Op: op, Value: intLiteralLit(n)}
 }
 
 // refuseFocusInRecursion: Tab and Update reach only the stops the window
@@ -641,9 +676,15 @@ func buildLoopLenFunc(pkg *ir.Package, slot focusSlot) *ir.Func {
 	ref := func() *ir.Ident {
 		return &ir.Ident{Name: sym.Name, Type: ir.TypInt, Sym: ir.SymRef(sym), Synthesized: true}
 	}
-	body := []ir.Stmt{&ir.LocalVar{Name: sym.Name, Type: ir.TypInt, Init: intLiteralLit(0), Sym: sym}}
-	body = append(body, focusCountStmts(pkg, []ir.Stmt{ls.forStmt}, ref)...)
-	body = append(body, &ir.Return{Value: ref()})
+	counts := focusCountStmts(pkg, []ir.Stmt{ls.forStmt}, ref)
+	var body []ir.Stmt
+	if n := oneStopPerElement(counts); n != nil {
+		body = []ir.Stmt{&ir.Return{Value: n}}
+	} else {
+		body = append(body, &ir.LocalVar{Name: sym.Name, Type: ir.TypInt, Init: intLiteralLit(0), Sym: sym})
+		body = append(body, counts...)
+		body = append(body, &ir.Return{Value: ref()})
+	}
 	return &ir.Func{
 		Name:        fmt.Sprintf("__focusLoop%d_len", slot.slotIdx),
 		Return:      ir.TypInt,
@@ -652,17 +693,35 @@ func buildLoopLenFunc(pkg *ir.Package, slot focusSlot) *ir.Func {
 	}
 }
 
+// oneStopPerElement is the length of the list a count walks where every
+// element holds one stop, and nil elsewhere.
+func oneStopPerElement(counts []ir.Stmt) ir.Expr {
+	if len(counts) != 1 {
+		return nil
+	}
+	loop, ok := counts[0].(*ir.For)
+	if !ok || len(loop.Else) > 0 || len(loop.Body) != 1 || loop.Iter == nil {
+		return nil
+	}
+	if _, inc := loop.Body[0].(*ir.Assign); !inc {
+		return nil
+	}
+	if t := loop.Iter.ExprType(); t == nil || t.Kind != ir.TypeList {
+		return nil
+	}
+	if list, ok := loop.Iter.(*ir.ListLit); ok {
+		return intLiteralLit(len(list.Elems))
+	}
+	return callListLength(loop.Iter)
+}
+
 func focusCountStmts(pkg *ir.Package, stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
 	var out []ir.Stmt
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if nodeEffectiveFocusable(pkg, n) {
-				var inc ir.Stmt = &ir.Assign{
-					Target: count(),
-					Op:     ast.AssignSet,
-					Value:  &ir.Binary{Type: ir.TypInt, Op: ast.BinAdd, Left: count(), Right: intLiteralLit(1)},
-				}
+				inc := focusAdd(count, 1)
 				if c := n.Prop(focusCountedProp); c != nil {
 					inc = &ir.If{Cond: deepCloneExpr(c), Body: []ir.Stmt{inc}}
 				}
@@ -721,8 +780,6 @@ func callLoopLen(ls *loopSlotInfo) *ir.Call {
 // ---- navigation functions ----
 
 // buildFocusNav builds __focusNext (forward=true) or __focusPrev (forward=false).
-// The generated body is an if-chain: one branch per slot that handles moving
-// focus to the adjacent slot, including per-loop cursor advancement.
 func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident, forward bool) *ir.Func {
 	n := len(slots)
 	var bodies [][]ir.Stmt
@@ -749,18 +806,6 @@ func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident
 				}
 			}
 
-			// var __focusLen int = ListLength(iter)
-			lenSym := &ir.Var{Name: "__focusLen", Type: ir.TypInt, Synthesized: true}
-			lenVar := &ir.LocalVar{
-				Name: "__focusLen",
-				Type: ir.TypInt,
-				Init: callLoopLen(ls),
-				Sym:  lenSym,
-			}
-			lenIdent := func() *ir.Ident {
-				return &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: ir.SymRef(lenSym), Synthesized: true}
-			}
-
 			var innerCond ir.Expr
 			var innerAdvance ir.Stmt
 			var elseBody []ir.Stmt
@@ -776,18 +821,9 @@ func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident
 						Left:  cursorIdent(),
 						Right: intLiteralLit(1),
 					},
-					Right: lenIdent(),
+					Right: callLoopLen(ls),
 				}
-				innerAdvance = &ir.Assign{
-					Target: cursorIdent(),
-					Op:     ast.AssignSet,
-					Value: &ir.Binary{
-						Type:  ir.TypInt,
-						Op:    ast.BinAdd,
-						Left:  cursorIdent(),
-						Right: intLiteralLit(1),
-					},
-				}
+				innerAdvance = focusAdd(cursorIdent, 1)
 				// else: exit loop forward → go to adjacent slot (enter at start)
 				elseBody = stmtsMoveTo(slots, adjacent, focusIDIdent, false)
 			} else {
@@ -798,112 +834,87 @@ func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident
 					Left:  cursorIdent(),
 					Right: intLiteralLit(0),
 				}
-				innerAdvance = &ir.Assign{
-					Target: cursorIdent(),
-					Op:     ast.AssignSet,
-					Value: &ir.Binary{
-						Type:  ir.TypInt,
-						Op:    ast.BinSub,
-						Left:  cursorIdent(),
-						Right: intLiteralLit(1),
-					},
-				}
+				innerAdvance = focusAdd(cursorIdent, -1)
 				// else: exit loop backward → go to adjacent slot (enter at end if loop)
 				elseBody = stmtsMoveTo(slots, adjacent, focusIDIdent, true)
 			}
 
-			stmts := []ir.Stmt{}
-			if forward {
-				stmts = append(stmts, lenVar)
-			}
-			body = append(stmts, &ir.If{
+			body = []ir.Stmt{&ir.If{
 				Cond: innerCond,
 				Body: []ir.Stmt{innerAdvance},
 				Else: elseBody,
-			})
+			}}
 		}
 
 		bodies = append(bodies, body)
 	}
 
-	// Build a single if/else-if chain so that matching and mutating __focusID
-	// in one branch does not trigger a subsequent branch in the same call.
-	// Construct from the tail so each node becomes the Else of the previous.
-	var chain ir.Stmt
-	for i := range slices.Backward(slots) {
-		chain = &ir.If{
-			Cond: focusEqExpr(focusIDIdent(), i),
-			Body: bodies[i],
-			Else: func() []ir.Stmt {
-				if chain == nil {
-					return nil
-				}
-				return []ir.Stmt{chain}
-			}(),
-		}
-	}
-
-	var block []ir.Stmt
-	if chain != nil {
-		block = []ir.Stmt{chain}
-	}
 	return &ir.Func{
 		Name:        name,
 		Return:      ir.TypVoid,
 		Synthesized: true,
-		Block:       block,
+		Block:       focusNavBlock(slots, bodies, focusIDIdent, forward),
 	}
 }
 
-// stmtsMoveTo returns statements that set __focusID to slotIdx.
-// When enterEnd is true and the target is a loop slot, the cursor is set
-// to ListLength(iter)-1 (entering the loop from the end going backward).
-// When enterEnd is false, cursor is reset to 0.
-func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, enterEnd bool) []ir.Stmt {
-	setSlot := &ir.Assign{
-		Target: focusIDIdent(),
-		Op:     ast.AssignSet,
-		Value:  intLiteralLit(slotIdx),
+// focusNavBlock picks the move out of each stop. A stop beside another that
+// is no loop moves by one, so only the rest have an arm of their own: a loop,
+// the stop entering one, and the end the order wraps at.
+func focusNavBlock(slots []focusSlot, bodies [][]ir.Stmt, focusIDIdent func() *ir.Ident, forward bool) []ir.Stmt {
+	n, by := len(slots), 1
+	if !forward {
+		by = -1
 	}
-	if !slots[slotIdx].isLoop {
-		return []ir.Stmt{setSlot}
+	if n == 1 {
+		if !slots[0].isLoop {
+			return nil
+		}
+		return bodies[0]
 	}
-	ls := slots[slotIdx].loop
-	cursorIdent := &ir.Ident{
-		Name:        ls.cursorVar.Name,
-		Type:        ir.TypInt,
-		Sym:         ir.SymRef(ls.cursorVar),
-		Synthesized: true,
-	}
-	if !enterEnd {
-		// Enter at cursor=0.
-		return []ir.Stmt{
-			setSlot,
-			&ir.Assign{Target: cursorIdent, Op: ast.AssignSet, Value: intLiteralLit(0)},
+	var plain []int
+	for i, slot := range slots {
+		if to := i + by; !slot.isLoop && to >= 0 && to < n && !slots[to].isLoop {
+			plain = append(plain, i)
 		}
 	}
-	// Enter at cursor = ListLength(iter) - 1.
-	lenSym := &ir.Var{Name: "__focusLen", Type: ir.TypInt, Synthesized: true}
-	lenVar := &ir.LocalVar{
-		Name: "__focusLen",
-		Type: ir.TypInt,
-		Init: callLoopLen(ls),
-		Sym:  lenSym,
+	rest := []ir.Stmt{focusAdd(focusIDIdent, by)}
+	if len(plain) < 2 {
+		last := n - 1
+		plain, rest = []int{last}, bodies[last]
 	}
-	return []ir.Stmt{
-		lenVar,
-		setSlot,
-		&ir.Assign{
-			Target: cursorIdent,
-			Op:     ast.AssignSet,
-			Value: &ir.Binary{
-				Type:  ir.TypInt,
-				Op:    ast.BinSub,
-				Left:  &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: ir.SymRef(lenSym), Synthesized: true},
-				Right: intLiteralLit(1),
-			},
-		},
+	var arms []*ir.MatchArm
+	for i := range slots {
+		if !slices.Contains(plain, i) {
+			arms = append(arms, &ir.MatchArm{Patterns: []ir.Expr{intLiteralLit(i)}, Body: bodies[i]})
+		}
 	}
+	if len(arms) == 1 {
+		return []ir.Stmt{&ir.If{Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: focusIDIdent(), Right: arms[0].Patterns[0]}, Body: arms[0].Body, Else: rest}}
+	}
+	arms = append(arms, &ir.MatchArm{Else: true, Body: rest})
+	return []ir.Stmt{&ir.Match{Subject: focusIDIdent(), Arms: arms}}
+}
+
+// stmtsMoveTo returns statements that set __focusID to slotIdx.
+// A loop is entered at its first stop, or at its last where enterEnd says so.
+func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, enterEnd bool) []ir.Stmt {
+	var move []ir.Stmt
+	if len(slots) > 1 {
+		move = append(move, &ir.Assign{Target: focusIDIdent(), Op: ast.AssignSet, Value: intLiteralLit(slotIdx)})
+	}
+	if !slots[slotIdx].isLoop {
+		return move
+	}
+	ls := slots[slotIdx].loop
+	var at ir.Expr = intLiteralLit(0)
+	if enterEnd {
+		at = &ir.Binary{Type: ir.TypInt, Op: ast.BinSub, Left: callLoopLen(ls), Right: intLiteralLit(1)}
+	}
+	return append(move, &ir.Assign{
+		Target: &ir.Ident{Name: ls.cursorVar.Name, Type: ir.TypInt, Sym: ir.SymRef(ls.cursorVar), Synthesized: true},
+		Op:     ast.AssignSet,
+		Value:  at,
+	})
 }
 
 // callListLength builds a Call for list.length, instantiated at the element
@@ -1071,7 +1082,7 @@ func tabsPast(pkg *ir.Package, stmts []ir.Stmt) bool {
 // foldedBool is what e says where the build can read it here: a literal, the
 // negation of one, an `&&` or `||` a literal side decides, a comparison of
 // two ints or bools its literals settle, or an equality between two members
-// of one enum -- what an override's `style.display != ui.Display.none` is once
+// of one enum, or a null -- what an override's `style.display != ui.Display.none` is once
 // a Style literal's field is read into it, and on C once passEnum has made the
 // members ints; and what a recursion's `depth < 2` is, spliced at its last
 // level. The optimizer folds the rest, after the lowering.
@@ -1131,12 +1142,22 @@ func foldedComparison(pkg *ir.Package, x *ir.Binary) (value, known bool) {
 		r, ok := foldedBool(pkg, x.Right)
 		return (l == r) == (x.Op == ast.BinEq), ok
 	}
-	l, lok := enumMember(pkg, x.Left)
-	r, rok := enumMember(pkg, x.Right)
-	if !lok || !rok || !x.Left.ExprType().Equal(x.Right.ExprType()) {
+	left, right := unwrapOption(x.Left), unwrapOption(x.Right)
+	l, lok := enumMember(pkg, left)
+	r, rok := enumMember(pkg, right)
+	lnull, rnull := holdsNull(left), holdsNull(right)
+	if !lok && !lnull || !rok && !rnull || lok && rok && !left.ExprType().Equal(right.ExprType()) {
 		return false, false
 	}
-	return (l == r) == (x.Op == ast.BinEq), true
+	return (lnull == rnull && l == r) == (x.Op == ast.BinEq), true
+}
+
+// unwrapOption is the value e puts in an option, or e where it puts none.
+func unwrapOption(e ir.Expr) ir.Expr {
+	if conv, ok := e.(*ir.Conversion); ok && ir.IsOptionWrap(conv) {
+		return conv.Operand
+	}
+	return e
 }
 
 // foldedInt is the int e's literals settle: one, or a sum or difference of

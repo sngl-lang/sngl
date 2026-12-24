@@ -20,7 +20,7 @@ func ZeroExpr(t *Type) Expr {
 	case TypeNull:
 		return &Literal{Type: TypNull, Value: "null"}
 	case TypeOption:
-		return &Literal{Type: TypNull, Value: "null"}
+		return NullOf(t)
 	case TypeList:
 		return &ListLit{Type: t, Elems: nil}
 	case TypeMap:
@@ -72,6 +72,21 @@ func ZeroExpr(t *Type) Expr {
 		return zeroFuncExpr(t)
 	}
 	return nil
+}
+
+// NullOf is null where a t is wanted. An option's null names the option, as
+// the checker writes it, since a target may hold one option's null otherwise
+// than another's. The tree it goes in owns it, and may write to it.
+func NullOf(t *Type) Expr {
+	if t == nil || t.Kind != TypeOption {
+		return &Literal{Type: TypNull, Value: "null"}
+	}
+	n := &struct {
+		conv Conversion
+		null Literal
+	}{null: Literal{Type: TypNull, Value: "null"}}
+	n.conv = Conversion{Type: t, Operand: &n.null}
+	return &n.conv
 }
 
 // ZeroIsItself reports whether the zero of decl, a struct or an enum, would
@@ -157,12 +172,7 @@ func FieldZero(t *Type, f *StructField) Expr {
 	if f.Default != nil && (f.DefaultWritten || f.Type == nil || !f.Type.HasTypeParam()) {
 		return f.Default
 	}
-	ft := f.Type
-	if bound, ok := FieldsOf(t); ok {
-		if b := FieldNamed(bound, f.Name); b != nil {
-			ft = b.Type
-		}
-	}
+	ft := fieldType(t, f)
 	// One null for every option a literal leaves out, and one empty string:
 	// a library struct is not normalized, so its fields carry no zero of
 	// their own, and a fresh one per read of a Style's fields was a tenth of
@@ -175,6 +185,26 @@ func FieldZero(t *Type, f *StructField) Expr {
 		return sharedEmpty
 	}
 	return ZeroExpr(ft)
+}
+
+// fieldRead is FieldZero as the value of a read of the field, whose null names
+// the option it is one of (NullOf).
+func fieldRead(t *Type, f *StructField) Expr {
+	zero := FieldZero(t, f)
+	if zero == Expr(sharedNull) {
+		return NullOf(fieldType(t, f))
+	}
+	return zero
+}
+
+// fieldType is f's type at t's type arguments.
+func fieldType(t *Type, f *StructField) *Type {
+	if bound, ok := FieldsOf(t); ok {
+		if b := FieldNamed(bound, f.Name); b != nil {
+			return b.Type
+		}
+	}
+	return f.Type
 }
 
 var (

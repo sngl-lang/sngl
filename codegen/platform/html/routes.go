@@ -40,7 +40,7 @@ func (g *Generator) generateRoutes(req *codegen.Request, sink codegen.Sink, fron
 		// page and served at its href; one holding none is served at the
 		// root, or at its id beside a first.
 		page := c.routePages[i]
-		routeName, label := windowRouteName(win), routeWindowLabel(win.Name, i)
+		routeName, label := windowRouteName(req.Pkg, win), routeWindowLabel(win.Name, i)
 		var hrefExpr, titleExpr ir.Expr
 		if win.Surface != nil {
 			titleExpr = win.Surface.Prop(windowTitle)
@@ -240,8 +240,8 @@ func backendHandlerWindow(pkg *ir.Package) (string, bool) {
 // windowRouteName is the `#id` a route is named for: its document's Window's.
 // A harness root has none: the component it isolated is not a window's name,
 // and using it made a handler's name depend on whether a harness ran.
-func windowRouteName(win *codegen.ViewCtx) string {
-	return surfaceName(win.Surface)
+func windowRouteName(pkg *ir.Package, win *codegen.ViewCtx) string {
+	return surfaceName(pkg, win.Surface)
 }
 
 type servedRoute struct{ path, label string }

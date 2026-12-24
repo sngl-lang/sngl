@@ -293,7 +293,22 @@ func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
 		left, right = comparableList(n.Left, left), comparableList(n.Right, right)
 	}
 	left, right = literalAs(kc.Ctx.Pkg, n.Left, n.Right, left), literalAs(kc.Ctx.Pkg, n.Right, n.Left, right)
+	if n.Op == ast.BinLt && strings.HasPrefix(right, "(") && strings.Contains(right, ">") {
+		return lessThan(n, left, right)
+	}
 	return arith(n, "("+left+" "+n.Op.String()+" "+right+")")
+}
+
+// lessThan is left < right where Kotlin would read `<(…>` as the type
+// arguments of a call to left.
+func lessThan(n *ir.Binary, left, right string) string {
+	if !ir.HasEffects(n.Left) && !ir.HasEffects(n.Right) {
+		return "(" + right + " > " + left + ")"
+	}
+	if t := n.Left.ExprType(); t != nil && t.Kind == ir.TypeFloat {
+		return "((" + left + " - " + right + ") < 0)"
+	}
+	return "((" + left + ").compareTo(" + right + ") < 0)"
 }
 
 // narrowInt is a width Kotlin's arithmetic widens: Byte + Byte is an Int and
@@ -472,7 +487,14 @@ func (kc *KtIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 		if atDeclaredDefault(n.Def.In(kc.Ctx.Pkg), f) {
 			continue
 		}
-		parts = append(parts, SafeIdent(f.Name)+" = "+fieldStrs[i])
+		v := fieldStrs[i]
+		if n.Def.In(kc.Ctx.Pkg).Foreign.Name == "" && narrowInt(f.Value.ExprType()) && f.Value.ExprType().Unsigned {
+			// The constructor's parameter is what types the literal.
+			if digits, _, ok := strings.Cut(v, ".toU"); ok && ktDigits(digits) {
+				v = digits + "u"
+			}
+		}
+		parts = append(parts, SafeIdent(f.Name)+" = "+v)
 	}
 	return name + "(" + strings.Join(parts, ", ") + ")"
 }
@@ -1134,13 +1156,19 @@ func (kc *KtIRContext) ForHead(n *ir.For, iter string) string {
 		return fmt.Sprintf("for (%s in %s) {", key, progression)
 	case ir.IterMapEntries:
 		// Map iteration: for ((k, v) in m) { ... }
-		if valueVar == "" {
-			valueVar = "_"
+		switch {
+		case valueVar == "" || valueVar == "_":
+			return fmt.Sprintf("for (%s in %s.keys) {", key, iter)
+		case key == "_":
+			return fmt.Sprintf("for (%s in %s.values) {", valueVar, iter)
 		}
 		return fmt.Sprintf("for ((%s, %s) in %s) {", key, valueVar, iter)
 	case ir.IterIndexed:
 		// Two-var list/iter: Key is the index, Value the element.
 		// withIndex() yields (index, element), matching that order.
+		if valueVar == "_" && n.Iter.ExprType().Kind == ir.TypeList {
+			return fmt.Sprintf("for (%s in %s.indices) {", key, iter)
+		}
 		return fmt.Sprintf("for ((%s, %s) in %s.withIndex()) {", key, valueVar, iter)
 	default:
 		// Single-var list / iter[T]: for (x in list) { ... }
@@ -1425,31 +1453,51 @@ func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
 			if len(params) == len(args) {
 				params = params[1:]
 			}
-			rest = ktNameArgs(params, rest)
+			rest = kc.namedArgs(n.Func.In(kc.Ctx.Pkg), params, n.Args[1:], rest)
 		}
 		return args[0] + "." + ktMethodTail(name) + "(" + strings.Join(rest, ", ") + ")", true
 	}
 	if n.Func.In(kc.Ctx.Pkg).NativeNamedArgs {
-		args = ktNameArgs(n.Func.In(kc.Ctx.Pkg).Params, args)
+		args = kc.namedArgs(n.Func.In(kc.Ctx.Pkg), n.Func.In(kc.Ctx.Pkg).Params, n.Args, args)
 	}
 	return name + "(" + strings.Join(args, ", ") + ")", true
 }
 
-// ktNameArgs prefixes each argument with the parameter it fills, which is what
-// lets a call reach a host parameter that sits after one with a default.
+// namedArgs prefixes each argument with the parameter it fills, which is what
+// lets a call reach a host parameter that sits after one with a default, and
+// leaves out one that is the declaration's default (HostDefault).
 //
 // An argument with no parameter to name -- there should be none -- is left
 // positional rather than dropped.
-func ktNameArgs(params []*ir.Param, args []string) []string {
-	out := make([]string, len(args))
-	copy(out, args)
-	for i, p := range params {
-		if i >= len(out) || p.Name == "" {
-			continue
+func (kc *KtIRContext) namedArgs(fn *ir.Func, params []*ir.Param, args []ir.CallArg, spelled []string) []string {
+	var out []string
+	for i, text := range spelled {
+		switch {
+		case i >= len(params) || params[i].Name == "":
+			out = append(out, text)
+		case len(args) == len(spelled) && HostDefault(kc.Ctx.Pkg, fn, args[i].Value, params[i].Default):
+		default:
+			out = append(out, SafeIdent(params[i].Name)+" = "+text)
 		}
-		out[i] = SafeIdent(p.Name) + " = " + out[i]
 	}
 	return out
+}
+
+// HostDefault reports whether v is what a native declaration's default def
+// says: the host value def names, or null.
+//
+// Only the library's: a program may write a default the host does not have,
+// Checkbox's onCheckedChange = null, and then passes it.
+func HostDefault(pkg *ir.Package, decl interface{ PkgPath() string }, v, def ir.Expr) bool {
+	if !strings.HasPrefix(decl.PkgPath(), "sngl:") {
+		return false
+	}
+	if ir.IsNullLiteral(v) {
+		return ir.IsNullLiteral(def)
+	}
+	a, ok := v.(*ir.Ident)
+	b, ok2 := def.(*ir.Ident)
+	return ok && ok2 && a.Sym.In(pkg) != nil && a.Sym.In(pkg) == b.Sym.In(pkg)
 }
 
 // ktMethodTail is the last segment of a dotted native name: the method to
@@ -1955,15 +2003,11 @@ func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 		if narrowInt(t) {
 			return "0." + ktIntConvMethod(t)
 		}
-		if t.Unsigned {
-			return "0u"
-		}
-		return "0"
+		zero, _ := ktNumberLiteral("0", ktIntConvMethod(t))
+		return zero
 	case ir.TypeFloat:
-		if t.Bits == 32 {
-			return "0.0f"
-		}
-		return "0.0"
+		zero, _ := ktNumberLiteral("0", ktNumberConvMethod(t))
+		return zero
 	case ir.TypeBool:
 		return "false"
 	case ir.TypeString:
@@ -2498,13 +2542,13 @@ func kotlinBuiltinMethodFromArgs(qualName string, argExprs []string) string {
 	case "i18n.tr":
 		// Wrapper params: (key, args, __ctx_locale).
 		if len(argExprs) >= 3 {
-			return "I18n.translate(" + a(2) + ", " + a(0) + ", \"\", " + a(1) + ")"
+			return translateCall(a(2), a(0), a(0), a(1))
 		}
 		return "I18n.getTranslator().tr(" + a(0) + ", " + a(0) + ", " + a(1) + ")"
 	case "i18n.trInline":
 		// Wrapper params: (key, inlinedTemplate, args, __ctx_locale).
 		if len(argExprs) >= 4 {
-			return "I18n.translate(" + a(3) + ", " + a(0) + ", " + a(1) + ", " + a(2) + ")"
+			return translateCall(a(3), a(0), a(1), a(2))
 		}
 		return "I18n.getTranslator().tr(" + a(0) + ", " + a(1) + ", " + a(2) + ")"
 	case "i18n.format":
@@ -2581,30 +2625,6 @@ func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 	}
 	return KtFieldZero(pkg, t.Elems[1])
 }
-
-// FloatStringFn names the helper `string(<float>)` lowers to, and
-// FloatStringDecl is its declaration. Kotlin's own Double.toString always
-// writes a fraction; Go's fmt.Sprint and JavaScript's String both drop it for
-// a whole number, and SNGL follows them.
-const FloatStringFn = "_snglFloatStr"
-
-// SplitFn names the helper `string.split` lowers to, and SplitDecl is its
-// declaration. Kotlin's own split returns a leading and a trailing empty
-// string for an empty separator; Go and JavaScript return the characters.
-const SplitFn = "_snglSplit"
-
-// The character walk matches JavaScript, which splits by UTF-16 unit. Go
-// splits an empty separator by rune, so a non-BMP character already differs
-// between those two; this follows the nearer of the pair.
-const SplitDecl = `fun ` + SplitFn + `(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-`
-
-const FloatStringDecl = `fun ` + FloatStringFn + `(n: Number): String {
-    val v = n.toDouble()
-    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
-}
-`
 
 const colorKtType = "Color"
 

@@ -1105,7 +1105,7 @@ const circleShape Shape
 struct ButtonColors {}
 
 #[kt.native("ButtonDefaults.buttonColors", "androidx.compose.material3.ButtonDefaults", named)]
-const func buttonColorsOf(containerColor ComposeColor, contentColor ComposeColor) ButtonColors
+const func buttonColorsOf(containerColor ComposeColor = unspecifiedColor, contentColor ComposeColor = unspecifiedColor) ButtonColors
 
 #[kt.native("androidx.compose.ui.graphics.Color.Unspecified")]
 const unspecifiedColor ComposeColor
@@ -1127,12 +1127,12 @@ struct TextAlign {}
 
 #[kt.native("TextStyle", "androidx.compose.ui.text.TextStyle", named)]
 const func textStyleOf(
-    color      ComposeColor,
-    fontSize   TextUnit,
-    fontWeight option[FontWeight],
-    fontStyle  option[FontStyle],
-    fontFamily option[FontFamily],
-    textAlign  TextAlign,
+    color      ComposeColor = unspecifiedColor,
+    fontSize   TextUnit = unspecifiedTextUnit,
+    fontWeight option[FontWeight] = null,
+    fontStyle  option[FontStyle] = null,
+    fontFamily option[FontFamily] = null,
+    textAlign  TextAlign = alignUnspecified,
 ) TextStyle
 
 // What a Badge paints its pill with where its Style names no background, and
@@ -1146,9 +1146,6 @@ const func contentColorFor(background ComposeColor) ComposeColor
 // The theme's text style, which a Text takes when it is handed none.
 #[kt.native("LocalTextStyle.current", "androidx.compose.material3.LocalTextStyle")]
 const localTextStyle TextStyle
-
-#[kt.native("TextStyle.Default", "androidx.compose.ui.text.TextStyle")]
-const plainTextStyle TextStyle
 
 #[kt.native("merge", "", method)]
 const func mergeTextStyle(base TextStyle, over TextStyle) TextStyle
@@ -1287,7 +1284,7 @@ component SnglMenuAction(
     label      string,
     enabled    bool,
     hasEntries bool,
-    modifier   Modifier,
+    modifier   Modifier = modifier,
     onClick    func(),
     entries    ...component ui.node,
 ) ui.node
@@ -1299,7 +1296,7 @@ component SnglMenuEntry(
     label    string,
     enabled  bool,
     checked  bool,
-    modifier Modifier,
+    modifier Modifier = modifier,
     onClick  func(),
 ) ui.node
 
@@ -1311,7 +1308,7 @@ component SnglMenuDivider() ui.node
 #[gen.renders(identity)]
 #[kt.native("Column", "androidx.compose.foundation.layout.Column")]
 component Column(
-    modifier            Modifier,
+    modifier            Modifier = modifier,
     then                list[Modifier],
     verticalArrangement VerticalArrangement = arrangeTop,
     horizontalAlignment HorizontalAlignment = alignStart,
@@ -1324,14 +1321,14 @@ component Column(
 #[gen.renders(identity)]
 #[kt.native("SelectionContainer", "androidx.compose.foundation.text.selection.SelectionContainer")]
 component SelectionContainer(
-    modifier Modifier,
+    modifier Modifier = modifier,
     children ...component,
 ) ui.node
 
 #[gen.renders(identity)]
 #[kt.native("Box", "androidx.compose.foundation.layout.Box")]
 component Box(
-    modifier Modifier,
+    modifier Modifier = modifier,
     then     list[Modifier],
     children ...component,
 ) ui.node
@@ -1339,7 +1336,7 @@ component Box(
 #[gen.renders(identity)]
 #[kt.native("Row", "androidx.compose.foundation.layout.Row")]
 component Row(
-    modifier              Modifier,
+    modifier              Modifier = modifier,
     then                  list[Modifier],
     horizontalArrangement HorizontalArrangement = arrangeStart,
     verticalAlignment     VerticalAlignment = alignTop,
@@ -1349,7 +1346,7 @@ component Row(
 #[gen.renders(identity)]
 #[kt.native("Spacer", "androidx.compose.foundation.layout.Spacer")]
 component Spacer(
-    modifier Modifier,
+    modifier Modifier = modifier,
     then     list[Modifier],
 ) ui.node
 
@@ -1357,9 +1354,9 @@ component Spacer(
 #[kt.native("Text", "androidx.compose.material3.Text")]
 component Text(
     text     string,
-    modifier Modifier,
-    style    TextStyle,
-    color    ComposeColor,
+    modifier Modifier = modifier,
+    style    TextStyle = localTextStyle,
+    color    ComposeColor = unspecifiedColor,
     overflow TextOverflow = overflowClip,
     softWrap bool = wrapsLines,
     maxLines int = unboundedLines,
@@ -1368,13 +1365,13 @@ component Text(
 #[gen.renders(identity)]
 #[kt.native("HorizontalDivider", "androidx.compose.material3.HorizontalDivider")]
 component HorizontalDivider(
-    modifier Modifier,
+    modifier Modifier = modifier,
 ) ui.node
 
 #[gen.renders(identity)]
 #[kt.native("CircularProgressIndicator", "androidx.compose.material3.CircularProgressIndicator")]
 component CircularProgressIndicator(
-    modifier Modifier,
+    modifier Modifier = modifier,
 ) ui.node
 
 // Compose splits determinate from indeterminate by whether the `progress`
@@ -1386,7 +1383,7 @@ component CircularProgressIndicator(
 #[kt.native("LinearProgressIndicator", "androidx.compose.material3.LinearProgressIndicator")]
 component LinearProgressIndicator(
     progress func() float32,
-    modifier Modifier,
+    modifier Modifier = modifier,
     color    option[ComposeColor] = null,
 ) ui.node
 
@@ -1396,7 +1393,7 @@ component LinearProgressIndicator(
 #[kt.native("Button", "androidx.compose.material3.Button")]
 component Button(
     onClick  func(),
-    modifier Modifier,
+    modifier Modifier = modifier,
     enabled  bool = true,
     colors   ButtonColors,
     shape    Shape,
@@ -1408,7 +1405,7 @@ component Button(
 // which Compose takes as the pill's and the text's.
 #[kt.native("Badge", "androidx.compose.material3.Badge")]
 component Badge(
-    modifier       Modifier,
+    modifier       Modifier = modifier,
     containerColor ComposeColor,
     contentColor   ComposeColor,
     children       ...component,
@@ -1418,7 +1415,7 @@ component Badge(
 #[kt.native("Card", "androidx.compose.material3.Card")]
 component Card(
     onClick  func(),
-    modifier Modifier,
+    modifier Modifier = modifier,
     children ...component,
 ) ui.node
 
@@ -1434,7 +1431,7 @@ component TabRow(
 #[gen.renders(identity)]
 #[kt.native("Tab", "androidx.compose.material3.Tab")]
 component Tab(
-    modifier               Modifier,
+    modifier               Modifier = modifier,
     selected               bool,
     enabled                bool,
     onClick                func(),
@@ -1481,7 +1478,7 @@ component OutlinedTextField(
     readOnly             bool,
     enabled              bool,
     singleLine           bool,
-    modifier             Modifier,
+    modifier             Modifier = modifier,
     // Compose passes the new text.
     onValueChange        func(value string),
     keyboardOptions      option[KeyboardOptions],
@@ -1556,10 +1553,10 @@ const func passwordMask() VisualTransformation
 #[kt.native("snglFocusReport", "", method)]
 const func Modifier.snglFocusReport(onFocus func(), onBlur func()) Modifier
 
-// Takes the focus when the control first shows with `on` set
+// Takes the focus as the control is first given it
 // (codegen/platform/android/autofocus.kt).
 #[kt.native("snglAutofocus", "", method)]
-const func Modifier.snglAutofocus(on bool) Modifier
+const func Modifier.snglAutofocus() Modifier
 
 // sngl:ui's input and textarea: an OutlinedTextField reporting each edit to
 // `onValueChange` and committing to `onCommit` as the focus leaves it or, if
@@ -1581,7 +1578,7 @@ component SnglTextField(
     commitsOnDone        bool,
     keyboardOptions      KeyboardOptions,
     visualTransformation VisualTransformation,
-    modifier             Modifier,
+    modifier             Modifier = modifier,
     onValueChange        func(value string),
     onCommit             func(),
     onSubmit             func(),
@@ -1598,7 +1595,7 @@ component SnglDateField(
     value         option[time.date],
     label         string,
     enabled       bool,
-    modifier      Modifier,
+    modifier      Modifier = modifier,
     onValueChange func(value option[time.date]),
 ) ui.node
 
@@ -1616,7 +1613,7 @@ component SnglSlider(
     step     float,
     label    string,
     enabled  bool,
-    modifier Modifier,
+    modifier Modifier = modifier,
     onCommit func(value float),
 ) ui.node
 
@@ -1634,7 +1631,7 @@ component SnglIconButton(
     enabled        bool,
     containerColor ComposeColor,
     contentColor   ComposeColor,
-    modifier       Modifier,
+    modifier       Modifier = modifier,
     onClick        func(),
 ) ui.node
 
@@ -1649,7 +1646,7 @@ component SnglLink(
     enabled  bool,
     style    TextStyle,
     color    ComposeColor,
-    modifier Modifier,
+    modifier Modifier = modifier,
     onClick  func(),
 ) ui.node
 
@@ -1667,7 +1664,7 @@ component SnglChip(
     enabled        bool,
     containerColor ComposeColor,
     contentColor   ComposeColor,
-    modifier       Modifier,
+    modifier       Modifier = modifier,
     onClick        func(),
     onRemove       func(),
 ) ui.node
@@ -1682,7 +1679,7 @@ component SnglChip(
 #[gen.renders(identity)]
 #[intrinsic("android:SnglScroll")]
 component SnglScroll(
-    modifier   Modifier,
+    modifier   Modifier = modifier,
     direction  string,
     onReachEnd func(),
     children   ...component,
@@ -1699,7 +1696,7 @@ component SnglScroll(
 #[gen.renders(identity)]
 #[intrinsic("android:SnglList")]
 component SnglList(
-    modifier      Modifier,
+    modifier      Modifier = modifier,
     gap           Dp,
     paddingLeft   Dp,
     paddingTop    Dp,
@@ -1721,7 +1718,7 @@ component SnglDrawer(
     open     bool,
     side     string,
     size     string,
-    modifier Modifier,
+    modifier Modifier = modifier,
     onClose  func(),
     children ...component,
 ) ui.node
@@ -1733,7 +1730,7 @@ component SnglDrawer(
 #[gen.renders(identity)]
 #[intrinsic("android:SnglGrid")]
 component SnglGrid(
-    modifier          Modifier,
+    modifier          Modifier = modifier,
     columns           int,
     gap               Dp,
     verticalAlignment VerticalAlignment = alignTop,
@@ -1753,7 +1750,7 @@ component SnglGrid(
 #[gen.renders(identity)]
 #[intrinsic("android:SnglTabs")]
 component SnglTabs(
-    modifier Modifier,
+    modifier Modifier = modifier,
     selected int,
     disabled list[bool],
     ids      list[int],
@@ -1770,7 +1767,7 @@ component SnglTabs(
 #[gen.renders(identity)]
 #[intrinsic("android:SnglPager")]
 component SnglPager(
-    modifier Modifier,
+    modifier Modifier = modifier,
     selected int,
     count    int,
     onSelect func(int),

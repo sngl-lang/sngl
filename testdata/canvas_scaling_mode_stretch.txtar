@@ -38,13 +38,11 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<canvas id="$0" style="width:100%;height:100%" height="100" width="200">
-</canvas>
+<canvas id="$0" style="width:100%;height:100%" height="100" width="200"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function _canvasDraw0(ctx) {
     ctx.save();
     ctx.fillStyle = "rgba(51,102,204,1)";
@@ -98,4 +96,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:03759cdc1f35cc8934a660ebf2fa5c91
+pass sha256:df9629f7737fcb7c910375696f8e1c2e

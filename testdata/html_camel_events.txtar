@@ -40,10 +40,8 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div id="$0" class="sngl-scroll sngl-scroll-vertical">
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
-  <sngl-reach-end>
-  </sngl-reach-end>
+  <span data-sngl-id="text1">0</span>
+  <sngl-reach-end></sngl-reach-end>
 </div>
 <button id="$2">
   <span>hit</span>
@@ -51,17 +49,16 @@ body { font-family: system-ui, sans-serif; }
 <style>
 .sngl-scroll-vertical { overflow-x: hidden; overflow-y: auto; }
 .sngl-scroll-horizontal { overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; }
-.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > [data-sngl-slot] > *, .sngl-scroll-horizontal > [data-sngl-inst] > * { flex: none; }
+.sngl-scroll-horizontal > *, .sngl-scroll-horizontal > :where([data-sngl-slot], [data-sngl-inst]) > * { flex: none; }
 .sngl-scroll-both { overflow: auto; }
 </style>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n__inst0: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
+  var state = {
+    n: 0
+  };
   if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
     connectedCallback() {
       const box = this.parentElement;
@@ -109,25 +106,21 @@ body { font-family: system-ui, sans-serif; }
   });
   var $0 = document.getElementById("$0");
   var $2 = document.getElementById("$2");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $0.addEventListener("scrollend", function() {
-    state.n__inst0 = state.n__inst0 + 1;
-    __n1.textContent = String(state.n__inst0);
+    state.n = state.n + 1;
+    text1.textContent = String(state.n);
   });
   $2.addEventListener("click", function() {
-    state.n__inst0 = state.n__inst0 + 1;
-    __n1.textContent = String(state.n__inst0);
+    state.n = state.n + 1;
+    text1.textContent = String(state.n);
   });
   $2.addEventListener("contextmenu", function() {
-    state.n__inst0 = 0;
-    __n1.textContent = String(state.n__inst0);
+    state.n = 0;
+    text1.textContent = String(state.n);
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.n__inst0);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:a5929384ec4cd1b5b48a40a8c5ae102f
+pass sha256:368067bb0cd3f142aef692a018126a64

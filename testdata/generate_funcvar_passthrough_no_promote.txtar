@@ -57,7 +57,6 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function syncHello() {
     return "sync";
   }
@@ -76,4 +75,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:921095ee88d85ae876172e6586c5f81b
+pass sha256:6ee911324b8bfec82037dd7accb80502

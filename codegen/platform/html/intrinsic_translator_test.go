@@ -40,7 +40,7 @@ func newTranslatorForTest(t *testing.T, jc *javascript.JsIRContext) *htmlTransla
 	for _, id := range []string{"__n0", "__n1", "__root", "__entry"} {
 		nodes[id] = &ir.NodeInst{Name: "div", Component: ir.RefTo(decl)}
 	}
-	return &htmlTranslator{jc: jc, idTags: map[string]string{}, idToNode: nodes}
+	return &htmlTranslator{jc: jc, idTags: map[string]string{}, idToNode: nodes, restyled: func(ir.Expr) {}}
 }
 
 // elementDeclForTest is the real `element` declaration, taken from a checked

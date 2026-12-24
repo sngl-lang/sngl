@@ -26,7 +26,7 @@ fun SnglSlider(
     step: Double,
     label: String,
     enabled: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onCommit: (Double) -> Unit,
 ) {
     var held by remember { mutableStateOf<Float?>(null) }

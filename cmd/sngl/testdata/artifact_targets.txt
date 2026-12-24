@@ -58,7 +58,7 @@ ui.app {
     ui.text(value="hi")
 }
 -- testrun/build/bubbletea/go/tui/app.sngl/1 --
-sha256:70a1ace6208168533e232d043c11d479
+sha256:297fcb9fc188d02593136e71fa1951ce
 {
   "stdout": "counter"
 }

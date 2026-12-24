@@ -64,7 +64,7 @@ func testChipCallsAPureFunc(t test.Test, c page) {
     t.assert(c.picked == "c")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:a8ebecd9f9bd9102d8c336e78c8b6c82
+sha256:6b031a8b5a0dad6dd4d9b81ee8585fcb
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:a8ebecd9f9bd9102d8c336e78c8b6c82
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:f80a49fb8e53ac39d4cbe20e0f7172ff
+sha256:9b335091b2f08492b2bf77173b26480f
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:f80a49fb8e53ac39d4cbe20e0f7172ff
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:9137e0b0a7238973de81ef8e6f035b3d
+sha256:fa89e6b1b08716cc08824c8b780d31a6
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:9137e0b0a7238973de81ef8e6f035b3d
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:11e046717acefb71aa9ed59820b8174b
+sha256:965d8be3191a03a89bfb3314f65a79dc
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:11e046717acefb71aa9ed59820b8174b
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:7b0f042b617abf6a321dec7642d84b1b
+sha256:c1de09bd8e2b22f30bcc515efd10e1f4
 {
   "results": [
     {

@@ -49,22 +49,6 @@ type splicedInstance struct {
 	// the splice substituted it for every read of the prop in the body, and
 	// left nothing a test's read of the prop could name.
 	props map[string]ir.Expr
-	// cells is the initializer of each var the splice keeps a cell per copy
-	// of (perCopyCells), under the loops around the splice: a copy nothing
-	// has written reads it.
-	cells map[*ir.Var]ir.Expr
-	loops []*ir.For
-}
-
-// recordCells notes on the splice of n that its vars are a cell per copy of
-// the loops around it, each starting from its initializer.
-func (st *inlineCompState) recordCells(n *ir.NodeInst, inits map[*ir.Var]ir.Expr, loops []*ir.For) {
-	for _, sp := range slices.Backward(st.insts) {
-		if sp.handle != nil && sp.handle == n.Handle {
-			sp.inst.cells, sp.inst.loops = inits, slices.Clone(loops)
-			return
-		}
-	}
 }
 
 func (st *inlineCompState) recordInstance(n *ir.NodeInst, symRenames map[ir.Symbol]ir.Symbol, body []ir.Stmt) {
@@ -256,11 +240,31 @@ func (r *resolver) instOf(e ir.Expr) *splicedInstance {
 		return nil
 	}
 	if sel, ok := e.(*ir.Select); ok {
-		if copies := r.byHandle[r.nodeIn(sel.Operand, sel.Field)]; len(copies) == 1 {
+		copies := r.byHandle[r.nodeIn(sel.Operand, sel.Field)]
+		if len(copies) == 1 {
 			return copies[0]
 		}
+		return layerOf(copies, func(si *splicedInstance) bool { return si.comp == componentOf(r.pkg, sel) })
 	}
 	return nil
+}
+
+// layerOf is the one of copies that holds what is asked for, where they are
+// the components one node was spliced from -- a wrapper and the component that
+// is its root node, which the wrapper's handle was moved onto -- rather than
+// one component rendered more than once.
+func layerOf(copies []*splicedInstance, holds func(*splicedInstance) bool) *splicedInstance {
+	var found *splicedInstance
+	for _, si := range copies {
+		if !holds(si) {
+			continue
+		}
+		if found != nil {
+			return nil
+		}
+		found = si
+	}
+	return found
 }
 
 // nodeIn is the handle of the node the instance x renders under the id, or
@@ -314,7 +318,7 @@ func (r *resolver) instance(e ir.Expr) *ir.Ident {
 
 // varAt is the inliner's: the copy of each var a splice made, by the handle
 // that copy's node carries, which a read through a node of an instance names.
-func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, triggers map[*ir.Call]ir.Call, valueTriggers bool, varAt map[*ir.Var]map[string]*ir.Var) error {
+func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, triggers map[*ir.Call]ir.Call, valueTriggers bool, varAt map[*ir.Var]map[string]*ir.Var, copyCells map[*ir.Var]copyCell) error {
 	if len(reach.params) == 0 {
 		return nil
 	}
@@ -355,6 +359,19 @@ func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, tri
 		}
 		byName[h.Name] = h
 	}
+	// varThrough is the copy of a var the splice of the node op names made.
+	varThrough := func(op *ir.Select, field string) *ir.Var {
+		var h *ir.Var
+		if osi := r.instOf(op.Operand); osi != nil {
+			h = osi.handles[op.Field]
+		} else if id, ok := op.Operand.(*ir.Ident); ok && r.testParam(id) != nil {
+			h = r.handles[op.Field]
+			if h == nil {
+				h = byName[op.Field]
+			}
+		}
+		return varAt[h][field]
+	}
 	for _, fn := range pkg.Funcs {
 		if fn == nil || !fn.IsTest {
 			continue
@@ -378,16 +395,7 @@ func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, tri
 				// made a runtime record holds it in the record
 				// (test_reach_library_sites.txtar's `c.b.hits`).
 				if op, ok := x.Operand.(*ir.Select); ok && !r.instOf(op).holds(x.Field) {
-					var h *ir.Var
-					if osi := r.instOf(op.Operand); osi != nil {
-						h = osi.handles[op.Field]
-					} else if id, ok := op.Operand.(*ir.Ident); ok && r.testParam(id) != nil {
-						h = r.handles[op.Field]
-						if h == nil {
-							h = byName[op.Field]
-						}
-					}
-					if c := varAt[h][x.Field]; c != nil {
+					if c := varThrough(op, x.Field); c != nil {
 						if inst := r.instance(op); inst != nil {
 							return &ir.Select{AST: x.AST, Type: x.Type, Operand: inst, Field: c.Name}, ir.SkipDir
 						}
@@ -395,7 +403,7 @@ func repointTestReaches(pkg *ir.Package, reach *testReach, splices []splice, tri
 				}
 				si := r.instOf(x.Operand)
 				if si == nil {
-					if e, err := r.cellRead(x); err != nil {
+					if e, err := r.cellRead(x, varThrough, copyCells); err != nil {
 						fail(x, "%s", err)
 						return n, nil
 					} else if e != nil {
@@ -584,22 +592,25 @@ func (r *resolver) repointCallOnce(c *ir.Call, fail func(ir.Expr, string, ...any
 // whose vars are a cell per copy -- `c.r[1].taps` -- as the copy reads it:
 // its cell under the copy's key, or the var's initializer where nothing wrote
 // one. Nil where x is no such read.
-func (r *resolver) cellRead(x *ir.Select) (ir.Expr, error) {
+func (r *resolver) cellRead(x *ir.Select, varThrough func(*ir.Select, string) *ir.Var, copyCells map[*ir.Var]copyCell) (ir.Expr, error) {
 	operand := unnarrowed(x.Operand)
 	var idxs []ir.Expr
 	for ix, ok := operand.(*ir.Index); ok; ix, ok = operand.(*ir.Index) {
 		idxs = append([]ir.Expr{ix.Idx}, idxs...)
 		operand = unnarrowed(ix.Operand)
 	}
-	si := r.instOf(operand)
-	if si == nil || si.cells == nil || len(idxs) != len(si.loops) {
+	var v *ir.Var
+	if si := r.instOf(operand); si != nil {
+		v = si.vars[x.Field]
+	}
+	if op, ok := operand.(*ir.Select); ok && v == nil {
+		v = varThrough(op, x.Field)
+	}
+	cell, ok := copyCells[v]
+	if !ok || len(idxs) != len(cell.loops) {
 		return nil, nil
 	}
-	v := si.vars[x.Field]
-	init, ok := si.cells[v]
-	if v == nil || !ok {
-		return nil, nil
-	}
+	init := cell.start
 	if init == nil {
 		init = ir.ZeroExpr(x.Type)
 	}
@@ -608,15 +619,15 @@ func (r *resolver) cellRead(x *ir.Select) (ir.Expr, error) {
 	if owner == nil {
 		return nil, nil
 	}
-	env := loopBindings(r.pkg, si.loops, idxs)
+	env := loopBindings(r.pkg, cell.loops, idxs)
 	start := rebaseOnInstanceUnder(r.pkg, ir.CloneExprSharingDecls(init), owner, inst, env)
 	if start == nil {
 		return nil, fmt.Errorf("`%s` starts from what the copy was handed, which a test cannot name; read it once the copy has written it", x.Field)
 	}
 	key := ir.CopyKey(idxs)
-	if Keyed(si.loops) {
+	if Keyed(cell.loops) {
 		key = nil
-		for i, fs := range si.loops {
+		for i, fs := range cell.loops {
 			var part ir.Expr = &ir.Conversion{Type: ir.TypString, Operand: idxs[i]}
 			if fs.Identity != nil {
 				// The copy at the test's index, known by its identity: what

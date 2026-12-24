@@ -51,6 +51,8 @@ type HelperSet struct {
 	// legal on an addressable operand, so the box is a helper rather than an
 	// operator -- see the IsOptionWrap arm of evalConversion.
 	NeedSome bool
+	// NeedMapGet: a map read whose default is not what Go's own read answers.
+	NeedMapGet bool
 	// NeedOptEq: an option compared with a value of its element (OptionCompare).
 	NeedOptEq bool
 	// The helpers == between values Go's own == would get wrong calls
@@ -66,6 +68,8 @@ type HelperSet struct {
 	// Proto are the messages and enums a grpc.call reaches, each written as
 	// code of its own (proto.go).
 	Proto protoMessages
+	// Codecs are what the json and http calls hand their runtimes (codec.go).
+	Codecs codegen.Codecs
 }
 
 // needUnitString records that ud is rendered as a string somewhere, ignoring
@@ -164,23 +168,38 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 	// synthesized as an inlined widget's zero-value default, like the bubbletea
 	// datepicker's `mustParseDate("0001-01-01")`. Sweep every expression in the
 	// package so such literals still flag their parse helper.
-	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		switch n := e.(type) {
+	loopHeads := map[ir.Expr]bool{}
+	codecs := false
+	_ = ir.Walk(pkg, func(x ir.Node) error {
+		switch n := x.(type) {
+		case *ir.For:
+			if ir.CountedSeq(n) != nil {
+				loopHeads[n.Iter] = true
+			}
 		case *ir.Literal:
 			recordValueHelpers(pkg, &h, n.Type)
 		case *ir.Conversion:
 			recordValueHelpers(pkg, &h, n.Type)
-			if ir.IsOptionWrap(n) {
+			if ir.IsOptionWrap(n) && !BareOption(pkg, n.Type) {
 				h.NeedSome = true
 			}
 			h.needUnitString(UnitStringConversion(pkg, n))
 		case *ir.Call:
+			// A counted loop's own iterable is its bounds (ForHead), and no call.
+			if fn := n.Func.In(pkg); fn != nil && !loopHeads[n] {
+				switch fn.Intrinsic {
+				case "seq.count", "seq.range", "seq.step":
+					h.NeedSeq = true
+				}
+			}
+			codecs = codecs || codegen.IsCodecCall(pkg, n)
 			recordProtoHelpers(&h, n)
+			h.RecordMapGet(n)
 			if t := ir.IndexOfElem(pkg, n); t != nil {
 				(&goEqualer{pkg: pkg, h: &h}).indexOf(t, "a", "b")
 			}
 		case *ir.Binary:
-			if _, _, ok := OptionCompare(n); ok {
+			if _, _, ok := OptionCompare(n); ok && !bareCompare(pkg, n) {
 				h.NeedOptEq = true
 			}
 			(&goEqualer{pkg: pkg, h: &h}).binary(n, "a", "b")
@@ -195,35 +214,31 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			}
 		}
 	}
-	h.NeedSeq = packageBuildsASequence(pkg)
+	if codecs {
+		h.Codecs = codegen.CodecsOf(pkg)
+	}
 	return h
 }
 
-// packageBuildsASequence reports whether any sngl:seq call has to produce a
-// value. A call that is a counted loop's own iterable does not -- ForHead
-// emits the bounds as a counting loop and never renders the call -- so a
-// program that only writes sequences in loop heads needs no helper.
-func packageBuildsASequence(pkg *ir.Package) bool {
-	inLoopHead := map[ir.Expr]bool{}
-	ir.WalkStmts(pkg, func(s ir.Stmt) error {
-		if f, ok := s.(*ir.For); ok && ir.CountedSeq(f) != nil {
-			inLoopHead[f.Iter] = true
+// RecordMapGet records the helper e calls where it is a map read with a
+// default the read itself does not answer.
+func (h *HelperSet) RecordMapGet(e ir.Expr) {
+	call, ok := e.(*ir.Call)
+	if !ok || call.Func.In(h.pkg) == nil || call.Func.In(h.pkg).Intrinsic != "map.get" {
+		return
+	}
+	or := call.Args[len(call.Args)-1].Value
+	switch d := or.(type) {
+	case *ir.Literal:
+		if d.Type.Kind == ir.TypeNull || isZeroLiteral(d) || d.Type.Kind != ir.TypeStruct && ir.SameConstant(d, ir.ZeroExpr(d.Type)) {
+			return
 		}
-		return nil
-	})
-	found := false
-	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		call, ok := e.(*ir.Call)
-		if !ok || call.Func.In(pkg) == nil || inLoopHead[e] {
-			return nil
+	case *ir.StructLit:
+		if len(d.Fields) == 0 && !ir.IsBuilder(d.Type) && !ir.IsColorStruct(d.Type) {
+			return
 		}
-		switch call.Func.In(pkg).Intrinsic {
-		case "seq.count", "seq.range", "seq.step":
-			found = true
-		}
-		return nil
-	})
-	return found
+	}
+	h.NeedMapGet = true
 }
 
 // Imports returns the stdlib import paths needed by the recorded
@@ -238,6 +253,12 @@ func (h HelperSet) Imports() []string {
 	}
 	if len(h.Proto.nodes) > 0 {
 		imps = append(imps, protowire, grpcRuntime, "strconv")
+	}
+	if len(h.Codecs.Groups) > 0 {
+		imps = append(imps, jsonRuntime)
+	}
+	if h.Codecs.Response != nil {
+		imps = append(imps, httpRuntime)
 	}
 	if len(h.UnitStrings) > 0 {
 		imps = append(imps, "fmt")
@@ -321,6 +342,16 @@ func (h HelperSet) Emit() string {
 		// option. It is also what makes a non-addressable operand work.
 		b.WriteString(`func snglSome[T any](v T) *T {
 	return &v
+}
+
+`)
+	}
+	if h.NeedMapGet {
+		b.WriteString(`func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
+	if v, ok := m[key]; ok {
+		return v
+	}
+	return or
 }
 
 `)
@@ -450,6 +481,7 @@ func (h HelperSet) Emit() string {
 	}
 	b.WriteString(h.EmitUnitStringFuncs())
 	b.WriteString(h.Proto.emit(h.pkg))
+	b.WriteString(emitCodecs(h.pkg, h.Codecs))
 	return b.String()
 }
 

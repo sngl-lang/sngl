@@ -78,7 +78,7 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	visible__inst0 bool
+	visible bool
 
 	width, height int
 }
@@ -86,7 +86,7 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -100,11 +100,11 @@ var _canvasSurface0 snglcanvas.Surface
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	applyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(5.0, 5.0, 2.0)
 	ctx.Restore()
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: color.NRGBA{B: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	applyStyle(ctx, Style{Fill: color.NRGBA{B: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Rect(0.0, 0.0, 4.0, 4.0)
 	ctx.Restore()
 }
@@ -122,27 +122,12 @@ func (m Model) __canvasTransmit() tea.Cmd {
 	return tea.Raw(__ctb.String())
 }
 
-func ApplyStyle(ctx *snglcanvas.Context, style Style) {
+func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetFill(style.Fill.R, style.Fill.G, style.Fill.B, style.Fill.A)
 	ctx.SetStroke(style.Stroke.R, style.Stroke.G, style.Stroke.B, style.Stroke.A)
 	ctx.SetStrokeWidth(style.StrokeWidth)
 	ctx.SetFont(style.FontSize, style.FontFamily)
 	ctx.SetLineStyle(style.LineCap, style.LineJoin)
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -151,24 +136,15 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !(m.visible__inst0) {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		}
 	}
 	cmds = append(cmds, m.__canvasTransmit())
@@ -177,7 +153,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible__inst0 {
+	if m.visible {
 		content = tui.RenderTerminal(40, 10, 1, func() image.Image {
 			__c := _canvasSurface0.Begin(40, 20, 0, 0, "")
 			m._canvasDraw0(__c)
@@ -210,16 +186,14 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<canvas id="$0" height="20" width="40">
-</canvas>
+<canvas id="$0" height="20" width="40"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { visible__inst0: true };
   function paintStyle(ctx, style) {
-    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(parseFloat(style.fill.a) / 255) + ")";
-    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(parseFloat(style.stroke.a) / 255) + ")";
+    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(style.fill.a / 255) + ")";
+    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(style.stroke.a / 255) + ")";
     ctx.lineWidth = style.strokeWidth;
   }
   function _canvasDraw0(ctx) {
@@ -258,20 +232,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 40, 20, "", _canvasDraw0);
@@ -281,6 +241,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ea3884bf9991a792e981f924712dd976
+pass sha256:bf13ae196b20e1c83dbdfab3981cd9b7
 -- run/none/html --
-pass sha256:75aa8b5e324ed2ec52b6891b738b56c0
+pass sha256:9e322f7716086a2d65aed963e4e0445d

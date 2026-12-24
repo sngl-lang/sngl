@@ -43,6 +43,9 @@ func TestSynthesizeSlotVar(t *testing.T) {
 import . "sngl:ui"
 component main node {
     var visible bool = true
+    func flip() {
+        visible = !visible
+    }
     if visible {
         text(value="hi")
     }
@@ -83,6 +86,9 @@ func TestSynthesizeRenderSlotFunc(t *testing.T) {
 import . "sngl:ui"
 component main node {
     var visible bool = true
+    func flip() {
+        visible = !visible
+    }
     if visible {
         text(value="hi")
     }
@@ -113,13 +119,13 @@ component main node {
 	}
 }
 
-// slotRenderBody is what a render slot func renders, inside the guard renderOnce
+// slotRenderBody is what a render slot func renders, inside the guard guardRender
 // wraps it in: the loop's body after its reset of the flag.
 func slotRenderBody(t *testing.T, fn *ir.Func) []ir.Stmt {
 	t.Helper()
 	guard, ok := fn.Block[0].(*ir.If)
 	if !ok || len(fn.Block) != 1 || len(guard.Else) != 3 {
-		t.Fatalf("expected %s to be one renderOnce guard; got %d stmts", fn.Name, len(fn.Block))
+		t.Fatalf("expected %s to be one guardRender guard; got %d stmts", fn.Name, len(fn.Block))
 	}
 	// The loop runs in a finally block clearing the guard however it ends.
 	try, ok := guard.Else[2].(*ir.If)
@@ -174,6 +180,9 @@ func TestSynthesizeRenderSlotFunc_ElseBranch(t *testing.T) {
 import . "sngl:ui"
 component main node {
     var visible bool = true
+    func flip() {
+        visible = !visible
+    }
     if visible {
         text(value="on")
     } else {

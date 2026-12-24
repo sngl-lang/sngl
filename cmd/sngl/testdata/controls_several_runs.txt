@@ -71,7 +71,7 @@ func testASelectInASlotChooses(t test.Test, c form) {
     t.assert(c.extra == "Yes")
 }
 -- testrun/android/kotlin/app.sngl/form/1 --
-sha256:507d45098a728d2e1c4830e79f7df71c
+sha256:d684f40220d844af699a3a00a86fbce3
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:507d45098a728d2e1c4830e79f7df71c
   ]
 }
 -- testrun/bubbletea/go/app.sngl/form/1 --
-sha256:fb7104265cbc15a297ffae6b11f43529
+sha256:a1106719f765b7443a1a3b4e2b54f745
 {
   "results": [
     {
@@ -99,7 +99,7 @@ sha256:fb7104265cbc15a297ffae6b11f43529
   ]
 }
 -- testrun/fyne/go/app.sngl/form/1 --
-sha256:0f252b77ada71cb3966a516adac3922a
+sha256:63a2f31b8b26b95adf79997df7d39823
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:0f252b77ada71cb3966a516adac3922a
   ]
 }
 -- testrun/gtk4/go/app.sngl/form/1 --
-sha256:486d3ab0a33d60235a7dd9dd36da5491
+sha256:7393a2d9df93c2e11b8c4a162def7fe3
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:486d3ab0a33d60235a7dd9dd36da5491
   ]
 }
 -- testrun/html/none/app.sngl/form/1 --
-sha256:a835d2c6e9d3d31220fe4b9a43ddd633
+sha256:d6a6dddeb797f58a5614c90a5eea442b
 {
   "results": [
     {

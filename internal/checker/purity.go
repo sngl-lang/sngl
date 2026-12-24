@@ -1,6 +1,10 @@
 package checker
 
-import "duckfam.us/sngl/ir"
+import (
+	"slices"
+
+	"duckfam.us/sngl/ir"
+)
 
 // analyzeEffects computes a function's direct purity and its Reads/Writes sets
 // by walking the checked IR body (fn.Block), using resolved identifier symbols
@@ -60,8 +64,8 @@ type effectWalker struct {
 	// readOrder and writeOrder are the same vars in the order the body first
 	// names them, so Reads and Writes do not follow map iteration.
 	readOrder, writeOrder []*ir.Var
-	// locals are the vars the function declares itself and starts from a value
-	// nothing else holds (freshValue), so writing into one is no effect.
+	// locals are the vars the function declares itself whose value nothing else
+	// holds (freshLocals), so writing into one is no effect.
 	locals          map[*ir.Var]struct{}
 	params          map[*ir.Param]bool
 	mutates         bool
@@ -176,21 +180,22 @@ func (w *effectWalker) recordWrite(target ir.Expr) {
 	ir.Walk(target, w.visit)
 }
 
-// freshLocals is the vars a block declares from a fresh value and never
-// assigns anything else to whole -- `ret = c` would make the local c's on a
-// host that shares it.
+// freshLocals is the vars a block declares that hold a value of their own: one
+// of a type every store copies (ir.HoldsValue), and one started from a fresh
+// value and never assigned anything else whole -- `ret = c` would make a color
+// c's on a host that shares it.
 func freshLocals(block []ir.Stmt) map[*ir.Var]struct{} {
 	out := map[*ir.Var]struct{}{}
 	shared := map[*ir.Var]bool{}
 	ir.Walk(block, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.LocalVar:
-			if x.Sym != nil && freshValue(x.Init) {
+			if x.Sym != nil && (ir.HoldsValue(x.Sym.Type) || freshValue(x.Init)) {
 				out[x.Sym] = struct{}{}
 			}
 		case *ir.Assign:
 			if id, ok := x.Target.(*ir.Ident); ok && !freshValue(x.Value) {
-				if v, ok := id.Sym.Raw.(*ir.Var); ok {
+				if v, ok := id.Sym.Raw.(*ir.Var); ok && !ir.HoldsValue(v.Type) {
 					shared[v] = true
 				}
 			}
@@ -203,10 +208,8 @@ func freshLocals(block []ir.Stmt) map[*ir.Var]struct{} {
 	return out
 }
 
-// freshValue reports whether a local's initializer is a value nothing else
-// holds: none, or a literal built where it is written. A local initialized
-// from another name may share it -- a Go slice, a JavaScript object -- so a
-// write into it is not provably its own.
+// freshValue reports whether an initializer is a value nothing else holds:
+// none, or a literal built where it is written.
 func freshValue(init ir.Expr) bool {
 	switch init.(type) {
 	case nil, *ir.Literal, *ir.StructLit, *ir.ListLit, *ir.MapLitIR:
@@ -215,31 +218,31 @@ func freshValue(init ir.Expr) bool {
 	return false
 }
 
-// rootLocal reports whether target is one field or element of a var the
-// function declared fresh. One level only: the value replaced is the local's
-// own, while a deeper one may be a value its literal took from elsewhere
-// (`r.inner.x` where inner came from a parameter is that parameter's on
-// JavaScript).
+// rootLocal reports whether target is a field or element of a var the function
+// declared fresh, at any depth that stays inside values a store copies. A step
+// through anything else -- a box, a host's type -- may reach what another holds.
 func (w *effectWalker) rootLocal(target ir.Expr) bool {
-	var operand ir.Expr
-	switch n := target.(type) {
-	case *ir.Select:
-		operand = n.Operand
-	case *ir.Index:
-		operand = n.Operand
-	default:
-		return false
+	for {
+		switch n := target.(type) {
+		case *ir.Select:
+			target = n.Operand
+		case *ir.Index:
+			target = n.Operand
+		default:
+			return false
+		}
+		if id, ok := target.(*ir.Ident); ok {
+			v, ok := id.Sym.Raw.(*ir.Var)
+			if !ok {
+				return false
+			}
+			_, local := w.locals[v]
+			return local
+		}
+		if !ir.HoldsValue(target.ExprType()) {
+			return false
+		}
 	}
-	id, ok := operand.(*ir.Ident)
-	if !ok {
-		return false
-	}
-	v, ok := id.Sym.Raw.(*ir.Var)
-	if !ok {
-		return false
-	}
-	_, local := w.locals[v]
-	return local
 }
 
 // freshLocal reports whether e names a var the function declared fresh, or
@@ -281,6 +284,12 @@ func (w *effectWalker) rootVar(e ir.Expr) *ir.Var {
 func AnalyzeSynthesizedFunc(pkg *ir.Package, owner *ir.Component, fn *ir.Func) {
 	analyzeEffects(ir.Published(), fn, stateVars(pkg, owner))
 	raiseToCalled(fn)
+}
+
+// ProgramVars is the state the program itself holds: its package vars, and
+// those its body declares in a block.
+func ProgramVars(pkg *ir.Package) []*ir.Var {
+	return slices.Concat(pkg.Vars, viewStateVars(pkg.Body))
 }
 
 // stateVars is the state a function owner declares can read and write: the

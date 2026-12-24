@@ -71,7 +71,7 @@ func testBranchesRunWhereTaken(t test.Test, c main) {
     t.assert(row(c.at).length() == 2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:d55055d954e6f048db3dd41fab8202b0
+sha256:225558cf5172b6f7bbd6009655cfce7c
 {
   "results": [
     {
@@ -81,7 +81,7 @@ sha256:d55055d954e6f048db3dd41fab8202b0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:cd580fd08a47d4a8f5081caa164c0fab
+sha256:9a4c54360a95ed808bff18ef5d0b92aa
 {
   "results": [
     {
@@ -91,7 +91,7 @@ sha256:cd580fd08a47d4a8f5081caa164c0fab
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:f341733491c83fdd1eb343542d7d5507
+sha256:c2d99b8c2f3c9d3751318f1ac6f35be9
 {
   "results": [
     {
@@ -101,7 +101,7 @@ sha256:f341733491c83fdd1eb343542d7d5507
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d15a3b74da2ff76c992f55b4805996e7
+sha256:4d90a132faebd8f4d2b69ac41874dc57
 {
   "results": [
     {
@@ -111,7 +111,7 @@ sha256:d15a3b74da2ff76c992f55b4805996e7
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:e8893a362eccda533793833344b2499e
+sha256:89d9c7438b6f036beb7d353842e8c4d5
 {
   "results": [
     {

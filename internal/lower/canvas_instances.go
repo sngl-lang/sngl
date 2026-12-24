@@ -1,8 +1,6 @@
 package lower
 
 import (
-	"strconv"
-
 	"duckfam.us/sngl/ir"
 )
 
@@ -26,9 +24,11 @@ func lowerCanvasInstances(pkg *ir.Package, _ Features, _ Options) error {
 	st := &slotChildSynth{pkg: pkg, reactive: programVars(pkg)}
 	for _, c := range append([]*ir.Component(nil), pkg.Components...) {
 		if c != nil {
+			st.owner = c.Name
 			st.canvasesUnderSlots(c.Stmts, slotNone)
 		}
 	}
+	st.owner = ""
 	st.canvasesUnderSlots(pkg.Body, slotNone)
 	return nil
 }
@@ -37,11 +37,10 @@ func lowerCanvasInstances(pkg *ir.Package, _ Features, _ Options) error {
 // handlers are the drawing: they stay in the component, and only the canvas's
 // handlers -- what the program wrote on it -- cross as events.
 func (st *slotChildSynth) synthesizeCanvas(n *ir.NodeInst) *ir.NodeInst {
-	comp := &ir.Component{Name: "__canvas" + strconv.Itoa(st.n), Family: ir.RefTo(nodeFamily(st.pkg, n))}
+	comp := &ir.Component{Name: st.componentName(nodeName(st.pkg, n)), Family: ir.RefTo(nodeFamily(st.pkg, n))}
 	ir.MarkRuntimeInstance(st.pkg, comp)
-	st.n++
 	inst := &ir.NodeInst{AST: n.AST, Component: ir.RefTo(comp)}
-	l := newLift(comp, inst)
+	l := newLift(st.pkg, comp, inst, n)
 	liftNodeHandlers(st.pkg, n, l, nil, nil)
 	st.liftValues(n, l, handlerParams(n, declaredWithin([]ir.Stmt{n})))
 	comp.Stmts = []ir.Stmt{n}

@@ -444,20 +444,23 @@ func instanceRootExpr(tr *fyneTranslator, igc *golang.GoIRContext) (lines []stri
 		}
 		return lines, igc.EvalExpr(tr.renderedRoot)
 	}
+	for _, stmt := range tr.boxTops() {
+		lines = append(lines, igc.EvalStmt(stmt)...)
+	}
 	tops := tr.topLevel
 	switch len(tops) {
 	case 0:
 		igc.RequireImport(fyneLayoutImportPath)
 		return nil, igc.AliasFor(fyneLayoutImportPath) + ".Nothing()"
 	case 1:
-		return nil, igc.EvalExpr(topRef(tr, tops[0]))
+		return lines, igc.EvalExpr(topRef(tr, tops[0]))
 	}
 	igc.RequireImport("fyne.io/fyne/v2/container")
 	parts := make([]string, len(tops))
 	for i, ref := range tops {
 		parts[i] = igc.EvalExpr(topRef(tr, ref))
 	}
-	return nil, "container.NewVBox(" + strings.Join(parts, ", ") + ")"
+	return lines, "container.NewVBox(" + strings.Join(parts, ", ") + ")"
 }
 
 // instanceRootVar is the container a reactive slot in a component body renders

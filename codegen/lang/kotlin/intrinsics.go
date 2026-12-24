@@ -48,20 +48,15 @@ func init() {
 	reg("secret._load", func(a []string) string { return "SnglSecret.load(" + a[0] + ", " + a[1] + ")" })
 	reg("secret._save", func(a []string) string { return "SnglSecret.save(" + a[0] + ", " + a[1] + ", " + a[2] + ")" })
 	reg("secret._forget", func(a []string) string { return "SnglSecret.forget(" + a[0] + ", " + a[1] + ")" })
-	// int.parse and float.parse read the grammar snglparse (Go) and the
-	// interpreter read: toIntOrNull takes any script's digits, and
-	// toDoubleOrNull spaces, hex and a type suffix.
 	reg("int.parse", func(a []string) string {
 		base := "10"
 		if len(a) > 1 {
 			base = a[1]
 		}
-		return "run { val __ps = " + a[0] + "; val __pb = " + base + "; if (__pb !in 2..36 || !Regex(\"^[+-]?[0-9A-Za-z]+$\").matches(__ps)) null else __ps.toIntOrNull(__pb) }"
+		return ParseIntFn + "(" + a[0] + ", " + base + ")"
 	})
 	reg("option.or", func(a []string) string { return "(" + a[0] + " ?: " + a[1] + ")" })
-	reg("float.parse", func(a []string) string {
-		return "run { val __ps = " + a[0] + "; if (!Regex(\"^[+-]?(([0-9]+\\\\.?[0-9]*|\\\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$\").matches(__ps)) null else when (__ps.lowercase().trimStart('+', '-')) { \"nan\" -> Double.NaN; \"inf\", \"infinity\" -> if (__ps.startsWith(\"-\")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY; else -> __ps.toDouble().takeIf { it.isFinite() } } }"
-	})
+	reg("float.parse", func(a []string) string { return ParseFloatFn + "(" + a[0] + ")" })
 
 	reg("string.length", func(a []string) string { return a[0] + ".length" })
 	reg("string.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
@@ -271,13 +266,33 @@ func init() {
 		"i18n._select":        "selectStr",
 		"i18n._selectOrdinal": "selectordinal",
 		"i18n._time":          "time",
-		"i18n._translate":     "translate",
 	} {
 		call := "I18n." + name
 		regImp(id, []string{SnglI18nKotlinPackage + ".I18n"}, func(a []string) string {
 			return call + "(" + strings.Join(a, ", ") + ")"
 		})
 	}
+	regImp("i18n._translate", []string{SnglI18nKotlinPackage + ".I18n"}, func(a []string) string {
+		return translateCall(a[0], a[1], a[2], a[3])
+	})
+}
+
+// translateCall is the runtime's translation of key. The template is left out
+// where it is the key, the locale where it is the process's, and the
+// arguments where there are none.
+func translateCall(locale, key, template, args string) string {
+	given := []string{locale, key, template}
+	name := "translate"
+	if template == key {
+		name, given = "trIn", given[:2]
+		if locale == "I18n.defaultLocale()" {
+			name, given = "tr", given[1:]
+		}
+	}
+	if args != "mapOf()" {
+		given = append(given, args)
+	}
+	return "I18n." + name + "(" + strings.Join(given, ", ") + ")"
 }
 
 // regVariadicMinMax emits `minOf(a, e1, e2)`, Kotlin's vararg form, when the

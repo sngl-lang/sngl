@@ -195,9 +195,7 @@ func drawAfterUpdate(b *strings.Builder) {
 func keepCmd(b *strings.Builder, posts bool) {
 	if posts {
 		b.WriteString("\t__snglRunCmd(m, cmd)\n")
-		return
 	}
-	b.WriteString("\t_ = cmd\n")
 }
 
 // settleHookSrc is the body of the test build's file pointing a waiting

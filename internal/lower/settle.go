@@ -18,9 +18,18 @@ var passSettle = pass{
 	name:    "Settle",
 	enabled: passReactivity.enabled,
 	apply: func(pkg *ir.Package, _ Features, _ Options) error {
+		if pkg == nil {
+			return nil
+		}
 		if err := ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) { return settled(pkg, e), nil }); err != nil {
 			return err
 		}
+		bodies := map[*ir.Func]bool{}
+		eachFuncList(pkg, func(fns *[]*ir.Func) {
+			for _, f := range *fns {
+				bodies[f] = len(f.Block) > 0
+			}
+		})
 		ir.RewriteBlocks(pkg, func(list []ir.Stmt) []ir.Stmt {
 			var out []ir.Stmt
 			for i, s := range list {
@@ -50,6 +59,13 @@ var passSettle = pass{
 			}
 			return out
 		})
+		// A function with no statements is a signature to a generator, which
+		// writes nothing for its callers to call.
+		for f, had := range bodies {
+			if had && len(f.Block) == 0 {
+				f.Block = []ir.Stmt{&ir.Return{}}
+			}
+		}
 		return nil
 	},
 }
@@ -72,7 +88,7 @@ func settled(pkg *ir.Package, e ir.Expr) ir.Expr {
 	switch x := e.(type) {
 	case *ir.Ternary:
 		x.Cond = settled(pkg, x.Cond)
-		if b, ok := boolLiteral(x.Cond); ok {
+		if b, ok := BoolLiteral(x.Cond); ok {
 			if b {
 				return settled(pkg, x.Then)
 			}
@@ -83,7 +99,7 @@ func settled(pkg *ir.Package, e ir.Expr) ir.Expr {
 			return e
 		}
 		x.Operand = settled(pkg, x.Operand)
-		if b, ok := boolLiteral(x.Operand); ok {
+		if b, ok := BoolLiteral(x.Operand); ok {
 			return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(!b)}
 		}
 	case *ir.Binary:
@@ -123,6 +139,8 @@ func PutsValueInOption(conv *ir.Conversion) bool {
 	return src.Kind != ir.TypeNull && src.Kind != ir.TypeOption
 }
 
+func holdsNull(e ir.Expr) bool { return ir.IsNull(e) || ir.IsNullLiteral(e) }
+
 // settledNullTest folds `x != null` and `x == null` where the type of x says
 // the answer: everything in SNGL is non-nullable but `option[T]` and the
 // `null` literal itself.
@@ -140,12 +158,12 @@ func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 	}
 	var other ir.Expr
 	switch {
-	case ir.IsNull(x.Left) && ir.IsNull(x.Right):
+	case holdsNull(x.Left) && holdsNull(x.Right):
 		// null against null: no operand type to read, the literals decide.
 		return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinEq)}
-	case ir.IsNull(x.Right):
+	case holdsNull(x.Right):
 		other = x.Left
-	case ir.IsNull(x.Left):
+	case holdsNull(x.Left):
 		other = x.Right
 	default:
 		return nil
@@ -183,13 +201,13 @@ func settledLogic(pkg *ir.Package, x *ir.Binary) ir.Expr {
 	default:
 		return nil
 	}
-	if b, ok := boolLiteral(x.Left); ok {
+	if b, ok := BoolLiteral(x.Left); ok {
 		if b == decides {
 			return x.Left
 		}
 		return x.Right
 	}
-	if b, ok := boolLiteral(x.Right); ok {
+	if b, ok := BoolLiteral(x.Right); ok {
 		if b != decides {
 			return x.Left
 		}
@@ -200,7 +218,8 @@ func settledLogic(pkg *ir.Package, x *ir.Binary) ir.Expr {
 	return nil
 }
 
-func boolLiteral(e ir.Expr) (bool, bool) {
+// BoolLiteral is the bool e is written as, and whether it is one.
+func BoolLiteral(e ir.Expr) (bool, bool) {
 	lit, ok := e.(*ir.Literal)
 	if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeBool {
 		return false, false

@@ -1,6 +1,7 @@
 package html
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"html"
@@ -20,6 +21,7 @@ import (
 	snglI18n "duckfam.us/sngl/codegen/i18n"
 	"duckfam.us/sngl/codegen/lang/javascript"
 	"duckfam.us/sngl/internal/asset"
+	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/internal/optimize"
 	"duckfam.us/sngl/ir"
 )
@@ -591,7 +593,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 		if docErr != nil {
 			return nil, docErr
 		}
-		win := documentView(doc, ctx.Harness())
+		win := documentView(ctx.Pkg, doc, ctx.Harness())
 		// What the lowering wrote to a Window's props, spelled the way the page
 		// holds them: in the package's funcs, which every document shares, and
 		// in this document's body, which is a clone of its own.
@@ -679,6 +681,7 @@ func (c *compilation) BuildMutationModel(req *codegen.Request, analysis *codegen
 		} else {
 			gen.faviconNode = icon
 		}
+		gen.first = gen.firstRender(doc.Fold)
 		body, err := gen.generate()
 		if err != nil {
 			return nil, err
@@ -711,21 +714,19 @@ const windowTitle = "title"
 // documentView is what a page is generated from: the Window it is written
 // from. A harness rendering its root component has none, and takes the vars
 // and funcs of the view CodegenCtx.Harness makes of it.
-func documentView(doc *codegen.Document, harness *codegen.ViewCtx) *codegen.ViewCtx {
+func documentView(pkg *ir.Package, doc *codegen.Document, harness *codegen.ViewCtx) *codegen.ViewCtx {
 	if doc.Surface != nil || harness == nil {
-		return &codegen.ViewCtx{Surface: doc.Surface, Body: doc.Body, Name: surfaceName(doc.Surface)}
+		return &codegen.ViewCtx{Surface: doc.Surface, Body: doc.Body, Name: surfaceName(pkg, doc.Surface)}
 	}
 	w := *harness
 	w.Body = doc.Body
 	return &w
 }
 
-// surfaceName is what a document's Window is called: its `#id`, which a route
-// is named after.
 // surfaceName is the document's name: the #id the program wrote on its
 // window, and nothing for the one a lowering pass gave it to patch a prop.
-func surfaceName(n *ir.NodeInst) string {
-	if n == nil || strings.HasPrefix(n.ID, "__n") {
+func surfaceName(pkg *ir.Package, n *ir.NodeInst) string {
+	if n == nil || pkg.LoweredID(n.ID) {
 		return ""
 	}
 	return n.ID
@@ -786,6 +787,12 @@ type htmlGen struct {
 
 	initWrites []updateFunc
 
+	// styled are the elements shareStyles decides the style attribute of, and
+	// restyled the variables the script writes a style or a class to.
+	sharesStyles bool
+	styled       []styledElem
+	restyled     map[string]bool
+
 	handlers []eventHandler
 	// quiet are the events a test fires that an element handles with an
 	// empty handler: no listener, but an invoker.
@@ -814,6 +821,9 @@ type htmlGen struct {
 	shared *windowShared
 
 	preview bool
+	// first answers an expression with what the page shows before anything
+	// has written to it; nil where that is known only once the page runs.
+	first codegen.Fold
 
 	testMode bool
 
@@ -881,8 +891,8 @@ type htmlGen struct {
 	enclosingSnglID string
 
 	// refToVar maps the name a lowered node op uses for its node to the JS
-	// variable the element was emitted as. They coincide for a synthesized
-	// `__nN` and differ for every `#id` a program wrote: the lowering leaves
+	// variable the element was emitted as. They coincide for an id a
+	// lowering made up and differ for every `#id` a program wrote: the lowering leaves
 	// that id on the node and names it in the updaters it builds, while the
 	// element itself is emitted as `$N`. See htmlGen.nodeID.
 	refToVar map[string]string
@@ -907,6 +917,11 @@ type htmlGen struct {
 	// one top-level `const __nN = document.querySelector(...)` in emitScript,
 	// so handlers emit a bare identifier rather than a querySelector per write.
 	loweredRefs map[string]bool
+	// sharedRefs are the ids a synthesized function targets, which a page
+	// looks up only where it keeps the function.
+	sharedRefs map[string]bool
+	// updated is the element id each updater writes, by the updater's name.
+	updated map[string]string
 	// writtenNodes are the elements a lowered write names anywhere in the
 	// package, by id (inlineUpdated).
 	writtenNodes map[string]bool
@@ -954,6 +969,10 @@ type eventHandler struct {
 	// the nearest enclosing one.
 	snglID string
 	body   string // JS statements
+	// template is body with a placeholder for each of args, where it hands a
+	// function any.
+	template string
+	args     []handlerArg
 	// hasParam follows the handler's declared parameter, not the event name,
 	// because that is what translation binds `e` from. A declared parameter
 	// the body never reads still sets it.
@@ -986,6 +1005,8 @@ func newHTMLGen(pkg *ir.Package, lang codegen.LangTranslator, opts htmlConfig, s
 		handleReads:    make(map[string]bool),
 		handleVar:      make(map[*ir.Var]string),
 		loweredRefs:    make(map[string]bool),
+		sharedRefs:     make(map[string]bool),
+		updated:        make(map[string]string),
 		loweredLocals:  make(map[string]bool),
 		pageSlots:      make(map[string]bool),
 		templateSlots:  make(map[string]bool),
@@ -1174,7 +1195,7 @@ func (g *htmlGen) allocID() string {
 // prewalkNode records what a handler needs of a node before any is translated:
 // its element var, its declaration and its class rules. See generate().
 func (g *htmlGen) prewalkNode(n *ir.NodeInst) {
-	if strings.HasPrefix(n.ID, "__n") {
+	if g.pkg.LoweredID(n.ID) {
 		g.idToNode[n.ID] = n
 	} else if n.ID != "" {
 		// Allocated here rather than when the element is emitted:
@@ -1362,7 +1383,7 @@ func walkThroughCatch(root any, visit func(ir.Node) error) error {
 func (g *htmlGen) nodeID(n *ir.NodeInst) string {
 	var id string
 	switch {
-	case n != nil && strings.HasPrefix(n.ID, "__n"):
+	case n != nil && g.pkg.LoweredID(n.ID):
 		id = n.ID
 	case n != nil && n.ID != "" && g.refToVar[n.ID] != "" && !g.written[g.refToVar[n.ID]]:
 		// The prewalk already allocated for this ref so that a handler
@@ -1457,9 +1478,11 @@ func (g *htmlGen) generate() (string, error) {
 	}
 	b.WriteString("</head><body>\n\n")
 
+	g.sharesStyles = true
 	for _, s := range g.irBodyStmts {
 		g.renderIRStmt(&b, s, 0)
 	}
+	g.sharesStyles = false
 
 	// Ahead of the stylesheet: an element the script builds registers its
 	// class's rule as it is translated.
@@ -1478,6 +1501,10 @@ func (g *htmlGen) generate() (string, error) {
 		scriptBuf.WriteString(strings.Replace(script, navPageMarker, decl, 1))
 	}
 
+	page := g.shareStyles(b.String(), scriptBuf.String())
+	b.Reset()
+	b.WriteString(page)
+
 	if len(g.Styles) > 0 {
 		var cssBuf strings.Builder
 		for _, css := range g.Styles {
@@ -1495,20 +1522,10 @@ func (g *htmlGen) generate() (string, error) {
 
 	sharedTags, script := g.linkSharedConsts(pruneDecls(scriptBuf.String()))
 
-	// The i18n runtime is prepended as an IIFE so the generated calls resolve
-	// without forcing the main script through a separate esbuild pass.
 	if g.usesI18n && strings.TrimSpace(script) != "" {
-		snippet, err := i18nRuntimeSnippet()
-		if err != nil {
-			return "", fmt.Errorf("i18n runtime bundle: %w", err)
-		}
 		var preamble strings.Builder
-		// Manifest init runs before getTranslator() is first called.
-		if manifestJS := g.i18nManifest(); manifestJS != "" {
-			preamble.WriteString(manifestJS)
-		}
-		preamble.WriteString(snippet)
-		preamble.WriteString("\n")
+		fmt.Fprintf(&preamble, "import * as i18n from %q;\n", i18nModule)
+		preamble.WriteString(g.i18nManifest())
 		// A test module is bundled beside the page, so a test body calling
 		// i18n itself -- an i18n call the optimizer inlined into it -- finds
 		// the runtime on window, as it finds the page's functions.
@@ -1547,6 +1564,11 @@ func (g *htmlGen) generate() (string, error) {
 		bundled, err := g.bundleScript(preludeBuf.String() + script)
 		if err != nil {
 			return "", err
+		}
+		// esbuild marks each `new Map()` it could drop. A script or a module of
+		// the program's may hold the mark as text.
+		if !g.maps && len(g.ctx.NativeImports) == 0 && !strings.Contains(script, pureMark) {
+			bundled = strings.ReplaceAll(bundled, pureMark, "")
 		}
 		script = bundled
 		b.WriteString("\n")
@@ -2097,7 +2119,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	if id == "" && (g.nodeIsReactive(n) || g.preview || g.testMode) {
 		id = g.nodeID(n)
 	}
-	if n.ID != "" && !strings.HasPrefix(n.ID, "__n") {
+	if n.ID != "" && !g.pkg.LoweredID(n.ID) {
 		saved := g.enclosingSnglID
 		g.enclosingSnglID = n.ID
 		defer func() { g.enclosingSnglID = saved }()
@@ -2117,7 +2139,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			id = g.nodeID(n)
 		}
 		g.initWrites = append(g.initWrites, updateFunc{
-			funcName: fmt.Sprintf("$u_%s_icon", id[1:]),
+			funcName: g.updater(id, "icon"),
 			body:     faviconInit(id),
 			initOnly: true,
 		})
@@ -2132,7 +2154,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		// passCanvasReactivity injects into handler/timer bodies. A scaled
 		// canvas also redraws when its box changes, because the box is what
 		// its backing store is sized from.
-		uname := fmt.Sprintf("$u_%s_canvas", id[1:])
+		uname := g.updater(id, "canvas")
 		body := cs.drawCall() + ";"
 		if cs.scaling != "" {
 			body += fmt.Sprintf("_snglCanvasWatch(%s,function(){%s});", id, cs.drawCall())
@@ -2166,6 +2188,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	var attrs strings.Builder
 	staticInnerText := ""
 	staticInnerHTML := ""
+	inMarkup := map[string]bool{}
 	for _, name := range slices.Sorted(maps.Keys(props)) {
 		expr := props[name]
 		if name == "style" || name == "class" {
@@ -2180,6 +2203,18 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			continue
 		}
 		if codegen.IRIsReactive(expr) {
+			if val, ok := g.firstValue(expr); ok {
+				if name == "textContent" {
+					staticInnerText = val
+					inMarkup[name] = true
+					continue
+				}
+				if _, isField := domPropForProp(decl, name); !isField {
+					fmt.Fprintf(&attrs, " %s=\"%s\"", html.EscapeString(name), html.EscapeString(val))
+					inMarkup[name] = true
+					continue
+				}
+			}
 			if val := g.evalInitialString(expr); val != "" {
 				switch name {
 				case "innerHTML":
@@ -2221,10 +2256,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			g.written = map[string]bool{}
 		}
 		g.written[id] = true
-		fmt.Fprintf(b, " id=%q", id)
-		if strings.HasPrefix(id, "__n") {
-			fmt.Fprintf(b, " data-sngl-id=%q", id)
-		}
+		fmt.Fprintf(b, " %s=%q", g.idAttr(id), id)
 	}
 	for _, rule := range classRules(g.pkg, n) {
 		g.AddStyle(rule)
@@ -2235,7 +2267,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		}
 	}
 	if style != "" {
-		fmt.Fprintf(b, " style=\"%s\"", style)
+		b.WriteString(g.styleAttr(id, n, props, tag, style))
 	}
 	b.WriteString(attrs.String())
 	g.writeUserAttrs(b, id, n)
@@ -2266,6 +2298,8 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			}
 			b.WriteString(stripInterTagWhitespace(sub.String()))
 			fmt.Fprintf(b, "</%s>\n", tag)
+		} else if len(ir.WidgetChildren(n)) == 0 {
+			fmt.Fprintf(b, "</%s>\n", tag)
 		} else {
 			b.WriteString("\n")
 			outer := g.parentTag
@@ -2288,7 +2322,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	lowered := g.inlineUpdated(id)
 	for _, name := range slices.Sorted(maps.Keys(props)) {
 		expr := props[name]
-		if name == classStyleProp || name == classStyleDarkProp {
+		if name == classStyleProp || name == classStyleDarkProp || inMarkup[name] {
 			continue
 		}
 		if name == "style" {
@@ -2302,7 +2336,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		if codegen.IRIsReactive(expr) {
 			jsVal, requires := g.exprToJSReactiveCollect(expr)
 			deps := g.exprDeps(expr)
-			uname := fmt.Sprintf("$u_%s_%s", id[1:], name)
+			uname := g.updater(id, name)
 			var body string
 			if field, ok := domPropForProp(decl, name); ok {
 				body = fmt.Sprintf(`%s.%s = %s;`, id, field, jsVal)
@@ -2333,7 +2367,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		if event == "" {
 			continue
 		}
-		if len(h.Func().Block) == 0 && g.testMode {
+		if g.testMode && len(handled(h.Func())) == 0 {
 			if g.triggered == nil {
 				g.triggered = codegen.TriggeredEvents(g.pkg)
 			}
@@ -2344,6 +2378,48 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 		}
 		g.addEventHandler(id, event, h.Func())
 	}
+}
+
+// firstRender is fold holding what each state var starts as, or nil where
+// what the page starts from is not the program's alone to say: a test sets
+// state up before the page mounts, a preview keeps every write to patch, and
+// an initializer that does something may write another var.
+func (g *htmlGen) firstRender(fold codegen.Fold) codegen.Fold {
+	if fold == nil || g.testMode || g.preview {
+		return nil
+	}
+	first := fold.Child()
+	for _, dv := range g.stateVars() {
+		v := dv.Var()
+		if v == nil || v.Init == nil {
+			continue
+		}
+		if ir.HasEffects(v.Init) {
+			return nil
+		}
+		if val, ok := fold.Eval(v.Init); ok {
+			first.Bind(v, val)
+		}
+	}
+	return first
+}
+
+// firstValue is the string a reactive prop starts as, where the markup can
+// say it. One holding whitespace a parser or the minifier drops, or varying
+// with the reader's locale, is left for the script to write.
+func (g *htmlGen) firstValue(e ir.Expr) (string, bool) {
+	if g.first == nil || exprUsesI18n(g.pkg, e) || callsUnfoldable(g.pkg, e) {
+		return "", false
+	}
+	v, ok := g.first.Eval(e)
+	if !ok {
+		return "", false
+	}
+	s, ok := v.(string)
+	if !ok || strings.ContainsAny(s, "\r\n") {
+		return "", false
+	}
+	return s, !g.minify || s == strings.Join(strings.Fields(s), " ")
 }
 
 func (g *htmlGen) emitScript(b *strings.Builder) {
@@ -2395,29 +2471,39 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	// A var whose initializer reads other state is emitted as a separate
 	// `state.X = ...;` after the object literal, so the sibling read does not
 	// hit a temporal-dead-zone reference.
-	b.WriteString("// State\nlet state = {")
-	var stateFields []string
-	var deferredInits []struct{ name, value string }
+	b.WriteString("// State\nlet state = {\n")
+	type stateField struct{ name, value string }
+	var stateFields, deferredInits []stateField
 	stateVars := g.stateVars()
 	for _, dv := range stateVars {
 		val := g.exprToJS(dv.Init())
 		if g.irWindow != nil && dv.Sym == ir.Symbol(g.irWindow.Params) {
 			if read := routeParamsJS(g.pkg, g.routePath, g.irWindow.Params.Type, val); read != "" {
-				stateFields = append(stateFields, dv.Name()+": null")
-				deferredInits = append(deferredInits, struct{ name, value string }{dv.Name(), read})
+				stateFields = append(stateFields, stateField{dv.Name(), "null"})
+				deferredInits = append(deferredInits, stateField{dv.Name(), read})
 				continue
 			}
 		}
 		if codegen.IRIsLiteral(dv.Init()) {
-			stateFields = append(stateFields, dv.Name()+": "+val)
+			stateFields = append(stateFields, stateField{dv.Name(), val})
 		} else {
 			// Seeded so the object shape is correct for code that walks the
 			// keys before init completes.
-			stateFields = append(stateFields, dv.Name()+": null")
-			deferredInits = append(deferredInits, struct{ name, value string }{dv.Name(), val})
+			stateFields = append(stateFields, stateField{dv.Name(), "null"})
+			deferredInits = append(deferredInits, stateField{dv.Name(), val})
 		}
 	}
-	b.WriteString(strings.Join(stateFields, ", "))
+	for _, f := range stateFields {
+		// A test and a preview read the page's state from outside it.
+		keep := g.testMode || g.preview
+		if !keep {
+			openDecl(b, "."+f.name)
+		}
+		fmt.Fprintf(b, "  %s: %s,\n", f.name, f.value)
+		if !keep {
+			closeDecl(b)
+		}
+	}
 	b.WriteString("};\n")
 	if g.testMode {
 		// What a test set up before it mounted the page is what it starts
@@ -2612,15 +2698,6 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 
 	b.WriteString("\n")
 
-	// g.ctx.Helpers is the unified map, so it also carries flags written by
-	// the JsIRContext path during emitScript.
-	// Flagged by any translated string conversion, a library function's
-	// included, and that function may be one no document calls in the end.
-	if g.ctx.Helpers["String"] {
-		openDecl(b, "String")
-		b.WriteString("function String(v) { return \"\" + v; }\n\n")
-		closeDecl(b)
-	}
 	if g.ctx.Helpers[spanColorHelper] {
 		b.WriteString(spanColorHelperJS + "\n")
 	}
@@ -2656,6 +2733,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	if g.ctx.Helpers[dialogHelper] {
 		b.WriteString(dialogHelperJS + "\n")
 	}
+	g.emitParseHelpers(b)
 	if g.ctx.Helpers[javascript.ComputeHelper] {
 		b.WriteString(javascript.ComputeHelperJS + "\n")
 	}
@@ -2663,24 +2741,20 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	// page, which finds the runtime on window.
 	testCodec := g.testsCallCodec()
 	if g.ctx.Helpers[javascript.CodecHelper] || testCodec {
-		b.WriteString(javascript.CodecHelperJS + "\n")
-	}
-	if testCodec {
-		b.WriteString("if (typeof window !== 'undefined') { Object.assign(window, { _snglJSONDecode, _snglJSONEncode, _snglWithQuery, _snglHTTPSend, _snglBegin, _snglEnd, _snglEnded }); }\n\n")
+		decls, names := javascript.CodecDecls(g.pkg)
+		b.WriteString(javascript.CodecHelperJS + "\n" + decls)
+		if testCodec {
+			names = append([]string{"_snglJSONDecode", "_snglJSONEncode", "_snglWithQuery", "_snglHTTPSend", "_snglBegin", "_snglEnd", "_snglEnded"}, names...)
+			fmt.Fprintf(b, "if (typeof window !== 'undefined') { Object.assign(window, { %s }); }\n\n", strings.Join(names, ", "))
+		}
 	}
 
 	// Before the refs below, which is where a handler's binding for the
 	// instance would otherwise be written as an element lookup.
 	g.emitStaticInstances(b)
 
-	// An id can appear in both refs and loweredRefs; prefer the querySelector
-	// form, since emitting both is a duplicate `const __nN` that throws at
-	// parse time.
 	refs := g.collectReferencedIDs()
 	for _, id := range refs {
-		if _, lowered := g.loweredRefs[id]; lowered {
-			continue
-		}
 		if g.isStaticInstanceID(id) {
 			continue
 		}
@@ -2696,6 +2770,14 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	sort.Strings(loweredRefs)
 	for _, id := range loweredRefs {
 		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-id=%q]');\n", id, id)
+	}
+	for _, id := range slices.Sorted(maps.Keys(g.sharedRefs)) {
+		if g.loweredRefs[id] || g.isStaticInstanceID(id) || g.loweredLocals[id] {
+			continue
+		}
+		openDecl(b, id)
+		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-id=%q]');\n", id, id)
+		closeDecl(b)
 	}
 	if len(refs) > 0 || len(loweredRefs) > 0 {
 		b.WriteString("\n")
@@ -2821,7 +2903,8 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 
 	for _, fn := range synthFuncs {
 		tr := g.newHTMLTranslator(jc)
-		body := codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), g.heldWrites(fn.Block), tr)
+		body := codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), g.heldWrites(codegen.WithoutDeadReturn(fn.Block)), tr)
+		g.collectSharedRefs(body)
 		synthesized := &ir.Func{
 			Name:   fn.Name,
 			Params: fn.Params,
@@ -2845,6 +2928,43 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 	}
 	g.exportTestCalled(b, synthFuncs)
 
+}
+
+// emitParseHelpers writes the number parsers the script calls, and publishes
+// on window the ones a test calls, as the codecs are.
+func (g *htmlGen) emitParseHelpers(b *strings.Builder) {
+	inTests := g.testIntrinsics()
+	for _, id := range slices.Sorted(maps.Keys(javascript.ParseHelpers)) {
+		h := javascript.ParseHelpers[id]
+		if !g.ctx.Helpers[h.Name] && !inTests[id] {
+			continue
+		}
+		openDecl(b, h.Name)
+		fmt.Fprintf(b, "const %s = %s;\n\n", h.Name, h.JS)
+		closeDecl(b)
+		if inTests[id] {
+			fmt.Fprintf(b, "if (typeof window !== 'undefined') { window.%s = %s; }\n\n", h.Name, h.Name)
+		}
+	}
+}
+
+func (g *htmlGen) testIntrinsics() map[string]bool {
+	called := map[string]bool{}
+	if !g.testMode {
+		return called
+	}
+	for _, fn := range g.pkg.Funcs {
+		if !fn.IsTest {
+			continue
+		}
+		_ = ir.Walk(fn.Block, func(n ir.Node) error {
+			if c, ok := n.(*ir.Call); ok && c.Func.In(g.pkg) != nil {
+				called[c.Func.In(g.pkg).Intrinsic] = true
+			}
+			return nil
+		})
+	}
+	return called
 }
 
 // testsCallCodec reports whether, in test mode, a test calls json.decode,
@@ -3016,27 +3136,6 @@ func (g *htmlGen) reactiveUpdaterCalls(mutated map[string]bool) []string {
 	return out
 }
 
-func (g *htmlGen) emitHandlers(b *strings.Builder) {
-	for _, h := range g.handlers {
-		var lines []string
-		lines = append(lines, h.body)
-		lines = append(lines, g.reactiveUpdaterCalls(h.mutated)...)
-		if g.preview {
-			lines = append(lines, "__sngl_sync_state();")
-		}
-		body := strings.Join(lines, "\n  ")
-		keyword := "function"
-		if h.isAsync {
-			keyword = "async function"
-		}
-		param := ""
-		if h.hasParam {
-			param = "e"
-		}
-		fmt.Fprintf(b, "%s.addEventListener(\"%s\", %s(%s) {\n  %s\n});\n", h.elemID, h.event, keyword, param, body)
-	}
-}
-
 func (g *htmlGen) emitSetter(b *strings.Builder, dv *ir.Var) {
 	fmt.Fprintf(b, "function $set_%s(v) {\n", dv.Name)
 	fmt.Fprintf(b, "  state.%s = v;\n", dv.Name)
@@ -3060,26 +3159,17 @@ func (g *htmlGen) collectReferencedIDs() []string {
 		if id == "" || seen[id] {
 			return
 		}
+		if g.pkg.LoweredID(id) {
+			g.loweredRefs[id] = true
+			return
+		}
 		seen[id] = true
 		ids = append(ids, id)
 	}
 
 	for _, u := range g.initWrites {
-		// A lowered id ($u__nN_xxx) references a data-sngl-id'd element; mark
-		// it so the loweredRefs emitter declares the const for it.
-		parts := strings.SplitN(u.funcName, "_", 3)
-		if len(parts) >= 2 && parts[1] != "" && allDigits(parts[1]) {
-			addID("$" + parts[1])
-		} else if len(parts) >= 3 && parts[1] == "" && strings.HasPrefix(parts[2], "n") {
-			rest := parts[2]
-			tail := strings.IndexByte(rest, '_')
-			if tail < 0 {
-				tail = len(rest)
-			}
-			suffix := rest[1:tail]
-			if allDigits(suffix) {
-				g.loweredRefs["__n"+suffix] = true
-			}
+		if id := g.updated[u.funcName]; g.pkg.LoweredID(id) || strings.HasPrefix(id, "$") {
+			addID(id)
 		}
 		// Some updaters (for-else, if-else) manipulate a different element
 		// than the one encoded in their name.
@@ -3097,8 +3187,18 @@ func (g *htmlGen) collectReferencedIDs() []string {
 		addID(id)
 	}
 
-	sort.Strings(ids)
+	slices.SortFunc(ids, compareElemIDs)
 	return ids
+}
+
+// compareElemIDs orders generated ids (`$2`, `$10`) by number, the rest by name.
+func compareElemIDs(a, b string) int {
+	an, aGen := strings.CutPrefix(a, "$")
+	bn, bGen := strings.CutPrefix(b, "$")
+	if aGen && bGen && allDigits(an) && allDigits(bn) {
+		return cmp.Or(cmp.Compare(len(an), len(bn)), strings.Compare(an, bn))
+	}
+	return strings.Compare(a, b)
 }
 
 func allDigits(s string) bool {
@@ -3111,6 +3211,13 @@ func allDigits(s string) bool {
 		}
 	}
 	return true
+}
+
+// updater names the updater that writes key of the element id names.
+func (g *htmlGen) updater(id, key string) string {
+	name := fmt.Sprintf("$u_%s_%s", strings.TrimPrefix(id, "$"), key)
+	g.updated[name] = id
+	return name
 }
 
 // extractElemIDs returns each unique `$N` element-handle identifier in a JS
@@ -3208,17 +3315,13 @@ func (g *htmlGen) optimizeIR() {
 	}
 }
 
-// loweredID reports whether id was assigned by NoReactivity lowering, which
-// already injected the inline mutation updates, so its updaters are init-only.
-func loweredID(id string) bool { return strings.HasPrefix(id, "__n") }
-
 // inlineUpdated reports whether lowering writes the element id names where
 // what it reads changes: one NoReactivity named, or one carrying the
-// program's own `#id` that a lowered write names. Asked by the `__n` prefix
-// alone, such a node's updaters ran again after every handler's inline
+// program's own `#id` that a lowered write names. Asked of the
+// former alone, such a node's updaters ran again after every handler's inline
 // writes.
 func (g *htmlGen) inlineUpdated(id string) bool {
-	if loweredID(id) {
+	if g.pkg.LoweredID(id) {
 		return true
 	}
 	if g.writtenNodes == nil {
@@ -3494,7 +3597,7 @@ func (g *htmlGen) translateBlockWithJC(jc *javascript.JsIRContext, body []ir.Stm
 	for _, s := range fragments {
 		g.collectLoweredRefs(s)
 		for _, ln := range jc.EvalStmt(s) {
-			lines = append(lines, ln+";")
+			lines = append(lines, javascript.Terminated(ln))
 		}
 	}
 	for _, rs := range redraws {
@@ -3540,9 +3643,24 @@ func (g *htmlGen) canvasRedrawLine(rs *ir.CanvasRedrawStmt) string {
 	return ""
 }
 
+// collectSharedRefs registers in g.sharedRefs what collectLoweredRefs would of
+// a synthesized function's body, less the nodes it makes itself.
+func (g *htmlGen) collectSharedRefs(body []ir.Stmt) {
+	refs, locals := g.loweredRefs, g.loweredLocals
+	g.loweredRefs, g.loweredLocals = map[string]bool{}, map[string]bool{}
+	for _, s := range body {
+		g.collectLoweredRefs(s)
+	}
+	for id := range g.loweredRefs {
+		if !g.loweredLocals[id] {
+			g.sharedRefs[id] = true
+		}
+	}
+	g.loweredRefs, g.loweredLocals = refs, locals
+}
+
 // collectLoweredRefs registers every IsElementRef Ident in g.loweredRefs so the
-// prelude emits a querySelector for it. Only `__n*` ids go through the
-// data-sngl-id path; `$N` ids use the getElementById emission.
+// prelude looks it up. A `$N` id is collected from the script's own text.
 func (g *htmlGen) collectLoweredRefs(s ir.Stmt) {
 	var walkExpr func(e ir.Expr)
 	walkExpr = func(e ir.Expr) {
@@ -3551,7 +3669,7 @@ func (g *htmlGen) collectLoweredRefs(s ir.Stmt) {
 		}
 		switch x := e.(type) {
 		case *ir.Ident:
-			if x.IsElementRef && loweredID(x.Name) {
+			if x.IsElementRef && g.pkg.LoweredID(x.Name) {
 				g.loweredRefs[x.Name] = true
 			}
 		case *ir.Binary:
@@ -3667,9 +3785,10 @@ func (g *htmlGen) collectLoweredRefs(s ir.Stmt) {
 // DOM's event, which an element declares as `Event`; whether it has one
 // decides the listener's signature.
 func (g *htmlGen) addEventHandler(elemID, event string, fn *ir.Func) {
-	if fn == nil || len(fn.Block) == 0 {
+	if fn == nil || len(handled(fn)) == 0 {
 		return
 	}
+	block := handled(fn)
 	// The parameter is a local; what it stands for is EventParam's job.
 	// Renaming by name as well would replace a lambda parameter spelled the
 	// same, emitting `e2.target` where the lambda's own value was meant.
@@ -3685,25 +3804,48 @@ func (g *htmlGen) addEventHandler(elemID, event string, fn *ir.Func) {
 	if len(fn.Params) > 0 {
 		g.ctx.EventParam = fn.Params[0]
 	}
-	lines := g.translateBlockJC(fn.Block)
+	lines := g.translateBlockJC(block)
+	template, args := g.templated(block)
+	var templateLines []string
+	if len(args) > 0 {
+		names := make([]string, len(args))
+		for i, a := range args {
+			names[i] = a.placeholder()
+		}
+		g.ctx = g.ctx.WithLocals(names...)
+		templateLines = g.translateBlockJC(template)
+	}
 	g.ctx = outer
 	mutated := make(map[string]bool)
-	for _, s := range fn.Block {
+	for _, s := range block {
 		for v := range codegen.MutatedFields(g.currentComp, g.dt, s) {
 			mutated[v.SymName()] = true
 		}
 	}
 	g.handlers = append(g.handlers, eventHandler{
-		elemID: elemID,
-		event:  event,
-		snglID: g.enclosingSnglID,
-		body:   strings.Join(lines, "\n  "),
+		elemID:   elemID,
+		event:    event,
+		snglID:   g.enclosingSnglID,
+		body:     strings.Join(lines, "\n  "),
+		template: strings.Join(templateLines, "\n  "),
+		args:     args,
 		// With no declared parameter nothing in the body can resolve to the
 		// event, so the listener takes none either.
 		hasParam: len(fn.Params) > 0,
 		mutated:  mutated,
-		isAsync:  ir.BlockHasFuncvarAsyncCall(fn.Block, g.pts()),
+		isAsync:  ir.BlockHasFuncvarAsyncCall(block, g.pts()),
 	})
+}
+
+// handled is what the handler fn runs. A loop unrolled here puts its element's
+// callback where the body called it.
+func handled(fn *ir.Func) []ir.Stmt {
+	if len(fn.Block) == 1 {
+		if called, ok := lower.CalledBody(fn.Block[0]); ok {
+			return called
+		}
+	}
+	return fn.Block
 }
 
 func (g *htmlGen) buildCSSStyle(n *ir.NodeInst) string {
@@ -3793,11 +3935,11 @@ func (g *htmlGen) emitJSFunc(b *strings.Builder, fn *ir.Func) {
 		jc = jc.WithLocal(name)
 	}
 	tr := g.newHTMLTranslator(jc)
-	lowered := codegen.WalkLowered(g.pkg, context.Background(), g.heldWrites(fn.Block), tr)
+	lowered := codegen.WalkLowered(g.pkg, context.Background(), g.heldWrites(codegen.WithoutDeadReturn(fn.Block)), tr)
 	for _, s := range lowered {
 		g.collectLoweredRefs(s)
 		for _, line := range jc.EvalStmt(s) {
-			fmt.Fprintf(b, "  %s;\n", line)
+			fmt.Fprintf(b, "  %s\n", javascript.Terminated(line))
 		}
 	}
 	b.WriteString("}\n")
@@ -3933,13 +4075,22 @@ func splitJSConcat(s string) []string {
 	return parts
 }
 
+// idAttr is the attribute naming the element id is of. A name the compiler
+// gave, `text1`, may be an `id` the program writes, so it is no `id`.
+func (g *htmlGen) idAttr(id string) string {
+	if g.pkg.LoweredID(id) {
+		return "data-sngl-id"
+	}
+	return "id"
+}
+
 // writeUserAttrs emits a node's user-specified id in test mode. Its class is
 // every build's.
 func (g *htmlGen) writeUserAttrs(b *strings.Builder, internalID string, n *ir.NodeInst) {
 	if !g.testMode {
 		return
 	}
-	if n.ID != "" && !strings.HasPrefix(n.ID, "__n") {
+	if n.ID != "" && !g.pkg.LoweredID(n.ID) {
 		fmt.Fprintf(b, " data-sngl-id=%q", n.ID)
 	}
 }
@@ -3949,7 +4100,7 @@ func (g *htmlGen) writeUserAttrs(b *strings.Builder, internalID string, n *ir.No
 // say, `$1` is what the emitted script holds -- and this is the one place both
 // are in hand.
 func (g *htmlGen) noteSnglID(elemVar string, n *ir.NodeInst) {
-	if elemVar == "" || n == nil || n.ID == "" || strings.HasPrefix(n.ID, "__n") {
+	if elemVar == "" || n == nil || n.ID == "" || g.pkg.LoweredID(n.ID) {
 		return
 	}
 	if g.snglIDByElem == nil {
@@ -4136,14 +4287,14 @@ func (g *htmlGen) runtimeHandlers() []runtimeHandler {
 			continue
 		}
 		named, inner := on, ""
-		for depth := 0; !isProgramID(named) && depth < 8; depth++ {
+		for depth := 0; !isProgramID(g.pkg, named) && depth < 8; depth++ {
 			named = parents[named]
 			inner = tags[on]
 			if named == "" {
 				break
 			}
 		}
-		if named == "" || !isProgramID(named) {
+		if named == "" || !isProgramID(g.pkg, named) {
 			continue
 		}
 		var decl *ir.Component
@@ -4240,17 +4391,14 @@ const windowIntrinsic = "html:window"
 func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 	indent := strings.Repeat("  ", depth)
 	id := g.nodeID(n)
-	if isProgramID(n.ID) {
+	if isProgramID(g.pkg, n.ID) {
 		if g.dialogElems == nil {
 			g.dialogElems = map[string]string{}
 		}
 		g.dialogElems[n.ID] = id
 	}
 	title, _ := codegen.IRLiteralString(n.Prop(windowTitle))
-	fmt.Fprintf(b, "%s<dialog id=%q", indent, id)
-	if strings.HasPrefix(id, "__n") {
-		fmt.Fprintf(b, " data-sngl-id=%q", id)
-	}
+	fmt.Fprintf(b, "%s<dialog %s=%q", indent, g.idAttr(id), id)
 	fmt.Fprintf(b, " aria-label=\"%s\">\n", html.EscapeString(title))
 	close := g.nodeID(&ir.NodeInst{Name: "html.button"})
 	fmt.Fprintf(b, "%s  <header>\n%s    <span>%s</span>\n", indent, indent, escapeTextContent(title))
@@ -4266,7 +4414,7 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 	if v := n.Prop("visible"); v != nil {
 		jsVal, requires := g.exprToJSReactiveCollect(v)
 		g.initWrites = append(g.initWrites, updateFunc{
-			funcName: fmt.Sprintf("$u_%s_open", strings.TrimPrefix(id, "$")),
+			funcName: g.updater(id, "open"),
 			body:     fmt.Sprintf("%s.open = %s;", id, jsVal),
 			deps:     g.exprDeps(v),
 			initOnly: true,

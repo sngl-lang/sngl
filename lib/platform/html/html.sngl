@@ -10,6 +10,7 @@ import math "sngl:math"
 import gen "sngl:x/gen"
 import nav "sngl:ui/nav"
 import family "sngl:family"
+import events "sngl:internal/events"
 
 // Serves dir over HTTP at listen, ":0" when empty, printing the address, until
 // the process is stopped. What `sngl run` does with a site.
@@ -95,7 +96,7 @@ component server(
 // rather than rebuilding from the first change. A builder is the string it
 // builds in the page's script, whatever the language holds one as, since a
 // JavaScript engine joins `+=` as a rope.
-#[gen.can(ternary, listLambdas, asyncCalls, insertBefore, inlineSlots, instanceState, navigation, genericComponents, matches, unreadLocals)]
+#[gen.can(ternary, listLambdas, asyncCalls, insertBefore, inlineSlots, instanceState, navigation, genericComponents, matches)]
 #[gen.cannot(
     viewStatements,
     viewMatches,
@@ -630,23 +631,44 @@ const component ui.input[platform](placeholder, readonly, value, disabled, type,
         },
         @input(e) {
             *value = e.currentTarget.value
-            markEdited(e.currentTarget)
+            if events.heard(change) {
+                markEdited(e.currentTarget)
+            }
             input(*value)
         },
         @change(e) {
-            if takeEdit(e.currentTarget) || e.currentTarget.value != *value {
+            if events.heard(change) {
+                if takeEdit(e.currentTarget) || e.currentTarget.value != *value {
+                    *value = e.currentTarget.value
+                    change(*value)
+                }
+            } else if events.heard(input) {
                 *value = e.currentTarget.value
-                change(*value)
             }
         },
         @keydown(e) {
-            if e.key == "Enter" {
-                commitEdit(e.currentTarget)
-                submit()
+            if events.heard(change) || events.heard(submit) {
+                if e.key == "Enter" {
+                    if events.heard(change) {
+                        commitEdit(e.currentTarget)
+                    }
+                    submit()
+                }
             }
         },
-        @blur(e) { commitEdit(e.currentTarget) },
+        @blur(e) {
+            if events.heard(change) {
+                commitEdit(e.currentTarget)
+            }
+        },
     ) {}
+}
+
+// The element reports a commit where the program hears one, and otherwise its
+// input does, unless the program hears that and would hear a commit as one.
+func ui.input.change[platform](value) {
+    field.setValue(value)
+    field.fire(events.heard(change) || events.heard(input) ? "change" : "input")
 }
 
 func ui.input.submit[platform]() {
@@ -794,7 +816,7 @@ func ui.select[T].change[platform](value) {
 }
 
 const component ui.textarea[platform](placeholder, readonly, value, disabled, rows, focusable, style, input, change) {
-    html.textarea(
+    html.textarea #area(
         disabled = disabled,
         readonly = readonly,
         rows = string(rows),
@@ -810,11 +832,18 @@ const component ui.textarea[platform](placeholder, readonly, value, disabled, ro
             input(*value)
         },
         @change(e) {
-            *value = e.currentTarget.value
-            change(*value)
+            if events.heard(change) || events.heard(input) {
+                *value = e.currentTarget.value
+                change(*value)
+            }
         },
     ) {
     }
+}
+
+func ui.textarea.change[platform](value) {
+    area.setValue(value)
+    area.fire(events.heard(change) || events.heard(input) ? "change" : "input")
 }
 
 // --- Tier 2: Feedback & Navigation ---
@@ -1810,7 +1839,9 @@ const component shapes.rect[platform](x, y, w, h, style) {
             // A rectangle has corners, so lineJoin is its to honor. No
             // lineCap: the path closes, so there are no ends for one to shape
             // -- which is also why circle and ellipse set neither.
-            e.ctx.lineJoin = string(style.lineJoin)
+            if style.lineJoin != shapes.LineJoin.miter {
+                e.ctx.lineJoin = string(style.lineJoin)
+            }
             e.ctx.strokeRect(x, y, w, h)
         }
         e.ctx.restore()
@@ -1841,8 +1872,12 @@ const component shapes.line[platform](x1, y1, x2, y2, style) {
         e.ctx.save()
         e.ctx.strokeStyle = cssColor(style.stroke)
         e.ctx.lineWidth = style.strokeWidth
-        e.ctx.lineCap = string(style.lineCap)
-        e.ctx.lineJoin = string(style.lineJoin)
+        if style.lineCap != shapes.LineCap.butt {
+            e.ctx.lineCap = string(style.lineCap)
+        }
+        if style.lineJoin != shapes.LineJoin.miter {
+            e.ctx.lineJoin = string(style.lineJoin)
+        }
         e.ctx.beginPath()
         e.ctx.moveTo(x1, y1)
         e.ctx.lineTo(x2, y2)
@@ -1855,8 +1890,12 @@ const component shapes.path[platform](style, steps) {
     html.draw(@draw(e) {
         e.ctx.save()
         paintStyle(e.ctx, style)
-        e.ctx.lineCap = string(style.lineCap)
-        e.ctx.lineJoin = string(style.lineJoin)
+        if style.lineCap != shapes.LineCap.butt {
+            e.ctx.lineCap = string(style.lineCap)
+        }
+        if style.lineJoin != shapes.LineJoin.miter {
+            e.ctx.lineJoin = string(style.lineJoin)
+        }
         e.ctx.beginPath()
         for var c = steps {
             if c.op == shapes.PathOp.moveTo {
@@ -2091,11 +2130,11 @@ const func lineOf(s ui.Style) string {
         dashed => "dashed"
         dotted => "dotted"
         double => "double"
-        unset => s.borderWidth != null && s.border == "" ? "solid" : ""
+        null => s.borderWidth != null && s.border == "" ? "solid" : ""
     }
 }
 
-const func displayOf(d ui.Display) string {
+const func displayOf(d option[ui.Display]) string {
     return match d {
         flex => "flex"
         block => "block"
@@ -2104,32 +2143,32 @@ const func displayOf(d ui.Display) string {
         inlineFlex => "inline-flex"
         ui.Display.none => "none"
         grid => "grid"
-        unset => ""
+        null => ""
     }
 }
 
-const func directionOf(d ui.FlexDirection) string {
+const func directionOf(d option[ui.FlexDirection]) string {
     return match d {
         row => "row"
         column => "column"
         rowReverse => "row-reverse"
         columnReverse => "column-reverse"
-        unset => ""
+        null => ""
     }
 }
 
-const func alignmentOf(a ui.Alignment) string {
+const func alignmentOf(a option[ui.Alignment]) string {
     return match a {
         start => "start"
         center => "center"
         end => "end"
         stretch => "stretch"
         baseline => "baseline"
-        unset => ""
+        null => ""
     }
 }
 
-const func justificationOf(j ui.Justification) string {
+const func justificationOf(j option[ui.Justification]) string {
     return match j {
         start => "start"
         center => "center"
@@ -2137,68 +2176,68 @@ const func justificationOf(j ui.Justification) string {
         spaceBetween => "space-between"
         spaceAround => "space-around"
         spaceEvenly => "space-evenly"
-        unset => ""
+        null => ""
     }
 }
 
-const func positionOf(p ui.Position) string {
+const func positionOf(p option[ui.Position]) string {
     return match p {
         ui.Position.static => "static"
         relative => "relative"
         absolute => "absolute"
         fixed => "fixed"
         sticky => "sticky"
-        unset => ""
+        null => ""
     }
 }
 
-const func weightOf(w ui.FontWeight) string {
+const func weightOf(w option[ui.FontWeight]) string {
     return match w {
         normal => "normal"
         bold => "bold"
         lighter => "lighter"
         bolder => "bolder"
-        unset => ""
+        null => ""
     }
 }
 
-const func slantOf(st ui.FontStyle) string {
+const func slantOf(st option[ui.FontStyle]) string {
     return match st {
         normal => "normal"
         italic => "italic"
         oblique => "oblique"
-        unset => ""
+        null => ""
     }
 }
 
-const func textAlignOf(a ui.TextAlign) string {
+const func textAlignOf(a option[ui.TextAlign]) string {
     return match a {
         left => "left"
         center => "center"
         right => "right"
         justify => "justify"
-        unset => ""
+        null => ""
     }
 }
 
-const func whiteSpaceOf(w ui.WhiteSpace) string {
+const func whiteSpaceOf(w option[ui.WhiteSpace]) string {
     return match w {
         normal => "normal"
         pre => "pre"
         preWrap => "pre-wrap"
         preLine => "pre-line"
         nowrap => "nowrap"
-        unset => ""
+        null => ""
     }
 }
 
-const func listStyleOf(l ui.ListStyle) string {
+const func listStyleOf(l option[ui.ListStyle]) string {
     return match l {
         ui.ListStyle.none => "none"
         disc => "disc"
         circle => "circle"
         square => "square"
         decimal => "decimal"
-        unset => ""
+        null => ""
     }
 }

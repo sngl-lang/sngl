@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/internal/optimize"
 	"duckfam.us/sngl/internal/trust"
@@ -177,6 +178,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	}
 	PrepareTarget(tpkg, target)
 	installRun(tpkg, target)
+	if err := installExports(tpkg, target); err != nil {
+		return Result{}, err
+	}
 
 	// Ahead of the optimizer, which has no reason to keep a bodyless host it
 	// cannot render: the emitter reads the host as it was written, and takes
@@ -242,7 +246,8 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	start = time.Now()
-	if err := lower.Lower(tpkg, feats, LowerOptions(pkg, target, plat)); err != nil {
+	lowerOpts := LowerOptions(pkg, target, plat)
+	if err := lower.Lower(tpkg, feats, lowerOpts); err != nil {
 		return Result{}, fmt.Errorf("%s: %w", o.Dir, err)
 	}
 	slog.Info("lower", "dir", o.Dir, "caps", feats.String(), "duration", time.Since(start))
@@ -259,8 +264,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	if err := refuseBuildOnlyCalls(tpkg, target, codegen.PlatformRendersViewStatically(target.Platform, target.Lang)); err != nil {
 		return Result{}, err
 	}
-	lower.SnapshotOffloadedReads(tpkg)
-	if err := lower.DropUnreadLocals(tpkg, feats); err != nil {
+	if err := optimize.Finish(tpkg, optCfg, feats, lowerOpts); err != nil {
 		return Result{}, inDir(o.Dir, err)
 	}
 	slog.Info("optimize2", "dir", o.Dir, "lang", target.Lang, "platform", target.Platform, "duration", time.Since(start))
@@ -270,9 +274,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		fileAssets = append(fileAssets, codegen.FileAsset{SrcPath: fa.SrcPath, OutPath: fa.OutPath, Data: fa.Data})
 	}
 
-	// A backend follows references by hand, so every body the build names is
-	// its own before one starts.
-	ir.ResolveLists(tpkg)
+	if target.Lang == "go" {
+		golang.SettleTypeNames(tpkg, target.Output != nil && target.Output.Library)
+	}
 	start = time.Now()
 	files, boilerplate, err := generate(o, tpkg, target, fileAssets, optCfg)
 	if err != nil {
@@ -357,6 +361,7 @@ func LowerOptions(pkg *ir.Package, target Target, plat codegen.PlatformGenerator
 		Tests:           optionBool(pkg, target.Options, "test"),
 		ClaimsIntrinsic: codegen.ClaimsIntrinsicFunc(plat),
 		RendersNative:   codegen.RendersNativeFunc(plat),
+		CalledEntries:   codegen.CalledEntriesFunc(plat, target.Lang, target.Options),
 	}
 }
 

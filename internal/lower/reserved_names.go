@@ -395,7 +395,14 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 	}
 	// What a body declares: locals, loop variables, and the parameters of
 	// the funcs a body holds -- handlers, lambdas, a slot population's.
-	visit := func(n ir.Node) error {
+	caught := map[*ir.Func]bool{}
+	var visit func(ir.Node) error
+	visit = func(n ir.Node) error {
+		if h := aliasedHandler(n); h != nil && !caught[h] {
+			caught[h] = true
+			r.fn(h, nil)
+			_ = ir.Walk(h, visit)
+		}
 		switch x := n.(type) {
 		case *ir.LocalVar:
 			if x.Sym != nil {
@@ -592,7 +599,9 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		}
 	}
-	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
+	var held orphans
+	visit := func(n ir.Node) (ir.Node, error) {
+		held.note(n)
 		switch x := n.(type) {
 		case *ir.Ident:
 			if nn, ok := r.syms[x.Sym.In(pkg)]; ok && x.Sym.In(pkg) != nil {
@@ -639,6 +648,11 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		}
 		return n, nil
+	}
+	_ = ir.Rewrite(pkg, visit)
+	held.each(func(h *ir.Func) {
+		r.funcStrings(h, renameLocalRefs)
+		_ = ir.Rewrite(h, visit)
 	})
 	for _, fn := range pkg.Funcs {
 		r.funcStrings(fn, renameLocalRefs)
@@ -656,6 +670,68 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			if nn, ok := r.syms[s]; ok && name != nn {
 				caps[s] = nn
 			}
+		}
+	}
+}
+
+// aliasedHandler is the handler a raise caught at n runs, which n does not own
+// and a walk does not follow.
+func aliasedHandler(n ir.Node) *ir.Func {
+	var h *ir.Func
+	switch x := n.(type) {
+	case *ir.Call:
+		if x.ResolvedHandler != x.ErrorHandler {
+			h = x.ResolvedHandler
+		}
+	case *ir.If:
+		h = x.Catch
+	}
+	return h
+}
+
+// orphans finds each handler a package holds only by such an alias: the
+// boundary that owned it was spliced away (passBoundaryPassthrough), so a walk
+// of the package reaches its body nowhere.
+type orphans struct {
+	owned, seen map[*ir.Func]bool
+	aliased     []*ir.Func
+}
+
+// note is handed every node of a walk of the package, and of each orphan.
+func (o *orphans) note(n ir.Node) {
+	own := func(h *ir.Func) {
+		if h == nil {
+			return
+		}
+		if o.owned == nil {
+			o.owned = map[*ir.Func]bool{}
+		}
+		o.owned[h] = true
+	}
+	switch x := n.(type) {
+	case *ir.NodeInst:
+		for h := range x.Handlers() {
+			own(h.Func())
+		}
+	case *ir.ErrorBoundary:
+		own(x.Handler)
+	case *ir.Call:
+		own(x.ErrorHandler)
+	}
+	if h := aliasedHandler(n); h != nil && !o.seen[h] {
+		if o.seen == nil {
+			o.seen = map[*ir.Func]bool{}
+		}
+		o.seen[h] = true
+		o.aliased = append(o.aliased, h)
+	}
+}
+
+// each hands visit every orphan noted, those visit's own walk notes included.
+func (o *orphans) each(visit func(*ir.Func)) {
+	for i := 0; i < len(o.aliased); i++ {
+		if h := o.aliased[i]; !o.owned[h] {
+			visit(h)
 		}
 	}
 }

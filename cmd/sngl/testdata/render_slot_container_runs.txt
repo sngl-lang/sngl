@@ -72,7 +72,7 @@ app {
     main
 }
 -- testrun/fyne/go/scroll.sngl/main/1 --
-sha256:1b05ef1060707e08634a9e2d49e92c2b
+sha256:a8c0741d091a22039a2a23b63f4f1ae8
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:1b05ef1060707e08634a9e2d49e92c2b
   ]
 }
 -- testrun/gtk4/go/scroll.sngl/main/1 --
-sha256:1971703043b48bb76d2dd72fe53fda46
+sha256:2a6c942a09bbbbf5d40f8f043a1ffc16
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:1971703043b48bb76d2dd72fe53fda46
   ]
 }
 -- testrun/gtk4/go/stack.sngl/main/1 --
-sha256:d748a6eb89188b4424713040c0a13995
+sha256:3e396db51efb2262d9fd7aa6fd70ba9f
 {
   "results": [
     {

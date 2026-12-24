@@ -12,6 +12,22 @@ same fields at equal types, whichever package spelled them (`Type.Equal`):
 program declaring the prop writes the program's. Compared by declaration
 instead, the two never matched.
 
+**A type the lowering declares is named last** (`lower.settleTypes`, the end
+of `SettleNames`). The checker and several passes each make such a name and
+have to agree without asking one another, so it carries a hash
+(`__anon_id_elem_c6a818`) or its arguments (`Box__int`) until nothing more
+will be made. An anonymous struct is then `IdElem`, after its first three
+fields; the only copy of a generic takes the generic's name; anything else is
+its parts joined, `PairString`; and what is taken is numbered. A copied func is
+settled the same way, by `FuncLowering.InstanceOf`. A name the program wrote is
+never changed. The `__merge_` and `__set_` helpers are spelled from the struct
+at emission and called by name, so the calls are renamed with it.
+`testdata/type_names.txtar`.
+
+The record a func hands its `ref` parameters back in has a field per
+parameter, under the parameter's name (`ir.HandedBackName`). `sngl tool cgogen` declares the C wrappers' records by the same rule, since Go converts
+one to the other only where the fields match name for name.
+
 **An anonymous struct may name a type parameter**, wherever a type is written:
 `func unwrap[T any](w struct { v T }) T`. Such a struct is declared and
 interned nowhere (`anonStructType`, `ir.IsUninternedAnon`, which is an
@@ -37,9 +53,23 @@ enum field `""`, which no member is
 field at its type's zero as unset everywhere but html, which read presence
 instead, so `{padding=16px, paddingTop=0px}` was 16 on top on four targets and
 0 on the fifth (`style_side_zero_runs.txt`). A field whose absence means
-something is an option, or an enum leading with a member saying so:
-`ui.Style`'s lengths, colors and numbers are options and each of its enums
-leads with `unset`. A host's own struct holds what its host gives a field
+something is an option, as `ui.Style`'s lengths, colors, numbers and enums
+are. Its enums led with an `unset` member instead until that cost Go eleven
+fields spelled `"unset"` in every Style literal, `""` being no member of an
+enum there.
+
+**Go holds an option of a plain enum as the enum's own string, `""` for
+null** (`BareOption` in `codegen/lang/golang/enums.go`): no member is spelled
+`""`, so the zero value is free to mean none, and a Style reads
+`Style{AlignItems: "end"}` and `s.AlignItems == "end"` with no pointer to
+take, compare through or test. An option of that option is a pointer to the
+string, and an enum carrying a payload is a struct and stays a pointer.
+`sngljson` tells one by its Go kind, a string where any other option is a
+pointer. For a null to print as `""` it has to say what it is a null of, so
+the checker types each arm of a ternary and of a value `match` as the
+option they agree on, and `ir.NullOf` spells a null an option's type
+carries (`cmd/sngl/testdata/option_enum_runs.txt`,
+`testdata/option_enum.txtar`). A host's own struct holds what its host gives a field
 left out, so `Field` does not answer for one.
 
 The fields left out are not written into the IR. The checker did that for a
@@ -62,7 +92,10 @@ interpreter (`Env.mergeSpread`), the merge helpers `NoStructSpread` writes
 and the folding of a literal operand (`spreadWrites`, by `ir.ZeroKnown`) all
 ask the value. A field written after a spread the build cannot read goes
 through a `__set_<Struct>_<field>` rather than the merge, which would skip
-it at zero (`cmd/sngl/testdata/struct_spread_zero_runs.txt`). html withholds
+it at zero (`cmd/sngl/testdata/struct_spread_zero_runs.txt`). The helpers are
+written before a component is inlined, so a caller's literal over the
+component's own is known only afterwards: the fold answers such a call
+(`lower.SettledMerge`, `testdata/style_merge_settled.txtar`). html withholds
 `structSpread` under any language, since JavaScript's own `{...s}` writes a
 null over what came before it. NoStructSpread runs after `LibFuncs`, so a
 library helper's spread is lowered with the program's: before, the helper

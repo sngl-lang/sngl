@@ -319,8 +319,7 @@ func (vc *irViewContext) renderSpan(stmt ir.Stmt, accVar string, c spanCascade) 
 		}
 		c = vc.withPaletteColor(c, codegen.NodeProp(vc.gc.Ctx.Pkg, s, "color"))
 		if text := codegen.NodeProp(vc.gc.Ctx.Pkg, s, "text"); text != nil {
-			vc.requireImport("fmt")
-			words := fmt.Sprintf("fmt.Sprint(%s)", vc.gc.EvalExpr(text))
+			words := vc.text(text)
 			if style := c.style(); style != "" {
 				words = fmt.Sprintf("%s.Render(%s)", style, words)
 			}

@@ -98,7 +98,7 @@ func testSearch(t test.Test) {
     t.assert([some].contains(3))
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:20a5319c638085e8eb8fcbbc7fcaa5db
+sha256:0d44ba36ad4237827a11c9d74784cc7f
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:20a5319c638085e8eb8fcbbc7fcaa5db
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:350feb5c797a35ae8f3c2d6d3b5df115
+sha256:ed8287203b4324dde93443cc3166a77d
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:350feb5c797a35ae8f3c2d6d3b5df115
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:d198bedacd6481eb1ac919ff27017538
+sha256:2e59ba12b1e5cd6ce851307949f0c00e
 {
   "results": [
     {
@@ -140,7 +140,7 @@ sha256:d198bedacd6481eb1ac919ff27017538
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:ea7d2ea08cedea0c5a82cacccf52ae86
+sha256:4c64c6e345a66aad7a0cfc93ccdd6aa5
 {
   "results": [
     {
@@ -154,7 +154,7 @@ sha256:ea7d2ea08cedea0c5a82cacccf52ae86
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:bf12c20635652822c8ea2e954124e2a7
+sha256:c99bf5b70d6d9676d3dfc677d3582672
 {
   "results": [
     {

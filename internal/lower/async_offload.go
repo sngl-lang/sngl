@@ -783,9 +783,12 @@ func (st *offloadState) fresh() string {
 	return name
 }
 
+// asyncArgPrefix names the temps bindArgs reads arguments into.
+const asyncArgPrefix = "__async_arg"
+
 // freshArg names a temp bindArgs binds an argument to.
 func (st *offloadState) freshArg() string {
-	name := "__async_arg" + strconv.Itoa(st.args)
+	name := asyncArgPrefix + strconv.Itoa(st.args)
 	st.args++
 	return name
 }
@@ -1403,5 +1406,5 @@ func isInstanceArg(t *ir.Type) bool {
 
 func isConstLeaf(e ir.Expr) bool {
 	_, ok := e.(*ir.Literal)
-	return ok
+	return ok || ir.IsNullLiteral(e)
 }

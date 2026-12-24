@@ -80,28 +80,13 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
 	"os"
 )
 
 func snglSome[T any](v T) *T {
 	return &v
-}
-
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
 }
 
 type File struct {
@@ -111,65 +96,6 @@ type File struct {
 type Entry struct {
 	Name string
 	F    File
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
-}
-
-type ErrorEvent struct {
-	Message string
-	Kind    string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -187,20 +113,15 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	closed              []int
-	fs__inst0           []File
-	byName__inst0       map[string]File
-	current__inst0      *File
-	e__inst0            Entry
-	n__inst0            int
-	visible__inst0      bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
-	__focusID           int
+	closed         []int
+	fs             []File
+	byName         map[string]File
+	current        *File
+	e__inst0       Entry
+	n              int
+	visible        bool
+	__effect0_live bool
+	__focusID      int
 
 	__clicks      tui.Clicks[snglStop]
 	width, height int
@@ -210,18 +131,13 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.closed = []int{}
-	m.fs__inst0 = []File{File{Fd: 1}}
-	m.byName__inst0 = map[string]File{"a": File{Fd: 2}}
-	m.current__inst0 = nil
+	m.fs = []File{{Fd: 1}}
+	m.byName = map[string]File{"a": {Fd: 2}}
+	m.current = nil
 	m.e__inst0 = Entry{Name: "first", F: File{Fd: 3}}
-	m.n__inst0 = 0
-	m.visible__inst0 = true
-	m.__effect0_live = []bool{}
-	m.__effect0_desired = []bool{}
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
+	m.n = 0
+	m.visible = true
+	m.__effect0_live = false
 	m.__focusID = 0
 	m.__effects0_settle()
 	return m
@@ -239,7 +155,7 @@ func (m *Model) close__r0(f File) {
 
 func (m *Model) __release_option_file(__v *File) {
 	if __v != nil {
-		m.close__r0((*(__v)))
+		m.close__r0(*__v)
 	}
 }
 
@@ -266,337 +182,33 @@ func (m *Model) __release_map_string_file(__v map[string]File) {
 	}
 }
 
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
-}
-
 func (m *Model) __effect0_unmount() {
 	m.__release_entry(m.e__inst0)
-	m.__release_option_file(m.current__inst0)
-	m.__release_map_string_file(m.byName__inst0)
-	m.__release_list_file(m.fs__inst0)
-}
-
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []bool{}
-	m.__effect0_desired = append(m.__effect0_desired, true)
-	for __effect0_i, _ := range m.__effect0_live {
-		var __effect0_j int = ((len(m.__effect0_live) - 1) - __effect0_i)
-		if __effect0_j >= len(m.__effect0_desired) {
-			m.__effect0_unmount()
-		} else {
-			if m.__effect0_desired[__effect0_j] != m.__effect0_live[__effect0_j] {
-				m.__effect0_unmount()
-			}
-		}
-	}
-}
-
-func (m *Model) __effect0_up() {
-	m.__effect0_live = m.__effect0_desired
+	m.__release_option_file(m.current)
+	m.__release_map_string_file(m.byName)
+	m.__release_list_file(m.fs)
 }
 
 func (m *Model) __effect0_teardown() {
-	for range m.__effect0_live {
+	if m.__effect0_live {
+		m.__effect0_live = false
 		m.__effect0_unmount()
 	}
-	m.__effect0_live = []bool{}
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
-				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
-				m.__effect0_down()
-				m.__effect0_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
-		}
-	}
+	m.__effect0_live = true
 }
 
 func (m *Model) __snglTeardown() {
-	m.__effects0_torn = true
 	m.__effect0_teardown()
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 1
+	if m.__focusID == 4 {
+		m.__focusID = 0
 	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 2
-		} else {
-			if m.__focusID == 2 {
-				m.__focusID = 3
-			} else {
-				if m.__focusID == 3 {
-					m.__focusID = 4
-				} else {
-					if m.__focusID == 4 {
-						m.__focusID = 0
-					}
-				}
-			}
-		}
+		m.__focusID++
 	}
 }
 
@@ -604,127 +216,8 @@ func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 4
 	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 0
-		} else {
-			if m.__focusID == 2 {
-				m.__focusID = 1
-			} else {
-				if m.__focusID == 3 {
-					m.__focusID = 2
-				} else {
-					if m.__focusID == 4 {
-						m.__focusID = 3
-					}
-				}
-			}
-		}
+		m.__focusID--
 	}
-}
-
-func (m Model) Closed() []int {
-	return m.closed
-}
-
-func (m Model) SetClosed(v []int) Model {
-	m.closed = v
-	return m
-}
-
-type setClosedMsg struct{ value []int }
-
-func SetClosedCmd(v []int) tea.Cmd {
-	return func() tea.Msg { return setClosedMsg{value: v} }
-}
-
-func (m Model) Fs__inst0() []File {
-	return m.fs__inst0
-}
-
-func (m Model) SetFs__inst0(v []File) Model {
-	m.fs__inst0 = v
-	return m
-}
-
-type setFs__inst0Msg struct{ value []File }
-
-func SetFs__inst0Cmd(v []File) tea.Cmd {
-	return func() tea.Msg { return setFs__inst0Msg{value: v} }
-}
-
-func (m Model) ByName__inst0() map[string]File {
-	return m.byName__inst0
-}
-
-func (m Model) SetByName__inst0(v map[string]File) Model {
-	m.byName__inst0 = v
-	return m
-}
-
-type setByName__inst0Msg struct{ value map[string]File }
-
-func SetByName__inst0Cmd(v map[string]File) tea.Cmd {
-	return func() tea.Msg { return setByName__inst0Msg{value: v} }
-}
-
-func (m Model) Current__inst0() *File {
-	return m.current__inst0
-}
-
-func (m Model) SetCurrent__inst0(v *File) Model {
-	m.current__inst0 = v
-	return m
-}
-
-type setCurrent__inst0Msg struct{ value *File }
-
-func SetCurrent__inst0Cmd(v *File) tea.Cmd {
-	return func() tea.Msg { return setCurrent__inst0Msg{value: v} }
-}
-
-func (m Model) E__inst0() Entry {
-	return m.e__inst0
-}
-
-func (m Model) SetE__inst0(v Entry) Model {
-	m.e__inst0 = v
-	return m
-}
-
-type setE__inst0Msg struct{ value Entry }
-
-func SetE__inst0Cmd(v Entry) tea.Cmd {
-	return func() tea.Msg { return setE__inst0Msg{value: v} }
-}
-
-func (m Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m Model) SetN__inst0(v int) Model {
-	m.n__inst0 = v
-	return m
-}
-
-type setN__inst0Msg struct{ value int }
-
-func SetN__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setN__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -733,23 +226,7 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
-	case setClosedMsg:
-		m = m.SetClosed(msg.value)
-	case setFs__inst0Msg:
-		m = m.SetFs__inst0(msg.value)
-	case setByName__inst0Msg:
-		m = m.SetByName__inst0(msg.value)
-	case setCurrent__inst0Msg:
-		m = m.SetCurrent__inst0(msg.value)
-	case setE__inst0Msg:
-		m = m.SetE__inst0(msg.value)
-	case setN__inst0Msg:
-		m = m.SetN__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -762,61 +239,56 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !(m.visible__inst0) {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.fs__inst0 = append(m.fs__inst0, File{Fd: m.n__inst0})
+			m.fs = append(m.fs, File{Fd: m.n})
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			var __idx0 int = 0
-			__new1 := File{Fd: m.n__inst0}
-			__old2 := m.fs__inst0[__idx0]
-			m.fs__inst0[__idx0] = __new1
+			__idx0 := 0
+			__new1 := File{Fd: m.n}
+			__old2 := m.fs[__idx0]
+			m.fs[__idx0] = __new1
 			m.close__r0(__old2)
 			__idx3 := "a"
-			__new5 := File{Fd: m.n__inst0}
+			__new5 := File{Fd: m.n}
 			var __old4 *File
-			if func() bool { _, __ok := m.byName__inst0[__idx3]; return __ok }() {
-				__old4 = snglSome(m.byName__inst0[__idx3])
+			if _, ok := m.byName[__idx3]; ok {
+				__old4 = snglSome(m.byName[__idx3])
 			}
-			m.byName__inst0[__idx3] = __new5
+			m.byName[__idx3] = __new5
 			if __old4 != nil {
-				m.close__r0((*(__old4)))
+				m.close__r0(*__old4)
 			}
-			__new6 := File{Fd: m.n__inst0}
+			__new6 := File{Fd: m.n}
 			__old7 := m.e__inst0.F
 			m.e__inst0.F = __new6
 			m.close__r0(__old7)
-			__new8 := snglSome(File{Fd: m.n__inst0})
-			__old9 := m.current__inst0
-			m.current__inst0 = __new8
+			__new8 := snglSome(File{Fd: m.n})
+			__old9 := m.current
+			m.current = __new8
 			m.__release_option_file(__old9)
 		case msg.Code == tea.KeyEnter && m.__focusID == 2:
-			var __idx10 int = m.n__inst0
+			__idx10 := m.n
 			var __old11 *File
-			if (__idx10 >= 0) && (__idx10 < len(m.fs__inst0)) {
-				__old11 = snglSome(m.fs__inst0[__idx10])
+			if __idx10 >= 0 && __idx10 < len(m.fs) {
+				__old11 = snglSome(m.fs[__idx10])
 			}
-			if __i := __idx10; __i >= 0 && __i < len(m.fs__inst0) {
-				m.fs__inst0 = append(m.fs__inst0[:__i], m.fs__inst0[__i+1:]...)
+			if __i := __idx10; __i >= 0 && __i < len(m.fs) {
+				m.fs = append(m.fs[:__i], m.fs[__i+1:]...)
 			}
 			if __old11 != nil {
-				m.close__r0((*(__old11)))
+				m.close__r0(*__old11)
 			}
 		case msg.Code == tea.KeyEnter && m.__focusID == 3:
-			m.__release_list_file(m.fs__inst0)
-			m.fs__inst0 = m.fs__inst0[:0]
+			m.__release_list_file(m.fs)
+			m.fs = m.fs[:0]
 		case msg.Code == tea.KeyEnter && m.__focusID == 4:
-			__rel0 := []File{File{Fd: m.n__inst0}, File{Fd: 1}}
-			m.n__inst0 = (len(__rel0) + 2)
+			__rel0 := []File{{Fd: m.n}, {Fd: 1}}
+			m.n = len(__rel0) + 2
 			m.__release_list_file(__rel0)
 		}
 	}
@@ -839,61 +311,61 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		var part0Children []string
 		var part0_0 string
-		part0_0Focused := (m.__focusID == 0)
+		part0_0Focused := m.__focusID == 0
 		part0_0Prefix := " "
 		if part0_0Focused {
 			part0_0Prefix = ">"
 		}
-		part0_0Text := part0_0Prefix + " " + fmt.Sprint("push")
-		part0_0 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_0Focused), tui.Avail(m.width), part0_0Text).Render(part0_0Text)
+		part0_0Text := part0_0Prefix + " " + "push"
+		part0_0 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_0Focused), tui.Avail(m.width), part0_0Text).Render(part0_0Text)
 		part0_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_0)
 		part0Children = append(part0Children, part0_0)
 		var part0_1 string
-		part0_1Focused := (m.__focusID == 1)
+		part0_1Focused := m.__focusID == 1
 		part0_1Prefix := " "
 		if part0_1Focused {
 			part0_1Prefix = ">"
 		}
-		part0_1Text := part0_1Prefix + " " + fmt.Sprint("replace")
-		part0_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_1Focused), tui.Avail(m.width), part0_1Text).Render(part0_1Text)
+		part0_1Text := part0_1Prefix + " " + "replace"
+		part0_1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_1Focused), tui.Avail(m.width), part0_1Text).Render(part0_1Text)
 		part0_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_1)
 		part0Children = append(part0Children, part0_1)
 		var part0_2 string
-		part0_2Focused := (m.__focusID == 2)
+		part0_2Focused := m.__focusID == 2
 		part0_2Prefix := " "
 		if part0_2Focused {
 			part0_2Prefix = ">"
 		}
-		part0_2Text := part0_2Prefix + " " + fmt.Sprint("remove")
-		part0_2 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_2Focused), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
+		part0_2Text := part0_2Prefix + " " + "remove"
+		part0_2 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_2Focused), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
 		part0_2 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_2)
 		part0Children = append(part0Children, part0_2)
 		var part0_3 string
-		part0_3Focused := (m.__focusID == 3)
+		part0_3Focused := m.__focusID == 3
 		part0_3Prefix := " "
 		if part0_3Focused {
 			part0_3Prefix = ">"
 		}
-		part0_3Text := part0_3Prefix + " " + fmt.Sprint("clear")
-		part0_3 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_3Focused), tui.Avail(m.width), part0_3Text).Render(part0_3Text)
+		part0_3Text := part0_3Prefix + " " + "clear"
+		part0_3 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_3Focused), tui.Avail(m.width), part0_3Text).Render(part0_3Text)
 		part0_3 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_3)
 		part0Children = append(part0Children, part0_3)
 		var part0_4 string
-		part0_4Focused := (m.__focusID == 4)
+		part0_4Focused := m.__focusID == 4
 		part0_4Prefix := " "
 		if part0_4Focused {
 			part0_4Prefix = ">"
 		}
-		part0_4Text := part0_4Prefix + " " + fmt.Sprint("count")
-		part0_4 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_4Focused), tui.Avail(m.width), part0_4Text).Render(part0_4Text)
+		part0_4Text := part0_4Prefix + " " + "count"
+		part0_4 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_4Focused), tui.Avail(m.width), part0_4Text).Render(part0_4Text)
 		part0_4 = m.__clicks.Mark(snglStop{slot: 4, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_4)
 		part0Children = append(part0Children, part0_4)
 		var part0_5 string
-		part0_5Text := fmt.Sprint(((((((fmt.Sprint(len(m.fs__inst0)) + " ") + fmt.Sprint(len(m.byName__inst0))) + " ") + m.e__inst0.Name) + " ") + fmt.Sprint(m.n__inst0)))
-		part0_5 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_5Text).Render(part0_5Text)
+		part0_5Text := fmt.Sprint(len(m.fs)) + " " + fmt.Sprint(len(m.byName)) + " " + m.e__inst0.Name + " " + fmt.Sprint(m.n)
+		part0_5 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_5Text).Render(part0_5Text)
 		part0Children = append(part0Children, part0_5)
 		part0 = lipgloss.JoinVertical(lipgloss.Left, part0Children...)
 	}
@@ -931,7 +403,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -945,8 +416,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -959,52 +428,44 @@ data class Entry(
     var f: File = File()
 )
 
-fun _snglFloatStr(n: Number): String {
-    val v = n.toDouble()
-    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
-}
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-class MainScreenState {
+internal class MainScreenState {
     val closed = mutableStateListOf<Int>()
-    val fs__inst0 = mutableStateListOf(File(fd = 1))
-    var byName__inst0 by mutableStateOf(mapOf("a" to File(fd = 2)))
-    var current__inst0 by mutableStateOf<File?>(null)
+    val fs = mutableStateListOf(File(fd = 1))
+    var byName by mutableStateOf(mapOf("a" to File(fd = 2)))
+    var current by mutableStateOf<File?>(null)
     var e__inst0 by mutableStateOf(Entry(name = "first", f = File(fd = 3)))
-    var n__inst0 by mutableStateOf(0)
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    var n by mutableStateOf(0)
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun close(f: File) {
         closed.add(f.fd)
     }
     fun __release_option_file(__v: File?) {
-        if ((__v != null)) {
-        	close(__v!!)
+        if (__v != null) {
+            close(__v)
         }
     }
     fun __release_list_file(__v: List<File>) {
         for (__x in __v.reversed()) {
-        	close(__x)
+            close(__x)
         }
     }
     fun __release_entry(__v: Entry) {
         close(__v.f)
     }
     fun __release_map_string_file(__v: Map<String, File>) {
-        for ((__k, __x) in __v) {
-        	close(__x)
+        for (__x in __v.values) {
+            close(__x)
         }
     }
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1024,8 +485,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -1036,33 +497,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -1075,71 +534,71 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             DisposableEffect(Unit) {
                 onDispose {
                     state.__release_entry(state.e__inst0)
-                    state.__release_option_file(state.current__inst0)
-                    state.__release_map_string_file(state.byName__inst0)
-                    state.__release_list_file(state.fs__inst0)
+                    state.__release_option_file(state.current)
+                    state.__release_map_string_file(state.byName)
+                    state.__release_list_file(state.fs)
                 }
             }
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 Button(onClick = {
-                    state.fs__inst0.add(File(fd = state.n__inst0))
-                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "push", modifier = Modifier)
+                    state.fs.add(File(fd = state.n))
+                }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "push")
                 }
                 Button(onClick = {
-                    var __idx0 = 0
-                    var __new1 = File(fd = state.n__inst0)
-                    var __old2 = state.fs__inst0[__idx0]
-                    state.fs__inst0[__idx0] = __new1
+                    val __idx0 = 0
+                    val __new1 = File(fd = state.n)
+                    val __old2 = state.fs[__idx0]
+                    state.fs[__idx0] = __new1
                     state.close(__old2)
-                    var __idx3 = "a"
-                    var __new5 = File(fd = state.n__inst0)
+                    val __idx3 = "a"
+                    val __new5 = File(fd = state.n)
                     var __old4: File? = null
-                    if (state.byName__inst0.containsKey(__idx3)) {
-                    	__old4 = (state.byName__inst0[__idx3] ?: File())
+                    if (state.byName.containsKey(__idx3)) {
+                        __old4 = state.byName[__idx3] ?: File()
                     }
-                    state.byName__inst0 = state.byName__inst0 + (__idx3 to __new5)
-                    if ((__old4 != null)) {
-                    	state.close(__old4!!)
+                    state.byName = state.byName + (__idx3 to __new5)
+                    if (__old4 != null) {
+                        state.close(__old4!!)
                     }
-                    var __new6 = File(fd = state.n__inst0)
-                    var __old7 = state.e__inst0.f
+                    val __new6 = File(fd = state.n)
+                    val __old7 = state.e__inst0.f
                     state.e__inst0 = state.e__inst0.copy(f = __new6)
                     state.close(__old7)
-                    var __new8: File? = File(fd = state.n__inst0)
-                    var __old9: File? = state.current__inst0
-                    state.current__inst0 = __new8
+                    val __new8: File? = File(fd = state.n)
+                    val __old9: File? = state.current
+                    state.current = __new8
                     state.__release_option_file(__old9)
-                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "replace", modifier = Modifier)
+                }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "replace")
                 }
                 Button(onClick = {
-                    var __idx10 = state.n__inst0
+                    val __idx10 = state.n
                     var __old11: File? = null
-                    if (((__idx10 >= 0) && (__idx10 < state.fs__inst0.size))) {
-                    	__old11 = state.fs__inst0[__idx10]
+                    if (__idx10 >= 0 && __idx10 < state.fs.size) {
+                        __old11 = state.fs[__idx10]
                     }
-                    run { val __l = state.fs__inst0; val __i = __idx10; if (__i >= 0 && __i < __l.size) __l.removeAt(__i) }
-                    if ((__old11 != null)) {
-                    	state.close(__old11!!)
+                    run { val __l = state.fs; val __i = __idx10; if (__i >= 0 && __i < __l.size) __l.removeAt(__i) }
+                    if (__old11 != null) {
+                        state.close(__old11!!)
                     }
-                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "remove", modifier = Modifier)
+                }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "remove")
                 }
                 Button(onClick = {
-                    state.__release_list_file(state.fs__inst0)
-                    state.fs__inst0.clear()
-                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "clear", modifier = Modifier)
+                    state.__release_list_file(state.fs)
+                    state.fs.clear()
+                }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "clear")
                 }
                 Button(onClick = {
-                    var __rel0 = mutableListOf<File>(File(fd = state.n__inst0), File(fd = 1))
-                    state.n__inst0 = (__rel0.size + 2)
+                    val __rel0 = mutableListOf<File>(File(fd = state.n), File(fd = 1))
+                    state.n = __rel0.size + 2
                     state.__release_list_file(__rel0)
-                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "count", modifier = Modifier)
+                }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
+                    Text(text = "count")
                 }
-                Text(text = ((((((state.fs__inst0.size.toString() + " ") + state.byName__inst0.size.toString()) + " ") + state.e__inst0.name) + " ") + state.n__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = state.fs.size.toString() + " " + state.byName.size.toString() + " " + state.e__inst0.name + " " + state.n.toString())
             }
         }
     }
@@ -1302,36 +761,37 @@ body { font-family: system-ui, sans-serif; }
   <button id="$5">
     <span>count</span>
   </button>
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1"></span>
 </div>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { closed: [], fs__inst0: null, byName__inst0: null, current__inst0: null, e__inst0: null, n__inst0: 0, visible__inst0: true };
-  state.fs__inst0 = [{ fd: 1 }];
-  state.byName__inst0 = /* @__PURE__ */ new Map([["a", { fd: 2 }]]);
+  var state = {
+    closed: [],
+    fs: null,
+    byName: null,
+    current: null,
+    e__inst0: null,
+    n: 0
+  };
+  state.fs = [{ fd: 1 }];
+  state.byName = new Map([["a", { fd: 2 }]]);
+  state.current = null;
   state.e__inst0 = { name: "first", f: { fd: 3 } };
   function close(f) {
     state.closed.push(f.fd);
   }
   function __effect0_unmount() {
     __release_entry(state.e__inst0);
-    __release_option_file(state.current__inst0);
-    __release_map_string_file(state.byName__inst0);
-    __release_list_file(state.fs__inst0);
+    __release_option_file(state.current);
+    __release_map_string_file(state.byName);
+    __release_list_file(state.fs);
   }
   function __snglTeardown() {
-    __effects0_torn = true;
     __effect0_teardown();
   }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
+  var __effect0_live = false;
   function __release_option_file(__v) {
     if (__v !== null) {
       close(__v);
@@ -1346,131 +806,87 @@ body { font-family: system-ui, sans-serif; }
     close(__v.f);
   }
   function __release_map_string_file(__v) {
-    for (const [__k, __x] of __v.entries()) {
+    for (const __x of __v.values()) {
       close(__x);
     }
   }
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(true);
-    for (const [__effect0_i, _] of __effect0_live.entries()) {
-      let __effect0_j = __effect0_live.length - 1 - __effect0_i;
-      if (__effect0_j >= __effect0_desired.length) {
-        __effect0_unmount();
-      } else {
-        if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-          __effect0_unmount();
-        }
-      }
-    }
-  }
-  function __effect0_up() {
-    __effect0_live = __effect0_desired;
-  }
   function __effect0_teardown() {
-    for (const __x of __effect0_live) {
+    if (__effect0_live) {
+      __effect0_live = false;
       __effect0_unmount();
     }
-    __effect0_live = [];
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_live = true;
   }
-  function String(v) {
-    return "" + v;
+  function updateView() {
+    text1.textContent = String(state.fs.length) + " " + String(state.byName.size) + " " + state.e__inst0.name + " " + String(state.n);
   }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
-    state.fs__inst0.push({ fd: state.n__inst0 });
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    state.fs.push({ fd: state.n });
+    updateView();
   });
   $2.addEventListener("click", function() {
     let __idx0 = 0;
-    let __new1 = { fd: state.n__inst0 };
-    let __old2 = state.fs__inst0[__idx0];
-    state.fs__inst0[__idx0] = __new1;
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    let __new1 = { fd: state.n };
+    let __old2 = state.fs[__idx0];
+    state.fs[__idx0] = __new1;
+    updateView();
     close(__old2);
     let __idx3 = "a";
-    let __new5 = { fd: state.n__inst0 };
+    let __new5 = { fd: state.n };
     let __old4 = null;
-    if (state.byName__inst0.has(__idx3)) {
-      ;
-      __old4 = state.byName__inst0.get(__idx3) ?? { fd: 0 };
+    if (state.byName.has(__idx3)) {
+      __old4 = state.byName.get(__idx3) ?? { fd: 0 };
     }
-    ;
-    state.byName__inst0.set(__idx3, __new5);
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    state.byName.set(__idx3, __new5);
+    updateView();
     if (__old4 !== null) {
-      ;
       close(__old4);
     }
-    ;
-    let __new6 = { fd: state.n__inst0 };
+    let __new6 = { fd: state.n };
     let __old7 = state.e__inst0.f;
     state.e__inst0.f = __new6;
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    updateView();
     close(__old7);
-    let __new8 = { fd: state.n__inst0 };
-    let __old9 = state.current__inst0;
-    state.current__inst0 = __new8;
+    let __new8 = { fd: state.n };
+    let __old9 = state.current;
+    state.current = __new8;
     __release_option_file(__old9);
   });
   $3.addEventListener("click", function() {
-    let __idx10 = state.n__inst0;
+    let __idx10 = state.n;
     let __old11 = null;
-    if (__idx10 >= 0 && __idx10 < state.fs__inst0.length) {
-      ;
-      __old11 = state.fs__inst0[__idx10];
+    if (__idx10 >= 0 && __idx10 < state.fs.length) {
+      __old11 = state.fs[__idx10];
     }
-    ;
-    ;
     ((__l, __i) => {
       if (__i >= 0 && __i < __l.length) __l.splice(__i, 1);
-    })(state.fs__inst0, __idx10);
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    })(state.fs, __idx10);
+    updateView();
     if (__old11 !== null) {
-      ;
       close(__old11);
     }
-    ;
   });
   $4.addEventListener("click", function() {
-    __release_list_file(state.fs__inst0);
-    state.fs__inst0.length = 0;
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    __release_list_file(state.fs);
+    state.fs.length = 0;
+    updateView();
   });
   $5.addEventListener("click", function() {
-    let __rel0 = [{ fd: state.n__inst0 }, { fd: 1 }];
-    state.n__inst0 = __rel0.length + 2;
+    let __rel0 = [{ fd: state.n }, { fd: 1 }];
+    state.n = __rel0.length + 2;
     __release_list_file(__rel0);
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    updateView();
   });
   function __sngl_init() {
-    __n1.textContent = String(state.fs__inst0.length) + " " + String(state.byName__inst0.size) + " " + state.e__inst0.name + " " + String(state.n__inst0);
+    text1.textContent = String(state.fs.length) + " " + String(state.byName.size) + " " + state.e__inst0.name + " " + String(state.n);
   }
   __sngl_init();
   __effects0_settle();
@@ -1479,8 +895,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:fa5f78ef95da7905e9bf9bebf8828ed8
+pass sha256:7244a04bc71926fa2b63364749d3b28a
 -- run/kotlin/android --
-pass sha256:0190a12c05d1f6c85f5f5ea9de0ad163
+pass sha256:8431850f68bfc40a2d787c50e21d7694
 -- run/none/html --
-pass sha256:280043a5b7bfa232b5cde20165014743
+pass sha256:5acbea1e01b154a08fb17cafc55b9cff

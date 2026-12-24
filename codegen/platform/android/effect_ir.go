@@ -40,25 +40,26 @@ func (cc *irComposeContext) renderEffect(n *ir.NodeInst) {
 	if unmount != nil && readsComposition(cc.kc.Ctx.Pkg, unmount) {
 		leaving = cc.holdUnmount(unmount)
 	}
-	cc.line("%s(%s) {", cc.kc.Name(ktDisposableEffect), key)
-	cc.indent++
-	// Bound once, on the way in, and read by both halves. onDispose runs when
+	// Bound outside the bracket and read by both halves. onDispose runs when
 	// the composition leaves -- by which time the state the key reads already
 	// holds the next value, so a handler evaluating the key expression there
-	// would see what it is not tearing down. Capturing it here is what makes
-	// `@unmount(v)` the outgoing key, which is the rule the lowered form keeps
-	// with a saved var.
+	// would see what it is not tearing down.
 	if wantsKey(mount) || wantsKey(unmount) {
-		cc.line("val %s = %s", effectKeyLocal, key)
+		cc.effectSeq++
+		local := fmt.Sprintf("%s%d", effectKeyLocal, cc.effectSeq)
+		cc.line("val %s = %s", local, key)
+		key = local
 	}
-	cc.emitEffectBody(mount)
+	cc.line("%s(%s) {", cc.kc.Name(ktDisposableEffect), key)
+	cc.indent++
+	cc.emitEffectBody(mount, key)
 	cc.line("onDispose {")
 	cc.indent++
 	switch {
 	case leaving == "":
-		cc.emitEffectBody(unmount)
+		cc.emitEffectBody(unmount, key)
 	case wantsKey(unmount):
-		cc.line("%s.value(%s)", leaving, effectKeyLocal)
+		cc.line("%s.value(%s)", leaving, key)
 	default:
 		cc.line("%s.value()", leaving)
 	}
@@ -79,7 +80,7 @@ func (cc *irComposeContext) holdUnmount(h *ir.Func) string {
 	}
 	cc.line("val %s = %s({%s", name, cc.kc.Name(ktRememberUpdated), head)
 	cc.indent++
-	cc.emitEffectBody(h)
+	cc.emitEffectBody(h, effectKeyLocal)
 	cc.indent--
 	cc.line("})")
 	return name
@@ -125,7 +126,7 @@ func wantsKey(h *ir.Func) bool {
 // parameter the same thing do not shadow one another: onDispose nests inside
 // this scope, and Kotlin warns on every effect that used one name twice, which
 // is the obvious thing to write.
-func (cc *irComposeContext) emitEffectBody(h *ir.Func) {
+func (cc *irComposeContext) emitEffectBody(h *ir.Func, key string) {
 	if h == nil {
 		return
 	}
@@ -133,7 +134,7 @@ func (cc *irComposeContext) emitEffectBody(h *ir.Func) {
 	if block {
 		cc.line("run {")
 		cc.indent++
-		cc.line("val %s = %s", h.Params[0].Name, effectKeyLocal)
+		cc.line("val %s = %s", h.Params[0].Name, key)
 	}
 	// A mount that waits is started, as html starts it without waiting
 	// (lower.AsyncStartIntrinsic): Compose runs the bracket on the thread it draws on,
@@ -207,7 +208,7 @@ func (cc *irComposeContext) renderRootEffect(n *ir.NodeInst) {
 	if on == nil {
 		cc.line("run {")
 		cc.indent++
-		cc.emitEffectBody(mount)
+		cc.emitEffectBody(mount, effectKeyLocal)
 		cc.indent--
 		cc.line("}")
 		return
@@ -216,15 +217,15 @@ func (cc *irComposeContext) renderRootEffect(n *ir.NodeInst) {
 	cc.line("run {")
 	cc.indent++
 	cc.line("var %s = %s", effectKeyLocal, key)
-	cc.emitEffectBody(mount)
+	cc.emitEffectBody(mount, effectKeyLocal)
 	cc.line("%s { _, _ ->", cc.kc.Name("androidx.compose.runtime.snapshots.Snapshot")+".registerApplyObserver")
 	cc.indent++
 	cc.line("val __snglNext = %s", key)
 	cc.line("if (__snglNext != %s) {", effectKeyLocal)
 	cc.indent++
-	cc.emitEffectBody(unmount)
+	cc.emitEffectBody(unmount, effectKeyLocal)
 	cc.line("%s = __snglNext", effectKeyLocal)
-	cc.emitEffectBody(mount)
+	cc.emitEffectBody(mount, effectKeyLocal)
 	cc.indent--
 	cc.line("}")
 	cc.indent--

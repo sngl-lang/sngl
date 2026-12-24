@@ -1,0 +1,62 @@
+# A test fires an event on a node inside a component whose root is itself a
+# component's root: the wrapper's `#id` and the node's are one handle once both
+# are spliced, and that was refused as one id rendered more than once.
+
+sngl test app.sngl
+stdout 'ok   1 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok   1 tests, 0 failures'
+sngl test --platform=fyne app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+-- app.sngl --
+import "sngl:test"
+import ui "sngl:ui"
+
+component field(value ref[string] = "", change func(v string) = null) ui.node {
+    ui.select #entry(value=value, @change(v) { change(v) }) {
+        ui.choice(value="a", label="A")
+        ui.choice(value="z", label="Z")
+    }
+}
+
+component main ui.node {
+    var e = "a"
+    var got = ""
+
+    ui.vbox {
+        field #quiet(value=&e)
+        field #loud(value=&e, @change(v) { got = v })
+    }
+}
+
+func testQuiet(t test.Test, c main) {
+    c.quiet.entry.change("z")
+    t.assert(c.e == "z")
+    c.loud.entry.change("a")
+    t.assert(c.got == "a")
+}
+
+ui.app {
+    main
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:06350a97f9c6a94089f6ab4262408724
+{
+  "results": [
+    {
+      "Desc": "Quiet",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:1838940481a12037ad2c86b37164e32f
+{
+  "results": [
+    {
+      "Desc": "Quiet",
+      "Passed": true
+    }
+  ]
+}

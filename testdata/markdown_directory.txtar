@@ -132,23 +132,12 @@ body { font-family: system-ui, sans-serif; }
   <div style="gap:12px;display:flex;flex-direction:column">
     <h1 style="margin:0px;font-size:32px;font-weight:bold;white-space:pre-wrap" id="guide"><span>Guide</span></h1>
     <p style="margin:0px;white-space:pre-wrap"><span>How to use it.</span></p>
-    <span id="__n2" data-sngl-id="__n2">
-    </span>
+    <span data-sngl-id="text2">guide island 2</span>
   </div>
 </div>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { n__inst0: 1, n__inst1: 2, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  function __sngl_init() {
-    __n2.textContent = "guide island " + String(state.n__inst1);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
@@ -176,8 +165,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { n__inst0: 1, n__inst1: 2, visible__inst0: true };
 })();
 </script>
 </body></html>
@@ -202,23 +189,12 @@ body { font-family: system-ui, sans-serif; }
   <div style="gap:12px;display:flex;flex-direction:column">
     <h1 style="margin:0px;font-size:32px;font-weight:bold;white-space:pre-wrap" id="welcome"><span>Welcome</span></h1>
     <p style="margin:0px;white-space:pre-wrap"><span>The home page.</span></p>
-    <span id="__n1" data-sngl-id="__n1">
-    </span>
+    <span data-sngl-id="text1">home island 1</span>
   </div>
 </div>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { n__inst0: 1, n__inst1: 2, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  function __sngl_init() {
-    __n1.textContent = "home island " + String(state.n__inst0);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
@@ -246,8 +222,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { n__inst0: 1, n__inst1: 2, visible__inst0: true };
 })();
 </script>
 </body></html>
@@ -274,10 +248,8 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { n__inst0: 1, n__inst1: 2, visible__inst0: true };
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:668c66f031427afc365832b2bab56f85
+pass sha256:0567defcf72bce5555c7171c49dedc8a

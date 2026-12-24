@@ -69,26 +69,21 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">$1$2$done$3tk</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { r__inst0: null, r2__inst0: null, p__inst0: null, elapsed__inst0: 3, visible__inst0: true };
-  state.r__inst0 = { a: 1 };
-  state.r2__inst0 = { a: 2 };
-  state.p__inst0 = "done";
-  function String(v) {
-    return "" + v;
-  }
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  function __sngl_init() {
-    __n1.textContent = "$" + String(state.r__inst0.a) + "$" + String(state.r2__inst0.a) + "$" + String(state.p__inst0) + "$" + (String(state.elapsed__inst0) + "tk");
-  }
-  __sngl_init();
+  var state = {
+    r: null,
+    r2: null,
+    p: null
+  };
+  state.r = { a: 1 };
+  state.r2 = { a: 2 };
+  state.p = "done";
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:333108e675955bb1d926451051f02502
+pass sha256:52292b473307f93b2b2e398f8689c6f9

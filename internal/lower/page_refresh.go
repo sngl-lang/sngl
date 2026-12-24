@@ -177,7 +177,7 @@ func (st *reactivityState) heldInstances(stmts []ir.Stmt) []*ir.NodeInst {
 				return true
 			}
 			if x.ID == "" {
-				x.ID = st.freshNodeID()
+				x.ID = st.freshNodeID(x)
 			}
 			st.refresh.fixed[x] = true
 			out = append(out, x)

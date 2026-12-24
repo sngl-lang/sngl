@@ -123,8 +123,8 @@ func jsConvert(operand string, src, dst *ir.Type) string {
 		if dst.Bits == 32 {
 			return "Math.fround(" + base + ")"
 		}
-		if srcBig {
-			return base // already a Number-producing expression
+		if srcBig || src != nil && (src.Kind == ir.TypeInt || src.Kind == ir.TypeFloat) {
+			return base
 		}
 		return "parseFloat(" + base + ")"
 	}

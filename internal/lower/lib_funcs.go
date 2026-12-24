@@ -106,16 +106,21 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 	}
 	var added []*ir.Func
 	// What the target's generated entry calls (sngl:x/gen's #[entry]) no
-	// SNGL code names: each is promoted as a root of its own, whichever
-	// entry the build writes -- an application's, an `@run` handler's, a
-	// test agent's or a snapshot's -- since each calls its own of them.
+	// SNGL code names, so each the entry this build writes calls -- an
+	// application's, an `@run` handler's, a test agent's or a snapshot's --
+	// is promoted as a root of its own.
 	if opts.Platform != "" {
+		called := func(*ir.Func) bool { return true }
+		if opts.CalledEntries != nil {
+			names := opts.CalledEntries(pkg)
+			called = func(fn *ir.Func) bool { return slices.Contains(names, fn.Name) }
+		}
 		for _, tp := range ir.TargetPackages(pkg) {
 			if tp.Path != "platform/"+opts.Platform && tp.Path != "sngl:platform/"+opts.Platform {
 				continue
 			}
 			for _, fn := range tp.Funcs {
-				if !fn.GenEntry || len(fn.Block) == 0 {
+				if !fn.GenEntry || len(fn.Block) == 0 || !called(fn) {
 					continue
 				}
 				key := libFuncKey(fn)

@@ -3,7 +3,6 @@ package golang
 import (
 	"bytes"
 	"fmt"
-	"go/format"
 	"slices"
 	"sort"
 	"strconv"
@@ -51,24 +50,41 @@ func (t *Translator) CompileHTTP(req *codegen.HTTPRequest) ([]*codegen.OutputFil
 	}
 
 	var routeBody bytes.Buffer
-	// An action a raise may leave is a catch block recovering the payload,
-	// which is the one place the server names it.
-	if actionsCatch(req) {
-		routeBody.WriteString(ErrorEventDecl)
-	}
 	writeHandler(&routeBody, req)
-	writeRouteParamTypes(gc.Ctx.Pkg, &routeBody, req)
+	declared := writeRouteParamTypes(gc.Ctx.Pkg, &routeBody, req)
+	if codecs := codegen.CodecsOf(req.Pkg); !hasActions && (len(codecs.Groups) > 0 || codecs.Response != nil) {
+		var decls strings.Builder
+		writeProgramDecls(&decls, gc, req.Pkg, declared)
+		routeBody.WriteString(decls.String())
+	}
 	if hasActions {
+		if actionsCatch(req) && !req.Pkg.UsesErrorHandling {
+			routeBody.WriteString(ErrorEventDecl)
+		}
+		var decls strings.Builder
+		writeProgramDecls(&decls, gc, req.Pkg, declared)
+		routeBody.WriteString(decls.String())
 		emitSessionStore(&routeBody, gc)
 	}
+	var baked []codegen.HTTPRoute
 	for _, r := range req.Routes {
+		if len(r.Actions) == 0 {
+			baked = append(baked, r)
+			continue
+		}
 		writeRouteHandler(&routeBody, req, r, gc)
+	}
+	writeClientRouteHandlers(&routeBody, req, baked, gc)
+
+	reached, err := shakeDecls(routeBody.Bytes(), "Handler")
+	if err != nil {
+		return nil, fmt.Errorf("golang: shake server.go: %w\n%s", err, routeBody.Bytes())
 	}
 
 	var body bytes.Buffer
 	fmt.Fprintf(&body, "package %s\n\n", pkgName)
 
-	extraImports := gc.Imports()
+	extraImports := gc.ImportsRead(string(reached))
 	if req.Main {
 		extraImports = append(slices.Clone(extraImports), "fmt", "log", "net")
 	}
@@ -85,14 +101,14 @@ func (t *Translator) CompileHTTP(req *codegen.HTTPRequest) ([]*codegen.OutputFil
 	fmt.Fprintln(&body, ")")
 	fmt.Fprintln(&body)
 
-	body.Write(routeBody.Bytes())
+	body.Write(reached)
 	if req.Main {
 		writeServerMain(&body, req.Listen)
 	}
 
 	// The route path assembles bytes by hand rather than through fileEmitter,
 	// and each handler writes a trailing blank gofmt would otherwise strip.
-	formatted, err := format.Source(body.Bytes())
+	formatted, err := formatFile(body.Bytes())
 	if err != nil {
 		return nil, fmt.Errorf("golang: format server.go: %w\n%s", err, body.Bytes())
 	}
@@ -125,14 +141,12 @@ func main() {
 }
 
 // writeRouteParamTypes declares the structs a route's path parameters arrive
-// in. Route mode emits no user type declarations of its own -- a Go platform's
-// generator is what writes those, and there is no platform here -- so the one
-// type the handlers themselves name has to be written where they are.
+// in, and returns which it did.
 //
 // Deduplicated by declaration: two routes may take the same params struct, and
 // two structs of one name are two declarations the checker has already
 // renamed apart.
-func writeRouteParamTypes(pkg *ir.Package, b *bytes.Buffer, req *codegen.HTTPRequest) {
+func writeRouteParamTypes(pkg *ir.Package, b *bytes.Buffer, req *codegen.HTTPRequest) map[*ir.StructDef]bool {
 	seen := map[*ir.StructDef]bool{}
 	for _, r := range req.Routes {
 		pv := routeParamsVar(r)
@@ -152,6 +166,7 @@ func writeRouteParamTypes(pkg *ir.Package, b *bytes.Buffer, req *codegen.HTTPReq
 		fmt.Fprintln(b, "}")
 		fmt.Fprintln(b)
 	}
+	return seen
 }
 
 // writeRouteFuncs emits the user functions a route's markup or actions call,
@@ -173,6 +188,10 @@ func writeRouteFuncs(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTPRo
 	for _, fn := range fns {
 		fnCopy := *fn
 		fnCopy.Name = ExportName(fn.Name)
+		if fn.IsMethod() {
+			fnCopy.Name = gc.liftedMethodName(fn.RecvName(), fn.Name)
+			fnCopy.Receiver = nil
+		}
 		// The page's lowering put its DOM patches in the body too, and a
 		// server holds no node for one to name, as an action's body does not.
 		fnCopy.Block = codegen.LogicalMutations(fn.Block)
@@ -196,8 +215,9 @@ func writeRouteFuncs(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTPRo
 // (#215's hoist) -- `keep` and `biggest` were called as `s.Keep`/`s.Biggest`
 // against a file that declared neither.
 //
-// A host identifier is not a user func and is never emitted; a method on a
-// user type is not one either, and route mode has no emitter for those.
+// A method on a user type is one, its receiver an ordinary parameter: it may
+// read state, which only the State holds. A host identifier is not a user
+// func and is never emitted.
 func routeEmittableFuncs(pkg *ir.Package) []*ir.Func {
 	var out []*ir.Func
 	seen := map[*ir.Func]bool{}
@@ -206,7 +226,7 @@ func routeEmittableFuncs(pkg *ir.Package) []*ir.Func {
 			if fn == nil || seen[fn] || len(fn.Block) == 0 {
 				continue
 			}
-			if fn.IsTest || fn.IsMethod() {
+			if fn.IsTest || fn.IsMethod() && !LiftsToFreeFunc(pkg, fn) {
 				continue
 			}
 			if fn.Foreign.Name != "" && !fn.Foreign.Marked {
@@ -238,26 +258,15 @@ func writeHandler(b *bytes.Buffer, req *codegen.HTTPRequest) {
 	fmt.Fprintln(b)
 }
 
-// writeRouteHandler emits the handlers for one route.
-//
-// A CLIENT-ONLY route (no backend actions) keeps the legacy baked static-page
-// GET handler — byte-identical to pre-Phase-4 output — so no-backend pages are
-// unchanged: the full client page (DOCTYPE/script) is shipped via RenderHTML.
-//
-// A BACKEND route (has server actions) gets the server-side render machinery:
-// the per-session State struct + loader, a renderRoute builder, a GET handler
-// (load session → render), and the POST/PRG action handler. All state idents
-// resolve to `s.<Field>` via the route GoIRContext.
+// writeRouteHandler emits the handlers of a route with server actions: the
+// per-session State struct and its loader, a renderRoute builder, a GET handler
+// that renders the session's state, and the POST handler of its actions. A
+// state identifier resolves to `s.<Field>` via the route's GoIRContext.
 func writeRouteHandler(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTPRoute, shared *GoIRContext) {
-	if len(r.Actions) == 0 {
-		writeClientRouteHandler(b, req, r)
-		return
-	}
-
 	loc := newRouteLocals(req.Pkg, r)
 	gc := newRouteGC(req, r, shared, loc)
 
-	emitState(gc.Ctx.Pkg, b, r)
+	emitState(b, r, gc, loc)
 	writeRouteFuncs(b, req, r, shared, loc)
 	renderFn := emitRenderRoute(b, req, r, gc, loc)
 
@@ -351,6 +360,9 @@ func newRouteLocals(pkg *ir.Package, r codegen.HTTPRoute) routeLocals {
 		for _, p := range fn.Params {
 			taken = append(taken, p.Name)
 		}
+	}
+	for _, c := range pkg.Consts {
+		taken = append(taken, c.Name)
 	}
 	reg := names.New(taken...)
 	return routeLocals{
@@ -479,21 +491,38 @@ func routeParamString(pv *ir.Param, name string, gc *GoIRContext) string {
 	return "fmt.Sprint(" + read + ")"
 }
 
-// writeClientRouteHandler emits the legacy baked static-page GET handler for a
-// client-only route (no backend actions). The full client page (the same string
-// the static-site path produces) is written verbatim, preserving byte-identical
-// output for pages with no server-side placement.
-func writeClientRouteHandler(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTPRoute) {
-	var page string
-	if req.RenderHTML != nil {
-		page = req.RenderHTML(r.DocIdx)
+// writeClientRouteHandlers writes the GET handler of each route no action
+// serves: its whole page, baked, the text the pages have in common declared once.
+func writeClientRouteHandlers(b *bytes.Buffer, req *codegen.HTTPRequest, routes []codegen.HTTPRoute, gc *GoIRContext) {
+	if len(routes) == 0 {
+		return
 	}
-	fmt.Fprintf(b, "func %s(%s http.ResponseWriter, _ *http.Request) {\n", r.Name, routeWriterVar)
-	fmt.Fprintf(b, "\t%s.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")\n", routeWriterVar)
-	fmt.Fprintf(b, "\t%s.Write([]byte(%s))\n", routeWriterVar, strconv.Quote(page))
-	fmt.Fprintln(b, `}`)
-	fmt.Fprintln(b)
+	gc.RequireImport("io")
+	pages := make([]string, len(routes))
+	for i, r := range routes {
+		if req.RenderHTML != nil {
+			pages[i] = req.RenderHTML(r.DocIdx)
+		}
+	}
+	shared, parts := sharePages(pages)
+	for i, r := range routes {
+		fmt.Fprintf(b, "func %s(%s http.ResponseWriter, _ *http.Request) {\n", r.Name, routeWriterVar)
+		fmt.Fprintf(b, "\t%s.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")\n", routeWriterVar)
+		for _, p := range parts[i] {
+			text := goText(p.text)
+			if p.shared >= 0 {
+				text = sharedPageName(p.shared)
+			}
+			fmt.Fprintf(b, "\tio.WriteString(%s, %s)\n", routeWriterVar, text)
+		}
+		fmt.Fprint(b, "}\n\n")
+	}
+	for i, text := range shared {
+		fmt.Fprintf(b, "const %s = %s\n\n", sharedPageName(i), goText(text))
+	}
 }
+
+func sharedPageName(i int) string { return fmt.Sprintf("snglPage%d", i) }
 
 // actionsCatch reports whether a route's server action runs a catch block: a
 // handler the window's boundary, or one around it, resolves a raise to.

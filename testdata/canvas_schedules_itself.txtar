@@ -83,14 +83,8 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/canvas"
 	"image/color"
-	"os"
 	"time"
 )
-
-type ErrorEvent struct {
-	Message string
-	Kind    string
-}
 
 type Measurement struct {
 	Px  float64
@@ -110,50 +104,36 @@ type Style struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	frame               int
-	handle__inst0       *time.Ticker
-	done__inst0         chan bool
-	period__inst0       time.Duration
-	gen__inst0          int
-	visible__inst0      bool
-	__effect0_live      []bool
-	__effect0_desired   []bool
-	__effect1_live      []bool
-	__effect1_desired   []bool
-	__effect2_key       time.Duration
-	__effect2_dirty     bool
-	__effect2_absent    bool
-	__effects0_settling bool
-	__effects0_pending  bool
-	__effects0_torn     bool
-	__effects0_steps    int
+	frame            int
+	handle           *time.Ticker
+	done             chan bool
+	period           time.Duration
+	gen              int
+	visible          bool
+	__effect1_live   bool
+	__effect2_key    time.Duration
+	__effect2_dirty  bool
+	__effect2_absent bool
 
-	__n0    *fynelayout.Toplevel
-	__n1    *canvas.Image
-	__n1Ctx *snglcanvas.Context
-	__built bool
+	app1       *fynelayout.Toplevel
+	canvas1    *canvas.Image
+	canvas1Ctx *snglcanvas.Context
+	__built    bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
 	m.frame = 0
-	m.handle__inst0 = nil
-	m.done__inst0 = nil
-	m.period__inst0 = 0
-	m.gen__inst0 = 0
-	m.visible__inst0 = true
-	m.__effect0_live = []bool{}
-	m.__effect0_desired = []bool{}
-	m.__effect1_live = []bool{}
-	m.__effect1_desired = []bool{}
-	m.__effect2_key = (time.Duration(0) * time.Millisecond)
+	m.handle = nil
+	m.done = nil
+	m.period = 0
+	m.gen = 0
+	m.visible = true
+	m.__effect1_live = false
+	m.__effect2_key = time.Duration(0) * time.Millisecond
 	m.__effect2_dirty = false
 	m.__effect2_absent = false
-	m.__effects0_settling = false
-	m.__effects0_pending = false
-	m.__effects0_torn = false
-	m.__effects0_steps = 0
 	return m
 }
 
@@ -169,7 +149,7 @@ func __snglDo(f func()) {
 	fyne.Do(f)
 }
 
-func ApplyStyle(ctx *snglcanvas.Context, style Style) {
+func applyStyle(ctx *snglcanvas.Context, style Style) {
 	ctx.SetFill(style.Fill.R, style.Fill.G, style.Fill.B, style.Fill.A)
 	ctx.SetStroke(style.Stroke.R, style.Stroke.G, style.Stroke.B, style.Stroke.A)
 	ctx.SetStrokeWidth(style.StrokeWidth)
@@ -179,55 +159,35 @@ func ApplyStyle(ctx *snglcanvas.Context, style Style) {
 
 func (m *Model) __effect0_mount() {
 	m.frame = 4
-	m.__n1Ctx = snglcanvas.New(40, 40)
-	m._canvasDraw0(m.__n1Ctx)
-	m.__n1.Image = m.__n1Ctx.Result()
-	m.__n1.Refresh()
-}
-
-func (m *Model) __effect0_down() {
-	m.__effect0_desired = []bool{}
-	m.__effect0_desired = append(m.__effect0_desired, true)
-}
-
-func (m *Model) __effect0_up() {
-	for __effect0_i, __effect0_k := range m.__effect0_desired {
-		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_mount()
-		} else {
-			if m.__effect0_live[__effect0_i] != __effect0_k {
-				m.__effect0_mount()
-			}
-		}
-	}
-	m.__effect0_live = m.__effect0_desired
+	m.canvas1Ctx = snglcanvas.New(40, 40)
+	m._canvasDraw0(m.canvas1Ctx)
+	m.canvas1.Image = m.canvas1Ctx.Result()
+	m.canvas1.Refresh()
 }
 
 func (m *Model) __effect1_mount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
-	var mine int = m.gen__inst0
-	m.period__inst0 = (time.Duration(100) * time.Millisecond)
-	m.handle__inst0 = time.NewTicker((time.Duration(100) * time.Millisecond))
-	m.done__inst0 = make(chan bool)
-	stopped := m.done__inst0
-	ticker := m.handle__inst0
+	m.gen = m.gen + 1
+	mine := m.gen
+	m.period = time.Duration(100) * time.Millisecond
+	m.handle = time.NewTicker(time.Duration(100) * time.Millisecond)
+	m.done = make(chan bool)
+	stopped := m.done
+	ticker := m.handle
 	go func() {
 		for {
 			select {
 			case <-ticker.C:
 				__async_got0 := false
 				snglasync.Run(__snglDo, func() {
-					if m.gen__inst0 != mine {
+					if m.gen != mine {
 						__async_got0 = true
 						return
 					}
-					func() {
-						m.frame = (m.frame + 1)
-						m.__n1Ctx = snglcanvas.New(40, 40)
-						m._canvasDraw0(m.__n1Ctx)
-						m.__n1.Image = m.__n1Ctx.Result()
-						m.__n1.Refresh()
-					}()
+					m.frame = m.frame + 1
+					m.canvas1Ctx = snglcanvas.New(40, 40)
+					m._canvasDraw0(m.canvas1Ctx)
+					m.canvas1.Image = m.canvas1Ctx.Result()
+					m.canvas1.Refresh()
 				})
 				if __async_got0 {
 					return
@@ -240,178 +200,79 @@ func (m *Model) __effect1_mount() {
 }
 
 func (m *Model) __effect1_unmount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
-	m.handle__inst0.Stop()
-	close(m.done__inst0)
-}
-
-func (m *Model) __effect1_down() {
-	m.__effect1_desired = []bool{}
-	m.__effect1_desired = append(m.__effect1_desired, true)
-	for __effect1_i, _ := range m.__effect1_live {
-		var __effect1_j int = ((len(m.__effect1_live) - 1) - __effect1_i)
-		if __effect1_j >= len(m.__effect1_desired) {
-			m.__effect1_unmount()
-		} else {
-			if m.__effect1_desired[__effect1_j] != m.__effect1_live[__effect1_j] {
-				m.__effect1_unmount()
-			}
-		}
-	}
-}
-
-func (m *Model) __effect1_up() {
-	for __effect1_i, __effect1_k := range m.__effect1_desired {
-		if __effect1_i >= len(m.__effect1_live) {
-			m.__effect1_mount()
-		} else {
-			if m.__effect1_live[__effect1_i] != __effect1_k {
-				m.__effect1_mount()
-			}
-		}
-	}
-	m.__effect1_live = m.__effect1_desired
+	m.gen = m.gen + 1
+	m.handle.Stop()
+	close(m.done)
 }
 
 func (m *Model) __effect1_teardown() {
-	for range m.__effect1_live {
+	if m.__effect1_live {
+		m.__effect1_live = false
 		m.__effect1_unmount()
 	}
-	m.__effect1_live = []bool{}
 }
 
 func (m *Model) __effect2_update() {
-	if (m.__effect2_key > (time.Duration(0) * time.Millisecond)) && (m.__effect2_key != m.period__inst0) {
-		m.period__inst0 = m.__effect2_key
-		m.handle__inst0.Reset(m.__effect2_key)
+	if m.__effect2_key > time.Duration(0)*time.Millisecond && m.__effect2_key != m.period {
+		m.period = m.__effect2_key
+		m.handle.Reset(m.__effect2_key)
 	}
 }
 
 func (m *Model) __effects0_settle() {
-	if !m.__effects0_torn {
-		if m.__effects0_settling {
-			m.__effects0_pending = true
-		} else {
-			m.__effects0_settling = true
-			m.__effects0_pending = true
-			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
-				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
-				__effect2_seen := false
-				if m.__effect2_dirty {
-					m.__effect2_dirty = false
-					if !m.__effect2_absent {
-						m.__effect2_key = (time.Duration(100) * time.Millisecond)
-						m.__effect2_update()
-					}
-				}
-				__effect2_seen = true
-				m.__effect2_absent = !__effect2_seen
-				if m.__effect2_absent {
-					m.__effect2_dirty = false
-				}
-				m.__effect1_down()
-				m.__effect0_down()
-				m.__effect0_up()
-				m.__effect1_up()
-			}
-			m.__effects0_settling = false
-			if m.__effects0_pending {
-				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
-			}
+	__effect2_seen := false
+	if m.__effect2_dirty {
+		m.__effect2_dirty = false
+		if !m.__effect2_absent {
+			m.__effect2_key = time.Duration(100) * time.Millisecond
+			m.__effect2_update()
 		}
 	}
+	__effect2_seen = true
+	m.__effect2_absent = !__effect2_seen
+	if m.__effect2_absent {
+		m.__effect2_dirty = false
+	}
+	m.__effect0_mount()
+	m.__effect1_live = true
+	m.__effect1_mount()
 }
 
 func (m *Model) __snglTeardown() {
-	m.__effects0_torn = true
 	m.__effect1_teardown()
 }
 
-func (m *Model) __n0_closed_handler() {
-}
-
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	applyStyle(ctx, Style{Fill: color.NRGBA{R: 51, G: 102, B: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Circle(20.0, 20.0, float64(m.frame))
 	ctx.Restore()
-}
-
-func (m *Model) Frame() int {
-	return m.frame
-}
-
-func (m *Model) SetFrame(v int) {
-	m.frame = v
-}
-
-func (m *Model) Handle__inst0() *time.Ticker {
-	return m.handle__inst0
-}
-
-func (m *Model) SetHandle__inst0(v *time.Ticker) {
-	m.handle__inst0 = v
-}
-
-func (m *Model) Done__inst0() chan bool {
-	return m.done__inst0
-}
-
-func (m *Model) SetDone__inst0(v chan bool) {
-	m.done__inst0 = v
-}
-
-func (m *Model) Period__inst0() time.Duration {
-	return m.period__inst0
-}
-
-func (m *Model) SetPeriod__inst0(v time.Duration) {
-	m.period__inst0 = v
-}
-
-func (m *Model) Gen__inst0() int {
-	return m.gen__inst0
-}
-
-func (m *Model) SetGen__inst0(v int) {
-	m.gen__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("drawing")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n1Ctx = snglcanvas.New(40, 40)
-	m._canvasDraw0(m.__n1Ctx)
-	m.__n1 = canvas.NewImageFromImage(m.__n1Ctx.Result())
-	m.__n1.FillMode = canvas.ImageFillOriginal
-	m.__n1.SetMinSize(fyne.NewSize(40, 40))
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("drawing")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.canvas1Ctx = snglcanvas.New(40, 40)
+	m._canvasDraw0(m.canvas1Ctx)
+	m.canvas1 = canvas.NewImageFromImage(m.canvas1Ctx.Result())
+	m.canvas1.FillMode = canvas.ImageFillOriginal
+	m.canvas1.SetMinSize(fyne.NewSize(40, 40))
+	m.app1.Add(m.canvas1)
+	fynelayout.AppAttach(m.app1)
 	m.__effects0_settle()
-	return m.__n0.Container
+	return m.app1.Container
 }
 
 func main() {
@@ -420,7 +281,6 @@ func main() {
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
 	m.__snglTeardown()
-	_ = os.Stderr
 }
 -- out/none/html/index.html --
 <!-- Code generated by sngl (html) from app.sngl; DO NOT EDIT. -->
@@ -436,125 +296,53 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<canvas id="$0" height="40" width="40">
-</canvas>
+<canvas id="$0" height="40" width="40"></canvas>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { frame: 0, handle__inst0: 0, visible__inst0: true };
+  var state = {
+    frame: 0,
+    handle: 0
+  };
   function paintStyle(ctx, style) {
-    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(parseFloat(style.fill.a) / 255) + ")";
-    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(parseFloat(style.stroke.a) / 255) + ")";
+    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(style.fill.a / 255) + ")";
+    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(style.stroke.a / 255) + ")";
     ctx.lineWidth = style.strokeWidth;
   }
   function __effect0_mount() {
     state.frame = 4;
   }
   function __effect1_mount() {
-    state.handle__inst0 = setInterval(() => {
+    state.handle = setInterval(() => {
       state.frame = state.frame + 1;
-    }, __effect1_key);
+    }, 100);
   }
   function __effect1_unmount() {
-    clearInterval(state.handle__inst0);
+    clearInterval(state.handle);
   }
   function __snglTeardown() {
-    __effects0_torn = true;
     __effect1_teardown();
   }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effect1_key = 0;
-  var __effect1_live = [];
-  var __effect1_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
+  var __effect1_live = false;
   function _canvasDraw0(ctx) {
     ctx.save();
     paintStyle(ctx, { fill: { r: 51, g: 102, b: 255, a: 255 }, stroke: { r: 0, g: 0, b: 0, a: 0 }, strokeWidth: 1, lineCap: "butt", lineJoin: "miter", fontSize: 16, fontFamily: "sans-serif" });
     ctx.beginPath();
-    ctx.arc(20, 20, parseFloat(state.frame), 0, 6.283185307179586);
+    ctx.arc(20, 20, state.frame, 0, 6.283185307179586);
     ctx.fill();
     ctx.restore();
   }
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(true);
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_mount();
-        }
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
-  function __effect1_down() {
-    __effect1_desired = [];
-    __effect1_desired.push(100);
-    for (const [__effect1_i, _] of __effect1_live.entries()) {
-      let __effect1_j = __effect1_live.length - 1 - __effect1_i;
-      if (__effect1_j >= __effect1_desired.length) {
-        __effect1_key = __effect1_live[__effect1_j];
-        __effect1_unmount();
-      } else {
-        if (__effect1_desired[__effect1_j] !== __effect1_live[__effect1_j]) {
-          __effect1_key = __effect1_live[__effect1_j];
-          __effect1_unmount();
-        }
-      }
-    }
-  }
-  function __effect1_up() {
-    for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
-      if (__effect1_i >= __effect1_live.length) {
-        __effect1_key = __effect1_k;
-        __effect1_mount();
-      } else {
-        if (__effect1_live[__effect1_i] !== __effect1_k) {
-          __effect1_key = __effect1_k;
-          __effect1_mount();
-        }
-      }
-    }
-    __effect1_live = __effect1_desired;
-  }
   function __effect1_teardown() {
-    for (const [__effect1_ti, _] of __effect1_live.entries()) {
-      __effect1_key = __effect1_live[__effect1_live.length - 1 - __effect1_ti];
+    if (__effect1_live) {
+      __effect1_live = false;
       __effect1_unmount();
     }
-    __effect1_live = [];
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect1_down();
-          __effect0_down();
-          __effect0_up();
-          __effect1_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_mount();
+    __effect1_live = true;
+    __effect1_mount();
   }
   function _snglCanvasDraw(el, w, h, mode, draw) {
     const ctx = el.getContext("2d");
@@ -580,20 +368,6 @@ body { font-family: system-ui, sans-serif; }
     ctx.clearRect(0, 0, w, h);
     draw(ctx);
   }
-  function _snglCanvasWatch(el, redraw) {
-    if (typeof ResizeObserver !== "function") return;
-    let first = true;
-    new ResizeObserver(function() {
-      if (first) {
-        first = false;
-        return;
-      }
-      redraw();
-    }).observe(el);
-  }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 40, 40, "", _canvasDraw0);
@@ -605,6 +379,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:c05b58e651e97a95c78cd0e165fd8326
+pass sha256:a4a7319993ae7910c26ab0c8c4d22c5c
 -- run/none/html --
-pass sha256:e7adf0ea6452b395784dbaed407169d8
+pass sha256:d6ab07d0586b1f1f67ca52ff5353d274

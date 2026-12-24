@@ -10,6 +10,7 @@ import draw "sngl:ui/draw"
 import family "sngl:family"
 import math "sngl:math"
 import markup "sngl:ui/markup"
+import events "sngl:internal/events"
 
 // The runtime every gtk4 program links: the toplevels and the application,
 // the look and the layout of a box's children, in C, which each language
@@ -317,7 +318,7 @@ func _dataLayout(o _Object, key string) option[LayoutManager]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GObjectStealData")]
 func _stealLayout(o _Object, key string) option[LayoutManager]
 
-#[c.native("gtk_widget_get_layout_manager")]
+#[c.native("gtk_widget_get_layout_manager", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetLayoutManager")]
 func _layoutManagerOf(w Widget) option[LayoutManager]
 
@@ -331,7 +332,7 @@ func _layoutOrientable(l LayoutManager) _Orientable
 #[c.native("GtkOrientable *", cast)]
 func _widgetOrientable(w Widget) _Orientable
 
-#[c.native("gtk_orientable_get_orientation")]
+#[c.native("gtk_orientable_get_orientation", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkOrientableGetOrientation")]
 func _orientation(o _Orientable) Orientation
 
@@ -342,7 +343,7 @@ struct _BoxLayout {}
 #[c.native("GtkBoxLayout *", cast)]
 func _asBoxLayout(l LayoutManager) _BoxLayout
 
-#[c.native("gtk_box_layout_get_spacing")]
+#[c.native("gtk_box_layout_get_spacing", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkBoxLayoutGetSpacing")]
 func _boxLayoutSpacing(l _BoxLayout) _Count
 
@@ -350,7 +351,7 @@ func _boxLayoutSpacing(l _BoxLayout) _Count
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkBoxLayoutSetSpacing")]
 func _boxLayoutSetSpacing(l _BoxLayout, spacing _Count)
 
-#[c.native("gtk_box_get_spacing")]
+#[c.native("gtk_box_get_spacing", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkBoxGetSpacing")]
 func _boxGetSpacing(b _p_GtkBox) int
 
@@ -358,35 +359,35 @@ func _boxGetSpacing(b _p_GtkBox) int
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkBoxSetSpacing")]
 func _boxSetSpacing(b _p_GtkBox, spacing int)
 
-#[c.native("gtk_box_get_type")]
+#[c.native("gtk_box_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkBoxGetType")]
 func _boxType() _Type
 
-#[c.native("gtk_box_layout_get_type")]
+#[c.native("gtk_box_layout_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkBoxLayoutGetType")]
 func _boxLayoutType() _Type
 
-#[c.native("gtk_orientable_get_type")]
+#[c.native("gtk_orientable_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkOrientableGetType")]
 func _orientableType() _Type
 
-#[c.native("gtk_label_get_type")]
+#[c.native("gtk_label_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkLabelGetType")]
 func _labelType() _Type
 
-#[c.native("gtk_editable_get_type")]
+#[c.native("gtk_editable_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableGetType")]
 func _editableType() _Type
 
-#[c.native("gtk_button_get_type")]
+#[c.native("gtk_button_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkButtonGetType")]
 func _buttonType() _Type
 
-#[c.native("gtk_check_button_get_type")]
+#[c.native("gtk_check_button_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkCheckButtonGetType")]
 func _checkButtonType() _Type
 
-#[c.native("gtk_popover_get_type")]
+#[c.native("gtk_popover_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkPopoverGetType")]
 func _popoverType() _Type
 
@@ -402,19 +403,19 @@ func _isBoxLayout(l LayoutManager) bool {
     return _isA(_instanceOf(_layoutPointer(l)), _boxLayoutType())
 }
 
-#[c.native("gtk_widget_get_hexpand")]
+#[c.native("gtk_widget_get_hexpand", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetHexpand")]
 func _hexpand(w Widget) bool
 
-#[c.native("gtk_widget_get_vexpand")]
+#[c.native("gtk_widget_get_vexpand", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetVexpand")]
 func _vexpand(w Widget) bool
 
-#[c.native("gtk_widget_get_hexpand_set")]
+#[c.native("gtk_widget_get_hexpand_set", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetHexpandSet")]
 func _hexpandSet(w Widget) bool
 
-#[c.native("gtk_widget_get_vexpand_set")]
+#[c.native("gtk_widget_get_vexpand_set", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetVexpandSet")]
 func _vexpandSet(w Widget) bool
 
@@ -458,11 +459,11 @@ func _setExpandSet(w Widget, axis int, on bool) {
     }
 }
 
-#[c.native("gtk_widget_get_halign")]
+#[c.native("gtk_widget_get_halign", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetHalign")]
 func _halign(w Widget) _Align
 
-#[c.native("gtk_widget_get_valign")]
+#[c.native("gtk_widget_get_valign", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetValign")]
 func _valign(w Widget) _Align
 
@@ -484,7 +485,7 @@ func _setAlignOn(w Widget, axis int, align int) {
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetQueueResize")]
 func _queueResize(w Widget)
 
-#[c.native("gtk_widget_get_visible")]
+#[c.native("gtk_widget_get_visible", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetVisible")]
 func _visible(w Widget) bool
 
@@ -1069,7 +1070,7 @@ func _lookSetCss(w Widget, decls string) {
     _addCssClass(w, name)
 }
 
-#[c.native("gtk_widget_get_css_name")]
+#[c.native("gtk_widget_get_css_name", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetCssName")]
 func _cssName(w Widget) string
 
@@ -1096,7 +1097,7 @@ struct _Editable {}
 #[c.native("GtkEditable *", cast)]
 func _editableOf(w Widget) _Editable
 
-#[c.native("gtk_editable_get_alignment")]
+#[c.native("gtk_editable_get_alignment", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableGetAlignment")]
 func _editableAlignment(e _Editable) float
 
@@ -1110,23 +1111,23 @@ struct _Justification = int
 #[c.native("PangoEllipsizeMode")]
 struct _Ellipsize = int
 
-#[c.native("gtk_label_get_xalign")]
+#[c.native("gtk_label_get_xalign", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkLabelGetXalign")]
 func _labelXalign(l _p_GtkLabel) float
 
-#[c.native("gtk_label_get_justify")]
+#[c.native("gtk_label_get_justify", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkLabelGetJustify")]
 func _labelJustify(l _p_GtkLabel) _Justification
 
-#[c.native("gtk_label_get_wrap")]
+#[c.native("gtk_label_get_wrap", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkLabelGetWrap")]
 func _labelWrap(l _p_GtkLabel) bool
 
-#[c.native("gtk_label_get_lines")]
+#[c.native("gtk_label_get_lines", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkLabelGetLines")]
 func _labelLines(l _p_GtkLabel) int
 
-#[c.native("gtk_label_get_ellipsize")]
+#[c.native("gtk_label_get_ellipsize", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkLabelGetEllipsize")]
 func _labelEllipsize(l _p_GtkLabel) _Ellipsize
 
@@ -1724,7 +1725,12 @@ func _captureWindow(width int, height int) option[Widget] {
         return _dataWidget(_object(box), "sngl-window")
     }
     if _isWidget(_parentWidget(box)) {
-        return null
+        var held = _toplevelWindow(box)
+        if held != null {
+            _setDefaultSize(held, width, height)
+            _windowPresent(held)
+        }
+        return _dataWidget(_object(box), "sngl-window")
     }
     _ref(_pointer(wrapped))
     _boxRemove(_boxOf(box), wrapped)
@@ -1804,19 +1810,19 @@ func _rtCarryFile(name string, data string, len int)
 // may be NULL is held as one and asked `_isWidget`, since an option of one
 // is a box every Go program would carry.
 
-#[c.native("gtk_widget_get_type")]
+#[c.native("gtk_widget_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetType")]
 func _widgetType() _Type
 
-#[c.native("gtk_stack_get_type")]
+#[c.native("gtk_stack_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkStackGetType")]
 func _stackType() _Type
 
-#[c.native("gtk_frame_get_type")]
+#[c.native("gtk_frame_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkFrameGetType")]
 func _frameType() _Type
 
-#[c.native("gtk_window_get_type")]
+#[c.native("gtk_window_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWindowGetType")]
 func _windowType() _Type
 
@@ -1854,15 +1860,15 @@ func _scrolledSetBox(sw _p_GtkScrolledWindow, child Widget)
 func _windowSetChild(win _Window, child Widget)
 
 // Each of these may answer NULL, which `_isWidget` asks.
-#[c.native("gtk_widget_get_parent")]
+#[c.native("gtk_widget_get_parent", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetParent")]
 func _parentWidget(w Widget) Widget
 
-#[c.native("gtk_widget_get_last_child")]
+#[c.native("gtk_widget_get_last_child", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetLastChild")]
 func _lastWidget(w Widget) Widget
 
-#[c.native("gtk_widget_get_prev_sibling")]
+#[c.native("gtk_widget_get_prev_sibling", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetPrevSibling")]
 func _prevWidget(w Widget) Widget
 
@@ -2515,6 +2521,11 @@ func _toplevelCreate(box Widget) {
         _setDataTo(_object(box), "sngl-window", _windowPointer(win))
         _connectCloseRequest(_windowPointer(win), "close-request", _closeRequest, _pointer(box), _ConnectFlags(0))
         _keysWatch(_windowWidget(win))
+        var k = _heldKey(_object(box), "sngl-key")
+        if k != null {
+            var watch = k.watch
+            watch(_windowWidget(win))
+        }
         _menuApply(box)
         _iconRefresh(box)
     }
@@ -2578,9 +2589,11 @@ func _anyOnScreen() bool {
 }
 
 // What a window's `@key` runs, held on its toplevel's box, which a second
-// replaces.
+// replaces, and what has a window hear its keys for it: held beside it, so a
+// program with no `@key` has none of it.
 struct _KeyState {
-    run func() = func() {}
+    run   func() = func() {}
+    watch func(win Widget) = func(win Widget) {}
 }
 
 #[c.native("g_object_set_data_full")]
@@ -2592,7 +2605,7 @@ func _holdKey(o _Object, key string, #[c.type("gpointer")] s c.held[_KeyState], 
 func _heldKey(o _Object, key string) option[c.held[_KeyState]]
 
 func _rtToplevelOnKey(w Toplevel, fn func()) {
-    _holdKey(_object(_toplevelWidget(w)), "sngl-key", _KeyState{run=fn})
+    _holdKey(_object(_toplevelWidget(w)), "sngl-key", _KeyState{run=fn, watch=_keysHear})
 }
 
 // The key a window's `@key` handler is hearing, while it runs: its name,
@@ -2830,7 +2843,7 @@ func _focusOf(r _Root) option[Widget]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetObserveControllers")]
 func _observeControllers(w Widget) _Model
 
-#[c.native("gtk_event_controller_key_get_type")]
+#[c.native("gtk_event_controller_key_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEventControllerKeyGetType")]
 func _keyControllerType() _Type
 
@@ -2887,15 +2900,15 @@ func _composing(w Widget) bool {
     return composing
 }
 
-#[c.native("gtk_text_view_get_type")]
+#[c.native("gtk_text_view_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkTextViewGetType")]
 func _textViewType() _Type
 
-#[c.native("gtk_text_get_type")]
+#[c.native("gtk_text_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkTextGetType")]
 func _textType() _Type
 
-#[c.native("gtk_window_get_child")]
+#[c.native("gtk_window_get_child", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWindowGetChild")]
 func _windowChild(win _Window) option[Widget]
 
@@ -2975,14 +2988,17 @@ func _connectKeyPressed(instance _Pointer, signal string, #[c.type("GCallback")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.ConnectKeyBack")]
 func _connectKeyBack(instance _Pointer, signal string, #[c.type("GCallback")] #[c.static] handler func(c _Pointer, keyval int, keycode int, state int, data _Pointer) bool, gobject _Pointer, flags _ConnectFlags) _Handler
 
-// The window's two controllers. One is in the capture phase (1), which is
-// where `@key` hears a key; the other in the bubble phase (2), which is
-// where Escape goes back.
-func _keysWatch(win Widget) {
+// The window's controller in the capture phase (1), which is where `@key`
+// hears a key.
+func _keysHear(win Widget) {
     var c = _keyControllerNew()
     _setPhase(c, 1)
     _connectKeyPressed(_controllerPointer(c), "key-pressed", _keysPressed, _pointer(win), _ConnectFlags(0))
     _addController(win, c)
+}
+
+// The one in the bubble phase (2), which is where Escape goes back.
+func _keysWatch(win Widget) {
     var b = _keyControllerNew()
     _setPhase(b, 2)
     _connectKeyBack(_controllerPointer(b), "key-pressed", _keysBack, _pointer(win), _ConnectFlags(0))
@@ -3595,7 +3611,7 @@ func _setHalign(w Widget, align _Align)
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SetVisible")]
 func _setVisible(w Widget, visible bool)
 
-#[c.native("gtk_widget_get_next_sibling")]
+#[c.native("gtk_widget_get_next_sibling", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetNextSibling")]
 func _nextSibling(w Widget) option[Widget]
 
@@ -3679,7 +3695,7 @@ struct _BackState {
 // not hold, under "sngl-header", "sngl-header-back" and
 // "sngl-header-menu", and "sngl-header-decided" is set once it is decided.
 // A widget kept on o under key, which o does not hold.
-#[c.native("g_object_get_data")]
+#[c.native("g_object_get_data", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.DataWidget")]
 func _dataWidget(o _Object, key string) option[Widget]
 
@@ -4149,7 +4165,7 @@ func switchActive(s ui.node) bool {
 
 // An entry's text, which is GTK's until the entry changes.
 func entryText(e ui.node) string {
-    return _editableText(_as_GtkEditable(_widget(e)))
+    return _editableText(_editableOf(_handle(e)))
 }
 
 #[c.native("gtk_check_button_get_active")]
@@ -4162,15 +4178,19 @@ func _switchActive(s _p_GtkSwitch) bool
 
 #[c.native("gtk_editable_get_text")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableGetText")]
-func _editableText(e _p_GtkEditable) string
+func _editableText(e _Editable) string
 
 #[c.native("gtk_editable_set_text")]
-#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.EditableSetText")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableSetText")]
 func _editableSetText(e _Editable, text string)
 
-// Writes an entry's text with its "changed" blocked, which an override does
-// itself rather than binding `text`: see ui.input.
+// Writes an entry's text where it differs, with its "changed" blocked: GTK
+// deletes the text and reinserts it, firing "changed" for each, so a handler
+// writing back what "changed" reported would re-enter itself.
 func setEntryText(e ui.node, text string) {
+    if entryText(e) == text {
+        return
+    }
     var w = _handle(e)
     var id = _signalLookup("changed", _editableType())
     _blockMatched(_pointer(w), _matchID, id, 0, null, null, null)
@@ -4247,23 +4267,23 @@ struct _Match = int
 #[c.native("GQuark")]
 struct _Quark = int
 
-#[c.native("g_type_check_instance_is_a")]
+#[c.native("g_type_check_instance_is_a", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GTypeCheckInstanceIsA")]
 func _isA(i _Instance, of _Type) bool
 
-#[c.native("gtk_calendar_get_type")]
+#[c.native("gtk_calendar_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkCalendarGetType")]
 func _calendarType() _Type
 
-#[c.native("gtk_switch_get_type")]
+#[c.native("gtk_switch_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkSwitchGetType")]
 func _switchType() _Type
 
-#[c.native("gtk_string_list_get_type")]
+#[c.native("gtk_string_list_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkStringListGetType")]
 func _stringListType() _Type
 
-#[c.native("gtk_string_object_get_type")]
+#[c.native("gtk_string_object_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkStringObjectGetType")]
 func _stringObjectType() _Type
 
@@ -4513,14 +4533,14 @@ func _rtFireFlip(w ui.node, v int) {
     if _isA(_instanceOf(_pointer(h)), _switchType()) {
         var s = _as_GtkSwitch(_widget(w))
         if _switchActive(s) != on {
-            _gtk_switch_set_active(s, _to_gboolean(v != 0 ? 1 : 0))
+            _gtk_switch_set_active(s, _gbool(v != 0))
         } else {
             _notify(_object(h), "active")
         }
     } else {
         var b = _as_GtkCheckButton(_widget(w))
         if _checkButtonActive(b) != on {
-            _gtk_check_button_set_active(b, _to_gboolean(v != 0 ? 1 : 0))
+            _gtk_check_button_set_active(b, _gbool(v != 0))
         } else {
             _rtSignalEmit(w, "toggled")
         }
@@ -4543,7 +4563,7 @@ func _rtFireDay(c ui.node, day string) {
     _rtSignalEmit(c, "day-selected")
 }
 
-#[c.native("gtk_drop_down_get_type")]
+#[c.native("gtk_drop_down_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkDropDownGetType")]
 func _dropDownType() _Type
 
@@ -4715,13 +4735,8 @@ const component ui.checkbox[platform](label, checked, focusable, style, change) 
     }) {}
 }
 
-// The value is pushed by an effect rather than bound: setting an entry's text
-// deletes and reinserts it, firing "changed" for each, so writing back the
-// text "changed" just reported re-entered the handler until the stack
-// overflowed. Only a value the entry does not already show is written.
-//
 // Enter commits only an edit made since the last commit, then submits, as
-// android's keyboard action does.
+// android's keyboard action does, and the focus leaving commits the same.
 const component ui.input[platform](value, focusable, style, input, change, submit) {
     var edited = false
     func commit(v string) {
@@ -4730,25 +4745,33 @@ const component ui.input[platform](value, focusable, style, input, change, submi
         change(v)
     }
     GtkEntry #entry(
+        text = *value,
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
-            if entryText(e) != *value {
-                *value = entryText(e)
-                edited = true
+            var text = entryText(e)
+            if text != *value {
+                *value = text
+                if events.heard(change) {
+                    edited = true
+                }
                 input(*value)
             }
         },
         @activate(e) {
-            if edited {
+            if events.heard(change) && edited {
                 commit(entryText(e))
             }
             submit()
         },
     ) {}
-    effect(on=*value, @mount(v) {
-        if entryText(entry) != v {
-            setEntryText(entry, v)
+    effect(@mount {
+        if events.heard(change) {
+            _rtOnLeave(entry, func() {
+                if edited {
+                    commit(entryText(entry))
+                }
+            })
         }
     })
 }
@@ -4761,29 +4784,45 @@ func ui.input.submit[platform]() {
     _rtSignalEmit(entry, "activate")
 }
 
+#[c.native("gtk_widget_grab_focus")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGrabFocus")]
+func _grabFocus(w Widget) bool
+
+// A test moves the focus as a click or Tab does, so the entry it leaves
+// hears it go.
+func ui.input.focus[platform]() {
+    _rtFocus(entry)
+}
+
 // gtk4 has no lightweight multi-line entry; map textarea to GtkEntry so
 // the value binding + changed handler compile and round-trip. (Rich
 // multi-line GtkTextView support is a future enhancement.)
 const component ui.textarea[platform](value, focusable, style, input, change) {
+    func commit(v string) {
+        *value = v
+        change(v)
+    }
     GtkEntry #entry(
+        text = *value,
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
-            if entryText(e) != *value {
-                *value = entryText(e)
+            var text = entryText(e)
+            if text != *value {
+                *value = text
                 input(*value)
             }
         },
         @activate(e) {
-            *value = entryText(e)
-            change(*value)
+            if events.heard(change) {
+                commit(entryText(e))
+            }
         },
     ) {}
-    effect(on=*value, @mount(v) {
-        if entryText(entry) != v {
-            setEntryText(entry, v)
-        }
-    })
+}
+
+func ui.textarea.change[platform](value) {
+    commit(value)
 }
 
 // --- Container widgets ---
@@ -4861,7 +4900,7 @@ func _customLayout(
     #[c.type("GtkCustomAllocateFunc")] #[c.static] allocate func(w Widget, width int, height int, baseline int),
 ) LayoutManager
 
-#[c.native("gtk_widget_get_first_child")]
+#[c.native("gtk_widget_get_first_child", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetFirstChild")]
 func _firstChild(w Widget) option[Widget]
 
@@ -5439,7 +5478,7 @@ struct _ConnectFlags = int
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkScrolledWindowNew")]
 func _scrolledNew() Widget
 
-#[c.native("gtk_scrolled_window_get_child")]
+#[c.native("gtk_scrolled_window_get_child", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkScrolledWindowGetChild")]
 func _scrolledChild(sw _p_GtkScrolledWindow) option[Widget]
 
@@ -5463,7 +5502,7 @@ func _scrolledAcross(sw _p_GtkScrolledWindow) _Adjustment
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkScrolledWindowGetVadjustment")]
 func _scrolledDown(sw _p_GtkScrolledWindow) _Adjustment
 
-#[c.native("gtk_scrolled_window_get_type")]
+#[c.native("gtk_scrolled_window_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkScrolledWindowGetType")]
 func _scrolledType() _Type
 
@@ -5479,7 +5518,7 @@ func _adjustmentValue(a _Adjustment) float
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkAdjustmentGetPageSize")]
 func _adjustmentPage(a _Adjustment) float
 
-#[c.native("gtk_scrollable_get_type")]
+#[c.native("gtk_scrollable_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkScrollableGetType")]
 func _scrollableType() _Type
 
@@ -5491,11 +5530,11 @@ func _scrollableSetAcross(s _Scrollable, policy _ScrollablePolicy)
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkScrollableSetVscrollPolicy")]
 func _scrollableSetDown(s _Scrollable, policy _ScrollablePolicy)
 
-#[c.native("gtk_viewport_get_type")]
+#[c.native("gtk_viewport_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkViewportGetType")]
 func _viewportType() _Type
 
-#[c.native("gtk_viewport_get_child")]
+#[c.native("gtk_viewport_get_child", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkViewportGetChild")]
 func _viewportChild(v _Viewport) option[Widget]
 
@@ -5922,7 +5961,7 @@ func _asTabs(w Widget) Tabs
 #[c.native("GtkWidget *", cast)]
 func _asTabPage(w Widget) TabPage
 
-#[c.native("gtk_notebook_get_type")]
+#[c.native("gtk_notebook_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkNotebookGetType")]
 func _notebookType() _Type
 
@@ -6010,11 +6049,11 @@ func _notebookTabLabel(nb _Notebook, page Widget) option[Widget]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkNotebookSetTabLabelText")]
 func _notebookSetTabText(nb _Notebook, page Widget, text string)
 
-#[c.native("gtk_widget_get_parent")]
+#[c.native("gtk_widget_get_parent", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.ParentOf")]
 func _parentOf(w Widget) option[Widget]
 
-#[c.native("gtk_widget_get_ancestor")]
+#[c.native("gtk_widget_get_ancestor", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGetAncestor")]
 func _ancestorOf(w Widget, of _Type) option[Widget]
 
@@ -6141,22 +6180,25 @@ func _rtTabsSetSelected(tabs Tabs, k int) {
 // A box's append where it is a tabs, and whether it is: page becomes the
 // notebook's last, once.
 func _tabsAdd(box Widget, page Widget) bool {
-    var nb = _notebookIn(box)
-    if _tabsOf(box) != null && nb != null {
-        var s = _tabPageOf(page)
-        if s != null {
-            if _notebookPageNum(_notebookOf(nb), page) < 0 {
-                _tabsQuiet(box, true)
-                _notebookAppend(_notebookOf(nb), page, null)
-                _tabsQuiet(box, false)
-                _notebookSetTabText(_notebookOf(nb), page, s.title)
-                _tabsSensitive(_notebookOf(nb))
-                _tabsShow(box)
-            }
-        }
-        return true
+    if _tabsOf(box) == null {
+        return false
     }
-    return false
+    var nb = _notebookIn(box)
+    if nb == null {
+        return false
+    }
+    var s = _tabPageOf(page)
+    if s != null {
+        if _notebookPageNum(_notebookOf(nb), page) < 0 {
+            _tabsQuiet(box, true)
+            _notebookAppend(_notebookOf(nb), page, null)
+            _tabsQuiet(box, false)
+            _notebookSetTabText(_notebookOf(nb), page, s.title)
+            _tabsSensitive(_notebookOf(nb))
+            _tabsShow(box)
+        }
+    }
+    return true
 }
 
 // A box's remove where it is a tabs, and whether it is.
@@ -6839,7 +6881,7 @@ func _spanHandle(s markup.span) Widget
 #[c.native("GtkWidget *", cast)]
 func _asSpan(w Widget) Span
 
-#[c.native("g_object_get_type")]
+#[c.native("g_object_get_type", readonly)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GObjectGetType")]
 func _objectType() _Type
 
@@ -9108,6 +9150,64 @@ func _clickPressed(g _Pointer, n int, x float, y float, w _Pointer) {
 
 func _clickRun(w Widget) {
     var s = _heldClick(_object(w), "sngl-click")
+    if s != null {
+        var run = s.run
+        run()
+    }
+}
+
+// Focuses w. Only a window holds a focus, so a test's toplevel, which has
+// none until one draws it, is given it here.
+func _rtFocus(w ui.node) {
+    var h = _handle(w)
+    var top = _topmost(h)
+    if _toplevelOf(top) != null {
+        _toplevelCreate(top)
+    }
+    _grabFocus(h)
+}
+
+func _topmost(w Widget) Widget {
+    var p = _parentWidget(w)
+    if _isWidget(p) {
+        return _topmost(p)
+    }
+    return w
+}
+
+// What the focus leaving a widget runs, held on it as a click's handler is.
+struct _LeaveState {
+    run func() = func() {}
+}
+
+#[c.native("g_object_set_data_full")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GObjectSetDataFull")]
+func _holdLeave(o _Object, key string, #[c.type("gpointer")] s c.held[_LeaveState], #[c.type("GDestroyNotify")] #[c.release] rel c.pointer)
+
+#[c.native("g_object_get_data")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GObjectGetData")]
+func _heldLeave(o _Object, key string) option[c.held[_LeaveState]]
+
+#[c.native("gtk_event_controller_focus_new")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEventControllerFocusNew")]
+func _focusControllerNew() _Controller
+
+#[c.native("g_signal_connect_object")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.ConnectFocusLeave")]
+func _connectFocusLeave(instance _Pointer, signal string, #[c.type("GCallback")] #[c.static] handler func(c _Pointer, w _Pointer), gobject _Pointer, flags _ConnectFlags) _Handler
+
+// Runs fn as the focus leaves w and what it holds: an entry's is on the
+// GtkText inside it, whose leaving the entry's controller hears.
+func _rtOnLeave(w ui.node, fn func()) {
+    var h = _handle(w)
+    _holdLeave(_object(h), "sngl-leave", _LeaveState{run=fn})
+    var c = _focusControllerNew()
+    _connectFocusLeave(_controllerPointer(c), "leave", _focusLeft, _pointer(h), _ConnectFlags(0))
+    _addController(h, c)
+}
+
+func _focusLeft(c _Pointer, w _Pointer) {
+    var s = _heldLeave(_object(_pointed(w)), "sngl-leave")
     if s != null {
         var run = s.run
         run()

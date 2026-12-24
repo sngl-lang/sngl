@@ -12,8 +12,8 @@ retargets these calls has to reach a lambda held by an assignment. It reached a
 CallStmt and a CallStmt's lambda arguments, which covered the timer handler it
 was written for and not `handle = setInterval(func() { ... })`.
 
-deny out/none/html/index.html `__renderSlot0\(__n` -- the re-fire targets the slot's anchor, not the parent it was threaded with
-deny out/none/html/index.html `__renderSlot1\(__n` -- likewise for the second branch
+deny out/none/html/index.html `__renderSlot0\([a-z]+\d` -- the re-fire targets the slot's anchor, not the parent it was threaded with
+deny out/none/html/index.html `__renderSlot1\([a-z]+\d` -- likewise for the second branch
 
 targets html
 
@@ -52,7 +52,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n3" data-sngl-id="__n3" style="position:relative">
+<div data-sngl-id="stack1" style="position:relative">
   <span data-sngl-slot="0" style="display:contents"></span>
   <span data-sngl-slot="1" style="display:contents"></span>
 </div>
@@ -60,89 +60,56 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { a__inst0: 0, handle__inst0__inst0: 0, visible__inst0: true };
+  var state = {
+    a: 0,
+    handle: 0
+  };
   function __effect0_mount() {
-    state.handle__inst0__inst0 = setInterval(() => {
-      state.a__inst0 = (state.a__inst0 + 1) % 2;
+    state.handle = setInterval(() => {
+      state.a = (state.a + 1) % 2;
       __renderSlot0(__slotAnchor_0);
       __renderSlot1(__slotAnchor_1);
-    }, __effect0_key);
+    }, 1e3);
   }
   function __effect0_unmount() {
-    clearInterval(state.handle__inst0__inst0);
+    clearInterval(state.handle);
   }
   function __snglTeardown() {
-    __effects0_torn = true;
     __effect0_teardown();
   }
-  var __effect0_key = 0;
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
+  var __effect0_live = false;
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
   var __slot1 = [];
   var __rendering1 = false;
   var __renderAgain1 = false;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(1e3);
-    for (const [__effect0_i, _] of __effect0_live.entries()) {
-      let __effect0_j = __effect0_live.length - 1 - __effect0_i;
-      if (__effect0_j >= __effect0_desired.length) {
-        __effect0_key = __effect0_live[__effect0_j];
-        __effect0_unmount();
-      } else {
-        if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        }
-      }
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        }
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effect0_teardown() {
-    for (const [__effect0_ti, _] of __effect0_live.entries()) {
-      __effect0_key = __effect0_live[__effect0_live.length - 1 - __effect0_ti];
+    if (__effect0_live) {
+      __effect0_live = false;
       __effect0_unmount();
     }
-    __effect0_live = [];
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
+    __effect0_live = true;
+    __effect0_mount();
+  }
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
       } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
       }
     }
   }
@@ -155,28 +122,14 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          if (state.a__inst0 === 0) {
-            let __n1 = document.createElement("span");
-            __n1.textContent = "ZERO";
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n1, __place0_i_ref0);
-            }
-            __slot0.push(__n1);
+          if (state.a === 0) {
+            let text1 = document.createElement("span");
+            text1.textContent = "ZERO";
+            __slot0.push(text1);
           }
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -192,28 +145,14 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain1) {
           __renderAgain1 = false;
-          let __place1_prev = __slot1;
-          let __place1_i = 0;
+          let __placed = __slot1;
           __slot1 = [];
-          if (state.a__inst0 === 1) {
-            let __n2 = document.createElement("span");
-            __n2.textContent = "ONE";
-            let __place1_i_ref0 = null;
-            if (__place1_i < __place1_prev.length) {
-              __place1_i_ref0 = __place1_prev[__place1_i];
-            }
-            if (__place1_i_ref0 === __n2) {
-              __place1_i = __place1_i + 1;
-            } else {
-              parent.insertBefore(__n2, __place1_i_ref0);
-            }
-            __slot1.push(__n2);
+          if (state.a === 1) {
+            let text2 = document.createElement("span");
+            text2.textContent = "ONE";
+            __slot1.push(text2);
           }
-          for (const __place1_prev_e of __place1_prev) {
-            if (__slot1.indexOf(__place1_prev_e) < 0) {
-              parent.removeChild(__place1_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot1);
         }
       } finally {
         __rendering1 = false;
@@ -230,4 +169,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:73ce0a6d87a1792620dddbd643e928d2
+pass sha256:d3fd566e5829352602129b803e8e964f

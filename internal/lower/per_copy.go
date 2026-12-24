@@ -57,6 +57,10 @@ func perCopyCells(pkg *ir.Package, at string, body []ir.Stmt, vars []*ir.Var, fu
 	body = rec.insert(body)
 	body = rewriteCells(rec.pkg, body, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
 	restore()
+	rec.inits = map[*ir.Var]ir.Expr{}
+	for _, v := range vars {
+		rec.inits[v] = rewriteCellExpr(rec.pkg, deepCloneExpr(cells[v]), cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
+	}
 	passLoopVars(rec.pkg, body, funcs, loops)
 	seen := map[string]bool{}
 	uniqueCellTemps(rec.pkg, body, seen)
@@ -299,7 +303,7 @@ func keyedByCopy(n *ir.NodeInst) bool {
 }
 
 // keyPartsFrom reads each loop index a copy key is built from out of param,
-// which holds the whole key (CopyKey): `string(__copy0)` is its first part.
+// which holds the whole key (CopyIdentity): `string(__copy0)` is its first part.
 // That covers every key a splice wrote into the handlers, an enclosing
 // component's included -- a handler its call site wrote reads that
 // component's cells by the loops around it, which are the outer of these.
@@ -326,18 +330,26 @@ func keyPartsFrom(pkg *ir.Package, block []ir.Stmt, loops []*ir.For, key func() 
 		if !ok {
 			return nd, nil
 		}
-		if len(loops) == 1 {
-			return key(), nil
-		}
-		parts := ir.ListOf(ir.TypString)
-		split := &ir.Call{
-			Type: parts,
-			Func: ir.RefTo(ir.IntrinsicMethod("split", "string.split", ir.TypString, parts)),
-			Args: []ir.CallArg{{Value: key()}, {Value: stringLit("/")}},
-		}
-		return &ir.Index{Type: ir.TypString, Operand: split, Idx: intLiteralLit(k)}, nil
+		return partOfCopyKey(key(), loops, k), nil
 	})
 	return block
+}
+
+// partOfCopyKey is loop k's part of key, the CopyIdentity of loops.
+func partOfCopyKey(key ir.Expr, loops []*ir.For, k int) ir.Expr {
+	if len(loops) == 1 {
+		return key
+	}
+	sep := "/"
+	if Keyed(loops) {
+		sep = IdentitySep
+	}
+	parts := ir.ListOf(ir.TypString)
+	return &ir.Index{Type: ir.TypString, Operand: &ir.Call{
+		Type: parts,
+		Func: ir.RefTo(ir.IntrinsicMethod("split", "string.split", ir.TypString, parts)),
+		Args: []ir.CallArg{{Value: key}, {Value: stringLit(sep)}},
+	}, Idx: intLiteralLit(k)}
 }
 
 // loopRecorders remembers, for each copy, what an effect's @unmount reads
@@ -364,6 +376,8 @@ type loopRecorders struct {
 	held   map[*ir.NodeInst]*loopRecord
 	// vars are the cells the recorders write, for the owner to declare.
 	vars []*ir.Var
+	// inits is what each cell perCopyCells made starts at, read where a copy is.
+	inits map[*ir.Var]ir.Expr
 }
 
 type loopRecord struct {
@@ -618,20 +632,8 @@ func loopVarsFrom(pkg *ir.Package, block []ir.Stmt, loops []*ir.For, key func() 
 	renames := map[ir.Symbol]string{}
 	symRenames := map[ir.Symbol]ir.Symbol{}
 	var binds []ir.Stmt
-	sep := "/"
-	if Keyed(loops) {
-		sep = IdentitySep
-	}
 	for k, fs := range loops[:deepest+1] {
-		var part ir.Expr = key()
-		if len(loops) > 1 {
-			parts := ir.ListOf(ir.TypString)
-			part = &ir.Index{Type: ir.TypString, Operand: &ir.Call{
-				Type: parts,
-				Func: ir.RefTo(ir.IntrinsicMethod("split", "string.split", ir.TypString, parts)),
-				Args: []ir.CallArg{{Value: key()}, {Value: stringLit(sep)}},
-			}, Idx: intLiteralLit(k)}
-		}
+		part := partOfCopyKey(key(), loops, k)
 		scan := &ir.For{
 			Key:      fmt.Sprintf("__copyAt%d", k),
 			KeySym:   &ir.LoopVar{Name: fmt.Sprintf("__copyAt%d", k), Type: fs.KeySym.Type},
@@ -980,7 +982,7 @@ func loopIndex(fs *ir.For, depth int) *ir.LoopVar {
 		fs.Value, fs.ValueSym = fs.Key, fs.KeySym
 		// A loop binding nothing is given an element of its own: a counted
 		// loop counts on its element, and `_` is no counter.
-		if fs.Value == "" {
+		if fs.Value == "" || fs.Value == "_" {
 			fs.Value = fmt.Sprintf("__copyElem%d", depth)
 			fs.ValueSym = &ir.LoopVar{Name: fs.Value, Type: fs.ElemType}
 		}
@@ -990,6 +992,9 @@ func loopIndex(fs *ir.For, depth int) *ir.LoopVar {
 		// from the old kind binds the element to the index's name.
 		fs.Counted = ir.CountedSeq(fs)
 		fs.IterKind = ir.DeriveIterKind(fs)
+	}
+	if fs.Key == "_" {
+		fs.Key, fs.KeySym = fmt.Sprintf("__copy%d", depth), nil
 	}
 	if fs.KeySym == nil {
 		fs.KeySym = &ir.LoopVar{Name: fs.Key, Type: ir.TypInt}
@@ -1022,6 +1027,16 @@ func rewriteCells(pkg *ir.Package, stmts []ir.Stmt, cells map[*ir.Var]ir.Expr, k
 			v := writtenCell(pkg, x, cells)
 			if v == nil {
 				return nd, nil
+			}
+			if set, ok := x.(*ir.Assign); ok && set.Op == ast.AssignSet {
+				// A cell that starts at something else says so where it is
+				// written: a platform reads what a copy shows off its write-back.
+				zero, known := ir.ZeroKnown(cells[v])
+				if _, whole := set.Target.(*ir.Ident); whole && zero && known {
+					set.Target = &ir.Index{Type: v.Type.Elems[1], Operand: cellIdent(v), Idx: key()}
+					set.Value = rewriteCellExpr(pkg, set.Value, cells, keyed, temps, key)
+					return set, ir.SkipDir
+				}
 			}
 			// The statement against a temporary holding the copy's value, then
 			// stored back: the three reach the fold after lowering as an `if

@@ -197,7 +197,7 @@ ui.app {
 		t.Fatalf("want one target, got %d", len(results))
 	}
 	screen := string(results[0].Files["MainScreen.kt"])
-	for _, want := range []string{"abstract class SnglMainActivity : ComponentActivity() {", "override fun onResume() {", "state.created__inst", "open class SnglApplication : Application() {"} {
+	for _, want := range []string{"abstract class SnglMainActivity : ComponentActivity() {", "override fun onResume() {", "state.created", "open class SnglApplication : Application() {"} {
 		if !strings.Contains(screen, want) {
 			t.Fatalf("no %q in a sources-only MainScreen.kt:\n%s", want, screen)
 		}

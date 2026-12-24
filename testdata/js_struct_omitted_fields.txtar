@@ -54,42 +54,33 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>go</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
-<span id="__n2" data-sngl-id="__n2">
-</span>
-<span id="__n3" data-sngl-id="__n3">
-</span>
+<span data-sngl-id="text1">1 1.5 0</span>
+<span data-sngl-id="text2">tinted</span>
+<span data-sngl-id="text3">apart</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { p: null, tint: null, visible__inst0: true };
+  var state = {
+    p: null,
+    tint: null
+  };
   state.p = { x: 1, y: 0, w: 1.5, c: { r: 0, g: 0, b: 0, a: 255 } };
   state.tint = { r: 51, g: 102, b: 153, a: 255 };
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
+  var text2 = document.querySelector('[data-sngl-id="text2"]');
+  var text3 = document.querySelector('[data-sngl-id="text3"]');
   $0.addEventListener("click", function() {
     state.p = { x: 2, y: 0, w: 1.5, c: { r: 0, g: 0, b: 0, a: 255 } };
-    __n1.textContent = String(state.p.y + 1) + " " + String(state.p.w) + " " + String(state.p.c.r);
-    __n3.textContent = !((a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a)(state.tint, state.p.c) ? "apart" : "same";
+    text1.textContent = String(state.p.y + 1) + " " + String(state.p.w) + " " + String(state.p.c.r);
+    text3.textContent = !((a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a)(state.tint, state.p.c) ? "apart" : "same";
     state.tint = { r: 0, g: 0, b: 0, a: 255 };
-    __n2.textContent = ((a) => a.r === 0 && a.g === 0 && a.b === 0 && a.a === 255)(state.tint) ? "black" : "tinted";
-    __n3.textContent = !((a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a)(state.tint, state.p.c) ? "apart" : "same";
+    text2.textContent = ((a) => a.r === 0 && a.g === 0 && a.b === 0 && a.a === 255)(state.tint) ? "black" : "tinted";
+    text3.textContent = !((a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a)(state.tint, state.p.c) ? "apart" : "same";
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.p.y + 1) + " " + String(state.p.w) + " " + String(state.p.c.r);
-    __n2.textContent = ((a) => a.r === 0 && a.g === 0 && a.b === 0 && a.a === 255)(state.tint) ? "black" : "tinted";
-    __n3.textContent = !((a, b) => a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a)(state.tint, state.p.c) ? "apart" : "same";
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:6adc7d5babc3535f1f97fc8c610c143e
+pass sha256:7743fad1d596c678502fca0bf26552d6

@@ -1,6 +1,6 @@
 # A program's own package wrapped by `sngl tool cgogen` sits beside the
 # platform's wrapper package: both Go packages are named `cgo`, so the
-# program imports the second under another name, and every reference to it
+# program imports one of them under another name, and every reference to it
 # -- a call, a handle's type, a C struct's type -- is written with the name
 # the import has in that file, not with the qualifier its #[go.native] mark
 # spells. gtk4 runs headless; win32 runs under Wine.
@@ -12,10 +12,10 @@ sngl tool cgogen mathx
 exists mathx/cgo/wrappers.go
 
 sngl generate --platform gtk4 -o out app.sngl
-grep '^\s+cgo2 "example.com/app/mathx/cgo"$' out/main.go
-grep 'cgo2\.PairSum\(' out/main.go
-grep 'held__inst0 +cgo2\.Box$' out/main.go
-! grep 'cgo\.Pair' out/main.go
+grep '^\s+cgo2 "duckfam.us/sngl/lib/platform/gtk4/cgo"$' out/main.go
+grep '\bcgo\.PairSum\(' out/main.go
+grep 'held +cgo\.Box$' out/main.go
+! grep 'cgo2\.Pair' out/main.go
 
 sngl test --platform=gtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
@@ -118,7 +118,7 @@ func testItShows(t test.Test, c main) {
     t.assert(c.said == "7 7")
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:781f71cabfd709ee60d065655702fd2e
+sha256:bc00cc7f6d4f8393e569175a1b9692c9
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:781f71cabfd709ee60d065655702fd2e
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:853074a59ba31e563a97eaef6236ba88
+sha256:3a0b4f9e1fac056c348002b6ccea1542
 {
   "results": [
     {
@@ -138,7 +138,7 @@ sha256:853074a59ba31e563a97eaef6236ba88
   ]
 }
 -- testrun/win32/go/app.sngl/_/1 --
-sha256:a1320198e5181fd28ee6c4cbbfa48d0a
+sha256:3aceaab3468a6dc8c10b1c6116eb89f6
 {
   "results": [
     {
@@ -148,7 +148,7 @@ sha256:a1320198e5181fd28ee6c4cbbfa48d0a
   ]
 }
 -- testrun/win32/go/app.sngl/_/2 --
-sha256:13bf3956588060e9e91ab5f7727ad1b3
+sha256:39cde50ed3546297447dc8930b79af19
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:13bf3956588060e9e91ab5f7727ad1b3
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:ebc6ea2bd85307d0f79b459e16011cef
+sha256:2258f70213cf32fb484840b9f4ac41cc
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:ebc6ea2bd85307d0f79b459e16011cef
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:d090de76c10c06fcb6fa5ee1df4a353d
+sha256:4ac3b1c2a6ecceca65c64e96e6ec1ce2
 {
   "results": [
     {

@@ -15,8 +15,7 @@ import (
 // Close assembles the generated-by header, the package clause, one import
 // line per name the file required, and the body. Imports go through the same
 // ktImportSet a KtIRContext keeps, so a name another import already claims is
-// refused or aliased the way the translator's own are. Kotlin has no
-// gofmt-equivalent in the build path, so the body is written verbatim.
+// refused or aliased the way the translator's own are.
 // Source-map support remains deferred per Plan A non-goal.
 type fileEmitter struct {
 	sink    codegen.Sink
@@ -77,7 +76,7 @@ func (fe *fileEmitter) Close() error {
 		}
 		io.WriteString(w, "\n")
 	}
-	if _, err := fe.buf.WriteTo(w); err != nil {
+	if _, err := io.WriteString(w, Format(fe.buf.String())); err != nil {
 		w.Close()
 		return err
 	}

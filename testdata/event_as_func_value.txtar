@@ -90,13 +90,16 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">0:0:0</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = { a__inst0: 0, b__inst0: 0, seen__inst0: 0, visible__inst0: true };
+  var state = {
+    a: 0,
+    b: 0,
+    seen: 0
+  };
   function run(f) {
     f();
   }
@@ -105,116 +108,34 @@ body { font-family: system-ui, sans-serif; }
   }
   function __effect0_mount() {
     run(() => {
-      state.a__inst0 += 1;
-      __n1.textContent = String(state.a__inst0) + ":" + String(state.b__inst0) + ":" + String(state.seen__inst0);
+      state.a += 1;
+      updateView();
     });
   }
   function __effect1_mount() {
     run(() => {
-      state.b__inst0 += 1;
-      __n1.textContent = String(state.a__inst0) + ":" + String(state.b__inst0) + ":" + String(state.seen__inst0);
+      state.b += 1;
+      updateView();
     });
   }
   function __effect2_mount() {
     runWith((__e0) => {
-      state.seen__inst0 = __e0;
-      __n1.textContent = String(state.a__inst0) + ":" + String(state.b__inst0) + ":" + String(state.seen__inst0);
+      state.seen = __e0;
+      updateView();
     });
   }
-  var __effect0_live = [];
-  var __effect0_desired = [];
-  var __effect1_live = [];
-  var __effect1_desired = [];
-  var __effect2_live = [];
-  var __effect2_desired = [];
-  var __effects0_settling = false;
-  var __effects0_pending = false;
-  var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    __effect0_desired.push(true);
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_mount();
-        }
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
-  function __effect1_down() {
-    __effect1_desired = [];
-    __effect1_desired.push(true);
-  }
-  function __effect1_up() {
-    for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
-      if (__effect1_i >= __effect1_live.length) {
-        __effect1_mount();
-      } else {
-        if (__effect1_live[__effect1_i] !== __effect1_k) {
-          __effect1_mount();
-        }
-      }
-    }
-    __effect1_live = __effect1_desired;
-  }
-  function __effect2_down() {
-    __effect2_desired = [];
-    __effect2_desired.push(true);
-  }
-  function __effect2_up() {
-    for (const [__effect2_i, __effect2_k] of __effect2_desired.entries()) {
-      if (__effect2_i >= __effect2_live.length) {
-        __effect2_mount();
-      } else {
-        if (__effect2_live[__effect2_i] !== __effect2_k) {
-          __effect2_mount();
-        }
-      }
-    }
-    __effect2_live = __effect2_desired;
-  }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect2_down();
-          __effect1_down();
-          __effect0_down();
-          __effect0_up();
-          __effect1_up();
-          __effect2_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
-      }
-    }
+    __effect0_mount();
+    __effect1_mount();
+    __effect2_mount();
   }
-  function String(v) {
-    return "" + v;
+  function updateView() {
+    text1.textContent = String(state.a) + ":" + String(state.b) + ":" + String(state.seen);
   }
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  function __sngl_init() {
-    __n1.textContent = String(state.a__inst0) + ":" + String(state.b__inst0) + ":" + String(state.seen__inst0);
-  }
-  __sngl_init();
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   __effects0_settle();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:780f671758c4791619dded7616628da1
+pass sha256:3455b1187ba1ff24ac98450938e9dd0a

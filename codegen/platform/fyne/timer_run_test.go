@@ -55,15 +55,15 @@ func TestTimersTick(t *testing.T) {
 
 	deadline := time.Now().Add(3 * time.Second)
 	for time.Now().Before(deadline) {
-		if m.Seconds() > 0 && m.Beats__inst0() > 0 {
+		if m.seconds > 0 && m.beats__inst0 > 0 {
 			return
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	if m.Seconds() == 0 {
+	if m.seconds == 0 {
 		t.Error("the root component's timer never fired")
 	}
-	if m.Beats__inst0() == 0 {
+	if m.beats__inst0 == 0 {
 		t.Error("the child component's timer never fired")
 	}
 }
@@ -107,10 +107,10 @@ func TestTeardownStops(t *testing.T) {
 	m.BuildUI()
 
 	deadline := time.Now().Add(3 * time.Second)
-	for time.Now().Before(deadline) && m.Ticks() == 0 {
+	for time.Now().Before(deadline) && m.ticks == 0 {
 		time.Sleep(2 * time.Millisecond)
 	}
-	if m.Ticks() == 0 {
+	if m.ticks == 0 {
 		t.Fatal("the schedule never fired")
 	}
 
@@ -123,9 +123,9 @@ func TestTeardownStops(t *testing.T) {
 	// writer remains once Stop has run and gen has moved -- the assertion is
 	// about the count no longer changing, not about any single read.
 	time.Sleep(200 * time.Millisecond)
-	settled := m.Ticks()
+	settled := m.ticks
 	time.Sleep(300 * time.Millisecond)
-	if got := m.Ticks(); got != settled {
+	if got := m.ticks; got != settled {
 		t.Errorf("a torn-down schedule kept firing: %d then %d", settled, got)
 	}
 }
@@ -134,8 +134,8 @@ func TestTeardownStops(t *testing.T) {
 
 // A non-positive interval arms nothing, and tearing that down does not panic.
 //
-// The `d > 0ms` test is inside `@mount`, not in the effect's desired list, so a
-// zero key is still appended to `__effect0_live` and unmount still runs for it
+// The `d > 0ms` test is inside `@mount`, not in what the effect is placed
+// under, so a zero key still sets `__effect0_live` and unmount still runs for it
 // -- with `handle` never assigned. `(*time.Timer)(nil).Stop()` is a nil
 // dereference, so `live` is the difference between this and a crash at
 // teardown, and nothing asserted that until this fixture: the whole suite stayed
@@ -172,8 +172,8 @@ func TestZeroIntervalTeardown(t *testing.T) {
 	// dereference on the timer the mount never armed.
 	m.__snglTeardown()
 
-	if m.Ticks() != 0 {
-		t.Errorf("a non-positive interval fired %d times; it should arm nothing", m.Ticks())
+	if m.ticks != 0 {
+		t.Errorf("a non-positive interval fired %d times; it should arm nothing", m.ticks)
 	}
 }
 `)

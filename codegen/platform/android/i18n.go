@@ -6,8 +6,8 @@ import (
 	"duckfam.us/sngl/codegen"
 	snglI18n "duckfam.us/sngl/codegen/i18n"
 	"duckfam.us/sngl/codegen/lang/kotlin"
-	"duckfam.us/sngl/codegen/platform/android/i18nruntime"
 	"duckfam.us/sngl/ir"
+	i18nruntime "duckfam.us/sngl/pkg/kotlin/i18n"
 )
 
 // emitI18nRuntimeFile writes the Kotlin i18n runtime into sink.
@@ -19,7 +19,7 @@ func emitI18nRuntimeFile(sink codegen.Sink, gradle bool) error {
 	if gradle {
 		path = "app/src/main/kotlin/" + pkgToPath(kotlin.SnglI18nKotlinPackage) + "/I18n.kt"
 	}
-	return writeAndroidFile(sink, path, []byte(i18nruntime.I18nKt))
+	return writeAndroidFile(sink, path, []byte(i18nruntime.Source))
 }
 
 // emitI18nManifestFile reads the project-root i18n.manifest.json and writes

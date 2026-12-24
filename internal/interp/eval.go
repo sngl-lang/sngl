@@ -2254,6 +2254,9 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 		// memory, as a test build does.
 		return true, nil
 	}
+	if ir.HeardEvent(call) != nil {
+		return true, nil
+	}
 	if call.Func.Raw != nil && call.Func.Raw.BuildOnly {
 		return env.callBuildOnly(call)
 	}

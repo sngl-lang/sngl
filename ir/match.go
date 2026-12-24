@@ -190,9 +190,11 @@ func (m *MatchExpr) TernaryChain() Expr {
 // string or an enum. An option of one of those is switchable only where
 // options says the language's switch compares it as `==` does: Kotlin's
 // `when` takes `null ->` beside the element's values, while Go's switch
-// would compare the option's pointer rather than what it points at. Anything else -- a unit, a struct -- is compared the way `==` is
+// would compare the option's pointer rather than what it points at.
+// enumOptions says it for an option of an enum alone, which Go holds as a
+// string. Anything else -- a unit, a struct -- is compared the way `==` is
 // written for it, which is the if chain.
-func (m *MatchArms) Switchable(options bool) bool {
+func (m *MatchArms) Switchable(options, enumOptions bool) bool {
 	if m.Subject == nil {
 		return true
 	}
@@ -201,10 +203,10 @@ func (m *MatchArms) Switchable(options bool) bool {
 		return false
 	}
 	if t.Kind == TypeOption && len(t.Elems) == 1 {
-		if !options {
+		t = t.Elems[0]
+		if !options && !(enumOptions && t != nil && t.Kind == TypeEnum) {
 			return false
 		}
-		t = t.Elems[0]
 	}
 	switch {
 	case t.Kind == TypeBool, t.Kind == TypeString, t.Kind == TypeEnum:

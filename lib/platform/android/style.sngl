@@ -140,25 +140,25 @@ const func columnArrangement(s ui.Style) VerticalArrangement {
     return s.gap == null ? columnPlacement(s.justifyContent) : columnSpacing(s.justifyContent, length(s.gap))
 }
 
-const func columnPlacement(j ui.Justification) VerticalArrangement {
+const func columnPlacement(j option[ui.Justification]) VerticalArrangement {
     return match j {
         spaceBetween => arrangeSpaceBetweenV
         spaceAround => arrangeSpaceAroundV
         spaceEvenly => arrangeSpaceEvenlyV
         center => arrangeCenterV
         end => arrangeBottom
-        unset, ui.Justification.start => arrangeTop
+        null, ui.Justification.start => arrangeTop
     }
 }
 
-const func columnSpacing(j ui.Justification, gap Dp) VerticalArrangement {
+const func columnSpacing(j option[ui.Justification], gap Dp) VerticalArrangement {
     return match j {
         spaceBetween => arrangeSpaceBetweenV
         spaceAround => arrangeSpaceAroundV
         spaceEvenly => arrangeSpaceEvenlyV
         center => spacedByAlignedV(gap, alignCenterVertically)
         end => spacedByAlignedV(gap, alignBottom)
-        unset, ui.Justification.start => spacedByV(gap)
+        null, ui.Justification.start => spacedByV(gap)
     }
 }
 
@@ -166,44 +166,44 @@ const func rowArrangement(s ui.Style) HorizontalArrangement {
     return s.gap == null ? rowPlacement(s.justifyContent) : rowSpacing(s.justifyContent, length(s.gap))
 }
 
-const func rowPlacement(j ui.Justification) HorizontalArrangement {
+const func rowPlacement(j option[ui.Justification]) HorizontalArrangement {
     return match j {
         spaceBetween => arrangeSpaceBetweenH
         spaceAround => arrangeSpaceAroundH
         spaceEvenly => arrangeSpaceEvenlyH
         center => arrangeCenterH
         end => arrangeEnd
-        unset, ui.Justification.start => arrangeStart
+        null, ui.Justification.start => arrangeStart
     }
 }
 
-const func rowSpacing(j ui.Justification, gap Dp) HorizontalArrangement {
+const func rowSpacing(j option[ui.Justification], gap Dp) HorizontalArrangement {
     return match j {
         spaceBetween => arrangeSpaceBetweenH
         spaceAround => arrangeSpaceAroundH
         spaceEvenly => arrangeSpaceEvenlyH
         center => spacedByAlignedH(gap, alignCenterHorizontally)
         end => spacedByAlignedH(gap, alignHorizontalEnd)
-        unset, ui.Justification.start => spacedByH(gap)
+        null, ui.Justification.start => spacedByH(gap)
     }
 }
 
 // Where `alignItems` puts a Column's or a Row's children across it. Compose
 // has no stretch: an unset alignment is CSS's default, stretch, which a child
 // that flexes answers by filling the cross axis itself (stretches).
-const func columnAlignment(a ui.Alignment) HorizontalAlignment {
+const func columnAlignment(a option[ui.Alignment]) HorizontalAlignment {
     return match a {
         center => alignCenterHorizontally
         end => alignHorizontalEnd
-        unset, ui.Alignment.start, stretch, baseline => alignStart
+        null, ui.Alignment.start, stretch, baseline => alignStart
     }
 }
 
-const func rowAlignment(a ui.Alignment) VerticalAlignment {
+const func rowAlignment(a option[ui.Alignment]) VerticalAlignment {
     return match a {
         center => alignCenterVertically
         end => alignBottom
-        unset, ui.Alignment.start, stretch, baseline => alignTop
+        null, ui.Alignment.start, stretch, baseline => alignTop
     }
 }
 
@@ -211,7 +211,7 @@ const func rowAlignment(a ui.Alignment) VerticalAlignment {
 // unset alignment is. A parent aligning its children otherwise gives the
 // share alone: filling is the most the parent may be, not the size of its
 // largest child, which made a stats bar in a centered row the whole screen.
-const func stretches(s ui.Style) => s.alignItems == ui.Alignment.unset || s.alignItems == ui.Alignment.stretch
+const func stretches(s ui.Style) => s.alignItems == null || s.alignItems == ui.Alignment.stretch
 
 // Compose's weight throws on a share that is not positive, which CSS reads as
 // none.
@@ -254,9 +254,9 @@ const func surfaceModifierOf(s ui.Style, share func(float32) Modifier) Modifier 
     return flexed(s == blank ? modifier : styleModifier(s, false), s.flex, share)
 }
 
-const func fontWeightOf(w ui.FontWeight) option[FontWeight] {
+const func fontWeightOf(w option[ui.FontWeight]) option[FontWeight] {
     return match w {
-        unset => null
+        null => null
         normal => weightNormal
         bold => weightBold
         lighter => weightLight
@@ -266,9 +266,9 @@ const func fontWeightOf(w ui.FontWeight) option[FontWeight] {
 
 // Compose has upright and italic and no third face, so `oblique` is italic,
 // which is what a font with no true italic is synthesized into anyway.
-const func fontStyleOf(st ui.FontStyle) option[FontStyle] {
+const func fontStyleOf(st option[ui.FontStyle]) option[FontStyle] {
     return match st {
-        unset => null
+        null => null
         normal => slantNormal
         italic, oblique => slantItalic
     }
@@ -287,9 +287,9 @@ const func fontFamilyOf(name string) option[FontFamily] {
     }
 }
 
-const func textAlignOf(a ui.TextAlign) TextAlign {
+const func textAlignOf(a option[ui.TextAlign]) TextAlign {
     return match a {
-        unset => alignUnspecified
+        null => alignUnspecified
         left => alignStartText
         center => alignCenter
         right => alignEnd
@@ -302,28 +302,28 @@ const func colorOf(c option[color]) ComposeColor {
 }
 
 const func typeset(s ui.Style) bool {
-    return s.color != null || s.fontSize != null || s.fontWeight != ui.FontWeight.unset || s.fontStyle != ui.FontStyle.unset || s.fontFamily != "" || s.textAlign != ui.TextAlign.unset
+    return s.color != null || s.fontSize != null || s.fontWeight != null || s.fontStyle != null || s.fontFamily != "" || s.textAlign != null
 }
 
-const func textStyle(s ui.Style) TextStyle {
-    return !typeset(s) ? plainTextStyle : textStyleOf(
+const func textStyle(s ui.Style, base TextStyle = localTextStyle) TextStyle {
+    return !typeset(s) ? base : mergeTextStyle(base, textStyleOf(
         color = colorOf(s.color),
         fontSize = fontSizeOf(s.fontSize),
         fontWeight = fontWeightOf(s.fontWeight),
         fontStyle = fontStyleOf(s.fontStyle),
         fontFamily = fontFamilyOf(s.fontFamily),
         textAlign = textAlignOf(s.textAlign),
-    )
+    ))
 }
 
 // Text's `softWrap`, `overflow` and `maxLines`. Each answers Text's own
 // default where the Style leaves the field unset, which the call then leaves
 // out. `nowrap` and `pre` keep a paragraph on its lines, and a clamped text
 // ends in an ellipsis, as CSS's line clamp does.
-const func softWrapOf(w ui.WhiteSpace) bool {
+const func softWrapOf(w option[ui.WhiteSpace]) bool {
     return match w {
         nowrap, pre => false
-        unset, normal, preWrap, preLine => wrapsLines
+        null, normal, preWrap, preLine => wrapsLines
     }
 }
 

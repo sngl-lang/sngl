@@ -50,7 +50,7 @@ func testDoubles(t test.Test, c main) {
     t.assert(c.c != null && c.c.doubled().length() == 2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:2c64eb8787d74d04aa40f8d6eecca73b
+sha256:dfdab871b46889dc73359b54e11734e8
 {
   "results": [
     {
@@ -60,7 +60,7 @@ sha256:2c64eb8787d74d04aa40f8d6eecca73b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:0a9cff8624f7501e4c605c22f0270e1e
+sha256:2a709ee34a27f0013edeef583aef9076
 {
   "results": [
     {
@@ -70,7 +70,7 @@ sha256:0a9cff8624f7501e4c605c22f0270e1e
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:18458e05c882eba44e38ecdd9fff1c98
+sha256:04cbc3ec8b9d6f4d83bc4cbb05d7bb06
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:18458e05c882eba44e38ecdd9fff1c98
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:b1cd80702d74d3f4746cd2726334dd50
+sha256:b52d8b4d6f4f20b6827682b3e6447ce0
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:b1cd80702d74d3f4746cd2726334dd50
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:71927d8049a3db0fbbfd20e6fc53cf4b
+sha256:badbfcacf2d6cd1d57ea8022e0752a3a
 {
   "results": [
     {

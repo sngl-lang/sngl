@@ -17,12 +17,12 @@
 sngl generate --language go --platform html -o out app.sngl
 
 # The function is there, as a State method, under the name the call uses.
-grep 'State\) Keep__inst0\(n int\) bool' out/server.go
-grep 's\.Keep__inst0\(' out/server.go
+grep 'State\) Keep\(n int\) bool' out/server.go
+grep 's\.Keep\(' out/server.go
 
 # One that reads state works for the same reason: the receiver carries it.
-grep 'State\) Biggest__inst0\(\) int' out/server.go
-grep 's\.Biggest__inst0\(\)' out/server.go
+grep 'State\) Biggest\(\) int' out/server.go
+grep 's\.Biggest\(\)' out/server.go
 
 # And nothing dispatches through a Model that route mode does not have.
 ! grep 'm\.' out/server.go
@@ -68,5 +68,5 @@ go.main #server {
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:b3b6d07ff59cf32814e8c3ac24516efb
+sha256:e57565e3c4e606220f2cec4c10d5ebe3
 {}

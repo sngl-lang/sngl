@@ -9,7 +9,7 @@
 sngl generate --platform=android --language=kotlin --opt=main=true --out=app app.sngl
 grep 'class MainActivity : ComponentActivity\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'enableEdgeToEdge\(statusBarStyle = appBarStyle\(\), navigationBarStyle = appBarStyle\(\)\)' app/app/src/main/java/test/sngl/app/MainScreen.kt
-grep 'SnglProcess.start\(self__inst' app/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'SnglProcess.start\(self\)' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep -count=1 'AppTheme\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'android:name=".MainActivity"' app/app/src/main/AndroidManifest.xml
 ! exists app/app/src/main/java/test/sngl/app/MainActivity.kt
@@ -34,7 +34,7 @@ grep 'android:name=".MainActivity"' bare/app/src/main/AndroidManifest.xml
 sngl generate --platform=android --language=kotlin --opt=main=false --out=src app.sngl
 grep 'abstract class SnglMainActivity : ComponentActivity\(\) \{' src/MainScreen.kt
 grep 'override fun onCreate\(' src/MainScreen.kt
-grep 'state.created__inst' src/MainScreen.kt
+grep 'state.created' src/MainScreen.kt
 ! grep 'setContent' src/MainScreen.kt
 ! grep 'AppTheme' src/MainScreen.kt
 ! grep SnglActivity src/MainScreen.kt
@@ -60,14 +60,14 @@ grep 'android:name=".MainActivity"' selfless/app/src/main/AndroidManifest.xml
 # funcs, so super runs first: a func saying otherwise is declined.
 
 ! sngl generate --target phone --out=late late.sngl
-stderr '#\[kt.override\("onCreate", super=after\)\] on creating__inst0'
+stderr '#\[kt.override\("onCreate", super=after\)\] on creating'
 stderr 'an activity''s onCreate calls super first'
 
 # A func of a component that is no class joins the activity's onCreate or
 # onDestroy, which return nothing: one returning a value is declined.
 
 ! sngl generate --target phone --out=ret returning.sngl
-stderr 'gone__inst0: #\[kt.override\("onDestroy"\)\] returns a value, but a class''s onDestroy returns nothing'
+stderr 'gone: #\[kt.override\("onDestroy"\)\] returns a value, but a class''s onDestroy returns nothing'
 
 -- app.sngl --
 import ui "sngl:ui"

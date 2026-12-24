@@ -30,6 +30,7 @@ func TestEveryPlatformPairsInsertBefore(t *testing.T) {
 	// the assertion.
 	asserted := map[string]bool{
 		"html": true, // codegen/platform/html/insertbefore_test.go
+		"fyne": true, // codegen/platform/fyne/insertbefore_test.go
 	}
 	// A platform asking for placement answers the op with its components'
 	// #[gen.protocol(insertBefore)] functions rather than a translator, and

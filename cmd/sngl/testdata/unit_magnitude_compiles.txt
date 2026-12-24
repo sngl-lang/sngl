@@ -121,7 +121,7 @@ ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:d1dfce6f02a543b34d674701f249672f
+sha256:58522797aa5dc2527132744f0fd04148
 {
   "results": [
     {

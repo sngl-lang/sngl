@@ -40,8 +40,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <button id="$0">
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="span1">0</span>
 </button>
 
 <script>
@@ -52,26 +51,21 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { total: 0, visible__inst0: true };
+  var state = {
+    total: 0
+  };
   function roll() {
     let n = random();
     return n;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var span1 = document.querySelector('[data-sngl-id="span1"]');
   $0.addEventListener("click", function() {
     state.total = roll() + roll();
-    __n1.textContent = String(state.total);
+    span1.textContent = String(state.total);
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.total);
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:b1b4bef5aa039e2ac4f1cfc56f895a59
+pass sha256:333a5d5669949f5040fb4ea03ee7754a

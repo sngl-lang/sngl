@@ -46,7 +46,8 @@ func TestEnterCommitsAnEditThenSubmits(t *testing.T) {
 // The program's write, made while the field has focus, is no edit.
 func TestEnterAfterAProgramWriteOnlySubmits(t *testing.T) {
 	m := key(New(), tea.WindowSizeMsg{Width: 80, Height: 24})
-	m = key(m, setTextMsg{value: "abc"})
+	m.text = "abc"
+	m.widget0.SetValue(m.text)
 	m = enter(m)
 	if m.text != "abc" || m.order != "s" {
 		t.Fatalf("text %q, order %q; want \"abc\", \"s\"", m.text, m.order)

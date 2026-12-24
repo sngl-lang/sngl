@@ -36,7 +36,7 @@ grep '"page body"' html2/index.html
 # copy of the component per distinct content, at compile time, and would need
 # one per level, so they refuse it at the site rather than build without end.
 sngl generate --language go --platform bubbletea --out bt4 rebind.sngl
-grep 'label\(\(d \* 10\)\)' bt4/model.go
+grep 'label\(d \* 10\)' bt4/model.go
 ! sngl generate --language none --platform html --out html3 rebind.sngl
 stderr 'rebind.sngl:7:18: frame forwards a slot down its recursion with arguments computed from the population''s own'
 

@@ -46,6 +46,30 @@ func gobuildCmd() script.Cmd {
 	)
 }
 
+// gorunCmd is `go run` of a host a script writes around a generated package,
+// recorded as gobuildCmd records a build.
+func gorunCmd() script.Cmd {
+	return script.Command(
+		script.CmdUsage{
+			Summary: "go run a package, answered from the script's record",
+			Args:    "pkg",
+		},
+		func(s *script.State, args ...string) (script.WaitFunc, error) {
+			if len(args) != 1 {
+				return nil, script.ErrUsage
+			}
+			out, err := testRuns.AnswerTool(path.Join("gorun", args[0]), s.Getwd(), args, func() (string, error) {
+				b, err := goIn(s, "run", args[0])
+				return string(b), err
+			})
+			if err != nil {
+				return nil, err
+			}
+			return func(*script.State) (string, string, error) { return out, "", nil }, nil
+		},
+	)
+}
+
 // gotestCmd is `go test -race` of the generated packages a script names and
 // the tests it puts beside them, answered as gobuild is: what a program does
 // on its own loop, which `sngl test` runs in the program's place.

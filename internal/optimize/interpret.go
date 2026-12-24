@@ -51,7 +51,7 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 	}
 	switch v := val.(type) {
 	case nil:
-		return &ir.Literal{Type: ir.TypNull, Value: "null"}
+		return ir.NullOf(typ)
 	case interp.EnumValue:
 		// A payload enum's value is the literal naming its member, as it is
 		// written: `{ok=2}`, or the member's Ident where it carries nothing.
@@ -92,7 +92,11 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 		}
 		declared, _ := ir.FieldsOf(t)
 		fields := make([]ir.FieldInit, 0, len(v.Fields))
+		lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd)}
 		for _, f := range v.Fields {
+			if f.Value == nil && lit.HoldsNull(f.Name) {
+				continue
+			}
 			ft := structFieldType(sd, f.Name)
 			// A payload enum's literal names its member, whose type is the
 			// member's payload: no struct declares it as a field.
@@ -116,7 +120,7 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 		}
 		// The literal holds what the value sets: a field at what it would
 		// hold left out is left out, as a program writes it.
-		lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd), Fields: fields}
+		lit.Fields = fields
 		lit.Fields = slices.DeleteFunc(lit.Fields, lit.HoldsOmitted)
 		return lit
 	case map[string]any:

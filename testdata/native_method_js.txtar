@@ -73,19 +73,22 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { n__inst0: 0, c__inst0: null, visible__inst0: true };
-  state.c__inst0 = {};
-  function paint__inst0(c) {
+  var state = {
+    n: 0,
+    c: null
+  };
+  state.c = {};
+  function paint(c) {
     c.arc(1, 2, 3, 0, 6.28);
     c.fill();
   }
   var $0 = document.getElementById("$0");
   $0.addEventListener("click", function() {
-    state.n__inst0 += 1;
-    paint__inst0(state.c__inst0);
+    state.n += 1;
+    paint(state.c);
   });
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:0899ffbbe8348326d941a13dbc4cb5ec
+pass sha256:c1ccfce211c3b04138bd51b2ed3778e7

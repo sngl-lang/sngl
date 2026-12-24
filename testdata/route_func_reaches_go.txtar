@@ -9,7 +9,7 @@ patch: the page's lowering wrote `__n1.textContent = …` into `bump` for the
 page, and the server's `Bump` named a node no server holds -- a Go program
 that did not compile.
 
-deny out/go/html/server.go `__n[0-9]+\.` -- a server function patches no node
+deny out/go/html/server.go `\b[a-z]+[0-9]+\.` -- a server function patches no node
 deny out/go/html/server.go `TextContent` -- a server function patches no node
 
 -- app.sngl --
@@ -126,9 +126,16 @@ func snglSessionID(w http.ResponseWriter, r *http.Request) (string, bool) {
 
 // handleIndexState is the per-session server state for route "/".
 type handleIndexState struct {
-	N              int
-	S              string
-	Visible__inst0 bool
+	N       int
+	S       string
+	Visible bool
+}
+
+func newHandleIndexState() *handleIndexState {
+	s := &handleIndexState{}
+	s.S = "hi"
+	s.Visible = true
+	return s
 }
 
 func loadHandleIndexState(id string) (*snglSession, *handleIndexState) {
@@ -137,21 +144,26 @@ func loadHandleIndexState(id string) (*snglSession, *handleIndexState) {
 	sess.mu.Lock()
 	s, ok := sess.state.(*handleIndexState)
 	if !ok {
-		s = &handleIndexState{}
+		s = newHandleIndexState()
 		sess.state = s
 	}
 	return sess, s
 }
 
 func (s *handleIndexState) Bump() {
-	s.N += 1
+	s.N++
+	s.UpdateNS()
 	s.S = strings.ToUpper(s.S)
+	s.UpdateNS()
+}
+
+func (s *handleIndexState) UpdateNS() {
 }
 
 func renderHandleIndex(s *handleIndexState) string {
 	var __b strings.Builder
 	__b.WriteString("<span>")
-	__b.WriteString(html.EscapeString(((fmt.Sprint(s.N) + " ") + s.S)))
+	__b.WriteString(html.EscapeString(fmt.Sprint(s.N) + " " + s.S))
 	__b.WriteString("</span><form method=\"post\"><input type=\"hidden\" name=\"_action\" value=\"0\"><button><span>go</span></button></form>")
 	return __b.String()
 }
@@ -194,4 +206,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:38c38f9efc6c1d37d4e8a70730075475
+pass sha256:5e2a3a7d48b07cea4929114eef7211d3

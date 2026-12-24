@@ -8,6 +8,7 @@ package irwalk
 
 import (
 	"fmt"
+	"strings"
 
 	"duckfam.us/sngl/ir"
 )
@@ -123,13 +124,20 @@ func EvalExpr(r Renderer, e ir.Expr) string {
 	case *ir.StructLit:
 		// Every field the literal holds, as ir.StructLit.EachField answers
 		// it: the language decides which of them its host gives a field left
-		// out, and spells the rest.
+		// out, and spells the rest. One it omits is not evaluated, which would
+		// ask for the imports it names.
+		omits := func(ir.FieldInit) bool { return false }
+		if o, ok := r.(interface{ OmitsField(ir.FieldInit) bool }); ok && !isEnumLit(n) {
+			omits = o.OmitsField
+		}
 		full := *n
 		full.Fields = make([]ir.FieldInit, 0, len(n.Fields))
 		n.EachField(func(f ir.FieldInit) { full.Fields = append(full.Fields, f) })
 		fieldStrs := make([]string, len(full.Fields))
 		for i, f := range full.Fields {
-			fieldStrs[i] = EvalExpr(r, f.Value)
+			if !omits(f) {
+				fieldStrs[i] = EvalExpr(r, f.Value)
+			}
 		}
 		return r.StructLit(&full, fieldStrs)
 	case *ir.Spread:
@@ -305,13 +313,34 @@ func evalIf(r Renderer, n *ir.If) []string {
 	indent := r.Indent()
 	lines = append(lines, IndentLines(indent, EvalBlock(r, n.Body))...)
 	if len(n.Else) > 0 {
+		body := EvalBlock(r, n.Else)
+		if chain, ok := elseIf(r, n.Else, body); ok {
+			return append(lines, chain...)
+		}
 		lines = append(lines, r.ElseHead())
-		lines = append(lines, IndentLines(indent, EvalBlock(r, n.Else))...)
+		lines = append(lines, IndentLines(indent, body)...)
 	}
 	if end := r.BlockEnd(); end != "" {
 		lines = append(lines, end)
 	}
 	return lines
+}
+
+// elseIf is body, the rendered block of an else, joined to it as `else if`
+// where the block is one plain `if`. The branch it ends with closes both.
+func elseIf(r Renderer, block []ir.Stmt, body []string) ([]string, bool) {
+	if len(block) != 1 || r.BlockEnd() == "" || len(body) < 2 {
+		return nil, false
+	}
+	n, ok := block[0].(*ir.If)
+	if !ok || n.Catch != nil || len(n.Finally) > 0 {
+		return nil, false
+	}
+	open, ok := strings.CutSuffix(r.ElseHead(), "{")
+	if !ok || !strings.HasPrefix(body[0], "if ") || body[len(body)-1] != r.BlockEnd() {
+		return nil, false
+	}
+	return append([]string{open + body[0]}, body[1:]...), true
 }
 
 func evalMatch(r Renderer, n *ir.Match) []string {
@@ -374,4 +403,9 @@ func EvalMutTarget(r Renderer, e ir.Expr) string {
 	default:
 		return EvalExpr(r, e)
 	}
+}
+
+func isEnumLit(n *ir.StructLit) bool {
+	_, _, ok := ir.EnumLitMember(n)
+	return ok
 }

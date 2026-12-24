@@ -5,69 +5,95 @@ import (
 	"strings"
 )
 
-// ExprKey is what two expressions computing the same value share. Nil for an
+// ExprKey is what two expressions computing the same value share. False for an
 // expression whose equality this cannot decide, which keeps it out of every
 // group rather than merging it with something else.
 func ExprKey(e Expr) (string, bool) {
+	// The symbol, not the name: two names may be one binding, and one name in
+	// two scopes is two.
+	return ExprKeyBy(e, func(id *Ident) (string, bool) { return fmt.Sprintf("%p", id.Sym.Raw), !id.Sym.IsNil() })
+}
+
+// ExprKeyBy is ExprKey spelling what each name is bound to as spell does,
+// which answers false for one no key may hold.
+func ExprKeyBy(e Expr, spell func(*Ident) (string, bool)) (string, bool) {
+	k := exprKeyer{spell: spell}
+	k.expr(e)
+	return k.b.String(), !k.undecided
+}
+
+type exprKeyer struct {
+	b         strings.Builder
+	spell     func(*Ident) (string, bool)
+	undecided bool
+}
+
+func (k *exprKeyer) expr(e Expr) {
+	if k.undecided {
+		return
+	}
 	switch x := e.(type) {
 	case *Literal:
 		if x.Type == nil {
-			return "", false
+			k.undecided = true
+			return
 		}
-		return "lit(" + x.Type.String() + "," + x.Value + x.Suffix + ")", true
+		fmt.Fprintf(&k.b, "lit(%s,%q%s)", x.Type, x.Value, x.Suffix)
 	case *Ident:
-		if x.Sym.IsNil() {
-			return "", false
-		}
-		// The symbol, not the name: two names may be one binding, and one
-		// name in two scopes is two.
-		return "id(" + fmt.Sprintf("%p", x.Sym.Raw) + ")", true
-	case *Select:
-		operand, ok := ExprKey(x.Operand)
+		name, ok := k.spell(x)
 		if !ok {
-			return "", false
+			k.undecided = true
+			return
 		}
-		return "sel(" + operand + "." + x.Field + ")", true
+		fmt.Fprintf(&k.b, "id(%s.%s)", name, x.Member)
+	case *Select:
+		k.group("sel "+x.Field, x.Operand)
 	case *Binary:
-		lhs, lok := ExprKey(x.Left)
-		rhs, rok := ExprKey(x.Right)
-		if !lok || !rok {
-			return "", false
-		}
-		return "bin(" + x.Op.String() + "," + lhs + "," + rhs + ")", true
+		k.group("bin "+x.Op.String(), x.Left, x.Right)
+	case *Unary:
+		k.group("un "+x.Op.String(), x.Operand)
+	case *Ternary:
+		k.group("if", x.Cond, x.Then, x.Else)
+	case *Index:
+		k.group("index", x.Operand, x.Idx)
+	case *Conversion:
+		k.group("to "+x.Type.String(), x.Operand)
+	case *CConvert:
+		k.group("c "+x.To.String(), x.Operand)
+	case *ListLit:
+		k.group("list "+x.Type.String(), x.Elems...)
 	case *Call:
 		if x.Func.IsNil() {
-			return "", false
+			k.undecided = true
+			return
 		}
-		var key strings.Builder
-		key.WriteString("call(" + fmt.Sprintf("%p", x.Func.Raw))
+		fmt.Fprintf(&k.b, "call(%p", x.Func.Raw)
 		if x.Receiver != nil {
-			recv, ok := ExprKey(x.Receiver)
-			if !ok {
-				return "", false
-			}
-			key.WriteString(",recv=" + recv)
+			k.group("recv", x.Receiver)
 		}
 		for _, a := range x.Args {
-			arg, ok := ExprKey(a.Value)
-			if !ok {
-				return "", false
+			k.group(a.Name, a.Value)
+		}
+		k.b.WriteByte(')')
+	case *StructLit:
+		fmt.Fprintf(&k.b, "struct %s(", x.Type)
+		for _, f := range x.Fields {
+			if f.Spread {
+				k.b.WriteString("...")
 			}
-			key.WriteString("," + a.Name + "=" + arg)
+			k.group(f.Name, f.Value)
 		}
-		return key.String() + ")", true
-	case *Unary:
-		operand, ok := ExprKey(x.Operand)
-		if !ok {
-			return "", false
-		}
-		return "un(" + x.Op.String() + "," + operand + ")", true
-	case *CConvert:
-		operand, ok := ExprKey(x.Operand)
-		if !ok {
-			return "", false
-		}
-		return "c(" + x.To.String() + "," + operand + ")", true
+		k.b.WriteByte(')')
+	default:
+		k.undecided = true
 	}
-	return "", false
+}
+
+func (k *exprKeyer) group(head string, parts ...Expr) {
+	k.b.WriteString(head + "(")
+	for _, p := range parts {
+		k.expr(p)
+		k.b.WriteByte(',')
+	}
+	k.b.WriteByte(')')
 }

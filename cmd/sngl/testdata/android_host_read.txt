@@ -24,14 +24,14 @@ cmp g/MainScreen.kt b/MainScreen.kt
 # is disposed, after the class's onDestroy cleared the state's self.
 grep -count=1 '    val __host = LocalContext.current' g/MainScreen.kt
 grep 'Text\(text = \("finishing " \+ _snglHost<ComponentActivity>\(__host\).isFinishing\(\).toString\(\)\)' g/MainScreen.kt
-grep 'Button\(onClick = \{\n +state.tapped__inst0 = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)' g/MainScreen.kt
-grep 'DisposableEffect\(Unit\) \{\n +state.seen__inst0 = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)\n +onDispose \{\n +state.gone__inst0 = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)' g/MainScreen.kt
+grep 'Button\(onClick = \{\n +state.tapped = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)' g/MainScreen.kt
+grep 'DisposableEffect\(Unit\) \{\n +state.seen = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)\n +onDispose \{\n +state.gone = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)' g/MainScreen.kt
 grep 'throw IllegalStateException\("android.host: no activity hosts this"\)' g/MainScreen.kt
 # The override is the class's method, handed its `this`.
-grep 'override fun onUserLeaveHint\(\) \{\n.*\n.*\n +state.leaving__inst0\(this\)' g/MainScreen.kt
+grep 'override fun onUserLeaveHint\(\) \{\n.*\n.*\n +state.leaving\(this\)' g/MainScreen.kt
 # No read is the default, and none is of the state's self.
 ! grep 'SnglProcess.noHost' g/MainScreen.kt
-! grep 'state\.self__inst0' g/MainScreen.kt
+! grep 'state\.self(__inst0)?' g/MainScreen.kt
 
 # Both compile.
 sngl build --platform=android --language=kotlin generic/app.sngl
@@ -139,7 +139,7 @@ ui.app {
     ui.text(value="hi")
 }
 -- testrun/android/kotlin/tested.sngl/app/1 --
-sha256:c503e7179b05520ab862399bfac469f0
+sha256:2805f52f4f91b231b1784cecd2c804b5
 {
   "results": [
     {
@@ -153,12 +153,12 @@ sha256:c503e7179b05520ab862399bfac469f0
   ]
 }
 -- testrun/build/android/kotlin/generic/app.sngl/1 --
-sha256:aa040a9fc277ca6362f0ed516804042d
+sha256:6b056b69c5f4feaff730ff602bc837c7
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/bare/app.sngl/1 --
-sha256:aa040a9fc277ca6362f0ed516804042d
+sha256:6b056b69c5f4feaff730ff602bc837c7
 {
   "stdout": "phone"
 }

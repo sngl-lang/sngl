@@ -260,15 +260,48 @@ func TestInsertingRefreshesNoOtherChild(t *testing.T) {
 	old := newCounted()
 	c := fynelayout.NewVBox(old)
 	c.Resize(fyne.NewSize(100, 200))
-	anchor := fynelayout.SlotAnchor(c, nil)
+	anchor := fynelayout.Place(c, nil, nil, nil)
 	before := old.refreshes
 	added := box(10, 30)
-	fynelayout.InsertBefore(c, anchor, added)
+	fynelayout.Place(c, anchor, nil, []fyne.CanvasObject{added})
 	if old.refreshes != before {
 		t.Errorf("inserting a row refreshed the row already there %d times", old.refreshes-before)
 	}
 	if got, want := added.Position().Y, old.MinSize().Height+theme.Padding(); got != want {
 		t.Errorf("the inserted row is at %v, want laid out after the first, at %v", got, want)
+	}
+}
+
+// A render's rows go before what is written below the slot, in the order it
+// lists them, and one it no longer lists comes out, whatever moved.
+func TestPlaceOrdersASlotsEntries(t *testing.T) {
+	above, below := widget.NewLabel("above"), widget.NewLabel("below")
+	c := fynelayout.NewVBox(above)
+	anchor := fynelayout.Place(c, nil, nil, nil)
+	c.Add(below)
+	rows := map[rune]fyne.CanvasObject{}
+	for _, r := range "abcd" {
+		rows[r] = widget.NewLabel(string(r))
+	}
+	var held []fyne.CanvasObject
+	for _, want := range []string{"abc", "cab", "dcb", "", "ab"} {
+		var next []fyne.CanvasObject
+		for _, r := range want {
+			next = append(next, rows[r])
+		}
+		if at := fynelayout.Place(c, anchor, held, next); at != anchor {
+			t.Fatalf("%q took a new anchor", want)
+		}
+		held = next
+		var got string
+		for _, o := range c.Objects {
+			if l, ok := o.(*widget.Label); ok {
+				got += l.Text
+			}
+		}
+		if got != "above"+want+"below" {
+			t.Errorf("placing %q left %q", want, got)
+		}
 	}
 }
 
@@ -279,7 +312,7 @@ func TestInsertingRefreshesNoOtherChild(t *testing.T) {
 func TestAnInsertedRowTakesItsBoxsTheme(t *testing.T) {
 	old := newCounted()
 	c := fynelayout.NewVBox(old)
-	anchor := fynelayout.SlotAnchor(c, nil)
+	anchor := fynelayout.Place(c, nil, nil, nil)
 	b := fynelayout.NewBox(c)
 	red := color.NRGBA{R: 255, A: 255}
 	b.SetLook(fynelayout.Look{TextColor: color.NRGBA{R: 255, A: 255}})
@@ -288,14 +321,14 @@ func TestAnInsertedRowTakesItsBoxsTheme(t *testing.T) {
 	before := old.refreshes
 
 	added := widget.NewLabel("added")
-	fynelayout.InsertBefore(c, anchor, added)
+	fynelayout.Place(c, anchor, nil, []fyne.CanvasObject{added})
 	w.Canvas().Capture()
 	if got := theme.CurrentForWidget(added).Color(theme.ColorNameForeground, theme.VariantLight); got != red {
 		t.Errorf("the inserted label's foreground is %v, want its box's %v", got, red)
 	}
 	boxed := fynelayout.NewBox(widget.NewLabel("boxed"))
 	boxed.SetLook(fynelayout.Look{PaddingTop: 2, Bold: true})
-	fynelayout.InsertBefore(c, anchor, boxed)
+	fynelayout.Place(c, anchor, nil, []fyne.CanvasObject{boxed})
 	w.Canvas().Capture()
 	if got := theme.CurrentForWidget(boxed.Content).Color(theme.ColorNameForeground, theme.VariantLight); got != red {
 		t.Errorf("an inserted box's label's foreground is %v, want the enclosing %v", got, red)
@@ -314,13 +347,13 @@ func TestRowsAddedBeforeTheBoxShowsTakeItsTheme(t *testing.T) {
 	b.SetLook(fynelayout.Look{TextColor: color.NRGBA{R: 255, A: 255}})
 	static := widget.NewLabel("static")
 	c.Add(static)
-	anchor := fynelayout.SlotAnchor(c, nil)
+	anchor := fynelayout.Place(c, nil, nil, nil)
 	first := widget.NewLabel("first")
-	fynelayout.InsertBefore(c, anchor, first)
+	fynelayout.Place(c, anchor, nil, []fyne.CanvasObject{first})
 	w := fynetest.NewWindow(b)
 	defer w.Close()
 	later := widget.NewLabel("later")
-	fynelayout.InsertBefore(c, anchor, later)
+	fynelayout.Place(c, anchor, nil, []fyne.CanvasObject{later})
 	w.Canvas().Capture()
 	red := color.NRGBA{R: 255, A: 255}
 	for _, l := range []*widget.Label{static, first, later} {
@@ -333,11 +366,11 @@ func TestRowsAddedBeforeTheBoxShowsTakeItsTheme(t *testing.T) {
 // A row inserted where no Box themes it is under no override.
 func TestARowInsertedUnthemedTakesNoOverride(t *testing.T) {
 	c := fynelayout.NewVBox(widget.NewLabel("old"))
-	anchor := fynelayout.SlotAnchor(c, nil)
+	anchor := fynelayout.Place(c, nil, nil, nil)
 	w := fynetest.NewWindow(c)
 	defer w.Close()
 	added := widget.NewLabel("added")
-	fynelayout.InsertBefore(c, anchor, added)
+	fynelayout.Place(c, anchor, nil, []fyne.CanvasObject{added})
 	w.Canvas().Capture()
 	if got := theme.CurrentForWidget(added); got != theme.Current() {
 		t.Errorf("the inserted label is under %T, want the app's theme", got)

@@ -174,7 +174,7 @@ func testComponent(t Test, c panel) {
     t.assert(c.outcome.value == "failed: odd")
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:234b0c3c9140ba6bb88ec10c91593ea4
+sha256:9a69ba564c21af6cbd271440e1ef35e2
 {
   "results": [
     {
@@ -204,7 +204,7 @@ sha256:234b0c3c9140ba6bb88ec10c91593ea4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:27f3450f143d99e7aaf58ab2ec25e5d2
+sha256:2f1aa5c29189abb51e54bc5e816e73d1
 {
   "results": [
     {
@@ -234,7 +234,7 @@ sha256:27f3450f143d99e7aaf58ab2ec25e5d2
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:419b9d23bbc828a66183c560edb835bc
+sha256:b5787fe41402abf6f11c1ada4352ad3e
 {
   "results": [
     {
@@ -264,7 +264,7 @@ sha256:419b9d23bbc828a66183c560edb835bc
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:b1c4b285881d6eef6f52ad9ec5e2e60e
+sha256:7fce534e2d4b0703212c9798cd6252ba
 {
   "results": [
     {
@@ -294,7 +294,7 @@ sha256:b1c4b285881d6eef6f52ad9ec5e2e60e
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:157f52585b17155f3de94498070a6def
+sha256:1acf95112c71c38053e16e7d4ccf0ad7
 {
   "results": [
     {

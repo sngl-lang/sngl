@@ -247,7 +247,7 @@ func writeApplicationClassKt(b *strings.Builder, kc *kotlin.KtIRContext, hc host
 		// Only onCreate touches the process: a method Android runs before it
 		// (attachBaseContext) has no applicationContext to start it with, and
 		// the class's funcs read no state.
-		if o.method == "onCreate" {
+		if o.method == "onCreate" && len(o.calls) > 0 {
 			b.WriteString("        SnglProcess.context = applicationContext\n")
 		}
 		for _, call := range o.calls {

@@ -138,7 +138,7 @@ ui.app {
     var picked = ""
 
     ui.vbox {
-        ui.button(text="a", style={display=hide ? ui.Display.none : ui.Display.unset}, @click { picked = "a" })
+        ui.button(text="a", style={display=hide ? ui.Display.none : null}, @click { picked = "a" })
         ui.button(text="b", @click { picked = "b" })
         ui.button(text="never", style={display=ui.Display.none}, @click { picked = "never" })
         if open {
@@ -219,13 +219,13 @@ ui.app {
 
     ui.vbox {
         for var n = ["a", "b", "c"] {
-            ui.button(text=n, style={display=n == hiding ? ui.Display.none : ui.Display.unset}, @click { picked = n })
+            ui.button(text=n, style={display=n == hiding ? ui.Display.none : null}, @click { picked = n })
         }
-        ui.vbox(style={display=boxed ? ui.Display.unset : ui.Display.none}) {
+        ui.vbox(style={display=boxed ? null : ui.Display.none}) {
             ui.button(text="inner", @click { picked = "inner" })
         }
         for var n = ["x"] {
-            ui.vbox(style={display=boxed ? ui.Display.unset : ui.Display.none}) {
+            ui.vbox(style={display=boxed ? null : ui.Display.none}) {
                 ui.button(text=n, @click { picked = n })
             }
         }

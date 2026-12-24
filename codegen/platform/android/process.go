@@ -26,7 +26,7 @@ const i18nRuntime = "us.duckfam.git.jonathan.sngl.i18n.I18n"
 // activity context's default, which the program's own reads may not.
 func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, mounts string, noHost bool) {
 	ctxType := kc.Name("android.content.Context")
-	b.WriteString("object SnglProcess {\n")
+	b.WriteString("internal object SnglProcess {\n")
 	fmt.Fprintf(b, "    lateinit var context: %s\n", ctxType)
 	b.WriteString("    lateinit var state: MainScreenState\n\n")
 	if callsNative(kc.Ctx.Pkg, appContextNative) {

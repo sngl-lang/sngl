@@ -269,22 +269,22 @@ static inline void hideOwner(const char *title) {
 #endif
 #endif
 -- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
-sha256:c16884b13046a93ab9988aa801d0824a
+sha256:7516f70da5e25d99eb83a43a7e77f7f9
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }
 -- testrun/run/gtk4/go/gogtk4/gtk4.sngl/1 --
-sha256:348c1e1460eeb859b7bb1b63fa8b7f35
+sha256:ceb806358b26ca8cc9dfeb93ff9a96fc
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }
 -- testrun/run/win32/c/cwin32/win32.sngl/1 --
-sha256:c72b42eee77092ba3277515bed76f8eb
+sha256:3d9cd979a234273b884fedec61b72fd0
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }
 -- testrun/run/win32/go/gowin32/win32.sngl/1 --
-sha256:b265877ffb37a6aa416fa1833413efaf
+sha256:019e6c918cd10c7e092ccf47279b9f23
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }

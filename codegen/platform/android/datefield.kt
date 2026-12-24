@@ -29,7 +29,7 @@ fun SnglDateField(
     value: String?,
     label: String,
     enabled: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onValueChange: (String?) -> Unit,
 ) {
     // The text is the field's own while it is half a date, and starts again

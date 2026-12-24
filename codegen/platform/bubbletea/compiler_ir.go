@@ -129,8 +129,8 @@ func bindGoType(binds []irBind, target string) string {
 	return ""
 }
 
-// bindTargetSyncs keeps the constructor seed, the Set* setter and the Update
-// reverse-sync consistent, so an unsupported bind type never emits
+// bindTargetSyncs keeps the constructor seed, the write-back after a handler
+// or an export and the Update reverse-sync consistent, so an unsupported bind type never emits
 // type-mismatched Go.
 func bindTargetSyncs(binds []irBind, target string) bool {
 	if target == "" {
@@ -246,6 +246,7 @@ func emitSnapshotMethods(pkg *ir.Package, info *irAnalysis) (string, []string) {
 type irAnalysis struct {
 	*codegen.CommonAnalysis
 	deps *codegen.DepTracker
+	pkg  *ir.Package
 	// tests is whether the package holds a test, whose invokers are its own:
 	// a build to ship holds none, and writes none of them.
 	tests     bool
@@ -267,8 +268,10 @@ type irAnalysis struct {
 	// keyType is the Go type of the KeyPress the window's `@key` hears, ""
 	// where nothing reads one (windowKeyType).
 	keyType string
-	// settles is true where passFocusOrder declared __focusSettle: some stop
-	// may draw nothing, and focus is moved off one once Update has run.
+	// shows is true where passFocusOrder declared __focusShown: some stop may
+	// draw nothing. settles is where it declared __focusSettle: there is
+	// another stop to move focus to once Update has run.
+	shows   bool
 	settles bool
 	gc      *golang.GoIRContext
 	// loopTimers are the schedules written under a loop (loop_timers.go).
@@ -292,12 +295,10 @@ type overlayInfo struct {
 }
 
 type irBind struct {
-	name        string
-	goType      string
-	init        string // Go expression
-	isConst     bool
-	synthesized bool // pass-generated (e.g. NoContext hidden ctx Var); no getter/setter
-	typ         *ir.Type
+	name   string
+	goType string
+	init   string // Go expression
+	typ    *ir.Type
 }
 
 type irExtern struct {
@@ -326,6 +327,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	gc.ModelIsValue = true
 	gc.OffLoop = &golang.OffLoopSnapshots{}
 	info := &irAnalysis{
+		pkg:            ctx.Pkg,
 		CommonAnalysis: ctx.Analysis,
 		deps:           ctx.Deps,
 		gc:             gc,
@@ -352,21 +354,16 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	// body instantiating it, so there are no remaining child-component vars to
 	// collect.
 	for _, ov := range ctx.ModelState() {
-		// A const is a Model field as well, so `c.<name>` and `m.<name>`
-		// reach it; a top-level one also gets a file-scope `var` for the
-		// free functions, which are not Model methods.
 		goType := golang.BindGoType(pkg, ov.Type(), ov.Init())
 		initVal := golang.LowerBindInit(pkg, ov.Type(), ov.Init(), gc)
 		if strings.HasPrefix(goType, "time.") {
 			gc.RequireImport("time")
 		}
 		info.binds = append(info.binds, irBind{
-			name:        ov.Name(),
-			goType:      goType,
-			init:        initVal,
-			isConst:     ov.IsConst(),
-			synthesized: ov.Synthesized(),
-			typ:         ov.Type(),
+			name:   ov.Name(),
+			goType: goType,
+			init:   initVal,
+			typ:    ov.Type(),
 		})
 	}
 
@@ -494,7 +491,10 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	}
 	info.floats = slices.ContainsFunc(info.widgets, usesFloats)
 	collectScrolls(view, ctx.Pkg, info)
-	info.settles = info.hasFocus && slices.ContainsFunc(ctx.AllFuncs(), func(f *ir.Func) bool { return f.Name == "__focusSettle" })
+	declares := func(name string) bool {
+		return info.hasFocus && slices.ContainsFunc(ctx.AllFuncs(), func(f *ir.Func) bool { return f.Name == name })
+	}
+	info.shows, info.settles = declares("__focusShown"), declares("__focusSettle")
 
 	if info.NeedsToast {
 		gc.RequireImport("time")
@@ -520,17 +520,22 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 		gc.RequireImport("fmt") // main() prints errors via fmt.Fprintf
 	}
 	helpers := golang.HelpersNeeded(ctx.Pkg)
+	for _, w := range info.widgets {
+		if w.loop != nil {
+			helpers.RecordMapGet(w.loop.cell)
+		}
+	}
 	for _, imp := range helpers.Imports() {
 		gc.RequireImport(imp)
 	}
 	b.WriteString(helpers.Emit())
 	b.WriteString(golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets))
 
-	b.WriteString(golang.EmitUnitTypeDecls(info.Units))
+	b.WriteString(golang.EmitUnitTypeDecls(ctx.Pkg, info.Units))
 	b.WriteString(golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums))
 
 	for _, sd := range info.Structs {
-		fmt.Fprintf(&b, "type %s struct {\n", golang.ExportName(sd.Name))
+		fmt.Fprintf(&b, "type %s struct {\n", golang.TypeName(ctx.Pkg, sd.Name))
 		for _, f := range sd.Fields {
 			goType := golang.IRTypeToGo(ctx.Pkg, f.Type)
 			for _, p := range golang.TypeImports(ctx.Pkg, f.Type) {
@@ -691,7 +696,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	// Focus starts on the first stop drawn, which the state just set says.
 	if info.settles {
 		b.WriteString("\tm.__focusSettle()\n")
-		emitIRFocusSync(&b, info.widgets)
+		emitFocusSync(&b, info, "\t")
 	}
 	// Last, so every cell an `on` expression or a mount handler touches already
 	// holds its initial value. Init() cannot do this -- it takes the model by
@@ -808,10 +813,8 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 			emitIRFreeFunc(&b, fn, gc)
 			continue
 		}
-		emitIRFunc(&b, fn, gc)
+		emitIRFunc(&b, fn, gc, info)
 	}
-
-	emitIRGettersSetters(&b, info, ctx, gc)
 
 	var widgetInits []string
 	seenInit := map[string]bool{}
@@ -872,7 +875,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	// ship has none, emits none: the Pokédex shipped twenty-six of them,
 	// some two hundred lines each.
 	if info.tests {
-		emitBtEventInvokers(ctx.Pkg, &b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.settles)
+		emitBtEventInvokers(ctx.Pkg, &b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.shows)
 	}
 	emitBtDirectInvokers(ctx.Pkg, &b, viewStmts(ctx), eventInvokers, info, gc, codegen.TriggeredEvents(ctx.Pkg))
 	presentIDs, keyedPresent := codegen.NullTestedRefs(ctx.Pkg)
@@ -884,7 +887,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	emitIRView(&b, info, ctx, gc, cfg)
 
 	for _, cc := range ctx.NonRootComponents() {
-		emitIRComponentMethod(&b, cc, ctx, gc, cfg, info.settles, info)
+		emitIRComponentMethod(&b, cc, ctx, gc, cfg, info.shows, info)
 	}
 
 	if cfg.Main {
@@ -929,7 +932,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 		gc.RequireImport("charm.land/lipgloss/v2")
 	}
 
-	return body, gc.Imports()
+	return body, gc.ImportsRead(body)
 }
 
 // emitIRTypeMethod emits a method on a user type through the shared Go
@@ -1026,7 +1029,7 @@ func componentFuncSet(pkg *ir.Package) map[*ir.Func]bool {
 	return out
 }
 
-func emitIRFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
+func emitIRFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext, info *irAnalysis) {
 	if !codegen.HasBody(fn) {
 		return
 	}
@@ -1036,66 +1039,41 @@ func emitIRFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
 	fnCopy := *fn
 	fnCopy.Receiver = nil
 	fnCopy.Lowered.HostReceiver = "Model"
-	for _, line := range gc.EmitFuncDef(&fnCopy) {
+	lines := gc.EmitFuncDef(&fnCopy)
+	if slices.Contains(gc.Ctx.Pkg.Exports, fn) {
+		lines = syncAfterExport(lines, fn, info)
+	}
+	for _, line := range lines {
 		b.WriteString(line)
 		b.WriteByte('\n')
 	}
 	b.WriteByte('\n')
 }
 
-func emitIRGettersSetters(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext) {
-	for _, bind := range info.binds {
-		getter, ok := bind.accessor()
-		if !ok {
-			continue
-		}
-		// Getter
-		fmt.Fprintf(b, "func (m Model) %s() %s {\n", getter, bind.goType)
-		fmt.Fprintf(b, "\treturn m.%s\n", bind.name)
-		b.WriteString("}\n\n")
-
-		// Setter
-		fmt.Fprintf(b, "func (m Model) Set%s(v %s) Model {\n", getter, bind.goType)
-		fmt.Fprintf(b, "\tm.%s = v\n", bind.name)
-		// Sync bound widgets
-		for _, w := range info.widgets {
-			for _, bd := range w.binds {
-				if bd.target == bind.name && bindTargetSyncs(info.binds, bd.target) && bd.set != "" {
-					fmt.Fprintf(b, "\tm.%s%s(m.%s)\n", w.fieldName, bd.set, bind.name)
-				}
-			}
-		}
-		// Emit @change handlers from IR vars. ModelState is the enumeration
-		// of who owns this Model's state, so a var the inliner hoisted onto
-		// the window is in it: read as pkg.Vars plus the root component's, a
-		// `@change` on such a var reached the setter as nothing at all.
-		for _, ov := range ctx.ModelState() {
-			v := ov.Var()
-			if v == nil || v.Name != bind.name {
-				continue
-			}
-		}
-		b.WriteString("\treturn m\n")
-		b.WriteString("}\n\n")
-
-		// Msg/Cmd types
-		fmt.Fprintf(b, "type set%sMsg struct{ value %s }\n\n", getter, bind.goType)
-		fmt.Fprintf(b, "func Set%sCmd(v %s) tea.Cmd {\n", getter, bind.goType)
-		fmt.Fprintf(b, "\treturn func() tea.Msg { return set%sMsg{value: v} }\n", getter)
-		b.WriteString("}\n\n")
+// syncAfterExport makes the widgets show what an exported func wrote: a
+// handler syncs after the calls it makes, and nothing does after a host's.
+func syncAfterExport(lines []string, fn *ir.Func, info *irAnalysis) []string {
+	var b strings.Builder
+	syncMutatedInputs(&b, fn.Block, info)
+	if b.Len() == 0 {
+		return lines
 	}
+	sync := strings.TrimRight(b.String(), "\n")
+	last := len(lines) - 1
+	if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
+		if !returnsEarly(fn.Block) {
+			return slices.Concat(lines[:last], []string{sync}, lines[last:])
+		}
+	}
+	return slices.Concat(lines[:1], []string{"\tdefer func() {", sync, "\t}()"}, lines[1:])
 }
 
-func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext, cfg Config, invokerSink btInvokerSink) {
-	b.WriteString("func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {\n")
-	// Accumulate every command into a batch. Each widget forward and each
-	// message handler may produce a command (a timer re-arm, a spinner tick, a
-	// textinput blink); a single shared `cmd` would let later assignments clobber
-	// earlier ones (e.g. the spinner's unconditional Update silently dropping a
-	// gated timer's re-arm tick, freezing the timer after one fire).
-	b.WriteString("\tvar cmds []tea.Cmd\n")
-	b.WriteString("\tvar cmd tea.Cmd\n")
-	b.WriteString("\t_ = cmd\n")
+func emitIRUpdate(out *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext, cfg Config, invokerSink btInvokerSink) {
+	out.WriteString("func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {\n")
+	b := &strings.Builder{}
+	if screenSearch(ctx.Pkg, info) != nil || slices.ContainsFunc(info.widgets, func(w widgetInfo) bool { return w.model.Update != "" }) {
+		out.WriteString("\tvar cmd tea.Cmd\n")
+	}
 	if ctx.Pkg.UsesConfirm {
 		fmt.Fprintf(b, "\tif %s.Hear(msg) {\n\t\treturn m, nil\n\t}\n", questionsVar)
 	}
@@ -1107,8 +1085,7 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	// background UI is frozen — its Tab focus-nav, key-activation handlers, and
 	// widget message-forwarding are gated on !overlayOpen, and Escape closes the
 	// open overlay rather than reaching the background. `overlayOpen` is the OR
-	// of every overlay's `if open` gate condition. _ = overlayOpen guards the
-	// no-overlay case (the var is declared but the gates below are absent).
+	// of every overlay's `if open` gate condition.
 	hasOverlays := len(info.overlays) > 0
 	if hasOverlays {
 		var openExprs []string
@@ -1121,22 +1098,10 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 			openExprs = []string{"false"}
 		}
 		fmt.Fprintf(b, "\toverlayOpen := %s\n", strings.Join(openExprs, " || "))
-		b.WriteString("\t_ = overlayOpen\n")
 	}
 
 	emitFloatsGuard(b, info)
 	b.WriteString("\tswitch msg := msg.(type) {\n")
-
-	// Set messages — consts have no setter, skip them. Synthesized
-	// (pass-generated) vars have no public surface either.
-	for _, bind := range info.binds {
-		getter, ok := bind.accessor()
-		if !ok {
-			continue
-		}
-		fmt.Fprintf(b, "\tcase set%sMsg:\n", getter)
-		fmt.Fprintf(b, "\t\tm = m.Set%s(msg.value)\n", getter)
-	}
 
 	// A closure posted back to the loop, the ones posted behind it, and the
 	// wait for the next: each message is a draw, and a thousand answers
@@ -1213,14 +1178,24 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 		caseGuard = " && !overlayOpen"
 	}
 	if info.hasFocus {
-		fmt.Fprintf(b, "\t\tcase msg.Code == tea.KeyTab && msg.Mod == 0%s:\n", caseGuard)
-		b.WriteString("\t\t\tm.__focusNext()\n")
-		emitScrollFollow(b, info, "\t\t\t")
-		emitIRFocusSync(b, info.widgets)
-		fmt.Fprintf(b, "\t\tcase msg.Code == tea.KeyTab && msg.Mod == tea.ModShift%s:\n", caseGuard)
-		b.WriteString("\t\t\tm.__focusPrev()\n")
-		emitScrollFollow(b, info, "\t\t\t")
-		emitIRFocusSync(b, info.widgets)
+		var follow strings.Builder
+		emitScrollFollow(&follow, info, "\t\t\t")
+		step := func(mod, name string) {
+			moves := slices.ContainsFunc(ctx.AllFuncs(), func(f *ir.Func) bool { return f.Name == name })
+			if !moves && follow.Len() == 0 {
+				return
+			}
+			fmt.Fprintf(b, "\t\tcase msg.Code == tea.KeyTab && msg.Mod == %s%s:\n", mod, caseGuard)
+			if moves {
+				fmt.Fprintf(b, "\t\t\tm.%s()\n", name)
+			}
+			b.WriteString(follow.String())
+			if moves {
+				emitFocusSync(b, info, "\t\t\t")
+			}
+		}
+		step("0", "__focusNext")
+		step("tea.ModShift", "__focusPrev")
 	}
 
 	// Button/checkbox enter handlers from IR. The overlay guard is appended to
@@ -1323,19 +1298,27 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	// widgets are told only when focus moved: a textinput's Focus restarts
 	// its cursor's blink, which is itself a message.
 	if info.settles {
-		var sync strings.Builder
-		emitIRFocusSync(&sync, info.widgets)
-		if sync.Len() == 0 {
-			b.WriteString("\tm.__focusSettle()\n")
-		} else {
+		if syncsFocus(info) {
 			b.WriteString("\tif m.__focusSettle() {\n")
-			b.WriteString(sync.String())
+			emitFocusSync(b, info, "\t\t")
 			b.WriteString("\t}\n")
+		} else {
+			b.WriteString("\tm.__focusSettle()\n")
 		}
 	}
-	b.WriteString("\treturn m, tea.Batch(cmds...)\n")
+	// Batched, since one shared `cmd` lets a later widget's command clobber a
+	// timer's re-arm.
+	if strings.Contains(b.String(), "cmds") {
+		out.WriteString("\tvar cmds []tea.Cmd\n")
+		b.WriteString("\treturn m, tea.Batch(cmds...)\n")
+	} else {
+		b.WriteString("\treturn m, nil\n")
+	}
 	b.WriteString("}\n\n")
+	out.WriteString(b.String())
+	b = out
 	if info.hasFocus {
+		emitSyncFocus(b, info)
 		emitPress(b, info)
 	}
 	emitIsFocused(b, info)
@@ -1556,7 +1539,7 @@ func emitBtEventInvokers(pkg *ir.Package, b *strings.Builder, invokers []btEvent
 		fmt.Fprintf(b, "func (m *Model) %s(%s) {\n", name, strings.Join(params, ", "))
 		fmt.Fprintf(b, "\tprev := m.__focusID\n")
 		fmt.Fprintf(b, "\tm.__focusID = %d\n", inv.SlotIdx)
-		invokerUpdate(b, inv.KeyExpr, pressing)
+		invokerUpdate(b, inv.KeyExpr, pressing, posts)
 		fmt.Fprintf(b, "\tm.__focusID = prev\n")
 		drawAfterUpdate(b)
 		keepCmd(b, posts)
@@ -1565,11 +1548,15 @@ func emitBtEventInvokers(pkg *ir.Package, b *strings.Builder, invokers []btEvent
 }
 
 // invokerUpdate sends an invoker's key through Update.
-func invokerUpdate(b *strings.Builder, key string, pressing bool) {
+func invokerUpdate(b *strings.Builder, key string, pressing, posts bool) {
 	if pressing {
 		fmt.Fprintf(b, "\tm.%s = true\n", pressingField)
 	}
-	fmt.Fprintf(b, "\tnm, cmd := m.Update(%s)\n", key)
+	cmd := "_"
+	if posts {
+		cmd = "cmd"
+	}
+	fmt.Fprintf(b, "\tnm, %s := m.Update(%s)\n", cmd, key)
 	b.WriteString("\t*m = nm.(Model)\n")
 	if pressing {
 		fmt.Fprintf(b, "\tm.%s = false\n", pressingField)
@@ -1593,7 +1580,7 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 		}
 		n, ok := s.(*ir.NodeInst)
 		// A window's back is esc, while it can go back.
-		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && screenGoesBack(pkg, n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
+		if ok && programID(pkg, n) && btIntrinsic(pkg, n) == "Screen" && screenGoesBack(pkg, n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
 			done[n.ID+".back"] = true
 			name := n.ID + "Back"
 			fmt.Fprintf(b, "// %s presses esc, the #%s window's way back; for tests.\n", name, n.ID)
@@ -1606,7 +1593,7 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 		// A key is pressed, as the terminal would press it: the window's
 		// handler hears the test's own KeyPress, and the key goes on through
 		// Update unless it stopped it, which the test's stop is told of.
-		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
+		if ok && programID(pkg, n) && btIntrinsic(pkg, n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
 			done[n.ID+".key"] = true
 			name := n.ID + "Key"
 			gc.RequireImport(tuiImportPath)
@@ -1624,12 +1611,12 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 		}
-		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" {
+		if ok && programID(pkg, n) && btIntrinsic(pkg, n) == "Screen" {
 			return true
 		}
 		// A layout takes no input, so nothing else answers its events; a
 		// control's are its keys' and its widget's.
-		if !ok || !programID(n) || extractBlueprint(pkg, n).Kind != bpLayout {
+		if !ok || !programID(pkg, n) || extractBlueprint(pkg, n).Kind != bpLayout {
 			return true
 		}
 		for h := range n.Handlers() {
@@ -1669,7 +1656,7 @@ func emitBtLoopInvokers(b *strings.Builder, inv btEventInvoker, name string, par
 		b.WriteString("\tif pos < 0 {\n\t\treturn\n\t}\n")
 		fmt.Fprintf(b, "\tprev, prevAt := m.__focusID, m.%s\n", inv.Cursor)
 		fmt.Fprintf(b, "\tm.__focusID, m.%s = %d, pos\n", inv.Cursor, inv.SlotIdx)
-		invokerUpdate(b, inv.KeyExpr, pressing)
+		invokerUpdate(b, inv.KeyExpr, pressing, posts)
 		fmt.Fprintf(b, "\tm.__focusID, m.%s = prev, prevAt\n", inv.Cursor)
 		drawAfterUpdate(b)
 		keepCmd(b, posts)
@@ -1835,7 +1822,7 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 		// site left unbound, or a `value` with no handler -- still takes a
 		// test's value: into the widget, and back into the var the way
 		// Update writes it.
-		named := w.node.ID != "" && !strings.HasPrefix(w.node.ID, "__n")
+		named := w.node.ID != "" && !info.pkg.LoweredID(w.node.ID)
 		for _, ev := range []struct {
 			name string
 			want bool
@@ -1883,9 +1870,8 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 				}
 			}
 			syncMutatedInputs(b, h.Block, info)
-			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
-			if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
+			if w.node.ID == "" || info.pkg.LoweredID(w.node.ID) || !info.tests {
 				continue
 			}
 			fmt.Fprintf(b, "// %s%s types v into the #%s widget and runs its @%s; for tests.\n", w.node.ID, golang.ExportName(ev.name), w.node.ID, ev.name)
@@ -1901,7 +1887,9 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 			if ev.name == "input" && marksEdits(w) {
 				fmt.Fprintf(b, "\tm.%s = true\n", editedField(w))
 			}
-			fmt.Fprintf(b, "\tm.%s(v)\n}\n\n", widgetEventMethod(w, ev.name))
+			fmt.Fprintf(b, "\tm.%s(v)\n", widgetEventMethod(w, ev.name))
+			drawAfterUpdate(b)
+			b.WriteString("}\n\n")
 		}
 		if entersToCommit(w) && w.loop == nil {
 			emitEnter(b, w, info, gc)
@@ -1923,7 +1911,6 @@ func emitEnter(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.Go
 			}
 		}
 		syncMutatedInputs(b, h.Block, info)
-		drawAfterUpdate(b)
 		b.WriteString("}\n\n")
 	}
 	fmt.Fprintf(b, "func (m *Model) %s() {\n", widgetEventMethod(w, "enter"))
@@ -1934,11 +1921,13 @@ func emitEnter(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.Go
 		fmt.Fprintf(b, "\tm.%s()\n", widgetEventMethod(w, "submit"))
 	}
 	b.WriteString("}\n\n")
-	if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests || !submits(w) {
+	if w.node.ID == "" || info.pkg.LoweredID(w.node.ID) || !info.tests || !submits(w) {
 		return
 	}
 	fmt.Fprintf(b, "// %sSubmit presses Enter in the #%s widget; for tests.\n", w.node.ID, w.node.ID)
-	fmt.Fprintf(b, "func (m *Model) %sSubmit() {\n\tm.%s()\n}\n\n", w.node.ID, widgetEventMethod(w, "enter"))
+	fmt.Fprintf(b, "func (m *Model) %sSubmit() {\n\tm.%s()\n", w.node.ID, widgetEventMethod(w, "enter"))
+	drawAfterUpdate(b)
+	b.WriteString("}\n\n")
 }
 
 func teaKeyGuard(key string) string {
@@ -1964,25 +1953,48 @@ func teaKeyGuard(key string) string {
 	}
 }
 
-func emitIRFocusSync(b *strings.Builder, widgets []widgetInfo) {
-	for _, w := range widgets {
-		if w.loop != nil && modelHasFocusMethods(w.model.Type) {
-			fmt.Fprintf(b, "\t\t\tm.%s()\n", loopFocusMethod(w))
+// focusSynced is the widgets told when focus moves.
+func focusSynced(info *irAnalysis) []widgetInfo {
+	var out []widgetInfo
+	for _, w := range info.widgets {
+		if modelHasFocusMethods(w.model.Type) && (w.loop != nil || w.focusExpr != "") {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+func syncsFocus(info *irAnalysis) bool { return len(focusSynced(info)) > 0 }
+
+// emitFocusSync writes the call of __syncFocus after a move of focus.
+func emitFocusSync(b *strings.Builder, info *irAnalysis, indent string) {
+	if syncsFocus(info) {
+		b.WriteString(indent + "m.__syncFocus()\n")
+	}
+}
+
+func emitSyncFocus(b *strings.Builder, info *irAnalysis) {
+	if !syncsFocus(info) {
+		return
+	}
+	b.WriteString("// __syncFocus focuses the widget __focusID names and blurs the others.\n")
+	b.WriteString("func (m *Model) __syncFocus() {\n")
+	for _, w := range focusSynced(info) {
+		if w.loop != nil {
+			fmt.Fprintf(b, "\tm.%s()\n", loopFocusMethod(w))
 			continue
 		}
-		if w.focusExpr == "" || !modelHasFocusMethods(w.model.Type) {
-			continue
-		}
-		fmt.Fprintf(b, "\t\t\tif %s {\n", w.focusExpr)
-		fmt.Fprintf(b, "\t\t\t\tm.%s.Focus()\n", w.fieldName)
-		b.WriteString("\t\t\t} else {\n")
-		fmt.Fprintf(b, "\t\t\t\tm.%s.Blur()\n", w.fieldName)
+		fmt.Fprintf(b, "\tif %s {\n", w.focusExpr)
+		fmt.Fprintf(b, "\t\tm.%s.Focus()\n", w.fieldName)
+		b.WriteString("\t} else {\n")
+		fmt.Fprintf(b, "\t\tm.%s.Blur()\n", w.fieldName)
 		if blursToCommit(w) || marksEdits(w) && w.model.Type == "textinput.Model" {
 			val, _, _ := widgetPayloadEvents(w)
-			fmt.Fprintf(b, "\t\t\t\tif m.%s {\n\t\t\t\t\tm.%s(%s)\n\t\t\t\t}\n", editedField(w), widgetEventMethod(w, "change"), bindReadBack(w.fieldName, val.get))
+			fmt.Fprintf(b, "\t\tif m.%s {\n\t\t\tm.%s(%s)\n\t\t}\n", editedField(w), widgetEventMethod(w, "change"), bindReadBack(w.fieldName, val.get))
 		}
-		b.WriteString("\t\t\t}\n")
+		b.WriteString("\t}\n")
 	}
+	b.WriteString("}\n\n")
 }
 
 // modelHasFocusMethods reports whether a bubbles model type exposes
@@ -2103,6 +2115,13 @@ func emitScreenClose(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContex
 		}
 		b.WriteString("\t\t\treturn m, tea.Quit\n")
 		return
+	}
+	if h := sc.Node.Handler("closed"); h != nil {
+		hide := shown + " = false"
+		if slices.Equal(handlerLines(gc, h.Block), []string{hide}) {
+			fmt.Fprintf(b, "\t\t\t%s\n\t\t\treturn m, tea.Quit\n", hide)
+			return
+		}
 	}
 	fmt.Fprintf(b, "\t\t\tif %s {\n", shown)
 	emitScreenClosedHandler(b, sc.Node, info, gc, "\t\t\t\t")
@@ -2260,15 +2279,9 @@ func emitScreenKeyMethod(b *strings.Builder, info *irAnalysis, gc *golang.GoIRCo
 		hgc = hgc.WithLocal(ps[1].Name)
 		fmt.Fprintf(b, "\t%s := func() { __stopped = true }\n\t_ = %s\n", ps[1].Name, ps[1].Name)
 	}
-	// The body is a closure's, so a return in it ends the handler and not
-	// the method, which answers whether it stopped the key.
-	b.WriteString("\tfunc() {\n")
-	for _, stmt := range h.Block {
-		for _, line := range hgc.EvalStmt(stmt) {
-			fmt.Fprintf(b, "\t\t%s\n", line)
-		}
+	for _, line := range handlerLines(hgc, h.Block) {
+		fmt.Fprintf(b, "\t%s\n", line)
 	}
-	b.WriteString("\t}()\n")
 	syncMutatedInputs(b, h.Block, info)
 	b.WriteString("\treturn __stopped\n")
 	b.WriteString("}\n\n")
@@ -2384,18 +2397,4 @@ func emitScreenParamHandler(b *strings.Builder, n *ir.NodeInst, event, arg strin
 	}
 	syncMutatedInputs(b, h.Block, info)
 	fmt.Fprintf(b, "%s}\n", indent)
-}
-
-// accessor is the name of bind's getter, and its setter, Msg and Cmd after it;
-// ok=false where it has none. A const is read-only, and pass-generated state
-// (a NoContext hidden ctx var) has no public surface: the Model reads and
-// writes both as m.<name>, and so does a test. So does it a var whose name has
-// no lower-case letter to raise -- `_heard`, `Total` -- which would be its own
-// getter's name, and a method may not share its field's.
-func (bind irBind) accessor() (string, bool) {
-	getter := golang.ExportName(bind.name)
-	if bind.isConst || bind.synthesized || getter == bind.name {
-		return "", false
-	}
-	return getter, true
 }

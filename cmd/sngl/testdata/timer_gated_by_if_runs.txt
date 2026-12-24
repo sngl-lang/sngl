@@ -44,7 +44,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:8886ae9a906614ee90d781001f4e1303
+sha256:bbe0abc8451611728bb186e04edc2dff
 {
   "results": [
     {
@@ -54,7 +54,7 @@ sha256:8886ae9a906614ee90d781001f4e1303
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:05e4a3fb6778e531f118b4729e1f7eac
+sha256:f9e36a984ce8a2d4bf7886f77a81714d
 {
   "results": [
     {

@@ -7,6 +7,10 @@ import ui "sngl:ui"
 // working directory everywhere else.
 const file = "bookshelf.db"
 
+// A row is told from the others by its book, so its box keeps that book's mark
+// as the list is sorted again or one above it goes.
+const func books.Book.key(b books.Book) => b.id
+
 // A search over the shelf, a book added at the top, and a row per book to
 // mark read or take off. It asks for the list when it mounts and whenever the
 // search changes, and again after each change it makes.

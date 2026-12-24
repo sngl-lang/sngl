@@ -116,6 +116,7 @@ var passes = []pass{
 	// at run time or splices it.
 	passHandleBlocks,
 	passNoInlineComponents,
+	passUnreadState,
 	passMonomorphizeCodecs,
 	// Once the inliners have settled every node's ID, before anything copies one.
 	passReservedNodeIDs,
@@ -124,6 +125,7 @@ var passes = []pass{
 	passInstanceSlots,
 	// After it, which splices a copy per content and so answers its own.
 	passSlotEmptyProps,
+	passHeardEvents,
 	passCanvasInstances,
 	// After every pass that elects or copies a component built at run time.
 	passCopyKeys,
@@ -268,6 +270,10 @@ type Options struct {
 	// mark of this scheme names -- a host's own widget, which only the
 	// platform built on that host can call. Nil means it renders none.
 	RendersNative func(scheme string) bool
+
+	// CalledEntries names the target's #[gen.entry] functions the entry this
+	// build writes calls; LibFuncs promotes no other. Nil promotes each.
+	CalledEntries func(pkg *ir.Package) []string
 
 	// names numbers what the inliners rename: the `__instN` each substituted
 	// component's state and funcs take, and the `__pN` a spliced body's
@@ -632,21 +638,38 @@ func overrideNeedsDeclFor(pkg *ir.Package, c *ir.Component, platform string) boo
 	if len(ov.Vars) > 0 {
 		return true
 	}
-	reads := map[*ir.Context]bool{}
-	collectContextReads(pkg, ov.Stmts, reads)
-	return len(reads) > 0 || providesContext(ov.Stmts)
+	return usesContext(ov.Stmts)
+}
+
+func usesContext(stmts []ir.Stmt) bool {
+	found := false
+	_ = ir.Walk(stmts, func(n ir.Node) error {
+		switch n.(type) {
+		case *ir.ContextRead, *ir.ContextProvider:
+			found = true
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 // reachableForeignComponents collects, in first-seen order, every component an
 // imported package declares that this build actually renders: reached from a
 // declared component's or window's body through a NodeInst, transitively.
 func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, platform string) []*ir.Component {
+	// seen says of each component met whether it was only met under an
+	// override that joins no list.
 	seen := map[*ir.Component]bool{}
+	listed := map[*ir.Component]bool{}
 	var out []*ir.Component
-	var walk func(stmts []ir.Stmt)
-	var walkComp func(c *ir.Component)
-	visit := func(c *ir.Component) {
-		if c == nil || local[c] || seen[c] {
+	var walk func(stmts []ir.Stmt, under bool)
+	var walkComp func(c *ir.Component, under bool)
+	visit := func(c *ir.Component, under bool) {
+		if c == nil || local[c] {
+			return
+		}
+		if was, met := seen[c]; met && (under || !was) {
 			return
 		}
 		// A declaration with nothing in it is a primitive -- a stdlib widget,
@@ -659,12 +682,20 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 		// bodiless here. Judged so, it never joined the list, so a node of it
 		// that survived inlining had no declaration for a backend to emit --
 		// html called `__cf_timer(...)`, a factory nothing defined.
-		if len(c.Stmts) == 0 && len(c.Vars) == 0 && len(c.Funcs) == 0 && !overrideNeedsDeclFor(pkg, c, platform) {
-			return
+		//
+		// An override that needs no declaration is still walked: ui.window's
+		// reads no context itself, and the ui.iconButton it draws an action
+		// with does. What it draws that needs none either is inlined with it.
+		seen[c] = under
+		needs := len(c.Vars) > 0 || len(c.Funcs) > 0 || overrideNeedsDeclFor(pkg, c, platform)
+		if !needs && len(c.Stmts) > 0 {
+			needs = !under || usesContext(c.Stmts)
 		}
-		seen[c] = true
-		out = append(out, c)
-		walkComp(c)
+		if needs && !listed[c] {
+			listed[c] = true
+			out = append(out, c)
+		}
+		walkComp(c, !needs)
 	}
 	// A component's body, and the body this build's target will swap in for
 	// it: the swap is later (passPlatformExtensionBody), so a program's
@@ -673,50 +704,50 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 	// button's flexShare read for InlinePure to splice into the view -- a
 	// panic in Kotlin's emitter (testdata/trigger_writes_through_this.txtar,
 	// android/go).
-	walkComp = func(c *ir.Component) {
-		walk(c.Stmts)
+	walkComp = func(c *ir.Component, under bool) {
+		walk(c.Stmts, under)
 		for _, f := range c.Funcs {
-			walk(f.Block)
+			walk(f.Block, under)
 		}
 		if ov, ok := c.PlatformOverrides[platform]; ok && platform != "" {
-			walk(ov.Stmts)
+			walk(ov.Stmts, under)
 			for _, f := range ov.Funcs {
-				walk(f.Block)
+				walk(f.Block, under)
 			}
 		}
 	}
-	walk = func(stmts []ir.Stmt) {
+	walk = func(stmts []ir.Stmt, under bool) {
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				visit(n.Component.In(pkg))
-				walk(n.Children)
+				visit(n.Component.In(pkg), under)
+				walk(n.Children, under)
 				for h := range n.Handlers() {
-					walk(h.Func().Block)
+					walk(h.Func().Block, under)
 				}
 				for _, name := range ir.SlotNames(n.Slots) {
-					walk(n.Slots[name].Body)
+					walk(n.Slots[name].Body, under)
 				}
 			case *ir.ErrorBoundary:
 				if n.Handler != nil {
-					walk(n.Handler.Block)
+					walk(n.Handler.Block, under)
 				}
 				for _, b := range ir.ViewBlocks(n) {
-					walk(*b)
+					walk(*b, under)
 				}
 			default:
 				// An `if`, a `for`, a provider, a slot insertion: what each
 				// holds, fallbacks and entries' populations included.
 				for _, b := range ir.ViewBlocks(n) {
-					walk(*b)
+					walk(*b, under)
 				}
 			}
 		}
 	}
 	for _, c := range pkg.Components {
-		walkComp(c)
+		walkComp(c, false)
 	}
-	walk(pkg.Body)
+	walk(pkg.Body, false)
 	return out
 }
 
@@ -740,16 +771,4 @@ func EnabledPasses(feats Features) []string {
 		}
 	}
 	return out
-}
-
-func providesContext(stmts []ir.Stmt) bool {
-	found := false
-	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if _, ok := n.(*ir.ContextProvider); ok {
-			found = true
-			return ir.SkipAll
-		}
-		return nil
-	})
-	return found
 }

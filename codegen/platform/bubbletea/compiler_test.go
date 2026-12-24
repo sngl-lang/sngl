@@ -101,48 +101,6 @@ func TestFixtures(t *testing.T) {
 	}
 }
 
-func TestGettersSetters(t *testing.T) {
-	src := `import . "sngl:ui"
-import ui "sngl:ui"
-struct Todo {
-    text string
-    done bool
-}
-
-ui.app {
-    var (
-        count = 0
-        todos list[Todo]
-    )
-}
-`
-	doc, err := parser.Parse("test.sngl", []byte(src))
-	if err != nil {
-		t.Fatalf("parse: %v", err)
-	}
-	pkg, diags := checker.Check(doc, bubbleteaConfig(&checker.Config{IsMain: true}))
-	if hasErrors(diags) {
-		t.Fatalf("check: %s", firstError(diags))
-	}
-	out := compileAndVerify(t, doc, pkg)
-	code := string(out)
-
-	checks := map[string]string{
-		"getter":       "func (m Model) Todos() []Todo",
-		"setter":       "func (m Model) SetTodos(v []Todo) Model",
-		"msg type":     "type setTodosMsg struct",
-		"cmd func":     "func SetTodosCmd(",
-		"update case":  "case setTodosMsg:",
-		"count getter": "func (m Model) Count() int",
-		"count setter": "func (m Model) SetCount(v int) Model",
-	}
-	for name, check := range checks {
-		if !strings.Contains(code, check) {
-			t.Errorf("missing %s: %q\n\ngenerated:\n%s", name, check, code)
-		}
-	}
-}
-
 // TestOverlayFocusCapture verifies Phase H2: while a modal/drawer overlay is
 // open, the background is frozen (Tab nav + activation cases gated on
 // !overlayOpen, widget forwarding wrapped in `if !overlayOpen`), Escape closes
@@ -195,7 +153,7 @@ ui.app {
 	// overlay does not freeze (focusID 1 and 2 in source order), which takes
 	// the key while the stop is shown, as each is under its overlay's `if open`.
 	for _, want := range []string{
-		"case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):\n\t\t\tm.count += 1",
+		"case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):\n\t\t\tm.count++",
 		"case msg.Code == tea.KeyEnter && m.__focusID == 2 && (m.__pressing || m.__focusShown()):\n\t\t\tm.showDrawer = false",
 	} {
 		if !strings.Contains(code, want) {

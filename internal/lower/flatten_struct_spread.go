@@ -152,7 +152,7 @@ func spreadWrites(e ir.Expr) (writes []ir.FieldInit, ok bool) {
 		return nil, false
 	}
 	ok = true
-	lit.EachField(func(f ir.FieldInit) {
+	lit.LookFields(func(f ir.FieldInit) {
 		if f.Spread {
 			ok = false
 			return
@@ -209,7 +209,7 @@ func buildMergeChain(sl *ir.StructLit, pkg *ir.Package) ir.Expr {
 		panic("flatten_struct_spread: cannot resolve struct type for spread merge")
 	}
 	recordMergeStruct(pkg, sd)
-	fn := &ir.Func{Name: "__merge_" + sd.Name, Synthesized: true, Return: sl.Type,
+	fn := &ir.Func{Name: mergeName(sd), Synthesized: true, Return: sl.Type,
 		Params: []*ir.Param{{Name: "base", Type: sl.Type}, {Name: "ov", Type: sl.Type}}}
 	mkLit := func(fields []ir.FieldInit) *ir.StructLit {
 		return flattenLiteralSpread(&ir.StructLit{AST: sl.AST, Type: sl.Type, Def: ir.RefTo(sl.Def.In(pkg)), Fields: fields})

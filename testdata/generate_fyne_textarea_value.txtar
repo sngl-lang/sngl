@@ -38,78 +38,43 @@ import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"os"
 )
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	content__r0    string
-	edited__inst0  bool
-	visible__inst0 bool
+	content__r0 string
+	visible     bool
 
-	app__r0 *fynelayout.Toplevel
-	__n1    *fyne.Container
-	__n0    *fynelayout.Entry
-	__n2    *fynelayout.Button
-	__built bool
+	app__r0   *fynelayout.Toplevel
+	vbox1     *fyne.Container
+	textarea1 *fynelayout.Entry
+	button1   *fynelayout.Button
+	__built   bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
 	m.content__r0 = "initial value"
-	m.edited__inst0 = false
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
-func (m *Model) commit__inst0(v string) {
-	m.content__r0 = v
-	m.__n0.SetText(m.content__r0)
-	m.edited__inst0 = false
-	m.__after_sngl_platform_fyne_commit__inst0()
-}
-
-func (m *Model) __after_sngl_platform_fyne_commit__inst0() {
-	return
-}
-
-func (m *Model) app__r0_closed_handler() {
-}
-
 func (m *Model) app__r0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.app__r0.SetVisible(m.visible__inst0)
+	m.visible = __visible
+	m.app__r0.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_input_handler(v string) {
+func (m *Model) textarea1_input_handler(v string) {
 	if v != m.content__r0 {
 		m.content__r0 = v
-		m.__n0.SetText(m.content__r0)
-		m.edited__inst0 = true
+		m.textarea1.SetText(m.content__r0)
 	}
 }
 
-func (m *Model) __n0_change_handler(v string) {
-	m.commit__inst0(v)
-}
-
-func (m *Model) __n0_leave_handler() {
-	if m.edited__inst0 {
-		m.commit__inst0(m.content__r0)
-	}
-}
-
-func (m *Model) __n2_click_handler() {
+func (m *Model) button1_click_handler() {
 	m.content__r0 = "after click"
-	m.__n0.SetText(m.content__r0)
-}
-
-// app__r0Closed invokes the OnClosed callback on the #app__r0 widget; for tests.
-func (m *Model) app__r0Closed() {
-	if m.app__r0.OnClosed != nil {
-		m.app__r0.OnClosed()
-	}
+	m.textarea1.SetText(m.content__r0)
 }
 
 // app__r0Visible invokes the OnVisible callback on the #app__r0 widget; for tests.
@@ -121,30 +86,6 @@ func (m *Model) app__r0Visible(visible bool) {
 	}
 }
 
-func (m *Model) Content__r0() string {
-	return m.content__r0
-}
-
-func (m *Model) SetContent__r0(v string) {
-	m.content__r0 = v
-}
-
-func (m *Model) Edited__inst0() bool {
-	return m.edited__inst0
-}
-
-func (m *Model) SetEdited__inst0(v bool) {
-	m.edited__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
@@ -153,23 +94,20 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__built = true
 	m.app__r0 = fynelayout.NewToplevel()
 	m.app__r0.SetTitle("t")
-	m.app__r0.SetVisible(m.visible__inst0)
-	m.app__r0.OnClosed = m.app__r0_closed_handler
+	m.app__r0.SetVisible(m.visible)
 	m.app__r0.OnVisible = m.app__r0_visible_handler
-	m.__n1 = fynelayout.NewVBox()
-	m.__n0 = fynelayout.NewMultiLineEntry()
-	m.__n0.SetText(m.content__r0)
-	m.__n0.SetPlaceHolder("")
-	m.__n0.SetMinRowsVisible(4)
-	m.__n0.OnChanged = m.__n0_input_handler
-	m.__n0.OnCommit = m.__n0_change_handler
-	m.__n0.OnFocusLost = m.__n0_leave_handler
-	m.__n1.Add(m.__n0)
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("set")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n1.Add(m.__n2)
-	m.app__r0.Add(m.__n1)
+	m.vbox1 = fynelayout.NewVBox()
+	m.textarea1 = fynelayout.NewMultiLineEntry()
+	m.textarea1.SetText(m.content__r0)
+	m.textarea1.SetPlaceHolder("")
+	m.textarea1.SetMinRowsVisible(4)
+	m.textarea1.OnChanged = m.textarea1_input_handler
+	m.vbox1.Add(m.textarea1)
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("set")
+	m.button1.OnTapped = m.button1_click_handler
+	m.vbox1.Add(m.button1)
+	m.app__r0.Add(m.vbox1)
 	fynelayout.AppAttach(m.app__r0)
 	return m.app__r0.Container
 }
@@ -179,7 +117,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:eeebdd457436f631894121d03508a658
+pass sha256:0244b1f5196b903c7305044022ad2898

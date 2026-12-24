@@ -389,16 +389,18 @@ export function defaultLocale() {
   return "en-US";
 }
 
+let _manifest = {};
+
+// The project's translations, which a page hands over before it reads one.
+export function setManifest(manifest) { _manifest = manifest; }
+
 let _default = null;
 
 export function getTranslator() {
   if (_default !== null) return _default;
-  const manifest = (typeof globalThis.__SNGL_I18N_MANIFEST__ === "object"
-                    && globalThis.__SNGL_I18N_MANIFEST__ !== null)
-    ? globalThis.__SNGL_I18N_MANIFEST__ : {};
   const locale = (typeof navigator !== "undefined" && navigator.language)
     ? navigator.language : "en";
-  _default = new Translator(manifest, locale);
+  _default = new Translator(_manifest, locale);
   return _default;
 }
 
@@ -418,12 +420,17 @@ function _translatorFor(locale) {
   if (!locale) locale = defaultLocale();
   let t = _translatorByLocale.get(locale);
   if (t) return t;
-  const manifest = (typeof globalThis.__SNGL_I18N_MANIFEST__ === "object"
-                    && globalThis.__SNGL_I18N_MANIFEST__ !== null)
-    ? globalThis.__SNGL_I18N_MANIFEST__ : {};
-  t = new Translator(manifest, locale);
+  t = new Translator(_manifest, locale);
   _translatorByLocale.set(locale, t);
   return t;
+}
+
+export function tr(message, args) {
+  return trIn(defaultLocale(), message, args);
+}
+
+export function trIn(locale, message, args) {
+  return translate(locale, message, message, args);
 }
 
 export function translate(locale, key, inlinedTemplate, args) {

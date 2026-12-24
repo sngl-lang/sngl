@@ -112,8 +112,7 @@ component text(value string) span
 // one run means the inner span overwrites only what it set, so "not set" has
 // to be distinguishable from "set to the default", or the inner run would say
 // `normal` and silently un-bold its parent. So the two enums below lead with
-// `inherit`, as `ui.Style`'s lead with `unset`, which is what a zero value of
-// this struct means field by field: no color, no size, no family, and neither
+// `inherit`, which is what a zero value of this struct means field by field: no color, no size, no family, and neither
 // decoration.
 //
 // The consequence of that is a decoration cannot be turned *off* by a span

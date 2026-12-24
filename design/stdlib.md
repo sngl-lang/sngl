@@ -709,7 +709,9 @@ folds to `null` and every codec emits what it did before. A test build starts
 each test as if its first statement were `t.setContext(http.answer, _closed)`
 (`lower.passTestAnswer`, the interpreter's `testAnswer`), `_closed` being the
 `#[builtin("httpClosed")]` function answering null, and a test that means the
-network sets `http.network`, which is `null`. Getting there took a context's
+network sets `http.network`, which is `null`. Nothing in the program names
+`_closed`, so `ir.Reached` follows it from `answer`; unreached, a build has no
+shell of it and passContext wrote its body into the library. Getting there took a context's
 marks applied (`registerRootContextDecl`), a library function taken as a
 value promoted (passLibFuncs), and a library struct a function type or the
 program's own signature names declared, once per declaration
@@ -754,6 +756,16 @@ no cast: it was `a[i] as List<T>`, unchecked, and a pokedex build warned
 about it ninety times. Each integer width is its own factory, since a `Byte`
 or `UInt` field decoded as an `Int` failed its cast; the
 interpreter walks the plan over its own values (`internal/interp/codec.go`).
+**A build declares each type's codec once** (`codegen.CodecsOf`), beside its
+types and named after them (`codegen.CodecName`), and every call names it;
+written at the call, a pokedex request built twenty-one descriptors each time it
+was sent. A type JSON and a query both write has one for each, since a field's
+name differs, and types that reach each other are declared together before any
+is filled in. JavaScript keeps a generic's declaration, so the name carries the
+type arguments, and an inline enum's carries a hash of its wire names where they
+are not its members' (`testdata/codec_shared.txtar`). What a request's failure
+becomes is one function too, `snglResponse`, generated because it answers the
+program's own `Result`.
 **C has no reflection to hand a descriptor to, so the plan is functions of
 the file** (`codegen/lang/c/codec.go`): a decoder, an encoder and a query
 writer per type, keyed by its type token and declared ahead, so a type

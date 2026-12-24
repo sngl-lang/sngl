@@ -28,7 +28,7 @@ var passViewForElse = pass{
 func lowerViewForElse(pkg *ir.Package, _ Features, _ Options) error {
 	var unmeasured *ir.For
 	for _, block := range viewBlocks(pkg) {
-		rewriteViewForElse(block, &unmeasured)
+		rewriteViewForElse(pkg, block, &unmeasured)
 	}
 	if unmeasured == nil {
 		return nil
@@ -52,16 +52,16 @@ func lowerViewForElse(pkg *ir.Package, _ Features, _ Options) error {
 // moves that block into a fresh `if`, and viewBlocks captured the address it
 // used to live at before the move -- so a for-else nested in a for-else would
 // be visited at an address holding nothing.
-func rewriteViewForElse(block *[]ir.Stmt, unmeasured **ir.For) {
+func rewriteViewForElse(pkg *ir.Package, block *[]ir.Stmt, unmeasured **ir.For) {
 	for i, s := range *block {
 		if x, ok := s.(*ir.If); ok {
-			rewriteViewForElse(&x.Body, unmeasured)
-			rewriteViewForElse(&x.Else, unmeasured)
+			rewriteViewForElse(pkg, &x.Body, unmeasured)
+			rewriteViewForElse(pkg, &x.Else, unmeasured)
 			continue
 		}
 		if x, ok := s.(*ir.Match); ok {
 			for _, arm := range x.Arms {
-				rewriteViewForElse(&arm.Body, unmeasured)
+				rewriteViewForElse(pkg, &arm.Body, unmeasured)
 			}
 			continue
 		}
@@ -69,12 +69,16 @@ func rewriteViewForElse(block *[]ir.Stmt, unmeasured **ir.For) {
 		if !ok {
 			continue
 		}
-		rewriteViewForElse(&n.Body, unmeasured)
-		rewriteViewForElse(&n.Else, unmeasured)
+		rewriteViewForElse(pkg, &n.Body, unmeasured)
+		rewriteViewForElse(pkg, &n.Else, unmeasured)
 		if len(n.Else) == 0 {
 			continue
 		}
-		empty := ir.EmptyTest(n, deepCloneExpr)
+		measured := *n
+		if identified(pkg, n) {
+			measured.Iter = n.Iter.(*ir.Call).Args[0].Value
+		}
+		empty := ir.EmptyTest(&measured, deepCloneExpr)
 		if empty == nil {
 			if *unmeasured == nil {
 				*unmeasured = n

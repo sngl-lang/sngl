@@ -114,6 +114,7 @@ var alwaysOn = []string{
 	// time holds the node its handler calls on every target that builds one.
 	"HandleBlocks",
 	"HandleParams",
+	"HeardEvents",
 	"HoistBodyTypes",
 	"HoistState",
 	// An unbound two-way prop is state of the instance on every target.
@@ -198,6 +199,9 @@ var alwaysOn = []string{
 	// A context nothing provides is folded to its default on every target: the
 	// ones that lower contexts to state, and the ones that keep them.
 	"UnprovidedContext",
+	// State of a library component nothing in the program reads is read by no
+	// host either.
+	"UnreadState",
 	// A struct, list or map is a value on every target, and no host copies
 	// all three on a store.
 	"ValueCopy",
@@ -285,10 +289,11 @@ var soleGate = map[string][]string{
 
 	// Read by passMatch rather than gating it: each says which matches the
 	// target emits as one, and the pass writes the rest as the chain.
-	"Match":       nil,
-	"MatchValue":  nil,
-	"ViewMatch":   nil,
-	"OptionMatch": nil,
+	"Match":           nil,
+	"MatchValue":      nil,
+	"ViewMatch":       nil,
+	"OptionMatch":     nil,
+	"EnumOptionMatch": nil,
 
 	"StringBuilders": {"StringBuilders"},
 	"EntryWrites":    {"EntryWrites"},
@@ -315,6 +320,8 @@ var soleGate = map[string][]string{
 	// match and nothing else, so it is only ever asked alongside an instance
 	// runtime. See TestASlotChildNeedsBothCapabilities.
 	"InsertBefore": nil,
+	// Chooses what a placement calls, where one is made.
+	"PlaceSlot": nil,
 	// Read by the test-reach repoint passNoInlineComponents makes, which is no
 	// pass of its own.
 

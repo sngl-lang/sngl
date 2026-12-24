@@ -33,8 +33,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0">
-</span>
+<span id="$0"></span>
 
 <script>
 (() => {
@@ -44,7 +43,9 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = { __async___hoist_0: "", visible__inst0: true };
+  var state = {
+    __async___hoist_0: ""
+  };
   function __hoist_0() {
     return state.__async___hoist_0;
   }
@@ -61,4 +62,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:caeb84db98ac8582d040ded75bfd0f8a
+pass sha256:1a9a3718ce789e79f5adc98d81a92ea2

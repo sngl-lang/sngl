@@ -1,9 +1,9 @@
-A canvas promotes both ui.Style and draw.Style into the build's one file,
-where the later package's is renamed Style__draw. A program declaring a
+A canvas beside a style held in a var promotes both draw.Style and ui.Style
+into the build's one file, where the later package's is renamed Style__draw. A program declaring a
 struct of that name takes the rename too, so the build declines and asks for
 the local one to be renamed.
 
-declines: sngl:ui/draw declares struct "Style" and so does sngl:ui
+declines: sngl:ui declares struct "Style" and so does sngl:ui/draw
 
 targets bubbletea
 
@@ -16,10 +16,14 @@ struct Style__draw {
 }
 
 var tag = Style__draw{label="r"}
+var look = ui.Style{fontWeight=bold}
 
 ui.app {
     draw.canvas(width=100px, height=100px) {
         draw.circle(cx=10.0, cy=10.0, r=5.0)
     }
-    ui.text(value=tag.label)
+    ui.text(value=tag.label, style=look)
+    ui.button(text="plain", @click {
+        look = ui.Style{}
+    })
 }

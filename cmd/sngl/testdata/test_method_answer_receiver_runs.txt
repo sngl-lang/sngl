@@ -47,7 +47,7 @@ func testAMethodsAnswerIsAReceiver(t test.Test, c host) {
     t.assert(c.g.loud().map(func(s string) => string.length(s)).format(",") == "2,2")
 }
 -- testrun/android/kotlin/app.sngl/host/1 --
-sha256:55dc0e4a087b4181e1fd2b65fc5aa457
+sha256:6891d992df2dc83100efda30df4f92ab
 {
   "results": [
     {
@@ -57,7 +57,7 @@ sha256:55dc0e4a087b4181e1fd2b65fc5aa457
   ]
 }
 -- testrun/bubbletea/go/app.sngl/host/1 --
-sha256:27527d78354f2be23ebb038a000ebfd7
+sha256:8c4f725c0131c2e0f781c95117b1d20f
 {
   "results": [
     {
@@ -67,7 +67,7 @@ sha256:27527d78354f2be23ebb038a000ebfd7
   ]
 }
 -- testrun/fyne/go/app.sngl/host/1 --
-sha256:284f1eb2c957f6963ae791cd825c8b2c
+sha256:fe26b44ab7285ec7ec20feebebd259a8
 {
   "results": [
     {
@@ -77,7 +77,7 @@ sha256:284f1eb2c957f6963ae791cd825c8b2c
   ]
 }
 -- testrun/gtk4/go/app.sngl/host/1 --
-sha256:40be855abeee00f282340af0785b9c98
+sha256:58f5a296706554397f4cd982ccdafd07
 {
   "results": [
     {
@@ -87,7 +87,7 @@ sha256:40be855abeee00f282340af0785b9c98
   ]
 }
 -- testrun/html/none/app.sngl/host/1 --
-sha256:5c4b5d982a1935c9c2d981309957b8da
+sha256:91066b254cf18eaf0b33fa94d115ac29
 {
   "results": [
     {

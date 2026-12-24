@@ -131,6 +131,8 @@ type Codec struct {
 	Fields []CodecField
 	// Members are an enum's, in the order the type declares them.
 	Members []*EnumMember
+	// Format is the format a struct's fields are named for.
+	Format CodecFormat
 	// ID is a struct's or an enum's index in CodecPlan.Named.
 	ID int
 	// Message is a struct's protobuf message name, in a CodecProto plan.
@@ -157,15 +159,24 @@ type CodecField struct {
 type CodecPlan struct {
 	Root  *Codec
 	Named []*Codec
+	seen  map[string]*Codec
 }
 
 // PlanCodec builds the plan for writing t in format. It assumes
 // CodecProblem(t, format) == "", which the checker has held every call to.
 func PlanCodec(t *Type, format CodecFormat) *CodecPlan {
 	p := &CodecPlan{}
-	seen := map[string]*Codec{}
-	p.Root = p.node(t, format, seen)
+	p.Root = p.Add(t, format)
 	return p
+}
+
+// Add plans t in format beside what p already plans, sharing each struct and
+// enum the two reach.
+func (p *CodecPlan) Add(t *Type, format CodecFormat) *Codec {
+	if p.seen == nil {
+		p.seen = map[string]*Codec{}
+	}
+	return p.node(t, format, p.seen)
 }
 
 func (p *CodecPlan) node(t *Type, format CodecFormat, seen map[string]*Codec) *Codec {
@@ -213,11 +224,11 @@ func (p *CodecPlan) node(t *Type, format CodecFormat, seen map[string]*Codec) *C
 		case IsDateTimeStruct(t):
 			return &Codec{Kind: CodecDatetime, Type: t}
 		}
-		key := codecKey(t)
+		key := fmt.Sprint(format, codecKey(t))
 		if n := seen[key]; n != nil {
 			return n
 		}
-		n := &Codec{Kind: CodecStruct, Type: t, ID: len(p.Named)}
+		n := &Codec{Kind: CodecStruct, Type: t, Format: format, ID: len(p.Named)}
 		if format == CodecProto {
 			n.Message = protoMessage(t)
 		}
@@ -250,7 +261,20 @@ func wireName(t *Type, f *StructField, format CodecFormat) string {
 	return f.WireName(format)
 }
 
-func codecKey(t *Type) string { return fmt.Sprintf("%p%s", t.Decl.Raw, t) }
+// codecKey tells t from every other type, two packages' declarations of one
+// name among its arguments included, which String prints alike.
+func codecKey(t *Type) string {
+	if t == nil || t.Decl.Raw == nil && len(t.Elems) == 0 {
+		return t.String()
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "%d %p[", t.Kind, t.Decl.Raw)
+	for _, e := range t.Elems {
+		b.WriteString(codecKey(e) + ",")
+	}
+	b.WriteString("]")
+	return b.String()
+}
 
 func codecUnwrap(t *Type) *Type {
 	for t != nil && t.Kind == TypeReadonly && len(t.Elems) == 1 {

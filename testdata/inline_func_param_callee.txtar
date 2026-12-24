@@ -38,20 +38,12 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">got x</span>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { w: "x", visible__inst0: true };
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  function __sngl_init() {
-    __n1.textContent = "got " + state.w;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:07e36ab90efd86719003bd5ce55f4cee
+pass sha256:8640f484bae5c138361eb91c44c04580

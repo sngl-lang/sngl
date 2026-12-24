@@ -3,6 +3,7 @@ package lower
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ir"
 )
@@ -46,12 +47,15 @@ var passSlotChildInstances = pass{
 	apply:   lowerSlotChildInstances,
 }
 
-// slotChildSynth counts the components this pass has minted, so each has its
-// own name and its events do not collide with another's.
+// slotChildSynth is what lifting components out of a package shares.
 type slotChildSynth struct {
 	// bodies is what each function names and calls.
-	bodies   bodyRefs
-	pkg      *ir.Package
+	bodies bodyRefs
+	pkg    *ir.Package
+	// owner is the component a body is being lifted out of, and taken each
+	// name a lifted one may not have (componentName).
+	owner    string
+	taken    map[string]bool
 	reactive map[*ir.Var]bool
 	// cells is what a view body re-renders from beyond the package's and the
 	// components' vars: the props of a component built at run time, which
@@ -70,14 +74,15 @@ type slotChildSynth struct {
 	// heldHandles is the node handles the lifted body holds, a method called
 	// through one of which is the lifted component's own (passHandleBlocks).
 	heldHandles map[*ir.Var]bool
-	n           int
+	// inlineSlots is Features.InlineSlots.
+	inlineSlots bool
 }
 
 func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &slotChildSynth{pkg: pkg, reactive: programVars(pkg)}
+	st := &slotChildSynth{pkg: pkg, reactive: programVars(pkg), inlineSlots: caps.InlineSlots}
 	st.cells = runtimeProps(pkg, rootComponent(pkg, opts))
 	st.readHandles = readNodeHandles(pkg)
 	st.handleReads = handleReads(pkg, pkg)
@@ -91,6 +96,7 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 	written := len(pkg.Components)
 	for i := 0; i < len(pkg.Components); i++ {
 		if c := pkg.Components[i]; c != nil {
+			st.owner = c.Name
 			// What lifting synthesizes holds its #[construct] props as its own.
 			if i < written {
 				c.Stmts = st.constructSlots(c.Stmts)
@@ -98,22 +104,25 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 			st.liftSlotBodies(c.Stmts)
 		}
 	}
+	st.owner = ""
 	pkg.Body = st.constructSlots(pkg.Body)
 	st.liftSlotBodies(pkg.Body)
-	if !caps.InsertBefore {
+	if !caps.placesSlots() {
 		return nil
 	}
-	// InsertBefore is what makes converting the rest worth doing: without it
-	// a slot tears its children down and appends them all back, so an
+	// Placing a slot's entries is what makes converting the rest worth doing:
+	// without it a slot tears its children down and appends them all back, so an
 	// identity across renders is one nothing asks about, and the registry
 	// that maintains it would be pure overhead. A synthesized row holds no
 	// state of its own -- retention buys exactly the placement match and
 	// nothing else.
 	for _, c := range pkg.Components {
 		if c != nil {
+			st.owner = c.Name
 			st.walk(c.Stmts)
 		}
 	}
+	st.owner = ""
 	st.walk(pkg.Body)
 	return nil
 }
@@ -167,9 +176,14 @@ func (st *slotChildSynth) convertChildren(stmts []ir.Stmt) {
 //
 // A node whose subtree holds its own control flow is left alone: its body would
 // become a reactive slot inside the synthesized component, which changes what
-// re-renders and is a larger question than placement.
+// re-renders and is a larger question than placement. So is a span the target
+// draws no slot among: the slot there is its whole flow (slotFlows), and a
+// span's place in it is no cursor's.
 func (st *slotChildSynth) convertible(n *ir.NodeInst) bool {
 	if n == nil || isInstanceNode(st.pkg, n) || rendersARaise(n) {
+		return false
+	}
+	if !st.inlineSlots && ir.IsSpanFamily(nodeFamily(st.pkg, n)) {
 		return false
 	}
 	simple := true
@@ -186,11 +200,9 @@ func (st *slotChildSynth) convertible(n *ir.NodeInst) bool {
 // synthesize lifts n into a component of its own and answers with the
 // instantiation that takes its place.
 func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
-	id := st.n
-	st.n++
 	// A member of the family of the node it renders, as any component is.
 	comp := &ir.Component{
-		Name:   "__child" + strconv.Itoa(id),
+		Name:   st.componentName(nodeName(st.pkg, n)),
 		Family: ir.RefTo(nodeFamily(st.pkg, n)),
 	}
 	ir.MarkRuntimeInstance(st.pkg, comp)
@@ -199,11 +211,17 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 
 	// The handlers first, because lifting one takes an expression out of the
 	// subtree and the free-value scan should not then see what it reads.
-	l := newLift(comp, inst)
+	l := newLift(st.pkg, comp, inst, n)
 	kept := handleReaders(st.pkg, n)
 	st.liftHandlers(n, l, nil, kept)
 	declared := declaredWithin([]ir.Stmt{n})
-	for fn := range kept {
+	var relayed []*ir.Func
+	eachHandler(n, func(fn *ir.Func) {
+		if kept[fn] {
+			relayed = append(relayed, fn)
+		}
+	})
+	for _, fn := range relayed {
 		relayWrites(st.pkg, fn, l, declared)
 	}
 	local := handlerParams(n, boundWithin(n))
@@ -245,7 +263,7 @@ func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param, kept m
 			}
 			for h := range x.Handlers() {
 				if !kept[h.Func()] {
-					liftHandler(st.pkg, h.Func(), l, bound, inner)
+					liftHandler(st.pkg, handlerName(st.pkg, x, h), h.Func(), l, bound, inner)
 				}
 			}
 		case *ir.ErrorBoundary:
@@ -253,7 +271,7 @@ func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param, kept m
 			// node's, and a raise reaches it through Call.ResolvedHandler,
 			// which still names this handler once its body is the relay.
 			if x.Handler != nil {
-				liftHandler(st.pkg, x.Handler, l, bound, inner)
+				liftHandler(st.pkg, "boundary", x.Handler, l, bound, inner)
 			}
 		}
 		return nil
@@ -329,7 +347,7 @@ func (st *slotChildSynth) liftConstructProps(n *ir.NodeInst, l *lift, local map[
 				continue
 			}
 			t := propValueType(x.Component.In(st.pkg), a.Name)
-			p := l.prop("construct#"+strconv.Itoa(l.uniq), t, a.Value)
+			p := l.prop("construct#"+strconv.Itoa(l.uniq), plainName(a.Name), t, a.Value)
 			l.uniq++
 			l.comp.Props[len(l.comp.Props)-1].Construct = true
 			local[p] = true
@@ -339,30 +357,41 @@ func (st *slotChildSynth) liftConstructProps(n *ir.NodeInst, l *lift, local map[
 	})
 }
 
+// handlerName is the event a handler of host's is lifted to.
+func handlerName(pkg *ir.Package, host *ir.NodeInst, h *ir.Arg) string {
+	return lowerFirst(nodeName(pkg, host)) + upperFirst(plainName(h.Name))
+}
+
 // liftNodeHandlers is liftHandlers for host's own handlers alone.
 func liftNodeHandlers(pkg *ir.Package, host *ir.NodeInst, l *lift, bound []*ir.Param, inner []ir.Symbol) {
 	for h := range host.Handlers() {
-		liftHandler(pkg, h.Func(), l, bound, inner)
+		liftHandler(pkg, handlerName(pkg, host, h), h.Func(), l, bound, inner)
 	}
+}
+
+func paramName(p *ir.Param, i int) string {
+	if name := plainName(p.Name); name != "" {
+		return name
+	}
+	return strconv.Itoa(i)
 }
 
 // liftHandler makes h an event the component declares, the body staying at the
 // site, and leaves the relay that fires it in h's place. A variable of inner
 // the body reads is bound where the relay fires, so the event carries it and
 // the body reads it as a parameter of its own.
-func liftHandler(pkg *ir.Package, h *ir.Func, l *lift, bound []*ir.Param, inner []ir.Symbol) {
+func liftHandler(pkg *ir.Package, name string, h *ir.Func, l *lift, bound []*ir.Param, inner []ir.Symbol) {
 	if h == nil || len(h.Block) == 0 {
 		return
 	}
-	name := "__on" + strconv.Itoa(l.events)
-	l.events++
+	name = l.event(name)
 	reads := paramsRead(pkg, h.Block, bound)
 	var args []ir.CallArg
 	relay := &ir.Func{}
 	// Renamed, so a scoped slot's parameter of the same name is not
 	// what the splice binds in their place.
 	for j, p := range h.Params {
-		fresh := &ir.Param{Name: name + "_" + strconv.Itoa(j), Type: p.Type}
+		fresh := &ir.Param{Name: name + "_" + paramName(p, j), Type: p.Type}
 		relay.Params = append(relay.Params, fresh)
 		l.relayed[fresh] = true
 		args = append(args, ir.CallArg{Value: &ir.Ident{Name: fresh.Name, Type: fresh.Type, Sym: ir.SymRef(fresh)}})
@@ -452,7 +481,7 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			if !writesFree(st.pkg, x, local) || readsAny(st.pkg, x, local) {
 				return node, nil
 			}
-			p := l.prop("lambda#"+strconv.Itoa(l.uniq), x.ExprType(), x)
+			p := l.prop("lambda#"+strconv.Itoa(l.uniq), "", x.ExprType(), x)
 			l.uniq++
 			return &ir.Ident{Name: p.Name, Type: x.ExprType(), Sym: ir.SymRef(p)}, ir.SkipDir
 		case *ir.Call:
@@ -468,7 +497,7 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			if typ == nil || typ.Kind == ir.TypeVoid || !lifts || readsAny(st.pkg, x, local) {
 				if x.Func.In(st.pkg) != nil && st.owned[x.Func.In(st.pkg)] {
 					fn := funcValue(st.pkg, x)
-					p := l.prop("func("+identityOf(x.Func.In(st.pkg))+")", fn.Type, fn)
+					p := l.prop("func("+identityOf(x.Func.In(st.pkg))+")", valueName(st.pkg, x), fn.Type, fn)
 					x.Callee = &ir.Ident{Name: p.Name, Type: fn.Type, Sym: ir.SymRef(p)}
 					x.Func = ir.Ref[*ir.Func]{} /*nil*/
 					x.Args = slices.DeleteFunc(x.Args, func(a ir.CallArg) bool { return isOwnerArg(st.pkg, a) })
@@ -482,7 +511,7 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 				key = "call#" + strconv.Itoa(l.uniq)
 				l.uniq++
 			}
-			p := l.prop(key, typ, x)
+			p := l.prop(key, "", typ, x)
 			// SkipDir: the call travels to the instantiation site whole, so
 			// its arguments stay written against the scope they were read in.
 			return &ir.Ident{Name: p.Name, Type: typ, Sym: ir.SymRef(p)}, ir.SkipDir
@@ -494,7 +523,7 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 				return node, nil
 			}
 			typ := x.(ir.Expr).ExprType()
-			p := l.prop(key, typ, x.(ir.Expr))
+			p := l.prop(key, "", typ, x.(ir.Expr))
 			return &ir.Ident{Name: p.Name, Type: typ, Sym: ir.SymRef(p)}, ir.SkipDir
 		case *ir.Ident:
 			if x.Sym.In(st.pkg) == nil || !liftableSym(x.Sym.In(st.pkg)) || local[x.Sym.In(st.pkg)] || l.relayed[x.Sym.In(st.pkg)] || l.own[x.Sym.In(st.pkg)] {
@@ -505,7 +534,7 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			// context lowering declares -- is the page's own binding, and
 			// rebuilt unmarked html read it off `state`, where nothing is.
 			site := *x
-			p := l.prop("id("+identityOf(x.Sym.In(st.pkg))+")", x.Type, &site)
+			p := l.prop("id("+identityOf(x.Sym.In(st.pkg))+")", "", x.Type, &site)
 			// A new read, not the one renamed: a two-way prop's binding and
 			// the write-back passPropBindings makes of it share the ident, and
 			// renamed in place the write the site keeps wrote the instance's
@@ -552,20 +581,45 @@ type lift struct {
 	// host event's payload on and are nothing the site binds.
 	relayed map[ir.Symbol]bool
 	// own is the props the lift has declared, which a read already names.
-	own    map[ir.Symbol]bool
-	events int
-	uniq   int
+	own  map[ir.Symbol]bool
+	uniq int
+	pkg  *ir.Package
+	// taken and calls are what the lifted body spells (boundNames).
+	taken map[string]bool
+	calls map[string]int
 }
 
-func newLift(comp *ir.Component, inst *ir.NodeInst) *lift {
-	return &lift{comp: comp, inst: inst, seen: map[string]*ir.Param{}, relayed: map[ir.Symbol]bool{}, own: map[ir.Symbol]bool{}}
+func newLift(pkg *ir.Package, comp *ir.Component, inst *ir.NodeInst, body any) *lift {
+	l := &lift{pkg: pkg, comp: comp, inst: inst, seen: map[string]*ir.Param{}, relayed: map[ir.Symbol]bool{}, own: map[ir.Symbol]bool{}}
+	l.taken, l.calls = boundNames(pkg, body)
+	return l
 }
 
-func (l *lift) prop(key string, typ *ir.Type, value ir.Expr) *ir.Param {
+// event is a name for an event of the lifted component.
+func (l *lift) event(hint string) string {
+	name := unusedName(hint, func(n string) bool { return l.taken[n] || l.calls[n] > 0 })
+	l.taken[name] = true
+	return name
+}
+
+// prop is the lifted component's prop holding value, named hint or, where that
+// is empty, after what value reads.
+func (l *lift) prop(key, hint string, typ *ir.Type, value ir.Expr) *ir.Param {
 	if p, known := l.seen[key]; known {
 		return p
 	}
-	p := &ir.Param{Name: "__p" + strconv.Itoa(len(l.seen)), Type: typ}
+	if hint == "" {
+		hint = valueName(l.pkg, value)
+	}
+	// A target may hold a prop in a variable of its name, where one holding a
+	// func would answer the body's calls of another. The calls of the func it
+	// was made to stand for are its own.
+	called := func(n string) bool {
+		return typ != nil && typ.Kind == ir.TypeFunc && l.calls[n] > 0 && (n != hint || !strings.HasPrefix(key, "func("))
+	}
+	name := unusedName(hint, func(n string) bool { return l.taken[n] || called(n) })
+	l.taken[name] = true
+	p := &ir.Param{Name: name, Type: typ}
 	l.seen[key] = p
 	l.own[p] = true
 	l.comp.Props = append(l.comp.Props, &ir.Prop{Name: p.Name, Type: p.Type, Sym: p})

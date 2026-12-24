@@ -95,8 +95,8 @@ func TestTeardownEndsTheRunningBracket(t *testing.T) {
 	if got := logOf(m); got != "mount,unmount" {
 		t.Fatalf("log after teardown = %q, want %q", got, "mount,unmount")
 	}
-	if got := len(m.__effect0_live); got != 0 {
-		t.Errorf("%d brackets still live after teardown, want 0", got)
+	if m.__effect0_live {
+		t.Error("the bracket is still live after teardown")
 	}
 }
 `

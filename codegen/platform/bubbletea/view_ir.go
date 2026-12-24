@@ -147,6 +147,19 @@ func (vc *irViewContext) requireImport(path string) {
 	}
 }
 
+// text is e as a Go string.
+func (vc *irViewContext) text(e ir.Expr) string {
+	if e == nil {
+		return `""`
+	}
+	out := vc.gc.EvalExpr(e)
+	if t := e.ExprType(); t != nil && golang.IRTypeToGo(vc.gc.Ctx.Pkg, t) == "string" {
+		return out
+	}
+	vc.requireImport("fmt")
+	return "fmt.Sprint(" + out + ")"
+}
+
 func emitIRView(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, gc *golang.GoIRContext, cfg Config) {
 	b.WriteString("func (m Model) View() tea.View {\n")
 
@@ -162,7 +175,7 @@ func emitIRView(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, g
 	vc := &irViewContext{
 		gc:       gc,
 		ctx:      ctx,
-		shows:    info.settles,
+		shows:    info.shows,
 		unread:   unreadLocals(ctx.Pkg, bodyStmts),
 		widgets:  info.widgets,
 		availW:   "tui.Avail(m.width)",
@@ -841,12 +854,7 @@ func (vc *irViewContext) renderBlueprint(n *ir.NodeInst, resultVar string) {
 		// Render the content expression through lipgloss. A present `__focused`
 		// prop (injected by passFocusOrder for focusable primitives) adds the
 		// cursor prefix.
-		content := `""`
-		if bp.Content != nil {
-			content = vc.gc.EvalExpr(bp.Content)
-		}
-		vc.requireImport("fmt")
-		text := "fmt.Sprint(" + content + ")"
+		text := vc.text(bp.Content)
 		fp := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "__focused")
 		if fp != nil {
 			vc.line(`%sFocused := %s`, resultVar, vc.focusedExpr(fp))
@@ -1247,8 +1255,7 @@ func (vc *irViewContext) renderLayout(n *ir.NodeInst, bp blueprint, resultVar, s
 	// tooltip degrades to never showing rather than emitting invalid Go.
 	if tip := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "tooltip"); tip != nil {
 		if focusExpr := tooltipFocusExpr(n.Children, vc.gc); focusExpr != "" {
-			vc.requireImport("fmt")
-			text := fmt.Sprintf("lipgloss.NewStyle().Faint(true).Render(fmt.Sprint(%s))", vc.gc.EvalExpr(tip))
+			text := fmt.Sprintf("lipgloss.NewStyle().Faint(true).Render(%s)", vc.text(tip))
 			if parts {
 				text = "tui.Fixed(" + text + ")"
 			}
@@ -1646,20 +1653,15 @@ func (vc *irViewContext) renderRawTerminal(n *ir.NodeInst, resultVar string) {
 	}
 
 	// Default: styled content
-	content := `""`
-	if v := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "content"); v != nil {
-		content = vc.gc.EvalExpr(v)
-	}
-
-	vc.requireImport("fmt")
+	content := vc.text(codegen.NodeProp(vc.gc.Ctx.Pkg, n, "content"))
 	if fp := codegen.NodeProp(vc.gc.Ctx.Pkg, n, "__focused"); fp != nil {
 		vc.line(`%sFocused := %s`, resultVar, vc.focusedExpr(fp))
 		vc.line(`%sPrefix := " "`, resultVar)
 		vc.line(`if %sFocused { %sPrefix = ">" }`, resultVar, resultVar)
-		vc.line(`%s = %s.Render(%sPrefix + " " + fmt.Sprint(%s))`, resultVar, style, resultVar, content)
+		vc.line(`%s = %s.Render(%sPrefix + " " + %s)`, resultVar, style, resultVar, content)
 		vc.markStop(n, resultVar)
 	} else {
-		vc.line(`%s = %s.Render(fmt.Sprint(%s))`, resultVar, style, content)
+		vc.line(`%s = %s.Render(%s)`, resultVar, style, content)
 	}
 }
 

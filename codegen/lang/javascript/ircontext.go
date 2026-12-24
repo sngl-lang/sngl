@@ -39,6 +39,15 @@ func (jc *JsIRContext) EvalExpr(e ir.Expr) string { return irwalk.EvalExpr(jc, e
 
 func (jc *JsIRContext) EvalStmt(s ir.Stmt) []string { return irwalk.EvalStmt(jc, s) }
 
+// Terminated is a line EvalStmt wrote with the semicolon a script gives it. A
+// line that opens or closes a block takes none.
+func Terminated(line string) string {
+	if t := strings.TrimSpace(line); t == "" || t == "}" || strings.HasSuffix(t, "{") || strings.HasSuffix(t, ";") {
+		return line
+	}
+	return line + ";"
+}
+
 // stateRecv is the object state vars are fields of: the page's `state`, or
 // the instance a test module was handed, which cannot see the page's closure.
 func (jc *JsIRContext) stateRecv() string {
@@ -311,13 +320,7 @@ func (jc *JsIRContext) CallStmtLines(n *ir.CallStmt) []string {
 			return []string{line}
 		}
 	}
-	line := jc.EvalExpr(n.Call)
-	if strings.HasPrefix(line, "(") || strings.HasPrefix(line, "[") {
-		// A line opening with either continues the one before it where that
-		// one ends in no semicolon.
-		line = ";" + line
-	}
-	return []string{line}
+	return []string{jc.EvalExpr(n.Call)}
 }
 
 // raiseFailure turns a bubbling `fails` native's exception into a raise, so the
@@ -453,12 +456,13 @@ func (jc *JsIRContext) forHead(n *ir.For, iter string) string {
 		// iteration, and SNGL evaluates the iterable once.
 		return fmt.Sprintf("for (let %s = %s, __end = %s; %s %s __end; %s%s) {",
 			key, start, end, key, cmp, key, step)
-	case ir.IterMapEntries:
-		if valueVar == "" {
-			valueVar = "_"
+	case ir.IterMapEntries, ir.IterIndexed:
+		switch {
+		case valueVar == "" || valueVar == "_":
+			return fmt.Sprintf("for (const %s of %s.keys()) {", key, iter)
+		case key == "_":
+			return fmt.Sprintf("for (const %s of %s.values()) {", valueVar, iter)
 		}
-		return fmt.Sprintf("for (const [%s, %s] of %s.entries()) {", key, valueVar, iter)
-	case ir.IterIndexed:
 		return fmt.Sprintf("for (const [%s, %s] of %s.entries()) {", key, valueVar, iter)
 	default:
 		return fmt.Sprintf("for (const %s of %s) {", key, iter)
@@ -801,6 +805,9 @@ func (jc *JsIRContext) evalCall(n *ir.Call) string {
 		return out
 	}
 	if out, ok := jc.lifetimeCall(n); ok {
+		return out
+	}
+	if out, ok := jc.parseCall(n); ok {
 		return out
 	}
 	operand := jc.EvalExpr
@@ -1175,10 +1182,6 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 		case ir.TypeInt, ir.TypeFloat:
 			return jsConvert(operand, ir.NumberType(jc.Ctx.Pkg, n.Operand.ExprType()), n.Type)
 		case ir.TypeString:
-			// Flag the String() helper for emission, mirroring legacy
-			// translateIRConversion. The plain-call string(x) path flags it
-			// too; without this, an ir.Conversion-to-string would drop the
-			// `function String(v)` helper once emitJSFunc/exprToJS migrate.
 			if s, ok := UnitToString(jc.Ctx.Pkg, n, operand); ok {
 				return s
 			}
@@ -1187,9 +1190,6 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 			}
 			if isFloat32(n.Operand.ExprType()) {
 				return float32Text(operand)
-			}
-			if jc.Ctx != nil && jc.Ctx.Helpers != nil {
-				jc.Ctx.Helpers["String"] = true
 			}
 			return "String(" + operand + ")"
 		case ir.TypeBool:
@@ -1289,7 +1289,7 @@ func (jc *JsIRContext) evalLambda(n *ir.Lambda) string {
 	b.WriteString(asyncPrefix + "(" + strings.Join(params, ", ") + ") => {\n")
 	for _, stmt := range n.Func.Block {
 		for _, line := range bodyJC.EvalStmt(stmt) {
-			b.WriteString("  " + line + ";\n")
+			b.WriteString("  " + Terminated(line) + "\n")
 		}
 	}
 	b.WriteString("}")
@@ -1390,13 +1390,13 @@ func jsBuiltinMethodFromArgs(qualName string, argExprs []string) string {
 		// Wrapper params: (key, args, __ctx_locale). The key doubles as the
 		// inlined template.
 		if len(argExprs) >= 3 {
-			return "i18n.translate(" + a(2) + ", " + a(0) + ", " + a(0) + ", " + a(1) + ")"
+			return translateCall(a(2), a(0), a(0), a(1))
 		}
 		return "i18n.getTranslator().tr(" + a(0) + ", " + a(0) + ", " + a(1) + ")"
 	case "i18n.trInline":
 		// Wrapper params: (key, inlinedTemplate, args, __ctx_locale).
 		if len(argExprs) >= 4 {
-			return "i18n.translate(" + a(3) + ", " + a(0) + ", " + a(1) + ", " + a(2) + ")"
+			return translateCall(a(3), a(0), a(1), a(2))
 		}
 		return "i18n.getTranslator().tr(" + a(0) + ", " + a(1) + ", " + a(2) + ")"
 	case "i18n.format":
@@ -1453,7 +1453,7 @@ func (jc *JsIRContext) EmitFuncDef(fn *ir.Func) []string {
 	}
 	for _, stmt := range fn.Block {
 		for _, line := range bodyJC.EvalStmt(stmt) {
-			lines = append(lines, "\t"+line)
+			lines = append(lines, "\t"+Terminated(line))
 		}
 	}
 
@@ -1482,25 +1482,20 @@ func (jc *JsIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
 // so its declarations are its own. A headless match is the if chain it means:
 // a switch compares, and there is nothing to compare with.
 //
-// The switch opens on the line of its first case, and an arm's cases share a
-// line: a caller ends every line with a semicolon, and a switch's body holds
-// nothing but case clauses.
+// An arm's cases share a line, so that every line but a statement opens or
+// closes a block (Terminated).
 func (jc *JsIRContext) Match(n *ir.Match, subject string, patterns, bodies [][]string) []string {
 	if n.Subject == nil {
 		return nil
 	}
 	in := jc.Indent()
-	var lines []string
+	lines := []string{"switch (" + subject + ") {"}
 	for i, arm := range n.Arms {
 		head := "default: {"
 		if !n.Unasked(i) {
 			head = "case " + strings.Join(patterns[i], ": case ") + ": {"
 		}
-		if i == 0 {
-			lines = append(lines, "switch ("+subject+") { "+head)
-		} else {
-			lines = append(lines, in+head)
-		}
+		lines = append(lines, in+head)
 		lines = append(lines, irwalk.IndentLines(in+in, bodies[i])...)
 		if i < len(n.Arms)-1 && !endsInJump(arm.Body) {
 			lines = append(lines, in+in+"break")

@@ -44,22 +44,22 @@ const func cssColor(c option[color]) => c == null ? "" : c.hex()
 
 const func decl(name string, value string) => value == "" ? "" : "{name}: {value}; "
 
-const func weightOf(w ui.FontWeight) string {
+const func weightOf(w option[ui.FontWeight]) string {
     return match w {
         normal => "normal"
         bold => "bold"
         bolder => "bolder"
         lighter => "lighter"
-        unset => ""
+        null => ""
     }
 }
 
-const func slantOf(s ui.FontStyle) string {
+const func slantOf(s option[ui.FontStyle]) string {
     return match s {
         normal => "normal"
         italic => "italic"
         oblique => "oblique"
-        unset => ""
+        null => ""
     }
 }
 
@@ -72,7 +72,7 @@ const func lineOf(s ui.Style) string {
         dotted => "dotted"
         double => "double"
         none => "none"
-        unset => s.borderWidth != null ? "solid" : ""
+        null => s.borderWidth != null ? "solid" : ""
     }
 }
 
@@ -82,31 +82,31 @@ const func cssOf(s ui.Style) string {
 }
 
 // An unset alignment is CSS's default, stretch.
-const func crossOf(a ui.Alignment) int {
+const func crossOf(a option[ui.Alignment]) int {
     return match a {
         start => 1
         center => 2
         end => 3
         baseline => 4
-        unset, stretch => 0
+        null, stretch => 0
     }
 }
 
-const func textAlignOf(a ui.TextAlign) int {
+const func textAlignOf(a option[ui.TextAlign]) int {
     return match a {
         center => 1
         right => 2
         justify => 3
         left => 4
-        unset => 0
+        null => 0
     }
 }
 
-const func wrapOf(w ui.WhiteSpace) int {
+const func wrapOf(w option[ui.WhiteSpace]) int {
     return match w {
         pre, nowrap => 1
         preWrap, preLine => 2
-        unset, normal => 0
+        null, normal => 0
     }
 }
 
@@ -164,14 +164,14 @@ const func boxLookBesideVisible(s ui.Style, otherwise int) Look {
 
 const func shown(s ui.Style) => s.display != ui.Display.none
 
-const func justifyOf(j ui.Justification) int {
+const func justifyOf(j option[ui.Justification]) int {
     return match j {
         center => 1
         end => 2
         spaceBetween => 3
         spaceAround => 4
         spaceEvenly => 5
-        unset, start => 0
+        null, start => 0
     }
 }
 
@@ -195,7 +195,7 @@ const func lookHidden(s ui.Style, hidden bool, spaced bool, spacing int) Look {
 }
 
 // Whether a Style says anything of its border, which then is all of it.
-const func bordered(s ui.Style) => s.border != "" || s.borderBottom != "" || s.borderLeft != "" || s.borderWidth != null || s.borderColor != null || s.borderStyle != ui.BorderStyle.unset
+const func bordered(s ui.Style) => s.border != "" || s.borderBottom != "" || s.borderLeft != "" || s.borderWidth != null || s.borderColor != null || s.borderStyle != null
 
 // The look of the frame a clickable card's button holds: the button draws the
 // card's border, so the frame draws the theme's only where the Style says

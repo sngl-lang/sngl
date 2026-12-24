@@ -82,6 +82,9 @@ func (st *reactivityState) planMemo() {
 		if k := f.Return.Kind; k != ir.TypeList && k != ir.TypeMap {
 			return
 		}
+		if readsOneVar(f) {
+			return
+		}
 		_, comp := owner.(compOwner)
 		for _, p := range f.Params {
 			if !(p.Receiver && comp) && !keyable(p.Type) {
@@ -194,6 +197,20 @@ func (ms *memoState) apply() {
 		})
 		f.Block = append([]ir.Stmt{&ir.If{Cond: current, Body: []ir.Stmt{&ir.Return{Value: value}}}}, body...)
 	}
+}
+
+// readsOneVar reports whether f only answers a var, which costs no more to
+// read than the cell would.
+func readsOneVar(f *ir.Func) bool {
+	if len(f.Block) != 1 {
+		return false
+	}
+	ret, ok := f.Block[0].(*ir.Return)
+	if !ok {
+		return false
+	}
+	_, ok = ret.Value.(*ir.Ident)
+	return ok
 }
 
 // keyable reports whether a parameter of type t can be kept and compared.

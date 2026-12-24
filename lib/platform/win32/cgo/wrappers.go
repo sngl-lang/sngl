@@ -336,151 +336,151 @@ type TreeItem = C.HTREEITEM
 // DtmGetSystemTimeResult is what DtmGetSystemTime hands back.
 type DtmGetSystemTimeResult struct {
 	Result int
-	Out3   SystemTime
+	St     SystemTime
 }
 
 // GdipCreateFontFamilyFromNameResult is what GdipCreateFontFamilyFromName hands back.
 type GdipCreateFontFamilyFromNameResult struct {
 	Result int
-	Out2   *unsafe.Pointer
+	Family *unsafe.Pointer
 }
 
 // GdipCreateFontResult is what GdipCreateFont hands back.
 type GdipCreateFontResult struct {
 	Result int
-	Out4   *unsafe.Pointer
+	Font   *unsafe.Pointer
 }
 
 // GdipCreatePen1Result is what GdipCreatePen1 hands back.
 type GdipCreatePen1Result struct {
 	Result int
-	Out3   *unsafe.Pointer
+	Pen    *unsafe.Pointer
 }
 
 // GdipCreateSolidFillResult is what GdipCreateSolidFill hands back.
 type GdipCreateSolidFillResult struct {
 	Result int
-	Out1   *unsafe.Pointer
+	Brush  *unsafe.Pointer
 }
 
 // GdipDrawStringResult is what GdipDrawString hands back.
 type GdipDrawStringResult struct {
 	Result int
-	Out4   GpRectF
+	At     GpRectF
 }
 
 // GdipGetCellAscentResult is what GdipGetCellAscent hands back.
 type GdipGetCellAscentResult struct {
 	Result int
-	Out2   int
+	Ascent int
 }
 
 // GdipGetEmHeightResult is what GdipGetEmHeight hands back.
 type GdipGetEmHeightResult struct {
 	Result int
-	Out2   int
+	Em     int
 }
 
 // GdipGetGenericFontFamilyMonospaceResult is what GdipGetGenericFontFamilyMonospace hands back.
 type GdipGetGenericFontFamilyMonospaceResult struct {
 	Result int
-	Out0   *unsafe.Pointer
+	Family *unsafe.Pointer
 }
 
 // GdipGetGenericFontFamilySansSerifResult is what GdipGetGenericFontFamilySansSerif hands back.
 type GdipGetGenericFontFamilySansSerifResult struct {
 	Result int
-	Out0   *unsafe.Pointer
+	Family *unsafe.Pointer
 }
 
 // GdipGetGenericFontFamilySerifResult is what GdipGetGenericFontFamilySerif hands back.
 type GdipGetGenericFontFamilySerifResult struct {
 	Result int
-	Out0   *unsafe.Pointer
+	Family *unsafe.Pointer
 }
 
 // GdipSaveGraphicsResult is what GdipSaveGraphics hands back.
 type GdipSaveGraphicsResult struct {
 	Result int
-	Out1   int
+	State  int
 }
 
 // GdipStringFormatGetGenericTypographicResult is what GdipStringFormatGetGenericTypographic hands back.
 type GdipStringFormatGetGenericTypographicResult struct {
 	Result int
-	Out0   *unsafe.Pointer
+	Format *unsafe.Pointer
 }
 
 // GetClientRectResult is what GetClientRect hands back.
 type GetClientRectResult struct {
 	Result int
-	Out1   RECT
+	LpRect RECT
 }
 
 // GetScrollInfoResult is what GetScrollInfo hands back.
 type GetScrollInfoResult struct {
 	Result int
-	Out2   ScrollInfo
+	Si     ScrollInfo
 }
 
 // GetWindowRectResult is what GetWindowRect hands back.
 type GetWindowRectResult struct {
 	Result int
-	Out1   RECT
+	LpRect RECT
 }
 
 // SendDateChangeResult is what SendDateChange hands back.
 type SendDateChangeResult struct {
 	Result int
-	Out3   NmDateTimeChange
+	Ch     NmDateTimeChange
 }
 
 // SendItemStateResult is what SendItemState hands back.
 type SendItemStateResult struct {
 	Result int
-	Out3   LvState
+	It     LvState
 }
 
 // SendListViewResult is what SendListView hands back.
 type SendListViewResult struct {
 	Result int
-	Out3   NmListView
+	Lv     NmListView
 }
 
 // SendNotifyResult is what SendNotify hands back.
 type SendNotifyResult struct {
 	Result int
-	Out3   Nmhdr
+	Nm     Nmhdr
 }
 
 // SendRectResult is what SendRect hands back.
 type SendRectResult struct {
 	Result int
-	Out3   RECT
+	R      RECT
 }
 
 // SendSizeResult is what SendSize hands back.
 type SendSizeResult struct {
 	Result int
-	Out3   SIZE
+	S      SIZE
 }
 
 // SendTabItemResult is what SendTabItem hands back.
 type SendTabItemResult struct {
 	Result int
-	Out3   TabItem
+	Item   TabItem
 }
 
 // SetScrollInfoResult is what SetScrollInfo hands back.
 type SetScrollInfoResult struct {
 	Result int
-	Out2   ScrollInfo
+	Si     ScrollInfo
 }
 
 // SnglWin32PictureSizeResult is what SnglWin32PictureSize hands back.
 type SnglWin32PictureSizeResult struct {
 	Result int
-	Out1   SIZE
+	Out    SIZE
 }
 
 // AddString calls SendMessageW.
@@ -616,7 +616,7 @@ func DtmGetSystemTime(d HWND, msg int, w int, st SystemTime) DtmGetSystemTimeRes
 			return C.SYSTEMTIME{wYear: C.WORD(v.WYear), wMonth: C.WORD(v.WMonth), wDayOfWeek: C.WORD(v.WDayOfWeek), wDay: C.WORD(v.WDay), wHour: C.WORD(v.WHour), wMinute: C.WORD(v.WMinute), wSecond: C.WORD(v.WSecond), wMilliseconds: C.WORD(v.WMilliseconds)}
 		}(st)
 		__snglResult := int(C.snglP__dtmGetSystemTime(d, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return DtmGetSystemTimeResult{Result: __snglResult, Out3: func(c C.SYSTEMTIME) SystemTime {
+		return DtmGetSystemTimeResult{Result: __snglResult, St: func(c C.SYSTEMTIME) SystemTime {
 			return SystemTime{WYear: int(c.wYear), WMonth: int(c.wMonth), WDayOfWeek: int(c.wDayOfWeek), WDay: int(c.wDay), WHour: int(c.wHour), WMinute: int(c.wMinute), WSecond: int(c.wSecond), WMilliseconds: int(c.wMilliseconds)}
 		}(__snglOut3)}
 	}()
@@ -663,7 +663,7 @@ func GdipCreateFont(family unsafe.Pointer, size float64, style int, units int, f
 	return func() GdipCreateFontResult {
 		__snglOut4 := (unsafe.Pointer)(nil)
 		__snglResult := int(C.GdipCreateFont(family, C.REAL(size), C.int(style), C.Unit(units), &__snglOut4))
-		return GdipCreateFontResult{Result: __snglResult, Out4: func(p unsafe.Pointer) *unsafe.Pointer {
+		return GdipCreateFontResult{Result: __snglResult, Font: func(p unsafe.Pointer) *unsafe.Pointer {
 			if p == nil {
 				return nil
 			}
@@ -679,7 +679,7 @@ func GdipCreateFontFamilyFromName(name string, collection *unsafe.Pointer, famil
 		return func() GdipCreateFontFamilyFromNameResult {
 			__snglOut2 := (unsafe.Pointer)(nil)
 			__snglResult := int(C.GdipCreateFontFamilyFromName((*C.ushort)(unsafe.Pointer(cbind.UTF16(name))), nil, &__snglOut2))
-			return GdipCreateFontFamilyFromNameResult{Result: __snglResult, Out2: func(p unsafe.Pointer) *unsafe.Pointer {
+			return GdipCreateFontFamilyFromNameResult{Result: __snglResult, Family: func(p unsafe.Pointer) *unsafe.Pointer {
 				if p == nil {
 					return nil
 				}
@@ -691,7 +691,7 @@ func GdipCreateFontFamilyFromName(name string, collection *unsafe.Pointer, famil
 		return func() GdipCreateFontFamilyFromNameResult {
 			__snglOut2 := (unsafe.Pointer)(nil)
 			__snglResult := int(C.GdipCreateFontFamilyFromName((*C.ushort)(unsafe.Pointer(cbind.UTF16(name))), (*(collection)), &__snglOut2))
-			return GdipCreateFontFamilyFromNameResult{Result: __snglResult, Out2: func(p unsafe.Pointer) *unsafe.Pointer {
+			return GdipCreateFontFamilyFromNameResult{Result: __snglResult, Family: func(p unsafe.Pointer) *unsafe.Pointer {
 				if p == nil {
 					return nil
 				}
@@ -707,7 +707,7 @@ func GdipCreatePen1(color int, width float64, units int, pen *unsafe.Pointer) Gd
 	return func() GdipCreatePen1Result {
 		__snglOut3 := (unsafe.Pointer)(nil)
 		__snglResult := int(C.GdipCreatePen1(C.ARGB(color), C.REAL(width), C.GpUnit(units), &__snglOut3))
-		return GdipCreatePen1Result{Result: __snglResult, Out3: func(p unsafe.Pointer) *unsafe.Pointer {
+		return GdipCreatePen1Result{Result: __snglResult, Pen: func(p unsafe.Pointer) *unsafe.Pointer {
 			if p == nil {
 				return nil
 			}
@@ -722,7 +722,7 @@ func GdipCreateSolidFill(color int, brush *unsafe.Pointer) GdipCreateSolidFillRe
 	return func() GdipCreateSolidFillResult {
 		__snglOut1 := (unsafe.Pointer)(nil)
 		__snglResult := int(C.GdipCreateSolidFill(C.ARGB(color), &__snglOut1))
-		return GdipCreateSolidFillResult{Result: __snglResult, Out1: func(p unsafe.Pointer) *unsafe.Pointer {
+		return GdipCreateSolidFillResult{Result: __snglResult, Brush: func(p unsafe.Pointer) *unsafe.Pointer {
 			if p == nil {
 				return nil
 			}
@@ -769,7 +769,7 @@ func GdipDrawString(g unsafe.Pointer, text string, length int, font unsafe.Point
 			return C.RectF{X: C.REAL(v.X), Y: C.REAL(v.Y), Width: C.REAL(v.Width), Height: C.REAL(v.Height)}
 		}(at)
 		__snglResult := int(C.GdipDrawString(g, (*C.ushort)(unsafe.Pointer(cbind.UTF16(text))), C.int(length), font, &__snglOut4, format, brush))
-		return GdipDrawStringResult{Result: __snglResult, Out4: func(c C.RectF) GpRectF {
+		return GdipDrawStringResult{Result: __snglResult, At: func(c C.RectF) GpRectF {
 			return GpRectF{X: float64(c.X), Y: float64(c.Y), Width: float64(c.Width), Height: float64(c.Height)}
 		}(__snglOut4)}
 	}()
@@ -785,7 +785,7 @@ func GdipGetCellAscent(family unsafe.Pointer, style int, ascent int) GdipGetCell
 	return func() GdipGetCellAscentResult {
 		__snglOut2 := C.UINT16(ascent)
 		__snglResult := int(C.GdipGetCellAscent(family, C.int(style), &__snglOut2))
-		return GdipGetCellAscentResult{Result: __snglResult, Out2: int(__snglOut2)}
+		return GdipGetCellAscentResult{Result: __snglResult, Ascent: int(__snglOut2)}
 	}()
 }
 
@@ -794,7 +794,7 @@ func GdipGetEmHeight(family unsafe.Pointer, style int, em int) GdipGetEmHeightRe
 	return func() GdipGetEmHeightResult {
 		__snglOut2 := C.UINT16(em)
 		__snglResult := int(C.GdipGetEmHeight(family, C.int(style), &__snglOut2))
-		return GdipGetEmHeightResult{Result: __snglResult, Out2: int(__snglOut2)}
+		return GdipGetEmHeightResult{Result: __snglResult, Em: int(__snglOut2)}
 	}()
 }
 
@@ -803,7 +803,7 @@ func GdipGetGenericFontFamilyMonospace(family *unsafe.Pointer) GdipGetGenericFon
 	return func() GdipGetGenericFontFamilyMonospaceResult {
 		__snglOut0 := (unsafe.Pointer)(nil)
 		__snglResult := int(C.GdipGetGenericFontFamilyMonospace(&__snglOut0))
-		return GdipGetGenericFontFamilyMonospaceResult{Result: __snglResult, Out0: func(p unsafe.Pointer) *unsafe.Pointer {
+		return GdipGetGenericFontFamilyMonospaceResult{Result: __snglResult, Family: func(p unsafe.Pointer) *unsafe.Pointer {
 			if p == nil {
 				return nil
 			}
@@ -818,7 +818,7 @@ func GdipGetGenericFontFamilySansSerif(family *unsafe.Pointer) GdipGetGenericFon
 	return func() GdipGetGenericFontFamilySansSerifResult {
 		__snglOut0 := (unsafe.Pointer)(nil)
 		__snglResult := int(C.GdipGetGenericFontFamilySansSerif(&__snglOut0))
-		return GdipGetGenericFontFamilySansSerifResult{Result: __snglResult, Out0: func(p unsafe.Pointer) *unsafe.Pointer {
+		return GdipGetGenericFontFamilySansSerifResult{Result: __snglResult, Family: func(p unsafe.Pointer) *unsafe.Pointer {
 			if p == nil {
 				return nil
 			}
@@ -833,7 +833,7 @@ func GdipGetGenericFontFamilySerif(family *unsafe.Pointer) GdipGetGenericFontFam
 	return func() GdipGetGenericFontFamilySerifResult {
 		__snglOut0 := (unsafe.Pointer)(nil)
 		__snglResult := int(C.GdipGetGenericFontFamilySerif(&__snglOut0))
-		return GdipGetGenericFontFamilySerifResult{Result: __snglResult, Out0: func(p unsafe.Pointer) *unsafe.Pointer {
+		return GdipGetGenericFontFamilySerifResult{Result: __snglResult, Family: func(p unsafe.Pointer) *unsafe.Pointer {
 			if p == nil {
 				return nil
 			}
@@ -858,7 +858,7 @@ func GdipSaveGraphics(g unsafe.Pointer, state int) GdipSaveGraphicsResult {
 	return func() GdipSaveGraphicsResult {
 		__snglOut1 := C.GraphicsState(state)
 		__snglResult := int(C.GdipSaveGraphics(g, &__snglOut1))
-		return GdipSaveGraphicsResult{Result: __snglResult, Out1: int(__snglOut1)}
+		return GdipSaveGraphicsResult{Result: __snglResult, State: int(__snglOut1)}
 	}()
 }
 
@@ -897,7 +897,7 @@ func GdipStringFormatGetGenericTypographic(format *unsafe.Pointer) GdipStringFor
 	return func() GdipStringFormatGetGenericTypographicResult {
 		__snglOut0 := (unsafe.Pointer)(nil)
 		__snglResult := int(C.GdipStringFormatGetGenericTypographic(&__snglOut0))
-		return GdipStringFormatGetGenericTypographicResult{Result: __snglResult, Out0: func(p unsafe.Pointer) *unsafe.Pointer {
+		return GdipStringFormatGetGenericTypographicResult{Result: __snglResult, Format: func(p unsafe.Pointer) *unsafe.Pointer {
 			if p == nil {
 				return nil
 			}
@@ -924,7 +924,7 @@ func GetClientRect(hWnd HWND, lpRect RECT) GetClientRectResult {
 			return C.RECT{left: C.LONG(v.Left), top: C.LONG(v.Top), right: C.LONG(v.Right), bottom: C.LONG(v.Bottom)}
 		}(lpRect)
 		__snglResult := int(C.GetClientRect(hWnd, &__snglOut1))
-		return GetClientRectResult{Result: __snglResult, Out1: func(c C.RECT) RECT {
+		return GetClientRectResult{Result: __snglResult, LpRect: func(c C.RECT) RECT {
 			return RECT{Left: int(c.left), Top: int(c.top), Right: int(c.right), Bottom: int(c.bottom)}
 		}(__snglOut1)}
 	}()
@@ -971,7 +971,7 @@ func GetScrollInfo(w HWND, bar int, si ScrollInfo) GetScrollInfoResult {
 			return C.SCROLLINFO{cbSize: C.UINT(v.CbSize), fMask: C.UINT(v.FMask), nMin: C.int(v.NMin), nMax: C.int(v.NMax), nPage: C.UINT(v.NPage), nPos: C.int(v.NPos), nTrackPos: C.int(v.NTrackPos)}
 		}(si)
 		__snglResult := int(C.GetScrollInfo(w, C.int(bar), &__snglOut2))
-		return GetScrollInfoResult{Result: __snglResult, Out2: func(c C.SCROLLINFO) ScrollInfo {
+		return GetScrollInfoResult{Result: __snglResult, Si: func(c C.SCROLLINFO) ScrollInfo {
 			return ScrollInfo{CbSize: int(c.cbSize), FMask: int(c.fMask), NMin: int(c.nMin), NMax: int(c.nMax), NPage: int(c.nPage), NPos: int(c.nPos), NTrackPos: int(c.nTrackPos)}
 		}(__snglOut2)}
 	}()
@@ -1005,7 +1005,7 @@ func GetWindowRect(hWnd HWND, lpRect RECT) GetWindowRectResult {
 			return C.RECT{left: C.LONG(v.Left), top: C.LONG(v.Top), right: C.LONG(v.Right), bottom: C.LONG(v.Bottom)}
 		}(lpRect)
 		__snglResult := int(C.GetWindowRect(hWnd, &__snglOut1))
-		return GetWindowRectResult{Result: __snglResult, Out1: func(c C.RECT) RECT {
+		return GetWindowRectResult{Result: __snglResult, LpRect: func(c C.RECT) RECT {
 			return RECT{Left: int(c.left), Top: int(c.top), Right: int(c.right), Bottom: int(c.bottom)}
 		}(__snglOut1)}
 	}()
@@ -1179,58 +1179,44 @@ func ScrollWindowEx(w HWND, dx int, dy int, scroll *ConstRect, clip *ConstRect, 
 				} else {
 					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, nil, (*(updated)), C.UINT(flags)))
 				}
+			} else if updated == nil {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), nil, C.UINT(flags)))
 			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), (*(updated)), C.UINT(flags)))
-				}
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, nil, (*(update)), (*(updated)), C.UINT(flags)))
 			}
+		} else if update == nil {
+			if updated == nil {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, nil, C.UINT(flags)))
+			} else {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, (*(updated)), C.UINT(flags)))
+			}
+		} else if updated == nil {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), nil, C.UINT(flags)))
 		} else {
-			if update == nil {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), nil, (*(updated)), C.UINT(flags)))
-				}
-			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
-				}
-			}
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), nil, (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
 		}
+	} else if clip == nil {
+		if update == nil {
+			if updated == nil {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, nil, C.UINT(flags)))
+			} else {
+				return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, (*(updated)), C.UINT(flags)))
+			}
+		} else if updated == nil {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), nil, C.UINT(flags)))
+		} else {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), (*(updated)), C.UINT(flags)))
+		}
+	} else if update == nil {
+		if updated == nil {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, nil, C.UINT(flags)))
+		} else {
+			return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, (*(updated)), C.UINT(flags)))
+		}
+	} else if updated == nil {
+		return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), nil, C.UINT(flags)))
 	} else {
-		if clip == nil {
-			if update == nil {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, nil, (*(updated)), C.UINT(flags)))
-				}
-			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), nil, (*(update)), (*(updated)), C.UINT(flags)))
-				}
-			}
-		} else {
-			if update == nil {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), nil, (*(updated)), C.UINT(flags)))
-				}
-			} else {
-				if updated == nil {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), nil, C.UINT(flags)))
-				} else {
-					return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
-				}
-			}
-		}
+		return int(C.ScrollWindowEx(w, C.int(dx), C.int(dy), (*(scroll)), (*(clip)), (*(update)), (*(updated)), C.UINT(flags)))
 	}
 }
 
@@ -1250,7 +1236,7 @@ func SendDateChange(to HWND, msg int, w int, ch NmDateTimeChange) SendDateChange
 			}(v.St)}
 		}(ch)
 		__snglResult := int(C.snglP__sendDateChange(to, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return SendDateChangeResult{Result: __snglResult, Out3: func(c C.NMDATETIMECHANGE) NmDateTimeChange {
+		return SendDateChangeResult{Result: __snglResult, Ch: func(c C.NMDATETIMECHANGE) NmDateTimeChange {
 			return NmDateTimeChange{Nmhdr: func(c C.NMHDR) Nmhdr { return Nmhdr{HwndFrom: c.hwndFrom, IdFrom: int(c.idFrom), Code: int(c.code)} }(c.nmhdr), DwFlags: int(c.dwFlags), St: func(c C.SYSTEMTIME) SystemTime {
 				return SystemTime{WYear: int(c.wYear), WMonth: int(c.wMonth), WDayOfWeek: int(c.wDayOfWeek), WDay: int(c.wDay), WHour: int(c.wHour), WMinute: int(c.wMinute), WSecond: int(c.wSecond), WMilliseconds: int(c.wMilliseconds)}
 			}(c.st)}
@@ -1265,7 +1251,7 @@ func SendItemState(t HWND, msg int, w int, it LvState) SendItemStateResult {
 			return C.LVITEMW{mask: C.UINT(v.Mask), iItem: C.int(v.IItem), iSubItem: C.int(v.ISubItem), state: C.UINT(v.State), stateMask: C.UINT(v.StateMask)}
 		}(it)
 		__snglResult := int(C.snglP__sendItemState(t, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return SendItemStateResult{Result: __snglResult, Out3: func(c C.LVITEMW) LvState {
+		return SendItemStateResult{Result: __snglResult, It: func(c C.LVITEMW) LvState {
 			return LvState{Mask: int(c.mask), IItem: int(c.iItem), ISubItem: int(c.iSubItem), State: int(c.state), StateMask: int(c.stateMask)}
 		}(__snglOut3)}
 	}()
@@ -1280,7 +1266,7 @@ func SendListView(to HWND, msg int, w int, lv NmListView) SendListViewResult {
 			}(v.Hdr), iItem: C.int(v.IItem), iSubItem: C.int(v.ISubItem)}
 		}(lv)
 		__snglResult := int(C.snglP__sendListView(to, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return SendListViewResult{Result: __snglResult, Out3: func(c C.NMLISTVIEW) NmListView {
+		return SendListViewResult{Result: __snglResult, Lv: func(c C.NMLISTVIEW) NmListView {
 			return NmListView{Hdr: func(c C.NMHDR) Nmhdr { return Nmhdr{HwndFrom: c.hwndFrom, IdFrom: int(c.idFrom), Code: int(c.code)} }(c.hdr), IItem: int(c.iItem), ISubItem: int(c.iSubItem)}
 		}(__snglOut3)}
 	}()
@@ -1298,7 +1284,7 @@ func SendNotify(to HWND, msg int, w int, nm Nmhdr) SendNotifyResult {
 			return C.NMHDR{hwndFrom: v.HwndFrom, idFrom: C.UINT_PTR(v.IdFrom), code: C.UINT(v.Code)}
 		}(nm)
 		__snglResult := int(C.snglP__sendNotify(to, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return SendNotifyResult{Result: __snglResult, Out3: func(c C.NMHDR) Nmhdr { return Nmhdr{HwndFrom: c.hwndFrom, IdFrom: int(c.idFrom), Code: int(c.code)} }(__snglOut3)}
+		return SendNotifyResult{Result: __snglResult, Nm: func(c C.NMHDR) Nmhdr { return Nmhdr{HwndFrom: c.hwndFrom, IdFrom: int(c.idFrom), Code: int(c.code)} }(__snglOut3)}
 	}()
 }
 
@@ -1309,7 +1295,7 @@ func SendRect(to HWND, msg int, w int, r RECT) SendRectResult {
 			return C.RECT{left: C.LONG(v.Left), top: C.LONG(v.Top), right: C.LONG(v.Right), bottom: C.LONG(v.Bottom)}
 		}(r)
 		__snglResult := int(C.snglP__sendRect(to, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return SendRectResult{Result: __snglResult, Out3: func(c C.RECT) RECT {
+		return SendRectResult{Result: __snglResult, R: func(c C.RECT) RECT {
 			return RECT{Left: int(c.left), Top: int(c.top), Right: int(c.right), Bottom: int(c.bottom)}
 		}(__snglOut3)}
 	}()
@@ -1320,7 +1306,7 @@ func SendSize(to HWND, msg int, w int, s SIZE) SendSizeResult {
 	return func() SendSizeResult {
 		__snglOut3 := func(v SIZE) C.SIZE { return C.SIZE{cx: C.LONG(v.Cx), cy: C.LONG(v.Cy)} }(s)
 		__snglResult := int(C.snglP__sendSize(to, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return SendSizeResult{Result: __snglResult, Out3: func(c C.SIZE) SIZE { return SIZE{Cx: int(c.cx), Cy: int(c.cy)} }(__snglOut3)}
+		return SendSizeResult{Result: __snglResult, S: func(c C.SIZE) SIZE { return SIZE{Cx: int(c.cx), Cy: int(c.cy)} }(__snglOut3)}
 	}()
 }
 
@@ -1337,7 +1323,7 @@ func SendTabItem(tabs HWND, msg int, w int, item TabItem) SendTabItemResult {
 			return c
 		}(__snglIn3)
 		__snglResult := int(C.snglP__sendTabItem(tabs, C.UINT(msg), C.WPARAM(w), &__snglOut3))
-		return SendTabItemResult{Result: __snglResult, Out3: func(c C.TCITEMW, o TabItem) TabItem { return TabItem{Mask: int(c.mask), PszText: o.PszText} }(__snglOut3, __snglIn3)}
+		return SendTabItemResult{Result: __snglResult, Item: func(c C.TCITEMW, o TabItem) TabItem { return TabItem{Mask: int(c.mask), PszText: o.PszText} }(__snglOut3, __snglIn3)}
 	}()
 }
 
@@ -1394,7 +1380,7 @@ func SetScrollInfo(w HWND, bar int, si ScrollInfo, redraw bool) SetScrollInfoRes
 			return C.SCROLLINFO{cbSize: C.UINT(v.CbSize), fMask: C.UINT(v.FMask), nMin: C.int(v.NMin), nMax: C.int(v.NMax), nPage: C.UINT(v.NPage), nPos: C.int(v.NPos), nTrackPos: C.int(v.NTrackPos)}
 		}(si)
 		__snglResult := int(C.SetScrollInfo(w, C.int(bar), &__snglOut2, C.int(__lt0)))
-		return SetScrollInfoResult{Result: __snglResult, Out2: func(c C.SCROLLINFO) ScrollInfo {
+		return SetScrollInfoResult{Result: __snglResult, Si: func(c C.SCROLLINFO) ScrollInfo {
 			return ScrollInfo{CbSize: int(c.cbSize), FMask: int(c.fMask), NMin: int(c.nMin), NMax: int(c.nMax), NPage: int(c.nPage), NPos: int(c.nPos), NTrackPos: int(c.nTrackPos)}
 		}(__snglOut2)}
 	}()
@@ -1443,27 +1429,21 @@ func ShellExecuteW(w *Found, op string, file string, params *string, dir *string
 			} else {
 				return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
 			}
+		} else if dir == nil {
+			return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
 		} else {
-			if dir == nil {
-				return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
-			} else {
-				return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
-			}
+			return C.ShellExecuteW(nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
 		}
+	} else if params == nil {
+		if dir == nil {
+			return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, nil, C.int(show))
+		} else {
+			return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
+		}
+	} else if dir == nil {
+		return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
 	} else {
-		if params == nil {
-			if dir == nil {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, nil, C.int(show))
-			} else {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), nil, (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
-			}
-		} else {
-			if dir == nil {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), nil, C.int(show))
-			} else {
-				return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
-			}
-		}
+		return C.ShellExecuteW((*(w)), (*C.ushort)(unsafe.Pointer(cbind.UTF16(op))), (*C.ushort)(unsafe.Pointer(cbind.UTF16(file))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(params))))), (*C.ushort)(unsafe.Pointer(cbind.UTF16((*(dir))))), C.int(show))
 	}
 }
 
@@ -1856,12 +1836,10 @@ func SnglWin32Paint(w HWND, msg int, wp int, own *Brush, backdrop *Brush, fit in
 		} else {
 			return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), nil, (*(backdrop)), C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
 		}
+	} else if backdrop == nil {
+		return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), nil, C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
 	} else {
-		if backdrop == nil {
-			return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), nil, C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
-		} else {
-			return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), (*(backdrop)), C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
-		}
+		return int(C.sngl_win32_paint(w, C.UINT(msg), C.WPARAM(wp), (*(own)), (*(backdrop)), C.int(fit), C.int(padTop), C.int(padRight), C.int(padLeft)))
 	}
 }
 
@@ -1880,7 +1858,7 @@ func SnglWin32PictureSize(w HWND, out SIZE) SnglWin32PictureSizeResult {
 	return func() SnglWin32PictureSizeResult {
 		__snglOut1 := func(v SIZE) C.SIZE { return C.SIZE{cx: C.LONG(v.Cx), cy: C.LONG(v.Cy)} }(out)
 		__snglResult := int(C.sngl_win32_picture_size(w, &__snglOut1))
-		return SnglWin32PictureSizeResult{Result: __snglResult, Out1: func(c C.SIZE) SIZE { return SIZE{Cx: int(c.cx), Cy: int(c.cy)} }(__snglOut1)}
+		return SnglWin32PictureSizeResult{Result: __snglResult, Out: func(c C.SIZE) SIZE { return SIZE{Cx: int(c.cx), Cy: int(c.cy)} }(__snglOut1)}
 	}()
 }
 
@@ -2113,7 +2091,7 @@ func SnglWin32Slider() HWND {
 // SnglWin32Snapshot calls sngl_win32_snapshot.
 func SnglWin32Snapshot(path string, width int, height int) int {
 	__rel0 := C.CString(path)
-	var __ret1 int = int(C.sngl_win32_snapshot(__rel0, C.int(width), C.int(height)))
+	__ret1 := int(C.sngl_win32_snapshot(__rel0, C.int(width), C.int(height)))
 	free(__rel0)
 	return __ret1
 }

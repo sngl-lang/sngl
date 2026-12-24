@@ -89,29 +89,29 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { big: false, name: "", numbered: false, label: "a", k: 0, visible__inst0: true };
+  var state = {
+    big: false,
+    name: "",
+    numbered: false,
+    label: "a",
+    k: 0
+  };
   function __snglTeardown() {
-    for (const [__inst5_live_di, _] of __inst5_live.entries()) {
-      ;
-      let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
-      __inst5_live[__inst5_live_dj].__destroy();
+    for (const __inst2_live_di of __inst2_live.keys()) {
+      let __inst2_live_dj = __inst2_live.length - 1 - __inst2_live_di;
+      __inst2_live[__inst2_live_dj].__destroy();
     }
-    ;
-    __inst5_live = [];
-    for (const [__inst3_live_di, _] of __inst3_live.entries()) {
-      ;
-      let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
-      __inst3_live[__inst3_live_dj].__destroy();
-    }
-    ;
-    __inst3_live = [];
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
+    __inst2_live = [];
+    for (const __inst1_live_di of __inst1_live.keys()) {
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
+    }
+    __inst0_live = [];
   }
   function __cf_seeded(props) {
     const __root = document.createElement("div");
@@ -119,243 +119,214 @@ body { font-family: system-ui, sans-serif; }
     let start = props.start ?? 0;
     let __prop_start = start;
     let n = __prop_start;
-    let __n0 = document.createElement("span");
-    __n0.textContent = String(n);
-    __root.appendChild(__n0);
+    let text1 = document.createElement("span");
+    text1.textContent = String(n);
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
       }
     };
   }
-  function __cf___child0(props) {
+  function __cf_appElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __on0 = props.__on0 ?? ((__e0) => {
+    let tag = props.tag;
+    let name = props.name;
+    let elementInput = props.elementInput ?? ((__e0) => {
     });
-    let __on1 = props.__on1 ?? ((__e0) => {
-    });
-    let __on2 = props.__on2 ?? ((__e0) => {
-    });
-    let __on3 = props.__on3 ?? ((__e0) => {
-    });
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    let __prop___on0 = __on0;
-    let __prop___on1 = __on1;
-    let __prop___on2 = __on2;
-    let __prop___on3 = __on3;
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    let __prop_tag = tag;
+    let __prop_name = name;
+    let __prop_elementInput = elementInput;
+    function __set_name(__v) {
+      if (__prop_name === __v) {
         return;
       }
-      __prop___p1 = __v;
-      __n2.value = __prop___p1;
-      __n3.textContent = __prop___p1;
+      __prop_name = __v;
+      input1.value = __prop_name;
+      text2.textContent = __prop_name;
     }
-    function __set___on0(__v) {
-      __prop___on0 = __v;
+    function __set_elementInput(__v) {
+      __prop_elementInput = __v;
     }
-    function __set___on1(__v) {
-      __prop___on1 = __v;
-    }
-    function __set___on2(__v) {
-      __prop___on2 = __v;
-    }
-    function __set___on3(__v) {
-      __prop___on3 = __v;
-    }
-    let __n1 = document.createElement(__prop___p0);
-    let __n2 = document.createElement("input");
-    __n2.value = __prop___p1;
-    __n2.disabled = false;
-    __n2.readOnly = false;
-    __n2.setAttribute("type", "text");
-    __n2.setAttribute("placeholder", "");
-    __n2.addEventListener("input", (__on0_0) => {
-      __prop___on0(__on0_0);
+    let element1 = document.createElement(__prop_tag);
+    let input1 = document.createElement("input");
+    input1.value = __prop_name;
+    input1.disabled = false;
+    input1.readOnly = false;
+    input1.setAttribute("type", "text");
+    input1.setAttribute("placeholder", "");
+    input1.addEventListener("input", (elementInput_e) => {
+      __prop_elementInput(elementInput_e);
     });
-    __n2.addEventListener("change", (__on1_0) => {
-      __prop___on1(__on1_0);
+    input1.addEventListener("change", (e) => {
     });
-    __n2.addEventListener("keydown", (__on2_0) => {
-      __prop___on2(__on2_0);
+    input1.addEventListener("keydown", (e) => {
     });
-    __n2.addEventListener("blur", (__on3_0) => {
-      __prop___on3(__on3_0);
+    input1.addEventListener("blur", (e) => {
     });
-    __n1.appendChild(__n2);
-    let __n3 = document.createElement("span");
-    __n3.textContent = __prop___p1;
-    __n1.appendChild(__n3);
-    __root.appendChild(__n1);
+    element1.appendChild(input1);
+    let text2 = document.createElement("span");
+    text2.textContent = __prop_name;
+    element1.appendChild(text2);
+    __root.appendChild(element1);
     return {
       __root,
       __destroy() {
       },
-      __set___p1,
-      __set___on0,
-      __set___on1,
-      __set___on2,
-      __set___on3
+      __set_name,
+      __set_elementInput
     };
   }
-  function __cf___child1(props) {
+  function __cf_appElement2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __p2 = props.__p2;
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    let __prop___p2 = __p2;
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    let tag = props.tag;
+    let numbered = props.numbered;
+    let label = props.label;
+    let __prop_tag = tag;
+    let __prop_numbered = numbered;
+    let __prop_label = label;
+    function __set_numbered(__v) {
+      if (__prop_numbered === __v) {
         return;
       }
-      __prop___p1 = __v;
-      if (__prop___p1) {
-        __n4.setAttribute("start", "4");
+      __prop_numbered = __v;
+      if (__prop_numbered) {
+        list1.setAttribute("start", "4");
       } else {
-        __n4.removeAttribute("start");
+        list1.removeAttribute("start");
       }
     }
-    function __set___p2(__v) {
-      if (__prop___p2 === __v) {
+    function __set_label(__v) {
+      if (__prop_label === __v) {
         return;
       }
-      __prop___p2 = __v;
-      __n5.textContent = __prop___p2;
+      __prop_label = __v;
+      text3.textContent = __prop_label;
     }
-    let __n4 = document.createElement(__prop___p0);
-    if (__prop___p1) {
-      __n4.setAttribute("start", "4");
+    let list1 = document.createElement(__prop_tag);
+    if (__prop_numbered) {
+      list1.setAttribute("start", "4");
     } else {
-      __n4.removeAttribute("start");
+      list1.removeAttribute("start");
     }
-    __n4.setAttribute("style", "padding-left:2em;gap:4px;display:flex;flex-direction:column");
-    let __n12 = document.createElement("li");
-    let __n13 = document.createElement("p");
-    __n13.setAttribute("style", "margin:0px;white-space:pre-wrap");
-    let __n5 = document.createElement("span");
-    __n5.textContent = __prop___p2;
-    __n13.appendChild(__n5);
-    __n12.appendChild(__n13);
-    __n4.appendChild(__n12);
-    __root.appendChild(__n4);
+    list1.setAttribute("style", "padding-left:2em;gap:4px;display:flex;flex-direction:column");
+    let listItem1 = document.createElement("li");
+    let paragraph1 = document.createElement("p");
+    paragraph1.setAttribute("style", "margin:0px;white-space:pre-wrap");
+    let text3 = document.createElement("span");
+    text3.textContent = __prop_label;
+    paragraph1.appendChild(text3);
+    listItem1.appendChild(paragraph1);
+    list1.appendChild(listItem1);
+    __root.appendChild(list1);
     return {
       __root,
       __destroy() {
       },
-      __set___p1,
-      __set___p2
+      __set_numbered,
+      __set_label
     };
   }
-  function __cf___child2(props) {
+  function __cf_appElement3(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __p1 = props.__p1;
-    let __on0 = props.__on0 ?? ((__e0) => {
+    let k = props.k;
+    let name = props.name;
+    let elementInput = props.elementInput ?? ((__e0) => {
     });
-    let __on1 = props.__on1 ?? ((__e0) => {
-    });
-    let __on2 = props.__on2 ?? ((__e0) => {
-    });
-    let __on3 = props.__on3 ?? ((__e0) => {
-    });
-    let __prop___p0 = __p0;
-    let __prop___p1 = __p1;
-    let __prop___on0 = __on0;
-    let __prop___on1 = __on1;
-    let __prop___on2 = __on2;
-    let __prop___on3 = __on3;
-    function __set___p0(__v) {
-      if (__prop___p0 === __v) {
+    let __prop_k = k;
+    let __prop_name = name;
+    let __prop_elementInput = elementInput;
+    function __set_k(__v) {
+      if (__prop_k === __v) {
         return;
       }
-      __prop___p0 = __v;
-      let __n6__re6 = __cf_seeded({ start: __prop___p0 });
-      let __n6__re6__el = __n6__re6.__root;
-      let __n6__prev6__el = __n6.__root;
-      __n6__pos.insertBefore(__n6__re6__el, __n6__prev6__el);
-      __n6__pos.removeChild(__n6__prev6__el);
-      __n6.__destroy();
-      __n6 = __n6__re6;
+      __prop_k = __v;
+      let seeded1__re3 = __cf_seeded({ start: __prop_k });
+      let seeded1__re3__el = seeded1__re3.__root;
+      let seeded1__prev3__el = seeded1.__root;
+      seeded1__pos.insertBefore(seeded1__re3__el, seeded1__prev3__el);
+      seeded1__pos.removeChild(seeded1__prev3__el);
+      seeded1.__destroy();
+      seeded1 = seeded1__re3;
     }
-    function __set___p1(__v) {
-      if (__prop___p1 === __v) {
+    function __set_name(__v) {
+      if (__prop_name === __v) {
         return;
       }
-      __prop___p1 = __v;
-      __n7.value = __prop___p1;
+      __prop_name = __v;
+      input2.value = __prop_name;
     }
-    function __set___on0(__v) {
-      __prop___on0 = __v;
+    function __set_elementInput(__v) {
+      __prop_elementInput = __v;
     }
-    function __set___on1(__v) {
-      __prop___on1 = __v;
-    }
-    function __set___on2(__v) {
-      __prop___on2 = __v;
-    }
-    function __set___on3(__v) {
-      __prop___on3 = __v;
-    }
-    let __n14 = document.createElement("div");
-    __n14.setAttribute("style", "display:flex;flex-direction:column");
-    let __n6 = __cf_seeded({ start: __prop___p0 });
-    let __n6__el = __n6.__root;
-    let __n6__pos = __n14;
-    __n14.appendChild(__n6__el);
-    let __n7 = document.createElement("input");
-    __n7.value = __prop___p1;
-    __n7.disabled = false;
-    __n7.readOnly = false;
-    __n7.setAttribute("type", "text");
-    __n7.setAttribute("placeholder", "");
-    __n7.addEventListener("input", (__on0_0) => {
-      __prop___on0(__on0_0);
+    let vbox1 = document.createElement("div");
+    vbox1.setAttribute("style", "display:flex;flex-direction:column");
+    let seeded1 = __cf_seeded({ start: __prop_k });
+    let seeded1__el = seeded1.__root;
+    let seeded1__pos = vbox1;
+    vbox1.appendChild(seeded1__el);
+    let input2 = document.createElement("input");
+    input2.value = __prop_name;
+    input2.disabled = false;
+    input2.readOnly = false;
+    input2.setAttribute("type", "text");
+    input2.setAttribute("placeholder", "");
+    input2.addEventListener("input", (elementInput_e) => {
+      __prop_elementInput(elementInput_e);
     });
-    __n7.addEventListener("change", (__on1_0) => {
-      __prop___on1(__on1_0);
+    input2.addEventListener("change", (e) => {
     });
-    __n7.addEventListener("keydown", (__on2_0) => {
-      __prop___on2(__on2_0);
+    input2.addEventListener("keydown", (e) => {
     });
-    __n7.addEventListener("blur", (__on3_0) => {
-      __prop___on3(__on3_0);
+    input2.addEventListener("blur", (e) => {
     });
-    __n14.appendChild(__n7);
-    __root.appendChild(__n14);
+    vbox1.appendChild(input2);
+    __root.appendChild(vbox1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0,
-      __set___p1,
-      __set___on0,
-      __set___on1,
-      __set___on2,
-      __set___on3
+      __set_k,
+      __set_name,
+      __set_elementInput
     };
   }
   var __slot0 = [];
-  var __inst1_live = [];
-  var __inst1_was___p0 = [];
+  var __inst0_live = [];
+  var __inst0_was_tag = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
   var __slot1 = [];
-  var __inst3_live = [];
-  var __inst3_was___p0 = [];
+  var __inst1_live = [];
+  var __inst1_was_tag = [];
   var __rendering1 = false;
   var __renderAgain1 = false;
   var __slot2 = [];
-  var __inst5_live = [];
+  var __inst2_live = [];
   var __rendering2 = false;
   var __renderAgain2 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -365,130 +336,55 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
-          let __inst1_now___p0 = [];
+          let __inst0_next = [];
+          let __inst0_i = 0;
+          let __inst0_now_tag = [];
           for (const __x of [0]) {
-            let __n9 = null;
-            if (__inst1_live.length > __inst1_i && __inst1_was___p0[__inst1_i] === (state.big ? "section" : "div")) {
-              __n9 = __inst1_live[__inst1_i];
-              __n9.__set___on0((e) => {
+            let node1 = null;
+            if (__inst0_live.length > __inst0_i && __inst0_was_tag[__inst0_i] === (state.big ? "section" : "div")) {
+              node1 = __inst0_live[__inst0_i];
+              node1.__set_elementInput((e) => {
                 state.name = e.currentTarget.value;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
-                  __inst1_live[__inst1_live_ui].__set___p1(state.name);
+                for (const __inst0_live_uv of __inst0_live) {
+                  __inst0_live_uv.__set_name(state.name);
                 }
-                ;
-                for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
-                  __inst5_live[__inst5_live_ui].__set___p1(state.name);
+                for (const __inst2_live_uv of __inst2_live) {
+                  __inst2_live_uv.__set_name(state.name);
                 }
-                ;
-                _snglMarkEdited(e.currentTarget);
               });
-              __n9.__set___on1((e) => {
-                if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
-                  state.name = e.currentTarget.value;
-                  for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
-                    __inst1_live[__inst1_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                  for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
-                    __inst5_live[__inst5_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                }
-                ;
-              });
-              __n9.__set___on2((e) => {
-                if (e.key === "Enter") {
-                  ;
-                  _snglCommitEdit(e.currentTarget);
-                }
-                ;
-              });
-              __n9.__set___on3((e) => {
-                _snglCommitEdit(e.currentTarget);
-              });
-              __n9.__set___p1(state.name);
+              node1.__set_name(state.name);
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
+              if (__inst0_live.length > __inst0_i) {
+                __inst0_live[__inst0_i].__destroy();
               }
-              let __n9__made = __cf___child0({ __p0: state.big ? "section" : "div", __p1: state.name, __on0: (e) => {
+              let node1__made = __cf_appElement({ tag: state.big ? "section" : "div", name: state.name, elementInput: (e) => {
                 state.name = e.currentTarget.value;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
-                  __inst1_live[__inst1_live_ui].__set___p1(state.name);
+                for (const __inst0_live_uv of __inst0_live) {
+                  __inst0_live_uv.__set_name(state.name);
                 }
-                ;
-                for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
-                  __inst5_live[__inst5_live_ui].__set___p1(state.name);
+                for (const __inst2_live_uv of __inst2_live) {
+                  __inst2_live_uv.__set_name(state.name);
                 }
-                ;
-                _snglMarkEdited(e.currentTarget);
-              }, __on1: (e) => {
-                if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
-                  state.name = e.currentTarget.value;
-                  for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
-                    __inst1_live[__inst1_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                  for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
-                    __inst5_live[__inst5_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                }
-                ;
-              }, __on2: (e) => {
-                if (e.key === "Enter") {
-                  ;
-                  _snglCommitEdit(e.currentTarget);
-                }
-                ;
-              }, __on3: (e) => {
-                _snglCommitEdit(e.currentTarget);
               } });
-              __n9 = __n9__made;
+              node1 = node1__made;
             }
-            __inst1_next.push(__n9);
-            __inst1_now___p0.push(state.big ? "section" : "div");
-            __inst1_i = __inst1_i + 1;
-            let __n9__el = __n9.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n9__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n9__el, __place0_i_ref0);
-            }
-            __slot0.push(__n9__el);
+            __inst0_next.push(node1);
+            __inst0_now_tag.push(state.big ? "section" : "div");
+            __inst0_i = __inst0_i + 1;
+            let node1__el = node1.__root;
+            __slot0.push(node1__el);
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const __inst0_i_d of __inst0_live.keys()) {
+            let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
+            if (__inst0_i_j >= __inst0_i) {
+              __inst0_live[__inst0_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          __inst1_was___p0 = __inst1_now___p0;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __inst0_was_tag = __inst0_now_tag;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -504,53 +400,39 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain1) {
           __renderAgain1 = false;
-          let __place2_prev = __slot1;
-          let __place2_i = 0;
+          let __placed = __slot1;
           __slot1 = [];
-          let __inst3_next = [];
-          let __inst3_i = 0;
-          let __inst3_now___p0 = [];
+          let __inst1_next = [];
+          let __inst1_i = 0;
+          let __inst1_now_tag = [];
           for (const __x of [0]) {
-            let __n10 = null;
-            if (__inst3_live.length > __inst3_i && __inst3_was___p0[__inst3_i] === (state.numbered ? "ol" : "ul")) {
-              __n10 = __inst3_live[__inst3_i];
-              __n10.__set___p1(state.numbered);
-              __n10.__set___p2(state.label);
+            let node2 = null;
+            if (__inst1_live.length > __inst1_i && __inst1_was_tag[__inst1_i] === (state.numbered ? "ol" : "ul")) {
+              node2 = __inst1_live[__inst1_i];
+              node2.__set_numbered(state.numbered);
+              node2.__set_label(state.label);
             } else {
-              if (__inst3_live.length > __inst3_i) {
-                __inst3_live[__inst3_i].__destroy();
+              if (__inst1_live.length > __inst1_i) {
+                __inst1_live[__inst1_i].__destroy();
               }
-              let __n10__made = __cf___child1({ __p0: state.numbered ? "ol" : "ul", __p1: state.numbered, __p2: state.label });
-              __n10 = __n10__made;
+              let node2__made = __cf_appElement2({ tag: state.numbered ? "ol" : "ul", numbered: state.numbered, label: state.label });
+              node2 = node2__made;
             }
-            __inst3_next.push(__n10);
-            __inst3_now___p0.push(state.numbered ? "ol" : "ul");
-            __inst3_i = __inst3_i + 1;
-            let __n10__el = __n10.__root;
-            let __place2_i_ref0 = null;
-            if (__place2_i < __place2_prev.length) {
-              __place2_i_ref0 = __place2_prev[__place2_i];
-            }
-            if (__place2_i_ref0 === __n10__el) {
-              __place2_i = __place2_i + 1;
-            } else {
-              parent.insertBefore(__n10__el, __place2_i_ref0);
-            }
-            __slot1.push(__n10__el);
+            __inst1_next.push(node2);
+            __inst1_now_tag.push(state.numbered ? "ol" : "ul");
+            __inst1_i = __inst1_i + 1;
+            let node2__el = node2.__root;
+            __slot1.push(node2__el);
           }
-          for (const [__inst3_i_d, _] of __inst3_live.entries()) {
-            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
-            if (__inst3_i_j >= __inst3_i) {
-              __inst3_live[__inst3_i_j].__destroy();
+          for (const __inst1_i_d of __inst1_live.keys()) {
+            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
+            if (__inst1_i_j >= __inst1_i) {
+              __inst1_live[__inst1_i_j].__destroy();
             }
           }
-          __inst3_live = __inst3_next;
-          __inst3_was___p0 = __inst3_now___p0;
-          for (const __place2_prev_e of __place2_prev) {
-            if (__slot1.indexOf(__place2_prev_e) < 0) {
-              parent.removeChild(__place2_prev_e);
-            }
-          }
+          __inst1_live = __inst1_next;
+          __inst1_was_tag = __inst1_now_tag;
+          __place(parent, __placed, __slot1);
         }
       } finally {
         __rendering1 = false;
@@ -566,147 +448,55 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain2) {
           __renderAgain2 = false;
-          let __place4_prev = __slot2;
-          let __place4_i = 0;
+          let __placed = __slot2;
           __slot2 = [];
-          let __inst5_next = [];
-          let __inst5_i = 0;
+          let __inst2_next = [];
+          let __inst2_i = 0;
           if (state.big) {
-            let __n11 = null;
-            if (__inst5_live.length > __inst5_i) {
-              __n11 = __inst5_live[__inst5_i];
-              __n11.__set___on0((e) => {
+            let node3 = null;
+            if (__inst2_live.length > __inst2_i) {
+              node3 = __inst2_live[__inst2_i];
+              node3.__set_elementInput((e) => {
                 state.name = e.currentTarget.value;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
-                  __inst1_live[__inst1_live_ui].__set___p1(state.name);
+                for (const __inst0_live_uv of __inst0_live) {
+                  __inst0_live_uv.__set_name(state.name);
                 }
-                ;
-                for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
-                  __inst5_live[__inst5_live_ui].__set___p1(state.name);
+                for (const __inst2_live_uv of __inst2_live) {
+                  __inst2_live_uv.__set_name(state.name);
                 }
-                ;
-                _snglMarkEdited(e.currentTarget);
               });
-              __n11.__set___on1((e) => {
-                if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
-                  state.name = e.currentTarget.value;
-                  for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
-                    __inst1_live[__inst1_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                  for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
-                    __inst5_live[__inst5_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                }
-                ;
-              });
-              __n11.__set___on2((e) => {
-                if (e.key === "Enter") {
-                  ;
-                  _snglCommitEdit(e.currentTarget);
-                }
-                ;
-              });
-              __n11.__set___on3((e) => {
-                _snglCommitEdit(e.currentTarget);
-              });
-              __n11.__set___p0(state.k);
-              __n11.__set___p1(state.name);
+              node3.__set_k(state.k);
+              node3.__set_name(state.name);
             } else {
-              if (__inst5_live.length > __inst5_i) {
-                __inst5_live[__inst5_i].__destroy();
-              }
-              let __n11__made = __cf___child2({ __p0: state.k, __p1: state.name, __on0: (e) => {
+              let node3__made = __cf_appElement3({ k: state.k, name: state.name, elementInput: (e) => {
                 state.name = e.currentTarget.value;
-                for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
-                  __inst1_live[__inst1_live_ui].__set___p1(state.name);
+                for (const __inst0_live_uv of __inst0_live) {
+                  __inst0_live_uv.__set_name(state.name);
                 }
-                ;
-                for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
-                  __inst5_live[__inst5_live_ui].__set___p1(state.name);
+                for (const __inst2_live_uv of __inst2_live) {
+                  __inst2_live_uv.__set_name(state.name);
                 }
-                ;
-                _snglMarkEdited(e.currentTarget);
-              }, __on1: (e) => {
-                if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
-                  state.name = e.currentTarget.value;
-                  for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
-                    __inst1_live[__inst1_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                  for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
-                    __inst5_live[__inst5_live_ui].__set___p1(state.name);
-                  }
-                  ;
-                }
-                ;
-              }, __on2: (e) => {
-                if (e.key === "Enter") {
-                  ;
-                  _snglCommitEdit(e.currentTarget);
-                }
-                ;
-              }, __on3: (e) => {
-                _snglCommitEdit(e.currentTarget);
               } });
-              __n11 = __n11__made;
+              node3 = node3__made;
             }
-            __inst5_next.push(__n11);
-            __inst5_i = __inst5_i + 1;
-            let __n11__el = __n11.__root;
-            let __place4_i_ref0 = null;
-            if (__place4_i < __place4_prev.length) {
-              __place4_i_ref0 = __place4_prev[__place4_i];
-            }
-            if (__place4_i_ref0 === __n11__el) {
-              __place4_i = __place4_i + 1;
-            } else {
-              parent.insertBefore(__n11__el, __place4_i_ref0);
-            }
-            __slot2.push(__n11__el);
+            __inst2_next.push(node3);
+            __inst2_i = __inst2_i + 1;
+            let node3__el = node3.__root;
+            __slot2.push(node3__el);
           }
-          for (const [__inst5_i_d, _] of __inst5_live.entries()) {
-            let __inst5_i_j = __inst5_live.length - 1 - __inst5_i_d;
-            if (__inst5_i_j >= __inst5_i) {
-              __inst5_live[__inst5_i_j].__destroy();
+          for (const __inst2_i_d of __inst2_live.keys()) {
+            let __inst2_i_j = __inst2_live.length - 1 - __inst2_i_d;
+            if (__inst2_i_j >= __inst2_i) {
+              __inst2_live[__inst2_i_j].__destroy();
             }
           }
-          __inst5_live = __inst5_next;
-          for (const __place4_prev_e of __place4_prev) {
-            if (__slot2.indexOf(__place4_prev_e) < 0) {
-              parent.removeChild(__place4_prev_e);
-            }
-          }
+          __inst2_live = __inst2_next;
+          __place(parent, __placed, __slot2);
         }
       } finally {
         __rendering2 = false;
       }
     }
-  }
-  function String(v) {
-    return "" + v;
-  }
-  function _snglMarkEdited(el) {
-    el.__snglEdited = true;
-  }
-  function _snglTakeEdit(el) {
-    const e = el.__snglEdited === true;
-    el.__snglEdited = false;
-    return e;
-  }
-  function _snglCommitEdit(el) {
-    if (el.__snglEdited === true) el.dispatchEvent(new Event("change"));
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
@@ -729,23 +519,19 @@ body { font-family: system-ui, sans-serif; }
   });
   $2.addEventListener("click", function() {
     state.label = state.label + "x";
-    for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
-      ;
-      __inst3_live[__inst3_live_ui].__set___p2(state.label);
+    for (const __inst1_live_uv of __inst1_live) {
+      __inst1_live_uv.__set_label(state.label);
     }
-    ;
   });
   $3.addEventListener("click", function() {
     state.k = state.k + 1;
-    for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-      ;
-      __inst5_live[__inst5_live_ui].__set___p0(state.k);
+    for (const __inst2_live_uv of __inst2_live) {
+      __inst2_live_uv.__set_k(state.k);
     }
-    ;
   });
   window.addEventListener("pagehide", __snglTeardown);
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:96e7fe2817f0c64dbb4631efcfefb704
+pass sha256:c6339277428dff9f588fbb7c2423facf

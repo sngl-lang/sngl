@@ -49,27 +49,26 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	n__inst0       int
-	status__inst0  string
-	visible__inst0 bool
+	n       int
+	status  string
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n2    *fynelayout.Button
-	__n1    *widget.Label
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
+	text1   *widget.Label
 	__built bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.n__inst0 = 0
-	m.status__inst0 = ""
-	m.visible__inst0 = true
+	m.n = 0
+	m.status = ""
+	m.visible = true
 	return m
 }
 
@@ -85,27 +84,24 @@ func __snglDo(f func()) {
 	fyne.Do(f)
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n2_click_handler() {
+func (m *Model) button1_click_handler() {
 	m.save__inst0__then(func() {
-		m.n__inst0 += 100
-		m.__n1.SetText((m.status__inst0 + fmt.Sprint(m.n__inst0)))
+		m.n += 100
+		m.updateNStatus()
 	})
 }
 
 func (m *Model) save__inst0__then(__async_done func()) {
-	With__inst0__then(func() {
+	with__inst0__then(func() {
 		var __lt0 string
 		snglasync.Run(__snglDo, func() {
-			m.n__inst0 += 1
-			m.__n1.SetText((m.status__inst0 + fmt.Sprint(m.n__inst0)))
+			m.n++
+			m.updateNStatus()
 		})
 		__async_got1 := fynelayout.Confirm(__snglDo, "save?")
 		snglasync.Run(__snglDo, func() {
@@ -114,15 +110,15 @@ func (m *Model) save__inst0__then(__async_done func()) {
 			} else {
 				__lt0 = "kept"
 			}
-			m.status__inst0 = __lt0
-			m.__n1.SetText((m.status__inst0 + fmt.Sprint(m.n__inst0)))
+			m.status = __lt0
+			m.updateNStatus()
 		})
 	}, func() {
 		__async_done()
 	})
 }
 
-func With__inst0__then(f func(), __async_done func()) {
+func with__inst0__then(f func(), __async_done func()) {
 	go func() {
 		f()
 		__snglDo(func() {
@@ -131,49 +127,28 @@ func With__inst0__then(f func(), __async_done func()) {
 	}()
 }
 
-func (m *Model) N__inst0() int {
-	return m.n__inst0
-}
-
-func (m *Model) SetN__inst0(v int) {
-	m.n__inst0 = v
-}
-
-func (m *Model) Status__inst0() string {
-	return m.status__inst0
-}
-
-func (m *Model) SetStatus__inst0(v string) {
-	m.status__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
+func (m *Model) updateNStatus() {
+	m.text1.SetText(m.status + fmt.Sprint(m.n))
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("save")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n0.Add(m.__n2)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText((m.status__inst0 + fmt.Sprint(m.n__inst0)))
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("save")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.status + fmt.Sprint(m.n))
+	m.app1.Add(m.text1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -181,7 +156,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:2520affaa00113426882547b94cfb2c3
+pass sha256:fd7a5ba0685862a09597a70742de69dc

@@ -65,7 +65,7 @@ func testReadsThroughAMethodReadingAContext(t test.Test, c host) {
     t.assert(c.g.noisy[1][0].value == "c!")
 }
 -- testrun/android/kotlin/app.sngl/host/1 --
-sha256:2c61ee0f0f6a603f3d7fc90a1644f658
+sha256:3d035bb9da893e4ec13a3fa15aa1065c
 {
   "results": [
     {
@@ -79,7 +79,7 @@ sha256:2c61ee0f0f6a603f3d7fc90a1644f658
   ]
 }
 -- testrun/bubbletea/go/app.sngl/host/1 --
-sha256:13a794135d6e4c4d5f49d63b9e07a77d
+sha256:8c606c951a19f174ce432d542ff2fa04
 {
   "results": [
     {
@@ -93,7 +93,7 @@ sha256:13a794135d6e4c4d5f49d63b9e07a77d
   ]
 }
 -- testrun/fyne/go/app.sngl/host/1 --
-sha256:80da860413597a09ddff982cfa56687f
+sha256:d490dbba2cf307821c1e8e38bbb0797e
 {
   "results": [
     {
@@ -107,7 +107,7 @@ sha256:80da860413597a09ddff982cfa56687f
   ]
 }
 -- testrun/gtk4/go/app.sngl/host/1 --
-sha256:7e4f286101a422fc35b9578aff0a840c
+sha256:7cba93b0e9e6882ced985cbb8d590687
 {
   "results": [
     {
@@ -121,7 +121,7 @@ sha256:7e4f286101a422fc35b9578aff0a840c
   ]
 }
 -- testrun/html/none/app.sngl/host/1 --
-sha256:d8bb1745ce3c8d07a1c49a06588aec88
+sha256:b0e1baa8d519d9b0593a9b2b27e20b72
 {
   "results": [
     {

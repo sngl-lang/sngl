@@ -456,21 +456,33 @@ func (lit *StructLit) Field(name string) Expr {
 			return f.Value
 		}
 	}
-	if !lit.declared() {
-		return nil
-	}
-	d := FieldNamed(lit.Def.Raw.Fields, name)
+	d := lit.LeftOut(name)
 	if d == nil {
 		return nil
 	}
-	return FieldZero(lit.Type, d)
+	return fieldRead(lit.Type, d)
+}
+
+// LeftOut is the declaration of the field named name, whose default a literal
+// not writing it holds: nil where Field would not say.
+func (lit *StructLit) LeftOut(name string) *StructField {
+	if !lit.declared() {
+		return nil
+	}
+	return FieldNamed(lit.Def.Raw.Fields, name)
 }
 
 // EachField calls fn with every field lit holds, in its declaration's order,
 // each as Field answers it: what a backend spells where a host has no default
 // of the declaration's own. A literal holding a spread, of no declaration or
 // of a host's own struct is handed over as written.
-func (lit *StructLit) EachField(fn func(FieldInit)) {
+func (lit *StructLit) EachField(fn func(FieldInit)) { lit.eachField(fieldRead, fn) }
+
+// LookFields is EachField for a caller that keeps no value it is handed: the
+// null of an option left out is one node, shared, and names no option.
+func (lit *StructLit) LookFields(fn func(FieldInit)) { lit.eachField(FieldZero, fn) }
+
+func (lit *StructLit) eachField(zero func(*Type, *StructField) Expr, fn func(FieldInit)) {
 	if !lit.declared() || slices.ContainsFunc(lit.Fields, func(f FieldInit) bool { return f.Spread }) {
 		for _, f := range lit.Fields {
 			fn(f)
@@ -482,7 +494,7 @@ func (lit *StructLit) EachField(fn func(FieldInit)) {
 			fn(lit.Fields[i])
 			continue
 		}
-		if v := FieldZero(lit.Type, d); v != nil {
+		if v := zero(lit.Type, d); v != nil {
 			fn(FieldInit{Name: d.Name, Value: v})
 		}
 	}
@@ -508,6 +520,12 @@ func (lit *StructLit) HoldsOmitted(f FieldInit) bool {
 	return d != nil && d.DefaultFolded() && SameConstant(f.Value, FieldZero(lit.Type, d))
 }
 
+// HoldsNull reports whether lit holds null in the field named name where it
+// leaves it out (HoldsOmitted).
+func (lit *StructLit) HoldsNull(name string) bool {
+	return lit.HoldsOmitted(FieldInit{Name: name, Value: sharedNull})
+}
+
 // declared reports whether lit's declaration says what a field it leaves out
 // holds: not a host's own struct, whose host does.
 func (lit *StructLit) declared() bool {
@@ -531,6 +549,8 @@ type ListLit struct {
 	AST    *ast.ListExpr
 	Type   *Type
 	Elems  []Expr
+	// From is the function a fold took the list from the answer of.
+	From string `json:"-"`
 }
 
 // MapEntry is one key-value pair in a MapLitIR.

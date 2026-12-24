@@ -51,7 +51,7 @@ var x = 3
 var held = S{w=a, n=1, l=x} // ERROR(check) "cannot use int as len for field \"l\" of S"
 
 app {
-    text(value="x", style={fontWeight=42}) // ERROR(check) "cannot use int as FontWeight for field \"fontWeight\" of Style"
+    text(value="x", style={fontWeight=42}) // ERROR(check) "cannot use int as option[FontWeight] for field \"fontWeight\" of Style"
     text(value="y", style={gap=true})      // ERROR(check) "cannot use bool as option[measurement] for field \"gap\" of Style"
     text(value="z", style={color="teal"})  // ERROR(check) "cannot use string as option[color] for field \"color\" of Style"
     text(value="w", style={padding=16})    // ERROR(check) "cannot use int as option[measurement] for field \"padding\" of Style"

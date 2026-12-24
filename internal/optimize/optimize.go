@@ -39,6 +39,9 @@ func schemeRunnableAtRuntime(scheme, lang string) bool {
 	return false
 }
 
+// callsC reports whether a program in lang can hand C a value to hold.
+func callsC(lang string) bool { return lang == "go" || lang == "c" }
+
 // Config holds compile-time constants for the optimization pass.
 type Config struct {
 	Platform string // "html", "bubbletea"
@@ -92,9 +95,9 @@ type Config struct {
 	foldedDecl map[ir.Symbol]bool
 	// pristine is the body of each library function as it stood before it
 	// was folded where it stands, which a call folded ahead of lowering is
-	// inlined from (inlinedBody); nil for one whose body was not a single
-	// return.
-	pristine map[*ir.Func]ir.Expr
+	// inlined from (inlinedBody) or reduced from (reducedCall); nil for one
+	// whose body is neither.
+	pristine map[*ir.Func][]ir.Stmt
 	// runs counts the Optimize calls made with this Config: the second runs
 	// on what lowering left.
 	runs int
@@ -289,6 +292,8 @@ type optimizerRun struct {
 	// rootFuncs is the root's function list, and refolded each of them this
 	// run has folded.
 	rootFuncs, refolded map[*ir.Func]bool
+	// wraps memoizes wrapsNatives by the body asked of.
+	wraps map[ir.Expr]bool
 	// made is Config.runs when a run kept for the folds lowering asks for
 	// was made.
 	made int
@@ -379,6 +384,11 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 		return err
 	}
 	return declineUnrunnableNative(pkg, cfg)
+}
+
+// Shake removes what a pass after the last Optimize left nothing reaching.
+func Shake(pkg *ir.Package, cfg *Config) error {
+	return shakeUnused(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language))
 }
 
 // declineUnrunnableNative declines a program that still calls a go: or js:
@@ -637,6 +647,16 @@ func optimizeIR(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reac
 	// there.
 	if native == nil {
 		start := time.Now()
+		if cfg.runs > 1 && callsC(cfg.Language) {
+			// Read once the bodies are folded, when a value handed over is
+			// more often a literal.
+			for _, fn := range settleUnheld(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language)) {
+				foldBody(fn, rootCtx.child())
+			}
+			if rootCtx.err != nil {
+				return rootCtx.err
+			}
+		}
 		if err := shakeUnused(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language)); err != nil {
 			return err
 		}
@@ -886,14 +906,12 @@ func (r *optimizerRun) foldLib(d ir.Symbol) {
 func (r *optimizerRun) foldFunc(f *ir.Func, ctx *evalCtx) {
 	if r.native == nil && r.cfg.runs < 2 {
 		if r.cfg.pristine == nil {
-			r.cfg.pristine = map[*ir.Func]ir.Expr{}
+			r.cfg.pristine = map[*ir.Func][]ir.Stmt{}
 		}
 		if _, ok := r.cfg.pristine[f]; !ok {
-			var body ir.Expr
-			if len(f.Block) == 1 {
-				if ret, ok := f.Block[0].(*ir.Return); ok && ret.Value != nil {
-					body = cloneExpr(ret.Value)
-				}
+			var body []ir.Stmt
+			if reducible(f.Block) && (len(f.Block) == 1 || bodyUsesNativeCall(ctx.pkg, f)) {
+				body = cloneStmts(f.Block)
 			}
 			r.cfg.pristine[f] = body
 		}
@@ -913,25 +931,31 @@ func (r *optimizerRun) foldFunc(f *ir.Func, ctx *evalCtx) {
 // lowering it is the body lowering left, folded: the function is folded
 // before the call is, whatever order the program's list holds them in.
 func (ctx *evalCtx) inlinedBody(f *ir.Func) (ir.Expr, bool) {
+	body := ctx.bodyOf(f)
+	if len(body) != 1 {
+		return nil, false
+	}
+	ret, ok := body[0].(*ir.Return)
+	if !ok || ret.Value == nil {
+		return nil, false
+	}
+	return ret.Value, true
+}
+
+// bodyOf is the statements inlinedBody reads f's from.
+func (ctx *evalCtx) bodyOf(f *ir.Func) []ir.Stmt {
 	r := ctx.run
 	if r != nil && r.native == nil && f.Pkg != nil && f.Pkg.Library {
 		if r.cfg.runs < 2 {
 			if body, ok := r.cfg.pristine[f]; ok {
-				return body, body != nil
+				return body
 			}
 		} else if base := r.ctxs[r.root]; base != nil && !f.Frozen && r.rootFuncs[f] && !r.refolded[f] {
 			r.refolded[f] = true
 			foldBody(f, base.child())
 		}
 	}
-	if len(f.Block) != 1 {
-		return nil, false
-	}
-	ret, ok := f.Block[0].(*ir.Return)
-	if !ok || ret.Value == nil {
-		return nil, false
-	}
-	return ret.Value, true
+	return f.Block
 }
 
 // foldReached folds, where it stands, each library declaration of decls that
@@ -957,6 +981,7 @@ func newRun(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reached)
 		reach:      reach,
 		rootFuncs:  map[*ir.Func]bool{},
 		refolded:   map[*ir.Func]bool{},
+		wraps:      map[ir.Expr]bool{},
 		writes:     newWritesAnalysis(pkg, cfg.Platform, cfg.Language),
 	}
 	if cfg.Dir != "" {

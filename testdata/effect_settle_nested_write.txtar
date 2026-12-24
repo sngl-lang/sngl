@@ -19,8 +19,8 @@ writes the gate at the top of its handler and so passed throughout:
 The settle is where the handler ends, after the `if` holding the write: a
 handler settles once, however many writes it makes, as the interpreter does.
 
-deny out/none/html/index.html `state.running__inst0 = !state.running__inst0;\n *\}\n *;\n *\}\)` -- the click handler ends in its settle, not straight after the branch
-deny out/none/html/index.html `state.running__inst0 = false;\n *\}\n *;\n *\}, __effect0_key` -- likewise the tick body
+deny out/none/html/index.html `state.running(__inst0)? = !state.running(__inst0)?;\n *\}\n *;\n *\}\)` -- the click handler ends in its settle, not straight after the branch
+deny out/none/html/index.html `state.running(__inst0)? = false;\n *\}\n *;\n *\}, __effect0_key` -- likewise the tick body
 
 targets html
 
@@ -65,8 +65,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="__n1" data-sngl-id="__n1">
-  </span>
+  <span data-sngl-id="text1">3 s</span>
   <button id="$1">
     <span>start</span>
   </button>
@@ -75,114 +74,82 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { seconds__inst0: 3, running__inst0: false, handle__inst0__inst0: 0, visible__inst0: true };
+  var state = {
+    seconds: 3,
+    running: false,
+    handle: 0
+  };
   function __effect0_mount() {
-    state.handle__inst0__inst0 = setInterval(() => {
-      state.seconds__inst0 -= 1;
-      __n1.textContent = String(state.seconds__inst0) + " s";
-      if (state.seconds__inst0 <= 0) {
-        ;
-        state.running__inst0 = false;
+    state.handle = setInterval(() => {
+      state.seconds -= 1;
+      text1.textContent = String(state.seconds) + " s";
+      if (state.seconds <= 0) {
+        state.running = false;
       }
-      ;
       __effects0_settle();
-    }, __effect0_key);
+    }, 1e3);
   }
   function __effect0_unmount() {
-    clearInterval(state.handle__inst0__inst0);
+    clearInterval(state.handle);
   }
   function __snglTeardown() {
     __effects0_torn = true;
     __effect0_teardown();
   }
-  var __effect0_key = 0;
-  var __effect0_live = [];
-  var __effect0_desired = [];
+  var __effect0_live = false;
+  var __effect0_want = false;
   var __effects0_settling = false;
   var __effects0_pending = false;
   var __effects0_torn = false;
-  var __effects0_steps = 0;
-  function __effect0_down() {
-    __effect0_desired = [];
-    if (state.running__inst0) {
-      __effect0_desired.push(1e3);
-    }
-    for (const [__effect0_i, _] of __effect0_live.entries()) {
-      let __effect0_j = __effect0_live.length - 1 - __effect0_i;
-      if (__effect0_j >= __effect0_desired.length) {
-        __effect0_key = __effect0_live[__effect0_j];
-        __effect0_unmount();
-      } else {
-        if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        }
-      }
-    }
-  }
-  function __effect0_up() {
-    for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-      if (__effect0_i >= __effect0_live.length) {
-        __effect0_key = __effect0_k;
-        __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        }
-      }
-    }
-    __effect0_live = __effect0_desired;
-  }
   function __effect0_teardown() {
-    for (const [__effect0_ti, _] of __effect0_live.entries()) {
-      __effect0_key = __effect0_live[__effect0_live.length - 1 - __effect0_ti];
+    if (__effect0_live) {
+      __effect0_live = false;
       __effect0_unmount();
     }
-    __effect0_live = [];
   }
   function __effects0_settle() {
-    if (!__effects0_torn) {
-      if (__effects0_settling) {
-        __effects0_pending = true;
-      } else {
-        __effects0_settling = true;
-        __effects0_pending = true;
-        __effects0_steps = 0;
-        while (__effects0_pending && __effects0_steps < 512) {
-          __effects0_pending = false;
-          __effects0_steps = __effects0_steps + 1;
-          __effect0_down();
-          __effect0_up();
-        }
-        __effects0_settling = false;
-        if (__effects0_pending) {
-          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-        }
+    if (__effects0_torn) {
+      return;
+    }
+    if (__effects0_settling) {
+      __effects0_pending = true;
+      return;
+    }
+    __effects0_settling = true;
+    __effects0_pending = true;
+    let __effects0_steps = 0;
+    while (__effects0_pending && __effects0_steps < 512) {
+      __effects0_pending = false;
+      __effects0_steps = __effects0_steps + 1;
+      __effect0_want = false;
+      if (state.running) {
+        __effect0_want = true;
+      }
+      if (__effect0_live && !__effect0_want) {
+        __effect0_live = false;
+        __effect0_unmount();
+      }
+      if (__effect0_want && !__effect0_live) {
+        __effect0_live = true;
+        __effect0_mount();
       }
     }
-  }
-  function String(v) {
-    return "" + v;
+    __effects0_settling = false;
+    if (__effects0_pending) {
+      throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
+    }
   }
   var $1 = document.getElementById("$1");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $1.addEventListener("click", function() {
-    if (state.seconds__inst0 > 0) {
-      ;
-      state.running__inst0 = !state.running__inst0;
+    if (state.seconds > 0) {
+      state.running = !state.running;
     }
-    ;
     __effects0_settle();
   });
-  function __sngl_init() {
-    __n1.textContent = String(state.seconds__inst0) + " s";
-  }
-  __sngl_init();
   __effects0_settle();
   window.addEventListener("pagehide", __snglTeardown);
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:2ceac0bc155dba98849c9c2d0a510883
+pass sha256:5a49fe1fee3cee5d86c52c6fdac016d4

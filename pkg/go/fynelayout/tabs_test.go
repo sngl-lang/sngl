@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"fyne.io/fyne/v2"
 	fynetest "fyne.io/fyne/v2/test"
 )
 
@@ -34,9 +35,8 @@ func TestTabsAreTheirPages(t *testing.T) {
 	one, two, three := tabPage("One", &shown), tabPage("Two", &shown), tabPage("Three", &shown)
 	two.SetDisabled(true)
 	tabs.Add(one)
-	at := SlotAnchor(tabs.Container, nil)
-	InsertBefore(tabs.Container, at, two)
-	InsertBefore(tabs.Container, at, three)
+	pages := []fyne.CanvasObject{two, three}
+	at := Place(tabs.Container, nil, nil, pages)
 
 	if got := titles(tabs); !slices.Equal(got, []string{"One", "Two", "Three"}) {
 		t.Errorf("titles %q", got)
@@ -57,7 +57,7 @@ func TestTabsAreTheirPages(t *testing.T) {
 		t.Errorf("the tabs draw %v, not their AppTabs alone", objs)
 	}
 
-	Remove(tabs.Container, two)
+	Place(tabs.Container, at, pages, pages[1:])
 	if got := titles(tabs); !slices.Equal(got, []string{"One", "Three"}) {
 		t.Errorf("after remove: titles %q", got)
 	}

@@ -304,25 +304,25 @@ static inline void press(int ok) {
 #endif
 #endif
 -- testrun/gobuild/.../1 --
-sha256:2735fbf2618eb903953394d340dddc03
+sha256:8673f9193d13edffc6aa9fdcb0030f96
 {}
 -- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
-sha256:64752dca870fbad57a0114a26bc69975
+sha256:87263dd7d43f2f1892dd2aec2ee2c757
 {
   "stdout": "first 1\nsecond 1 ticked\n"
 }
 -- testrun/run/gtk4/go/gtk4.sngl/1 --
-sha256:8c716101cc60a332a12bb9647caa6aad
+sha256:fbcb4837c660831cee049a03024ef357
 {
   "stdout": "first 1\nsecond 1 ticked\n"
 }
 -- testrun/run/win32/c/cwin32/win32.sngl/1 --
-sha256:ebd6ef021dd3256b686d7c727f9df731
+sha256:044955640f7cdde477ae056715a0090f
 {
   "stdout": "first 1\r\nsecond 1 ticked\r\n"
 }
 -- testrun/run/win32/go/win32.sngl/1 --
-sha256:57a2ff6ee9d23f734b5669e4d227884b
+sha256:860d2d15d9549dbc48d603898ddd0082
 {
   "stdout": "first 1\r\nsecond 1 ticked\r\n"
 }

@@ -222,7 +222,7 @@ func (g *htmlGen) emitWindowKeyInvokers(b *strings.Builder, seen map[string]bool
 	}
 	var ids []string
 	for k := range g.triggered {
-		if id, ok := strings.CutSuffix(k, "."+keyEvent); ok && isProgramID(id) {
+		if id, ok := strings.CutSuffix(k, "."+keyEvent); ok && isProgramID(g.pkg, id) {
 			ids = append(ids, id)
 		}
 	}

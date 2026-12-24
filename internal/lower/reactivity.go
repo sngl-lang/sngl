@@ -57,6 +57,10 @@ type reactivityState struct {
 	// slotFuncs is each slot's render function once one is built, so a block
 	// walked again builds none a second time (buildSlots).
 	slotFuncs map[string]*ir.Func
+	// renders is each of those in the order built, and rendering the one
+	// being built.
+	renders   []*slotRender
+	rendering *slotRender
 	// sites is the instance registry each slot-body instantiation keeps, by
 	// the site, so an updater and the render share one.
 	sites map[*ir.NodeInst]*slotInstance
@@ -74,10 +78,8 @@ type reactivityState struct {
 	// instCounter names the state each component instantiation inside a slot
 	// keeps, so two occurrences in one package never share a list.
 	instCounter int
-	// placement is the slot render currently being built, when the target can
-	// place a child. Held on the state because the body's nodes place
-	// themselves as they are emitted, and the func is assembled around them.
-	placement *slotPlacement
+	// places is the func placing a slot's entries, one per kind of container.
+	places map[placeKey]*ir.Func
 	// platform is the target's identifier, for a diagnostic that has to name
 	// it: whether an instance can be rebuilt where it stands is the platform's
 	// answer, so the refusal says whose.
@@ -225,8 +227,9 @@ type pkgOwner struct {
 func (o pkgOwner) addVar(v *ir.Var)   { o.pkg.Vars = append(o.pkg.Vars, v) }
 func (o pkgOwner) addFunc(f *ir.Func) { o.pkg.Funcs = append(o.pkg.Funcs, f) }
 
-func (st *reactivityState) freshNodeID() string {
+func (st *reactivityState) freshNodeID(n *ir.NodeInst) string {
 	id := "__n" + strconv.Itoa(st.idCounter)
+	st.pkg.NameLoweredID(id, n)
 	st.idCounter++
 	return id
 }
@@ -251,6 +254,7 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 		sites:        make(map[*ir.NodeInst]*slotInstance),
 		undriven:     map[string]bool{},
 		intrinsics:   make(map[string]*ir.Func),
+		places:       map[placeKey]*ir.Func{},
 		held:         make(map[*ir.Component][]*slotInstance),
 		anchors:      make(map[*ir.Component][]*ir.Var),
 		root:         rootComponent(pkg, opts),
@@ -359,8 +363,10 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 	// After the walks, because a registry only exists once the slot render
 	// that opened it has been built.
 	st.fillPageRefresh()
+	st.settleSlotRenders()
 	st.destroyHeld()
 	st.memo.apply()
+	dropUnusedRoots(pkg)
 	if st.err == nil && st.slotDeclSt != nil {
 		st.err = st.slotDeclSt.err
 	}
@@ -522,7 +528,7 @@ func (st *reactivityState) rewriteReactiveStructures(stmts []ir.Stmt, parentRef 
 			// element ref for it to thread through to the slot updater.
 			kids := ir.WidgetChildren(n)
 			if n.ID == "" && childrenContainReactiveSlot(kids) {
-				n.ID = st.freshNodeID()
+				n.ID = st.freshNodeID(n)
 			}
 			pref := handleRef(n.ID, handleType(st.pkg, n))
 			if kids != nil {
@@ -669,6 +675,27 @@ func (st *reactivityState) synthesizeRootVar() {
 	st.owner.addVar(v)
 }
 
+// dropUnusedRoots removes each root var no render names: an owner has one for
+// any reactive slot, and only a slot at the top of its body renders into it.
+func dropUnusedRoots(pkg *ir.Package) {
+	isRoot := func(v *ir.Var) bool { return v.Synthesized && v.Name == recordRoot }
+	for _, comp := range pkg.Components {
+		if slices.ContainsFunc(comp.Vars, isRoot) && !usesRoot(comp) {
+			comp.Vars = slices.DeleteFunc(comp.Vars, isRoot)
+		}
+	}
+	if !slices.ContainsFunc(pkg.Vars, isRoot) {
+		return
+	}
+	owned := ownedFuncs(pkg)
+	if slices.ContainsFunc(pkg.Body, rendersInto) || slices.ContainsFunc(pkg.Funcs, func(f *ir.Func) bool {
+		return !owned[f] && slices.ContainsFunc(f.Block, rendersInto)
+	}) {
+		return
+	}
+	pkg.Vars = slices.DeleteFunc(pkg.Vars, isRoot)
+}
+
 // rootName is the var the owner's top-level render slots are parented to: a
 // component's own `__root`, a window's, or the application for the package
 // body.
@@ -805,7 +832,7 @@ func (st *reactivityState) collectFromNode(n *ir.NodeInst) {
 			continue
 		}
 		if n.ID == "" {
-			n.ID = st.freshNodeID()
+			n.ID = st.freshNodeID(n)
 		}
 		for v := range deps {
 			st.reverseDeps[v] = append(st.reverseDeps[v], reactiveProp{
@@ -1004,8 +1031,8 @@ func (st *reactivityState) siteInstance(n *ir.NodeInst, owner reactivityOwner) *
 // props that read the var, one loop per site. A site whose slot this update
 // re-renders is left to the render, which hands the value itself.
 //
-//	for <i>, _ = <live> {
-//	    lower.UpdateComponent(<live>[<i>], "<prop>", <expr>)
+//	for var <v> = <live> {
+//	    lower.UpdateComponent(<v>, "<prop>", <expr>)
 //	}
 func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, rewrite map[ir.Symbol]ir.Expr) []ir.Stmt {
 	refired := map[string]bool{}
@@ -1053,15 +1080,11 @@ func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, 
 			})
 			continue
 		}
-		i := &ir.LoopVar{Name: si.live.Name + "_ui", Type: ir.TypInt}
+		v := &ir.LoopVar{Name: si.live.Name + "_uv", Type: si.elem}
 		out = append(out, &ir.For{
-			Key: i.Name, KeySym: i, Value: "_",
+			Key: v.Name, KeySym: v,
 			Iter: varRef(si.live), ElemType: si.elem,
-			Body: update(&ir.Index{
-				Type:    si.elem,
-				Operand: varRef(si.live),
-				Idx:     &ir.Ident{Name: i.Name, Type: ir.TypInt, Sym: ir.SymRef(i), Synthesized: true},
-			}),
+			Body: update(&ir.Ident{Name: v.Name, Type: si.elem, Sym: ir.SymRef(v), Synthesized: true}),
 		})
 	}
 	return out
@@ -1668,6 +1691,11 @@ func (st *reactivityState) updaterStmts(props []reactiveProp, slots []reactiveSl
 		if parentRef == nil {
 			parentRef = st.rootRef()
 		}
+		for _, r := range st.renders {
+			if r.fn == slot.GenFunc {
+				r.refired = true
+			}
+		}
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
 			Func: ir.RefTo(slot.GenFunc),
@@ -2162,6 +2190,10 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 		Lowered:     ir.FuncLowering{SlotRender: true, SlotLoop: loop != nil},
 	}
 
+	r := &slotRender{fn: fn, owner: st.owner, once: map[ir.Stmt]func() []ir.Stmt{}, again: []*ir.Var{st.synthesizeSlotVar(slotID)}}
+	st.renders = append(st.renders, r)
+	st.rendering = r
+
 	// 1. Teardown: for var __entry = __slotN { lower.RemoveChild(parent, __entry) }
 	entryVar := "__entry"
 	entrySym := &ir.LoopVar{Name: entryVar, Type: elem}
@@ -2189,13 +2221,10 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 	if st.idCounter > st.slotDeclSt.nextID {
 		st.slotDeclSt.nextID = st.idCounter
 	}
-	// Created before the body, because each node it emits places itself.
 	placement := st.newSlotPlacement(slotID, st.synthesizeSlotVar(slotID), parentRef())
-	st.placement = placement
 	restore := st.slotDeclSt.within(hostedBy(st.pkg, parentParam.Type))
 	body := st.renderSlotBody(st.slotDeclSt, parentParam, slotID, cond, loop, origBody, origElse)
 	restore()
-	st.placement = nil
 	// Propagate the slot's advanced counter back so subsequent
 	// reactivity freshNodeID calls (line 253, line 446) don't reuse
 	// __nN values the slot just claimed.
@@ -2206,16 +2235,19 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 	// A target that can place a child keeps what it already has and moves only
 	// what moved; the teardown-and-rebuild above is what the rest still do.
 	if sp := placement; sp != nil {
-		fn.Block = append(sp.open(), body...)
-		fn.Block = append(fn.Block, st.closeSlotPlacement(sp)...)
+		if sp.anchor != nil {
+			r.again = append(r.again, sp.anchor)
+		}
+		fn.Block = append(r.unlessOnce(sp.open()...), body...)
+		fn.Block = append(fn.Block, r.unlessOnce(st.closeSlotPlacement(sp)...)...)
 	} else {
-		fn.Block = append([]ir.Stmt{teardown, reset}, body...)
+		fn.Block = append(r.unlessOnce(teardown, reset), body...)
 	}
-	fn.Block = st.renderOnce(slotID, fn.Block)
+	fn.Block = st.guardRender(slotID, fn.Block)
 	return fn
 }
 
-// renderOnce has a slot's render, asked for again while it runs, run again
+// guardRender has a slot's render, asked for again while it runs, run again
 // after it rather than inside it.
 //
 //	if __renderingN {
@@ -2246,13 +2278,14 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 // would have reused is set only at the render's end -- whose mount answered
 // again, until the stack overflowed. Run after, it finds the instance held
 // and keyed as before, and stops.
-func (st *reactivityState) renderOnce(slotID string, render []ir.Stmt) []ir.Stmt {
+func (st *reactivityState) guardRender(slotID string, render []ir.Stmt) []ir.Stmt {
 	n := strings.TrimPrefix(slotID, ir.SlotVarPrefix)
 	// Not __slotN_rendering: a backend takes a name with the slot prefix for
 	// the slot's own list.
 	flag := func(prefix string) *ir.Var {
 		v := &ir.Var{Name: prefix + n, Type: ir.TypBool, Init: &ir.Literal{Type: ir.TypBool, Value: "false"}, Synthesized: true}
 		st.owner.addVar(v)
+		st.rendering.again = append(st.rendering.again, v)
 		return v
 	}
 	rendering, again := flag("__rendering"), flag("__renderAgain")
@@ -2262,6 +2295,9 @@ func (st *reactivityState) renderOnce(slotID string, render []ir.Stmt) []ir.Stmt
 	set := func(v *ir.Var, to bool) ir.Stmt {
 		return &ir.Assign{Target: ref(v), Op: ast.AssignSet, Value: &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(to)}}
 	}
+	loop := &ir.For{Iter: ref(again), Body: append([]ir.Stmt{set(again, false)}, render...)}
+	st.rendering.loop = loop
+	st.rendering.unlessOnce(loop.Body[0])
 	return []ir.Stmt{&ir.If{
 		Cond: ref(rendering),
 		Body: []ir.Stmt{set(again, true)},
@@ -2270,7 +2306,7 @@ func (st *reactivityState) renderOnce(slotID string, render []ir.Stmt) []ir.Stmt
 			set(again, true),
 			&ir.If{
 				Cond:    &ir.Literal{Type: ir.TypBool, Value: "true"},
-				Body:    []ir.Stmt{&ir.For{Iter: ref(again), Body: append([]ir.Stmt{set(again, false)}, render...)}},
+				Body:    []ir.Stmt{loop},
 				Finally: []ir.Stmt{set(rendering, false)},
 			},
 		},
@@ -2314,11 +2350,11 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 	// were reached: each keeps a list of the instances it holds, opened before
 	// the body and closed after it.
 	var instances []*slotInstance
-	// attach is how a node reaches the parent: placed where the desired order
-	// says, on a target that can place one, and appended on every other.
+	// attach is how a node reaches the parent: where the target can place one,
+	// with the rest of the slot once the render has listed them.
 	attach := func(n *ir.NodeInst) []ir.Stmt {
-		if st.placement != nil {
-			return st.place(st.placement, declSt.attachRef(n))
+		if st.caps.placesSlots() {
+			return nil
 		}
 		return declSt.appendChildStmt(parentRef, n)
 	}
@@ -2326,7 +2362,7 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 		var sub []ir.Stmt
 		if declSt.instanceRecords && isInstanceNode(st.pkg, n) {
 			if n.ID == "" {
-				n.ID = declSt.freshID()
+				n.ID = declSt.freshID(n)
 			}
 			si := st.siteInstance(n, st.owner)
 			instances = append(instances, si)
@@ -2341,7 +2377,13 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 		// What the slot retains is what it later removes from the parent, and
 		// RemoveChild takes a node -- so for an instance that is its root, not
 		// the instance itself.
-		return append(sub, pushToSlot(n))
+		push := pushToSlot(n)
+		if st.caps.placesSlots() {
+			st.rendering.once[push] = func() []ir.Stmt { return declSt.appendChildStmt(parentRef, n) }
+		} else {
+			st.rendering.unlessOnce(push)
+		}
+		return append(sub, push)
 	}
 	// An instance under a node of the body is the slot's to keep too: built
 	// bare, nothing destroyed it when the next render dropped it, so its
@@ -2452,7 +2494,7 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 	// is only known once it has been walked.
 	var out []ir.Stmt
 	for _, si := range instances {
-		out = append(out, si.open()...)
+		out = append(out, st.openSlotInstance(si)...)
 	}
 	out = append(out, structure...)
 	for _, si := range instances {

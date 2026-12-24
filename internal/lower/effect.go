@@ -64,6 +64,7 @@ func lowerEffects(pkg *ir.Package, feats Features, _ Options) error {
 	}
 	st.buildGroups()
 	st.injectSettles()
+	st.buildSettles()
 	st.colorAsync()
 	return st.finishTeardown()
 }
@@ -111,16 +112,16 @@ type effectState struct {
 // -B,-A,+A,+B. A program that hands a resource from one bracket to the next
 // held two of it for the length of that window.
 type effectGroup struct {
-	comp *ir.Component
-	fxs  []*loweredEffect
-	// settling, pending and steps are the re-entrancy guard: a settle reached
+	comp   *ir.Component
+	prefix string
+	fxs    []*loweredEffect
+	// settling and pending are the re-entrancy guard: a settle reached
 	// from inside a running one records that another pass is owed instead of
 	// starting one, and the running pass takes it. The test this replaces was
 	// on the callee's *name*, so it saw only the immediate call and one hop
 	// through an ordinary helper recursed until the stack gave out.
 	settling *ir.Var
 	pending  *ir.Var
-	steps    *ir.Var
 	// torn is set by the teardown, and a settle after it does nothing. An
 	// answer reaching a torn-down instance is stale, since the teardown
 	// ended its attempt, but a stale answer still settles, and a settle
@@ -129,6 +130,16 @@ type effectGroup struct {
 	// destroy had freed (cmd/sngl/testdata/async_query_destroyed_instance_runs.txt).
 	torn   *ir.Var
 	settle *ir.Func
+	// called says something beside the body's end settles the scope: a write,
+	// or the setter of a prop. One nothing calls runs once, begins what its
+	// brackets describe, and has nothing to compare, guard or repeat.
+	called bool
+}
+
+// call settles g from a write or a setter.
+func (g *effectGroup) call() ir.Stmt {
+	g.called = true
+	return callOf(g.settle)
 }
 
 // maxEffectSettleSteps bounds the settle loop: an effect that rekeys itself
@@ -164,6 +175,9 @@ type loweredEffect struct {
 	// which is what lets a handler be passed the key ITS OWN lifetime had:
 	// teardown needs the outgoing value, and by then `on` reads the next one.
 	keyVar *ir.Var
+	// constKey is a key no write can move, which a handler reads as itself: the
+	// bracket is one without a key otherwise.
+	constKey ir.Expr
 	// elem is live's element type -- the `on` expression's type, or bool where
 	// there is no `on` and only presence distinguishes two states.
 	elem *ir.Type
@@ -242,9 +256,18 @@ type loweredEffect struct {
 	// enter is an Enter bracket's one function (lowerEnter), which has no
 	// down or up.
 	enter *ir.Func
+	// forget drops the cells of the copies enter saw leave, nil where it keeps
+	// them.
+	forget *ir.Func
 	// group is the scope's settle entry point, which calls this bracket's two
 	// halves in their place among the others.
 	group *effectGroup
+	// single is a bracket no loop repeats, so one or none: live is then a flag
+	// rather than a list, and keyVar the key it runs under (singleHalves).
+	single bool
+	// ends and begins are a single bracket's halves of a settle, which stand in
+	// the settle itself.
+	ends, begins []ir.Stmt
 	// tear unmounts everything still running, for the program's way out. Nil
 	// when the bracket has no `@unmount` to run.
 	tear *ir.Func
@@ -287,6 +310,7 @@ func (st *effectState) owner(o ir.Owner) error {
 // ever held the effect and passReactivity would otherwise synthesize a slot to
 // re-render an empty body.
 func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame) ([]ir.Stmt, error) {
+	stmts = joinEnters(st.pkg, stmts)
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
 		switch n := s.(type) {
@@ -369,6 +393,67 @@ func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame)
 	return out, nil
 }
 
+// joinEnters makes one bracket of the Enter brackets written at one position
+// under one key, which a splice writes one of per component it splices. Every
+// Enter of a scope runs ahead of its other brackets, so nothing between two of
+// them can tell.
+func joinEnters(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
+	var firsts []*ir.NodeInst
+	out := make([]ir.Stmt, 0, len(stmts))
+	for _, s := range stmts {
+		n, ok := s.(*ir.NodeInst)
+		if !ok || !n.Enter {
+			out = append(out, s)
+			continue
+		}
+		at := slices.IndexFunc(firsts, func(f *ir.NodeInst) bool {
+			return sameKey(pkg, effectKeyExpr(f), effectKeyExpr(n))
+		})
+		if at >= 0 {
+			into := firsts[at].Handler(ir.EffectMount)
+			into.Block = append(into.Block, n.Handler(ir.EffectMount).Block...)
+			firsts[at].CopyCells = append(firsts[at].CopyCells, n.CopyCells...)
+			continue
+		}
+		firsts = append(firsts, n)
+		out = append(out, s)
+	}
+	return out
+}
+
+// sameKey reports whether a and b are one key, of the forms CopyIdentity
+// writes; a loop identity of another form is not known to be the same.
+func sameKey(pkg *ir.Package, a, b ir.Expr) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	switch x := a.(type) {
+	case *ir.Ident:
+		y, ok := b.(*ir.Ident)
+		return ok && x.Sym != (ir.Ref[ir.Symbol]{}) && x.Sym == y.Sym && x.Member == y.Member
+	case *ir.Conversion:
+		y, ok := b.(*ir.Conversion)
+		return ok && x.Type.Equal(y.Type) && sameKey(pkg, x.Operand, y.Operand)
+	case *ir.Binary:
+		y, ok := b.(*ir.Binary)
+		return ok && x.Op == y.Op && sameKey(pkg, x.Left, y.Left) && sameKey(pkg, x.Right, y.Right)
+	case *ir.Select:
+		y, ok := b.(*ir.Select)
+		return ok && x.Field == y.Field && sameKey(pkg, x.Operand, y.Operand)
+	case *ir.Call:
+		y, ok := b.(*ir.Call)
+		return ok && !x.Func.IsNil() && x.Func == y.Func && x.Func.In(pkg).Purity == ir.PurityPure &&
+			x.Receiver == nil && y.Receiver == nil &&
+			slices.EqualFunc(x.Args, y.Args, func(a, b ir.CallArg) bool {
+				return a.Name == b.Name && sameKey(pkg, a.Value, b.Value)
+			})
+	case *ir.StructLit:
+		y, ok := b.(*ir.StructLit)
+		return ok && x.Type.Equal(y.Type) && len(x.Fields) == 0 && len(y.Fields) == 0
+	}
+	return ir.SameConstant(a, b)
+}
+
 // lowerOne replaces one effect with the state and the functions that run it.
 //
 // The handler bodies become funcs rather than being spliced, because a bracket
@@ -385,6 +470,10 @@ func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFram
 
 	key := effectKeyExpr(n)
 	fx := &loweredEffect{comp: o.Comp, elem: ir.TypBool, prefix: prefix}
+	if n.Handler(ir.EffectUpdate) == nil && ir.SameConstant(key, deepCloneExpr(key)) {
+		fx.constKey = key
+		key = nil
+	}
 	if key != nil {
 		fx.elem = key.ExprType()
 		fx.keyVar = &ir.Var{
@@ -454,10 +543,18 @@ func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFram
 	}
 	if fx.mount == nil && fx.unmount == nil {
 		// Reports only: no lifetime to hold, so nothing to keep the keys of.
-		st.effects = append(st.effects, fx)
-		for _, v := range st.positionVars(key, frames, fx.comp) {
-			st.byVar[v] = append(st.byVar[v], fx)
+		st.track(fx, key, frames)
+		return nil
+	}
+	fx.on = key
+	if fx.update == nil && len(positionLoops(frames)) == 0 {
+		fx.single, fx.frames = true, frames
+		fx.live = st.flagVar(o, prefix+"_live")
+		if fx.unmount != nil {
+			fx.tear = st.singleTear(fx)
+			st.addFunc(o, fx.tear)
 		}
+		st.track(fx, key, frames)
 		return nil
 	}
 	fx.live = &ir.Var{
@@ -476,7 +573,6 @@ func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFram
 	st.addVar(o, fx.desired)
 	st.copyPaths(o, fx, frames)
 
-	fx.on = key
 	fx.down = st.downFunc(prefix, fx, key, frames)
 	st.addFunc(o, fx.down)
 	fx.up = st.upFunc(prefix, fx)
@@ -485,16 +581,19 @@ func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFram
 		fx.tear = st.tearFunc(prefix, fx)
 		st.addFunc(o, fx.tear)
 	}
-	st.effects = append(st.effects, fx)
+	st.track(fx, key, frames)
+	return nil
+}
 
-	// A write to any state the position reads may change the list of keys it
-	// describes -- the `on` expression's own dependencies, and those of every
-	// condition and iteration between it and the body. A position that reads
-	// nothing reactive describes one list forever.
+// track adds fx to the program's brackets. A write to any state the position
+// reads may change the list of keys it describes -- the `on` expression's own
+// dependencies, and those of every condition and iteration between it and the
+// body. A position that reads nothing reactive describes one list forever.
+func (st *effectState) track(fx *loweredEffect, key ir.Expr, frames []effectFrame) {
+	st.effects = append(st.effects, fx)
 	for _, v := range st.positionVars(key, frames, fx.comp) {
 		st.byVar[v] = append(st.byVar[v], fx)
 	}
-	return nil
 }
 
 // lowerEnter lowers an Enter bracket to one function the settle runs ahead of
@@ -581,6 +680,7 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	block := []ir.Stmt{&ir.Assign{Target: st.varIdent(fx.desired), Op: ast.AssignSet, Value: &ir.ListLit{Type: listT}}}
 	block = append(block, st.resetPaths(fx)...)
 	block = append(block, st.positionBlock(prefix, frames, leaf)...)
+	block = append(block, st.forgetCells(o, fx, n.CopyCells)...)
 	block = append(block, &ir.Assign{Target: st.varIdent(fx.live), Op: ast.AssignSet, Value: st.varIdent(fx.desired)})
 	block = append(block, st.keepPaths(fx)...)
 	fx.enter = &ir.Func{
@@ -591,10 +691,63 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 		Block:       block,
 	}
 	st.addFunc(o, fx.enter)
-	st.effects = append(st.effects, fx)
-	for _, v := range st.positionVars(key, frames, fx.comp) {
-		st.byVar[v] = append(st.byVar[v], fx)
+	st.track(fx, key, frames)
+}
+
+// forgetCells drops the cells of a copy that left its loop, which the enter
+// alone sees go: it lists the copies the position no longer describes, and a
+// function the settle runs last, once the brackets inside them have read their
+// cells to unmount, removes each. Nothing is built for a loop keyed by
+// position, whose cells number no more than its longest list.
+//
+//	for __path = __effectN_livePaths {
+//	    if !__effectN_pathAt.contains(__path) { __effectN_left.push(__path) }
+//	}
+//
+//	func __effectN_forget() {
+//	    for __key = __effectN_left { <cell>.remove(__key) ... }
+//	    __effectN_left = []
+//	}
+func (st *effectState) forgetCells(o *ir.Owner, fx *loweredEffect, cells []*ir.Var) []ir.Stmt {
+	cells = slices.DeleteFunc(slices.Clone(cells), func(v *ir.Var) bool { return !slices.Contains(o.Vars, v) })
+	if len(cells) == 0 || !Keyed(fx.pathLoops) {
+		return nil
 	}
+	listT := ir.ListOf(ir.TypString)
+	left := &ir.Var{Name: fx.prefix + "_left", Type: listT, Init: &ir.ListLit{Type: listT}, Synthesized: true}
+	st.addVar(o, left)
+	ident := func(v *ir.LoopVar) ir.Expr {
+		return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
+	}
+	key := &ir.LoopVar{Name: fx.prefix + "_gone", Type: ir.TypString}
+	var remove []ir.Stmt
+	for _, v := range cells {
+		remove = append(remove, &ir.CallStmt{Call: &ir.Call{
+			Type: ir.TypVoid,
+			Func: ir.RefTo(ir.IntrinsicMethod("remove", "map.remove", v.Type, ir.TypVoid)),
+			Args: []ir.CallArg{{Value: st.varIdent(v)}, {Value: ident(key)}},
+		}})
+	}
+	fx.forget = &ir.Func{
+		Name:        fx.prefix + "_forget",
+		Return:      ir.TypVoid,
+		Purity:      ir.PurityMutates,
+		Synthesized: true,
+		Block: []ir.Stmt{
+			&ir.For{Key: key.Name, KeySym: key, Iter: st.varIdent(left), ElemType: ir.TypString, Body: remove},
+			&ir.Assign{Target: st.varIdent(left), Op: ast.AssignSet, Value: &ir.ListLit{Type: listT}},
+		},
+	}
+	st.addFunc(o, fx.forget)
+
+	path := &ir.LoopVar{Name: fx.prefix + "_path", Type: ir.TypString}
+	return []ir.Stmt{&ir.For{
+		Key: path.Name, KeySym: path, Iter: st.varIdent(fx.livePaths), ElemType: ir.TypString,
+		Body: []ir.Stmt{&ir.If{
+			Cond: &ir.Unary{Type: ir.TypBool, Op: ast.UnaryNot, Operand: callMapContains(st.varIdent(fx.pathAt), ident(path), ir.TypInt)},
+			Body: []ir.Stmt{callListPush(st.varIdent(left), ident(path), ir.TypString)},
+		}},
+	}}
 }
 
 // nativeHalf is what a platform bracketing a lifetime itself is left of an
@@ -1248,6 +1401,9 @@ func (st *effectState) handlerFunc(n *ir.NodeInst, event, name string, o *ir.Own
 			// overwrites the var while it waits, and `k` read after the wait
 			// was the next lifetime's.
 			replacement := func() ir.Expr { return ir.ZeroExpr(p.Type) }
+			if fx.constKey != nil {
+				replacement = func() ir.Expr { return deepCloneExpr(fx.constKey) }
+			}
 			if fx.keyVar != nil {
 				replacement = func() ir.Expr { return st.varIdent(fx.keyVar) }
 			}
@@ -1465,6 +1621,9 @@ func (st *effectState) remountOnBuild(o *ir.Owner, fxs []*loweredEffect) {
 			continue
 		}
 		body := append([]ir.Stmt{&ir.Assign{Target: st.varIdent(fx.live), Op: ast.AssignSet, Value: &ir.ListLit{Type: ir.ListOf(fx.elem)}}}, st.forgetPaths(fx)...)
+		if fx.single {
+			body = []ir.Stmt{st.setFlag(fx.live, false)}
+		}
 		if fx.tear != nil {
 			body = []ir.Stmt{callOf(fx.tear)}
 		}
@@ -1576,7 +1735,9 @@ func (st *effectState) finishTeardown() error {
 		// may hold something an earlier one handed it, so releasing in
 		// acquisition order can release a thing still in use.
 		body := make([]ir.Stmt, 0, len(tears[o])+1)
-		body = append(body, st.setFlag(tears[o][0].group.torn, true))
+		if torn := tears[o][0].group.torn; torn != nil {
+			body = append(body, st.setFlag(torn, true))
+		}
 		for _, fx := range slices.Backward(tears[o]) {
 			body = append(body, callOf(fx.tear))
 		}
@@ -1614,7 +1775,7 @@ func (st *effectState) finishTeardown() error {
 }
 
 // buildGroups gives every scope holding brackets its one settle entry point,
-// calls it once at the end of that scope's body, and hands it to the platform
+// its body yet to be written (buildSettles), calls it once at the end of that scope's body, and hands it to the platform
 // as a mount.
 func (st *effectState) buildGroups() {
 	for _, fx := range st.effects {
@@ -1631,119 +1792,21 @@ func (st *effectState) buildGroups() {
 			i = program
 			program++
 		}
-		prefix := "__effects" + strconv.Itoa(i)
-		o := &ir.Owner{Comp: g.comp}
-		g.settling = st.flagVar(o, prefix+"_settling")
-		g.pending = st.flagVar(o, prefix+"_pending")
-		g.torn = st.flagVar(o, prefix+"_torn")
-		g.steps = &ir.Var{
-			Name:        prefix + "_steps",
-			Type:        ir.TypInt,
-			Init:        intLiteralLit(0),
-			Synthesized: true,
-		}
-		st.addVar(o, g.steps)
-
-		// Every ending lifetime before any beginning one, and the endings
-		// newest first: the brackets a scope holds were begun in the order it
-		// wrote them, so reverse of that is reverse of when they began. This is
-		// what interp's Reconcile does across the whole running set, and what a
-		// settle per bracket could not express.
-		var pass []ir.Stmt
-		pass = append(pass, st.setFlag(g.pending, false))
-		pass = append(pass, &ir.Assign{
-			Target: st.varIdent(g.steps), Op: ast.AssignSet,
-			Value: &ir.Binary{Type: ir.TypInt, Op: ast.BinAdd, Left: st.varIdent(g.steps), Right: intLiteralLit(1)},
-		})
-		// Reports before any lifetime moves, in the order the scope wrote
-		// them: a write was made while the bracket it reaches was running.
-		// And before the enters, which read the state the downs and ups do:
-		// a report writing what a position reads, run between them, had an
-		// enter see a copy leave that the downs saw stay, and the next pass
-		// begin its cells afresh under a query still running -- a search's
-		// `@update` naming the whole dex left bubbletea's requests all stale
-		// (cmd/sngl/testdata/effect_report_between_enter_and_down_runs.txt).
-		// A report is owed only to a bracket already live, never to a copy
-		// an enter begins.
-		for j, fx := range g.fxs {
-			if fx.update != nil {
-				pass = append(pass, st.reportBlock(prefix+"_"+strconv.Itoa(j), fx)...)
-			}
-		}
-		for _, fx := range g.fxs {
-			if fx.enter != nil {
-				pass = append(pass, callOf(fx.enter))
-			}
-		}
-		for _, fx := range slices.Backward(g.fxs) {
-			if fx.down != nil {
-				pass = append(pass, callOf(fx.down))
-			}
-		}
-		for _, fx := range g.fxs {
-			if fx.up != nil {
-				pass = append(pass, callOf(fx.up))
-			}
-		}
+		g.prefix = "__effects" + strconv.Itoa(i)
+		// A setter of a prop settles as a write does (settleOnSet).
+		g.called = g.comp != nil && len(g.comp.Props) > 0 && ir.RuntimeInstance(st.pkg, g.comp)
 		g.settle = &ir.Func{
-			Name:        prefix + "_settle",
+			Name:        g.prefix + "_settle",
 			Return:      ir.TypVoid,
 			Purity:      ir.PurityMutates,
 			Synthesized: true,
-			Block: []ir.Stmt{&ir.If{
-				Cond: &ir.Unary{Type: ir.TypBool, Op: ast.UnaryNot, Operand: st.varIdent(g.torn)},
-				Body: []ir.Stmt{&ir.If{
-					Cond: st.varIdent(g.settling),
-					Body: []ir.Stmt{st.setFlag(g.pending, true)},
-					Else: []ir.Stmt{
-						st.setFlag(g.settling, true),
-						st.setFlag(g.pending, true),
-						&ir.Assign{Target: st.varIdent(g.steps), Op: ast.AssignSet, Value: intLiteralLit(0)},
-						&ir.For{
-							Iter: &ir.Binary{
-								Type: ir.TypBool, Op: ast.BinAnd,
-								Left: st.varIdent(g.pending),
-								Right: &ir.Binary{
-									Type: ir.TypBool, Op: ast.BinLt,
-									Left:  st.varIdent(g.steps),
-									Right: intLiteralLit(maxEffectSettleSteps),
-								},
-							},
-							Body: pass,
-						},
-						st.setFlag(g.settling, false),
-						// The loop's condition is `pending && steps < bound`, so
-						// leaving it with `pending` still set is the bound
-						// stopping it rather than the settle finishing. Reported,
-						// because the alternative -- what this used to do -- is a
-						// program that quietly runs on with brackets that do not
-						// describe its tree, while the interpreter refuses the
-						// same program outright.
-						//
-						// No handler scope: a settle is called from the body, from
-						// every event handler that writes a key it reads, and from
-						// the platform's mount, so there is no one errorBoundary it
-						// sits inside the way a recursive instantiation sits inside
-						// the body that wrote it. Native is the honest answer, and
-						// reporting nowhere is louder than settling nowhere.
-						&ir.If{
-							Cond: st.varIdent(g.pending),
-							Body: []ir.Stmt{raiseStmt(
-								fmt.Sprintf("effects did not settle in %d passes; an effect is rekeying itself", maxEffectSettleSteps),
-								"effect",
-								nil,
-							)},
-						},
-					},
-				}},
-			}},
 		}
-		st.addFunc(o, g.settle)
+		st.addFunc(&ir.Owner{Comp: g.comp}, g.settle)
 		st.reportProps(g)
 
 		// A scope whose brackets only report has nothing for a first settle
 		// to do: nothing has been written, and no lifetime begins.
-		if !slices.ContainsFunc(g.fxs, func(fx *loweredEffect) bool { return fx.down != nil || fx.enter != nil }) {
+		if !slices.ContainsFunc(g.fxs, func(fx *loweredEffect) bool { return fx.live != nil }) {
 			continue
 		}
 		// The first settle runs after the body, not where the node was written.
@@ -1760,6 +1823,122 @@ func (st *effectState) buildGroups() {
 	}
 }
 
+// buildSettles writes the body of each settle, once every call of it is known.
+func (st *effectState) buildSettles() {
+	for _, g := range st.groups {
+		st.singleHalves(g)
+		pass := st.settlePass(g)
+		if !g.called {
+			g.settle.Block = pass
+			continue
+		}
+		o := &ir.Owner{Comp: g.comp}
+		g.settling = st.flagVar(o, g.prefix+"_settling")
+		g.pending = st.flagVar(o, g.prefix+"_pending")
+		var block []ir.Stmt
+		if slices.ContainsFunc(g.fxs, func(fx *loweredEffect) bool { return fx.tear != nil }) {
+			g.torn = st.flagVar(o, g.prefix+"_torn")
+			block = append(block, &ir.If{Cond: st.varIdent(g.torn), Body: []ir.Stmt{&ir.Return{}}})
+		}
+		steps := &ir.Var{Name: g.prefix + "_steps", Type: ir.TypInt, Synthesized: true}
+		block = append(block,
+			&ir.If{Cond: st.varIdent(g.settling), Body: []ir.Stmt{st.setFlag(g.pending, true), &ir.Return{}}},
+			st.setFlag(g.settling, true),
+			st.setFlag(g.pending, true),
+			&ir.LocalVar{Name: steps.Name, Type: ir.TypInt, Sym: steps, Init: intLiteralLit(0)},
+			&ir.For{
+				Iter: &ir.Binary{
+					Type: ir.TypBool, Op: ast.BinAnd,
+					Left: st.varIdent(g.pending),
+					Right: &ir.Binary{
+						Type: ir.TypBool, Op: ast.BinLt,
+						Left:  st.varIdent(steps),
+						Right: intLiteralLit(maxEffectSettleSteps),
+					},
+				},
+				Body: append([]ir.Stmt{
+					st.setFlag(g.pending, false),
+					&ir.Assign{
+						Target: st.varIdent(steps), Op: ast.AssignSet,
+						Value: &ir.Binary{Type: ir.TypInt, Op: ast.BinAdd, Left: st.varIdent(steps), Right: intLiteralLit(1)},
+					},
+				}, pass...),
+			},
+			st.setFlag(g.settling, false),
+			// The loop's condition is `pending && steps < bound`, so
+			// leaving it with `pending` still set is the bound
+			// stopping it rather than the settle finishing. Reported,
+			// because the alternative -- what this used to do -- is a
+			// program that quietly runs on with brackets that do not
+			// describe its tree, while the interpreter refuses the
+			// same program outright.
+			//
+			// No handler scope: a settle is called from the body, from
+			// every event handler that writes a key it reads, and from
+			// the platform's mount, so there is no one errorBoundary it
+			// sits inside the way a recursive instantiation sits inside
+			// the body that wrote it. Native is the honest answer, and
+			// reporting nowhere is louder than settling nowhere.
+			&ir.If{
+				Cond: st.varIdent(g.pending),
+				Body: []ir.Stmt{raiseStmt(
+					fmt.Sprintf("effects did not settle in %d passes; an effect is rekeying itself", maxEffectSettleSteps),
+					"effect",
+					nil,
+				)},
+			},
+		)
+		g.settle.Block = block
+	}
+}
+
+// settlePass is one pass of g's settle: every ending lifetime before any
+// beginning one, and the endings newest first. The brackets a scope holds were
+// begun in the order it wrote them, so reverse of that is reverse of when they
+// began. This is what interp's Reconcile does across the whole running set,
+// and what a settle per bracket could not express.
+func (st *effectState) settlePass(g *effectGroup) []ir.Stmt {
+	var pass []ir.Stmt
+	// Reports before any lifetime moves, in the order the scope wrote
+	// them: a write was made while the bracket it reaches was running.
+	// And before the enters, which read the state the downs and ups do:
+	// a report writing what a position reads, run between them, had an
+	// enter see a copy leave that the downs saw stay, and the next pass
+	// begin its cells afresh under a query still running -- a search's
+	// `@update` naming the whole dex left bubbletea's requests all stale
+	// (cmd/sngl/testdata/effect_report_between_enter_and_down_runs.txt).
+	// A report is owed only to a bracket already live, never to a copy
+	// an enter begins.
+	for j, fx := range g.fxs {
+		if fx.update != nil {
+			pass = append(pass, st.reportBlock(g.prefix+"_"+strconv.Itoa(j), fx)...)
+		}
+	}
+	for _, fx := range g.fxs {
+		if fx.enter != nil {
+			pass = append(pass, callOf(fx.enter))
+		}
+	}
+	for _, fx := range slices.Backward(g.fxs) {
+		pass = append(pass, fx.ends...)
+		if fx.down != nil {
+			pass = append(pass, callOf(fx.down))
+		}
+	}
+	for _, fx := range g.fxs {
+		pass = append(pass, fx.begins...)
+		if fx.up != nil {
+			pass = append(pass, callOf(fx.up))
+		}
+	}
+	for _, fx := range g.fxs {
+		if fx.forget != nil {
+			pass = append(pass, callOf(fx.forget))
+		}
+	}
+	return pass
+}
+
 // reportProps records each of g's reports whose key reads a prop, which no
 // write this pass sees ever reaches: the setter a component built at run time
 // gives the prop is the write (settleOnSet).
@@ -1771,6 +1950,7 @@ func (st *effectState) reportProps(g *effectGroup) {
 		if fx.dirty == nil || fx.key == nil {
 			continue
 		}
+		g.called = true
 		_ = ir.Walk(fx.key, func(n ir.Node) error {
 			id, ok := n.(*ir.Ident)
 			if !ok {
@@ -1885,6 +2065,9 @@ func (st *effectState) injectSettles() {
 		if fx.enter != nil {
 			enters[&fx.enter.Block] = true
 		}
+		if fx.forget != nil {
+			enters[&fx.forget.Block] = true
+		}
 	}
 	tests := map[*[]ir.Stmt]bool{}
 	for _, fn := range st.pkg.Funcs {
@@ -1910,7 +2093,7 @@ func (st *effectState) injectSettles() {
 			hook := st.settleHook(fn, hooks)
 			for _, g := range st.groups {
 				if hit[g] {
-					hook.Block = append(hook.Block, callOf(g.settle))
+					hook.Block = append(hook.Block, g.call())
 				}
 			}
 			if len(hook.Block) == 0 {
@@ -1935,10 +2118,10 @@ func (st *effectState) injectSettles() {
 			// A test body marks and settles after each write, by calls: each
 			// test emitter spells the instance's own functions through the
 			// instance it holds.
-			*block = st.settleAfterWrites(*block, own, func(_ *effectGroup, f *ir.Func) ir.Stmt { return callOf(f) })
+			*block = st.settleAfterWrites(*block, own, func(f *ir.Func) ir.Stmt { return callOf(f) })
 			continue
 		}
-		*block = st.settleInto(st.markInto(*block, own), own, groups, true, func(g *effectGroup) ir.Stmt { return callOf(g.settle) })
+		*block = st.settleInto(st.markInto(*block, own), own, groups, true, (*effectGroup).call)
 	}
 }
 
@@ -1971,11 +2154,13 @@ func (st *effectState) writesState(stmts []ir.Stmt, own map[*[]ir.Stmt]bool) boo
 	return false
 }
 
+const settleHookPrefix = "__after_"
+
 // settleHook is a new hook for one block of fn, numbered within fn: its body,
 // and each lambda's inside it, is a block of its own.
 func (st *effectState) settleHook(fn *ir.Func, n map[*ir.Func]int) *ir.Func {
 	var name strings.Builder
-	name.WriteString("__after_")
+	name.WriteString(settleHookPrefix)
 	for _, r := range fn.PkgPath() {
 		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
 			name.WriteRune(r)
@@ -2030,7 +2215,7 @@ func (st *effectState) rekeyMarkFunc(fx *loweredEffect) *ir.Func {
 // settleAfterWrites settles after each statement of a test body that writes:
 // a test reads the instance between statements, and the interpreter settles
 // before every read, so each write is a handler of its own.
-func (st *effectState) settleAfterWrites(stmts []ir.Stmt, own map[*[]ir.Stmt]bool, call func(*effectGroup, *ir.Func) ir.Stmt) []ir.Stmt {
+func (st *effectState) settleAfterWrites(stmts []ir.Stmt, own map[*[]ir.Stmt]bool, call func(*ir.Func) ir.Stmt) []ir.Stmt {
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
 		for _, b := range nestedBodies(s) {
@@ -2043,16 +2228,16 @@ func (st *effectState) settleAfterWrites(stmts []ir.Stmt, own map[*[]ir.Stmt]boo
 		out = append(out, s)
 		out = append(out, after...)
 		for _, fx := range dirty {
-			out = append(out, call(fx.group, st.markFunc(fx)))
+			out = append(out, call(st.markFunc(fx)))
 		}
 		for _, fx := range rekey {
-			out = append(out, call(fx.group, st.rekeyMarkFunc(fx)))
+			out = append(out, call(st.rekeyMarkFunc(fx)))
 		}
 		hit := map[*effectGroup]bool{}
 		st.collectSettled([]ir.Stmt{s}, own, hit)
 		for _, g := range st.groups {
 			if hit[g] {
-				out = append(out, call(g, g.settle))
+				out = append(out, g.call())
 			}
 		}
 	}

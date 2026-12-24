@@ -109,6 +109,32 @@ A *double* suffix is not the symptom and is correct wherever it appears: html's
 other, so `handle__inst0__inst1` is one var renamed twice as it travels through
 two owners.
 
+A suffix is handed out before anything knows whether a second copy will be made
+or what the fold will leave, so most programs were full of `open__inst0` with no
+`open` beside it. `lower.SettleNames` runs after the build's second optimize and
+gives each surviving copy the name it was written under where nothing else in
+the build spells it and the target does not reserve it: the first copy takes the
+name, the rest keep their suffix. A package func's own locals are only in the
+way of a declaration that func names. `testdata/copy_names_settle.txtar`.
+
+A node the program gave no `#id` is `__nN` while the passes run, and
+`SettleNames` then names it for the component it came from, counted from one:
+`text1`, `input2`. The name is the one the program wrote at that place
+(`Package.NameLoweredID` reads it from the node's site), so an inlined
+override's root is `text1` and not the primitive it was replaced by. What hangs
+off the id goes with it (`text1_click_handler`, `text1__box`). A generator that
+has to tell such an id from a program's own asks `ir.Package.LoweredID`, never
+the spelling: a program may well have a `#text1` of its own, which the count
+steps over. `testdata/node_names_settle.txtar`. The in-package platform tests
+do not run `SettleNames` and still show `__nN`.
+
+A body lifted into a component of its own is named when it is lifted
+(`internal/lower/lift_names.go`): the component after the one it was written in
+and the node it renders (`detailPageTabs`), a prop after the variable it holds,
+an event after the node and what it hears (`signClick`). A prop shares its scope
+with what the body already binds, so a capture of an outer `seats` in a body
+whose own loop binds `seats` is `seats2`. `testdata/lifted_names.txtar`.
+
 **Which target shows it turns on something unrelated**, and that is worth
 knowing before reading `viewReadVars`. It exempts a var only a *handler* touches
 from making a component impure — such a var needs neither an updater nor a
@@ -275,7 +301,10 @@ and read the loop variable from a method that never bound it
 (`testdata/canvas_for_shape_state.txtar`).
 
 **A target granting `copyInstances` builds a program's component in a loop's
-body per copy even when it keeps no state** (gtk4). Spliced, the body is
+body per copy even when it keeps no state** (gtk4, fyne), where the loop is
+redrawn. One over constants (`redrawnLoop`) is drawn once, so its copies are
+spliced: an instance would carry setters nothing calls
+(`testdata/fyne_loop_copy_instances.txtar`). Spliced, the body is
 written into the loop's render slot, and the slot builds every copy afresh
 whenever what it iterates changes: Cog Feed's queue of 500 rows was torn down
 and built again when pausing moved one row's progress, a quarter of a second
@@ -338,7 +367,7 @@ it was spliced per copy and its call named a handle every copy shared
 (`cmd/sngl/testdata/handle_call_in_built_block_runs.txt`,
 `handle_call_runtime_instance.txt`).
 
-**A render asked for while it runs runs after it** (`renderOnce`): a render
+**A render asked for while it runs runs after it** (`guardRender`): a render
 builds its instances, a query's mount runs in the constructor, and a fetch
 that answers at once runs the call site's `@load` there. One writing what the
 slot renders asked for the render it was inside; re-entered, that render built
@@ -353,6 +382,15 @@ re-entry and drew nothing
 `finally` to say it with; it is a field of `If` beside `Catch`, its condition
 the literal true, so the optimizer's fold, which runs after lowering too,
 leaves a guarded `if` alone (`If.Guarded`).
+
+**A slot nothing renders again is written as the one render it has**
+(`settleSlotRenders`): its nodes made and appended where they are written, with
+no list of them, no instance looked up and no guard. The instances it makes are
+still held, since a prop's setter and the teardown reach them there. Which slots
+these are is known only once every update is injected -- a var nothing writes
+drives a slot in the reverse index all the same -- so each body is lowered as
+one that runs again, noting which of its statements serve only that, and settled
+last by counting its calls (`testdata/slot_rendered_once.txtar`).
 A reused instance is handed its function props first: each setter settles
 it, and a key written first mounted with the handler the last render handed
 over, so an `@load` reading its loop variable wrote under the last key
@@ -471,7 +509,10 @@ the hook is a function of the build whose body is the settles of the groups
 that function's writes reach, or a bare return: a function with an empty
 block is one with no body, which no target emits. A second block of one
 function -- a lambda's -- takes the name with a count. The hook mutates and
-returns nothing, so the optimizer neither inlines nor drops it. A program's
+returns nothing, so the optimizer neither inlines nor drops it. After the
+second optimize, `lower.DropEmptyFuncs` calls a hook that is one settle as
+that settle, and removes one that is only a return, with its calls: most
+programs give a hook no body, and hello on win32 had 46 of them. A program's
 own function still calls its settles directly. Not yet the same for every
 program: a flag an `@update` key sets after the one write it reads
 (`markInto`), and the hook of a generic function's instance, whose name
@@ -539,6 +580,21 @@ between them, a report writing what a loop reads had an enter see a copy
 leave that the downs saw stay, and the next pass began the copy's cells
 afresh under its query still running, which then answered stale
 (`cmd/sngl/testdata/effect_report_between_enter_and_down_runs.txt`).
+
+**State of a library component nothing reads is not emitted**
+(`passUnreadState`, `internal/lower/unread_state.go`, always on). An
+`async.query` declares `value`, `pending`, `failure` and a `refresh`, and a
+program reads one or two of them; spliced in, the rest were vars every load
+wrote and methods nothing called. The pass runs once the inliner has finished,
+to a fixpoint: a method nobody calls goes, then a var that is only stored to,
+with its stores, and a var nothing writes is its literal. A cell per copy
+counts as stored to by its indexed writes, and a two-way prop's write-back
+counts as a read, since the target finds the value it shows by it
+(`testdata/bubbletea_unread_copy_state.txtar`). It looks only at
+what a library component was spliced as (`Var.Library`, `FuncLowering.Library`,
+set where the inliner copies them). A program's own unread `var` is left as it
+was written, since the person reading the generated code wrote it
+(`testdata/unread_state_dropped.txtar`).
 
 **A write inside a two-way prop writes the caller's value** -- `tags.push(x)`,
 `tags[0] = x` -- as an assignment of the prop does. Spliced, the prop is the
@@ -701,7 +757,12 @@ var of its own (#298,
 `cmd/sngl/testdata/bubbletea_stateless_wrapper_built_instance_runs.txt`).
 Under a `for` it gives each of the spliced vars one cell per copy
 (`perCopyCells`): a map keyed by the loops' indices (`lower.CopyKey`), read as
-`cell.get(key, init)` and written through a temporary stored back. A method
+`cell.get(key, init)` and written through a temporary stored back. Where the
+loop has identities the settle deletes a departed copy's cells
+(`NodeInst.CopyCells`, `testdata/bubbletea_departed_copy_cells.txtar`); keyed
+by position they are bounded by the longest list shown. A sibling reading a
+var through the instance's `#id` is keyed by the copy beside it
+(`keyAliasesByCopy`, `testdata/bubbletea_handle_read_by_copy.txtar`). A method
 of a node the copy renders, called through the node's `#id`, is keyed as a
 cell-touching func is (`nodeMethods`): the node is spliced under the same
 loops, so its own method takes the key, and a caller is handed it; one whose
@@ -834,7 +895,9 @@ a single slot whose cursor is an ordinal over those nodes, nested loops and
 taken branches included: the view counts them as it renders (`__focusPosN`),
 `__focusLoopN_len` counts them for Tab, and Update's case for a key walks the
 loop the same way and runs the handler of the node the cursor names
-(`bubbletea/focus.go`). So a component that renders one, in a reactive
+(`bubbletea/focus.go`), except where each element renders exactly one stop,
+always: the cursor is then the element's index, and the case reads it from the
+list (`testdata/bubbletea_loop_key.txtar`). So a component that renders one, in a reactive
 position or under a `for`, is spliced rather than built at run time, as one with
 state is (`rendersFocusStop`, `testdata/bubbletea_focus_component_under_for.txtar`).
 The cursor was the iteration index, so two buttons in
@@ -856,7 +919,8 @@ where any stop may not be, builds
 `__focusShown`: Tab steps again while the stop reached is not shown, at most
 once per other stop, and New and every Update end by settling focus off a stop
 that stopped being shown, telling the widgets only when it moved, since a
-textinput's Focus restarts its blink. A stop under a branch not taken was a
+textinput's Focus restarts its blink. A lone stop has no other to move to, so
+nothing steps or settles for it (`testdata/bubbletea_lone_stop.txtar`). A stop under a branch not taken was a
 stop with nothing drawn, and Enter there ran a hidden button's handler. The
 pass runs before NoTernary, so a condition is still an expression over state
 rather than a temp the view declared; one naming a loop's variable or a local
@@ -907,14 +971,15 @@ the stop takes, so the copy a loop renders reads its own variables and an
 overlay's freeze holds a click as it holds a key; a stop Tab passes over gives
 focus back after. A text field has no key, and a click only focuses it.
 
-**A gtk4 record's `__root` is made only where a render names it.** It is the
-box a slot at the top of the body renders into (`instanceRootVar`); a body
-whose top is one node binds that node as the record's Root instead, and the
-constructor made the box all the same, so one GtkBox was leaked per instance
-built -- never parented, never sunk, never unreferenced -- which the ASan
-check in design/ownership.md counted in the hundreds over a pokedex run. The
-constructor skips it where `RootSlotRenders` finds no render into it
-(`testdata/gtk4_instance_root_box.txtar`).
+**A record has a `__root` only where a render names it.** It is the box a slot
+at the top of the body renders into; a body whose top is one node binds that
+node as the record's Root instead. The reactivity pass gives every owner the
+var while it still may meet such a slot, and `dropUnusedRoots` takes it back
+from each no render reached: kept, gtk4 leaked one GtkBox per instance built
+-- never parented, never sunk, never unreferenced -- which the ASan check in
+design/ownership.md counted in the hundreds over a pokedex run, and fyne built
+a VBox per instance and dropped it (`testdata/gtk4_instance_root_box.txtar`,
+`testdata/fyne_instance_root_box.txtar`).
 
 **An instance reaches the page through what holds it.** A fyne or gtk4 record
 holds its Model (`__model`), and a name its component does not declare -- the

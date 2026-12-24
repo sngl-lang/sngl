@@ -42,8 +42,6 @@ reports. Re-checked against d254ab750; what was fixed by then is gone.
   wrapper jar.
 - Unrelated parse errors (a `:` in a literal) list about fifty expected-token
   names.
-- Generated Go exports internal names (`Visible__inst0`, `SetVisible__inst0`,
-  `Measurement`, `PxOf`, `LookOf`, `Side`).
 
 ## Left over from the build configuration redesign (#289)
 
@@ -407,6 +405,17 @@ bubbletea, re-checked against d254ab750.
   Go targets' test agents name a field the Model has not, html throws.
   The interpreter answers it. A row's state written in the population
   itself is reached through its nodes (`cmd/sngl/testdata/list_runs.txt`).
+- **A test cannot read a library control's own state in a loop on the codegen
+  targets.** `for var r = own { ui.checkbox #mine(checked=r) }` and
+  `c.mine[0].checked`: fyne names a field the Model has not, gtk4 selects `Checked` on a `Widget`, and html throws. The interpreter
+  answers it, bubbletea does too, and outside a loop html does.
+- **A sibling cannot read a looped instance's state through its `#id` where the
+  copy is built at run time.** `for var w = words { counter #q() \n ui.text(value="{w} {q.n}") }`: the build declines it
+  (`refuseBuiltInstanceReads`), since nothing redraws the text when the
+  instance writes `n`, and the text, lifted into a component of its own, has no
+  name for `q`. The instance has to be handed to the text, and tell it when `n`
+  changes. bubbletea, which splices, answers it
+  (`testdata/bubbletea_handle_read_by_copy.txtar`).
 - **html: a test's read answered with a spliced library node's bound
   prop is left standing.** `two_way_prop_read_through_id_runs.txt` expects
   html to fail its first test: `grid` holds `ui.table #t(selected=&sel)`
@@ -455,6 +464,12 @@ bubbletea, re-checked against d254ab750.
 - **Only android honours `ui.input`'s `autofocus`.** html's `autofocus`
   attribute is not reliably honoured on a field inserted after load, so it
   wants a `focus()` once the element mounts; the desktop targets ignore it.
+- **gtk4's and win32's `ui.input` read few of its props.** `placeholder`,
+  `readonly`, `disabled`, `type` and `maxLength` are declared and dropped with
+  no word: a password shows as typed. GtkEntry has a setter for each
+  (`gtk_entry_set_placeholder_text`, `gtk_editable_set_editable`,
+  `gtk_entry_set_visibility`), and an Edit a message (`EM_SETCUEBANNER`,
+  `EM_SETREADONLY`, `EM_SETPASSWORDCHAR`).
 - **A test can't fire a chip's events off android.** `c.x.remove()`
   reaches nothing on the interpreter and html (sngl:ui's chip body has no
   node that handles `remove`, only a button whose click emits it), and
@@ -462,6 +477,14 @@ bubbletea, re-checked against d254ab750.
   `remove` at all. android has a `remove` trigger
   (`cmd/sngl/testdata/chip_runs.txt`); the others want overrides of chip
   that a trigger can sit beside.
+- **html's and fyne's `ui.drawer` is always open.** Neither override reads
+  `open`, nor `side` and `size`: showcase's drawer covers the left of the page
+  from the start, and its Close does nothing. gtk4 and win32 bind `open`.
+- **A test cannot read an unbound two-way prop of a node under an `if`.**
+  With `if shown { ui.input #field }`, `*c.field.value` inside
+  `if c.field != null` runs on the interpreter; bubbletea calls a
+  `fieldReadValue` nothing writes, fyne names a bare `value`, and html reads
+  `value` off undefined. The same read of an input that is always there works.
 
 # Left over from the backlog sweep (!330)
 

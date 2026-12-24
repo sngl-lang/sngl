@@ -1,7 +1,9 @@
 package lower
 
 import (
+	"slices"
 	"strconv"
+	"sync"
 
 	"duckfam.us/sngl/ir"
 )
@@ -23,15 +25,21 @@ import (
 // is one whose copy is not its value -- a list's copy shares what it holds,
 // and bubbletea runs its work on a deep snapshot of the model for exactly
 // that -- so only a scalar, a string, an enum or an option of one is copied.
-func SnapshotOffloadedReads(pkg *ir.Package) {
-	locals := map[ir.Symbol]bool{}
-	props := map[ir.Symbol]bool{}
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
-			locals[lv.Sym] = true
-		}
-		return nil
+func SnapshotOffloadedReads(pkg *ir.Package, feats Features) (copied bool) {
+	if !passAsyncOffload.enabled(feats) {
+		return false
+	}
+	locals := sync.OnceValue(func() map[ir.Symbol]bool {
+		out := map[ir.Symbol]bool{}
+		_ = ir.Walk(pkg, func(n ir.Node) error {
+			if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
+				out[lv.Sym] = true
+			}
+			return nil
+		})
+		return out
 	})
+	props := map[ir.Symbol]bool{}
 	for _, c := range pkg.Components {
 		for p := range c.ValueProps() {
 			if p.Sym != nil {
@@ -45,7 +53,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 		}
 		switch s := sym.(type) {
 		case *ir.Var:
-			return !locals[s]
+			return !locals()[s]
 		case *ir.Param:
 			return props[s]
 		}
@@ -53,6 +61,9 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 	}
 	n := 0
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
+		if !slices.ContainsFunc(stmts, func(s ir.Stmt) bool { return startWork(pkg, s) != nil }) {
+			return stmts
+		}
 		var out []ir.Stmt
 		for _, s := range stmts {
 			work := startWork(pkg, s)
@@ -82,6 +93,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 		}
 		return out
 	})
+	return n > 0
 }
 
 // startWork is the function an `async.spawn` statement runs, or nil.

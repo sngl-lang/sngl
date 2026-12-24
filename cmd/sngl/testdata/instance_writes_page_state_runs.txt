@@ -200,7 +200,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:41912daaba9d11d2835eab0824db1ed8
+sha256:872ecf5a528b51074f20f3805e5e4563
 {
   "results": [
     {
@@ -210,7 +210,7 @@ sha256:41912daaba9d11d2835eab0824db1ed8
   ]
 }
 -- testrun/android/kotlin/cache.sngl/page/1 --
-sha256:ac7168d0c44b8fb04068b6c3ce34085b
+sha256:164a3151e03a573be966c6a93e7dd144
 {
   "results": [
     {
@@ -220,7 +220,7 @@ sha256:ac7168d0c44b8fb04068b6c3ce34085b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:f0fa30f0f3fb8f3400adcf62c0a5fbaa
+sha256:6a18ff13c2c9c568807519db44842aa2
 {
   "results": [
     {
@@ -230,7 +230,7 @@ sha256:f0fa30f0f3fb8f3400adcf62c0a5fbaa
   ]
 }
 -- testrun/bubbletea/go/cache.sngl/page/1 --
-sha256:999227452d08b6a829111a7e489a1214
+sha256:556bac7db3fd8e730682d8f8aa1d30d7
 {
   "results": [
     {
@@ -240,7 +240,7 @@ sha256:999227452d08b6a829111a7e489a1214
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:6c64f43a7363f0dde690fb1c6f1355ad
+sha256:410b0f37ba2e9acbfe28e8fe4e175a33
 {
   "results": [
     {
@@ -250,7 +250,7 @@ sha256:6c64f43a7363f0dde690fb1c6f1355ad
   ]
 }
 -- testrun/fyne/go/cache.sngl/page/1 --
-sha256:6147b355f2182a4e449406fd0e52794b
+sha256:4f1c40d5561da39bbb18b97c52282b6d
 {
   "results": [
     {
@@ -260,7 +260,7 @@ sha256:6147b355f2182a4e449406fd0e52794b
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:b65e21ff8f9568ff86a6254557041f9f
+sha256:b7ee0e0c8bb78bd6ce82388b3c6cbf99
 {
   "results": [
     {
@@ -270,7 +270,7 @@ sha256:b65e21ff8f9568ff86a6254557041f9f
   ]
 }
 -- testrun/gtk4/go/cache.sngl/page/1 --
-sha256:febbe04ad806322a952715dc8166ebfc
+sha256:73e95732bc6078a2027c24ff53cd3599
 {
   "results": [
     {
@@ -280,7 +280,7 @@ sha256:febbe04ad806322a952715dc8166ebfc
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:838f8a3ddb5af708edd3732cdec0cdb0
+sha256:8de7421dae0527a9801a8ebeae2902f0
 {
   "results": [
     {
@@ -290,7 +290,7 @@ sha256:838f8a3ddb5af708edd3732cdec0cdb0
   ]
 }
 -- testrun/html/none/cache.sngl/page/1 --
-sha256:896a3d0cf37dfa532e03ab70ffc00d46
+sha256:dd5c24bc2fd968e2a124f311a897eb18
 {
   "results": [
     {

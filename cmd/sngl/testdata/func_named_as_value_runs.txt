@@ -100,7 +100,7 @@ func testAFuncNamedIsTheFunc(t test.Test, m main) {
     t.assert(m.said == "2")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:d92226e1970c21481a1e0aee22387495
+sha256:a284f7c453233e26d6d0a64e1c6df423
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:d92226e1970c21481a1e0aee22387495
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:76ba940acfaad28396c7e709dcd7f3e0
+sha256:52878d9ae7bea1e215d163019798e894
 {
   "results": [
     {
@@ -120,7 +120,7 @@ sha256:76ba940acfaad28396c7e709dcd7f3e0
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:a3e1758f68191a940b284cea22493a1a
+sha256:975967f6685be4bd6f3248136dbc46a3
 {
   "results": [
     {
@@ -130,7 +130,7 @@ sha256:a3e1758f68191a940b284cea22493a1a
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:9925dce4ac9ff9a8b7d53f709233dbda
+sha256:71f432bc35ba31e4c7622987e6ae36bc
 {
   "results": [
     {
@@ -140,7 +140,7 @@ sha256:9925dce4ac9ff9a8b7d53f709233dbda
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:2281ae2920eb4c618d3fb89a56e5b628
+sha256:e7838a1130921732e2e565ff3e387b31
 {
   "results": [
     {
@@ -150,7 +150,7 @@ sha256:2281ae2920eb4c618d3fb89a56e5b628
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:4d36f6eee34b6327e9a0a9012e6fabc0
+sha256:ce3e7a7d58992f2413cc81d4fd2836e9
 {
   "results": [
     {

@@ -14,15 +14,15 @@ exists out/index.html
 ! grep 'shown\.textContent' out/index.html
 
 # The two instances hold separate state, and each patches a different element.
-grep 'v__inst0' out/index.html
+grep 'state\.v\b' out/index.html
 grep 'v__inst1' out/index.html
 
 # The elements the page declared are the ones the handlers write to.
-grep '\$0.textContent = String\(state.v__inst0\)' out/index.html
+grep '\$0.textContent = String\(state.v\)' out/index.html
 grep '\$1.textContent = String\(state.v__inst1\)' out/index.html
 
 # Neither handler reaches the other instance's element.
-! grep '\$1.textContent = String\(state.v__inst0\)' out/index.html
+! grep '\$1.textContent = String\(state.v(__inst0)?\)' out/index.html
 ! grep '\$0.textContent = String\(state.v__inst1\)' out/index.html
 
 -- app.sngl --

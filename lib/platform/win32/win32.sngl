@@ -10,6 +10,7 @@ import markup "sngl:ui/markup"
 import math "sngl:math"
 import family "sngl:family"
 import go "sngl:language/go"
+import events "sngl:internal/events"
 
 // The runtime every win32 program links: the window procedure, the layout of
 // a box's children and the message loop, in C, which each language compiles
@@ -769,7 +770,7 @@ func _fire_CheckBox_click(b CheckBox, checked bool) {
 // A single-line EDIT control. `@change` is each change to its text the user
 // makes, and `@activate` Enter pressed in it.
 #[marks.intrinsic("win32:Edit")]
-component Edit(look Look, change func() = null, activate func() = null, leave func() = null) ui.node
+component Edit(text string, look Look, change func() = null, activate func() = null, leave func() = null) ui.node
 
 #[c.native("sngl_win32_edit")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Edit")]
@@ -786,8 +787,7 @@ func _rtEdit() Edit {
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32GetText")]
 func editText(e ui.node) string
 
-// Writes an edit's text where it differs, reporting no change: see
-// ui.input.
+// Writes an edit's text where it differs, reporting no change.
 #[c.native("sngl_win32_set_edit_text")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32SetEditText")]
 func setEditText(e ui.node, text c.utf16)
@@ -795,6 +795,11 @@ func setEditText(e ui.node, text c.utf16)
 #[gen.protocol(create)]
 func _create_Edit() Edit {
     return _rtEdit()
+}
+
+#[gen.protocol(set)]
+func _set_Edit_text(e Edit, text string) {
+    setEditText(e, text)
 }
 
 #[gen.protocol(set)]
@@ -994,7 +999,7 @@ func _on_Radio_click(b Radio, click func()) {
 // its text the user makes, and `@commit` the focus leaving it, Enter being a
 // line of its text.
 #[marks.intrinsic("win32:TextArea")]
-component TextArea(rows int, look Look, change func() = null, commit func() = null) ui.node
+component TextArea(text string, rows int, look Look, change func() = null, commit func() = null) ui.node
 
 #[c.native("sngl_win32_textarea")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Textarea")]
@@ -1018,6 +1023,11 @@ func _rtSetRows(e TextArea, rows int) {
 #[gen.protocol(create)]
 func _create_TextArea() TextArea {
     return _rtTextArea()
+}
+
+#[gen.protocol(set)]
+func _set_TextArea_text(e TextArea, text string) {
+    setEditText(e, text)
 }
 
 #[gen.protocol(set)]
@@ -3101,7 +3111,7 @@ func _set_Span_spanStyle(w Span, spanStyle markup.SpanStyle) {
 }
 
 // A style's weight, slant and family as a span's, the two enums in the same
-// order with `inherit` where a style is `unset`.
+// order with `inherit` where a style writes none.
 const func baseOf(s ui.Style) markup.SpanStyle {
     var weight = markup.Weight.inherit
     if s.fontWeight == ui.FontWeight.normal {
@@ -3158,6 +3168,7 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
             ui.hbox(style={gap=4px}) {
                 if *searching {
                     Edit #find(
+                        text = *query,
                         look = lookOf(ui.Style{flex=1}),
                         @change {
                             if editText(find) != *query {
@@ -3169,9 +3180,6 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
                             search(*query)
                         },
                     ) {}
-                    effect(on=*query, @mount(v) {
-                        setEditText(find, v)
-                    })
                     ui.button(text="Close", @click { *searching = false })
                 } else {
                     ui.spacer()
@@ -3254,10 +3262,6 @@ const component ui.checkbox[platform](label, checked, focusable, style, change) 
     }) {}
 }
 
-// The value is pushed by an effect rather than bound, as gtk4's is: the
-// edit reports each change it is given as one the user made, so only a
-// value it does not already show is written, and quietly.
-//
 // Enter and the focus leaving commit only an edit made since the last commit,
 // and Enter then submits, as android's keyboard action does.
 const component ui.input[platform](value, focusable, style, input, change, submit) {
@@ -3268,29 +3272,30 @@ const component ui.input[platform](value, focusable, style, input, change, submi
         change(v)
     }
     Edit #entry(
+        text = *value,
         look = lookOf(style),
         @change {
-            if editText(entry) != *value {
-                *value = editText(entry)
-                edited = true
+            var text = editText(entry)
+            if text != *value {
+                *value = text
+                if events.heard(change) {
+                    edited = true
+                }
                 input(*value)
             }
         },
         @activate {
-            if edited {
+            if events.heard(change) && edited {
                 commit(editText(entry))
             }
             submit()
         },
         @leave {
-            if edited {
+            if events.heard(change) && edited {
                 commit(editText(entry))
             }
         },
     ) {}
-    effect(on=*value, @mount(v) {
-        setEditText(entry, v)
-    })
 }
 
 func ui.input.change[platform](value) {
@@ -3310,23 +3315,31 @@ func ui.input.focus[platform]() {
 // As ui.input's, but for Enter, which is a line of the text: the text is
 // committed as the focus leaves it.
 const component ui.textarea[platform](value, rows, focusable, style, input, change) {
+    func commit(v string) {
+        *value = v
+        change(v)
+    }
     TextArea #area(
+        text = *value,
         rows = rows,
         look = lookOf(style),
         @change {
-            if editText(area) != *value {
-                *value = editText(area)
+            var text = editText(area)
+            if text != *value {
+                *value = text
                 input(*value)
             }
         },
         @commit {
-            *value = editText(area)
-            change(*value)
+            if events.heard(change) {
+                commit(editText(area))
+            }
         },
     ) {}
-    effect(on=*value, @mount(v) {
-        setEditText(area, v)
-    })
+}
+
+func ui.textarea.change[platform](value) {
+    commit(value)
 }
 
 // A bar given no value is indeterminate, Win32's marquee. Written as two

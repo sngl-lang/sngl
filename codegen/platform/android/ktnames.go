@@ -27,10 +27,9 @@ const (
 	ktSafeDrawingPadding = ktLayout + "safeDrawingPadding"
 	ktSize               = ktLayout + "size"
 
-	ktButton                   = ktM3 + "Button"
-	ktExperimentalMaterial3Api = ktM3 + "ExperimentalMaterial3Api"
-	ktMaterialTheme            = ktM3 + "MaterialTheme"
-	ktText                     = ktM3 + "Text"
+	ktButton        = ktM3 + "Button"
+	ktMaterialTheme = ktM3 + "MaterialTheme"
+	ktText          = ktM3 + "Text"
 
 	ktComposable         = ktRT + "Composable"
 	ktDerivedStateOf     = ktRT + "derivedStateOf"

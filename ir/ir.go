@@ -145,6 +145,10 @@ type Package struct {
 	// happened.
 	LiftedCaptures map[*Func]map[Symbol]string
 
+	// LoweredIDs is each node id a lowering pass made up, for a node the
+	// program gave none, and the component the node is of (LoweredID).
+	LoweredIDs map[string]string `json:"-"`
+
 	// AddressedVars records every Var whose address is taken anywhere in the
 	// package — by user code via `&v`, or by NoLambda's lifter when emitting
 	// mutable-capture init. NoRef reads this set to decide which Vars to box.
@@ -194,6 +198,9 @@ type Package struct {
 	// runtime function, recorded by the flatten_struct_spread lowering pass
 	// when it rewrites an opaque (non-literal) spread. Deduped by *StructDef.
 	MergeStructs []*StructDef
+	// PlacesInstances says a handler of the package builds an instance again
+	// where it stood, and so reads its place (InstancePlacesRead).
+	PlacesInstances bool `json:",omitempty"`
 	// MergeSets lists the fields a generated __set_<Struct>_<field> writes:
 	// a field written after a spread the build cannot read, which the merge
 	// would skip where it holds its zero. Deduped.
@@ -275,6 +282,14 @@ type Package struct {
 	// (Func.GenEntry), as the build promoted them: a generator finds one by
 	// its name (Entry).
 	Entries []*Func `json:"-"`
+	// Exports are the functions the generated Go package exports for its
+	// importer to call, each named as it is exported (DeclInfo.GoExport).
+	Exports []*Func `json:"-"`
+	// GoTypes is the name a Go build settled for the type it emits a
+	// declaration as, by the declaration's. One it does not hold is emitted
+	// under its own name capitalized. It is the build's to write, a library's
+	// declaration being shared by every one.
+	GoTypes map[string]string `json:"-"`
 	// RunPos is where the handler Run was made from is written, which a host
 	// names when the handler calls `run` a second time.
 	RunPos ast.Pos `json:"-"`
@@ -327,7 +342,7 @@ func (p *Package) EntryPoints() []*Func {
 		return nil
 	}
 	out := make([]*Func, 0, 2+len(p.Mounts))
-	for _, fn := range slices.Concat([]*Func{p.Teardown, p.Run}, p.Mounts, p.Entries) {
+	for _, fn := range slices.Concat([]*Func{p.Teardown, p.Run}, p.Mounts, p.Entries, p.Exports) {
 		if fn != nil {
 			out = append(out, fn)
 		}
@@ -994,6 +1009,9 @@ type DeclInfo struct {
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.
 	KtSources []KtSource `json:",omitempty"`
+	// GoExport is the name `#[go.export(…)]` gives a program's var, func or
+	// type in the Go package the build generates.
+	GoExport string `json:",omitempty"`
 	// Foreign is what the declaration corresponds to outside SNGL. The tag is
 	// load-bearing: without it Foreign.Name and Name collide in the encoder
 	// and neither is written.
@@ -1208,8 +1226,8 @@ type Func struct {
 	// otherwise. The component it serves holds it (Component.Protocol).
 	Protocol ProtocolOp `json:",omitempty"`
 	// GenEntry marks a function of a target's package the generated entry
-	// calls, sngl:x/gen's #[entry]: lower.LibFuncs promotes it into every
-	// build for the target (Package.Entries).
+	// calls, sngl:x/gen's #[entry]: lower.LibFuncs promotes it into each
+	// build whose entry calls it (Package.Entries).
 	GenEntry bool `json:",omitempty"`
 }
 
@@ -1371,6 +1389,11 @@ type FuncLowering struct {
 	// landed in: a test's call of the trigger follows the copies down to the
 	// one the build keeps, through splices that recorded none.
 	CopyOf *Func
+	// Library says the func is a library component's method, copied onto the
+	// owner its instance was spliced into.
+	Library bool
+	// InstanceOf is the generic func this one is a copy of at bound types.
+	InstanceOf *Func
 	// SlotRender says this is a reactive slot's __renderSlot<N>: a body of
 	// node operations that renders into the `parent` its one parameter names.
 	// Synthesized does not answer that -- an effect's settle halves and the
@@ -1603,6 +1626,10 @@ type Var struct {
 	// reads: its call site sets it, as it sets a prop, so it is no state of
 	// the instance.
 	Provided bool `json:"-"`
+
+	// Library says the var is a library component's, copied onto the owner its
+	// instance was spliced into.
+	Library bool `json:"-"`
 
 	Untracked bool `json:",omitempty"`
 

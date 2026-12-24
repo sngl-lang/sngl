@@ -135,6 +135,14 @@ before lowering the computed to a plain read, leaving `await` outside an
 `async` function. Named computeds are lowered first now
 (`testdata/generate_async_computed_lowered.txtar`).
 
+**A write into a local that holds a value is not a mutation.** Purity asks who
+else could see the write. A struct, a list and a map are values, so `var look = lookOf(s)` is the call's own whatever built it, at any depth of field and
+element (`ir.HoldsValue`); only a write that passes through a `ref` or a host
+object reaches a caller. Purity used to take only a literal as fresh, so a
+const func that adjusted a copy ranked as mutating, never folded, and every
+win32 `Style` literal was translated at run time
+(`testdata/optimize_local_copy_write_fold.sngl`).
+
 A library base is deliberately **not** marked `const`: it would bind every
 override, a program's own included, and a program override whose render reads
 its state is legitimate (it is kept as an instance).
@@ -390,7 +398,16 @@ handler writes its parameter. The temps are named `__held_<param>`, apart from t
 target catches into. A temp a later splice stops reading -- a forwarded
 `error(e)` held once, and then spliced with a handler that ignores its
 parameter -- is settled the same way by `pruneHeld` at the end of
-passInlinePure and passNoInlineComponents. Substituted, the argument was
+passInlinePure and passNoInlineComponents. Folding after the lowering can
+take a temp's last read as well, by folding away the lambda it was handed to,
+and leaves a chain where one held temp only names the next (`var a2 = got; var a1 = a2`), so `lower.SettleTemps` settles both once more after the build's
+second optimize. It also reads a held struct of names as those names, which is what
+a second wrapper's hold of the first's leaves (`ui.app`'s key over
+`ui.window`'s), and moves a held function to the one place that calls it.
+`lower.SpliceCalledLambdas` then writes a function called where it stands as
+its statements, with a guard's early `return` as the branch it skips
+(`called_callback_spliced.txtar`); html asks the same of a loop's element
+callback, which it only has once it has unrolled the loop. Substituted, the argument was
 read again at each read: after the handler's own writes, once per read for one
 that does something (`pick(bump())`), and as the place a write to the
 parameter stored to (`at = 5` wrote `items[0].n`). A temp nothing reads is
@@ -412,6 +429,23 @@ row raising its component's event with `e.n` or `items[i].n` holds it where
 it is raised (`rows.sngl`)
 (`cmd/sngl/testdata/event_args_drawn_value_runs.txt`,
 `testdata/event_args_drawn_value.txtar`).
+
+**An override asks whether an event is bound.** What a platform does only to
+report an event -- html's `change`, `keydown` and `blur` listeners with the
+note that a text was edited, android's focus report, gtk4's leave controller --
+was written on every input, bound or not. `events.heard(change)`
+(`lib/internal/events`) is a `const func` over the event's own name, importable
+only from library source, so a program's body still cannot ask. The compiler
+answers where the override is spliced (`answerHeard`, `internal/lower/heard.go`):
+a handler that does nothing but raise its component's own event passes the
+question on to that component's caller. A component built at run time has one
+body for every instance, so `passHeardEvents` answers yes where any instance
+binds the event. The interpreter answers yes always, which only ever does more.
+A guarded report must still leave the value set when a test fires the event:
+an override whose listener did both has a `commit` method and a trigger
+(`func ui.textarea.change[gtk4]`) that calls it
+(`testdata/input_change_unheard.txtar`,
+`cmd/sngl/testdata/input_change_unheard_runs.txt`).
 
 **A test fires an event as the program would.** `c.box.change(true)`,
 `c.f.input(value="x")`, `c.b.click()`: a trigger's arguments bind to the
@@ -620,7 +654,13 @@ came from `passNoListLambdas`, which makes `xs.map(func(x) => …)` a loop calli
 the literal in place: the literal is then a call's `Callee`, which
 `transformExpr` never visited, so a ternary or a match in it reached the Go
 emitters from a test body or a prop
-(`cmd/sngl/testdata/list_lambda_branch_runs.txt`). The loop it makes of a call
+(`cmd/sngl/testdata/list_lambda_branch_runs.txt`). Most literals are no longer
+called at all: the pass writes the body in the loop, each value it returns
+pushed, so an element costs no closure and reads as the loop someone would
+write. One holding a lambda of its own, assigning its parameter or returning
+from a loop inside it still is a call. A list built outside a statement list is
+the same loop, written by Go's `simplify` in the closure that holds it
+(`testdata/go_mapped_elements.txtar`). The loop the pass makes of a call
 in a ternary's branch, a match's arm or the right side of `&&` or `||` is
 written in that branch, its value a temp each branch sets: ahead of the
 expression, `b != null ? b.items.map(f) : []` read `b.items` with `b` null
@@ -734,7 +774,9 @@ which suffixed `~1`, collided on other lists than the targets did
 (`interp.iterationID`). Built
 from the iterable, every walk that evaluates the head -- a settle's rebuilt
 loops, a handler's scan, a test's read -- sees the identities the render did.
-The function is an ordinary one, not synthesized, since fyne and gtk4 emit a
+Loops over one type of element by one identity share one
+(`testdata/loop_identity_shared.txtar`). A loop over constants
+is keyed by position instead: nothing reorders it, so no records are built. The function is an ordinary one, not synthesized, since fyne and gtk4 emit a
 synthesized package func as a render slot's.
 
 An instance a slot keeps under a node of its body (`nestedInstance`) is kept
@@ -793,11 +835,12 @@ consteval's `evalExpr`).
 
 **`passMatch` writes the chain wherever the target cannot emit a match**
 (`internal/lower/match.go`), first in the pipeline and again before NoTernary
-(`MatchLate`), for one a pass between carried out of an imperative body. Four
+(`MatchLate`), for one a pass between carried out of an imperative body. Five
 capabilities decide it, and a target that has heard of none gets the chain:
 `matches` (a statement, in a function, a handler or a lambda), `matchValues`
 (an expression there), `viewMatches` (both in a view body or an initializer)
-and `optionMatches` (a subject that is an option). Go, Kotlin and JavaScript
+`optionMatches` (a subject that is an option) and `enumOptionMatches` (an
+option of an enum whose members carry nothing). Go, Kotlin and JavaScript
 declare `matches`; Go and Kotlin `matchValues`, Go's being a switch assigning a
 temp that passTernary writes (`liftMatch`, marked `Match.FromValue` as the if a
 ternary becomes is `If.FromTernary`; `ir.ComputesValue` asks either), and
@@ -805,7 +848,9 @@ JavaScript, which has no switch expression, withholds it; android and
 bubbletea declare `viewMatches`, and html, whose script is JavaScript,
 takes back `matches` and withdraws the other three. Only Kotlin
 declares `optionMatches`: its `when` takes `null ->` beside the element's
-values, where Go's switch would compare an option's pointer. Whatever is
+values, where Go's switch would compare an option's pointer. Go declares
+`enumOptionMatches`, holding such an option as a string (`BareOption`), and
+html keeps it, a JavaScript `switch` comparing null as `===` does. Whatever is
 declared, two shapes are the chain on every target: a subject a host's switch
 compares differently from `==` (`MatchArms.Switchable`: anything but a bool, a
 number, a string or an enum, or an option of one where the language declares
@@ -1191,6 +1236,20 @@ The general things it needed, each of its own:
   the brackets the teardown had let go of wanted and mounted them again: a
   second request, and a render into the box the destroy had freed, which
   crashed gtk4 (`cmd/sngl/testdata/async_query_destroyed_instance_runs.txt`).
+- **A bracket no loop repeats is a flag, not a list** (`singleHalves`): there
+  is one or none, so what runs is `__effectN_live` and the key it runs under.
+  The key is still read once a pass into `__effectN_next`, ahead of every
+  handler, because an unmount or another bracket's mount may write it and the
+  interpreter describes the whole tree before it begins anything; it is a local
+  where no handler runs first. A constant key is written where the handler
+  reads it. An `@update` keeps the list form, since its report reads the key
+  var (`testdata/effect_one_bracket.txtar`).
+- **A scope nothing settles again has no guard** (`effectGroup.called`): where
+  no write and no prop's setter calls the settle, it begins what the scope
+  describes and that is all (`testdata/effect_settled_once.txtar`). The guard is
+  kept for any other, even one whose handlers write nothing: a native may raise
+  an event as it runs, as setting an entry's text does, and that handler's
+  settle is what the guard holds back.
 - **A bracket under a `for` is its copy's** (`copyPaths`): beside the keys a
   settle describes, the lowering keeps the loops' indices of the copy each is
   the bracket of, and matches the last pass's to this one's by that, as the
@@ -1432,6 +1491,14 @@ declared in `sngl:builtin` or `sngl:time`, written over `_text`, marked
 format again. `sngl:time` cannot see an unexported `sngl:builtin` name, and a
 date's format returns the date, which coerces to its canonical string
 (`testdata/format_options.sngl`, `error_format.sngl`).
+
+**A library helper over a host's own calls is called, not spliced**
+(`wrapsNatives`, `internal/optimize/inline.go`): three or more native calls
+and C casts in a pure body say less at each site than its name does, and gtk4
+wrote `GTypeCheckInstanceIsA(…)` at thirty of them. A struct literal or a
+constant among the arguments still splices, since the body folds over one,
+which html's `css` and android's modifiers depend on
+(`testdata/gtk4_named_casts.txtar`).
 
 **A builtin's method reaches a target only by being inlined**: no output
 declares a method on an int, and `passLibFuncs` promotes plain helpers, not

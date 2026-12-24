@@ -24,6 +24,13 @@ func init() {
 	})
 }
 
+// BareOption reports whether t is an option Go holds with no pointer: of an
+// enum carrying nothing, which is its member's name, and "" is no member's.
+func BareOption(pkg *ir.Package, t *ir.Type) bool {
+	return t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 &&
+		t.Elems[0] != nil && t.Elems[0].Kind == ir.TypeEnum && ir.PayloadEnum(pkg, t.Elems[0]) == nil
+}
+
 func enumMemberArg(args []ir.Expr) string {
 	if lit, ok := args[1].(*ir.Literal); ok {
 		return lit.Value
@@ -46,7 +53,7 @@ func EmitEnumTypeDecls(pkg *ir.Package, enums []*ir.EnumDef) string {
 		if !ed.Carries() || len(ed.TypeParams) > 0 {
 			continue
 		}
-		fmt.Fprintf(&b, "type %s struct {\n\ttag int\n", ExportName(ed.Name))
+		fmt.Fprintf(&b, "type %s struct {\n\ttag int\n", TypeName(pkg, ed.Name))
 		for _, m := range ed.Members {
 			if m.Payload != nil {
 				fmt.Fprintf(&b, "\t%s %s\n", ExportName(m.Name), IRTypeToGo(pkg, m.Payload))
@@ -69,9 +76,13 @@ func enumLitGo(pkg *ir.Package, t *ir.Type, member, payload string) string {
 // enumSelectGo is `v.member` off a value of a payload enum, the option Go
 // spells as a pointer: the payload's address where v holds member, nil where
 // it holds another. The value is a copy the function took, so its address is
-// no alias of the value read.
+// no alias of the value read. A payload that is itself a bare enum is held as
+// BareOption says.
 func enumSelectGo(pkg *ir.Package, t *ir.Type, member, operand string) string {
 	goT := IRTypeToGo(pkg, t)
 	payload := IRTypeToGo(pkg, ir.MemberPayload(t, member))
+	if BareOption(pkg, &ir.Type{Kind: ir.TypeOption, Elems: []*ir.Type{ir.MemberPayload(t, member)}}) {
+		return "func(e " + goT + ") string { if e.tag == " + enumTag(pkg, t, member) + " { return e." + ExportName(member) + " }; return \"\" }(" + operand + ")"
+	}
 	return "func(e " + goT + ") *" + payload + " { if e.tag == " + enumTag(pkg, t, member) + " { return &e." + ExportName(member) + " }; return nil }(" + operand + ")"
 }

@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -218,12 +219,12 @@ func generateC(req *codegen.Request, sink codegen.Sink) error {
 	return nil
 }
 
-// cEntry is the C name of the platform's #[gen.entry] function name, which
-// LibFuncs promotes into every build of a program for the platform.
+// cEntry is the C name of the platform's #[gen.entry] function name, one
+// CalledEntries names for the build.
 func cEntry(pkg *ir.Package, name string) (string, error) {
 	e := pkg.Entry(name)
 	if e == nil {
-		return "", fmt.Errorf("%s: the platform declares no entry %s", platformName, name)
+		return "", fmt.Errorf("%s: the program was built without the entry %s", platformName, name)
 	}
 	return clang.Decl(&e.DeclInfo), nil
 }
@@ -241,7 +242,7 @@ func cEntry(pkg *ir.Package, name string) (string, error) {
 // program's.
 func appMain(c *clang.Context, pkg *ir.Package) (string, error) {
 	names := map[string]string{}
-	for _, n := range []string{"_main", "_init", "_hold", "_present", "_run"} {
+	for _, n := range appEntries(pkg) {
 		e, err := cEntry(pkg, n)
 		if err != nil {
 			return "", err
@@ -369,7 +370,11 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 		return main
 	}
 	if agent {
-		if err := golang.WriteTests(fe, pkg, "snglEntryReset()"); err != nil {
+		reset, err := goEntries(pkg, "{_reset}")
+		if err != nil {
+			return err
+		}
+		if err := golang.WriteTests(fe, pkg, reset+"()"); err != nil {
 			return fmt.Errorf("%s: %w", platformName, err)
 		}
 	}
@@ -379,28 +384,32 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 		fe.RequireImport("os")
 	}
 	fe.RequireImport("runtime")
-	if agent {
+	var main string
+	switch {
+	case agent:
 		for _, p := range []string{"bytes", "encoding/binary", "errors", "fmt", "image", "image/png", "duckfam.us/sngl/pkg/go/testagent"} {
 			fe.RequireImport(p)
 		}
-		io.WriteString(fe, goAgentMain)
-	} else {
-		switch {
-		case snapshot:
-			// Built for `sngl snapshot`, as C's is.
-			fe.RequireImport("strconv")
-			io.WriteString(fe, "\nfunc main() {\n\truntime.LockOSThread()\n\tif len(os.Args) < 4 {\n\t\tos.Exit(2)\n\t}\n\tw, _ := strconv.Atoi(os.Args[2])\n\th, _ := strconv.Atoi(os.Args[3])\n\tsnglEntryInit()\n\tsnglInit()\n\tsnglBuild()\n\tos.Exit(snglEntryCaptureFile(os.Args[1], w, h))\n}\n")
-		case golang.RunsHandler(pkg):
-			fe.RequireImport("fmt")
-			io.WriteString(fe, opened(strings.ReplaceAll(goRunMain, "POS", strconv.Quote(pkg.RunPos.String()))))
-		case pkg.Run != nil:
-			io.WriteString(fe, opened("\nfunc main() {\n\truntime.LockOSThread()\n\tsnglEntryInit()\n\tsnglInit()\n\tsnglEntryHold()\n\tsnglBuild()\n\tstatus := snglEntryRun()\n\tsnglTeardown()\n\tos.Exit(status)\n}\n"))
-		default:
-			// The application's loop is the platform's own SNGL, its
-			// #[gen.entry].
-			io.WriteString(fe, opened("\nfunc main() {\n\truntime.LockOSThread()\n\tstatus := snglEntryMain(func() {\n\t\tsnglInit()\n\t\tsnglBuild()\n\t})\n\tsnglTeardown()\n\tos.Exit(status)\n}\n"))
-		}
+		main = goAgentMain
+	case snapshot:
+		// Built for `sngl snapshot`, as C's is.
+		fe.RequireImport("strconv")
+		main = "\nfunc main() {\n\truntime.LockOSThread()\n\tif len(os.Args) < 4 {\n\t\tos.Exit(2)\n\t}\n\tw, _ := strconv.Atoi(os.Args[2])\n\th, _ := strconv.Atoi(os.Args[3])\n\t{_init}()\n\tsnglInit()\n\tsnglBuild()\n\tos.Exit({_captureFile}(os.Args[1], w, h))\n}\n"
+	case golang.RunsHandler(pkg):
+		fe.RequireImport("fmt")
+		main = opened(strings.ReplaceAll(goRunMain, "POS", strconv.Quote(pkg.RunPos.String())))
+	case pkg.Run != nil:
+		main = opened("\nfunc main() {\n\truntime.LockOSThread()\n\t{_init}()\n\tsnglInit()\n\t{_hold}()\n\tsnglBuild()\n\tstatus := {_run}()\n\tsnglTeardown()\n\tos.Exit(status)\n}\n")
+	default:
+		// The application's loop is the platform's own SNGL, its
+		// #[gen.entry].
+		main = opened("\nfunc main() {\n\truntime.LockOSThread()\n\tstatus := {_main}(func() {\n\t\tsnglInit()\n\t\tsnglBuild()\n\t})\n\tsnglTeardown()\n\tos.Exit(status)\n}\n")
 	}
+	main, err := goEntries(pkg, main)
+	if err != nil {
+		return err
+	}
+	io.WriteString(fe, main)
 	if err := fe.Close(); err != nil {
 		return err
 	}
@@ -413,6 +422,49 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 		}
 	}
 	return carryGo(sink, req.FileAssets)
+}
+
+// CalledEntries implements codegen.EntryCaller.
+func (g *Generator) CalledEntries(pkg *ir.Package, lang string, options *ir.StructLit) []string {
+	switch {
+	case codegen.OptionString(options, "testMode") == "agent" && lang == "go":
+		return []string{"_init", "_reset", "_step", "_captureFile"}
+	case codegen.OptionString(options, "testMode") == "agent":
+		return []string{"_init", "_reset", "_captureWindow", "_captureDone"}
+	case codegen.OptionBool(options, snapshotOption):
+		return []string{"_init", "_captureFile"}
+	default:
+		return appEntries(pkg)
+	}
+}
+
+// appEntries names the platform's #[gen.entry] functions an application's
+// entry calls.
+func appEntries(pkg *ir.Package) []string {
+	switch {
+	case pkg.Run == nil:
+		return []string{"_main"}
+	case golang.RunsHandler(pkg):
+		return []string{"_init", "_hold", "_present", "_run"}
+	default:
+		return []string{"_init", "_hold", "_run"}
+	}
+}
+
+var goEntryCall = regexp.MustCompile(`\{(_\w+)\}`)
+
+// goEntries is src with each {name} the platform's #[gen.entry] function of
+// that name, as the Go program declares it.
+func goEntries(pkg *ir.Package, src string) (string, error) {
+	var missing error
+	out := goEntryCall.ReplaceAllStringFunc(src, func(ref string) string {
+		name := golang.EntryName(pkg, ref[1:len(ref)-1])
+		if name == "" {
+			missing = fmt.Errorf("%s: the program was built without the entry %s", platformName, ref[1:len(ref)-1])
+		}
+		return name
+	})
+	return out, missing
 }
 
 // libraryEntry is a program's main written as the entry a host calls: Run,
@@ -441,21 +493,21 @@ func snglStart() {
 		os.Exit(2)
 	}
 	snglStarted = true
-	snglEntryPresent()
-	snglEntryRun()
+	{_present}()
+	{_run}()
 	snglTeardown()
 }
 
 func main() {
 	runtime.LockOSThread()
-	snglEntryInit()
+	{_init}()
 	snglInit()
-	snglEntryHold()
+	{_hold}()
 	snglBuild()
 	snglRun(os.Args[1:], snglStart)
 	if !snglStarted {
 		snglStarted = true
-		snglEntryRun()
+		{_run}()
 		snglTeardown()
 	}
 }
@@ -467,7 +519,7 @@ func main() {
 const goAgentMain = `
 func main() {
 	runtime.LockOSThread()
-	snglEntryInit()
+	{_init}()
 	testagent.RegisterSnapshot(snglCapture)
 	rpcIn, rpcOut := os.Stdin, os.Stdout
 	if devnull, err := os.Open(os.DevNull); err == nil {
@@ -500,7 +552,7 @@ func snglCapture() (string, []byte, error) {
 	path := f.Name()
 	f.Close()
 	defer os.Remove(path)
-	if snglEntryCaptureFile(path, 800, 600) != 0 {
+	if {_captureFile}(path, 800, 600) != 0 {
 		return "", nil, errors.New("nothing is shown to draw")
 	}
 	raw, err := os.ReadFile(path)

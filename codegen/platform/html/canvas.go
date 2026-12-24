@@ -98,7 +98,7 @@ func (g *htmlGen) canvasInitLines(tr *htmlTranslator, jc *javascript.JsIRContext
 		}
 		for _, s := range stmts {
 			for _, ln := range jc.EvalStmt(s) {
-				out = append(out, ln+";")
+				out = append(out, javascript.Terminated(ln))
 			}
 		}
 	}

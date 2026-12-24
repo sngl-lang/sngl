@@ -1,0 +1,9 @@
+import marks "sngl:internal/marks"
+
+// Whether anything answers `event`, an event parameter of the component whose
+// body asks: false where the call site gave no handler, or one that only
+// raises an event nobody answers. A platform's override asks before keeping
+// what only that event's answer would use, a listener or a mark of an edit;
+// what it does for the event itself is the same either way.
+#[marks.builtin("heard")]
+const func heard(event func()) bool

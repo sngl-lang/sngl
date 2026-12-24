@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -24,6 +25,8 @@ import (
 // the same identities the render did, which a counter beside the loop would
 // not have given them.
 //
+// A loop over constants is keyed by position, since no element of it moves.
+//
 // A loop whose element is bound by `&` is left as it is: its element is a
 // place in the list, which a record's field is not. Its copies sharing a
 // `key()` share it.
@@ -37,7 +40,7 @@ func lowerLoopIdentity(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &loopIdentityState{pkg: pkg}
+	st := &loopIdentityState{pkg: pkg, fixed: map[ir.Symbol]bool{}}
 	for _, c := range pkg.Components {
 		st.stmts(c.Stmts)
 		for _, fn := range c.Funcs {
@@ -61,6 +64,10 @@ type loopIdentityState struct {
 	added []*ir.Func
 	// base is how many of the functions the package held before this walk.
 	base int
+	// blanks is how many loops bound to `_` this walk has named.
+	blanks int
+	// fixed is the elements of the loops over constants.
+	fixed map[ir.Symbol]bool
 }
 
 // identifiedPrefix names the function a keyed loop's records come from.
@@ -81,7 +88,7 @@ func bindLoopIdentities(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	if pkg == nil {
 		return stmts
 	}
-	st := &loopIdentityState{pkg: pkg}
+	st := &loopIdentityState{pkg: pkg, fixed: map[ir.Symbol]bool{}}
 	for _, fn := range pkg.Funcs {
 		if fn != nil && strings.HasPrefix(fn.Name, identifiedPrefix) {
 			st.base++
@@ -101,11 +108,37 @@ func (st *loopIdentityState) stmts(stmts []ir.Stmt) {
 	})
 }
 
+// nameBlank names the element of a loop bound to `_` where the loop's identity
+// reads it.
+func (st *loopIdentityState) nameBlank(fs *ir.For) {
+	name, sym := &fs.Key, &fs.KeySym
+	if fs.Value != "" {
+		name, sym = &fs.Value, &fs.ValueSym
+	}
+	if *name != "_" || *sym == nil || fs.Identity == nil {
+		return
+	}
+	named := &ir.LoopVar{Name: fmt.Sprintf("__each%d_%d", st.base, st.blanks), Type: (*sym).Type}
+	st.blanks++
+	fs.Identity = renameInExpr(st.pkg, fs.Identity, map[ir.Symbol]string{*sym: named.Name}, map[ir.Symbol]ir.Symbol{*sym: named})
+	*name, *sym = named.Name, named
+}
+
 // loop rewrites fs to walk its records, where it is a keyed loop over a list.
 func (st *loopIdentityState) loop(fs *ir.For) {
 	if identified(st.pkg, fs) {
 		return
 	}
+	if fs.Iter != nil && ir.ReadsAlikeBut(fs.Iter, st.fixed) {
+		fs.Identity = nil
+		for _, v := range []*ir.LoopVar{fs.KeySym, fs.ValueSym} {
+			if v != nil {
+				st.fixed[v] = true
+			}
+		}
+		return
+	}
+	st.nameBlank(fs)
 	// A loop a generic component wrote over its T asks the library's
 	// identity builtin, answered once the body is spliced at the caller's
 	// type (bindLoopIdentities); until then the loop is left as it is. A type
@@ -139,12 +172,11 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 		return
 	}
 	elemT := list.Elems[0]
-	def := &ir.StructDef{Anon: true, Fields: []*ir.StructField{
-		{Name: "id", Type: ir.TypString},
-		{Name: ir.IdentifiedElem, Type: elemT},
-	}}
-	recT := def.SymType()
-	fn := st.identified(fs, elemSym, elemT, def, recT)
+	fn := st.shared(fs, elemSym, elemT)
+	if fn == nil {
+		fn = st.identified(fs, elemSym, elemT)
+	}
+	recT := fn.Return.Elems[0]
 
 	// The record takes the element's name, which is what an error about the
 	// loop's variable says and what the emitted loop reads: `it.elem`.
@@ -172,6 +204,46 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	fs.Identity = field("id", ir.TypString)
 }
 
+// shared is the function an earlier loop over the same elements by the same
+// identity declared, or nil.
+func (st *loopIdentityState) shared(fs *ir.For, elemSym *ir.LoopVar, elemT *ir.Type) *ir.Func {
+	for _, fn := range slices.Concat(st.pkg.Funcs, st.added) {
+		if fn == nil || !strings.HasPrefix(fn.Name, identifiedPrefix) || !fn.Params[0].Type.Elems[0].Equal(elemT) {
+			continue
+		}
+		x, identity := identityRead(fn)
+		if x == nil {
+			continue
+		}
+		own := renameInExpr(st.pkg, deepCloneExpr(fs.Identity), map[ir.Symbol]string{elemSym: x.Name}, map[ir.Symbol]ir.Symbol{elemSym: x})
+		if sameKey(st.pkg, own, identity) {
+			return fn
+		}
+	}
+	return nil
+}
+
+// identityRead is the element fn, an __identifiedN, walks and the identity it
+// reads of it, or nil where a later pass rewrote the function.
+func identityRead(fn *ir.Func) (*ir.LoopVar, ir.Expr) {
+	for _, s := range fn.Block {
+		loop, ok := s.(*ir.For)
+		if !ok || len(loop.Body) == 0 {
+			continue
+		}
+		id, ok := loop.Body[0].(*ir.LocalVar)
+		if !ok {
+			return nil, nil
+		}
+		doubled, ok := id.Init.(*ir.Call)
+		if !ok || len(doubled.Args) != 3 {
+			return nil, nil
+		}
+		return loop.KeySym, doubled.Args[0].Value
+	}
+	return nil, nil
+}
+
 // identified declares the function a keyed loop's records come from:
 //
 //	func __identifiedN(__xs list[T]) list[{id string, elem T}] {
@@ -194,7 +266,12 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 //
 // Its names are the compiler's, so a golden's line about a program's own
 // `n` reads none of them.
-func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *ir.Type, def *ir.StructDef, recT *ir.Type) *ir.Func {
+func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *ir.Type) *ir.Func {
+	def := &ir.StructDef{Anon: true, Fields: []*ir.StructField{
+		{Name: "id", Type: ir.TypString},
+		{Name: ir.IdentifiedElem, Type: elemT},
+	}}
+	recT := def.SymType()
 	n := st.base + len(st.added)
 	listT := ir.ListOf(elemT)
 	outT := ir.ListOf(recT)

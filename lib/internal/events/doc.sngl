@@ -1,0 +1,3 @@
+// Package events answers a platform's question about an event of the
+// component it draws. The path is `sngl:internal/events`: a program's own
+// component cannot ask whether an event was left out.

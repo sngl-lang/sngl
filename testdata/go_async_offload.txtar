@@ -65,11 +65,11 @@ type ErrorEvent struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	greeting__inst0 string
-	busy__inst0     bool
-	visible__inst0  bool
+	greeting string
+	busy     bool
+	visible  bool
 
-	__n0    *fynelayout.Toplevel
+	app1    *fynelayout.Toplevel
 	out     *widget.Label
 	load    *fynelayout.Button
 	__built bool
@@ -78,9 +78,9 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.greeting__inst0 = "idle"
-	m.busy__inst0 = false
-	m.visible__inst0 = true
+	m.greeting = "idle"
+	m.busy = false
+	m.visible = true
 	return m
 }
 
@@ -96,16 +96,13 @@ func __snglDo(f func()) {
 	fyne.Do(f)
 }
 
-func (m *Model) __n0_closed_handler() {
-}
-
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
 func (m *Model) load_click_handler() {
-	m.busy__inst0 = true
+	m.busy = true
 	go func() {
 		func() {
 			defer func() {
@@ -124,9 +121,9 @@ func (m *Model) load_click_handler() {
 			time.Sleep(300000000)
 			__async_off0 := func() string { v, _ := os.Hostname(); return v }()
 			__snglDo(func() {
-				m.greeting__inst0 = __async_off0
-				m.out.SetText(m.greeting__inst0)
-				m.busy__inst0 = false
+				m.greeting = __async_off0
+				m.out.SetText(m.greeting)
+				m.busy = false
 			})
 		}()
 	}()
@@ -139,49 +136,24 @@ func (m *Model) loadClick() {
 	}
 }
 
-func (m *Model) Greeting__inst0() string {
-	return m.greeting__inst0
-}
-
-func (m *Model) SetGreeting__inst0(v string) {
-	m.greeting__inst0 = v
-}
-
-func (m *Model) Busy__inst0() bool {
-	return m.busy__inst0
-}
-
-func (m *Model) SetBusy__inst0(v bool) {
-	m.busy__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
 	m.out = widget.NewLabel("")
-	m.out.SetText(m.greeting__inst0)
-	m.__n0.Add(m.out)
+	m.out.SetText(m.greeting)
+	m.app1.Add(m.out)
 	m.load = fynelayout.NewButton("", nil)
 	m.load.SetText("load")
 	m.load.OnTapped = m.load_click_handler
-	m.__n0.Add(m.load)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1.Add(m.load)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -189,7 +161,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:d88ca116dbf6e2f42f85179534b1c33b
+pass sha256:c41244e5a52b5e8efea0686669f89bab

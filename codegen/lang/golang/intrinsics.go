@@ -48,7 +48,12 @@ func init() {
 		}
 		return "snglparse.Int(" + a[0] + ", " + base + ")"
 	})
-	regImp("option.or", []string{"duckfam.us/sngl/pkg/go/snglopt"}, func(a []string) string { return "snglopt.Or(" + a[0] + ", " + a[1] + ")" })
+	regTypedImp("option.or", func(pkg *ir.Package, a []string, ts []*ir.Type) (string, []string) {
+		if BareOption(pkg, ts[0]) {
+			return "cmp.Or(" + a[0] + ", " + a[1] + ")", []string{"cmp"}
+		}
+		return "snglopt.Or(" + a[0] + ", " + a[1] + ")", []string{"duckfam.us/sngl/pkg/go/snglopt"}
+	})
 	regImp("float.parse", []string{"duckfam.us/sngl/pkg/go/snglparse"}, func(a []string) string { return "snglparse.Float(" + a[0] + ")" })
 	// A number no character is is U+FFFD, which Go's conversion answers for
 	// a surrogate half, and for one out of range once it is out of the way:
@@ -210,16 +215,16 @@ func init() {
 		if len(ts) > 1 && ts[1] != nil && ts[1].Sig != nil && ts[1].Sig.Return != nil {
 			out = IRTypeToGo(pkg, ts[1].Sig.Return)
 		}
-		return "func() []" + out + " { __out := make([]" + out + ", len(" + a[0] + ")); for __i, __item := range " + a[0] + " { __out[__i] = " + a[1] + "(__item) }; return __out }()"
+		return "func() []" + out + " { __src := " + a[0] + "; __out := make([]" + out + ", len(__src)); for __i, __item := range __src { __out[__i] = " + a[1] + "(__item) }; return __out }()"
 	})
 	reg("map.length", func(a []string) string { return "len(" + a[0] + ")" })
 	regTyped("map.keys", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
 		k := goKey(pkg, ts[0])
-		return "func() []" + k + " { __ks := make([]" + k + ", 0, len(" + a[0] + ")); for __k := range " + a[0] + " { __ks = append(__ks, __k) }; return __ks }()"
+		return "func() []" + k + " { __m := " + a[0] + "; __ks := make([]" + k + ", 0, len(__m)); for __k := range __m { __ks = append(__ks, __k) }; return __ks }()"
 	})
 	regTyped("map.values", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
 		v := goVal(pkg, ts[0])
-		return "func() []" + v + " { __vs := make([]" + v + ", 0, len(" + a[0] + ")); for _, __v := range " + a[0] + " { __vs = append(__vs, __v) }; return __vs }()"
+		return "func() []" + v + " { __m := " + a[0] + "; __vs := make([]" + v + ", 0, len(__m)); for _, __v := range __m { __vs = append(__vs, __v) }; return __vs }()"
 	})
 	reg("map.contains", func(a []string) string {
 		return "func() bool { _, __ok := " + a[0] + "[" + a[1] + "]; return __ok }()"
@@ -229,7 +234,13 @@ func init() {
 	reg("map.remove", func(a []string) string { return "delete(" + a[0] + ", " + a[1] + ")" })
 	regTyped("map.get", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
 		v := goVal(pkg, ts[0])
-		return "func() " + v + " { if __v, __ok := " + a[0] + "[" + a[1] + "]; __ok { return __v }; return " + a[2] + " }()"
+		if isZeroValue(v, a[2]) {
+			return a[0] + "[" + a[1] + "]"
+		}
+		if v == "any" {
+			return "snglMapGet[" + goKey(pkg, ts[0]) + ", any](" + strings.Join(a, ", ") + ")"
+		}
+		return "snglMapGet(" + strings.Join(a, ", ") + ")"
 	})
 
 	// --- seq (sngl:seq) ---
@@ -262,7 +273,7 @@ func init() {
 	// Each maps to the same-named entry point in the Go i18n runtime; the
 	// locale is already the leading argument by the time a call gets here.
 	for id, goName := range map[string]string{
-		"i18n._defaultLocale": "DefaultLocale", "i18n._translate": "Translate", "i18n._format": "Format",
+		"i18n._defaultLocale": "DefaultLocale", "i18n._format": "Format",
 		"i18n._numberInt": "NumberInt", "i18n._numberFloat": "NumberFloat", "i18n._date": "Date",
 		"i18n._time": "Time", "i18n._dateTime": "Datetime", "i18n._select": "Select",
 		"i18n._plural": "Plural", "i18n._selectOrdinal": "Selectordinal",
@@ -272,6 +283,9 @@ func init() {
 			return call + "(" + strings.Join(a, ", ") + ")"
 		})
 	}
+	regImp("i18n._translate", []string{SnglI18nImportPath}, func(a []string) string {
+		return translateCall(a[0], a[1], a[2], a[3])
+	})
 
 	// --- i18n entry points ---
 	// Dispatched by id: a package function carries no receiver, so the
@@ -400,4 +414,26 @@ func regVariadicMinMax(id, builtin string) {
 		return "func(__m " + t + ", __xs []" + t + ") " + t + " { for _, __x := range __xs { __m = " + builtin + "(__m, __x) }; return __m }(" +
 			tr(args[0]) + ", " + tr(codegen.VariadicRest(args[1])) + ")", nil
 	})
+}
+
+// isZeroValue reports whether value, as written, is what Go gives a missing
+// key of a map of typ. An empty list or map is not: the zero of one is nil.
+func isZeroValue(typ, value string) bool {
+	switch {
+	case value == "nil":
+		return true
+	case strings.HasPrefix(typ, "[]"), strings.HasPrefix(typ, "map["):
+		return false
+	}
+	switch typ {
+	case "any":
+		return false
+	case "string":
+		return value == `""`
+	case "bool":
+		return value == "false"
+	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float32", "float64":
+		return value == "0" || value == "0.0"
+	}
+	return value == typ+"{}" || value == "*new("+typ+")"
 }

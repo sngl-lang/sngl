@@ -107,6 +107,11 @@ enum NativeFlag {
     // itself calls a C function of the declaration's one shape, which its
     // build writes.
     field
+
+    // The function only reads what it is handed, as `gtk_widget_get_parent`
+    // does: a call whose answer nothing uses may be left out. Unflagged, a
+    // call may do anything and is always made.
+    readonly
 }
 
 // A C string: a NUL-terminated copy of a `string` the program allocated, which
@@ -136,7 +141,7 @@ struct utf16 = string
 // its mark and writes the conversion, so a `string` handed to C is a `str` the
 // program holds and must give back.
 #[marks.builtin("cString")]
-#[native("char *", cast)]
+#[native("char *", cast, readonly)]
 func cstring(s string) str
 
 #[marks.builtin("cInt")]

@@ -52,40 +52,40 @@ const func side(all option[ui.measurement], axis option[ui.measurement], own opt
 const func paint(c option[color]) => c == null ? color{a=0} : c
 
 // An unset alignment is CSS's default, stretch.
-const func crossOf(a ui.Alignment) int {
+const func crossOf(a option[ui.Alignment]) int {
     return match a {
         start => 1
         center => 2
         end => 3
-        unset, stretch, baseline => 0
+        null, stretch, baseline => 0
     }
 }
 
-const func justifyOf(j ui.Justification) int {
+const func justifyOf(j option[ui.Justification]) int {
     return match j {
         center => 1
         end => 2
         spaceBetween => 3
         spaceAround => 4
         spaceEvenly => 5
-        unset, start => 0
+        null, start => 0
     }
 }
 
-const func textAlignOf(a ui.TextAlign) int {
+const func textAlignOf(a option[ui.TextAlign]) int {
     return match a {
         left, justify => 1
         center => 2
         right => 3
-        unset => 0
+        null => 0
     }
 }
 
-const func wrapOf(w ui.WhiteSpace) int {
+const func wrapOf(w option[ui.WhiteSpace]) int {
     return match w {
         pre, nowrap => 1
         preWrap, preLine => 2
-        unset, normal => 0
+        null, normal => 0
     }
 }
 

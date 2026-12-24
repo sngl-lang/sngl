@@ -84,7 +84,7 @@ ui.app {
     ui.text(value="{over(held).w}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:6e9a98c434f434335517b5c8c009186e
+sha256:5288fbc145cb8765d60d2cd4e899438a
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:6e9a98c434f434335517b5c8c009186e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:4c746ac70a7cbbf66b32e33b121c9ad7
+sha256:4df34dd8ab3da1eed754c8cd2939d939
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:4c746ac70a7cbbf66b32e33b121c9ad7
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:e80360022cc6555e474a9a63361665e7
+sha256:ad1f013a83478c099c6b732e0043d6a3
 {
   "results": [
     {

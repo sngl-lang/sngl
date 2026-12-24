@@ -32,7 +32,7 @@ fun SnglDrawer(
     open: Boolean,
     side: String,
     size: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onClose: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {

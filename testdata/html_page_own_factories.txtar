@@ -13,10 +13,10 @@ pages each carrying eighty copies of the search box's, a build that grew with
 the square of the page count. The loop's pages were unrolled before lowering
 then, so each had a Log of its own and every page held four.
 
-deny out/none/html/one.html `__cf___child[1-9]` -- one.html builds only the loop's Log
-deny out/none/html/two.html `__cf___child[1-9]` -- two.html builds only the loop's Log
-deny out/none/html/three.html `__cf___child[1-9]` -- three.html builds only the loop's Log
-deny out/none/html/about.html `__cf___child0\b` -- about.html builds only its own Log
+deny out/none/html/one.html `__cf_\w+[2-9]\b` -- one.html builds only the loop's Log
+deny out/none/html/two.html `__cf_\w+[2-9]\b` -- two.html builds only the loop's Log
+deny out/none/html/three.html `__cf_\w+[2-9]\b` -- three.html builds only the loop's Log
+deny out/none/html/about.html `__cf_appElement\b` -- about.html builds only its own Log
 deny out/none/html/about.html `__renderSlot0\b` -- the loop pages' render slot is not about.html's
 
 targets html
@@ -78,66 +78,79 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { lines__inst0: [], lines__inst1: [], visible__inst0: true };
+  var state = {
+    lines__inst1: []
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
-      ;
-      __inst3_live_dv.__destroy();
-    }
-    ;
-    __inst3_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      ;
+    for (const __inst1_live_dv of __inst1_live.values()) {
       __inst1_live_dv.__destroy();
     }
-    ;
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst1_live = new Map([]);
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
+    }
+    __inst0_live = new Map([]);
   }
-  function __cf___child1(props) {
+  function __cf_appElement2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __prop___p0 = __p0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let line = props.line;
+    let __prop_line = line;
+    function __set_line(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_line, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n1.textContent = __prop___p0.elem;
+      __prop_line = __v;
+      text2.textContent = __prop_line.elem;
     }
-    let __n1 = document.createElement("span");
-    __n1.textContent = __prop___p0.elem;
-    __root.appendChild(__n1);
+    let text2 = document.createElement("span");
+    text2.textContent = __prop_line.elem;
+    __root.appendChild(text2);
     return {
       __root,
       __destroy() {
       },
-      __set___p0
+      __set_line
     };
   }
-  var __inst1_live = /* @__PURE__ */ new Map([]);
+  var __inst0_live = new Map([]);
   var __slot1 = [];
-  var __inst3_live = /* @__PURE__ */ new Map([]);
+  var __inst1_live = new Map([]);
   var __rendering1 = false;
   var __renderAgain1 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot1(parent) {
     if (__rendering1) {
       __renderAgain1 = true;
@@ -147,62 +160,41 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain1) {
           __renderAgain1 = false;
-          let __place2_prev = __slot1;
-          let __place2_i = 0;
+          let __placed = __slot1;
           __slot1 = [];
-          let __inst3_next = /* @__PURE__ */ new Map([]);
-          let __inst3_seen = /* @__PURE__ */ new Map([]);
+          let __inst1_next = new Map([]);
+          let __inst1_seen = new Map([]);
           for (const line of __identified0(state.lines__inst1)) {
-            let __n4 = null;
-            let __key4 = String(line.id);
-            let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
-            __inst3_seen.set(__key4, __key4_n + 1);
-            if (__key4_n > 0) {
-              __key4 = __key4 + "#" + String(__key4_n);
+            let node2 = null;
+            let __key2 = String(line.id);
+            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
+            __inst1_seen.set(__key2, __key2_n + 1);
+            if (__key2_n > 0) {
+              __key2 = __key2 + "#" + String(__key2_n);
             }
-            if (__inst3_live.has(__key4)) {
-              __n4 = __inst3_live.has(__key4) ? __inst3_live.get(__key4) : null;
-              __n4.__set___p0(line);
+            if (__inst1_live.has(__key2)) {
+              node2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
+              node2.__set_line(line);
             } else {
-              if (__inst3_live.has(__key4)) {
-                ;
-                (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
-              }
-              let __n4__made = __cf___child1({ __p0: line });
-              __n4 = __n4__made;
+              let node2__made = __cf_appElement2({ line });
+              node2 = node2__made;
             }
-            __inst3_next.set(__key4, __n4);
-            let __n4__el = __n4.__root;
-            let __place2_i_ref0 = null;
-            if (__place2_i < __place2_prev.length) {
-              __place2_i_ref0 = __place2_prev[__place2_i];
-            }
-            if (__place2_i_ref0 === __n4__el) {
-              __place2_i = __place2_i + 1;
-            } else {
-              parent.insertBefore(__n4__el, __place2_i_ref0);
-            }
-            __slot1.push(__n4__el);
+            __inst1_next.set(__key2, node2);
+            let node2__el = node2.__root;
+            __slot1.push(node2__el);
           }
-          for (const [__inst3_live_k, __inst3_live_v] of __inst3_live.entries()) {
-            if (!__inst3_next.has(__inst3_live_k)) {
-              __inst3_live_v.__destroy();
+          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
+            if (!__inst1_next.has(__inst1_live_k)) {
+              __inst1_live_v.__destroy();
             }
           }
-          __inst3_live = __inst3_next;
-          for (const __place2_prev_e of __place2_prev) {
-            if (__slot1.indexOf(__place2_prev_e) < 0) {
-              parent.removeChild(__place2_prev_e);
-            }
-          }
+          __inst1_live = __inst1_next;
+          __place(parent, __placed, __slot1);
         }
       } finally {
         __rendering1 = false;
       }
     }
-  }
-  function String(v) {
-    return "" + v;
   }
   var $0 = document.getElementById("$0");
   var __slotAnchor_1 = document.querySelector('[data-sngl-slot="1"]');
@@ -237,66 +229,79 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { lines__inst0: [], lines__inst1: [], visible__inst0: true };
+  var state = {
+    lines: []
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
-      ;
-      __inst3_live_dv.__destroy();
-    }
-    ;
-    __inst3_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      ;
+    for (const __inst1_live_dv of __inst1_live.values()) {
       __inst1_live_dv.__destroy();
     }
-    ;
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst1_live = new Map([]);
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
+    }
+    __inst0_live = new Map([]);
   }
-  function __cf___child0(props) {
+  function __cf_appElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __prop___p0 = __p0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let line = props.line;
+    let __prop_line = line;
+    function __set_line(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_line, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n0.textContent = __prop___p0.elem;
+      __prop_line = __v;
+      text1.textContent = __prop_line.elem;
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = __prop___p0.elem;
-    __root.appendChild(__n0);
+    let text1 = document.createElement("span");
+    text1.textContent = __prop_line.elem;
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0
+      __set_line
     };
   }
   var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
+  var __inst0_live = new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
-  var __inst3_live = /* @__PURE__ */ new Map([]);
+  var __inst1_live = new Map([]);
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -306,68 +311,47 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const line of __identified0(state.lines__inst0)) {
-            let __n3 = null;
-            let __key2 = String(String(__copy) + "" + line.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
+          let __inst0_next = new Map([]);
+          let __inst0_seen = new Map([]);
+          for (const line of __identified0(state.lines)) {
+            let node1 = null;
+            let __key1 = String(String(__copy) + "" + line.id);
+            let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+            __inst0_seen.set(__key1, __key1_n + 1);
+            if (__key1_n > 0) {
+              __key1 = __key1 + "#" + String(__key1_n);
             }
-            if (__inst1_live.has(__key2)) {
-              __n3 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n3.__set___p0(line);
+            if (__inst0_live.has(__key1)) {
+              node1 = __inst0_live.has(__key1) ? __inst0_live.get(__key1) : null;
+              node1.__set_line(line);
             } else {
-              if (__inst1_live.has(__key2)) {
-                ;
-                (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
-              }
-              let __n3__made = __cf___child0({ __p0: line });
-              __n3 = __n3__made;
+              let node1__made = __cf_appElement({ line });
+              node1 = node1__made;
             }
-            __inst1_next.set(__key2, __n3);
-            let __n3__el = __n3.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n3__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n3__el, __place0_i_ref0);
-            }
-            __slot0.push(__n3__el);
+            __inst0_next.set(__key1, node1);
+            let node1__el = node1.__root;
+            __slot0.push(node1__el);
           }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
+          for (const [__inst0_live_k, __inst0_live_v] of __inst0_live.entries()) {
+            if (!__inst0_next.has(__inst0_live_k)) {
+              __inst0_live_v.__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
-    state.lines__inst0.push("One");
+    state.lines.push("One");
     __renderSlot0(__slotAnchor_0);
   });
   window.addEventListener("pagehide", __snglTeardown);
@@ -396,66 +380,79 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { lines__inst0: [], lines__inst1: [], visible__inst0: true };
+  var state = {
+    lines: []
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
-      ;
-      __inst3_live_dv.__destroy();
-    }
-    ;
-    __inst3_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      ;
+    for (const __inst1_live_dv of __inst1_live.values()) {
       __inst1_live_dv.__destroy();
     }
-    ;
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst1_live = new Map([]);
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
+    }
+    __inst0_live = new Map([]);
   }
-  function __cf___child0(props) {
+  function __cf_appElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __prop___p0 = __p0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let line = props.line;
+    let __prop_line = line;
+    function __set_line(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_line, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n0.textContent = __prop___p0.elem;
+      __prop_line = __v;
+      text1.textContent = __prop_line.elem;
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = __prop___p0.elem;
-    __root.appendChild(__n0);
+    let text1 = document.createElement("span");
+    text1.textContent = __prop_line.elem;
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0
+      __set_line
     };
   }
   var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
+  var __inst0_live = new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
-  var __inst3_live = /* @__PURE__ */ new Map([]);
+  var __inst1_live = new Map([]);
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -465,68 +462,47 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const line of __identified0(state.lines__inst0)) {
-            let __n3 = null;
-            let __key2 = String(String(__copy) + "" + line.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
+          let __inst0_next = new Map([]);
+          let __inst0_seen = new Map([]);
+          for (const line of __identified0(state.lines)) {
+            let node1 = null;
+            let __key1 = String(String(__copy) + "" + line.id);
+            let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+            __inst0_seen.set(__key1, __key1_n + 1);
+            if (__key1_n > 0) {
+              __key1 = __key1 + "#" + String(__key1_n);
             }
-            if (__inst1_live.has(__key2)) {
-              __n3 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n3.__set___p0(line);
+            if (__inst0_live.has(__key1)) {
+              node1 = __inst0_live.has(__key1) ? __inst0_live.get(__key1) : null;
+              node1.__set_line(line);
             } else {
-              if (__inst1_live.has(__key2)) {
-                ;
-                (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
-              }
-              let __n3__made = __cf___child0({ __p0: line });
-              __n3 = __n3__made;
+              let node1__made = __cf_appElement({ line });
+              node1 = node1__made;
             }
-            __inst1_next.set(__key2, __n3);
-            let __n3__el = __n3.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n3__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n3__el, __place0_i_ref0);
-            }
-            __slot0.push(__n3__el);
+            __inst0_next.set(__key1, node1);
+            let node1__el = node1.__root;
+            __slot0.push(node1__el);
           }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
+          for (const [__inst0_live_k, __inst0_live_v] of __inst0_live.entries()) {
+            if (!__inst0_next.has(__inst0_live_k)) {
+              __inst0_live_v.__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
-    state.lines__inst0.push("Three");
+    state.lines.push("Three");
     __renderSlot0(__slotAnchor_0);
   });
   window.addEventListener("pagehide", __snglTeardown);
@@ -555,66 +531,79 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { lines__inst0: [], lines__inst1: [], visible__inst0: true };
+  var state = {
+    lines: []
+  };
   function __identified0(__xs) {
-    let __seen = /* @__PURE__ */ new Map([]);
+    let __seen = new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __snglTeardown() {
-    for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
-      ;
-      __inst3_live_dv.__destroy();
-    }
-    ;
-    __inst3_live = /* @__PURE__ */ new Map([]);
-    for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      ;
+    for (const __inst1_live_dv of __inst1_live.values()) {
       __inst1_live_dv.__destroy();
     }
-    ;
-    __inst1_live = /* @__PURE__ */ new Map([]);
+    __inst1_live = new Map([]);
+    for (const __inst0_live_dv of __inst0_live.values()) {
+      __inst0_live_dv.__destroy();
+    }
+    __inst0_live = new Map([]);
   }
-  function __cf___child0(props) {
+  function __cf_appElement(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let __p0 = props.__p0;
-    let __prop___p0 = __p0;
-    function __set___p0(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
+    let line = props.line;
+    let __prop_line = line;
+    function __set_line(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_line, __v)) {
         return;
       }
-      __prop___p0 = __v;
-      __n0.textContent = __prop___p0.elem;
+      __prop_line = __v;
+      text1.textContent = __prop_line.elem;
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = __prop___p0.elem;
-    __root.appendChild(__n0);
+    let text1 = document.createElement("span");
+    text1.textContent = __prop_line.elem;
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
       },
-      __set___p0
+      __set_line
     };
   }
   var __slot0 = [];
-  var __inst1_live = /* @__PURE__ */ new Map([]);
+  var __inst0_live = new Map([]);
   var __rendering0 = false;
   var __renderAgain0 = false;
-  var __inst3_live = /* @__PURE__ */ new Map([]);
+  var __inst1_live = new Map([]);
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -624,68 +613,47 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = /* @__PURE__ */ new Map([]);
-          let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const line of __identified0(state.lines__inst0)) {
-            let __n3 = null;
-            let __key2 = String(String(__copy) + "" + line.id);
-            let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
-            __inst1_seen.set(__key2, __key2_n + 1);
-            if (__key2_n > 0) {
-              __key2 = __key2 + "#" + String(__key2_n);
+          let __inst0_next = new Map([]);
+          let __inst0_seen = new Map([]);
+          for (const line of __identified0(state.lines)) {
+            let node1 = null;
+            let __key1 = String(String(__copy) + "" + line.id);
+            let __key1_n = __inst0_seen.has(__key1) ? __inst0_seen.get(__key1) : 0;
+            __inst0_seen.set(__key1, __key1_n + 1);
+            if (__key1_n > 0) {
+              __key1 = __key1 + "#" + String(__key1_n);
             }
-            if (__inst1_live.has(__key2)) {
-              __n3 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
-              __n3.__set___p0(line);
+            if (__inst0_live.has(__key1)) {
+              node1 = __inst0_live.has(__key1) ? __inst0_live.get(__key1) : null;
+              node1.__set_line(line);
             } else {
-              if (__inst1_live.has(__key2)) {
-                ;
-                (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
-              }
-              let __n3__made = __cf___child0({ __p0: line });
-              __n3 = __n3__made;
+              let node1__made = __cf_appElement({ line });
+              node1 = node1__made;
             }
-            __inst1_next.set(__key2, __n3);
-            let __n3__el = __n3.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n3__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n3__el, __place0_i_ref0);
-            }
-            __slot0.push(__n3__el);
+            __inst0_next.set(__key1, node1);
+            let node1__el = node1.__root;
+            __slot0.push(node1__el);
           }
-          for (const [__inst1_live_k, __inst1_live_v] of __inst1_live.entries()) {
-            if (!__inst1_next.has(__inst1_live_k)) {
-              __inst1_live_v.__destroy();
+          for (const [__inst0_live_k, __inst0_live_v] of __inst0_live.entries()) {
+            if (!__inst0_next.has(__inst0_live_k)) {
+              __inst0_live_v.__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
-    state.lines__inst0.push("Two");
+    state.lines.push("Two");
     __renderSlot0(__slotAnchor_0);
   });
   window.addEventListener("pagehide", __snglTeardown);
@@ -693,4 +661,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:8090543ef7dae257d34668988b761910
+pass sha256:00ef0aff18ca624a62b9242a71cf275c

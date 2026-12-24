@@ -23,21 +23,28 @@ var passValueCopy = pass{
 	apply:   lowerValueCopy,
 }
 
+// valueCopier is one run of the pass: fresh is what returnsFresh has answered.
+type valueCopier struct {
+	pkg   *ir.Package
+	fresh map[*ir.Func]bool
+}
+
 func lowerValueCopy(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
+	c := &valueCopier{pkg: pkg, fresh: map[*ir.Func]bool{}}
 	for _, o := range ir.Owners(pkg) {
 		for _, v := range o.Vars {
 			if v.Init != nil {
-				v.Init = copiedStore(pkg, v.Init)
-				copyLiteralParts(pkg, v.Init)
+				v.Init = c.copiedStore(v.Init)
+				c.copyLiteralParts(v.Init)
 			}
 		}
 	}
 	for _, block := range imperativeBlocks(pkg) {
 		for _, s := range *block {
-			if err := ir.Rewrite(s, func(n ir.Node) (ir.Node, error) { return copyStores(pkg, n) }); err != nil {
+			if err := ir.Rewrite(s, func(n ir.Node) (ir.Node, error) { return c.copyStores(n) }); err != nil {
 				return err
 			}
 		}
@@ -180,29 +187,29 @@ func rootedAt(pkg *ir.Package, e ir.Expr, p ir.Symbol) bool {
 
 // copyStores is the rewrite over an imperative statement: each store it
 // makes, and each literal in it, copies what it stores.
-func copyStores(pkg *ir.Package, n ir.Node) (ir.Node, error) {
+func (c *valueCopier) copyStores(n ir.Node) (ir.Node, error) {
 	switch x := n.(type) {
 	case *ir.Assign:
-		x.Value = copiedStore(pkg, x.Value)
+		x.Value = c.copiedStore(x.Value)
 	case *ir.LocalVar:
 		if x.Init != nil {
-			x.Init = copiedStore(pkg, x.Init)
+			x.Init = c.copiedStore(x.Init)
 		}
 	case *ir.Call:
-		if x.Func.In(pkg) != nil {
-			switch x.Func.In(pkg).Intrinsic {
+		if x.Func.In(c.pkg) != nil {
+			switch x.Func.In(c.pkg).Intrinsic {
 			case "list.push":
 				if len(x.Args) == 2 {
-					x.Args[1].Value = copiedStore(pkg, x.Args[1].Value)
+					x.Args[1].Value = c.copiedStore(x.Args[1].Value)
 				}
 			case "list.insert":
 				if len(x.Args) == 3 {
-					x.Args[2].Value = copiedStore(pkg, x.Args[2].Value)
+					x.Args[2].Value = c.copiedStore(x.Args[2].Value)
 				}
 			}
 		}
 	case *ir.ListLit, *ir.StructLit, *ir.MapLitIR:
-		copyLiteralParts(pkg, x.(ir.Expr))
+		c.copyLiteralParts(x.(ir.Expr))
 	}
 	return n, nil
 }
@@ -210,7 +217,7 @@ func copyStores(pkg *ir.Package, n ir.Node) (ir.Node, error) {
 // copyLiteralParts copies what a literal is built from: each element, field
 // and entry value, and what a spread in it contributes. A literal nested in
 // one is reached by the rewrite that found this one.
-func copyLiteralParts(pkg *ir.Package, e ir.Expr) {
+func (c *valueCopier) copyLiteralParts(e ir.Expr) {
 	switch x := e.(type) {
 	case *ir.ListLit:
 		for i, el := range x.Elems {
@@ -218,27 +225,27 @@ func copyLiteralParts(pkg *ir.Package, e ir.Expr) {
 				// The spread contributes the list's elements, which need a
 				// copy only where they are values themselves.
 				if t := sp.Operand.ExprType(); t != nil && t.Kind == ir.TypeList && len(t.Elems) > 0 && ir.HoldsValue(t.Elems[0]) {
-					sp.Operand = copiedStore(pkg, sp.Operand)
+					sp.Operand = c.copiedStore(sp.Operand)
 				}
 				continue
 			}
-			x.Elems[i] = copiedStore(pkg, el)
+			x.Elems[i] = c.copiedStore(el)
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
-			x.Fields[i].Value = copiedStore(pkg, x.Fields[i].Value)
+			x.Fields[i].Value = c.copiedStore(x.Fields[i].Value)
 		}
 	case *ir.MapLitIR:
 		for i := range x.Entries {
-			x.Entries[i].Value = copiedStore(pkg, x.Entries[i].Value)
+			x.Entries[i].Value = c.copiedStore(x.Entries[i].Value)
 		}
 	}
 }
 
 // copiedStore is e as a store takes it: copied, unless e is a value of a type
 // that copies itself or one nothing else holds.
-func copiedStore(pkg *ir.Package, e ir.Expr) ir.Expr {
-	if e == nil || !ir.HoldsValue(e.ExprType()) || freshValue(pkg, e) {
+func (c *valueCopier) copiedStore(e ir.Expr) ir.Expr {
+	if e == nil || !ir.HoldsValue(e.ExprType()) || c.freshValue(e) {
 		return e
 	}
 	return ir.ValueCopy(e)
@@ -247,10 +254,11 @@ func copiedStore(pkg *ir.Package, e ir.Expr) ir.Expr {
 // freshValue reports whether e makes a value nothing else holds: a literal,
 // a function, a copy, and a call of a function with no body of its own, which
 // the host or the compiler answers by building one. A function a program
-// wrote may return what it was handed, and a builtin that hands back what a
-// list or map holds -- an element, or a new list of the same elements -- is
-// fresh only where those elements are scalars.
-func freshValue(pkg *ir.Package, e ir.Expr) bool {
+// wrote may return what it was handed, unless each of its returns says
+// otherwise (returnsFresh), and a builtin that hands back what a list or map
+// holds -- an element, or a new list of the same elements -- is fresh only
+// where those elements are scalars or its receiver is.
+func (c *valueCopier) freshValue(e ir.Expr) bool {
 	if t := e.ExprType(); t != nil && t.Kind == ir.TypeNull {
 		return true
 	}
@@ -260,7 +268,7 @@ func freshValue(pkg *ir.Package, e ir.Expr) bool {
 	case *ir.Conversion:
 		// A value made an option is the value it was; a list or map converted
 		// to another element type is a new one, holding new elements.
-		if freshValue(pkg, x.Operand) {
+		if c.freshValue(x.Operand) {
 			return true
 		}
 		ot, rt := x.Operand.ExprType(), x.ExprType()
@@ -269,25 +277,132 @@ func freshValue(pkg *ir.Package, e ir.Expr) bool {
 		// A const is never written, and the optimizer has already folded one
 		// read into storage the program may write to a copy of its value
 		// (foldOwned).
-		v, ok := x.Sym.In(pkg).(*ir.Var)
+		v, ok := x.Sym.In(c.pkg).(*ir.Var)
 		return ok && v.IsConst
 	case *ir.Call:
 		if ir.IsValueCopy(x) {
 			return true
 		}
-		if x.Func.In(pkg) == nil {
+		if x.Func.In(c.pkg) == nil {
 			return false
 		}
-		switch x.Func.In(pkg).Intrinsic {
+		switch x.Func.In(c.pkg).Intrinsic {
 		case "map.get":
 			return false
 		case "list.filter", "list.map", "list.reverse", "list.slice", "map.keys", "map.values":
 			t := x.ExprType()
-			return t != nil && len(t.Elems) > 0 && !ir.HoldsValue(t.Elems[0])
+			if t != nil && len(t.Elems) > 0 && !ir.HoldsValue(t.Elems[0]) {
+				return true
+			}
+			return len(x.Args) > 0 && c.freshElements(x)
 		}
-		return !writtenBody(x.Func.In(pkg))
+		return !writtenBody(x.Func.In(c.pkg)) || c.returnsFresh(x.Func.In(c.pkg))
+	case *ir.Ternary:
+		return c.freshValue(x.Then) && c.freshValue(x.Else)
 	}
 	return false
+}
+
+// freshElements reports whether the list a builtin makes of another's
+// elements, or of what a lambda makes of each, holds values nothing else
+// does.
+func (c *valueCopier) freshElements(x *ir.Call) bool {
+	if x.Func.In(c.pkg).Intrinsic != "list.map" {
+		return c.freshValue(x.Args[0].Value)
+	}
+	lam, ok := x.Args[len(x.Args)-1].Value.(*ir.Lambda)
+	return ok && lam.Func != nil && c.freshReturns(lam.Func)
+}
+
+// returnsFresh reports whether every value f returns is one its caller alone
+// holds. A func of no parameters is a computed, whose value a target may
+// keep and hand to each reader.
+func (c *valueCopier) returnsFresh(f *ir.Func) bool {
+	if len(f.Params) == 0 && !f.OnType() {
+		return false
+	}
+	fresh, seen := c.fresh[f]
+	if !seen {
+		c.fresh[f] = false
+		fresh = c.freshReturns(f)
+		c.fresh[f] = fresh
+	}
+	return fresh
+}
+
+func (c *valueCopier) freshReturns(f *ir.Func) bool {
+	returns, fresh := false, true
+	_ = ir.Walk(f.Block, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Return:
+			returns = true
+			fresh = fresh && x.Value != nil && c.handsOff(f, x.Value)
+		}
+		return nil
+	})
+	return returns && fresh
+}
+
+// handsOff reports whether returning e from f gives up the only hold on it.
+func (c *valueCopier) handsOff(f *ir.Func, e ir.Expr) bool {
+	if t, ok := e.(*ir.Ternary); ok {
+		return c.handsOff(f, t.Then) && c.handsOff(f, t.Else)
+	}
+	if id, ok := e.(*ir.Ident); ok {
+		return c.ownLocal(f, id.Sym.In(c.pkg))
+	}
+	return c.freshValue(e) && !c.readsConst(e)
+}
+
+// readsConst reports whether a const a store copies nothing of is part of e:
+// every call of the function returns the one value.
+func (c *valueCopier) readsConst(e ir.Expr) bool {
+	found := false
+	_ = ir.Walk(e, func(n ir.Node) error {
+		if id, ok := n.(*ir.Ident); ok && ir.HoldsValue(id.Type) {
+			v, ok := id.Sym.In(c.pkg).(*ir.Var)
+			found = found || ok && v.IsConst
+		}
+		return nil
+	})
+	return found
+}
+
+// ownLocal reports whether sym is a local of f that only ever holds values
+// made for it, which no lambda goes on reading. One initialized by a copy
+// does not count: a language drops that copy where the local is not written.
+func (c *valueCopier) ownLocal(f *ir.Func, sym ir.Symbol) bool {
+	v, ok := sym.(*ir.Var)
+	if !ok {
+		return false
+	}
+	owns := func(e ir.Expr) bool { return !ir.IsValueCopy(e) && c.freshValue(e) && !c.readsConst(e) }
+	declared, own := false, true
+	_ = ir.Walk(f.Block, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.LocalVar:
+			if x.Sym == v {
+				declared = true
+				own = own && (x.Init == nil || owns(x.Init))
+			}
+		case *ir.Assign:
+			if id, ok := x.Target.(*ir.Ident); ok && id.Sym.In(c.pkg) == sym {
+				own = own && owns(x.Value)
+			}
+		case *ir.Lambda:
+			_ = ir.Walk(x.Func, func(n ir.Node) error {
+				if id, ok := n.(*ir.Ident); ok && id.Sym.In(c.pkg) == sym {
+					own = false
+				}
+				return nil
+			})
+			return ir.SkipDir
+		}
+		return nil
+	})
+	return declared && own
 }
 
 // writtenBody reports whether f has a body someone wrote, rather than the

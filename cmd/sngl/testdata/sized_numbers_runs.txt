@@ -22,7 +22,7 @@ stdout '^ok +25 tests, 0 failures$'
 sngl test --platform=bubbletea option
 stdout '^ok +3 tests, 0 failures$'
 -- testrun/android/kotlin/test_sized_compound_assign.sngl/compound/1 --
-sha256:5087a0db31c586aaec4d09e2c24a1ccb
+sha256:f4264e85c37491215243cc036ebc9a40
 {
   "results": [
     {
@@ -44,7 +44,7 @@ sha256:5087a0db31c586aaec4d09e2c24a1ccb
   ]
 }
 -- testrun/android/kotlin/test_sized_conversions.sngl/conv/1 --
-sha256:6abb7a17df86ae767250e7280c1d8e01
+sha256:005e1a12e95f9ec67e2c69dda9ba542b
 {
   "results": [
     {
@@ -70,7 +70,7 @@ sha256:6abb7a17df86ae767250e7280c1d8e01
   ]
 }
 -- testrun/android/kotlin/test_sized_float.sngl/floats/1 --
-sha256:edd00ecbe05b51bbf927558e3b079a24
+sha256:3105e10625d41bb8a0939b174206d87f
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:edd00ecbe05b51bbf927558e3b079a24
   ]
 }
 -- testrun/android/kotlin/test_sized_int_basics.sngl/sizedints/1 --
-sha256:fb1b70c624c4f05fd2fcdc94935e348b
+sha256:605a9abdb25c0f745e03b0a906aa74b6
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:fb1b70c624c4f05fd2fcdc94935e348b
   ]
 }
 -- testrun/android/kotlin/test_sized_int_wraparound.sngl/wrap/1 --
-sha256:b799b90d68ebd841e260bf47c6cfc246
+sha256:6c95ee56039094ab4530e6de24c4d505
 {
   "results": [
     {
@@ -124,7 +124,7 @@ sha256:b799b90d68ebd841e260bf47c6cfc246
   ]
 }
 -- testrun/android/kotlin/test_sized_option_literal.sngl/_/1 --
-sha256:9d6a336ffe51eab8674b80c273927744
+sha256:f13961b1cd52b092afedb64412276cf6
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:9d6a336ffe51eab8674b80c273927744
   ]
 }
 -- testrun/android/kotlin/test_sized_uint.sngl/uints/1 --
-sha256:ed7b1e6e0eafb505890604a2877ad5e5
+sha256:e4dc96175cf6823e5052c3b96abee1b8
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:ed7b1e6e0eafb505890604a2877ad5e5
   ]
 }
 -- testrun/bubbletea/go/test_sized_option_literal.sngl/_/1 --
-sha256:522a79ec327a5de04dc1da96d9a49a5f
+sha256:5d354a65356d1946dcb6d92568d5a437
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:522a79ec327a5de04dc1da96d9a49a5f
   ]
 }
 -- testrun/html/none/test_sized_compound_assign.sngl/compound/1 --
-sha256:ed33e7e8fe309048ea525eb5a0882157
+sha256:40c9f06e0b56cf8f1808fc0d0dedc6cf
 {
   "results": [
     {
@@ -204,7 +204,7 @@ sha256:ed33e7e8fe309048ea525eb5a0882157
   ]
 }
 -- testrun/html/none/test_sized_conversions.sngl/conv/1 --
-sha256:dd3c569deaafe68d625ded91f0e6efe2
+sha256:f5053071f0f3ae059b24c5b609952c15
 {
   "results": [
     {
@@ -230,7 +230,7 @@ sha256:dd3c569deaafe68d625ded91f0e6efe2
   ]
 }
 -- testrun/html/none/test_sized_float.sngl/floats/1 --
-sha256:e30fe5381556e9a7c2b68ddf614959dc
+sha256:4b96660479ef8b1b40afee32a4a9c7b2
 {
   "results": [
     {
@@ -248,7 +248,7 @@ sha256:e30fe5381556e9a7c2b68ddf614959dc
   ]
 }
 -- testrun/html/none/test_sized_int_basics.sngl/sizedints/1 --
-sha256:4f74fd45bb0534a53a1eb710b2ab820d
+sha256:de99eacd2b0d4907ccf5d22f4f0c756f
 {
   "results": [
     {
@@ -262,7 +262,7 @@ sha256:4f74fd45bb0534a53a1eb710b2ab820d
   ]
 }
 -- testrun/html/none/test_sized_int_wraparound.sngl/wrap/1 --
-sha256:73a91c3a194fb9ad974dbc1d7841bfbf
+sha256:d081ed8818c9b5a695e94a05745ce692
 {
   "results": [
     {
@@ -302,7 +302,7 @@ sha256:7df0b6f6765caef711a95bbe72d3468d
   ]
 }
 -- testrun/html/none/test_sized_uint.sngl/uints/1 --
-sha256:9fca3f594db05aec203f0f0479253e11
+sha256:b9ecfff2ae2bf7f1592baf1e3e787c73
 {
   "results": [
     {

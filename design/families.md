@@ -592,7 +592,7 @@ whatever asks what a block contains has to ask of it too: `codegen.WalkLowered`,
 or a widget write in a window's `@error` reaches fyne and gtk4 untranslated
 (`window_error_handler_updates_view.txtar`), and `codegen.PackageStateFuncs`,
 or a mount the handler is inlined into is emitted as a free func writing the
-Model (`effect_mount_caught_by_window.txtar`).
+Model (`effect_mount_caught_by_window.txtar`). The renames that run last ask it too (`aliasedHandler`), once `passBoundaryPassthrough` has spliced away the boundary that owned the handler (`error_handler_reserved_local.txtar`).
 
 **Which handler is the render tree's answer, not the declaration's.** The
 checker resolves a raise inside the component it was written in, and one that
@@ -637,7 +637,7 @@ is refused, since null was no value of the type on Kotlin). A raise belongs to
 no handler there: the write may sit under another boundary, or under none, as
 a timer's does. It runs after `passReactivity`, to which a closure is opaque.
 The handler has to run where its state is: a subtree that renders one is not
-lifted into a `__child` component (`rendersARaise`), and slot content copied
+lifted into a component of its own (`rendersARaise`), and slot content copied
 into a component built at run time takes the call with it whole, as a prop the
 site computes (`liftValues`) -- copied, the handler wrote state the copy does
 not hold, which on Go did not build. One that component's own body renders

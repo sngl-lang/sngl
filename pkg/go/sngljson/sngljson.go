@@ -57,6 +57,25 @@ type Field struct {
 	Codec *Codec
 }
 
+// The codecs of the types with no parts.
+var (
+	BoolCodec     = &Codec{Kind: Bool}
+	IntCodec      = &Codec{Kind: Int}
+	FloatCodec    = &Codec{Kind: Float}
+	StringCodec   = &Codec{Kind: String}
+	DateCodec     = &Codec{Kind: Date}
+	DatetimeCodec = &Codec{Kind: Datetime}
+)
+
+// OptionOf is the codec of an option of c's type.
+func OptionOf(c *Codec) *Codec { return &Codec{Kind: Option, Elem: c} }
+
+// ListOf is the codec of a list of c's type.
+func ListOf(c *Codec) *Codec { return &Codec{Kind: List, Elem: c} }
+
+// MapOf is the codec of a map from strings to c's type.
+func MapOf(c *Codec) *Codec { return &Codec{Kind: Map, Elem: c} }
+
 const (
 	dateLayout     = "2006-01-02"
 	datetimeLayout = time.RFC3339Nano
@@ -127,6 +146,9 @@ func decode(v any, c *Codec, out reflect.Value, path string) string {
 		if v == nil {
 			out.SetZero()
 			return ""
+		}
+		if bare(out) {
+			return decode(v, c.Elem, out, path)
 		}
 		box := reflect.New(out.Type().Elem())
 		if msg := decode(v, c.Elem, box.Elem(), path); msg != "" {
@@ -281,14 +303,25 @@ func Encode[T any](v T, c *Codec) string {
 	return b.String()
 }
 
+// bare reports whether v is an option held with no pointer: of an enum, whose
+// member's name is never "".
+func bare(v reflect.Value) bool { return v.Kind() == reflect.String }
+
+func held(v reflect.Value) reflect.Value {
+	if bare(v) {
+		return v
+	}
+	return v.Elem()
+}
+
 func encode(b *bytes.Buffer, v reflect.Value, c *Codec) {
 	switch c.Kind {
 	case Option:
-		if v.IsNil() {
+		if v.IsZero() {
 			b.WriteString("null")
 			return
 		}
-		encode(b, v.Elem(), c.Elem)
+		encode(b, held(v), c.Elem)
 	case Bool:
 		b.WriteString(strconv.FormatBool(v.Bool()))
 	case Int:
@@ -344,7 +377,7 @@ func encode(b *bytes.Buffer, v reflect.Value, c *Codec) {
 		first := true
 		for i, f := range c.Fields {
 			fv := v.Field(i)
-			if f.Codec.Kind == Option && fv.IsNil() {
+			if f.Codec.Kind == Option && fv.IsZero() {
 				continue
 			}
 			if !first {
@@ -431,10 +464,10 @@ func Query(q any, c *Codec) string {
 func queryValues(v reflect.Value, c *Codec) []string {
 	switch c.Kind {
 	case Option:
-		if v.IsNil() {
+		if v.IsZero() {
 			return nil
 		}
-		return queryValues(v.Elem(), c.Elem)
+		return queryValues(held(v), c.Elem)
 	case List:
 		var out []string
 		for i := range v.Len() {

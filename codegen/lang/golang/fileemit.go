@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"go/ast"
-	"go/format"
 	"go/parser"
 	"go/token"
 	"io"
@@ -132,7 +131,7 @@ func (fe *fileEmitter) Close() error {
 	assembled.Write(fe.buf.Bytes())
 
 	src := assembled.Bytes()
-	formatted, err := format.Source(src)
+	formatted, err := formatFile(src)
 	if err != nil {
 		// Return the unformatted source in the error message so the
 		// caller can diagnose codegen issues against the actual output.
@@ -230,7 +229,8 @@ func (fe *fileEmitter) renderImports() []byte {
 // component is not it: go-keyring's package is "keyring", and the stripped
 // basename "go" is a keyword besides.
 var knownGoPackageNames = map[string]string{
-	KeyringImportPath: "keyring",
+	KeyringImportPath:         "keyring",
+	"charm.land/bubbletea/v2": "tea",
 }
 
 func goAliasFor(p string) string {

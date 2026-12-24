@@ -215,13 +215,13 @@ func TestReal(t *testing.T) {
 			if asking() {
 				go p.Send(tea.KeyPressMsg{Code: 'y', Text: "y"})
 			}
-			return m.done__inst0 == did
+			return m.done == did
 		})
 		onLoop(func() {
 			if !check() {
-				t.Errorf("%s: votes %v rows %v xs %q n %d log %q", what, m.votes__inst0, m.rows__inst0, m.xs__inst0, m.n__inst0, m.log__inst0)
+				t.Errorf("%s: votes %v rows %v xs %q n %d log %q", what, m.votes, m.rows, m.xs, m.n, m.log)
 			}
-			m.n__inst0, m.log__inst0 = 0, ""
+			m.n, m.log = 0, ""
 		})
 	}
 	press := func(slot int) {
@@ -229,27 +229,27 @@ func TestReal(t *testing.T) {
 		go p.Send(tea.KeyPressMsg{Code: tea.KeyEnter})
 	}
 
-	answered("mount", func() bool { return m.votes__inst0["mounted yes"] == 1 })
+	answered("mount", func() bool { return m.votes["mounted yes"] == 1 })
 	press(0)
-	answered("target", func() bool { return m.votes__inst0["yes"] == 1 && m.rows__inst0[1].On })
+	answered("target", func() bool { return m.votes["yes"] == 1 && m.rows[1].On })
 	press(1)
-	answered("stored", func() bool { return m.n__inst0 == 12 && m.log__inst0 == "yes" })
+	answered("stored", func() bool { return m.n == 12 && m.log == "yes" })
 	press(2)
-	answered("then", func() bool { return m.n__inst0 == 102 && m.log__inst0 == "yes" })
+	answered("then", func() bool { return m.n == 102 && m.log == "yes" })
 	press(3)
-	answered("loop", func() bool { return len(m.xs__inst0) == 3 && m.xs__inst0[2] == "yes2" && m.n__inst0 == 3 })
+	answered("loop", func() bool { return len(m.xs) == 3 && m.xs[2] == "yes2" && m.n == 3 })
 	press(4)
-	answered("return", func() bool { return m.n__inst0 == 4 && m.log__inst0 == "yesyesyesyesyesend" })
+	answered("return", func() bool { return m.n == 4 && m.log == "yesyesyesyesyesend" })
 	press(5)
-	answered("caught", func() bool { return m.n__inst0 == 2 && m.log__inst0 == "yesbad" })
+	answered("caught", func() bool { return m.n == 2 && m.log == "yesbad" })
 	press(6)
-	answered("held", func() bool { return m.n__inst0 == 6 && m.log__inst0 == "yesyes" })
+	answered("held", func() bool { return m.n == 6 && m.log == "yesyes" })
 	press(7)
 	until("row asks", asking)
-	onLoop(func() { m.rows__inst0 = m.rows__inst0[1:] })
-	answered("row removed", func() bool { return len(m.rows__inst0) == 0 && m.n__inst0 == 1 })
+	onLoop(func() { m.rows = m.rows[1:] })
+	answered("row removed", func() bool { return len(m.rows) == 0 && m.n == 1 })
 	press(8)
-	answered("func prop", func() bool { return m.n__inst0 == 4 && m.log__inst0 == "yes|yes|" })
+	answered("func prop", func() bool { return m.n == 4 && m.log == "yes|yes|" })
 
 	p.Quit()
 	if err := <-ended; err != nil {
@@ -257,5 +257,5 @@ func TestReal(t *testing.T) {
 	}
 }
 -- testrun/gotest/app/1 --
-sha256:0f0347c56dcc01d235712df4f7a09c72
+sha256:2d1ec998bbf6572211ebd384ce866ad4
 {}

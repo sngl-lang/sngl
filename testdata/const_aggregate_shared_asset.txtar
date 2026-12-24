@@ -66,20 +66,10 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n2" data-sngl-id="__n2">
-</span>
+<span data-sngl-id="text2">/help.html</span>
 
-<script src="/assets/consts/entries.735cf0f5.js"></script>
 <script>
 (() => {
-  // sngl-entry.js
-  var entries = globalThis.__snglShared.entries;
-  var state = { pick: 0, shown: 2, visible__inst0: true };
-  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  function __sngl_init() {
-    __n2.textContent = entries[state.shown].href;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
@@ -104,8 +94,6 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { pick: 0, shown: 2, visible__inst0: true };
 })();
 </script>
 </body></html>
@@ -137,27 +125,24 @@ body { font-family: system-ui, sans-serif; }
 <button id="$5">
   <span>next</span>
 </button>
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">Home</span>
 
 <script src="/assets/consts/entries.735cf0f5.js"></script>
 <script>
 (() => {
   // sngl-entry.js
   var entries = globalThis.__snglShared.entries;
-  var state = { pick: 0, shown: 2, visible__inst0: true };
+  var state = {
+    pick: 0
+  };
   var $5 = document.getElementById("$5");
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $5.addEventListener("click", function() {
     state.pick = (state.pick + 1) % 3;
-    __n1.textContent = entries[state.pick].title;
+    text1.textContent = entries[state.pick].title;
   });
-  function __sngl_init() {
-    __n1.textContent = entries[state.pick].title;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:ffd1f9eb8235ceab727a1039d47fc53a
+pass sha256:b117da1e8a8baa47f3943738781f3761

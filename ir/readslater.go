@@ -95,7 +95,7 @@ func ReadsAlikeBut(e Expr, values map[Symbol]bool) bool {
 		case *Lambda:
 			return SkipDir
 		case *Ident:
-			if !x.Sym.IsNil() && values[x.Sym.Raw] {
+			if x.Member != "" || !x.Sym.IsNil() && values[x.Sym.Raw] {
 				return nil
 			}
 			switch v := x.Sym.Raw.(type) {
@@ -125,24 +125,32 @@ func ReadsAlikeBut(e Expr, values map[Symbol]bool) bool {
 // a call of anything but a pure function. Such an expression is evaluated
 // exactly once, where it is written, whoever reads its value and however
 // often.
-func HasEffects(e Expr) bool {
-	effects := false
+func HasEffects(e Expr) bool { return callsAbove(e, PurityPure) }
+
+// Discardable reports whether nothing is lost by not evaluating e, whose value
+// nobody reads: what it calls writes nothing, though it may read state.
+func Discardable(e Expr) bool { return !callsAbove(e, PurityReadonly) }
+
+// callsAbove reports whether e calls a function that does more than most, or
+// one whose purity is not known.
+func callsAbove(e Expr, most Purity) bool {
+	above := false
 	_ = Walk(e, func(n Node) error {
 		switch x := n.(type) {
 		case *Lambda:
 			return SkipDir
 		case *Call:
-			if x.Func.IsNil() || x.Func.Raw.Purity != PurityPure {
-				effects = true
+			if x.Func.IsNil() || x.Func.Raw.Purity == PurityUnknown || x.Func.Raw.Purity > most {
+				above = true
 				return SkipAll
 			}
 		case *Closure:
-			effects = true
+			above = true
 			return SkipAll
 		}
 		return nil
 	})
-	return effects
+	return above
 }
 
 // ReadsLiveLater reports whether an event c's body raises carries a prop that

@@ -75,7 +75,7 @@ func _gtk_box_set_homogeneous(w _p_GtkBox, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkBox_homogeneous(self GtkBox, homogeneous bool) {
-    _gtk_box_set_homogeneous(_as_GtkBox(_ptr_GtkBox(self)), _to_gboolean(homogeneous ? 1 : 0))
+    _gtk_box_set_homogeneous(_as_GtkBox(_ptr_GtkBox(self)), _gbool(homogeneous))
 }
 
 #[c.native("gtk_orientable_set_orientation")]
@@ -96,7 +96,7 @@ func _gtk_widget_set_visible(w _p_GtkWidget, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkBox_visible(self GtkBox, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkBox(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkBox(self)), _gbool(visible))
 }
 
 #[c.native("gtk_widget_set_sensitive")]
@@ -105,7 +105,7 @@ func _gtk_widget_set_sensitive(w _p_GtkWidget, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkBox_sensitive(self GtkBox, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkBox(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkBox(self)), _gbool(sensitive))
 }
 
 #[c.native("gtk_widget_set_hexpand")]
@@ -114,7 +114,7 @@ func _gtk_widget_set_hexpand(w _p_GtkWidget, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkBox_hexpand(self GtkBox, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkBox(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkBox(self)), _gbool(hexpand))
 }
 
 #[c.native("gtk_widget_set_vexpand")]
@@ -123,7 +123,7 @@ func _gtk_widget_set_vexpand(w _p_GtkWidget, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkBox_vexpand(self GtkBox, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkBox(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkBox(self)), _gbool(vexpand))
 }
 
 #[c.native("gtk_widget_set_can_focus")]
@@ -132,7 +132,7 @@ func _gtk_widget_set_can_focus(w _p_GtkWidget, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkBox_canFocus(self GtkBox, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkBox(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkBox(self)), _gbool(canFocus))
 }
 
 #[c.native("gtk_widget_set_tooltip_text")]
@@ -213,7 +213,7 @@ func _gtk_button_set_has_frame(w _p_GtkButton, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkButton_hasFrame(self GtkButton, hasFrame bool) {
-    _gtk_button_set_has_frame(_as_GtkButton(_ptr_GtkButton(self)), _to_gboolean(hasFrame ? 1 : 0))
+    _gtk_button_set_has_frame(_as_GtkButton(_ptr_GtkButton(self)), _gbool(hasFrame))
 }
 
 #[c.native("gtk_button_set_icon_name")]
@@ -227,27 +227,27 @@ func _set_GtkButton_iconName(self GtkButton, iconName string) {
 
 #[gen.protocol(set)]
 func _set_GtkButton_visible(self GtkButton, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkButton(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkButton(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkButton_sensitive(self GtkButton, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkButton(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkButton(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkButton_hexpand(self GtkButton, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkButton(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkButton(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkButton_vexpand(self GtkButton, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkButton(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkButton(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkButton_canFocus(self GtkButton, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkButton(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkButton(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -295,27 +295,27 @@ const func _ptr_GtkCalendar(w GtkCalendar) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkCalendar_visible(self GtkCalendar, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkCalendar(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkCalendar(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCalendar_sensitive(self GtkCalendar, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkCalendar(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkCalendar(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCalendar_hexpand(self GtkCalendar, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkCalendar(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkCalendar(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCalendar_vexpand(self GtkCalendar, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkCalendar(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkCalendar(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCalendar_canFocus(self GtkCalendar, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkCalendar(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkCalendar(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -377,7 +377,7 @@ func _gtk_check_button_set_active(w _p_GtkCheckButton, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkCheckButton_active(self GtkCheckButton, active bool) {
-    _gtk_check_button_set_active(_as_GtkCheckButton(_ptr_GtkCheckButton(self)), _to_gboolean(active ? 1 : 0))
+    _gtk_check_button_set_active(_as_GtkCheckButton(_ptr_GtkCheckButton(self)), _gbool(active))
 }
 
 #[c.native("gtk_check_button_set_label")]
@@ -391,27 +391,27 @@ func _set_GtkCheckButton_label(self GtkCheckButton, label string) {
 
 #[gen.protocol(set)]
 func _set_GtkCheckButton_visible(self GtkCheckButton, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkCheckButton(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkCheckButton(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCheckButton_sensitive(self GtkCheckButton, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkCheckButton(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkCheckButton(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCheckButton_hexpand(self GtkCheckButton, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkCheckButton(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkCheckButton(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCheckButton_vexpand(self GtkCheckButton, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkCheckButton(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkCheckButton(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkCheckButton_canFocus(self GtkCheckButton, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkCheckButton(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkCheckButton(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -464,27 +464,27 @@ const func _ptr_GtkDropDown(w GtkDropDown) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkDropDown_visible(self GtkDropDown, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkDropDown(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkDropDown(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkDropDown_sensitive(self GtkDropDown, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkDropDown(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkDropDown(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkDropDown_hexpand(self GtkDropDown, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkDropDown(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkDropDown(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkDropDown_vexpand(self GtkDropDown, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkDropDown(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkDropDown(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkDropDown_canFocus(self GtkDropDown, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkDropDown(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkDropDown(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -528,41 +528,37 @@ func _fire_GtkEntry_destroy(w GtkEntry) {
     _rtSignalEmit(w, "destroy")
 }
 
+#[gen.protocol(set)]
+func _set_GtkEntry_text(self GtkEntry, text string) {
+    setEntryText(self, text)
+}
+
 #[c.native("void *", cast)]
 const func _ptr_GtkEntry(w GtkEntry) c.pointer
 
-#[c.native("gtk_editable_set_text")]
-#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEditableSetText")]
-func _gtk_editable_set_text(w _p_GtkEditable, v string)
-
-#[gen.protocol(set)]
-func _set_GtkEntry_text(self GtkEntry, text string) {
-    _gtk_editable_set_text(_as_GtkEditable(_ptr_GtkEntry(self)), text)
-}
-
 #[gen.protocol(set)]
 func _set_GtkEntry_visible(self GtkEntry, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkEntry(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkEntry(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkEntry_sensitive(self GtkEntry, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkEntry(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkEntry(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkEntry_hexpand(self GtkEntry, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkEntry(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkEntry(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkEntry_vexpand(self GtkEntry, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkEntry(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkEntry(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkEntry_canFocus(self GtkEntry, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkEntry(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkEntry(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -617,27 +613,27 @@ const func _ptr_GtkFrame(w GtkFrame) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkFrame_visible(self GtkFrame, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkFrame(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkFrame(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkFrame_sensitive(self GtkFrame, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkFrame(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkFrame(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkFrame_hexpand(self GtkFrame, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkFrame(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkFrame(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkFrame_vexpand(self GtkFrame, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkFrame(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkFrame(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkFrame_canFocus(self GtkFrame, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkFrame(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkFrame(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -693,27 +689,27 @@ func _set_GtkImage_file(self GtkImage, file string) {
 
 #[gen.protocol(set)]
 func _set_GtkImage_visible(self GtkImage, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkImage(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkImage(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkImage_sensitive(self GtkImage, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkImage(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkImage(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkImage_hexpand(self GtkImage, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkImage(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkImage(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkImage_vexpand(self GtkImage, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkImage(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkImage(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkImage_canFocus(self GtkImage, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkImage(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkImage(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -779,27 +775,27 @@ func _set_GtkLabel_xalign(self GtkLabel, xalign float) {
 
 #[gen.protocol(set)]
 func _set_GtkLabel_visible(self GtkLabel, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkLabel(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkLabel(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLabel_sensitive(self GtkLabel, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkLabel(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkLabel(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLabel_hexpand(self GtkLabel, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkLabel(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkLabel(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLabel_vexpand(self GtkLabel, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkLabel(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkLabel(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLabel_canFocus(self GtkLabel, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkLabel(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkLabel(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -874,7 +870,7 @@ func _set_GtkLinkButton_label(self GtkLinkButton, label string) {
 
 #[gen.protocol(set)]
 func _set_GtkLinkButton_hasFrame(self GtkLinkButton, hasFrame bool) {
-    _gtk_button_set_has_frame(_as_GtkButton(_ptr_GtkLinkButton(self)), _to_gboolean(hasFrame ? 1 : 0))
+    _gtk_button_set_has_frame(_as_GtkButton(_ptr_GtkLinkButton(self)), _gbool(hasFrame))
 }
 
 #[gen.protocol(set)]
@@ -884,27 +880,27 @@ func _set_GtkLinkButton_iconName(self GtkLinkButton, iconName string) {
 
 #[gen.protocol(set)]
 func _set_GtkLinkButton_visible(self GtkLinkButton, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkLinkButton(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkLinkButton(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLinkButton_sensitive(self GtkLinkButton, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkLinkButton(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkLinkButton(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLinkButton_hexpand(self GtkLinkButton, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkLinkButton(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkLinkButton(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLinkButton_vexpand(self GtkLinkButton, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkLinkButton(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkLinkButton(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkLinkButton_canFocus(self GtkLinkButton, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkLinkButton(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkLinkButton(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -970,32 +966,32 @@ func _gtk_popover_set_autohide(w _p_GtkPopover, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkPopover_autohide(self GtkPopover, autohide bool) {
-    _gtk_popover_set_autohide(_as_GtkPopover(_ptr_GtkPopover(self)), _to_gboolean(autohide ? 1 : 0))
+    _gtk_popover_set_autohide(_as_GtkPopover(_ptr_GtkPopover(self)), _gbool(autohide))
 }
 
 #[gen.protocol(set)]
 func _set_GtkPopover_visible(self GtkPopover, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkPopover(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkPopover(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkPopover_sensitive(self GtkPopover, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkPopover(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkPopover(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkPopover_hexpand(self GtkPopover, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkPopover(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkPopover(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkPopover_vexpand(self GtkPopover, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkPopover(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkPopover(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkPopover_canFocus(self GtkPopover, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkPopover(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkPopover(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1066,32 +1062,32 @@ func _gtk_progress_bar_set_show_text(w _p_GtkProgressBar, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkProgressBar_showText(self GtkProgressBar, showText bool) {
-    _gtk_progress_bar_set_show_text(_as_GtkProgressBar(_ptr_GtkProgressBar(self)), _to_gboolean(showText ? 1 : 0))
+    _gtk_progress_bar_set_show_text(_as_GtkProgressBar(_ptr_GtkProgressBar(self)), _gbool(showText))
 }
 
 #[gen.protocol(set)]
 func _set_GtkProgressBar_visible(self GtkProgressBar, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkProgressBar(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkProgressBar(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkProgressBar_sensitive(self GtkProgressBar, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkProgressBar(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkProgressBar(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkProgressBar_hexpand(self GtkProgressBar, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkProgressBar(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkProgressBar(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkProgressBar_vexpand(self GtkProgressBar, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkProgressBar(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkProgressBar(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkProgressBar_canFocus(self GtkProgressBar, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkProgressBar(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkProgressBar(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1154,27 +1150,27 @@ const func _ptr_GtkScrolledWindow(w GtkScrolledWindow) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkScrolledWindow_visible(self GtkScrolledWindow, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkScrolledWindow_sensitive(self GtkScrolledWindow, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkScrolledWindow_hexpand(self GtkScrolledWindow, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkScrolledWindow_vexpand(self GtkScrolledWindow, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkScrolledWindow_canFocus(self GtkScrolledWindow, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkScrolledWindow(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1229,27 +1225,27 @@ func _set_GtkSeparator_orientation(self GtkSeparator, orientation GtkOrientation
 
 #[gen.protocol(set)]
 func _set_GtkSeparator_visible(self GtkSeparator, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkSeparator(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkSeparator(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSeparator_sensitive(self GtkSeparator, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkSeparator(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkSeparator(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSeparator_hexpand(self GtkSeparator, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkSeparator(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkSeparator(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSeparator_vexpand(self GtkSeparator, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkSeparator(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkSeparator(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSeparator_canFocus(self GtkSeparator, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkSeparator(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkSeparator(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1300,32 +1296,32 @@ func _gtk_spinner_set_spinning(w _p_GtkSpinner, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkSpinner_spinning(self GtkSpinner, spinning bool) {
-    _gtk_spinner_set_spinning(_as_GtkSpinner(_ptr_GtkSpinner(self)), _to_gboolean(spinning ? 1 : 0))
+    _gtk_spinner_set_spinning(_as_GtkSpinner(_ptr_GtkSpinner(self)), _gbool(spinning))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSpinner_visible(self GtkSpinner, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkSpinner(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkSpinner(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSpinner_sensitive(self GtkSpinner, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkSpinner(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkSpinner(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSpinner_hexpand(self GtkSpinner, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkSpinner(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkSpinner(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSpinner_vexpand(self GtkSpinner, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkSpinner(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkSpinner(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSpinner_canFocus(self GtkSpinner, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkSpinner(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkSpinner(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1380,27 +1376,27 @@ const func _ptr_GtkStack(w GtkStack) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkStack_visible(self GtkStack, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkStack(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkStack(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkStack_sensitive(self GtkStack, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkStack(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkStack(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkStack_hexpand(self GtkStack, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkStack(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkStack(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkStack_vexpand(self GtkStack, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkStack(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkStack(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkStack_canFocus(self GtkStack, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkStack(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkStack(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1458,32 +1454,32 @@ func _gtk_switch_set_active(w _p_GtkSwitch, v _c_gboolean)
 
 #[gen.protocol(set)]
 func _set_GtkSwitch_active(self GtkSwitch, active bool) {
-    _gtk_switch_set_active(_as_GtkSwitch(_ptr_GtkSwitch(self)), _to_gboolean(active ? 1 : 0))
+    _gtk_switch_set_active(_as_GtkSwitch(_ptr_GtkSwitch(self)), _gbool(active))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSwitch_visible(self GtkSwitch, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkSwitch(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkSwitch(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSwitch_sensitive(self GtkSwitch, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkSwitch(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkSwitch(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSwitch_hexpand(self GtkSwitch, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkSwitch(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkSwitch(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSwitch_vexpand(self GtkSwitch, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkSwitch(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkSwitch(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkSwitch_canFocus(self GtkSwitch, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkSwitch(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkSwitch(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1520,27 +1516,27 @@ const func _ptr_GtkWidget(w GtkWidget) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkWidget_visible(self GtkWidget, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkWidget(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkWidget(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWidget_sensitive(self GtkWidget, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkWidget(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkWidget(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWidget_hexpand(self GtkWidget, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkWidget(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkWidget(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWidget_vexpand(self GtkWidget, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkWidget(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkWidget(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWidget_canFocus(self GtkWidget, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkWidget(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkWidget(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1595,27 +1591,27 @@ const func _ptr_GtkWindow(w GtkWindow) c.pointer
 
 #[gen.protocol(set)]
 func _set_GtkWindow_visible(self GtkWindow, visible bool) {
-    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkWindow(self)), _to_gboolean(visible ? 1 : 0))
+    _gtk_widget_set_visible(_as_GtkWidget(_ptr_GtkWindow(self)), _gbool(visible))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWindow_sensitive(self GtkWindow, sensitive bool) {
-    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkWindow(self)), _to_gboolean(sensitive ? 1 : 0))
+    _gtk_widget_set_sensitive(_as_GtkWidget(_ptr_GtkWindow(self)), _gbool(sensitive))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWindow_hexpand(self GtkWindow, hexpand bool) {
-    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkWindow(self)), _to_gboolean(hexpand ? 1 : 0))
+    _gtk_widget_set_hexpand(_as_GtkWidget(_ptr_GtkWindow(self)), _gbool(hexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWindow_vexpand(self GtkWindow, vexpand bool) {
-    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkWindow(self)), _to_gboolean(vexpand ? 1 : 0))
+    _gtk_widget_set_vexpand(_as_GtkWidget(_ptr_GtkWindow(self)), _gbool(vexpand))
 }
 
 #[gen.protocol(set)]
 func _set_GtkWindow_canFocus(self GtkWindow, canFocus bool) {
-    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkWindow(self)), _to_gboolean(canFocus ? 1 : 0))
+    _gtk_widget_set_can_focus(_as_GtkWidget(_ptr_GtkWindow(self)), _gbool(canFocus))
 }
 
 #[gen.protocol(set)]
@@ -1658,13 +1654,6 @@ struct _p_GtkCheckButton {}
 
 #[c.native("GtkCheckButton *", cast)]
 const func _as_GtkCheckButton(p c.pointer) _p_GtkCheckButton
-
-#[c.native("GtkEditable *")]
-#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.PGtkEditable")]
-struct _p_GtkEditable {}
-
-#[c.native("GtkEditable *", cast)]
-const func _as_GtkEditable(p c.pointer) _p_GtkEditable
 
 #[c.native("GtkExpression *")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.PGtkExpression")]
@@ -1848,3 +1837,5 @@ struct _c_gboolean {}
 
 #[c.native("gboolean", cast)]
 const func _to_gboolean(v int) _c_gboolean
+
+const func _gbool(v bool) => _to_gboolean(v ? 1 : 0)

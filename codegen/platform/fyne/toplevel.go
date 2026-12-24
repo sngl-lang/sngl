@@ -22,7 +22,7 @@ const toplevelTag = "Toplevel"
 // KeyPress, which fynelayout cannot name, so it is attached through
 // HearKeys, generic over the struct's shape. A test's key is heard by the
 // handler and then, unless stopped, pressed in the window (PressKey).
-func toplevelSpec(props map[string]ir.Expr) *fyneSpec {
+func toplevelSpec(pkg *ir.Package, props map[string]ir.Expr) *fyneSpec {
 	return &fyneSpec{
 		New:       fyneNative{Path: fyneLayoutImportPath, Name: "NewToplevel"},
 		GoType:    fyneNative{Path: fyneLayoutImportPath, Name: "*Toplevel"},
@@ -31,11 +31,11 @@ func toplevelSpec(props map[string]ir.Expr) *fyneSpec {
 		Setters:   map[string]string{"title": "SetTitle", "visible": "SetVisible"},
 		Currents:  map[string]string{},
 		Handlers: map[string]fyneHandler{
-			"closed":  {Field: "OnClosed", Signature: "func()"},
-			"visible": {Field: "OnVisible", Signature: "func(visible bool)"},
+			"closed":  {Field: "OnClosed", Signature: "func()", Report: true},
+			"visible": {Field: "OnVisible", Signature: "func(visible bool)", Report: true},
 			"key": {
 				Field:     "OnKey",
-				Signature: "func(e KeyPress, stop func())",
+				Signature: "func(e " + golang.TypeName(pkg, "KeyPress") + ", stop func())",
 				Set:       fyneNative{Path: fyneLayoutImportPath, Name: "HearKeys"},
 				Press:     fyneNative{Path: fyneLayoutImportPath, Name: "PressKey"},
 			},
@@ -53,21 +53,26 @@ func (t *fyneTranslator) appSlotArg(cs *ir.CallStmt) *ir.CallStmt {
 	if cs.Call == nil || cs.Call.Func.In(t.gc.Ctx.Pkg) == nil || !cs.Call.Func.In(t.gc.Ctx.Pkg).Lowered.SlotRender || len(cs.Call.Args) != 1 {
 		return nil
 	}
-	arg := cs.Call.Args[0].Value
-	var v ir.Expr
-	switch {
-	case ir.IsAppParent(arg):
-		v = &ir.Ident{Name: fyneNative{Path: fyneLayoutImportPath, Name: "App"}.qualify(t.gc), Type: ir.NativeGoPointerOf("fyne.Container")}
-	default:
-		sp := t.specs[codegen.IdentBareName(arg)]
-		if sp == nil || sp.slotBox == "" {
-			return nil
-		}
-		v = &ir.Select{Operand: t.qualifyParentExpr(arg), Field: sp.slotBox, Type: ir.NativeGoPointerOf("fyne.Container")}
+	v := t.boxInside(cs.Call.Args[0].Value)
+	if v == nil {
+		return nil
 	}
 	call := *cs.Call
 	call.Args = []ir.CallArg{{Name: cs.Call.Args[0].Name, Value: v}}
 	return &ir.CallStmt{Call: &call}
+}
+
+// boxInside is the *fyne.Container parent holds its children in, nil where it
+// is one itself.
+func (t *fyneTranslator) boxInside(parent ir.Expr) ir.Expr {
+	if ir.IsAppParent(parent) {
+		return &ir.Ident{Name: fyneNative{Path: fyneLayoutImportPath, Name: "App"}.qualify(t.gc), Type: ir.NativeGoPointerOf("fyne.Container")}
+	}
+	sp := t.specs[codegen.IdentBareName(parent)]
+	if sp == nil || sp.slotBox == "" {
+		return nil
+	}
+	return &ir.Select{Operand: t.qualifyParentExpr(parent), Field: sp.slotBox, Type: ir.NativeGoPointerOf("fyne.Container")}
 }
 
 // appAttach is a node at the root of the package body joining the
@@ -124,6 +129,5 @@ func emitIRAppMain(b *strings.Builder, cfg Config, pkg *ir.Package) {
 	golang.EmitAppStart(b, pkg, "os.Args[1:]", func(show bool) string {
 		return fmt.Sprintf("fynelayout.RunWindows(a, %t)", show)
 	}, "fynelayout.RefuseRunAgain")
-	b.WriteString("\t_ = os.Stderr\n")
 	b.WriteString("}\n")
 }

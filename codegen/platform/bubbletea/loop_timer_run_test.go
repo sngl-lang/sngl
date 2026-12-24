@@ -85,7 +85,7 @@ func TestAStaleTickIsIgnored(t *testing.T) {
 func TestARemovedCopyStops(t *testing.T) {
 	m := started()
 	gen := m.__timer0["20ms"]
-	m = m.SetPeriods([]time.Duration{10 * time.Millisecond})
+	m.periods = []time.Duration{10 * time.Millisecond}
 	next, _ := m.Update(struct{}{})
 	m = next.(Model)
 	if _, live := m.__timer0["20ms"]; live {

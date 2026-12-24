@@ -6,86 +6,14 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
+	"slices"
 )
-
-func snglSome[T any](v T) *T {
-	return &v
-}
-
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
 
 type Todo struct {
 	Text string
 	Done bool
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -105,7 +33,7 @@ type Model struct {
 type modelState struct {
 	newTodo             string
 	todos               []Todo
-	visible__inst0      bool
+	visible             bool
 	__focusID           int
 	__focusLoop2_cursor int
 
@@ -120,8 +48,8 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.newTodo = ""
-	m.todos = []Todo{Todo{Text: "Buy groceries"}, Todo{Text: "Walk the dog", Done: true}, Todo{Text: "Write SNGL docs"}}
-	m.visible__inst0 = true
+	m.todos = []Todo{{Text: "Buy groceries"}, {Text: "Walk the dog", Done: true}, {Text: "Write SNGL docs"}}
+	m.visible = true
 	m.__focusID = 0
 	m.__focusLoop2_cursor = 0
 	m.widget0 = textinput.New()
@@ -129,11 +57,7 @@ func New() Model {
 	m.widget0.SetValue(m.newTodo)
 	m.resizeWidgets()
 	m.__focusSettle()
-	if m.__focusID == 0 {
-		m.widget0.Focus()
-	} else {
-		m.widget0.Blur()
-	}
+	m.__syncFocus()
 	return m
 }
 
@@ -150,347 +74,79 @@ func (m *Model) resizeWidgets() {
 }
 
 func (m Model) status() string {
-	return (("Todo List (" + fmt.Sprint(len(m.todos))) + " items)")
+	return "Todo List (" + fmt.Sprint(len(m.todos)) + " items)"
 }
 
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
+func (m *Model) Todos() []Todo {
+	return m.todos
 }
 
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
+func (m *Model) SetTodos(value []Todo) {
+	m.todos = slices.Clone(value)
 }
 
 func (m *Model) __focusLoop2_len() int {
-	var __focusCount int = 0
-	for range m.todos {
-		__focusCount = (__focusCount + 1)
-	}
-	return __focusCount
+	return len(m.todos)
 }
 
 func (m *Model) __focusShown() bool {
 	if m.__focusID == 2 {
-		return (m.__focusLoop2_len() > 0)
+		return m.__focusLoop2_len() > 0
 	}
 	return true
 }
 
 func (m *Model) __focusStepNext() {
-	if m.__focusID == 0 {
+	switch m.__focusID {
+	case 0:
 		m.__focusID = 1
-	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 2
-			m.__focusLoop2_cursor = 0
+	case 1:
+		m.__focusID = 2
+		m.__focusLoop2_cursor = 0
+	case 2:
+		if m.__focusLoop2_cursor+1 < m.__focusLoop2_len() {
+			m.__focusLoop2_cursor++
 		} else {
-			if m.__focusID == 2 {
-				var __focusLen int = m.__focusLoop2_len()
-				if (m.__focusLoop2_cursor + 1) < __focusLen {
-					m.__focusLoop2_cursor = (m.__focusLoop2_cursor + 1)
-				} else {
-					m.__focusID = 3
-				}
-			} else {
-				if m.__focusID == 3 {
-					m.__focusID = 0
-				}
-			}
+			m.__focusID = 3
 		}
+	default:
+		m.__focusID = 0
 	}
 }
 
 func (m *Model) __focusStepPrev() {
-	if m.__focusID == 0 {
+	switch m.__focusID {
+	case 0:
 		m.__focusID = 3
-	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 0
+	case 1:
+		m.__focusID = 0
+	case 2:
+		if m.__focusLoop2_cursor > 0 {
+			m.__focusLoop2_cursor--
 		} else {
-			if m.__focusID == 2 {
-				if m.__focusLoop2_cursor > 0 {
-					m.__focusLoop2_cursor = (m.__focusLoop2_cursor - 1)
-				} else {
-					m.__focusID = 1
-				}
-			} else {
-				if m.__focusID == 3 {
-					var __focusLen int = m.__focusLoop2_len()
-					m.__focusID = 2
-					m.__focusLoop2_cursor = (__focusLen - 1)
-				}
-			}
+			m.__focusID = 1
 		}
+	default:
+		m.__focusID = 2
+		m.__focusLoop2_cursor = m.__focusLoop2_len() - 1
 	}
 }
 
 func (m *Model) __focusNext() {
 	m.__focusStepNext()
-	if !m.__focusShown() {
+	tries := 1
+	for tries < 4 && !m.__focusShown() {
 		m.__focusStepNext()
-	}
-	if !m.__focusShown() {
-		m.__focusStepNext()
-	}
-	if !m.__focusShown() {
-		m.__focusStepNext()
+		tries++
 	}
 }
 
 func (m *Model) __focusPrev() {
 	m.__focusStepPrev()
-	if !m.__focusShown() {
+	tries := 1
+	for tries < 4 && !m.__focusShown() {
 		m.__focusStepPrev()
-	}
-	if !m.__focusShown() {
-		m.__focusStepPrev()
-	}
-	if !m.__focusShown() {
-		m.__focusStepPrev()
+		tries++
 	}
 }
 
@@ -502,67 +158,14 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
-func (m Model) NewTodo() string {
-	return m.newTodo
-}
-
-func (m Model) SetNewTodo(v string) Model {
-	m.newTodo = v
-	m.widget0.SetValue(m.newTodo)
-	return m
-}
-
-type setNewTodoMsg struct{ value string }
-
-func SetNewTodoCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setNewTodoMsg{value: v} }
-}
-
-func (m Model) Todos() []Todo {
-	return m.todos
-}
-
-func (m Model) SetTodos(v []Todo) Model {
-	m.todos = v
-	return m
-}
-
-type setTodosMsg struct{ value []Todo }
-
-func SetTodosCmd(v []Todo) tea.Cmd {
-	return func() tea.Msg { return setTodosMsg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
 func (m Model) Init() tea.Cmd {
 	return textinput.Blink
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
-	_ = cmd
+	var cmds []tea.Cmd
 	switch msg := msg.(type) {
-	case setNewTodoMsg:
-		m = m.SetNewTodo(msg.value)
-	case setTodosMsg:
-		m = m.SetTodos(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -576,59 +179,24 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !(m.visible__inst0) {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
-			if m.__focusID == 0 {
-				m.widget0.Focus()
-			} else {
-				m.widget0.Blur()
-			}
+			m.__syncFocus()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
-			if m.__focusID == 0 {
-				m.widget0.Focus()
-			} else {
-				m.widget0.Blur()
-			}
+			m.__syncFocus()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			m.todos = append(m.todos, Todo{Text: m.newTodo})
 			m.newTodo = ""
 			m.widget0.SetValue(m.newTodo)
 		case msg.Code == tea.KeySpace && m.__focusID == 2 && (m.__pressing || m.__focusShown()):
-			func() {
-				__focusPos2 := 0
-				for __forIdx0, _ := range m.todos {
-					_ = __forIdx0
-					var __lt0 string
-					_ = __lt0
-					if m.todos[__forIdx0].Done {
-						__lt0 = "[x]"
-					} else {
-						__lt0 = "[ ]"
-					}
-					var __lt1 string
-					_ = __lt1
-					if m.todos[__forIdx0].Text == "" {
-						__lt1 = ""
-					} else {
-						__lt1 = (" " + m.todos[__forIdx0].Text)
-					}
-					if m.__focusLoop2_cursor == __focusPos2 {
-						m.todos[__forIdx0].Done = !m.todos[__forIdx0].Done
-						return
-					}
-					__focusPos2++
-				}
-			}()
+			if __forIdx0 := m.__focusLoop2_cursor; __forIdx0 < len(m.todos) {
+				m.todos[__forIdx0].Done = !m.todos[__forIdx0].Done
+			}
 		case msg.Code == tea.KeyEnter && m.__focusID == 3 && (m.__pressing || m.__focusShown()):
-			if __i := (len(m.todos) - 1); __i >= 0 && __i < len(m.todos) {
+			if __i := len(m.todos) - 1; __i >= 0 && __i < len(m.todos) {
 				m.todos = append(m.todos[:__i], m.todos[__i+1:]...)
 			}
 		}
@@ -639,13 +207,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.newTodo = m.widget0.Value()
 	}
 	if m.__focusSettle() {
-		if m.__focusID == 0 {
-			m.widget0.Focus()
-		} else {
-			m.widget0.Blur()
-		}
+		m.__syncFocus()
 	}
 	return m, tea.Batch(cmds...)
+}
+
+// __syncFocus focuses the widget __focusID names and blurs the others.
+func (m *Model) __syncFocus() {
+	if m.__focusID == 0 {
+		m.widget0.Focus()
+	} else {
+		m.widget0.Blur()
+	}
 }
 
 // __press is a click on s: focus moves to it and s's key is pressed there,
@@ -659,11 +232,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 		m.__focusLoop2_cursor = s.pos
 	}
 	tabbed := m.__focusShown()
-	if m.__focusID == 0 {
-		m.widget0.Focus()
-	} else {
-		m.widget0.Blur()
-	}
+	m.__syncFocus()
 	var cmd tea.Cmd
 	if s.press {
 		m.__pressing = true
@@ -673,11 +242,7 @@ func (m Model) __press(s snglStop) tea.Cmd {
 	if !tabbed {
 		m.__focusID = prev[0]
 		m.__focusLoop2_cursor = prev[1]
-		if m.__focusID == 0 {
-			m.widget0.Focus()
-		} else {
-			m.widget0.Blur()
-		}
+		m.__syncFocus()
 	}
 	return cmd
 }
@@ -685,41 +250,38 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
-		contentLook := BoxLook(Style{Padding: snglSome(Measurement{Px: 16}), Gap: snglSome(Measurement{Px: 12}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)
+	if m.visible {
+		contentLook := lipgloss.NewStyle().PaddingTop(1).PaddingRight(2).PaddingBottom(1).PaddingLeft(2)
 		contentW, _ := tui.Inner(contentLook, tui.Avail(m.width), m.height)
 		var contentChildren []string
 		var content_0 string
-		content_0Text := fmt.Sprint(m.status())
-		content_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(Measurement{Px: 24}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_0Text).Render(content_0Text)
+		content_0Text := m.status()
+		content_0 = tui.Within(lipgloss.NewStyle().Bold(true), contentW, content_0Text).Render(content_0Text)
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
 		var content_1Children []string
-		var content_1_0 string
-		content_1_0 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0.View())
+		content_1_0 := m.widget0.View()
 		content_1_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_1_0)
 		content_1Children = append(content_1Children, content_1_0)
 		var content_1_1 string
-		content_1_1Focused := (m.__focusID == 1) && m.__focusShown()
+		content_1_1Focused := m.__focusID == 1 && m.__focusShown()
 		content_1_1Prefix := " "
 		if content_1_1Focused {
 			content_1_1Prefix = ">"
 		}
-		content_1_1Text := content_1_1Prefix + " " + fmt.Sprint("Add")
-		content_1_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_1_1Focused), contentW, content_1_1Text).Render(content_1_1Text)
+		content_1_1Text := content_1_1Prefix + " " + "Add"
+		content_1_1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), content_1_1Focused), contentW, content_1_1Text).Render(content_1_1Text)
 		content_1_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_1_1)
 		content_1Children = append(content_1Children, content_1_1)
 		content_1 = tui.Spaced(true, lipgloss.Center, 1, content_1Children...)
-		content_1 = tui.Paint(tui.Stretch(BoxLook(Style{Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "center", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW).AlignVertical(lipgloss.Center), content_1)
+		content_1 = tui.Paint(tui.Stretch(lipgloss.NewStyle().AlignHorizontal(lipgloss.Center), contentW).AlignVertical(lipgloss.Center), content_1)
 		contentChildren = append(contentChildren, content_1)
 		var content_2 string
 		var content_2Children []string
 		var content_2_0 string
 		__focusPos2 := 0
-		_ = __focusPos2
 		var content_2_0Items []string
-		for __forIdx0, _ := range m.todos {
-			_ = __forIdx0
+		for __forIdx0 := range m.todos {
 			var content_2_0Item string
 			var __lt0 string
 			if m.todos[__forIdx0].Done {
@@ -728,18 +290,16 @@ func (m Model) View() tea.View {
 				__lt0 = "[ ]"
 			}
 			var __lt1 string
-			if m.todos[__forIdx0].Text == "" {
-				__lt1 = ""
-			} else {
-				__lt1 = (" " + m.todos[__forIdx0].Text)
+			if m.todos[__forIdx0].Text != "" {
+				__lt1 = " " + m.todos[__forIdx0].Text
 			}
-			content_2_0ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
+			content_2_0ItemFocused := m.__focusID == 2 && m.__focusLoop2_cursor == __focusPos2 && m.__focusShown()
 			content_2_0ItemPrefix := " "
 			if content_2_0ItemFocused {
 				content_2_0ItemPrefix = ">"
 			}
-			content_2_0ItemText := content_2_0ItemPrefix + " " + fmt.Sprint((__lt0 + __lt1))
-			content_2_0Item = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), content_2_0ItemFocused), contentW, content_2_0ItemText).Render(content_2_0ItemText)
+			content_2_0ItemText := content_2_0ItemPrefix + " " + (__lt0 + __lt1)
+			content_2_0Item = tui.Within(tui.Focused(lipgloss.NewStyle(), content_2_0ItemFocused), contentW, content_2_0ItemText).Render(content_2_0ItemText)
 			content_2_0Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_2_0Item)
 			__focusPos2++
 			content_2_0Items = append(content_2_0Items, content_2_0Item)
@@ -751,13 +311,13 @@ func (m Model) View() tea.View {
 		content_2 = lipgloss.JoinVertical(lipgloss.Left, content_2Children...)
 		contentChildren = append(contentChildren, content_2)
 		var content_3 string
-		content_3Focused := (m.__focusID == 3) && m.__focusShown()
+		content_3Focused := m.__focusID == 3 && m.__focusShown()
 		content_3Prefix := " "
 		if content_3Focused {
 			content_3Prefix = ">"
 		}
-		content_3Text := content_3Prefix + " " + fmt.Sprint("Remove")
-		content_3 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_3Focused), contentW, content_3Text).Render(content_3Text)
+		content_3Text := content_3Prefix + " " + "Remove"
+		content_3 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), content_3Focused), contentW, content_3Text).Render(content_3Text)
 		content_3 = m.__clicks.Mark(snglStop{slot: 3, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_3)
 		contentChildren = append(contentChildren, content_3)
 		content = tui.Spaced(false, lipgloss.Left, 1, contentChildren...)

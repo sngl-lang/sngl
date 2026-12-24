@@ -2,6 +2,7 @@ package javascript
 
 import (
 	"encoding/json"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -82,21 +83,10 @@ func init() {
 	}
 
 	// --- string ---
-	// int.parse and float.parse read the grammar snglparse (Go) and the
-	// interpreter read, which parseInt and Number do not hold to: parseInt
-	// stops at the first stray character, and Number takes spaces and hex.
-	reg("int.parse", func(a []string) string {
-		base := "10"
-		if len(a) > 1 {
-			base = a[1]
-		}
-		return "((s, b) => { if (!(b >= 2 && b <= 36) || !/^[+-]?[0-9a-z]+$/i.test(s) || [...s.replace(/^[+-]/, \"\").toLowerCase()].some(c => parseInt(c, 36) >= b)) return null; const n = parseInt(s, b); return Math.abs(n) <= 9223372036854775807 ? n : null; })(" + a[0] + ", " + base + ")"
-	})
+	for id, h := range ParseHelpers {
+		reg(id, func(a []string) string { return "(" + h.JS + ")(" + parseArgs(id, a) + ")" })
+	}
 	reg("option.or", func(a []string) string { return "(" + a[0] + " ?? " + a[1] + ")" })
-	reg("float.parse", func(a []string) string {
-		return "((s) => { if (!/^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|inf|infinity|nan)$/i.test(s)) return null; const t = s.replace(/^[+-]/, \"\").toLowerCase(); if (t === \"nan\") return NaN; if (t === \"inf\" || t === \"infinity\") return s[0] === \"-\" ? -Infinity : Infinity; const n = Number(s); return Number.isFinite(n) ? n : null; })(" + a[0] + ")"
-	})
-
 	reg("string.length", func(a []string) string { return a[0] + ".length" })
 	reg("string.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
 	// JavaScript's substring swaps bounds that are out of order.
@@ -181,6 +171,9 @@ func init() {
 	// Map.delete answers whether the key was there, which a statement drops.
 	reg("map.remove", func(a []string) string { return a[0] + ".delete(" + a[1] + ")" })
 	reg("map.get", func(a []string) string {
+		if !jsPath.MatchString(a[0]) || !jsPath.MatchString(a[1]) {
+			return "((__m, __k) => __m.has(__k) ? __m.get(__k) : " + a[2] + ")(" + a[0] + ", " + a[1] + ")"
+		}
 		return "(" + a[0] + ".has(" + a[1] + ") ? " + a[0] + ".get(" + a[1] + ") : " + a[2] + ")"
 	})
 
@@ -295,12 +288,34 @@ func init() {
 		"i18n._select":        "select",
 		"i18n._selectOrdinal": "selectordinal",
 		"i18n._time":          "time",
-		"i18n._translate":     "translate",
 	} {
 		call := "i18n." + name
 		reg(id, func(a []string) string { return call + "(" + strings.Join(a, ", ") + ")" })
 	}
+	reg("i18n._translate", func(a []string) string { return translateCall(a[0], a[1], a[2], a[3]) })
 }
+
+// translateCall is the runtime's translation of key. The template is left out
+// where it is the key, the locale where it is the process's, and the
+// arguments where there are none.
+func translateCall(locale, key, template, args string) string {
+	given := []string{locale, key, template}
+	name := "translate"
+	if template == key {
+		name, given = "trIn", given[:2]
+		if locale == "i18n.defaultLocale()" {
+			name, given = "tr", given[1:]
+		}
+	}
+	if args != "new Map([])" {
+		given = append(given, args)
+	}
+	return "i18n." + name + "(" + strings.Join(given, ", ") + ")"
+}
+
+// jsPath is an operand that may be written twice: a name, a field path or a
+// plain literal, which reads the same each time.
+var jsPath = regexp.MustCompile(`^(?:[\w$]+(?:\.[\w$]+)*|"[^"\\]*")$`)
 
 // regVariadicMinMax emits Math.min and Math.max with a literal rest written
 // out, and any other spread into the call.

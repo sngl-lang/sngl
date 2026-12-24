@@ -65,7 +65,8 @@ func TestEnterThenFocusLeavingCommitsOnce(t *testing.T) {
 
 func TestFocusLeavingAfterAProgramWriteCommitsNothing(t *testing.T) {
 	m := key(New(), tea.WindowSizeMsg{Width: 80, Height: 24})
-	m = key(m, setMemoMsg{value: "abc"})
+	m.memo = "abc"
+	m.widget0.SetValue(m.memo)
 	m = tab(m)
 	if m.memo != "abc" || m.changes != 0 {
 		t.Fatalf("memo %q, changes %d; want \"abc\", 0", m.memo, m.changes)

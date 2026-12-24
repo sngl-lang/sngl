@@ -1,8 +1,11 @@
 package golang
 
 import (
+	"cmp"
+	"errors"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -287,6 +290,18 @@ func (gc *GoIRContext) Imports() []string {
 	return out
 }
 
+// ImportsRead is Imports less what body, the Go written so far, never names: a
+// view evaluates an expression it then draws nothing of, or takes back.
+func (gc *GoIRContext) ImportsRead(body string) []string {
+	return slices.DeleteFunc(gc.Imports(), func(path string) bool {
+		if path == "C" || gc.IsBlankImport(path) {
+			return false
+		}
+		name := cmp.Or(gc.imports.aliases[path], gc.imports.named[path], goAliasFor(path))
+		return !regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\.`).MatchString(body)
+	})
+}
+
 // IsBlankImport reports whether the given path was registered as a
 // blank import.
 func (gc *GoIRContext) IsBlankImport(path string) bool {
@@ -335,7 +350,7 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 	}
 	// option[T] against a T: Go's option is *T, and comparing the pointer
 	// with a value does not compile. Each operand is evaluated once.
-	if optLeft, _, ok := OptionCompare(n); ok {
+	if optLeft, _, ok := OptionCompare(n); ok && !bareCompare(gc.Ctx.Pkg, n) {
 		opt, val := left, right
 		if !optLeft {
 			opt, val = right, left
@@ -345,6 +360,14 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 			return "!" + eq
 		}
 		return eq
+	}
+	if bareCompare(gc.Ctx.Pkg, n) {
+		if ir.IsNullLiteral(n.Left) {
+			left = `""`
+		}
+		if ir.IsNullLiteral(n.Right) {
+			right = `""`
+		}
 	}
 	// A divisor the program wrote as zero is a division by zero when it
 	// runs, as the interpreter's is; Go refuses one it can see at compile
@@ -437,7 +460,7 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s %s %s", field, lhs, op, rhs))
 	}
-	return fmt.Sprintf("%s{%s}", ExportName(ud.Name), strings.Join(parts, ", ")), true
+	return fmt.Sprintf("%s{%s}", TypeName(pkg, ud.Name), strings.Join(parts, ", ")), true
 }
 
 // baseScalarGo is v, a number a unit is scaled by, in the type base is held
@@ -571,15 +594,14 @@ func (gc *GoIRContext) ListLit(n *ir.ListLit, elems []string) string {
 }
 
 // atGoZero reports whether f holds Go's own zero for it -- nil for an
-// option, a zero number, false, "" -- which is what a composite literal
-// gives a field it leaves out. A struct is spelled whatever it holds: its
-// fields were spelled first, and asked for the imports they name.
+// option, a zero number, false, "", a struct of those -- which is what a
+// composite literal gives a field it leaves out.
 func atGoZero(pkg *ir.Package, f ir.FieldInit) bool {
 	if ir.IsNullLiteral(f.Value) {
 		return true
 	}
-	if lit, ok := f.Value.(*ir.StructLit); ok && len(lit.Fields) == 0 && opaqueC(pkg, lit.Type) {
-		return true
+	if lit, ok := f.Value.(*ir.StructLit); ok {
+		return structAtGoZero(pkg, lit)
 	}
 	lit, ok := f.Value.(*ir.Literal)
 	if !ok || lit.Type == nil {
@@ -595,6 +617,23 @@ func atGoZero(pkg *ir.Package, f ir.FieldInit) bool {
 		return err == nil && n == 0
 	}
 	return false
+}
+
+func structAtGoZero(pkg *ir.Package, lit *ir.StructLit) bool {
+	if _, _, ok := ir.EnumLitMember(lit); ok || lit.Type == nil {
+		return false
+	}
+	if sd, ok := lit.Type.Decl.In(pkg).(*ir.StructDef); ok && sd.RefBox {
+		return false
+	}
+	zero := true
+	lit.LookFields(func(f ir.FieldInit) { zero = zero && !f.Spread && atGoZero(pkg, f) })
+	return zero
+}
+
+// OmitsField reports whether a composite literal leaves f to Go's zero.
+func (gc *GoIRContext) OmitsField(f ir.FieldInit) bool {
+	return !f.Spread && atGoZero(gc.Ctx.Pkg, f)
 }
 
 // opaqueC reports whether t is a type a `c:` import declares without its
@@ -674,15 +713,14 @@ func (gc *GoIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 	return name + "{" + strings.Join(gc.structLitParts(n, fieldStrs), ", ") + "}"
 }
 
-// structLitParts are n's fields as a composite literal names them, less
-// those at their zero.
+// structLitParts are n's fields as a composite literal names them.
 func (gc *GoIRContext) structLitParts(n *ir.StructLit, fieldStrs []string) []string {
 	parts := make([]string, 0, len(n.Fields))
 	for i, f := range n.Fields {
 		if f.Spread {
 			panic("golang: struct spread must be lowered by flatten_struct_spread")
 		}
-		if atGoZero(gc.Ctx.Pkg, f) {
+		if gc.OmitsField(f) {
 			continue
 		}
 		parts = append(parts, goFieldName(gc.Ctx.Pkg, n.Type, f.Name)+": "+fieldStrs[i])
@@ -706,6 +744,14 @@ func (gc *GoIRContext) Lambda(n *ir.Lambda) string         { return gc.evalLambd
 func (gc *GoIRContext) AssignText(n *ir.Assign, target, value string) string {
 	if t := n.Target.ExprType(); n.Op == ast.AssignMod && t != nil && t.Kind == ir.TypeFloat {
 		return target + " = " + gc.floatMod(t, target, value)
+	}
+	if t := n.Target.ExprType(); value == "1" && t != nil && t.Kind == ir.TypeInt {
+		switch n.Op {
+		case ast.AssignAdd:
+			return target + "++"
+		case ast.AssignSub:
+			return target + "--"
+		}
 	}
 	return target + " " + irAssignOp(n.Op) + " " + value
 }
@@ -756,9 +802,9 @@ func (gc *GoIRContext) EmitText(event string, argStrs []string) string {
 	return "emit(" + fmt.Sprintf("%q", event) + ", " + strings.Join(argStrs, ", ") + ")"
 }
 
-// LocalVarText declares a local. A **numeric** one is declared with its type
-// written out rather than left to `:=`, because that is where Go's answer and
-// the program's can differ: `:=` takes the *default type* of an untyped
+// LocalVarText declares a local. A **numeric** one that is no plain int is
+// declared with its type written out rather than left to `:=`, because that is
+// where Go's answer and the program's can differ: `:=` takes the *default type* of an untyped
 // constant, which is `int` for a whole number and `float64` for a fractional
 // one, whatever the declaration said.
 //
@@ -788,12 +834,30 @@ func (gc *GoIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 		gc.requireTypeImports(n.Type)
 		return "var " + n.Name + " " + goType
 	}
-	if n.Type != nil && n.Type.IsNumeric() {
+	if n.Type != nil && n.Type.IsNumeric() && !gc.infersInt(n) {
 		gc.requireTypeImports(n.Type)
 		return "var " + n.Name + " " + goType + " = " + initStr
 	}
 	return n.Name + " := " + initStr
 }
+
+// infersInt reports whether `:=` gives n the int it is declared as. A Go
+// constant the program imports may default to another type: a rune does.
+func (gc *GoIRContext) infersInt(n *ir.LocalVar) bool {
+	if n.Type.Kind != ir.TypeInt || n.Type.Bits != 0 {
+		return false
+	}
+	foreign := errors.New("foreign")
+	return ir.WalkExprs(n.Init, func(e ir.Expr) error {
+		if id, ok := e.(*ir.Ident); ok {
+			if v, ok := id.Sym.In(gc.Ctx.Pkg).(*ir.Var); ok && v.Foreign.Path != "" {
+				return foreign
+			}
+		}
+		return nil
+	}) == nil
+}
+
 func (gc *GoIRContext) ReturnText(n *ir.Return, valueStr string) string {
 	if n.Value != nil {
 		return "return " + valueStr
@@ -876,14 +940,16 @@ func (gc *GoIRContext) forHead(n *ir.For, iter string) string {
 		if n.Key == "" {
 			return fmt.Sprintf("for range %s {", iter)
 		}
-		valueVar := n.Value
-		if valueVar == "" {
-			valueVar = "_"
+		if n.Value == "" || n.Value == "_" {
+			return fmt.Sprintf("for %s := range %s {", n.Key, iter)
 		}
-		return fmt.Sprintf("for %s, %s := range %s {", n.Key, valueVar, iter)
+		return fmt.Sprintf("for %s, %s := range %s {", n.Key, n.Value, iter)
 	case ir.IterIndexed:
 		if n.Key == "" {
 			return fmt.Sprintf("for range %s {", iter)
+		}
+		if n.Value == "_" {
+			return fmt.Sprintf("for %s := range %s {", n.Key, iter)
 		}
 		return fmt.Sprintf("for %s, %s := range %s {", n.Key, n.Value, iter)
 	default:
@@ -969,8 +1035,10 @@ func (gc *GoIRContext) modelField(n *ir.Select) (string, bool) {
 	if !ok {
 		return "", false
 	}
+	// A component instance's record reaches the Model through a field, which is
+	// a receiver by another name than RecvName.
 	outer := gc.Ctx != nil && gc.Ctx.OuterReceiver != "" && id.Name == gc.Ctx.OuterReceiver
-	if id.Name != gc.RecvName() && !outer {
+	if _, ok := id.Sym.In(gc.Ctx.Pkg).(*codegen.Receiver); !ok && id.Name != gc.RecvName() && !outer {
 		return "", false
 	}
 	// And it has to *be* the receiver. A binding that merely shares its name
@@ -1172,13 +1240,10 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 	case codegen.NameStateVar:
 		return gc.recvFor(sym) + "." + gc.StateFieldName(name)
 	case codegen.NameConst:
-		// A const is a file-scope name in a free function and a field of the
-		// receiver inside a method the Model dispatches through -- the
-		// package body's as much as a component's. Asking about the component
-		// alone left a package const read as a bare name against the `m.blank`
-		// field the same build declared, once the package body was the scope.
-		// A free function is written from that scope too, and has no `m`.
-		if !gc.Ctx.FreeBody && (gc.Ctx.Component != nil || gc.Ctx.Surface != nil || gc.Ctx.App) {
+		// A component's const is a field of the receiver inside a method the
+		// Model dispatches through; a free function has no receiver, and
+		// route mode's State holds vars alone.
+		if !gc.Ctx.FreeBody && !gc.Ctx.StateFieldsExported && !slices.Contains(gc.Ctx.Pkg.Consts, sym.(*ir.Var)) && (gc.Ctx.Component != nil || gc.Ctx.Surface != nil || gc.Ctx.App) {
 			return gc.recvFor(sym) + "." + name
 		}
 		return name
@@ -1197,9 +1262,9 @@ func (gc *GoIRContext) evalIdent(n *ir.Ident) string {
 		// there they are methods on a per-request State struct. Same split as
 		// MutTargetIdent makes for a state var.
 		//
-		// A func emitted free is named the way a call to it is, exported and
-		// with no receiver: handed as a value to a component's func-typed
-		// prop, `render=encode` came out `m.encode` beside `func Encode`. In
+		// A func emitted free is named the way a call to it is, with no
+		// receiver: handed as a value to a component's func-typed prop,
+		// `render=encode` came out `m.encode` beside a free `encode`. In
 		// a free-function scope every func is one, as every call says.
 		if gc.FreeFuncScope || gc.Ctx != nil && gc.Ctx.FreeFuncs[name] != "" {
 			return gc.FreeFuncName(name)
@@ -1248,12 +1313,12 @@ const (
 const liveModelVar = "__live"
 
 // withLiveModel translates an off-loop literal's body with LiveModel naming
-// the Model it was made from, and returns that name and the body.
-func (gc *GoIRContext) withLiveModel(n *ir.Lambda) (string, string) {
+// the Model it was made from.
+func (gc *GoIRContext) withLiveModel(n *ir.Lambda) string {
 	prev := gc.LiveModel
 	gc.LiveModel = liveModelVar
 	defer func() { gc.LiveModel = prev }()
-	return liveModelVar, gc.evalLambda(n)
+	return gc.evalLambda(n)
 }
 
 // PostFunc is what a platform whose event loop owns the Model
@@ -1278,12 +1343,11 @@ func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
 	inner := *gc
 	inner.LiveModel = ""
 	body := inner.evalLambda(l)
-	m := codegen.ModelReceiver
 	head, rest, ok := strings.Cut(body, "{")
 	if !ok || head != "func() " {
 		return gc.post(n, body), true
 	}
-	return gc.post(n, "func() {\n\t\t"+m+" := "+gc.LiveModel+"\n\t\t_ = "+m+rest), true
+	return gc.post(n, "func() {\n\t\t"+postedModel+rest), true
 }
 
 func (gc *GoIRContext) post(n *ir.Call, f string) string {
@@ -1633,7 +1697,10 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// Go allows no methods on int/float/string/bool, so a user-attached method
 	// on one lifts to a free `TypeNameMethodName` function.
 	if isPrimitiveTypeName(receiverName) && resolved {
-		goName := ExportName(receiverName) + ExportName(method)
+		goName := gc.liftedMethodName(receiverName, method)
+		if gc.Ctx.StateFieldsExported {
+			goName = gc.RecvName() + "." + goName
+		}
 		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
 	}
 
@@ -1689,7 +1756,10 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// static-form call like `S.helper(5)` falls through to `args[0].method()`,
 	// where args[0] is the first explicit arg rather than a receiver.
 	if resolved {
-		goName := ExportName(receiverName) + ExportName(method)
+		goName := gc.liftedMethodName(receiverName, method)
+		if gc.Ctx.StateFieldsExported {
+			goName = gc.RecvName() + "." + goName
+		}
 		args = gc.withModelArg(n.Func.In(pkg), args)
 		for i := range args {
 			args[i] = gc.liveRecv(n, args[i])
@@ -2003,6 +2073,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 	// conversion would give `*string(nil)`, which is not valid Go.
 	if lit, ok := n.Operand.(*ir.Literal); ok && lit.Type != nil && lit.Type.Kind == ir.TypeNull {
 		if n.Type != nil {
+			if BareOption(gc.Ctx.Pkg, n.Type) {
+				return `""`
+			}
 			switch n.Type.Kind {
 			case ir.TypeOption, ir.TypeRef, ir.TypeMap, ir.TypeList, ir.TypeFunc:
 				return "nil"
@@ -2025,6 +2098,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 	// rejects it. The branch's own fixture read a narrowed path as a call
 	// argument, where nothing follows the unwrap and either spelling compiles.
 	if ir.IsOptionUnwrap(n) {
+		if BareOption(gc.Ctx.Pkg, n.Operand.ExprType()) {
+			return gc.EvalExpr(n.Operand)
+		}
 		return "(*(" + gc.EvalExpr(n.Operand) + "))"
 	}
 	// And the promotion the other way. Not `&(x)`: `&` needs an addressable
@@ -2033,6 +2109,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 	// must not let a later write to `b` reach h. The helper takes its argument
 	// by value and addresses the copy, which answers both at once.
 	if ir.IsOptionWrap(n) {
+		if BareOption(gc.Ctx.Pkg, n.Type) {
+			return gc.EvalExpr(n.Operand)
+		}
 		// A literal is Go's int or float64 to snglSome's inference, which a
 		// sized option is not: `snglSome(264)` is a *int.
 		if _, lit := n.Operand.(*ir.Literal); lit && n.Type != nil && len(n.Type.Elems) == 1 && n.Type.Elems[0].IsSized() {
@@ -2287,7 +2366,7 @@ func (gc *GoIRContext) structLitTypeName(n *ir.StructLit) string {
 	if n.Type != nil && n.Type.Kind == ir.TypeStruct && n.Type.Decl.In(gc.Ctx.Pkg) != nil {
 		return typeToGo(n.Type, gc.site())
 	}
-	if name := ExportName(def.Name); name != "" {
+	if name := TypeName(gc.Ctx.Pkg, def.Name); name != "" {
 		return name
 	}
 	if len(def.Fields) == 0 {
@@ -2323,10 +2402,21 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		return "func() any { return nil }"
 	}
 	if gc.OffLoop != nil && gc.OffLoop.lambdas[n] && (gc.Ctx == nil || gc.Ctx.StateReceiver == "") && gc.RecvName() == codegen.ModelReceiver {
-		// Made on the event loop, run off it: the literal closes over a
-		// copy of the Model taken here rather than the state the loop owns.
+		// Made on the event loop, run off it: a literal that reads the Model
+		// closes over a copy of it taken here rather than the state the loop
+		// owns.
 		delete(gc.OffLoop.lambdas, n)
-		gc.OffLoop.Used = true
+		nested := gc.LiveModel != ""
+		body := gc.withLiveModel(n)
+		reads := readsModel(body)
+		posts := strings.Contains(body, liveModelVar)
+		if !reads && (nested || !posts) {
+			return body
+		}
+		if !reads && !gc.ModelIsValue {
+			return strings.ReplaceAll(strings.ReplaceAll(body, "\n\t\t"+postedModel, ""), liveModelVar, codegen.ModelReceiver)
+		}
+		gc.OffLoop.Used = gc.OffLoop.Used || reads
 		snap := SnapshotRefMethod
 		if gc.ModelIsValue {
 			snap = SnapshotMethod
@@ -2337,14 +2427,15 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		}
 		ft := "func(" + strings.Join(params, ", ") + ")" + goReturnType(n.Func.Return, gc.site())
 		m := codegen.ModelReceiver
-		live, body := gc.withLiveModel(n)
-		// A body may not read the snapshot at all (`async.start(func {})`),
-		// so it is marked used.
-		snapshot := m + " := " + m + "." + snap + "()\n\t\t_ = " + m + "\n\t\t"
-		// Only a body that posts reads the Model it was made from, and its
-		// post may be all that names the Model, which it shadows.
-		if strings.Contains(body, live) {
-			snapshot = live + " := " + m + "\n\t\t" + snapshot
+		snapshot := ""
+		if reads {
+			snapshot = m + " := " + m + "." + snap + "()\n\t\t"
+		}
+		// Only a body that posts reads the Model it was made from. One made
+		// inside another's reads the name the outer one bound: its own m is
+		// already a snapshot, which a post would write to no effect.
+		if !nested && posts {
+			snapshot = liveModelVar + " := " + m + "\n\t\t" + snapshot
 		}
 		return "func() " + ft + " {\n\t\t" + snapshot + "return " + body + "\n\t}()"
 	}
@@ -2552,6 +2643,9 @@ func typeToGo(t *ir.Type, at site) string {
 		}
 		return "unsafe.Pointer"
 	case ir.TypeOption:
+		if BareOption(at.pkg, t) {
+			return "string"
+		}
 		if len(t.Elems) > 0 {
 			return "*" + typeToGo(t.Elems[0], at)
 		}
@@ -2606,7 +2700,7 @@ func typeToGo(t *ir.Type, at site) string {
 			if sd.Foreign.Name != "" && !sd.Foreign.Marked {
 				return at.named(sd.Foreign.Path, sd.Foreign.Name)
 			}
-			if name := ExportName(sd.Name); name != "" {
+			if name := TypeName(at.pkg, sd.Name); name != "" {
 				// A box is a reference, and Go's struct a value.
 				if sd.RefBox {
 					return "*" + name
@@ -2632,7 +2726,7 @@ func typeToGo(t *ir.Type, at site) string {
 		return "any"
 	case ir.TypeEnum:
 		if ed := ir.PayloadEnum(at.pkg, t); ed != nil {
-			return ExportName(ed.Name)
+			return TypeName(at.pkg, ed.Name)
 		}
 		return "string"
 	case ir.TypeUnit:
@@ -2640,10 +2734,10 @@ func typeToGo(t *ir.Type, at site) string {
 			if ud.Builtin == ir.BuiltinDuration {
 				return "time.Duration"
 			}
-			return ExportName(ud.Name)
+			return TypeName(at.pkg, ud.Name)
 		}
 		if t.Decl.In(at.pkg) != nil {
-			return ExportName(t.Decl.In(at.pkg).SymName())
+			return TypeName(at.pkg, t.Decl.In(at.pkg).SymName())
 		}
 		return "any"
 	case ir.TypeFunc:
@@ -2706,6 +2800,9 @@ func IRLiteralToGo(pkg *ir.Package, e ir.Expr) string {
 		if ir.IsNullToFuncConv(n) {
 			return nullFuncStubGo(pkg, n.Type)
 		}
+		if BareOption(pkg, n.Type) && ir.IsNullLiteral(n.Operand) {
+			return `""`
+		}
 		return IRLiteralToGo(pkg, n.Operand)
 	case *ir.Literal:
 		if n.Type == nil {
@@ -2765,7 +2862,7 @@ func IRLiteralToGo(pkg *ir.Package, e ir.Expr) string {
 		} else if n.Def.In(pkg) != nil {
 			name = IRTypeToGo(pkg, n.Type)
 			if name == "any" || name == "" {
-				name = ExportName(n.Def.In(pkg).Name)
+				name = TypeName(pkg, n.Def.In(pkg).Name)
 			}
 		}
 		var parts []string
@@ -2946,11 +3043,11 @@ func (gc *GoIRContext) ModelArg() string {
 }
 
 // EmitTypeMethodDef emits a method on a user type as the free function its
-// call sites name: `func GlyphRow(gl Glyph, row int) string`, with the
+// call sites name: `func glyphRow(gl Glyph, row int) string`, with the
 // receiver as the first parameter (passNoImplicitRecv already put it there).
 func (gc *GoIRContext) EmitTypeMethodDef(fn *ir.Func) []string {
 	fnCopy := *fn
-	fnCopy.Name = ExportName(fn.RecvName()) + ExportName(fn.Name)
+	fnCopy.Name = gc.liftedMethodName(fn.RecvName(), fn.Name)
 	fnCopy.Receiver = nil
 	sub := *gc
 	if gc.Ctx != nil && gc.Ctx.ModelParamFuncs[fn] {
@@ -3029,48 +3126,12 @@ func (gc *GoIRContext) emitFuncBody(lines []string, fn *ir.Func, _ []string) []s
 	for _, name := range codegen.BodyLocals(fn.Block) {
 		bodyGC = bodyGC.WithLocal(name)
 	}
-	for _, stmt := range withoutDeadReturn(fn.Block) {
+	for _, stmt := range codegen.WithoutDeadReturn(fn.Block) {
 		for _, line := range bodyGC.EvalStmt(stmt) {
 			lines = append(lines, "\t"+line)
 		}
 	}
 	return append(lines, "}")
-}
-
-// withoutDeadReturn drops the zero return ir.Normalize puts after a body's
-// last statement where Go says that statement already terminates: go vet
-// calls the return unreachable.
-func withoutDeadReturn(block []ir.Stmt) []ir.Stmt {
-	n := len(block)
-	if n < 2 {
-		return block
-	}
-	if _, ok := block[n-1].(*ir.Return); ok && goTerminates(block[n-2]) {
-		return block[:n-1]
-	}
-	return block
-}
-
-// goTerminates is the Go spec's terminating statement, for the statements a
-// match or an if writes as their Go counterparts.
-func goTerminates(s ir.Stmt) bool {
-	last := func(b []ir.Stmt) bool { return len(b) > 0 && goTerminates(b[len(b)-1]) }
-	switch x := s.(type) {
-	case *ir.Return:
-		return true
-	case *ir.If:
-		return len(x.Else) > 0 && last(x.Body) && last(x.Else)
-	case *ir.Match:
-		hasDefault := false
-		for i, arm := range x.Arms {
-			hasDefault = hasDefault || x.Unasked(i)
-			if !last(arm.Body) {
-				return false
-			}
-		}
-		return hasDefault
-	}
-	return false
 }
 
 // hostValueIdent resolves a reference to a const or var that *is* a Go
@@ -3187,12 +3248,19 @@ func OptionCompare(n *ir.Binary) (optionLeft, valueRight, ok bool) {
 	return false, false, false
 }
 
+// bareCompare reports whether n compares an option Go holds with no pointer,
+// which its own == compares with a value, another option or null.
+func bareCompare(pkg *ir.Package, n *ir.Binary) bool {
+	return (n.Op == ast.BinEq || n.Op == ast.BinNeq) &&
+		(BareOption(pkg, n.Left.ExprType()) || BareOption(pkg, n.Right.ExprType()))
+}
+
 // Match writes a match statement as a switch: a tagless one for a headless
 // match, and the arm taken unasked as the default.
 func (gc *GoIRContext) Match(n *ir.Match, subject string, patterns, bodies [][]string) []string {
 	lines := []string{switchHead(&n.MatchArms, subject)}
 	for i := range n.Arms {
-		lines = append(lines, switchCase(&n.MatchArms, i, patterns[i]))
+		lines = append(lines, switchCase(gc.Ctx.Pkg, &n.MatchArms, i, patterns[i]))
 		lines = append(lines, irwalk.IndentLines(gc.Indent(), bodies[i])...)
 	}
 	return append(lines, "}")
@@ -3215,7 +3283,7 @@ func (gc *GoIRContext) SwitchCase(m *ir.MatchArms, i int) string {
 	for _, p := range m.Arms[i].Patterns {
 		pats = append(pats, gc.EvalExpr(p))
 	}
-	return switchCase(m, i, pats)
+	return switchCase(gc.Ctx.Pkg, m, i, pats)
 }
 
 func switchHead(m *ir.MatchArms, subject string) string {
@@ -3225,9 +3293,17 @@ func switchHead(m *ir.MatchArms, subject string) string {
 	return "switch " + subject + " {"
 }
 
-func switchCase(m *ir.MatchArms, i int, patterns []string) string {
+func switchCase(pkg *ir.Package, m *ir.MatchArms, i int, patterns []string) string {
 	if m.Unasked(i) {
 		return "default:"
+	}
+	if m.Subject != nil && BareOption(pkg, m.Subject.ExprType()) {
+		patterns = slices.Clone(patterns)
+		for j, p := range m.Arms[i].Patterns {
+			if ir.IsNullLiteral(p) {
+				patterns[j] = `""`
+			}
+		}
 	}
 	return "case " + strings.Join(patterns, ", ") + ":"
 }

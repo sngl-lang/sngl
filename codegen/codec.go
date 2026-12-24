@@ -44,11 +44,25 @@ func LifetimeID(pkg *ir.Package, c *ir.Call) ir.Expr {
 	if c == nil || c.Func.In(pkg) == nil || (c.Func.In(pkg).Intrinsic != ir.HTTPSendIntrinsic && c.Func.In(pkg).Intrinsic != ir.HTTPGetIntrinsic && !ir.IsGRPC(c.Func.In(pkg))) {
 		return nil
 	}
-	life := c.ArgFor("life")
-	if life == nil {
+	return HandleID(c.ArgFor("life"))
+}
+
+// HandleID is the number a sngl:async Lifetime or Queue holds, as IR: nil for
+// none, and for a literal's 0, which async.forever is. Read out of the literal,
+// whose type nothing else in the program may name and so nothing declare.
+func HandleID(handle ir.Expr) ir.Expr {
+	if handle == nil {
 		return nil
 	}
-	return &ir.Select{Operand: life, Field: "_id", Type: ir.TypInt}
+	if lit, ok := handle.(*ir.StructLit); ok {
+		if id := lit.Field("_id"); id != nil {
+			if n, ok := id.(*ir.Literal); ok && n.Value == "0" {
+				return nil
+			}
+			return id
+		}
+	}
+	return &ir.Select{Operand: handle, Field: "_id", Type: ir.TypInt}
 }
 
 // HostValue is a name the emitted code binds itself, as IR: a language

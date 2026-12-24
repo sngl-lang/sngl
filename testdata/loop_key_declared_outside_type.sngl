@@ -1,0 +1,43 @@
+// A `key` declared apart from its type, taking the receiver as its first
+// parameter, is a view loop's identity as one written in the type's body is.
+// It was read as a method taking an argument, and the copies matched by
+// position.
+
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct Row {
+    id   int
+    read bool
+}
+
+const func Row.key(r Row) => r.id
+
+const func http.Response.key(r http.Response) => r.status
+
+component rows ui.node {
+    var own = [Row{id=1}, Row{id=2, read=true}]
+    var far = [http.Response{status=200, headers={}, body=""}, http.Response{status=404, headers={}, body="x"}]
+
+    ui.vbox {
+        for var r = own {
+            ui.checkbox #mine(checked=r.read)
+        }
+        for var r = far {
+            ui.checkbox #theirs(checked=r.body != "")
+        }
+    }
+}
+
+func testACopyFollowsAKeyOfItsOwnPackage(t test.Test, c rows) {
+    t.assert(!*c.mine[0].checked)
+    c.own.remove(0)
+    t.assert(*c.mine[0].checked)
+}
+
+func testACopyFollowsAKeyOnAnImportedType(t test.Test, c rows) {
+    t.assert(!*c.theirs[0].checked)
+    c.far.remove(0)
+    t.assert(*c.theirs[0].checked)
+}

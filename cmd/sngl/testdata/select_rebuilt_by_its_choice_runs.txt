@@ -154,7 +154,7 @@ func testChoosingRebuildsThePanel(t test.Test, c main) {
     t.assert(c.p.rows().length() == 0 && c.p.none != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:7ba42716495cb3f5036949024592568c
+sha256:8e4e8b0325f6800d0b4ac9be2a6f6391
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:7ba42716495cb3f5036949024592568c
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:cd5a21956ec36c27bac27f781127a2f3
+sha256:851bbd80c7478dc33210de58ed596285
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:cd5a21956ec36c27bac27f781127a2f3
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:bb036b2e3e909bd492b8cf4c40f783f5
+sha256:734af1f20722e8d689e6884b073c7cb2
 {
   "results": [
     {
@@ -184,7 +184,7 @@ sha256:bb036b2e3e909bd492b8cf4c40f783f5
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:89541a09e94cf12338dc48ed0f6be805
+sha256:ed8eea8025408f8f774689279364a807
 {
   "results": [
     {

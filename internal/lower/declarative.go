@@ -93,7 +93,7 @@ type declarativeState struct {
 }
 
 func newDeclarativeState(pkg *ir.Package, caps Features) *declarativeState {
-	st := &declarativeState{pkg: pkg, language: caps.language, liftHandlers: !caps.Lambda, instanceRecords: hasInstanceRuntime(caps), intrinsics: map[string]*ir.Func{}, connect: caps.connect, places: placesRead(pkg)}
+	st := &declarativeState{pkg: pkg, language: caps.language, liftHandlers: !caps.Lambda, instanceRecords: hasInstanceRuntime(caps), intrinsics: map[string]*ir.Func{}, connect: caps.connect, places: ir.InstancePlacesRead(pkg)}
 	for _, op := range ir.NodeOps {
 		st.intrinsics[op] = nodeOpFunc(op)
 	}
@@ -241,8 +241,9 @@ func (st *declarativeState) observeID(id string) {
 	}
 }
 
-func (st *declarativeState) freshID() string {
+func (st *declarativeState) freshID(n *ir.NodeInst) string {
 	id := "__n" + strconv.Itoa(st.nextID)
+	st.pkg.NameLoweredID(id, n)
 	st.nextID++
 	return id
 }
@@ -314,7 +315,7 @@ func (st *declarativeState) processStmtsForParent(stmts []ir.Stmt, funcs *[]*ir.
 func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func) []ir.Stmt {
 	id := n.ID
 	if id == "" {
-		id = st.freshID()
+		id = st.freshID(n)
 		n.ID = id
 	}
 
@@ -686,21 +687,6 @@ func (st *declarativeState) appendChildStmt(parent ir.Expr, child *ir.NodeInst) 
 	}
 	place := &ir.Var{Name: ir.InstancePlaceName(child.ID), Type: parent.ExprType(), Synthesized: true}
 	return []ir.Stmt{&ir.LocalVar{Name: place.Name, Type: place.Type, Sym: place, Init: ir.CloneExprSharingDecls(parent)}, stmt}
-}
-
-// placesRead is every ir.InstancePlaceName pkg reads.
-func placesRead(pkg *ir.Package) map[string]bool {
-	out := map[string]bool{}
-	if pkg == nil {
-		return out
-	}
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.IsElementRef && strings.HasSuffix(id.Name, ir.InstancePlaceName("")) {
-			out[id.Name] = true
-		}
-		return nil
-	})
-	return out
 }
 
 // attachRef is a reference to what the tree attaches for n (attachName),

@@ -65,6 +65,10 @@ func (t *trace) OnInsertBefore(_ context.Context, p, c, ref ir.Expr) []ir.Stmt {
 	t.add("insert %s %s before %s", identName(p), identName(c), identName(ref))
 	return nil
 }
+func (t *trace) OnPlaceSlot(_ context.Context, p, prev, next ir.Expr) []ir.Stmt {
+	t.add("place %s %s %s", identName(p), identName(prev), identName(next))
+	return nil
+}
 func (t *trace) OnIter(_ context.Context, e ir.Expr) ir.Expr { return e }
 func (t *trace) OnCond(_ context.Context, e ir.Expr) ir.Expr { return e }
 func (t *trace) OnDefault(_ context.Context, s ir.Stmt) []ir.Stmt {
@@ -251,6 +255,7 @@ func nodeOpShapes() map[string]struct {
 		ir.NodeOpAttachHandler:    {call(lower(ir.NodeOpAttachHandler, &ir.Ident{Name: "n"}, str("click"), &ir.Ident{Name: "h"})), "attach n click h"},
 		ir.NodeOpDetachHandler:    {call(lower(ir.NodeOpDetachHandler, &ir.Ident{Name: "n"}, str("click"), &ir.Ident{Name: "h"})), "detach n click h"},
 		ir.NodeOpInsertBefore:     {call(lower(ir.NodeOpInsertBefore, &ir.Ident{Name: "p"}, &ir.Ident{Name: "c"}, &ir.Ident{Name: "r"})), "insert p c before r"},
+		ir.NodeOpPlaceSlot:        {call(lower(ir.NodeOpPlaceSlot, &ir.Ident{Name: "p"}, &ir.Ident{Name: "was"}, &ir.Ident{Name: "is"})), "place p was is"},
 	}
 }
 

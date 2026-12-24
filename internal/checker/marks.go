@@ -60,6 +60,22 @@ func (c *checker) applyMarks(decl ast.Stmt, sym any) {
 	})
 }
 
+// applyViewMarks runs the marks of a declaration written in a block.
+func (c *checker) applyViewMarks(decl ast.Stmt, sym ir.Symbol) {
+	defer c.enterProgramDecl(sym)()
+	c.applyMarks(decl, sym)
+}
+
+// enterProgramDecl notes sym while its marks run, where it is declared in the
+// program's own block. The func returned ends that.
+func (c *checker) enterProgramDecl(sym ir.Symbol) func() {
+	prev := c.programDecl
+	if c.once && c.funcDepth == 0 && c.currentComponent == nil {
+		c.programDecl = sym
+	}
+	return func() { c.programDecl = prev }
+}
+
 // afterMarks runs f once the marks registered ahead of it have run: at the
 // end of pass1's registration while that is under way, in the order queued,
 // and at once anywhere else. A check reading what a mark said about a

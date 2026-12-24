@@ -147,6 +147,10 @@ type NodeInst struct {
 	// of its scope (lower's passEffect): the restart of an instance a target
 	// splices rather than builds (InlineComponents).
 	Enter bool `json:",omitempty"`
+	// CopyCells are the maps an Enter under a loop keeps a copy's state in, by
+	// the copy's identity, each of which gives up a copy's entry once the copy
+	// has left and its lifetimes ended.
+	CopyCells []*Var `json:"-"`
 }
 
 // VisualNode is the source node n was built from, or nil where it was
@@ -597,7 +601,7 @@ type If struct {
 	// Finally runs after Body whether Body finished or raised, and a raise
 	// carries on from there: a `try`/`finally`, which no program writes and
 	// a lowering does where state it set must be put back however Body ends
-	// -- a slot's render clearing its re-entry guard (lower's renderOnce). Cond
+	// -- a slot's render clearing its re-entry guard (lower's guardRender). Cond
 	// is the literal true, as for Catch, so a walk that does not know the
 	// field reads Body as run once; ir.Walk visits it. Body holds no `return`
 	// or `break` leaving it, since Go says it as a deferred call in a closure.

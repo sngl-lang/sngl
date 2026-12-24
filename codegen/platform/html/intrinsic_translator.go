@@ -71,6 +71,7 @@ type htmlTranslator struct {
 	// element built at run time: the page walk sees only the page's markup.
 	classProps map[string][]ir.Arg
 	addStyle   func(string)
+	restyled   func(ir.Expr)
 	// sources are the image sources this scope created, by the primitive's
 	// name: an element built at run time has no declaration to ask.
 	sources map[string]string
@@ -102,7 +103,7 @@ func (g *htmlGen) newHTMLTranslator(jc *javascript.JsIRContext) *htmlTranslator 
 	tr := &htmlTranslator{
 		jc: jc, idTags: map[string]string{}, creates: map[string]*ir.Call{}, idToNode: g.idToNode, refToVar: g.refToVar, elem: g.elemDecl,
 		canvasByID: g.canvasByID, canvasByNode: g.canvasByNode, pageCanvas: g.pageCanvas,
-		classProps: map[string][]ir.Arg{}, addStyle: g.AddStyle,
+		classProps: map[string][]ir.Arg{}, addStyle: g.AddStyle, restyled: g.noteRestyled,
 		sources: map[string]string{},
 		windows: g.windowIDs(),
 		sites:   g.nodeSitesMap(),
@@ -131,10 +132,15 @@ func (g *htmlGen) refuseUntagged() {
 
 // nodeRef is node with an element-ref name resolved to the variable the
 // element was emitted as. Identity for a ref the page emitted under its own
-// name, which is every synthesized `__nN`.
+// name, which is every synthesized `__nN`, and for a loop variable or a
+// parameter, which may share a program's `#id`.
 func (t *htmlTranslator) nodeRef(node ir.Expr) ir.Expr {
 	id, isIdent := node.(*ir.Ident)
 	if !isIdent || !id.IsElementRef || t.refToVar == nil {
+		return node
+	}
+	switch id.Sym.In(t.jc.Ctx.Pkg).(type) {
+	case *ir.LoopVar, *ir.Param:
 		return node
 	}
 	v, mapped := t.refToVar[id.Name]
@@ -270,7 +276,7 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 	// An element a program named, built at run time -- by a factory or a
 	// slot renderer -- is marked the way the page's markup marks one, so a
 	// test's invoker can find it when it is called (emitEventInvokers).
-	if isProgramID(id) {
+	if isProgramID(t.jc.Ctx.Pkg, id) {
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: &ir.Ident{Name: id},
@@ -286,8 +292,8 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 
 // isProgramID reports whether an element's name is a `#id` the program wrote
 // rather than one the lowering or the page allocated.
-func isProgramID(id string) bool {
-	return id != "" && !strings.HasPrefix(id, "__") && !strings.HasPrefix(id, "$")
+func isProgramID(pkg *ir.Package, id string) bool {
+	return id != "" && !pkg.LoweredID(id) && !strings.HasPrefix(id, "__") && !strings.HasPrefix(id, "$")
 }
 
 // OnCreateComponent preserves the LocalVar as-is: on the WalkLowered (JS) path
@@ -309,7 +315,7 @@ func (t *htmlTranslator) OnComponentRoot(ctx context.Context, id string, inst, k
 	}}
 	// An instance a program named carries no element of its own, so its root
 	// carries the name for a test's null test of it (emitEventInvokers).
-	if name, ok := inst.(*ir.Ident); ok && isProgramID(name.Name) {
+	if name, ok := inst.(*ir.Ident); ok && isProgramID(t.jc.Ctx.Pkg, name.Name) {
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: &ir.Ident{Name: id},
@@ -484,6 +490,9 @@ func (t *htmlTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 			t.refuse(written, fmt.Sprintf("%q changes while the element is shown, and an element cannot change its tag: make it a constant, or write each element under an `if`", tagProp))
 		}
 		return nil
+	}
+	if prop == "class" || prop == "style" || prop == spanStyleProp {
+		t.restyled(node)
 	}
 	if prop == "class" || prop == classStyleProp || prop == classStyleDarkProp {
 		t.registerClassRules(node, prop, value)

@@ -78,7 +78,7 @@ func emitClickDecls(b *strings.Builder) {
 // emitClickFields writes the modelState fields a click reads.
 func emitClickFields(b *strings.Builder, info *irAnalysis) {
 	fmt.Fprintf(b, "\t%s tui.Clicks[%s]\n", clicksField, stopType)
-	if info.settles {
+	if info.shows {
 		fmt.Fprintf(b, "\t%s bool\n", pressingField)
 	}
 }
@@ -119,7 +119,7 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 	b.WriteString("// focus back once it is pressed.\n")
 	fmt.Fprintf(b, "func (m Model) __press(s %s) tea.Cmd {\n", stopType)
 	saved := append([]string{"__focusID"}, cursors...)
-	if info.settles {
+	if info.shows {
 		fmt.Fprintf(b, "\tprev := [...]int{%s}\n", strings.Join(prefixed("m.", saved), ", "))
 	}
 	b.WriteString("\tm.__focusID = s.slot\n")
@@ -131,16 +131,14 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 		}
 		b.WriteString("\t}\n")
 	}
-	if info.settles {
+	if info.shows {
 		b.WriteString("\ttabbed := m.__focusShown()\n")
 	}
-	var sync strings.Builder
-	emitIRFocusSync(&sync, info.widgets)
-	b.WriteString(dedent(sync.String(), 2))
+	emitFocusSync(b, info, "\t")
 	b.WriteString("\tvar cmd tea.Cmd\n")
 	// The key is the press's and no key the window hears.
 	flags := []string{}
-	if info.settles {
+	if info.shows {
 		flags = append(flags, pressingField)
 	}
 	if screenKeyHandler(info) != nil {
@@ -155,12 +153,12 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 		fmt.Fprintf(b, "\t\tm.%s = false\n", f)
 	}
 	b.WriteString("\t}\n")
-	if info.settles {
+	if info.shows {
 		b.WriteString("\tif !tabbed {\n")
 		for i, f := range saved {
 			fmt.Fprintf(b, "\t\tm.%s = prev[%d]\n", f, i)
 		}
-		b.WriteString(dedent(sync.String(), 1))
+		emitFocusSync(b, info, "\t\t")
 		b.WriteString("\t}\n")
 	}
 	b.WriteString("\treturn cmd\n")
@@ -171,7 +169,7 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 // be shown: the stop focus is on takes its key while it is, or while a click
 // is pressing it.
 func pressGuard(info *irAnalysis) string {
-	if !info.settles {
+	if !info.shows {
 		return ""
 	}
 	return fmt.Sprintf(" && (m.%s || m.__focusShown())", pressingField)
@@ -183,17 +181,6 @@ func prefixed(p string, names []string) []string {
 		out[i] = p + out[i]
 	}
 	return out
-}
-
-// dedent takes n tabs off the front of each of s's lines: emitIRFocusSync
-// writes its lines for a case three deep.
-func dedent(s string, n int) string {
-	cut := strings.Repeat("\t", n)
-	lines := strings.SplitAfter(s, "\n")
-	for i, l := range lines {
-		lines[i] = strings.TrimPrefix(l, cut)
-	}
-	return strings.Join(lines, "")
 }
 
 // emitClickScan writes the view's scan of its marks: the content's, before an

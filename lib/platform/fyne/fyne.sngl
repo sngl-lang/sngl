@@ -8,6 +8,7 @@ import build "sngl:build"
 import go "sngl:language/go"
 import async "sngl:async"
 import gen "sngl:x/gen"
+import events "sngl:internal/events"
 
 // A Fyne application: the host that runs in a Go binary and shows the
 // program's windows.
@@ -38,7 +39,7 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, e
 // its options from, and the identity `host` is compared with.
 // fyne.Do queues onto the goroutine running the driver, which is the one that
 // owns every widget.
-#[gen.can(asyncPost, instanceState)]
+#[gen.can(asyncPost, instanceState, copyInstances, insertBefore, placeSlot)]
 // Withholding reactivity is what asks for the explicit `nX.<prop> = <expr>`
 // after every mutation of a tracked var, which is how a Fyne widget is told
 // anything; withholding declarative flattens the tree into the
@@ -286,10 +287,14 @@ struct Setter {
 // the SNGL event's, position for position: `OnChanged` on an Entry is
 // `func(s string)` and the primitive's `@input` declares `(text string)`, so a
 // handler's parameter is the callback's.
+//
+// `report` says the widget only tells of the event and does nothing different
+// for being heard, so a handler with nothing in it is attached nowhere.
 struct Handler {
     on        string
     field     string
     signature string
+    report    bool = false
 }
 
 // Everything the Go emitter needs to build one Fyne widget.
@@ -503,9 +508,9 @@ const component Entry(
             ],
             handlers = [
                 Handler{on="input", field="OnChanged", signature="func(s string)"},
-                Handler{on="change", field="OnCommit", signature="func(s string)"},
-                Handler{on="submit", field="OnSubmitted", signature="func(s string)"},
-                Handler{on="leave", field="OnFocusLost", signature="func()"},
+                Handler{on="change", field="OnCommit", signature="func(s string)", report=true},
+                Handler{on="submit", field="OnSubmitted", signature="func(s string)", report=true},
+                Handler{on="leave", field="OnFocusLost", signature="func()", report=true},
             ],
         },
         text = text,
@@ -538,8 +543,8 @@ const component MultiLineEntry(
             ],
             handlers = [
                 Handler{on="input", field="OnChanged", signature="func(s string)"},
-                Handler{on="change", field="OnCommit", signature="func(s string)"},
-                Handler{on="leave", field="OnFocusLost", signature="func()"},
+                Handler{on="change", field="OnCommit", signature="func(s string)", report=true},
+                Handler{on="leave", field="OnFocusLost", signature="func()", report=true},
             ],
         },
         text = text,
@@ -1277,6 +1282,14 @@ func ui.select[T].change[platform](value) {
 
 // --- Text entry ---
 
+// Commits text: OnCommit hears it, and OnChanged where nothing hears a
+// commit.
+#[go.native("duckfam.us/sngl/pkg/go/fynelayout", "fynelayout.Entry.Commit", method)]
+func Entry.commit(text string)
+
+#[go.native("duckfam.us/sngl/pkg/go/fynelayout", "fynelayout.Entry.Commit", method)]
+func MultiLineEntry.commit(text string)
+
 // Enter and the focus leaving commit only an edit made since the last commit,
 // and Enter then submits, as android's keyboard action does. SetText reports
 // the program's write as OnChanged, which the guard keeps from marking an
@@ -1288,30 +1301,42 @@ const component ui.input[platform](placeholder, value, style, input, change, sub
         edited = false
         change(v)
     }
-    Entry(
+    Entry #entry(
         text = *value,
         placeholder = placeholder,
         style = style,
         @input(v) {
             if v != *value {
                 *value = v
-                edited = true
+                if events.heard(change) {
+                    edited = true
+                }
                 input(v)
             }
         },
-        @change(v) { commit(v) },
+        @change(v) {
+            if events.heard(change) || events.heard(input) {
+                commit(v)
+            }
+        },
         @submit(v) {
-            if edited {
+            if events.heard(change) && edited {
                 commit(v)
             }
             submit()
         },
         @leave {
-            if edited {
+            if events.heard(change) && edited {
                 commit(*value)
             }
         },
     ) {}
+}
+
+// A test commits `value` through the widget: heard as a commit where the
+// program hears one or the input, and as typing where it hears neither.
+func ui.input.change[platform](value) {
+    entry.commit(value)
 }
 
 // The focus leaving commits only an edit made since the last commit; Enter is
@@ -1323,7 +1348,7 @@ const component ui.textarea[platform](placeholder, value, rows, style, input, ch
         edited = false
         change(v)
     }
-    MultiLineEntry(
+    MultiLineEntry #entry(
         text = *value,
         placeholder = placeholder,
         rows = rows,
@@ -1331,17 +1356,27 @@ const component ui.textarea[platform](placeholder, value, rows, style, input, ch
         @input(v) {
             if v != *value {
                 *value = v
-                edited = true
+                if events.heard(change) {
+                    edited = true
+                }
                 input(v)
             }
         },
-        @change(v) { commit(v) },
+        @change(v) {
+            if events.heard(change) || events.heard(input) {
+                commit(v)
+            }
+        },
         @leave {
-            if edited {
+            if events.heard(change) && edited {
                 commit(*value)
             }
         },
     ) {}
+}
+
+func ui.textarea.change[platform](value) {
+    entry.commit(value)
 }
 
 // --- The timer ---

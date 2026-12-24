@@ -28,7 +28,7 @@ var levels = 0
 // Recursive, so a component of its own at run time, whose root is displayed
 // none at depth 0.
 component nest(depth int) ui.node {
-    ui.vbox(style={display=depth == 0 ? ui.Display.none : ui.Display.unset}) {
+    ui.vbox(style={display=depth == 0 ? ui.Display.none : null}) {
         ui.text(value="level {depth}")
         if depth > 0 {
             nest(depth=depth - 1)
@@ -43,7 +43,7 @@ component page ui.node {
             nest(depth=levels)
             ui.text(value="below")
         }
-        ui.button(text="hidden", style={display=hide ? ui.Display.none : ui.Display.unset})
+        ui.button(text="hidden", style={display=hide ? ui.Display.none : null})
         ui.button(text="first")
         ui.button(text="second")
     }
@@ -57,7 +57,7 @@ ui.app {
     page
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:707dacca0642d37e36ab5a6d1452cd9d
+sha256:63bd6d3cd3c4219681abdb1d90cb43b0
 {
   "results": [
     {

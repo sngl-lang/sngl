@@ -55,7 +55,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n2" data-sngl-id="__n2" style="display:flex;flex-direction:column">
+<div data-sngl-id="vbox1" style="display:flex;flex-direction:column">
   <button id="$0">
     <span>flip</span>
   </button>
@@ -65,10 +65,31 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { on__inst0: false, visible__inst0: true };
+  var state = {
+    on: false
+  };
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -78,28 +99,14 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          if (state.on__inst0) {
-            let __n1 = document.createElement("span");
-            __n1.textContent = "on";
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n1) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n1, __place0_i_ref0);
-            }
-            __slot0.push(__n1);
+          if (state.on) {
+            let text1 = document.createElement("span");
+            text1.textContent = "on";
+            __slot0.push(text1);
           }
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
@@ -110,7 +117,7 @@ body { font-family: system-ui, sans-serif; }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
-    state.on__inst0 = !state.on__inst0;
+    state.on = !state.on;
     __renderSlot0(__slotAnchor_0);
   });
 })();
@@ -134,10 +141,8 @@ body { font-family: system-ui, sans-serif; }
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { on__inst0: false, visible__inst0: true };
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:7c95e40b30a858c35782144c7d336991
+pass sha256:fc18450d49049a7ea631e397616efd9c

@@ -8,7 +8,8 @@ cmp d/AndroidManifest.xml want.xml
 grep 'override fun onNewIntent\(p0: android.content.Intent\)' d/MainScreen.kt
 # In a window it is heard while the window shows it, beside the app while the
 # process runs, and an application registers its own before there is any state.
-grep 'DisposableEffect\("android.intent.action.HEADSET_PLUG"\)' d/MainScreen.kt
+grep 'val __snglEffectKey1 = "android.intent.action.HEADSET_PLUG"' d/MainScreen.kt
+grep 'DisposableEffect\(__snglEffectKey1\)' d/MainScreen.kt
 grep 'listen\(SnglProcess.appContext\(\), "android.intent.action.BATTERY_CHANGED", false' d/MainScreen.kt
 grep 'us.duckfam.sngl.android.PermissionWatch' d/MainScreen.kt
 exists d/broadcast.kt
@@ -147,7 +148,7 @@ ui.app(name="x") {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:67dc29ebf6e26e750e93e84d81a02b71
+sha256:59f9d6b555be605f5aac51a2519ea1d0
 {
   "stdout": "x"
 }

@@ -7,7 +7,7 @@ a single __sngl_init() containing the inlined DOM write, and a call to it at
 the bottom of the script. A binding that is only ever initialized no longer
 gets a per-prop updater function of its own:
 
-deny out/none/html/index.html `\$u__n0_text` -- an init-only binding has no per-prop updater; its write is inlined into __sngl_init
+deny out/none/html/index.html `\$utext\d+_text` -- an init-only binding has no per-prop updater; its write is inlined into __sngl_init
 
 targets html
 
@@ -35,20 +35,12 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n1" data-sngl-id="__n1">
-</span>
+<span data-sngl-id="text1">World</span>
 
 <script>
 (() => {
-  // sngl-entry.js
-  var state = { name__inst0: "World", visible__inst0: true };
-  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  function __sngl_init() {
-    __n1.textContent = state.name__inst0;
-  }
-  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:8da8b83b2aef039fc5549e1dba97f6ac
+pass sha256:7336e20010eb8b2c8f622e7b6f5f2ac1

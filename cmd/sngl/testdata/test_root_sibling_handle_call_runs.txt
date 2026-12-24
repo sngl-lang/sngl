@@ -46,7 +46,7 @@ app {
     other
 }
 -- testrun/fyne/go/app.sngl/a/1 --
-sha256:621c61677313aa83fc4a73a2a0fb4445
+sha256:7a5af7827fedaad20b5a29d0349a034c
 {
   "results": [
     {
@@ -56,7 +56,7 @@ sha256:621c61677313aa83fc4a73a2a0fb4445
   ]
 }
 -- testrun/fyne/go/app.sngl/other/1 --
-sha256:ef823cd724c1d991c1f060ad12c15641
+sha256:c2c1d6ca4644e7ebaeb90eff2269303b
 {
   "results": [
     {
@@ -66,7 +66,7 @@ sha256:ef823cd724c1d991c1f060ad12c15641
   ]
 }
 -- testrun/html/none/app.sngl/a/1 --
-sha256:0c5ae6ce9fed65d7b1e27111d349e384
+sha256:c0006d379ab1b68bf87edef6b5df78f8
 {
   "results": [
     {

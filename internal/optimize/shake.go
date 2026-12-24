@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode"
 
+	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
 )
 
@@ -20,7 +21,7 @@ import (
 // struct it was a list of alive with it, and every page wrote a constructor
 // for a type nothing built.
 func shakeUnused(pkg *ir.Package, documents bool) error {
-	used, build := collectUsedSymbols(pkg, documents)
+	used, build := collectUsedSymbols(pkg, documents, nil)
 
 	var consts, buildConsts []*ir.Var
 	for _, c := range slices.Concat(pkg.Consts, pkg.BuildConsts) {
@@ -37,6 +38,7 @@ func shakeUnused(pkg *ir.Package, documents bool) error {
 	pkg.Vars = filterVars(pkg.Vars, used)
 	pkg.Funcs = filterFuncs(pkg.Funcs, used)
 	dropDetachedHandlers(pkg)
+	lower.DropUnreadMerges(pkg)
 	pkg.Structs = filterStructs(pkg.Structs, used)
 	pkg.Enums = filterEnums(pkg.Enums, used)
 	return promoteForeignStructs(pkg)
@@ -53,6 +55,12 @@ func shakeUnused(pkg *ir.Package, documents bool) error {
 // component keeps its own, and only of promoted handlers: every other
 // synthesized func is reached through scaffolding this walk cannot read.
 func dropDetachedHandlers(pkg *ir.Package) {
+	handler := func(f *ir.Func) bool { return f != nil && f.Lowered.Node != "" }
+	if !slices.ContainsFunc(pkg.Funcs, handler) && !slices.ContainsFunc(pkg.Components, func(c *ir.Component) bool {
+		return c != nil && slices.ContainsFunc(c.Funcs, handler)
+	}) {
+		return
+	}
 	named := map[*ir.Func]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
@@ -64,7 +72,7 @@ func dropDetachedHandlers(pkg *ir.Package) {
 	})
 	keep := func(fs []*ir.Func) []*ir.Func {
 		return slices.DeleteFunc(fs, func(f *ir.Func) bool {
-			return f != nil && f.Lowered.Node != "" && !named[f]
+			return handler(f) && !named[f]
 		})
 	}
 	pkg.Funcs = keep(pkg.Funcs)
@@ -73,6 +81,57 @@ func dropDetachedHandlers(pkg *ir.Package) {
 			c.Funcs = keep(c.Funcs)
 		}
 	}
+}
+
+// bodyTypes is each type the bodies of a build name with no declaration
+// beside them saying so.
+type bodyTypes struct{ iters, records, held []*ir.Type }
+
+func spelledTypes(pkg *ir.Package) bodyTypes {
+	var out bodyTypes
+	// A data component's record (Component.Data) is built at each call site,
+	// where nothing else may name its type, and a literal spells it -- the
+	// record's, or a list's of none: a table given no rows lowers them to an
+	// empty `[]TableRow__record{}` and a lambda mapping each, which named a
+	// record nothing declared.
+	record := func(t *ir.Type) {
+		if t.Any(func(t *ir.Type) bool {
+			sd, ok := t.Decl.In(pkg).(*ir.StructDef)
+			return ok && sd != nil && sd.RecordOf.In(pkg) != nil
+		}) {
+			out.records = append(out.records, t)
+		}
+	}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.For:
+			if x.Iter != nil && !namesBuiltinStruct(pkg, x.Iter.ExprType()) {
+				out.iters = append(out.iters, x.Iter.ExprType())
+			}
+		case *ir.StructLit:
+			// SettleNames names only a struct the package lists, so an
+			// anonymous one a library declares joins them.
+			if def := x.Def.In(pkg); def != nil && (def.RecordOf.In(pkg) != nil || def.Anon && def.Name != "") {
+				out.records = append(out.records, &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)})
+			}
+		case *ir.ListLit:
+			record(x.Type)
+		case *ir.Lambda:
+			record(x.Type)
+		case *ir.Call:
+			// A C function answering a held value is read back as the struct
+			// it held, which a Go program asserts by name, though the value
+			// is only compared with null: gtk4's `_imageSourceOf(child) ==
+			// null`, inlined into the box's append, left
+			// `h.(_ImageSourceState)` in a program with no image and nothing
+			// else naming it.
+			if fn := x.Func.In(pkg); fn != nil && fn.ReturnCAlias.IsCHeld() && !namesBuiltinStruct(pkg, fn.Return) {
+				out.held = append(out.held, fn.Return)
+			}
+		}
+		return nil
+	})
+	return out
 }
 
 // promoteForeignStructs adds a library package's struct to this package's list
@@ -211,12 +270,10 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// happened to name it.
 	// After lowering such a loop may stand in a render slot's func rather than
 	// a view, so every loop is asked.
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if f, ok := n.(*ir.For); ok && f.Iter != nil && !namesBuiltinStruct(pkg, f.Iter.ExprType()) {
-			want(f.Iter.ExprType())
-		}
-		return nil
-	})
+	bodies := spelledTypes(pkg)
+	for _, t := range bodies.iters {
+		want(t)
+	}
 	// A component built at run time takes what its body read as props, and its
 	// constructor spells each one's type as a signature does.
 	for _, c := range pkg.Components {
@@ -246,46 +303,15 @@ func promoteForeignStructs(pkg *ir.Package) error {
 			want(fn.Return)
 		}
 	}
-	// A data component's record (Component.Data) is built at each call site,
-	// where nothing else may name its type, and a literal spells it -- the
-	// record's, or a list's of none: a table given no rows lowers them to an
-	// empty `[]TableRow__record{}` and a lambda mapping each, which named a
-	// record nothing declared.
-	record := func(t *ir.Type) {
-		if t.Any(func(t *ir.Type) bool {
-			sd, ok := t.Decl.In(pkg).(*ir.StructDef)
-			return ok && sd != nil && sd.RecordOf.In(pkg) != nil
-		}) {
-			want(t)
-		}
+	for _, t := range bodies.records {
+		want(t)
 	}
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.StructLit:
-			if x.Def.In(pkg) != nil && x.Def.In(pkg).RecordOf.In(pkg) != nil {
-				want(&ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(x.Def.In(pkg))})
-			}
-		case *ir.ListLit:
-			record(x.Type)
-		case *ir.Lambda:
-			record(x.Type)
-		}
-		return nil
-	})
 	for _, t := range storedStructTypes(pkg) {
 		want(t)
 	}
-	// A C function answering a held value is read back as the struct it
-	// held, which a Go program asserts by name, though the value is only
-	// compared with null: gtk4's `_imageSourceOf(child) == null`, inlined
-	// into the box's append, left `h.(_ImageSourceState)` in a program
-	// with no image and nothing else naming it.
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).ReturnCAlias.IsCHeld() && !namesBuiltinStruct(pkg, c.Func.In(pkg).Return) {
-			want(c.Func.In(pkg).Return)
-		}
-		return nil
-	})
+	for _, t := range bodies.held {
+		want(t)
+	}
 	for _, ed := range pkg.Enums {
 		if ed != nil && ed.Foreign.Name == "" {
 			wantPayloads(ed)
@@ -659,8 +685,10 @@ func filterEnums(enums []*ir.EnumDef, used map[ir.Symbol]bool) []*ir.EnumDef {
 
 // collectUsedSymbols finds all symbols transitively reachable from roots, and
 // with documents the consts and structs reachable only from a view loop's
-// head or a view `if`'s condition, which Documents folds away.
-func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Symbol]bool) {
+// head or a view `if`'s condition, which Documents folds away. With held, a
+// function reaches only what it can run while the types held knows of are the
+// only ones C holds.
+func collectUsedSymbols(pkg *ir.Package, documents bool, held *heldTypes) (used, build map[ir.Symbol]bool) {
 	used = make(map[ir.Symbol]bool)
 	build = make(map[ir.Symbol]bool)
 	var walk, buildWalk func(ir.Symbol)
@@ -699,7 +727,33 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 		}
 	}
 
+	visit := nameVisitor(pkg, func(sym ir.Symbol) { walk(sym) })
+	expr := func(e ir.Expr) {
+		if e != nil {
+			_ = ir.Walk(e, visit)
+		}
+	}
+	ran := nameVisitor(pkg, func(sym ir.Symbol) {
+		if c, ok := sym.(calledFunc); ok {
+			sym = ranFunc{c.Func.In(pkg)}
+		}
+		walk(sym)
+	})
+
 	walk = func(sym ir.Symbol) {
+		switch s := sym.(type) {
+		case calledFunc:
+			if held != nil {
+				held.called(held.outside, s.Call)
+			}
+			sym = s.Func.In(pkg)
+		case ranFunc:
+			sym = s.Func
+		case *ir.Func:
+			if held != nil {
+				held.release(s)
+			}
+		}
 		if sym == nil || used[sym] {
 			return
 		}
@@ -712,13 +766,17 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			// or the shaker prunes its definition while codegen still emits
 			// the type reference → "undefined: User".
 			walkType(pkg, s.Type, used, walk)
-			walkExpr(pkg, s.Init, used, walk)
+			expr(s.Init)
 		case *ir.Func:
-			walkStmts(pkg, s.Block, used, walk)
+			if held != nil {
+				held.live(s, ran)
+			} else {
+				_ = ir.Walk(s.Block, visit)
+			}
 			for _, p := range s.Params {
 				walkType(pkg, p.Type, used, walk)
 				if p.Default != nil {
-					walkExpr(pkg, p.Default, used, walk)
+					expr(p.Default)
 				}
 			}
 			walkType(pkg, s.Return, used, walk)
@@ -726,7 +784,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			for _, f := range s.Fields {
 				walkType(pkg, f.Type, used, walk)
 				if f.Default != nil {
-					walkExpr(pkg, f.Default, used, walk)
+					expr(f.Default)
 				}
 			}
 			// Lowering calls it wherever a value of the struct is let go of,
@@ -744,7 +802,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 				// and a `Failure`, which nothing else may name.
 				walkType(pkg, m.Payload, used, walk)
 				if m.Value != nil {
-					walkExpr(pkg, m.Value, used, walk)
+					expr(m.Value)
 				}
 			}
 		case *ir.Context:
@@ -753,7 +811,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			// this walk has run: unwalked, `component var t = initial` left `initial`
 			// shaken and every Go target and android naming it undeclared.
 			walkType(pkg, s.Typ, used, walk)
-			walkExpr(pkg, s.Default, used, walk)
+			expr(s.Default)
 		case componentType:
 			for _, p := range s.Props {
 				walkType(pkg, p.Type, used, walk)
@@ -762,7 +820,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			for p := range s.ValueProps() {
 				walkType(pkg, p.Type, used, walk)
 				if p.Default != nil {
-					walkExpr(pkg, p.Default, used, walk)
+					expr(p.Default)
 				}
 			}
 			for _, v := range s.Vars {
@@ -774,7 +832,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			if s.Name == pkg.RootComponent {
 				view(s.Stmts)
 			} else {
-				walkStmts(pkg, s.Stmts, used, walk)
+				_ = ir.Walk(s.Stmts, visit)
 			}
 		}
 	}
@@ -869,8 +927,12 @@ func walkExpr(pkg *ir.Package, e ir.Expr, used map[ir.Symbol]bool, walk func(ir.
 // declaration: every language spells it as its runtime's map, from the
 // literal's fields.
 func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
-	records := map[*ir.StructLit]bool{}
-	_ = ir.Walk(root, func(n ir.Node) error {
+	_ = ir.Walk(root, nameVisitor(pkg, walk))
+}
+
+func nameVisitor(pkg *ir.Package, walk func(ir.Symbol)) func(ir.Node) error {
+	var records map[*ir.StructLit]bool
+	return func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
 			if x.Sym.In(pkg) != nil {
@@ -878,10 +940,13 @@ func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 			}
 		case *ir.Call:
 			if x.Func.In(pkg) != nil {
-				walk(x.Func.In(pkg))
+				walk(calledFunc{x})
 			}
 			if i := ir.RecordArg(x.Func.In(pkg)); i >= 0 && i < len(x.Args) {
 				if lit, ok := x.Args[i].Value.(*ir.StructLit); ok {
+					if records == nil {
+						records = map[*ir.StructLit]bool{}
+					}
 					records[lit] = true
 				}
 			}
@@ -914,8 +979,19 @@ func walkNames(pkg *ir.Package, root any, walk func(ir.Symbol)) {
 			walkNodeRefs(pkg, x, walk)
 		}
 		return nil
-	})
+	}
 }
+
+// calledFunc is a function named by a call of it, and ranFunc one by a call
+// whose arguments are read already. Each holds one pointer, which an interface
+// holds without allocating.
+type (
+	calledFunc struct{ *ir.Call }
+	ranFunc    struct{ *ir.Func }
+)
+
+func (c calledFunc) SymName() string   { return c.QualifiedName() }
+func (c calledFunc) SymType() *ir.Type { return c.Type }
 
 // componentType is a component named as a type -- a node handle's, a
 // parameter's -- which uses its props and not its body: what instantiates the

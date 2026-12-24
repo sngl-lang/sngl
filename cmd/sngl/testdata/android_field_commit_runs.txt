@@ -145,7 +145,7 @@ func testEnterCommitsAndSubmits(t test.Test, c app) {
     t.assert(c.order == "cs")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:8cfc0316d559b198b8883dcabacd9d70
+sha256:bb5c4884c0c6739c9744f7abab35d588
 {
   "results": [
     {
@@ -183,7 +183,7 @@ sha256:8cfc0316d559b198b8883dcabacd9d70
   ]
 }
 -- testrun/android/kotlin/keys.sngl/app/1 --
-sha256:e789a653f88578fdc1ecc17a08ebb5a9
+sha256:583f727994ef5b28d3f5510d02370cba
 {
   "results": [
     {

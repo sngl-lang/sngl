@@ -423,7 +423,6 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:%s"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:%s")`, d.ComposeBOM, d.ActivityCompose)
 	if d.HasNav {
 		fmt.Fprintf(w, `

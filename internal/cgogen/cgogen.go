@@ -26,7 +26,6 @@ import (
 	"maps"
 	"path"
 	"slices"
-	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -350,7 +349,7 @@ func (g *gen) refResult(fn *ir.Func, name string, outs []int) *ir.Type {
 		def.Fields = append(def.Fields, &ir.StructField{Name: "result", Type: g.retype(fn.Return)})
 	}
 	for _, k := range outs {
-		def.Fields = append(def.Fields, &ir.StructField{Name: "out" + strconv.Itoa(k), Type: g.retype(fn.Params[k].Type.Elems[0])})
+		def.Fields = append(def.Fields, &ir.StructField{Name: ir.HandedBackName(fn, k), Type: g.retype(fn.Params[k].Type.Elems[0])})
 	}
 	if g.results == nil {
 		g.results = map[string]*ir.StructDef{}

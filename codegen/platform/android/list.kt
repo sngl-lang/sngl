@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
 // its end shown already.
 @Composable
 fun SnglList(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     gap: Dp,
     paddingLeft: Dp,
     paddingTop: Dp,

@@ -58,7 +58,7 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 			ir.RewriteTypes(c, func(t *ir.Type) *ir.Type { return t.Substitute(bound) })
 		}
 	}
-	p := &placement{plat: plat, records: collectRecords(pkg), pkg: pkg, language: feats.language, platform: opts.Platform, places: placesRead(pkg), mounts: newHeldMounts()}
+	p := &placement{plat: plat, records: collectRecords(pkg, plat), pkg: pkg, language: feats.language, platform: opts.Platform, places: ir.InstancePlacesRead(pkg), mounts: newHeldMounts()}
 	// Read off the node operations, which the rewrite below makes calls.
 	if root := pkg.RootDecl(); root != nil {
 		p.rootTops, p.rootType = bodyTops(pkg, root)
@@ -186,6 +186,12 @@ func (p *placement) hoistNodes(pkg *ir.Package) {
 		}
 		v := &ir.Var{Name: name, Type: lv.Type, Synthesized: true}
 		hoisted[lv.Name] = v
+		if name != lv.Name {
+			if p.renamed == nil {
+				p.renamed = map[string]*ir.Var{}
+			}
+			p.renamed[lv.Name] = v
+		}
 		if lv.Sym != nil {
 			locals[lv.Sym] = v
 		}
@@ -503,7 +509,7 @@ func closureFuncs(pkg *ir.Package, root any) []*ir.Func {
 
 type placement struct {
 	plat *ir.NodeProtocol
-	// places is every ir.InstancePlaceName the package reads (placesRead):
+	// places is every ir.InstancePlaceName the package reads (ir.InstancePlacesRead):
 	// an instance put into its component's contents has the contents bound
 	// under it, for a rebuild to put a new instance back into.
 	places map[string]bool
@@ -518,6 +524,8 @@ type placement struct {
 	// held is the package var holding each node a test reads that a
 	// function other than the package body makes, by its id (holdRead).
 	held map[string]*ir.Var
+	// renamed is the vars hoistNodes gave a name beside the node's own.
+	renamed map[string]*ir.Var
 	// shared is the nodes a function makes that hoistShared made package
 	// vars of, since another function reads them, by name.
 	shared map[string]bool

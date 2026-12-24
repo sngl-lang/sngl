@@ -65,9 +65,9 @@ type fyneTranslator struct {
 	// own __root is the wrapper its BuildUI already returns.
 	rootRenders  map[ir.Stmt]bool
 	renderedRoot ir.Expr
-	// slotAnchor is the anchor field of the slot this render func renders,
-	// set when the func resets its slot.
-	slotAnchor ir.Expr
+
+	// placeBoxes are the places (bindPlace) that are a box of their own.
+	placeBoxes map[string]bool
 
 	// Canvas2D state. canvasByID/canvasByNode map a flattened canvas element to
 	// its Model widget field and draw func, shared into every translator that
@@ -339,7 +339,7 @@ func (t *fyneTranslator) withSlotRoot(name string, body []ir.Stmt) *fyneTranslat
 // the slot render that follows: a slot's first render appends at the end of
 // its container, and lowering finishes a node's subtree before anything later.
 func (t *fyneTranslator) addTopsTo(root ir.Expr) []ir.Stmt {
-	stmts := make([]ir.Stmt, 0, len(t.topLevel))
+	stmts := t.boxTops()
 	for _, ref := range t.topLevel {
 		stmts = append(stmts, &ir.CallStmt{Call: methodCall(root, "Add", []ir.Expr{topRef(t, ref)}, ir.TypVoid)})
 	}
@@ -575,7 +575,8 @@ func (t *fyneTranslator) OnComponentRoot(ctx context.Context, id string, inst, k
 	// An instance a test null-tests hands its root to the Model while it is
 	// rendered, as a widget is its own field.
 	var present []ir.Stmt
-	if name := codegen.IdentBareName(inst); t.present[name] {
+	name := ir.StandsFor(id)
+	if t.present[name] {
 		field := presentField(name)
 		var target ir.Expr
 		if t.record {
@@ -589,11 +590,11 @@ func (t *fyneTranslator) OnComponentRoot(ctx context.Context, id string, inst, k
 	}
 	// One copy of it is found by the key it stands in now, which a reused
 	// instance was handed before its root is bound again.
-	if name := codegen.IdentBareName(inst); key != nil && t.instanceCopies[name] {
+	if key != nil && t.instanceCopies[name] {
 		t.modelSink(copiesField(name), copyMapType(fyneWidgetHandleType))
 		present = append(present, t.listInstanceCopy(name, key, root))
 	}
-	if hold := t.holdInstance(inst, key); hold != nil {
+	if hold := t.holdInstance(name, inst, key); hold != nil {
 		present = append(present, hold)
 	}
 	if t.isLocalRef(id) {
@@ -603,10 +604,9 @@ func (t *fyneTranslator) OnComponentRoot(ctx context.Context, id string, inst, k
 	return append([]ir.Stmt{&ir.Assign{Target: t.fieldRef(id), Op: ast.AssignSet, Value: root}}, present...)
 }
 
-// holdInstance is the Model's hold on the record inst names, where a test
+// holdInstance is the Model's hold on inst as the instance name, where a test
 // reads a member through it (golang.HoldInstance), or nil.
-func (t *fyneTranslator) holdInstance(inst, key ir.Expr) ir.Stmt {
-	name := codegen.IdentBareName(inst)
+func (t *fyneTranslator) holdInstance(name string, inst, key ir.Expr) ir.Stmt {
 	r, ok := t.gc.InstanceRead(name)
 	if !ok || t.plainHandle[name] {
 		return nil
@@ -656,11 +656,10 @@ func (t *fyneTranslator) OnAppendChild(ctx context.Context, parent, child ir.Exp
 	// assign to the field the Spec names instead.
 	sp := t.specs[codegen.IdentBareName(parent)]
 	childSpec := t.specs[codegen.IdentBareName(child)]
-	if id, ok := parent.(*ir.Ident); ok && id.Name == "parent" && t.slotAnchor != nil {
-		return []ir.Stmt{&ir.CallStmt{Call: nativeCallAt("fynelayout.InsertBefore", fyneLayoutImportPath,
-			[]ir.Expr{t.qualifyParentExpr(parent), t.slotAnchor, t.shown(t.qualifyChildExpr(child), childSpec, codegen.IdentBareName(child))}, ir.TypVoid)}}
-	}
 	unqualified := parent
+	if place := ir.InstancePlaceName(strings.TrimSuffix(codegen.IdentBareName(child), ir.InstanceRootSuffix)); t.placeBoxes[place] {
+		parent, sp = t.fieldRef(place), nil
+	}
 	parent = t.qualifyParentExpr(parent)
 	child = t.shown(t.qualifyChildExpr(child), childSpec, codegen.IdentBareName(child))
 	if sp != nil && sp.isSingleChild() {
@@ -686,7 +685,38 @@ func (t *fyneTranslator) OnAppendChild(ctx context.Context, parent, child ir.Exp
 }
 
 func (t *fyneTranslator) OnRemoveChild(ctx context.Context, parent, child ir.Expr) []ir.Stmt {
-	return append(append(t.removeChild(parent, child), t.unlistRemoved(child)...), t.releaseRemovedInstances(child)...)
+	return append(t.removeChild(parent, child), t.childRemoved(child)...)
+}
+
+func (t *fyneTranslator) childRemoved(child ir.Expr) []ir.Stmt {
+	return append(t.unlistRemoved(child), t.releaseRemovedInstances(child)...)
+}
+
+// OnInsertBefore puts a child where ref stands, an instance built again in
+// place of the one there.
+func (t *fyneTranslator) OnInsertBefore(ctx context.Context, parent, child, ref ir.Expr) []ir.Stmt {
+	return []ir.Stmt{&ir.CallStmt{Call: nativeCallAt("fynelayout.InsertBefore", fyneLayoutImportPath,
+		[]ir.Expr{t.qualifyParentExpr(parent), t.qualifyChildExpr(ref), t.qualifyChildExpr(child)}, ir.TypVoid)}}
+}
+
+// OnPlaceSlot has the runtime put a slot's entries in order, and takes back
+// what this scope listed of the ones the render dropped.
+func (t *fyneTranslator) OnPlaceSlot(ctx context.Context, parent, prev, next ir.Expr) []ir.Stmt {
+	slot := codegen.IdentBareName(next)
+	object := ir.NativeGoNamed("fyne.CanvasObject")
+	list := codegen.RecvFieldRef(t.gc.NodeRecvRef(slot), slot, next.ExprType())
+	anchor := codegen.RecvFieldRef(t.gc.NodeRecvRef(slot), codegen.SlotAnchorField(slot), object)
+	out := []ir.Stmt{&ir.Assign{Target: anchor, Op: ast.AssignSet, Value: nativeCallAt("fynelayout.Place", fyneLayoutImportPath,
+		[]ir.Expr{t.qualifyParentExpr(parent), anchor, prev, list}, object)}}
+	entry := &ir.LoopVar{Name: "__entry", Type: object}
+	entryRef := &ir.Ident{Name: entry.Name, Type: object, Sym: ir.SymRef(entry)}
+	if dropped := t.childRemoved(entryRef); len(dropped) > 0 {
+		out = append(out, &ir.For{Key: entry.Name, KeySym: entry, Iter: prev, ElemType: object, Body: []ir.Stmt{&ir.If{
+			Cond: &ir.Unary{Type: ir.TypBool, Op: ast.UnaryNot, Operand: nativeCallAt("slices.Contains", "slices", []ir.Expr{list, entryRef}, ir.TypBool)},
+			Body: dropped,
+		}}})
+	}
+	return out
 }
 
 // releaseRemovedInstances takes back an instance's presentField a record
@@ -716,9 +746,9 @@ func (t *fyneTranslator) removeChild(parent, child ir.Expr) []ir.Stmt {
 		return []ir.Stmt{&ir.CallStmt{Call: nativeCallAt("fynelayout.AppDetach", fyneLayoutImportPath,
 			[]ir.Expr{child}, ir.TypVoid)}}
 	}
-	// A render slot's container may be the application, which only the
-	// runtime can tell from the value it is handed.
-	if id, ok := parent.(*ir.Ident); ok && id.Name == "parent" {
+	// The container an instance built again stands in may be the application,
+	// which only the runtime can tell from the value it is handed.
+	if strings.HasSuffix(codegen.IdentBareName(parent), ir.InstancePlaceName("")) {
 		return []ir.Stmt{&ir.CallStmt{Call: nativeCallAt("fynelayout.Remove", fyneLayoutImportPath,
 			[]ir.Expr{t.qualifyParentExpr(parent), child}, ir.TypVoid)}}
 	}
@@ -731,10 +761,11 @@ func (t *fyneTranslator) removeChild(parent, child ir.Expr) []ir.Stmt {
 const slotParentParam = "__parent"
 
 // qualifyParentExpr renames the slot-function parameter `parent` to
-// slotParentParam, the typed parameter emitIRSlotFunc declares.
+// slotParentParam, the typed parameter emitIRSlotFunc declares. A program's
+// own `#parent` is an element like any other.
 func (t *fyneTranslator) qualifyParentExpr(e ir.Expr) ir.Expr {
 	if id, ok := e.(*ir.Ident); ok {
-		if id.Name == "parent" {
+		if _, isParam := id.Sym.In(t.gc.Ctx.Pkg).(*ir.Param); isParam && id.Name == "parent" {
 			return &ir.Ident{Name: slotParentParam, Type: ir.NativeGoPointerOf("fyne.Container")}
 		}
 		if t.isLocalRef(id.Name) {
@@ -743,7 +774,7 @@ func (t *fyneTranslator) qualifyParentExpr(e ir.Expr) ir.Expr {
 		// Synthesized __nN parents from inline AppendChild calls in
 		// window/component bodies need an `m.` qualifier; slot Funcs use
 		// the typed slotParentParam instead.
-		if id.Synthesized && strings.HasPrefix(id.Name, "__n") {
+		if id.Synthesized && t.gc.Ctx.Pkg.LoweredID(id.Name) {
 			return t.nodeFieldRef(id)
 		}
 	}
@@ -761,7 +792,7 @@ func (t *fyneTranslator) qualifyChildExpr(e ir.Expr) ir.Expr {
 		if t.isLocalRef(id.Name) {
 			return t.localRef(id)
 		}
-		if id.Synthesized && strings.HasPrefix(id.Name, "__n") {
+		if id.Synthesized && t.gc.Ctx.Pkg.LoweredID(id.Name) {
 			return t.nodeFieldRef(id)
 		}
 	}
@@ -785,7 +816,8 @@ func (t *fyneTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 	// A window whose call site hears no key has a handler that hears
 	// nothing, naming a KeyPress the program declares only where a test
 	// presses one.
-	unheard := h.Set.Name != "" && emptyHandler(t.gc.Ctx.Pkg, handler)
+	body, known := handlerBody(t.gc.Ctx.Pkg, handler)
+	unheard := known && h.ignores(body)
 	for _, e := range codegen.TriggerEventNames(t.gc.Ctx.Pkg, handler, event) {
 		t.recordInvoker(bareID, e, h, unheard)
 	}
@@ -813,17 +845,19 @@ func (t *fyneTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 	}}
 }
 
-// emptyHandler reports whether handler, a promoted handler's func or a
-// lambda, has no body.
-func emptyHandler(pkg *ir.Package, handler ir.Expr) bool {
+// handlerBody is what handler, a promoted handler's func or a lambda, runs.
+func handlerBody(pkg *ir.Package, handler ir.Expr) ([]ir.Stmt, bool) {
 	switch h := handler.(type) {
 	case *ir.Lambda:
-		return h.Func != nil && len(h.Func.Block) == 0
+		if h.Func != nil {
+			return h.Func.Block, true
+		}
 	case *ir.Ident:
-		fn, ok := h.Sym.In(pkg).(*ir.Func)
-		return ok && len(fn.Block) == 0
+		if fn, ok := h.Sym.In(pkg).(*ir.Func); ok {
+			return fn.Block, true
+		}
 	}
-	return false
+	return nil, false
 }
 
 // fyneCallbackLambda gives a handler written in place -- in an instance
@@ -906,15 +940,14 @@ func (t *fyneTranslator) qualifyHandlerNode(e ir.Expr, bareID string) ir.Expr {
 	return e
 }
 
-// qualifyHandlerFunc qualifies a promoted-handler ident (e.g.
-// "handleClick" with "__" prefix) to a Model method ref.
+// qualifyHandlerFunc qualifies a promoted-handler ident to a Model method ref.
 func (t *fyneTranslator) qualifyHandlerFunc(e ir.Expr) ir.Expr {
 	if id, ok := e.(*ir.Ident); ok {
 		name := id.Name
 		if strings.HasPrefix(name, "m.") {
 			return e
 		}
-		if strings.HasPrefix(name, "__") {
+		if strings.HasPrefix(name, "__") || t.gc.Ctx.Pkg.LoweredID(name) {
 			return t.nodeFieldRef(id)
 		}
 	}
@@ -1000,19 +1033,12 @@ func (t *fyneTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 }
 
 func (t *fyneTranslator) OnSlotReset(ctx context.Context, slot *ir.Var) []ir.Stmt {
-	// A slot's fields are the objects it holds and the anchor it inserts them
-	// before, as the compiler declares them.
-	object := ir.NativeGoNamed("fyne.CanvasObject")
-	t.slotAnchor = codegen.RecvFieldRef(t.gc.NodeRecvRef(slot.Name), codegen.SlotAnchorField(slot.Name), object)
-	anchor := nativeCallAt("fynelayout.SlotAnchor", fyneLayoutImportPath,
-		[]ir.Expr{t.qualifyParentExpr(&ir.Ident{Name: "parent"}), t.slotAnchor}, object)
 	reset := []ir.Stmt{
 		&ir.Assign{
 			Target: t.slotFieldRef(slot),
 			Op:     ast.AssignSet,
 			Value:  &ir.Literal{Type: ir.TypNull},
 		},
-		&ir.Assign{Target: t.slotAnchor, Op: ast.AssignSet, Value: anchor},
 	}
 	// The render builds every copy again, so the map of them starts over with
 	// it.
@@ -1087,6 +1113,16 @@ func (t *fyneTranslator) translateDefault(stmt ir.Stmt) []ir.Stmt {
 	switch n := stmt.(type) {
 	case *ir.CanvasRedrawStmt:
 		return t.translateCanvasRedraw(n)
+	case *ir.LocalVar:
+		if strings.HasSuffix(n.Name, ir.InstancePlaceName("")) {
+			return t.bindPlace(n)
+		}
+	case *ir.Assign:
+		if id, ok := n.Target.(*ir.Ident); ok && id.IsElementRef && !t.isLocalRef(id.Name) {
+			held := *n
+			held.Target = t.nodeFieldRef(id)
+			return []ir.Stmt{&held}
+		}
 	case *ir.CallStmt:
 		if app := t.appSlotArg(n); app != nil {
 			return []ir.Stmt{app}
@@ -1099,6 +1135,56 @@ func (t *fyneTranslator) translateDefault(stmt ir.Stmt) []ir.Stmt {
 		}
 	}
 	return []ir.Stmt{stmt}
+}
+
+// bindPlace keeps the container an instance stands in, for the handler that
+// builds the instance again. A container that holds one child through a field
+// is given a box to hold.
+func (t *fyneTranslator) bindPlace(place *ir.LocalVar) []ir.Stmt {
+	t.sinkField(place.Name, "*fyne.Container")
+	set := &ir.Assign{Target: t.fieldRef(place.Name), Op: ast.AssignSet, Value: t.boxInside(place.Init)}
+	if set.Value != nil {
+		return []ir.Stmt{set}
+	}
+	name := codegen.IdentBareName(place.Init)
+	sp := t.specs[name]
+	if sp == nil || !sp.isSingleChild() {
+		set.Value = t.qualifyParentExpr(place.Init)
+		return []ir.Stmt{set}
+	}
+	if t.placeBoxes == nil {
+		t.placeBoxes = map[string]bool{}
+	}
+	t.placeBoxes[place.Name] = true
+	set.Value = nativeCallAt("fynelayout.NewVBox", fyneLayoutImportPath, nil, ir.NativeGoPointerOf("fyne.Container"))
+	return []ir.Stmt{set, &ir.Assign{
+		Target: &ir.Select{Operand: t.nodeRefFor(name), Field: sp.Content, Type: fyneObject()},
+		Op:     ast.AssignSet,
+		Value:  t.fieldRef(place.Name),
+	}}
+}
+
+// boxTops gives each top-level instance a handler builds again a box to stand
+// in, which is top-level in its place: a component's body has no container of
+// its own to put the new one back into.
+func (t *fyneTranslator) boxTops() []ir.Stmt {
+	if !slices.ContainsFunc(t.topLevel, func(id string) bool { return strings.HasSuffix(id, ir.InstanceRootSuffix) }) {
+		return nil
+	}
+	var stmts []ir.Stmt
+	read := ir.InstancePlacesRead(t.gc.Ctx.Pkg)
+	for i, id := range t.topLevel {
+		place := ir.InstancePlaceName(strings.TrimSuffix(id, ir.InstanceRootSuffix))
+		if !read[place] {
+			continue
+		}
+		box := ir.NativeGoPointerOf("fyne.Container")
+		t.sinkField(place, "*fyne.Container")
+		stmts = append(stmts, &ir.Assign{Target: t.fieldRef(place), Op: ast.AssignSet,
+			Value: nativeCallAt("container.NewVBox", "fyne.io/fyne/v2/container", []ir.Expr{topRef(t, id)}, box)})
+		t.topLevel[i] = place
+	}
+	return stmts
 }
 
 // boxedSlotRenderCall renders a slot whose container holds one child -- a
@@ -1146,7 +1232,7 @@ func localSlotRenderCall(pkg *ir.Package, cs *ir.CallStmt, isLocal func(string) 
 // after the walk. A synthesized id is skipped: `c.__n0.click()` is not
 // something a test can write.
 func (t *fyneTranslator) recordInvoker(id, event string, h fyneHandler, unheard bool) {
-	if t.invokerSink == nil || id == "" || strings.HasPrefix(id, "__n") {
+	if t.invokerSink == nil || id == "" || t.gc.Ctx.Pkg.LoweredID(id) {
 		return
 	}
 	params, err := signatureParams("", event, h.Signature)

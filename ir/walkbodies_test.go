@@ -117,6 +117,7 @@ var referenceSlots = map[string]bool{
 	// package so the host's entry point calls it without a name to look up.
 	"Package.Run":     true,
 	"Package.Entries": true,
+	"Package.Exports": true,
 }
 
 // bodySlots returns "Type.Field" for every field holding IR a node owns and

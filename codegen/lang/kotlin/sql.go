@@ -43,8 +43,8 @@ func (kc *KtIRContext) sqlCall(n *ir.Call) (string, bool) {
 		engine = arg("engine", `""`) + ".toString()"
 	}
 	life := "0"
-	if l := n.ArgFor("life"); l != nil {
-		life = kc.EvalExpr(&ir.Select{Operand: l, Field: "_id", Type: ir.TypInt})
+	if l := codegen.HandleID(n.ArgFor("life")); l != nil {
+		life = kc.EvalExpr(l)
 	}
 	str := ir.TypString
 	msg := codegen.HostValue("__s.message", str)

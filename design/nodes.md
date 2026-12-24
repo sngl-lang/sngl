@@ -141,6 +141,30 @@ whole (`clang.WriteProgram`), so a platform on placement needs no translator:
 win32's generator writes only the program's entry
 (`testdata/win32_c_counter.txtar`, which fails with the pass turned off).
 
+A render slot on a target with `insertBefore` lists the nodes it holds as it
+renders, and one call at its end places them: `__place(parent, prev, next)`,
+a function lowering writes per kind of container (`slot_placement.go`), which
+walks the two lists with one cursor, inserts what is out of order and then
+removes what `next` no longer lists. Each child used to be placed where it was
+built, a dozen lines apiece. A slot's list is typed as its element's family
+rather than the element, so slots of different elements share the function
+(`testdata/slot_placed_once.txtar`).
+
+fyne has the runtime do both, so its slots end in one op rather than a
+generated function: `placeSlot` in `#[gen.can]` lowers to
+`lower.PlaceSlot(parent, prev, next)`, which its translator writes as
+`fynelayout.Place`. The place is an anchor, since fyne's `Add` is an append
+into a slice nothing else orders.
+
+A static instance rebuilt for a `#[construct]` prop is placed by the same
+`insertBefore`, against its `ir.InstancePlaceName`. fyne binds that name as it
+appends the instance. One at the root of a component has no container to bind,
+and one in a scroll is its only child, so either stands in a box of its own
+(`boxTops`, `bindPlace`). What a test reads through the id follows
+`ir.StandsFor`: the replacement's root binding takes over the id, and the
+outgoing one's does not
+(`testdata/construct_static_rebuild_native.txtar`).
+
 **A canvas is placed through its protocol where its component declares a
 `#[gen.protocol(redraw)]`**, a function of the widget asking it to paint again,
 which the checker allows only on a component whose rest slot takes shapes
@@ -552,6 +576,11 @@ declaration itself. Two things about the name that are easy to get wrong:
   a function by its name alone (`testdata/c_field.txtar`,
   `error_c_field.sngl`, `codegen/lang/c`'s `fields` run,
   `cgogen_user_package_runs.txt`, `go_cgo_purego_refused.txt`).
+  A function flagged `readonly` only reads what it is handed
+  (`ir.PurityReadonly`), so a call nothing uses the answer of may be left out:
+  `gtk_widget_get_next_sibling`. The compiler cannot see it, so an unflagged
+  call is always made. A function flagged `cast` calls nothing, and is
+  `readonly` unsaid.
   A pointer C takes as an integer typedef -- a Win32 message's `LPARAM`
   carrying a string, a struct or a window -- is a parameter crossing as a
   pointer (a string or its UTF-16 alias, an option of one, a `ref` to a C
@@ -1458,7 +1487,9 @@ declaration itself. Two things about the name that are easy to get wrong:
 - **`named` (Kotlin) passes the arguments by the declaration's own parameter
   names**, which is what reaching a host parameter after one with a default
   requires: `drawCircle(color, radius, center, alpha, style, …)` cannot be
-  reached past `alpha` positionally.
+  reached past `alpha` positionally. An argument that is the declared default,
+  a host value or null, is left out (`HostDefault`), so a declaration's
+  defaults must be the host's own.
 - **A native mark names a *type* as readily as a function**, which is what
   makes a host handle spellable: `#[go.native("time", "*time.Ticker")] struct Schedule { C go.chan[time.datetime] }` with `#[go.native("time", "time.Ticker.Stop", method)] func Schedule.stop()` beside it -- and a *field* of one is how a host API hands a channel back. gtk4 has done the same for C all along —
   `#[c.native("cairo_t *")] struct CairoContext {}` — so the form predates the
@@ -1731,13 +1762,12 @@ on every target). A handler reports only a value the program does not already
 hold -- `if checkActive(b) != checked { … }`, fyne's `if v != value { … }` --
 so a bound value written to the widget, whose host fires its change signal for
 the write, reports nothing. A host whose
-write fires its signal more than once is written quietly instead: gtk4's entry
-overrides do not bind `text` but push it from
-`effect(on=value, @mount(v) { if entryText(entry) != v { setEntryText(entry, v) } })`,
-`setEntryText` (the runtime's `sngl_editable_set_text_quiet`) blocking
-"changed", because gtk_editable_set_text deletes and reinserts and a runtime
-instance's handler writing the text back re-entered itself until the stack
-overflowed (`testdata/gtk4_entry_two_way_no_echo.txtar`).
+write fires its signal more than once is written quietly instead: the setter of a
+gtk4 entry's `text` is `setEntryText`, which writes only a text the entry does not
+show and blocks "changed" while it does, because gtk_editable_set_text deletes
+and reinserts and a runtime instance's handler writing the text back re-entered
+itself until the stack overflowed (`testdata/gtk4_entry_two_way_no_echo.txtar`).
+win32's `setEditText` is the same.
 `selectDay` blocks "day-selected" the same way; a test's fire
 puts the value in place first and emits the signal itself (`_rtFireDay`).
 
@@ -1781,7 +1811,7 @@ loop's copy there (#318).
 
 The focus leaving an input commits through the same mark, so Enter and then the
 focus leaving commits once (`cmd/sngl/testdata/input_blur_commit_runs.txt` on
-html, android and win32). fyne, win32 and bubbletea committed only at Enter.
+html, android, win32 and gtk4). fyne, win32 and bubbletea committed only at Enter.
 fyne's is `@leave`, the runtime `Entry`'s `OnFocusLost`; win32's is the edit's
 EN_KILLFOCUS, Edit's `@leave`; bubbletea's is the focus sync that blurs a field
 marked edited, outside a loop; html's is a `blur` listener dispatching `change`
@@ -1790,11 +1820,12 @@ script's write; it reads the event's target, since a handler reading `#field`
 rebuilt the element at every keystroke
 (`html_construct_patches_contents.txtar`), so html's `@blur` takes the event. A
 test's `focus` moves the focus on html (the element's `focus`), win32
-(`SetFocus`) and android; fyne's and bubbletea's are Go run tests
-(`input_blur_commit_run_test.go`). gtk4's input still commits only at Enter: a
-GtkEventControllerFocus on the entry heard no `leave` when a test's
-`gtk_widget_grab_focus` moved the focus under cage, so nothing could pin it,
-and the interpreter has no focus to move.
+(`SetFocus`), gtk4 (`gtk_widget_grab_focus`) and android; fyne's and
+bubbletea's are Go run tests (`input_blur_commit_run_test.go`). gtk4's is a
+GtkEventControllerFocus's `leave` on the entry (`_rtOnLeave`). Only a widget in
+a window takes the focus, and a test's toplevel has none until a snapshot draws
+it, so a test's `focus` makes that window first (`_rtFocus`); before, the grab
+did nothing and no `leave` was heard. The interpreter has no focus to move.
 
 bubbletea's textarea, where Enter is a line of the text, commits the same way
 (`commitsOnBlur`): an Update that changes the forwarded widget's value marks it

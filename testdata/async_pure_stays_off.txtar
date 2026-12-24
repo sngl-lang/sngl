@@ -63,22 +63,21 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 	"strings"
 	"unicode/utf8"
 )
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	total          int
-	scale          int
-	visible__inst0 bool
+	total   int
+	scale   int
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n2    *fynelayout.Button
-	__n3    *fynelayout.Button
-	__n4    *fynelayout.Button
-	__n1    *widget.Label
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
+	button2 *fynelayout.Button
+	button3 *fynelayout.Button
+	text1   *widget.Label
 	__built bool
 }
 
@@ -87,7 +86,7 @@ func New() *Model {
 	m := &Model{}
 	m.total = 0
 	m.scale = 2
-	m.visible__inst0 = true
+	m.visible = true
 	return m
 }
 
@@ -103,109 +102,79 @@ func __snglDo(f func()) {
 	fyne.Do(f)
 }
 
-func Heavy(n int) int {
-	var t int = 0
+func heavy(n int) int {
+	t := 0
 	for i := range n {
-		t = (t + (i * i))
+		t = t + i*i
 	}
 	return t
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n2_click_handler() {
+func (m *Model) button1_click_handler() {
 	go func() {
 		a := strings.Repeat("a", 3)
-		var k int = Heavy(utf8.RuneCountInString(a))
+		k := heavy(utf8.RuneCountInString(a))
 		b := strings.Repeat("b", k)
-		var __async_off0 int = Heavy(utf8.RuneCountInString(b))
+		__async_off0 := heavy(utf8.RuneCountInString(b))
 		__snglDo(func() {
 			m.total = __async_off0
-			m.__n1.SetText(fmt.Sprint(m.total))
+			m.text1.SetText(fmt.Sprint(m.total))
 		})
 	}()
 }
 
-func (m *Model) __n3_click_handler() {
+func (m *Model) button2_click_handler() {
 	go func() {
 		a := strings.Repeat("a", 3)
 		__snglDo(func() {
-			var k int = Heavy((utf8.RuneCountInString(a) * m.scale))
-			var __async_arg0 int = k
-			_ = __async_arg0
+			k := heavy(utf8.RuneCountInString(a) * m.scale)
 			go func() {
-				b := strings.Repeat("b", __async_arg0)
+				b := strings.Repeat("b", k)
 				__snglDo(func() {
 					m.total = utf8.RuneCountInString(b)
-					m.__n1.SetText(fmt.Sprint(m.total))
+					m.text1.SetText(fmt.Sprint(m.total))
 				})
 			}()
 		})
 	}()
 }
 
-func (m *Model) __n4_click_handler() {
+func (m *Model) button3_click_handler() {
 	m.scale = 3
-}
-
-func (m *Model) Total() int {
-	return m.total
-}
-
-func (m *Model) SetTotal(v int) {
-	m.total = v
-}
-
-func (m *Model) Scale() int {
-	return m.scale
-}
-
-func (m *Model) SetScale(v int) {
-	m.scale = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetTitle("Stays")
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("between")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n0.Add(m.__n2)
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("state")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n0.Add(m.__n3)
-	m.__n4 = fynelayout.NewButton("", nil)
-	m.__n4.SetText("scale")
-	m.__n4.OnTapped = m.__n4_click_handler
-	m.__n0.Add(m.__n4)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(fmt.Sprint(m.total))
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetTitle("Stays")
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("between")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	m.button2 = fynelayout.NewButton("", nil)
+	m.button2.SetText("state")
+	m.button2.OnTapped = m.button2_click_handler
+	m.app1.Add(m.button2)
+	m.button3 = fynelayout.NewButton("", nil)
+	m.button3.SetText("scale")
+	m.button3.OnTapped = m.button3_click_handler
+	m.app1.Add(m.button3)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(fmt.Sprint(m.total))
+	m.app1.Add(m.text1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -213,7 +182,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:8bb7558840e41f54fb3d4a4a73358a96
+pass sha256:2b1358efd9e6d61c3e7fb24ae19659b4

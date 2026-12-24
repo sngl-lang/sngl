@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/internal/interp"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/internal/opeval"
 	"duckfam.us/sngl/ir"
@@ -28,6 +29,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 	if _, lambda := e.(*ir.Lambda); !lambda {
 		if val, ok := evalExpr(e, ctx); ok && !ctx.keepsReference(e, val) {
 			if expr := irFromValue(ctx.pkg, val, e.ExprType()); expr != nil {
+				if list, ok := expr.(*ir.ListLit); ok {
+					list.From = answeredBy(ctx.pkg, e)
+				}
 				return expr
 			}
 		}
@@ -75,6 +79,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if lit := combinedUnitLiteral(x); lit != nil {
 			return lit
 		}
+		if lit := settledStructTest(x, ctx); lit != nil {
+			return lit
+		}
 		if settled := lower.SettledTest(ctx.pkg, x); settled != nil {
 			return settled
 		}
@@ -99,6 +106,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			return e
 		}
 		x.Operand = foldExpr(x.Operand, ctx)
+		if n := negated(x); n != nil {
+			return n
+		}
 	case *ir.Ternary:
 		x.Cond = foldExpr(x.Cond, ctx)
 		// Short-circuit if cond folded to literal bool.
@@ -138,6 +148,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		// the inliner never saw.
 		if x.ErrorHandler != nil {
 			x.ErrorHandler.Block = foldStmts(x.ErrorHandler.Block, ctx)
+		}
+		if settled := lower.SettledMerge(ctx.pkg, x); settled != nil {
+			return foldExpr(settled, ctx)
 		}
 		if operand := identityMap(ctx.pkg, x); operand != nil {
 			return operand
@@ -310,9 +323,16 @@ func foldBody(f *ir.Func, ctx *evalCtx) {
 // If statements whose condition evaluates to a const bool are inlined
 // (true branch) or dropped (false branch) so downstream codegen sees static
 // structure instead of runtime conditionals.
+//
+// Nothing after a return is kept: a branch spliced in may have ended in one.
 func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 	var out []ir.Stmt
 	for i, s := range stmts {
+		if len(out) > 0 {
+			if _, ends := out[len(out)-1].(*ir.Return); ends {
+				break
+			}
+		}
 		// The rest stay as they are rather than going unwritten: a block
 		// here may be one the discarded copy shares with its call site.
 		if ctx.abandoned() {
@@ -621,6 +641,89 @@ func unwrappedOptionOperand(x *ir.Conversion) ir.Expr {
 	return &ir.Conversion{AST: x.AST, Type: x.Type, Operand: inner.Operand}
 }
 
+// settledStructTest answers a struct literal compared with a constant where a
+// field the build does know differs: `{color=m.shade, gap=4px} == {}`.
+func settledStructTest(x *ir.Binary, ctx *evalCtx) *ir.Literal {
+	if x.Op != ast.BinEq && x.Op != ast.BinNeq {
+		return nil
+	}
+	lit, other := x.Left, x.Right
+	if !isStructLit(lit) {
+		lit, other = other, lit
+	}
+	sl, ok := lit.(*ir.StructLit)
+	if !ok || slices.ContainsFunc(sl.Fields, func(f ir.FieldInit) bool { return f.Spread || !effectFree(ctx.pkg, f.Value) }) {
+		return nil
+	}
+	val, ok := evalExpr(other, ctx)
+	if !ok {
+		return nil
+	}
+	against, ok := val.(*interp.Struct)
+	if !ok || !fillOmittedFields(against, against.Def, ctx) {
+		return nil
+	}
+	for _, f := range sl.Fields {
+		want, ok := against.Get(f.Name)
+		if !ok {
+			continue
+		}
+		differs := false
+		if conv, ok := f.Value.(*ir.Conversion); ok && want == nil {
+			differs = lower.PutsValueInOption(conv)
+		} else if got, ok := evalExpr(f.Value, ctx); ok {
+			same, ok := evalBinaryOp(ast.BinEq, got, want, numKindOf(f.Value.ExprType()))
+			differs = ok && same == false
+		}
+		if differs {
+			return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
+		}
+	}
+	return nil
+}
+
+// negated is the comparison `!` of one asks, and the operand of a `!!`, or
+// nil. An ordering of floats is left: a NaN is neither less nor not less.
+func negated(x *ir.Unary) ir.Expr {
+	if x.Op != ast.UnaryNot {
+		return nil
+	}
+	switch o := x.Operand.(type) {
+	case *ir.Unary:
+		if o.Op == ast.UnaryNot {
+			return o.Operand
+		}
+	case *ir.Binary:
+		op := o.Op
+		switch op {
+		case ast.BinEq:
+			op = ast.BinNeq
+		case ast.BinNeq:
+			op = ast.BinEq
+		default:
+			if t := o.Left.ExprType(); t == nil || t.Kind != ir.TypeInt || !t.Equal(o.Right.ExprType()) {
+				return nil
+			}
+			switch op {
+			case ast.BinLt:
+				op = ast.BinGte
+			case ast.BinGte:
+				op = ast.BinLt
+			case ast.BinGt:
+				op = ast.BinLte
+			case ast.BinLte:
+				op = ast.BinGt
+			default:
+				return nil
+			}
+		}
+		cp := *o
+		cp.Op = op
+		return &cp
+	}
+	return nil
+}
+
 // callsNull reports whether s calls null, which does nothing, with arguments
 // that do nothing either.
 func callsNull(pkg *ir.Package, s ir.Stmt) bool {
@@ -781,26 +884,42 @@ func isRef(e ir.Expr) bool {
 // copy of the declaration's default.
 func literalField(pkg *ir.Package, x *ir.Select) ir.Expr {
 	sl, ok := x.Operand.(*ir.StructLit)
-	if !ok || sl.Def.In(pkg) == nil {
+	if !ok {
 		return nil
 	}
-	var found ir.Expr
+	found, _ := fieldOf(pkg, sl, x.Field)
+	return found
+}
+
+// fieldOf is literalField of sl's field name, and whether sl writes it. What
+// it leaves out is the caller's own copy.
+func fieldOf(pkg *ir.Package, sl *ir.StructLit, name string) (found ir.Expr, written bool) {
+	if sl.Def.In(pkg) == nil {
+		return nil, false
+	}
 	for _, f := range sl.Fields {
 		if f.Spread {
-			return nil
+			return nil, false
 		}
-		if f.Name == x.Field {
+		if f.Name == name {
 			found = f.Value
 			continue
 		}
 		if !effectFree(pkg, f.Value) {
-			return nil
+			return nil, false
 		}
 	}
-	if found == nil {
-		found = cloneExpr(sl.Field(x.Field))
+	if found != nil {
+		return found, true
 	}
-	return found
+	d := sl.LeftOut(name)
+	if d == nil {
+		return nil, false
+	}
+	if zero := ir.FieldZero(sl.Type, d); !ir.IsNullLiteral(zero) {
+		return cloneExpr(zero), false
+	}
+	return sl.Field(name), false
 }
 
 // identityMap is the list call maps, where call is `xs.map(func(x) => x)`
@@ -852,4 +971,18 @@ func unfoldedDefaults(x *ir.StructLit, ctx *evalCtx) []ir.FieldInit {
 		out = append(out, ir.FieldInit{Name: d.Name, Value: foldExpr(ir.CloneExprSharingDecls(d.Default), ctx)})
 	}
 	return out
+}
+
+// answeredBy names the function whose answer e is, a call saying nothing but
+// which function it calls.
+func answeredBy(pkg *ir.Package, e ir.Expr) string {
+	switch x := e.(type) {
+	case *ir.ListLit:
+		return x.From
+	case *ir.Call:
+		if fn := x.Func.In(pkg); fn != nil && len(x.Args) == 0 && x.Receiver == nil {
+			return fn.Name
+		}
+	}
+	return ""
 }

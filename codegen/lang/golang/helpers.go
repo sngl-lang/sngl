@@ -21,9 +21,8 @@ import (
 // "outside a method" case. ModelStateFuncs is that exception, and it is the
 // one set the three platform emit loops read for this.
 //
-// Each maps to the Go name it is emitted under: exported, and clear of a type
-// the package declares, since Go capitalizes both. `func moveRow` beside
-// `struct MoveRow` was emitted as a second `MoveRow`, and the build failed.
+// Each maps to the Go name it is emitted under, which freeNames keeps clear of
+// every other the package holds.
 func ModelFreeFuncs(pkg *ir.Package) map[string]string {
 	if pkg == nil {
 		return nil
@@ -40,17 +39,7 @@ func ModelFreeFuncs(pkg *ir.Package) map[string]string {
 	// membership was standing in for -- a `press()` that writes state is a
 	// method, one that writes none has no receiver to want.
 	stateFuncs := ModelStateFuncs(pkg)
-	types := map[string]bool{}
-	for _, sd := range pkg.Structs {
-		types[ExportName(sd.Name)] = true
-	}
-	for _, ed := range pkg.Enums {
-		types[ExportName(ed.Name)] = true
-	}
-	for _, ud := range pkg.Units {
-		types[ExportName(ud.Name)] = true
-	}
-	out := map[string]string{}
+	names := newFreeNames(pkg)
 	for _, fn := range pkg.Funcs {
 		// A promoted handler is always a Model method: it is wired to a widget
 		// by name, and nothing calls it, so it never had to be in the set.
@@ -64,13 +53,9 @@ func ModelFreeFuncs(pkg *ir.Package) map[string]string {
 		if codegen.IsComputed(fn) || stateFuncs[fn] {
 			continue
 		}
-		name := ExportName(fn.Name)
-		for types[name] {
-			name += "Func"
-		}
-		out[fn.Name] = name
+		names.add(fn)
 	}
-	return out
+	return names.funcs
 }
 
 // FreeFuncName is the name a top-level func emitted free is declared and

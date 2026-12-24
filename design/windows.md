@@ -290,7 +290,7 @@ would set it false again. `gtk4.quit()` ends the loop
 (`testdata/gtk4_run_handler_runs.txtar`).
 
 **A window's `@key` on gtk4 takes nothing.** A key controller on the
-window hears the key (gtk4.sngl's `_keysWatch`), but C hands a callback no
+window hears the key (gtk4.sngl's `_keysHear`, installed only where a `@key` is held), but C hands a callback no
 function to call, so the Toplevel's `@key` passes no `stop`: the override
 reads the key the package holds in a var while its handler runs
 (`_rtKeyHeard`, `_rtKeyHeld`) and hands the program's handler a stop that is

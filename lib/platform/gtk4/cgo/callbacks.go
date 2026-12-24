@@ -19,6 +19,7 @@ extern void snglStatic__connectChildShown_handler(gpointer, gpointer, gpointer);
 extern void snglStatic__connectClickPressed_handler(gpointer, int, double, double, gpointer);
 extern int snglStatic__connectCloseRequest_handler(gpointer, gpointer);
 extern void snglStatic__connectContentsKids_handler(gpointer, int, int, int, gpointer);
+extern void snglStatic__connectFocusLeave_handler(gpointer, gpointer);
 extern int snglStatic__connectKeyBack_handler(gpointer, int, int, int, gpointer);
 extern int snglStatic__connectKeyPressed_handler(gpointer, int, int, int, gpointer);
 extern void snglStatic__connectKidsChanged_handler(gpointer, int, int, int, gpointer);
@@ -185,6 +186,19 @@ func snglStatic__connectContentsKids_handler(a0 C.gpointer, a1 C.int, a2 C.int, 
 // snglStatic__connectContentsKids_handlerPtr is snglStatic__connectContentsKids_handler as the function pointer C calls.
 func snglStatic__connectContentsKids_handlerPtr() *[0]byte {
 	return (*[0]byte)(C.snglStatic__connectContentsKids_handler)
+}
+
+// snglStatic__connectFocusLeave_handlerFn is the program's function C calls snglStatic__connectFocusLeave_handler for, which the call handing it to C sets.
+var snglStatic__connectFocusLeave_handlerFn func(C.gpointer, C.gpointer)
+
+//export snglStatic__connectFocusLeave_handler
+func snglStatic__connectFocusLeave_handler(a0 C.gpointer, a1 C.gpointer) {
+	snglStatic__connectFocusLeave_handlerFn(a0, a1)
+}
+
+// snglStatic__connectFocusLeave_handlerPtr is snglStatic__connectFocusLeave_handler as the function pointer C calls.
+func snglStatic__connectFocusLeave_handlerPtr() *[0]byte {
+	return (*[0]byte)(C.snglStatic__connectFocusLeave_handler)
 }
 
 // snglStatic__connectKeyBack_handlerFn is the program's function C calls snglStatic__connectKeyBack_handler for, which the call handing it to C sets.

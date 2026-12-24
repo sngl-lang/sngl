@@ -162,9 +162,6 @@ func TestFixtures(t *testing.T) {
 					if !strings.Contains(html, "<script>") {
 						t.Error("missing <script> tag")
 					}
-					if !strings.Contains(html, "state = {") {
-						t.Error("missing state initialization")
-					}
 				})
 			}
 		})
@@ -199,7 +196,6 @@ func TestFullFixture(t *testing.T) {
 		"state.count",
 		"state.name",
 		`function greeting__inst0(`,
-		`function doubled__inst0(`,
 	}
 	for _, check := range checks {
 		if !strings.Contains(html, check) {
@@ -267,11 +263,10 @@ ui.app {
 		t.Fatal("expected at least 1 .html file")
 	}
 
-	// Static render must carry the data-sngl-id attribute for the
-	// reactive text node so JS lang's IsElementRef path resolves it. Which
-	// __nN it is depends on what else the page reads state for.
-	m := regexp.MustCompile(`<span id="(__n\d+)" data-sngl-id="(__n\d+)"`).FindStringSubmatch(out)
-	if m == nil || m[1] != m[2] {
+	// The markup must carry the id the script finds the reactive text node
+	// by. Which __nN it is depends on what else the page reads state for.
+	m := regexp.MustCompile(`<span data-sngl-id="(__n\d+)"`).FindStringSubmatch(out)
+	if m == nil {
 		t.Fatalf("missing data-sngl-id attr on the reactive span; output:\n%s", out)
 	}
 	ref := m[1]
@@ -293,8 +288,8 @@ ui.app {
 		t.Errorf("missing cached %s binding; output:\n%s", ref, out)
 	}
 	// The handler body should reference the node as a bare identifier,
-	// not via inline document.querySelector.
+	// not via an inline lookup.
 	if strings.Contains(out, `document.querySelector('[data-sngl-id="`+ref+`"]').textContent`) {
-		t.Errorf("handler body still inlines querySelector instead of using cached const; output:\n%s", out)
+		t.Errorf("handler body still inlines the lookup instead of using cached const; output:\n%s", out)
 	}
 }

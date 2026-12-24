@@ -69,103 +69,48 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { shown__inst0: false, visible__inst0: true };
+  var state = {
+    shown: false
+  };
   function __snglTeardown() {
-    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+    for (const __inst0_live_di of __inst0_live.keys()) {
+      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
+      __inst0_live[__inst0_live_dj].__destroy();
     }
-    ;
-    __inst1_live = [];
+    __inst0_live = [];
   }
   function __cf_Car(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
     let n = 0;
-    let handle__inst0 = 0;
-    let __effect0_key = 0;
-    let __effect0_live = [];
-    let __effect0_desired = [];
-    let __effects0_settling = false;
-    let __effects0_pending = false;
-    let __effects0_torn = false;
-    let __effects0_steps = 0;
+    let handle = 0;
+    let __effect0_live = false;
     function __effect0_mount() {
-      handle__inst0 = setInterval(() => {
+      handle = setInterval(() => {
         n += 1;
-        __n0.textContent = "n=" + String(n);
-      }, __effect0_key);
+        text1.textContent = "n=" + String(n);
+      }, 100);
     }
     function __effect0_unmount() {
-      clearInterval(handle__inst0);
-    }
-    function __effect0_down() {
-      __effect0_desired = [];
-      __effect0_desired.push(100);
-      for (const [__effect0_i, _] of __effect0_live.entries()) {
-        let __effect0_j = __effect0_live.length - 1 - __effect0_i;
-        if (__effect0_j >= __effect0_desired.length) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        } else {
-          if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-            __effect0_key = __effect0_live[__effect0_j];
-            __effect0_unmount();
-          }
-        }
-      }
-    }
-    function __effect0_up() {
-      for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
-        if (__effect0_i >= __effect0_live.length) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        } else {
-          if (__effect0_live[__effect0_i] !== __effect0_k) {
-            __effect0_key = __effect0_k;
-            __effect0_mount();
-          }
-        }
-      }
-      __effect0_live = __effect0_desired;
+      clearInterval(handle);
     }
     function __effect0_teardown() {
-      for (const [__effect0_ti, _] of __effect0_live.entries()) {
-        __effect0_key = __effect0_live[__effect0_live.length - 1 - __effect0_ti];
+      if (__effect0_live) {
+        __effect0_live = false;
         __effect0_unmount();
       }
-      __effect0_live = [];
     }
     function __effects0_settle() {
-      if (!__effects0_torn) {
-        if (__effects0_settling) {
-          __effects0_pending = true;
-        } else {
-          __effects0_settling = true;
-          __effects0_pending = true;
-          __effects0_steps = 0;
-          while (__effects0_pending && __effects0_steps < 512) {
-            __effects0_pending = false;
-            __effects0_steps = __effects0_steps + 1;
-            __effect0_down();
-            __effect0_up();
-          }
-          __effects0_settling = false;
-          if (__effects0_pending) {
-            throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
-          }
-        }
-      }
+      __effect0_live = true;
+      __effect0_mount();
     }
     function __snglTeardown2() {
-      __effects0_torn = true;
       __effect0_teardown();
     }
-    let __n0 = document.createElement("span");
-    __n0.textContent = "n=" + String(n);
+    let text1 = document.createElement("span");
+    text1.textContent = "n=" + String(n);
     __effects0_settle();
-    __root.appendChild(__n0);
+    __root.appendChild(text1);
     return {
       __root,
       __destroy() {
@@ -174,9 +119,28 @@ body { font-family: system-ui, sans-serif; }
     };
   }
   var __slot0 = [];
-  var __inst1_live = [];
+  var __inst0_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
+  function __place(parent, prev, next) {
+    let i = 0;
+    for (const n of next) {
+      let before = null;
+      if (i < prev.length) {
+        before = prev[i];
+      }
+      if (before === n) {
+        i = i + 1;
+      } else {
+        parent.insertBefore(n, before);
+      }
+    }
+    for (const e of prev) {
+      if (next.indexOf(e) < 0) {
+        parent.removeChild(e);
+      }
+    }
+  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -186,62 +150,42 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
+          let __placed = __slot0;
           __slot0 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
-          if (state.shown__inst0) {
-            let __n2 = null;
-            if (__inst1_live.length > __inst1_i) {
-              __n2 = __inst1_live[__inst1_i];
+          let __inst0_next = [];
+          let __inst0_i = 0;
+          if (state.shown) {
+            let car1 = null;
+            if (__inst0_live.length > __inst0_i) {
+              car1 = __inst0_live[__inst0_i];
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
-              }
-              let __n2__made = __cf_Car({});
-              __n2 = __n2__made;
+              let car1__made = __cf_Car({});
+              car1 = car1__made;
             }
-            __inst1_next.push(__n2);
-            __inst1_i = __inst1_i + 1;
-            let __n2__el = __n2.__root;
-            let __place0_i_ref0 = null;
-            if (__place0_i < __place0_prev.length) {
-              __place0_i_ref0 = __place0_prev[__place0_i];
-            }
-            if (__place0_i_ref0 === __n2__el) {
-              __place0_i = __place0_i + 1;
-            } else {
-              parent.insertBefore(__n2__el, __place0_i_ref0);
-            }
-            __slot0.push(__n2__el);
+            __inst0_next.push(car1);
+            __inst0_i = __inst0_i + 1;
+            let car1__el = car1.__root;
+            __slot0.push(car1__el);
           }
-          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const __inst0_i_d of __inst0_live.keys()) {
+            let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
+            if (__inst0_i_j >= __inst0_i) {
+              __inst0_live[__inst0_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
+          __inst0_live = __inst0_next;
+          __place(parent, __placed, __slot0);
         }
       } finally {
         __rendering0 = false;
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $0.addEventListener("click", function() {
-    state.shown__inst0 = !state.shown__inst0;
+    state.shown = !state.shown;
     __renderSlot0(__slotAnchor_0);
   });
   window.addEventListener("pagehide", __snglTeardown);
@@ -249,4 +193,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:f81e4df3d318e58fd6fceb662ee2a142
+pass sha256:0c30ff979151ec1d3daea95b49f991d1

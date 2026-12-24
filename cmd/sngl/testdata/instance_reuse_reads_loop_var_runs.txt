@@ -56,7 +56,7 @@ func testEachAnswerLandsUnderItsWord(t test.Test, c page) {
     t.assert(c.seen.get("Green-b", "") == "Green-b!")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:67040649713929f46dc2582eacc75746
+sha256:92356459a0444630733721f97f4099e1
 {
   "results": [
     {
@@ -66,7 +66,7 @@ sha256:67040649713929f46dc2582eacc75746
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:d7ecaa9ef238d5a76bc348bacbbd75c1
+sha256:1a384b7c90d70ac230f9ed502887af1c
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:d7ecaa9ef238d5a76bc348bacbbd75c1
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:7600efa73b2b978aefeb1be3e5783034
+sha256:5b44b599c0b326721bf6bf60382191ae
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:7600efa73b2b978aefeb1be3e5783034
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:380e45582d0dd8db93a203492abb1cb6
+sha256:159f8ba1dad3a3bfc35e245f8bd3d197
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:380e45582d0dd8db93a203492abb1cb6
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:a45973b761c623b1d7f42e4fbe343216
+sha256:5a07ef2af7e3982a2fba3c5fd2652822
 {
   "results": [
     {

@@ -1,0 +1,134 @@
+# What a host written around a go.library does with its #[go.export] names:
+# reads and writes the state before the UI is up and after, the widgets bound
+# to it following.
+
+exec sh -c 'root="${SNGL_HOST_GO_MOD%/go.mod}"; sed "s|^module .*|module example.com/app|" "$root/go.mod" > go.mod; printf "\nrequire duckfam.us/sngl v0.0.0\n\nreplace duckfam.us/sngl => %s\n" "$root" >> go.mod; cp "$root/go.sum" go.sum'
+
+sngl generate -q --target term -o host/term/ui app.sngl
+sngl generate -q --target desk -o host/desk/ui app.sngl
+cd host
+
+gorun ./term
+stdout '^state "before"$'
+stdout '^shown true$'
+stdout '^took "typed"$'
+stdout '^left ""$'
+
+gorun ./desk
+stdout '^state "before"$'
+stdout '^shown before, draft before$'
+stdout '^shown after, draft after$'
+stdout '^took "after"$'
+
+-- app.sngl --
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
+import macro "sngl:macro"
+import ui "sngl:ui"
+
+go.library #term(package="ui") {
+    bubbletea.program {
+        ui.window {
+            form
+        }
+    }
+}
+
+go.library #desk(package="ui") {
+    fyne.app {
+        ui.window {
+            form
+        }
+    }
+}
+
+#[go.export("Draft")]
+var draft = ""
+
+#[go.export("TakeDraft")]
+#[macro.untracked]
+func takeDraft() string {
+    var was = draft
+    draft = ""
+    return was
+}
+
+component form ui.node {
+    ui.vbox {
+        ui.input(value=&draft)
+        ui.text(value="draft {draft}")
+    }
+}
+-- host/term/main.go --
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	"example.com/app/host/term/ui"
+)
+
+func main() {
+	m := ui.New()
+	m.SetDraft("before")
+	fmt.Printf("state %q\n", m.Draft())
+	fmt.Println("shown", strings.Count(m.View().Content, "before") == 2)
+
+	m.SetDraft("type")
+	next, _ := m.Update(tea.KeyPressMsg{Code: 'd', Text: "d"})
+	m = next.(ui.Model)
+	fmt.Printf("took %q\n", m.TakeDraft())
+	fmt.Printf("left %q\n", m.Draft())
+}
+-- host/desk/main.go --
+package main
+
+import (
+	"fmt"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/test"
+	"fyne.io/fyne/v2/widget"
+
+	"duckfam.us/sngl/pkg/go/fynelayout"
+
+	"example.com/app/host/desk/ui"
+)
+
+func main() {
+	test.NewApp()
+	m := ui.New()
+	m.SetDraft("before")
+	fmt.Printf("state %q\n", m.Draft())
+	show(m.BuildUI())
+	m.SetDraft("after")
+	show(m.BuildUI())
+	fmt.Printf("took %q\n", m.TakeDraft())
+}
+
+func show(root fyne.CanvasObject) {
+	var entry, label string
+	for _, o := range test.LaidOutObjects(root) {
+		switch w := o.(type) {
+		case *widget.Label:
+			label = w.Text
+		case *fynelayout.Entry:
+			entry = w.Text
+		}
+	}
+	fmt.Printf("shown %s, %s\n", entry, label)
+}
+-- testrun/gorun/desk/1 --
+sha256:659ba2004ebc217b9c7002e7f1e89c69
+{
+  "stdout": "state \"before\"\nshown before, draft before\nshown after, draft after\ntook \"after\"\n"
+}
+-- testrun/gorun/term/1 --
+sha256:c3b9f7169f88ea798946cbec26cac8a8
+{
+  "stdout": "state \"before\"\nshown true\ntook \"typed\"\nleft \"\"\n"
+}

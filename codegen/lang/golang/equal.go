@@ -29,7 +29,7 @@ func comparesNatively(pkg *ir.Package, t *ir.Type, seen map[*ir.StructDef]bool) 
 	}
 	switch t.Kind {
 	case ir.TypeList, ir.TypeOption:
-		return false
+		return BareOption(pkg, t)
 	case ir.TypeStruct:
 		def := ir.CopiedStruct(pkg, t)
 		if def == nil {

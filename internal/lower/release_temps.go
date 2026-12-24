@@ -491,6 +491,50 @@ func (st *releaseTemps) releases(temps []temp) []ir.Stmt {
 	return out
 }
 
+// dropReleasedOnly removes each allocation the fold left nothing reading but
+// the release after it, and reports whether pkg holds a temp for SettleTemps
+// and a statement for SpliceCalledLambdas.
+func dropReleasedOnly(pkg *ir.Package) (held, called bool) {
+	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
+		for i := 0; i < len(stmts); i++ {
+			lv, ok := stmts[i].(*ir.LocalVar)
+			held = held || ok && holdsArgument(lv)
+			called = called || !ok && callsLambda(stmts[i])
+			if !ok || lv.Sym == nil || lv.Init == nil || !isAllocation(lv.Init) || !silent(pkg, lv.Init) {
+				continue
+			}
+			// A local naming what something else holds is released there for
+			// it, and a release the program wrote may do more than free.
+			release := ir.ReleaseOf(pkg, lv.Type)
+			if release == nil || !strings.HasPrefix(release.PkgPath(), "sngl:") {
+				continue
+			}
+			at := slices.IndexFunc(stmts[i+1:], func(s ir.Stmt) bool { return readsSym(pkg, s, lv.Sym) }) + i + 1
+			if at == i || !releases(pkg, stmts[at], release, lv.Sym) || readsSym(pkg, stmts[at+1:], lv.Sym) {
+				continue
+			}
+			stmts = slices.Concat(stmts[:i], stmts[i+1:at], stmts[at+1:])
+			i--
+		}
+		return stmts
+	})
+	return held, called
+}
+
+func releases(pkg *ir.Package, s ir.Stmt, release *ir.Func, sym ir.Symbol) bool {
+	call, ok := s.(*ir.CallStmt)
+	if !ok || call.Call == nil || len(call.Call.Args) != 1 {
+		return false
+	}
+	// Promoted, the release a call names is the build's copy of the declared one.
+	fn := call.Call.Func.In(pkg)
+	if fn == nil || fn != release && (fn.PkgPath() == "" || libFuncKey(fn) != libFuncKey(release)) {
+		return false
+	}
+	id, ok := call.Call.Args[0].Value.(*ir.Ident)
+	return ok && id.Sym.In(pkg) == sym
+}
+
 func (st *releaseTemps) releaseCall(release *ir.Func, arg ir.Expr) ir.Stmt {
 	if callsLibrary(st.pkg, release) {
 		st.promote = true

@@ -1,0 +1,125 @@
+// `#[go.export]` names one var or func the program has one of, under a name
+// Go exports. A component's state and functions are as many as its renders,
+// and a function's var is gone when the function returns.
+
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+#[go.export("todos")] // ERROR(check) "#[go.export(\"todos\")]: the name is one Go exports, an identifier beginning with an upper-case letter"
+var lower = 0
+
+#[go.export("")] // ERROR(check) "#[go.export(\"\")]: the name is one Go exports"
+func unnamed() => 1
+
+#[go.export("Limit")] // ERROR(check) "#[go.export] cannot mark a const"
+const limit = 3
+
+#[go.export("Pair")] // ERROR(check) "#[go.export(\"Pair\")] names one var, and this declares several"
+var (
+    left = 0
+    right = 0
+)
+
+#[go.export("Count")]
+var count = 0
+
+#[go.export("Count")] // ERROR(check) "#[go.export(\"Count\")]: another #[go.export] already makes Count"
+func counted() => count
+
+#[go.export("SetCount")] // ERROR(check) "#[go.export(\"SetCount\")]: another #[go.export] already makes SetCount"
+func setCount(n int) {
+    count = n
+}
+
+#[go.export("Same")] // ERROR(check) "#[go.export(\"Same\")]: var \"Same\" would share a Go name with its getter or setter; rename one of them"
+var Same = 0
+
+#[go.export("First")] // ERROR(check) "#[go.export] cannot mark func \"first\", which is generic or a test"
+func first[T any](xs list[T]) => xs[0]
+
+#[go.export("Point")]
+struct Point {
+    x int
+
+    #[go.export("Double")] // ERROR(check) "#[go.export] cannot mark func \"double\""
+    func double() => this.x * 2
+}
+
+#[go.export("Point")] // ERROR(check) "#[go.export(\"Point\")]: another #[go.export] already makes Point"
+struct Counted {
+    n int
+}
+
+#[go.export("Box")] // ERROR(check) "#[go.export] cannot mark struct \"Box\""
+struct Box[T any] {
+    held T
+}
+
+#[go.export("Suit")] // ERROR(check) "#[go.export] cannot mark enum \"Suit\"; it marks a struct or an enum at the top of a file, not a generic one or an enum whose members carry nothing"
+enum Suit { hearts, spades }
+
+#[go.export("Answer")]
+enum Answer { yes int, no string }
+
+func local() int {
+    #[go.export("Inner")] // ERROR(check) "#[go.export] cannot mark struct \"Inner\""
+    struct Inner {
+        x int
+    }
+
+    #[go.export("Local")] // ERROR(check) "#[go.export] cannot mark var \"n\", which is not there exactly once while the program runs"
+    var n = 1
+    return n
+}
+
+component counter ui.node {
+    #[go.export("Clicks")] // ERROR(check) "#[go.export] cannot mark var \"clicks\", which is not there exactly once while the program runs"
+    var clicks = 0
+
+    #[go.export("Press")] // ERROR(check) "#[go.export] cannot mark func \"press\""
+    func press() {
+        clicks++
+    }
+
+    ui.button(text="{clicks}", @click { press() })
+}
+
+component panel(header component, content ...component) ui.node {
+    ui.vbox {
+        header {}
+        content
+    }
+}
+
+ui.app {
+    #[go.export("Opened")]
+    var opened = 0
+
+    #[go.export("Reopen")]
+    func reopen() {
+        opened++
+    }
+
+    for var x = [1, 2] {
+        #[go.export("Row")] // ERROR(check) "#[go.export] cannot mark var \"row\", which is not there exactly once while the program runs"
+        var row = x
+        ui.text(value="{row}")
+    }
+    if opened > 0 {
+        #[go.export("Branch")] // ERROR(check) "#[go.export] cannot mark var \"branch\", which is not there exactly once while the program runs"
+        var branch = 0
+        ui.text(value="{branch}")
+    }
+    panel {
+        component header {
+            #[go.export("Header")] // ERROR(check) "#[go.export] cannot mark var \"shown\", which is not there exactly once while the program runs"
+            var shown = 0
+            ui.text(value="{shown}")
+        }
+        #[go.export("Content")]
+        var content = 0
+        ui.text(value="{content}")
+    }
+    ui.text(value="{opened} {local()} {left} {right} {lower} {Same}")
+    counter()
+}

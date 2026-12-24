@@ -45,10 +45,21 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
-type Result__Response struct {
+func snglResponse(r snglhttp.Response, f *snglhttp.Failure) Result {
+	switch {
+	case f == nil:
+		return Result{tag: 0, Ok: Response{Status: r.Status, Headers: r.Headers, Body: r.Body}}
+	case f.Cancelled:
+		return Result{tag: 1, Failed: Failure{Kind: "cancelled", Message: f.Message}}
+	case f.Timeout:
+		return Result{tag: 1, Failed: Failure{Kind: "timeout", Message: f.Message}}
+	}
+	return Result{tag: 1, Failed: Failure{Kind: "transport", Message: f.Message}}
+}
+
+type Result struct {
 	tag    int
 	Ok     Response
 	Failed Failure
@@ -68,26 +79,26 @@ type Failure struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	names__inst0   map[string]string
-	on__inst0      map[string]bool
-	last__inst0    string
-	visible__inst0 bool
+	names   map[string]string
+	on      map[string]bool
+	last    string
+	visible bool
 
-	__n0    *fynelayout.Toplevel
-	__n2    *fynelayout.Button
-	__n3    *fynelayout.Button
-	__n4    *fynelayout.Button
-	__n1    *widget.Label
+	app1    *fynelayout.Toplevel
+	button1 *fynelayout.Button
+	button2 *fynelayout.Button
+	button3 *fynelayout.Button
+	text1   *widget.Label
 	__built bool
 }
 
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.names__inst0 = map[string]string{"ok": "A"}
-	m.on__inst0 = map[string]bool{}
-	m.last__inst0 = ""
-	m.visible__inst0 = true
+	m.names = map[string]string{"ok": "A"}
+	m.on = map[string]bool{}
+	m.last = ""
+	m.visible = true
 	return m
 }
 
@@ -103,131 +114,83 @@ func __snglDo(f func()) {
 	fyne.Do(f)
 }
 
-func Key__inst0(s string) string {
-	func() Result__Response {
-		__snglR, __snglF := snglhttp.Send(context.Background(), "GET", ("https://example.com/" + s), nil, nil)
-		if __snglF != nil {
-			if __snglF.Cancelled {
-				return Result__Response{tag: 1, Failed: Failure{Kind: "cancelled", Message: __snglF.Message}}
-			}
-			if __snglF.Timeout {
-				return Result__Response{tag: 1, Failed: Failure{Kind: "timeout", Message: __snglF.Message}}
-			}
-			return Result__Response{tag: 1, Failed: Failure{Kind: "transport", Message: __snglF.Message}}
-		}
-		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
-	}()
+func keyFunc(s string) string {
+	snglResponse(snglhttp.Send(context.Background(), "GET", "https://example.com/"+s, nil, nil))
 	return s
 }
 
-func (m *Model) __n0_closed_handler() {
+func (m *Model) app1_visible_handler(__visible bool) {
+	m.visible = __visible
+	m.app1.SetVisible(m.visible)
 }
 
-func (m *Model) __n0_visible_handler(__visible bool) {
-	m.visible__inst0 = __visible
-	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) __n2_click_handler() {
-	__async_got0 := m.on__inst0
+func (m *Model) button1_click_handler() {
+	__async_got0 := m.on
 	go func() {
-		__async_got1 := Key__inst0("t")
+		__async_got1 := keyFunc("t")
 		__snglDo(func() {
 			__at0 := !__async_got0[__async_got1]
 			go func() {
-				__at1 := Key__inst0("t")
+				__at1 := keyFunc("t")
 				__snglDo(func() {
-					m.on__inst0[__at1] = __at0
+					m.on[__at1] = __at0
 				})
 			}()
 		})
 	}()
 }
 
-func (m *Model) __n3_click_handler() {
-	__async_got2 := m.names__inst0
+func (m *Model) button2_click_handler() {
+	__async_got2 := m.names
 	go func() {
-		__async_got3 := Key__inst0("t")
+		__async_got3 := keyFunc("t")
 		__snglDo(func() {
-			m.last__inst0 = __async_got2[__async_got3]
-			m.__n1.SetText(m.last__inst0)
+			m.last = __async_got2[__async_got3]
+			m.text1.SetText(m.last)
 		})
 	}()
 }
 
-func (m *Model) __n4_click_handler() {
-	__async_got5 := m.names__inst0
+func (m *Model) button3_click_handler() {
+	__async_got5 := m.names
 	go func() {
-		__async_got6 := Key__inst0("t")
+		__async_got6 := keyFunc("t")
 		__snglDo(func() {
-			__async_got4 := (__async_got5[__async_got6] == "A")
+			__async_got4 := __async_got5[__async_got6] == "A"
 			if __async_got4 {
-				m.last__inst0 = "yes"
-				m.__n1.SetText(m.last__inst0)
+				m.last = "yes"
+				m.text1.SetText(m.last)
 			}
 		})
 	}()
 }
 
-func (m *Model) Names__inst0() map[string]string {
-	return m.names__inst0
-}
-
-func (m *Model) SetNames__inst0(v map[string]string) {
-	m.names__inst0 = v
-}
-
-func (m *Model) On__inst0() map[string]bool {
-	return m.on__inst0
-}
-
-func (m *Model) SetOn__inst0(v map[string]bool) {
-	m.on__inst0 = v
-}
-
-func (m *Model) Last__inst0() string {
-	return m.last__inst0
-}
-
-func (m *Model) SetLast__inst0(v string) {
-	m.last__inst0 = v
-}
-
-func (m *Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m *Model) SetVisible__inst0(v bool) {
-	m.visible__inst0 = v
-}
-
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n0.Container
+		return m.app1.Container
 	}
 	m.__built = true
-	m.__n0 = fynelayout.NewToplevel()
-	m.__n0.SetVisible(m.visible__inst0)
-	m.__n0.OnClosed = m.__n0_closed_handler
-	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n2 = fynelayout.NewButton("", nil)
-	m.__n2.SetText("toggle")
-	m.__n2.OnTapped = m.__n2_click_handler
-	m.__n0.Add(m.__n2)
-	m.__n3 = fynelayout.NewButton("", nil)
-	m.__n3.SetText("look")
-	m.__n3.OnTapped = m.__n3_click_handler
-	m.__n0.Add(m.__n3)
-	m.__n4 = fynelayout.NewButton("", nil)
-	m.__n4.SetText("test")
-	m.__n4.OnTapped = m.__n4_click_handler
-	m.__n0.Add(m.__n4)
-	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(m.last__inst0)
-	m.__n0.Add(m.__n1)
-	fynelayout.AppAttach(m.__n0)
-	return m.__n0.Container
+	m.app1 = fynelayout.NewToplevel()
+	m.app1.SetVisible(m.visible)
+	m.app1.OnVisible = m.app1_visible_handler
+	m.button1 = fynelayout.NewButton("", nil)
+	m.button1.SetText("toggle")
+	m.button1.OnTapped = m.button1_click_handler
+	m.app1.Add(m.button1)
+	m.button2 = fynelayout.NewButton("", nil)
+	m.button2.SetText("look")
+	m.button2.OnTapped = m.button2_click_handler
+	m.app1.Add(m.button2)
+	m.button3 = fynelayout.NewButton("", nil)
+	m.button3.SetText("test")
+	m.button3.OnTapped = m.button3_click_handler
+	m.app1.Add(m.button3)
+	m.text1 = widget.NewLabel("")
+	m.text1.SetText(m.last)
+	m.app1.Add(m.text1)
+	fynelayout.AppAttach(m.app1)
+	return m.app1.Container
 }
 
 func main() {
@@ -235,7 +198,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:4aeda7556410cc36450176819a352eae
+pass sha256:6373377ff058635ca4196650fc9f3513

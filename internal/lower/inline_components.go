@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -40,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, compares: ir.BoundReach{Unbound: ir.ComparesParam}, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, compares: ir.BoundReach{Unbound: ir.ComparesParam}, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, copyCells: map[*ir.Var]copyCell{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -57,6 +58,9 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	// After the drop: a component spliced everywhere it was written still
 	// holds the reads as written, which no copy is.
 	if err := st.resolveHandleVarReads(); err != nil {
+		return err
+	}
+	if err := refuseBuiltInstanceReads(pkg, st.platform); err != nil {
 		return err
 	}
 	if err := refuseAmbiguousHandleCalls(pkg, ambiguous); err != nil {
@@ -79,7 +83,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	if opts.splices != nil {
 		spliced = *opts.splices
 	}
-	return repointTestReaches(pkg, st.reach, append(spliced, st.insts...), opts.triggers, feats.ValueTriggers, st.varAt)
+	return repointTestReaches(pkg, st.reach, append(spliced, st.insts...), opts.triggers, feats.ValueTriggers, st.varAt, st.copyCells)
 }
 
 // unreachedCycles is every recursive component nothing the program renders
@@ -420,6 +424,8 @@ type inlineCompState struct {
 	// site's node carries and the name a read through it uses, for
 	// resolveHandleVarReads and a test's reads through an instance.
 	varAt map[*ir.Var]map[string]*ir.Var
+	// copyCells is each var a splice under loops keeps a cell per copy of.
+	copyCells map[*ir.Var]copyCell
 	// handleOrigin is the handle each clone a splice made was cloned from.
 	handleOrigin map[*ir.Var]*ir.Var
 	// methods is, per node handle, each method of the component splicing that
@@ -1336,7 +1342,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		}
 		// A target granting CopyInstances keeps a program's component in a
 		// loop's body as an instance per copy, state or none.
-		copied := st.copyInstances && rc.repeated && copiable(st.pkg, n.Component.In(st.pkg)) && st.inlinable(n.Component.In(st.pkg))
+		copied := st.copyInstances && redrawnLoop(rc.loops) && copiable(st.pkg, n.Component.In(st.pkg)) && st.inlinable(n.Component.In(st.pkg))
 		if st.captureOnly == nil && n.Component.In(st.pkg) != nil && (rc.perCopy(st.pkg, n) || copied || st.cycles[n.Component.In(st.pkg)]) {
 			if err := st.instantiateRuntime(n); err != nil {
 				return nil, false, err
@@ -1567,7 +1573,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		if _, ok := provided[v]; ok {
 			continue
 		}
-		clone := cloneHoistedVar(v, st.names.next(v.Name, "inst"), typeArgs)
+		clone := cloneHoistedVar(comp, v, st.names.next(v.Name, "inst"), typeArgs)
 		renames[v] = clone.Name
 		symRenames[v] = clone
 		// The clone is as reactive as the original. st.reactive was computed
@@ -1586,6 +1592,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	funcStart := len(*hoist.funcs)
 	for _, f := range comp.Funcs {
 		clone := spliceCopy(f, typeArgs)
+		clone.Lowered.Library = f.Lowered.Library || inLibrary(comp)
 		// A #[kt.override] func is a func a Kotlin host class also calls. A
 		// build for a target that emits no Kotlin has no host to call it, so
 		// the clone is an ordinary func there: the shaker no longer roots it,
@@ -2167,11 +2174,14 @@ func splicedBody(comp *ir.Component, typeArgs map[string]*ir.Type) []ir.Stmt {
 	return deepCloneStmts(ir.InstantiateStmts(comp.Stmts, typeArgs))
 }
 
+func inLibrary(comp *ir.Component) bool { return strings.HasPrefix(comp.PkgPath(), "sngl:") }
+
 // cloneHoistedVar is a copy of a component's var to hoist onto the owner
 // splicing it, named name, at typeArgs.
-func cloneHoistedVar(v *ir.Var, name string, typeArgs map[string]*ir.Type) *ir.Var {
+func cloneHoistedVar(comp *ir.Component, v *ir.Var, name string, typeArgs map[string]*ir.Type) *ir.Var {
 	clone := cloneVarShallow(v)
 	clone.Name = name
+	clone.Library = v.Library || inLibrary(comp)
 	clone.Init = deepCloneExpr(v.Init)
 	if typeArgs != nil {
 		clone.Type = v.Type.Substitute(typeArgs)
@@ -2283,8 +2293,9 @@ func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.S
 	for _, v := range vars {
 		inits[v] = v.Init
 	}
+	var enter *ir.NodeInst
 	if rc.in {
-		if enter := st.restartOnEntry(vars, rc.loops); enter != nil {
+		if enter = st.restartOnEntry(vars, rc.loops); enter != nil {
 			body = append([]ir.Stmt{enter}, body...)
 		}
 	}
@@ -2298,7 +2309,16 @@ func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.S
 	rec := &loopRecorders{effect: st.effect, pkg: st.pkg, name: func(base string) string { return st.names.next(base, "inst") }}
 	body, err = perCopyCells(st.pkg, nodePos(n), body, vars, funcs, rc.loops, rec)
 	if err == nil {
-		st.recordCells(n, inits, rc.loops)
+		for v, init := range rec.inits {
+			st.copyCells[v] = copyCell{init: init, start: inits[v], loops: slices.Clone(rc.loops)}
+		}
+		if enter == nil && rc.in && len(rec.vars) > 0 && Keyed(rc.loops) {
+			enter = &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effect), Enter: true, Props: []ir.Arg{{Name: ir.EffectOn, Value: CopyIdentity(rc.loops)}}}
+			body = append([]ir.Stmt{enter}, body...)
+		}
+		if enter != nil {
+			enter.CopyCells = slices.Concat(vars, rec.vars)
+		}
 	}
 	*st.hoist.vars = append(*st.hoist.vars, rec.vars...)
 	return body, true, err
@@ -2444,6 +2464,68 @@ func (st *inlineCompState) spliceHandle(n *ir.NodeInst) *ir.Var {
 	return n.Handle
 }
 
+// refuseBuiltInstanceReads declines a view that shows a var of an instance
+// built at run time beside it: nothing redraws the view when the instance
+// writes the var, and a view lifted into a component of its own has no name
+// for the instance. A handler runs when it is asked to, so it may read one.
+func refuseBuiltInstanceReads(pkg *ir.Package, platform string) error {
+	built := map[ir.Symbol]*ir.Component{}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if inst, ok := n.(*ir.NodeInst); ok && inst.Handle != nil {
+			if c := inst.Component.In(pkg); c != nil && len(c.Stmts) > 0 {
+				built[inst.Handle] = c
+			}
+		}
+		return nil
+	})
+	if len(built) == 0 {
+		return nil
+	}
+	var bad error
+	check := func(e ir.Expr) {
+		_ = ir.Walk(e, func(n ir.Node) error {
+			sel, ok := n.(*ir.Select)
+			if _, lambda := n.(*ir.Lambda); lambda {
+				return ir.SkipDir
+			}
+			if !ok || bad != nil {
+				return nil
+			}
+			id, ok := sel.Operand.(*ir.Ident)
+			if !ok {
+				return nil
+			}
+			h := id.Sym.In(pkg)
+			c := built[h]
+			if c == nil || !slices.ContainsFunc(c.Vars, func(v *ir.Var) bool { return v.Name == sel.Field && !v.IsConst }) {
+				return nil
+			}
+			name := h.(*ir.Var).WrittenName()
+			bad = ir.Decline(platform, "%s: `#%s` is built at run time here, so a view beside it cannot follow its `%s`; hold `%s` where both can read it and pass it to `#%s`", exprPos(sel), name, sel.Field, sel.Field, name)
+			return nil
+		})
+	}
+	view := func(body []ir.Stmt) {
+		ir.WalkView(body, func(s ir.Stmt) bool {
+			if n, ok := s.(*ir.NodeInst); ok {
+				for _, p := range n.Props {
+					check(p.Value)
+				}
+			} else {
+				for _, e := range stmtOwnExprs(s) {
+					check(e)
+				}
+			}
+			return bad == nil
+		})
+	}
+	for _, c := range pkg.Components {
+		view(c.Stmts)
+	}
+	view(pkg.Body)
+	return bad
+}
+
 // resolveHandleVarReads answers each read of an instance's var through the
 // handle of the node that renders it -- `k.count`, or `box.value` for an
 // unbound two-way prop's cell -- with the copy the splice of that node made.
@@ -2455,6 +2537,7 @@ func (st *inlineCompState) resolveHandleVarReads() error {
 		return nil
 	}
 	var bad error
+	aliases := map[*ir.Var]*ir.Var{}
 	err := ir.Rewrite(st.pkg, func(n ir.Node) (ir.Node, error) {
 		sel, ok := n.(*ir.Select)
 		if !ok {
@@ -2469,17 +2552,90 @@ func (st *inlineCompState) resolveHandleVarReads() error {
 			return n, nil
 		}
 		if c := st.varAt[h][sel.Field]; c != nil {
+			if _, perCopy := st.copyCells[c]; perCopy {
+				if aliases[c] == nil {
+					alias := *c
+					aliases[c] = &alias
+				}
+				c = aliases[c]
+			}
 			return &ir.Ident{Name: c.Name, Type: sel.Type, Sym: ir.SymRef(c), AST: identAt(sel)}, ir.SkipDir
 		}
 		if st.handleCells[st.origin(h)][sel.Field] != nil && bad == nil {
-			bad = fmt.Errorf("%s: `#%s` is built at run time here, so a read of its unbound :%s cannot reach it; bind :%s to a var and read that", exprPos(sel), h.WrittenName(), sel.Field, sel.Field)
+			bad = ir.Decline(st.platform, "%s: `#%s` is built at run time here, so a read of its unbound :%s cannot reach it; bind :%s to a var and read that", exprPos(sel), h.WrittenName(), sel.Field, sel.Field)
 		}
 		return n, nil
 	})
 	if err != nil {
 		return err
 	}
+	if err := st.keyAliasesByCopy(aliases); err != nil {
+		return err
+	}
 	return bad
+}
+
+// copyCell is what a cell per copy starts at, and the loops around the splice
+// it was made for: init reads the splice's other vars through their cells,
+// start as the initializer was written.
+type copyCell struct {
+	init, start ir.Expr
+	loops       []*ir.For
+}
+
+// keyAliasesByCopy points each use of an alias at its var's cell for the copy
+// the use stands in. The uses a splice wrote already go through the cell, so
+// an alias is what tells one written through a handle apart from them.
+func (st *inlineCompState) keyAliasesByCopy(aliases map[*ir.Var]*ir.Var) error {
+	if len(aliases) == 0 {
+		return nil
+	}
+	at := map[int]map[*ir.Var]ir.Expr{}
+	cellOf := map[*ir.Var]*ir.Var{}
+	for c, alias := range aliases {
+		cell := st.copyCells[c]
+		depth := len(cell.loops)
+		if at[depth] == nil {
+			at[depth] = map[*ir.Var]ir.Expr{}
+		}
+		at[depth][alias] = cell.init
+		cellOf[alias] = c
+	}
+	temps, seen := new(int), map[string]bool{}
+	var visit func(root any, loops []*ir.For)
+	visit = func(root any, loops []*ir.For) {
+		_ = ir.Walk(root, func(n ir.Node) error {
+			fs, ok := n.(*ir.For)
+			if !ok {
+				return nil
+			}
+			inside := append(slices.Clone(loops), fs)
+			if cells := at[len(inside)]; cells != nil {
+				fs.Body = rewriteCells(st.pkg, fs.Body, cells, nil, temps, func() ir.Expr { return CopyIdentity(inside) })
+				uniqueCellTemps(st.pkg, fs.Body, seen)
+			}
+			visit(fs.Body, inside)
+			visit(fs.Else, loops)
+			return ir.SkipDir
+		})
+	}
+	visit(st.pkg, nil)
+	return ir.WalkExprs(st.pkg, func(e ir.Expr) error {
+		id, ok := e.(*ir.Ident)
+		if !ok {
+			return nil
+		}
+		alias, _ := id.Sym.In(st.pkg).(*ir.Var)
+		c := cellOf[alias]
+		if c == nil {
+			return nil
+		}
+		if id.Type != alias.Type {
+			return ir.Decline(st.platform, "%s: `%s` is kept per copy of the loop around it, and this read stands outside that loop", exprPos(id), c.WrittenName())
+		}
+		id.Sym = ir.SymRef(c)
+		return nil
+	})
 }
 
 // identAt is an ident positioned where sel's operand was written.
@@ -2494,6 +2650,24 @@ func identAt(sel *ir.Select) *ast.IdentExpr {
 		}
 	}
 	return at
+}
+
+// redrawnLoop reports whether one of loops, outermost first, iterates something
+// that can change. Copies over constants alone are built once, so an instance
+// per copy would keep nothing a splice does not.
+func redrawnLoop(loops []*ir.For) bool {
+	values := map[ir.Symbol]bool{}
+	for _, l := range loops {
+		if l.Iter == nil || !ir.ReadsAlikeBut(l.Iter, values) {
+			return true
+		}
+		for _, v := range []*ir.LoopVar{l.KeySym, l.ValueSym} {
+			if v != nil {
+				values[v] = true
+			}
+		}
+	}
+	return false
 }
 
 // copiable reports whether a target granting CopyInstances builds c per copy

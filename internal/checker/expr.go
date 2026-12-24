@@ -977,12 +977,21 @@ func (c *checker) inferBinary(x *ast.BinaryExpr) ir.Expr {
 	// inline enum has no name to qualify a member with, so this is the
 	// only way to compare one against a member.
 	if x.Op == ast.BinEq || x.Op == ast.BinNeq {
-		if lt := comparedEnum(exprType(leftExpr)); lt != nil {
-			rightExpected = lt
+		lt := exprType(leftExpr)
+		if en := comparedEnum(lt); en != nil {
+			rightExpected = en
+		} else if st := optionElem(lt); unnamedStruct(x.Right) && st != nil && st.Kind == ir.TypeStruct {
+			rightExpected = st
 		}
 	}
 	rightExpr := c.checkExprExpecting(x.Right, rightExpected)
 	return c.finishBinary(x, leftExpr, rightExpr)
+}
+
+// unnamedStruct reports whether e is a struct literal naming no type.
+func unnamedStruct(e ast.Expr) bool {
+	s, ok := e.(*ast.StructExpr)
+	return ok && s.Name == "" && s.Anon == nil && s.Native == nil
 }
 
 // comparedEnum is the enum a comparison operand of type t holds -- t itself,
@@ -1373,6 +1382,7 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 			typ = et
 		}
 	}
+	thenExpr, elseExpr = armOfOption(thenExpr, typ), armOfOption(elseExpr, typ)
 	// Both ternary arms must share a numeric type. An untyped literal arm
 	// adapts to the other arm's concrete type; two concrete-but-different
 	// numeric arms need an explicit conversion (no implicit promotion).
@@ -1397,6 +1407,19 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 		c.error(x.Pos, "ternary branches have mismatched types %s and %s", w, g)
 	}
 	return &ir.Ternary{AST: x, Type: typ, Cond: condExpr, Then: thenExpr, Else: elseExpr}
+}
+
+// armOfOption is an arm's value as the option typ the arms join to: a bare
+// value promoted into it, and null converted to it, since the null of one
+// option is not always spelled as another's is.
+func armOfOption(arm ir.Expr, typ *ir.Type) ir.Expr {
+	if typ == nil || typ.Kind != ir.TypeOption {
+		return arm
+	}
+	if t := exprType(arm); t != nil && t.Kind == ir.TypeNull {
+		return wrapIfNeeded(arm, typ)
+	}
+	return wrapOptionIfNeeded(arm, typ)
 }
 
 // stringReprBesideString reports whether one of a and b is a string and the
@@ -1876,6 +1899,9 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 			if typ, kind, ok := scalarOf(c.aliasedDecl(fsym)); ok && kind.IsConvertibleScalar() {
 				return c.inferBuiltinConversion(call, typ, ident.Name+"."+sel.Field)
 			}
+			if fn, ok := fsym.(*ir.Func); ok && fn.Builtin == ir.BuiltinHeard {
+				return c.heardCall(call, fn, ns)
+			}
 			t := c.symType(fsym)
 			// What is neither a function nor a value holding one is no
 			// call, as a bare name is none: a struct named through its
@@ -1929,6 +1955,26 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 	}
 	c.error(sel.Pos, "unknown component %q in package %s", sel.Field, ident.Name)
 	return &ir.Call{AST: call, Type: TypInvalid, Args: c.checkCallArgs(call.Args, nil)}
+}
+
+// heardCall is a call of `events.heard`, whose argument names an event of the
+// component being checked rather than giving a value.
+func (c *checker) heardCall(call *ast.CallExpr, fn *ir.Func, ns *ir.Namespace) ir.Expr {
+	out := &ir.Call{AST: call, Type: ir.TypBool, Func: ir.RefTo(fn), Qualifier: ns}
+	if len(call.Args.Args) == 1 && c.currentComponent != nil {
+		if arg, ok := call.Args.Args[0].(ast.Arg); ok {
+			if id, ok := arg.Value.(*ast.IdentExpr); ok {
+				if evt := c.currentComponent.EventNamed(id.Name); evt != nil {
+					p := propParam(evt)
+					out.Args = []ir.CallArg{{Value: &ir.Ident{AST: id, Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}}}
+					return out
+				}
+			}
+		}
+	}
+	c.error(call.Pos, "%s takes an event of the component that asks", fn.Name)
+	out.Type = TypInvalid
+	return out
 }
 
 func (c *checker) inferMethodCall(sel *ast.SelectExpr, call *ast.CallExpr) ir.Expr {
@@ -4183,6 +4229,8 @@ func (c *checker) checkBlockScoped(block *ast.StmtBlock, isScope bool, headNames
 	}
 	until := c.untilAssigned
 	c.untilAssigned = nil
+	defer func(once bool) { c.once = once }(c.once)
+	c.once, c.onceNext = c.onceNext, false
 	c.pushScope()
 	defer c.popScope()
 	if isScope {
@@ -5468,6 +5516,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		}
 	}
 	c.dataPopulation += data
+	c.onceNext = c.once && childBlock.IsDefined()
 	children := c.checkBlockIR(&childBlock)
 	c.dataPopulation -= data
 	c.dataMember = outerMember
@@ -6469,7 +6518,7 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 	}
 	// Only a key taking nothing but the element is its identity; any other
 	// is a method of the name, and the copies are told apart by position.
-	if fn, _, ok := c.resolveMethod(elemType, "key"); ok && fn != nil && !ir.IsConstraintMethod(fn) && takesOnlyReceiver(fn) {
+	if fn, _, ok := c.resolveMethod(elemType, "key"); ok && fn != nil && !ir.IsConstraintMethod(fn) && c.takesOnlyReceiver(elemType, "key") {
 		var recv ir.Expr = read(elem, elemType)
 		if elemRef {
 			recv = read(elem, ir.RefOf(elemType))
@@ -6545,15 +6594,11 @@ func isRecordWithID(t *ir.Type) bool {
 	return ok && slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == ir.RecordID })
 }
 
-// takesOnlyReceiver reports whether fn takes nothing but what it is called
-// on.
-func takesOnlyReceiver(fn *ir.Func) bool {
-	for _, p := range fn.Params {
-		if !p.Receiver {
-			return false
-		}
-	}
-	return true
+// takesOnlyReceiver reports whether t's method takes nothing but what it is
+// called on, whichever way it declares it.
+func (c *checker) takesOnlyReceiver(t *ir.Type, method string) bool {
+	_, params, _, ok := ir.MethodParams(c.pkg, c.scope, t, method)
+	return ok && len(params) == 0
 }
 
 // identityString is a loop's identity as the string each target keeps it

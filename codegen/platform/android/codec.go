@@ -36,6 +36,11 @@ func emitCodecFile(req *codegen.Request, sink codegen.Sink, mainScreen, pkg stri
 	if err := writeAndroidFile(sink, path.Join(dir, "SnglCodec.kt"), []byte(src)); err != nil {
 		return err
 	}
+	if src := kotlin.CodecDecls(req.Pkg, pkg); src != "" {
+		if err := writeAndroidFile(sink, path.Join(dir, "SnglCodecs.kt"), []byte(src)); err != nil {
+			return err
+		}
+	}
 	if kotlin.UsesSQL(req.Pkg) {
 		src := strings.Replace(sqlKt, "package PACKAGE", "package "+pkg, 1)
 		if err := writeAndroidFile(sink, path.Join(dir, "SnglSql.kt"), []byte(src)); err != nil {

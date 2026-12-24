@@ -126,14 +126,6 @@ func (m *Model) updateToast() {
 	}
 
 	b.WriteString(td.FunctionCode)
-
-	for _, bd := range td.Binds {
-		if bd.NoAccessors {
-			continue
-		}
-		fmt.Fprintf(b, "func (m *Model) %s() %s {\n\treturn m.%s\n}\n\n", bd.Getter, bd.GoType, bd.Name)
-		fmt.Fprintf(b, "func (m *Model) Set%s(v %s) {\n\tm.%s = v\n%s}\n\n", bd.Getter, bd.GoType, bd.Name, bd.SetterExtra)
-	}
 }
 
 // requireTypeImports registers the imports a rendered Go type string depends

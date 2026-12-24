@@ -85,7 +85,7 @@ android.app #phone(package="us.x.both", without=["android.permission.CAMERA"]) {
     }
 }
 -- testrun/build/android/kotlin/phone/app.sngl/1 --
-sha256:d5924124f86c6eb9704bc345023eee12
+sha256:9c549d943a3aa945986f5d5f3fff8111
 {
   "stdout": "phone"
 }

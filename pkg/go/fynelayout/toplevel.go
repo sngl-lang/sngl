@@ -274,8 +274,7 @@ func AppDetach(o fyne.CanvasObject) {
 	}
 }
 
-// Remove takes o out of c, which a render slot does to each entry before it
-// renders again: detaching a toplevel when c is the application.
+// Remove takes o out of c, detaching a toplevel when c is the application.
 func Remove(c *fyne.Container, o fyne.CanvasObject) {
 	if c == App {
 		AppDetach(o)

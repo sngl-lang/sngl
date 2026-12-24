@@ -1,0 +1,46 @@
+A query whose fetch answers an option builds on C, which has no option of an
+option to hold its answer in. It once declined, and before that failed with a
+plain error rather than an ir.Declined.
+
+-- main.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import async "sngl:async"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func fetchOne(k int, life async.Lifetime) async.Result[option[int]] {
+    return {ok=k}
+}
+
+// The handler's `value` is this component's prop, not the query's.
+component one[F any](
+    n     int,
+    value ref[option[int]] = null,
+) F {
+    async.query #query(
+        on = n,
+        fetch = fetchOne,
+        @load(got) {
+            *value = got
+        },
+    )
+}
+
+component main ui.node {
+    var got option[int] = null
+    one(n=3, value=&got)
+    ui.text #shown(value="{got.or(0)}")
+}
+
+func testHandlerWritesItsOwnValue(t test.Test, c main) {
+    t.wait(func() => c.shown.value == "3", 3000)
+}
+
+c.main {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}

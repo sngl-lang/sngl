@@ -37,6 +37,7 @@ app {
 	feats.InlineComponents = false
 	// Go has no ternary, and the library's style function holds one.
 	feats.Ternary = false
+	feats.InsertBefore, feats.PlaceSlot = true, true
 	pkg = ir.BuildOf(pkg, "fyne", "go")
 	optCfg := &optimize.Config{Platform: "fyne", Language: "go"}
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
@@ -67,8 +68,6 @@ app {
 
 	for _, snippet := range []string{
 		"func (m *Model) __renderSlot0(__parent *fyne.Container)",
-		"for _, __entry := range m.__slot0",
-		"fynelayout.Remove(__parent, __entry)",
 		"m.__slot0 = nil",
 		"if m.visible",
 		// The slot-local label does not escape __renderSlot0 (created,
@@ -82,7 +81,7 @@ app {
 		// blueprint form's `fmt.Sprint` wrapper existed only because the
 		// prop it named carried no type.
 		`__n1.SetText("hi")`,
-		"fynelayout.InsertBefore(__parent, m.__slot0_at, __n1)",
+		"m.__slot0_at = fynelayout.Place(__parent, m.__slot0_at, __placed, m.__slot0)",
 		"m.__slot0 = append(m.__slot0, __n1)",
 	} {
 		if !strings.Contains(out, snippet) {
