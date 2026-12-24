@@ -258,6 +258,32 @@ targets in parallel) is not a saving.
   replaced, which is kept for that test alone. A build of `hello` allocates 2%
   less for html, gtk4 and win32 and 5% less for android, and takes about a
   tenth less time.
+- **A build's copy steps through memory too.** `Build.fixAt` reads a list of
+  field offsets per struct (`fixStep`), the same as the type walk and for the
+  same reason, and a build keeps one record of each struct it copied
+  (`ownCopy`) where it kept three maps over the same addresses.
+- **A pass asks a package's types, not every slot that holds one.** A package
+  holds ten or more slots for each type -- a gtk4 `hello` 12,104 of 1,199 --
+  and the passes that copy a declaration per instantiation, and
+  `AnonStructs`, each put one question to every slot, most often to change
+  nothing. `typesOf` collects the types in one walk; `typeSet.rewrite` asks
+  the set, and walks again only where an answer differs.
+- **An answer about a body is kept for the pass that asks it.** What a view
+  reads through a call is asked of every call in it, and walked the bodies of
+  everything the callee calls each time: a quarter of the nodes a showcase html
+  build visited. `bodyRefs` keeps what each body names and calls. `localUses`
+  counts the uses of a block's locals in one walk where `UnreadLocals` walked
+  the rest of the block twice for each, `declCounter` learns which block is
+  whose only once a pass has a temp to number, and `StatementSpreads` walks an
+  operand once rather than once per field the spread writes.
+- **A kept answer does not outlive its pass.** Passes write the IR in place and
+  tell nobody, so one kept from pass to pass goes stale silently. To add one,
+  first have it recompute at every use and panic on a difference, run the
+  goldens, the fixtures and `cmd/sngl`'s scripts, and then take the check out.
+  The scripts are not optional: `localUses` first counted over the package,
+  which is wrong where two functions name one symbol
+  (`TestUnreadLocalNamedInAnotherFunc`), and only the pokedex example built for
+  gtk4 said so.
 - **`slotsAskedEmpty` reads a body once.** The checker asked each
   expression of a component's body whether it asks `.empty` of a slot by
   walking that expression's own subtree, from inside a walk that already
@@ -279,34 +305,39 @@ targets in parallel) is not a saving.
   per copy, which was time and not bytes (21 s to 16 s). What a store
   copies -- 14 GB there, a struct's fields per bind of an argument -- is
   the interpreter's largest cost left.
-- **The allocation budget.** What a build allocates has crept up more than
-  once without any one change being to blame, and a suite that makes
-  thousands of builds pays every byte of it thousands of times, so it is
-  held to a recorded number. `TestAllocBudget` (`internal/build`) compiles
-  each program under `internal/build/testdata/budget` for a few targets --
-  `build.ParsePackageFS`, `build.Check`, `build.Emit`, the library loaded
-  and every table made by a compile that is not counted, slog discarded --
-  and fails when the bytes or the allocations of one compile are more than
-  5% over the ceiling `testdata/alloc_budget.txt` records for it. `hello`
-  is what every build pays whatever it compiles, the library its target
-  reaches being copied, folded and lowered; `todo` adds a program's own
-  state, loop, component, derived function and folded call. Each is built
-  for html, android and gtk4, the last being the target whose library is
-  the largest. What is counted is the runtime's own `TotalAlloc` and
-  `Mallocs` around a compile, on one thread, the least of five: no
-  collection moves either, and whatever else the process does only adds.
-  Over repeated runs the numbers differ by about one part in ten thousand,
-  so the margin is not for noise but for what is not the compiler's doing
-  -- a Go release moving a map's layout, a library package gaining a
-  declaration. The failure says how to see where it went
-  (`go test ./internal/build -run TestAllocBudget -memprofile mem.prof`,
-  or `SNGL_MEMPROFILE` on one `sngl generate`). A build that has to cost
-  more is given a new ceiling on purpose, in a commit that says why:
-  `SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget`.
-  `go tool verify -update` does not rewrite it, since a ceiling that
-  followed every rerecord would hold nothing. One more than 15% under its
-  ceiling fails too, asking for the same command: a saving is kept by
-  lowering the ceiling to it. The test takes about two seconds, and skips under `-race`, `-asan` and `-msan`, whose builds allocate what theirs do -- the race detector empties a `sync.Pool` at random, and a gtk4 `hello` measured a third over -- and off 64-bit.
+- **The allocation budget.** What a build costs has crept up more than once
+  without any one change being to blame, and a suite that makes thousands of
+  builds pays every bit of it thousands of times, so it is held to a recorded
+  number. `TestAllocBudget` (`internal/build`) compiles each program under
+  `internal/build/testdata/budget` for a few targets --
+  `build.ParsePackageFS`, `build.Check`, `build.Emit`, the library loaded and
+  every table made by a compile that is not counted, slog discarded -- and
+  fails when one compile costs more than 1% over the ceiling
+  `testdata/alloc_budget.txt` records for it. `hello` is what every build pays
+  whatever it compiles, the library its target reaches being copied, folded
+  and lowered; `todo` adds a program's own state, loop, component, derived
+  function and folded call. Each is built for html, android and gtk4, the last
+  being the target whose library is the largest.
+  Three things are counted: bytes and allocations, the runtime's own
+  `TotalAlloc` and `Mallocs` around a compile, on one thread, the least of
+  five; and the nodes the build's walks visited (`ir.NodeVisits`), which
+  stands for CPU, walks being the largest part of it that is not the
+  collector's. No collection or loaded machine moves any of them, and repeated
+  runs differ by about one part in ten thousand.
+  A ceiling only comes down by itself. `SNGL_ALLOC_BUDGET=record` lowers it to
+  what was measured and refuses to raise one, and a compile more than 3% under
+  its ceiling fails until that is run. `SNGL_ALLOC_BUDGET='raise: <why>'`
+  raises it, and writes the date, the change and the reason into the file. The
+  file also holds the least each has ever been, and no raise goes more than 5%
+  above that, by however many steps. Both limits answer how the first version
+  failed: its margin was 5% of the last recording, so android rose 10% in
+  twelve days over two recordings, each made in passing by a change about something else. Whether a build should cost more is for whoever asked for the change,
+  not for whoever is making the test pass. `go tool verify -update` does not
+  rewrite the file, since a ceiling that followed every rerecord would hold
+  nothing. The test takes about five seconds, and skips under `-race`, `-asan`
+  and `-msan`, whose builds allocate what theirs do -- the race detector
+  empties a `sync.Pool` at random, and a gtk4 `hello` measured a third over --
+  and off 64-bit.
 - **Where the suite's time goes (December 2026, each package alone on one
   machine).** The root package takes 250 s, 317 s of CPU and 51 GB: the
   `FuzzPipeline` seed run is 123 s of it, `TestGolden` 66 s and

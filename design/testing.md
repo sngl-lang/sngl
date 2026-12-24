@@ -901,22 +901,21 @@ What a Spec splices in as Go is still held to its shape -- an import
 path, an identifier, an expression -- since that check costs nothing
 (`checkSpecGo`).
 
-**What a build allocates is held to a budget.** `TestAllocBudget`
+**What a build costs is held to a budget.** `TestAllocBudget`
 (`internal/build`) compiles the programs under
 `internal/build/testdata/budget` for html, android and gtk4 and fails when one
-compile's bytes or allocations are more than 5% over the ceiling
-`testdata/alloc_budget.txt` records, or more than 15% under it
-(`design/performance.md`, *The allocation budget*). It reads the runtime's own
-counters around a warm compile on one thread and takes the least of five:
-neither counter is moved by a collection or by how long the compile took, so
-a loaded machine does not change them, though a goroutine another test left
-allocating would add to all five. It skips under `-race`, `-asan` and
-`-msan`, whose builds allocate what theirs do, and off 64-bit. It runs in
-the ordinary suite in about two seconds. Its programs are fixtures like any other, written by
-`sngl fmt`; a change to one moves its ceiling, so they change only when the
-budget is meant to. A ceiling is moved by
-`SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget` and
-never by `-update`: a rerecord of goldens after a codegen change is routine,
+compile's bytes, allocations or IR node visits are more than 1% over the
+ceiling `testdata/alloc_budget.txt` records, or more than 3% under it
+(`design/performance.md`, *The allocation budget*). It takes the least of five
+warm compiles on one thread: no counter is moved by a collection or by how long
+the compile took, so a loaded machine does not change them, though a goroutine
+another test left allocating would add to all five. It skips under `-race`,
+`-asan` and `-msan`, whose builds allocate what theirs do, and off 64-bit. It
+runs in the ordinary suite in about five seconds. Its programs are fixtures
+like any other, written by `sngl fmt`; a change to one moves its ceiling, so
+they change only when the budget is meant to. Recording lowers a ceiling;
+raising one is a separate command that takes a reason and is asked for first.
+Neither is `-update`: a rerecord of goldens after a codegen change is routine,
 and a budget that followed it would hold nothing.
 
 **The heavy tests are heavy because of how many builds they make**, not
