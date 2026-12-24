@@ -247,6 +247,17 @@ targets in parallel) is not a saving.
   (`typeID`). The lookups are 4 s and the walk 19 s. It is still half a
   dozen walks of everything a build owns, and that, not the lookup, is what
   is left to take out of it.
+- **The type walk steps through memory, not through reflect.** What
+  `ir.RewriteTypes` visits of a struct is worked out by reflect once per Go
+  type, as a list of field offsets (`typeSlot`), and the walk reads those: it
+  still reaches a field the IR gains without being told of it, and each value
+  costs a load rather than a `reflect.Value`. A map's values are read into one
+  value kept per type, where `MapIter.Value` allocated each. The walkers are
+  kept on a list and not in a `sync.Pool`, whose every collection threw the
+  plans away. `TestRewriteTypesVisitsAsReflectDoes` holds it to the walk it
+  replaced, which is kept for that test alone. A build of `hello` allocates 2%
+  less for html, gtk4 and win32 and 5% less for android, and takes about a
+  tenth less time.
 - **`slotsAskedEmpty` reads a body once.** The checker asked each
   expression of a component's body whether it asks `.empty` of a slot by
   walking that expression's own subtree, from inside a walk that already
