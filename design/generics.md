@@ -1,7 +1,7 @@
 # Writing shared code once
 
 **Status: agreed.** Only step 1 of the order of work is built; the rest is a
-merge request of its own. It is the design section 3 of `TODO.md` asks for.
+merge request of its own.
 
 A program that uses `async.query` 39 times should hold one query and 39 uses
 of it. What the Pokédex example emitted before that step, in lines of `model.go`:
