@@ -71,7 +71,7 @@ func testMaxLengthCapsWhatIsTyped(t test.Test, c app) {
     t.assert(c.code == "1234")
 }
 -- testrun/android/kotlin/enter.sngl/app/1 --
-sha256:88ac9b5643e6cdaa9ff650faad745297
+sha256:4785e61fb4394306b2853fcf9dac4ff0
 {
   "results": [
     {

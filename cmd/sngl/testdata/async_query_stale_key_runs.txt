@@ -93,7 +93,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/keyed/1 --
-sha256:96145f7350614f4f2ca1417e5b7ba9ed
+sha256:631dbe569ce47fa9f4511ee6666c5571
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:8fc87c2d5139e6f2b098f8bfab523ed1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/keyed/1 --
-sha256:4009f44ab7f69205db15837690759347
+sha256:21e72120e9b8658edb20353393750554
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:1d08a8cf354746d3438bb797998df041
   ]
 }
 -- testrun/fyne/go/app.sngl/keyed/1 --
-sha256:617d2166aefc35e2f9a6e3c0fd2a5b95
+sha256:27c0151a0bd401c72ca8793da488d7d5
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:53ddda614c341a204e123438d35feaa3
   ]
 }
 -- testrun/gtk4/go/app.sngl/keyed/1 --
-sha256:73b8c6d4323c1361a8d9b7bbb7c03761
+sha256:a1682a01e3d9ed7047eba853a5ee9e59
 {
   "results": [
     {
@@ -173,7 +173,7 @@ sha256:89aa4ff3267e354e05e806f328663262
   ]
 }
 -- testrun/html/none/app.sngl/keyed/1 --
-sha256:e51dc254329decf1790f30e1f7066f32
+sha256:4ec12fd9c075cf5853668f18b3edb730
 {
   "results": [
     {
