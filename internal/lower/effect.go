@@ -1863,7 +1863,7 @@ func (st *effectState) groupFor(comp *ir.Component) *effectGroup {
 func (st *effectState) injectSettles() {
 	none := len(st.byVar) == 0 && len(st.dirtyBy) == 0 && len(st.cellBy) == 0
 	blocks := allBlocks(st.pkg)
-	owners := newDeclCounter(st.pkg).owner
+	owners := declOwners(st.pkg)
 	hooks := map[*ir.Func]int{}
 	// A nested `if`/`for` body inside an *imperative* block is not one of
 	// these: allBlocks descends control flow in a view body and adds each

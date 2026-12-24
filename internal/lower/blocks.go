@@ -170,24 +170,34 @@ func (c *blockCollector) viewIn(stmts *[]ir.Stmt) {
 //
 // Each of a declaration's blocks is one scope as far as the numbering goes,
 // so a lambda's temps never shadow the ones of the block it is written in.
+//
+// Which declaration that is takes a walk of the package to say, made when a
+// pass first asks for a number: most passes that may bind a temp bind none in
+// most builds, and a build has ten of them.
 type declCounter struct {
+	pkg   *ir.Package
 	owner map[*[]ir.Stmt]any
 	n     map[any]int
-	cur   any
+	cur   *[]ir.Stmt
 }
 
 func newDeclCounter(pkg *ir.Package) *declCounter {
-	d := &declCounter{owner: map[*[]ir.Stmt]any{}, n: map[any]int{}}
+	return &declCounter{pkg: pkg, n: map[any]int{}}
+}
+
+// declOwners is the declaration each block of pkg belongs to.
+func declOwners(pkg *ir.Package) map[*[]ir.Stmt]any {
+	owner := map[*[]ir.Stmt]any{}
 	if pkg == nil {
-		return d
+		return owner
 	}
 	var view func(b *[]ir.Stmt, key any)
 	mark := func(b *[]ir.Stmt, key any) {
 		if b == nil {
 			return
 		}
-		if _, ok := d.owner[b]; !ok {
-			d.owner[b] = key
+		if _, ok := owner[b]; !ok {
+			owner[b] = key
 		}
 	}
 	under := func(root any, key any) {
@@ -246,17 +256,24 @@ func newDeclCounter(pkg *ir.Package) *declCounter {
 			view(o.Body, pkg)
 		}
 	}
-	return d
+	return owner
 }
 
 // in says the temps numbered next are block's declaration's.
-func (d *declCounter) in(block *[]ir.Stmt) {
-	d.cur = d.owner[block]
+func (d *declCounter) in(block *[]ir.Stmt) { d.cur = block }
+
+// decl is the declaration the block in was last told of belongs to.
+func (d *declCounter) decl() any {
+	if d.owner == nil {
+		d.owner = declOwners(d.pkg)
+	}
+	return d.owner[d.cur]
 }
 
 // next is the current declaration's next number.
 func (d *declCounter) next() int {
-	n := d.n[d.cur]
-	d.n[d.cur] = n + 1
+	decl := d.decl()
+	n := d.n[decl]
+	d.n[decl] = n + 1
 	return n
 }
