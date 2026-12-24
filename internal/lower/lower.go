@@ -303,6 +303,9 @@ type Options struct {
 	// wrote it: passImplicitState leaves the read standing for the inliner,
 	// which knows which copy's cell each copy's handle means. Set by Lower.
 	handleCells map[*ir.Var]map[string]*ir.Var
+
+	// types is the type set one pass left for the next. Set by Lower.
+	types *heldTypes
 }
 
 // renamer numbers renamed declarations per name: `hits__inst0` and
@@ -359,6 +362,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	opts.blockReads = blockReads{}
 	opts.blocks = map[*ir.Component]bool{}
 	opts.handleCells = map[*ir.Var]map[string]*ir.Var{}
+	opts.types = &heldTypes{}
 	if opts.StopAfter != "" {
 		known := false
 		for _, p := range passes {
@@ -458,6 +462,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 		if err := held.after(pkg, p); err != nil {
 			return err
 		}
+		opts.types.passed()
 		if opts.StopAfter != "" && p.name == opts.StopAfter {
 			break
 		}

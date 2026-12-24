@@ -90,8 +90,10 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 	p.mounts.wrap(pkg)
 	p.clearCopies(pkg)
 	p.hoistNodes(pkg)
-	p.hoistShared(pkg)
-	renameShadowedLoopVars(pkg)
+	// Neither makes a closure or lets go of one.
+	closures := closureFuncs(pkg, pkg)
+	p.hoistShared(pkg, closures)
+	renameShadowedLoopVars(pkg, closures)
 	// A build emitting no tests leaves them as they were checked, as every
 	// pass reaching into a test does: a snapshot's program reads no test.
 	if opts.Tests {
@@ -115,18 +117,15 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 	// root, rendering a window under an `if` -- is no node: it is null, which
 	// a box's append and remove take as the application, attaching and
 	// detaching what they are handed (gtk4's SNGL_APP).
+	//
+	// A conversion to a node was the protocol's own view of a node as one;
+	// every node is the handle now. The application is no node, so a
+	// conversion of it stands, over the null.
 	if err := ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		if ir.IsAppParent(e) {
 			return &ir.Literal{Type: ir.TypNull, Value: "null"}, nil
 		}
-		return e, nil
-	}); err != nil {
-		return err
-	}
-	// A conversion to a node was the protocol's own view of a node as one;
-	// every node is the handle now.
-	if err := ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
-		if c, ok := e.(*ir.Conversion); ok && isPlacedNode(pkg, c.Type) && isPlacedNode(pkg, c.Operand.ExprType()) {
+		if c, ok := e.(*ir.Conversion); ok && !ir.IsAppParent(c.Operand) && isPlacedNode(pkg, c.Type) && isPlacedNode(pkg, c.Operand.ExprType()) {
 			return c.Operand, nil
 		}
 		return e, nil
@@ -253,7 +252,7 @@ func (p *placement) hoistNodes(pkg *ir.Package) {
 // shares a name with: `for var cell = row { ui.text #cell(value=cell) }`,
 // whose node is a local of the name, which a language declares in the loop's
 // scope, so the read of the variable after it read the node.
-func renameShadowedLoopVars(pkg *ir.Package) {
+func renameShadowedLoopVars(pkg *ir.Package, closures []*ir.Func) {
 	renameIn := func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			loop, ok := n.(*ir.For)
@@ -287,7 +286,7 @@ func renameShadowedLoopVars(pkg *ir.Package) {
 					}
 					return m, nil
 				})
-				for _, fn := range closureFuncs(pkg, pkg) {
+				for _, fn := range closures {
 					_ = ir.Rewrite(fn, func(m ir.Node) (ir.Node, error) {
 						if id, ok := m.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(sym) {
 							cp := *id
@@ -302,7 +301,7 @@ func renameShadowedLoopVars(pkg *ir.Package) {
 		})
 	}
 	renameIn(pkg)
-	for _, fn := range closureFuncs(pkg, pkg) {
+	for _, fn := range closures {
 		renameIn(fn)
 	}
 }
@@ -342,7 +341,7 @@ func bodyLocals(stmts []ir.Stmt, f func(stmts []ir.Stmt, i int, lv *ir.LocalVar)
 // node made last. A closure is left as it is, since it captured the node it
 // reads -- its copy's, in a loop -- and a record's functions are, since a
 // record holds what its own functions make.
-func (p *placement) hoistShared(pkg *ir.Package) {
+func (p *placement) hoistShared(pkg *ir.Package, closures []*ir.Func) {
 	inRecord := map[*ir.Func]bool{}
 	for _, r := range p.records {
 		for _, fn := range r.funcs() {
@@ -358,7 +357,7 @@ func (p *placement) hoistShared(pkg *ir.Package) {
 	// A closure lifted out of a component the inliner spliced away is in no
 	// list of the package's, and reads a node by its name as a function
 	// does: a handler's redraw of a canvas a render slot makes.
-	for _, fn := range closureFuncs(pkg, pkg) {
+	for _, fn := range closures {
 		if !inRecord[fn] && !fn.IsTest && !slices.Contains(funcs, fn) {
 			funcs = append(funcs, fn)
 		}

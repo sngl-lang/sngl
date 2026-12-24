@@ -31,6 +31,38 @@ func typesOf(pkg *ir.Package) *typeSet {
 	return s
 }
 
+// heldTypes hands a set from one pass to the one run right after it, where
+// nothing has written the package between them: a third pass put between the
+// two makes its own.
+type heldTypes struct {
+	set  *typeSet
+	left bool
+}
+
+// leave keeps s, which is what the package holds as the pass ends, for the
+// next. A pass run outside Lower has nowhere to leave one.
+func (h *heldTypes) leave(s *typeSet) {
+	if h != nil {
+		h.set, h.left = s, true
+	}
+}
+
+// of is the set the pass before left, or pkg's made now.
+func (h *heldTypes) of(pkg *ir.Package) *typeSet {
+	if h != nil && h.set != nil && h.set.pkg == pkg {
+		return h.set
+	}
+	return typesOf(pkg)
+}
+
+// passed is told a pass has run.
+func (h *heldTypes) passed() {
+	if !h.left {
+		h.set = nil
+	}
+	h.left = false
+}
+
 func (s *typeSet) add(seen map[*ir.Type]*ir.Type, t *ir.Type) {
 	if _, ok := seen[t]; !ok {
 		seen[t] = t
