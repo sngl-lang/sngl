@@ -55,7 +55,6 @@
 (method_expression method: (identifier) @function.method.call)
 (var_handler . (identifier) @function)
 (event_arg name: (identifier) @function)
-(func_param "@" . (identifier) @function)
 
 ; Imports
 (import_declaration alias: (identifier) @module)
