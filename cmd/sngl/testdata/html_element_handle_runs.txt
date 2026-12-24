@@ -159,7 +159,7 @@ ui.app {
     main()
 }
 -- testrun/html/none/instances.sngl/main/1 --
-sha256:39895624323ed492a7052ba41dd6d123
+sha256:71c27815c983772b14b1ab44a50c25c4
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:39895624323ed492a7052ba41dd6d123
   ]
 }
 -- testrun/html/none/slot.sngl/main/1 --
-sha256:bca660a4ebff59b1eea07d4ddfb73bca
+sha256:9844a11831003be9c2ccc8bf7c7b34f9
 {
   "results": [
     {
@@ -179,7 +179,7 @@ sha256:bca660a4ebff59b1eea07d4ddfb73bca
   ]
 }
 -- testrun/html/none/splices.sngl/main/1 --
-sha256:82c9f62e42e1161d599091a930534b58
+sha256:27425b38f594f20187c361bd633c4f82
 {
   "results": [
     {
@@ -189,7 +189,7 @@ sha256:82c9f62e42e1161d599091a930534b58
   ]
 }
 -- testrun/html/none/static.sngl/main/1 --
-sha256:710cc28165c9ee1f9cf05556ba35ca57
+sha256:8b621928ee68f5df81f214246ecad369
 {
   "results": [
     {

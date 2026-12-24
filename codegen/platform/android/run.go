@@ -368,11 +368,11 @@ func installedIsDebug(adb, pkg string) (bool, string) {
 	if remote == "" {
 		return false, "its APK could not be found"
 	}
-	dir, err := os.MkdirTemp("", "sngl-installed-")
+	dir, release, err := codegen.WorkDir("run")
 	if err != nil {
 		return false, err.Error()
 	}
-	defer os.RemoveAll(dir)
+	defer release()
 	local := filepath.Join(dir, "base.apk")
 	if err := exec.Command(adb, "pull", remote, local).Run(); err != nil {
 		return false, "its APK could not be read"
@@ -411,7 +411,7 @@ func launchComponent(dir, pkg string) (string, error) {
 		}
 		break
 	}
-	return "", ir.Decline("android", "the app has no launcher: no activity in %s carries the MAIN/LAUNCHER intent filter; add #[android.launcher] to the activity component to start", pkg)
+	return "", ir.Decline("android", "the app has no launcher: no activity in %s carries the MAIN/LAUNCHER intent filter; write android.launcher() in the activity to start", pkg)
 }
 
 // launcherActivity is the android:name of the manifest's activity with an

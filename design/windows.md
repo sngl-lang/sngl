@@ -582,18 +582,14 @@ same statements, so one artifact's build copies nothing another's renders.
 The build's own copy of an output drops the two nodes. `build.Target.Output`
 carries the choice and `build.SelectTargets` is `--target`.
 
-**What android's manifest says of the activity is the artifact's options, and
+**What android's manifest says of the activity is a node in it, and
 what the host tells the activity is state a scoped slot hands the content.**
-`supportsPictureInPicture`, `configChanges` and `launchMode` are each
-activity's own, arguments of its `#[android.component(activity, …)]` mark, and
-`exported` with them (said, or true where the activity has an intent filter);
-the manifest lists every activity so. The options of the same names on
-`android.app` and on `platform` (so `--opt` reaches them) are the launcher's
-defaults: every launcher activity takes android.app's defaults where its mark
-left them unset, and each is written only where set
-(`android_activity_manifest.txt`, `own.sngl`). A mark's
-`supportsPictureInPicture=false` counts as unset, so it cannot override
-`android.app`'s `true`. The
+`supportsPictureInPicture`, `configChanges`, `launchMode` and `exported` are
+each activity's own, attributes of a `manifest.self` written in the activity or
+in what it shows (`exported` said, or true where the activity has an intent
+filter), and each is written only where set
+(`android_activity_manifest.txt`). They were options of `android.app` too, the
+launcher's defaults, which no other activity could be told by. The
 other direction -- the host calling `onPictureInPictureModeChanged` -- is not
 an option and not a native a program writes: `android.pictureInPicture` holds
 the value, overrides the method with `#[kt.override]` to hear it, and hands it
@@ -609,13 +605,12 @@ slot would be out of every test's reach. It was `android.activity` until the
 activity itself took the name.
 
 **`softInput` is not built, and the launcher icon is declined, not
-half-built.** Ruling: `android:windowSoftInputMode` is no option and no mark
-argument. The window is edge to edge, and whether the keyboard then covers a focused
+half-built.** Ruling: `android:windowSoftInputMode` is no option of the app. The window is edge to edge, and whether the keyboard then covers a focused
 field is unknown until a device shows it (a field at the bottom of the
 window); the Ruling builds it only if one does, and goal 3 is otherwise met
 by that finding. Then it is one more
-per-activity setting shaped as `launchMode` is (a mark argument, `android.app`'s
-default for the launcher). `cleartext` is the other new `<application>`
+per-activity setting shaped as `launchMode` is (an attribute of
+`manifest.self`). `cleartext` is the other new `<application>`
 attribute, a `Build` column like `class` and `theme`. An `icon` or
 `iconMonochrome` that cannot be read or drawn declines the build naming its
 file, as does an `iconMonochrome` with no SVG `icon`: the drawables the
@@ -635,15 +630,16 @@ activity calls too), and its body is `host(self) { theme { surfaces } }`, `theme
 `KtIRContext.Package`, which every context derived from one keeps, so
 `edgeToEdge`'s `barStyle`, a func over the generated `appBarStyle`, resolves
 it too). `ui.app`'s override is
-`app(…) { application() activity { ui.window(…) { content } } }`, the
+`app(…) { application() activity { launcher() ui.window(…) { content } } }`, the
 application below. A program writing
 `android.app #id(…) { … }` gets the same activity around what it holds unless
 an activity of the
 program's own is rendered anywhere in it (`android_host_activity.txtar`), which then
-writes what the lib's does as it chooses. The lib's `activity` carries
-`#[android.launcher]`; a program's own does not unless it says so, and an activity
-with neither that mark nor a MAIN/LAUNCHER `#[android.intentFilter]` is no
-launcher, so `sngl run` and a snapshot decline an app with none
+writes what the lib's does as it chooses. `ui.app`'s override
+writes `launcher()` in it, and the checker adds the same beside what a bare
+`android.app` holds; an activity a program writes, the lib's `android.activity`
+included, is the launcher only where it holds `android.launcher()`, and one
+with no MAIN/LAUNCHER filter is no launcher, so `sngl run` and a snapshot decline an app with none
 (`launchComponent`). That cannot be said in `app`'s
 declaration -- a root's body is never rendered, `ir.BuildBody` taking what its
 host holds -- so the checker says it, once, as it collects the artifact

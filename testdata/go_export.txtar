@@ -9,6 +9,7 @@ deny * `SetUnsaidCmd|SetTotalCmd|func (\(m \*?Model\) )?(SetHidden|Hidden|SetDou
 
 -- app.sngl --
 import go "sngl:language/go"
+import macro "sngl:macro"
 import ui "sngl:ui"
 
 struct Item {
@@ -21,9 +22,8 @@ var items list[Item] = [{name="first"}]
 var hidden = 0
 
 #[go.export("Add")]
-func add(name string) int {
+func add(name string) {
     items.push(Item{name=name})
-    return items.length
 }
 
 #[go.export("Greeting")]
@@ -42,6 +42,7 @@ ui.app {
     var draft = ""
 
     #[go.export("TakeDraft")]
+    #[macro.untracked]
     func takeDraft() string {
         var was = draft
         draft = ""
@@ -143,10 +144,9 @@ func (m *Model) resizeWidgets() {
 	m.widget0.SetWidth(tui.WidgetWidth(m.width))
 }
 
-func (m *Model) Add(name string) int {
+func (m *Model) Add(name string) {
 	m.items = append(m.items, Item{Name: name})
 	m.__effects0_settle()
-	return len(m.items)
 }
 
 func Greeting(name string) string {
@@ -391,13 +391,12 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) Add(name string) int {
+func (m *Model) Add(name string) {
 	if !m.__built {
 		m.BuildUI()
 	}
 	m.items = append(m.items, Item{Name: name})
 	m.updateItems()
-	return len(m.items)
 }
 
 func Greeting(name string) string {
@@ -590,10 +589,9 @@ type snglState struct {
 
 var m = &snglState{}
 
-func Add(name string) int {
+func Add(name string) {
 	m.items = append(m.items, Item{Name: name})
 	updateItems()
-	return len(m.items)
 }
 
 func Greeting(name string) string {
@@ -1329,8 +1327,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:3e62397abeda3a3423a9ae067be2ac3a
+pass sha256:a2dfc97db678c369117fb7e9c54fb506
 -- run/go/fyne --
-pass sha256:0fa55c0ebbd9ab93cb2ee187524879e4
+pass sha256:269aff8987efb3baec7b66444e29be4e
 -- run/go/gtk4 --
-pass sha256:6482351dddf45bb7b477efd72279dafa
+pass sha256:e36bc8ffa1fcbf74f13ce99bd5d88d25

@@ -190,7 +190,8 @@ wrote, so a Windows build's `app.exe` is printed with nothing built), and compil
 `-verify`, which the `[toolchain]` condition says: a step running the binary
 they built is guarded by it. A script that only checks generated Go compiles
 writes `gobuild <pkgs>` rather than `exec go build`, answered the same way
-(`testrun/gobuild/…`, of the script's whole tree); the go command's telemetry
+(`testrun/gobuild/…`, of the script's whole tree), and `gotest <pkgs>` runs
+their tests under the race detector the same way; the go command's telemetry
 is off in a script's config so its counters do not move that digest. What still
 compiles in a plain run is sngl's own behavior: the `go://` const evaluator
 `trust_eval` runs, and `serve`'s build of sngl. And a package keeping a `testdata/test_run` --
@@ -402,6 +403,15 @@ These rules keep them agreeing:
   agent T's `fatal` on Kotlin and JavaScript): Go and Kotlin wrote a comment
   in its place, so android ran on past it, and html's agent `assertTrue` was
   fatal, so html stopped at an assert too (`cmd/sngl/testdata/test_must_runs.txt`).
+- **A failed assertion reports both sides**, in one wording:
+  `internal/assertmsg` reads the comparison and hands the interpreter and each
+  emitter the message as text and operands. An emitter reads an operand
+  again only once the assertion failed; where one calls anything not pure,
+  `passAssertOperands` binds both sides to locals first, in order, so the
+  message holds what was compared and a call's writes happen once. It writes a string, int, float
+  or bool; for any other type, and for a comparison lowering or folding
+  rewrote, it reports the assertion's source
+  (`cmd/sngl/testdata/test_assert_sides_runs.txt`).
 - **Test bodies are checked last**, after every component and window body:
   an unannotated component var has no type until its body is read.
 - **A call of an instance's method carries the instance in front of its
@@ -896,22 +906,21 @@ What a Spec splices in as Go is still held to its shape -- an import
 path, an identifier, an expression -- since that check costs nothing
 (`checkSpecGo`).
 
-**What a build allocates is held to a budget.** `TestAllocBudget`
+**What a build costs is held to a budget.** `TestAllocBudget`
 (`internal/build`) compiles the programs under
 `internal/build/testdata/budget` for html, android and gtk4 and fails when one
-compile's bytes or allocations are more than 5% over the ceiling
-`testdata/alloc_budget.txt` records, or more than 15% under it
-(`design/performance.md`, *The allocation budget*). It reads the runtime's own
-counters around a warm compile on one thread and takes the least of five:
-neither counter is moved by a collection or by how long the compile took, so
-a loaded machine does not change them, though a goroutine another test left
-allocating would add to all five. It skips under `-race`, `-asan` and
-`-msan`, whose builds allocate what theirs do, and off 64-bit. It runs in
-the ordinary suite in about two seconds. Its programs are fixtures like any other, written by
-`sngl fmt`; a change to one moves its ceiling, so they change only when the
-budget is meant to. A ceiling is moved by
-`SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget` and
-never by `-update`: a rerecord of goldens after a codegen change is routine,
+compile's bytes, allocations or IR node visits are more than 1% over the
+ceiling `testdata/alloc_budget.txt` records, or more than 3% under it
+(`design/performance.md`, *The allocation budget*). It takes the least of five
+warm compiles on one thread: no counter is moved by a collection or by how long
+the compile took, so a loaded machine does not change them, though a goroutine
+another test left allocating would add to all five. It skips under `-race`,
+`-asan` and `-msan`, whose builds allocate what theirs do, and off 64-bit. It
+runs in the ordinary suite in about five seconds. Its programs are fixtures
+like any other, written by `sngl fmt`; a change to one moves its ceiling, so
+they change only when the budget is meant to. Recording lowers a ceiling;
+raising one is a separate command that takes a reason and is asked for first.
+Neither is `-update`: a rerecord of goldens after a codegen change is routine,
 and a budget that followed it would hold nothing.
 
 **The heavy tests are heavy because of how many builds they make**, not

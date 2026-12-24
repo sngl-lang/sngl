@@ -80,6 +80,7 @@ var (
 func Rewrite(root any, visit func(Node) (Node, error)) error {
 	w := rewriter{visit: visit}
 	w.root(root)
+	nodeVisits.Add(w.n)
 	return w.err
 }
 
@@ -91,9 +92,12 @@ func Rewrite(root any, visit func(Node) (Node, error)) error {
 func RewriteBlocks(root any, fn func([]Stmt) []Stmt) []Stmt {
 	w := rewriter{visit: func(n Node) (Node, error) { return n, nil }, block: fn}
 	if stmts, ok := root.([]Stmt); ok {
-		return w.stmts(stmts)
+		out := w.stmts(stmts)
+		nodeVisits.Add(w.n)
+		return out
 	}
 	w.root(root)
+	nodeVisits.Add(w.n)
 	return nil
 }
 
@@ -103,6 +107,7 @@ func RewriteBlocks(root any, fn func([]Stmt) []Stmt) []Stmt {
 func RewriteExpr(e Expr, visit func(Node) (Node, error)) (Expr, error) {
 	w := rewriter{visit: visit}
 	e = w.expr(e)
+	nodeVisits.Add(w.n)
 	return e, w.err
 }
 
@@ -134,6 +139,7 @@ func RewriteExpr(e Expr, visit func(Node) (Node, error)) (Expr, error) {
 func RewriteScoped(root any, s DynScope, visit func(Node, DynScope) (Node, error)) error {
 	w := rewriter{visitScoped: visit, scoped: true, scope: s}
 	w.root(root)
+	nodeVisits.Add(w.n)
 	return w.err
 }
 
@@ -142,6 +148,7 @@ func RewriteScoped(root any, s DynScope, visit func(Node, DynScope) (Node, error
 func RewriteExprScoped(e Expr, s DynScope, visit func(Node, DynScope) (Node, error)) (Expr, error) {
 	w := rewriter{visitScoped: visit, scoped: true, scope: s}
 	e = w.expr(e)
+	nodeVisits.Add(w.n)
 	return e, w.err
 }
 
@@ -178,11 +185,13 @@ type rewriter struct {
 	scope  DynScope
 	done   bool
 	err    error
+	n      int64 // nodes visited (NodeVisits)
 }
 
 // step invokes visit on n and reports the replacement plus whether to descend
 // into its children.
 func (w *rewriter) step(n Node) (repl Node, descend bool) {
+	w.n++
 	if n.shared() {
 		// A shared node in what a build is rewriting: a pass put it there --
 		// a default spliced into a call, an override's body swapped in. It is
@@ -714,7 +723,7 @@ func (w *rewriter) own(decl any, frozen bool, pkg *Package) {
 		return
 	}
 	v := reflect.ValueOf(decl)
-	if _, mine := w.build.canon[v.Pointer()]; mine {
+	if _, mine := w.build.canon(v.Pointer()); mine {
 		w.build.own(v)
 	}
 }

@@ -1,0 +1,30 @@
+A program rooted at the window its `ui.app` draws, whose component is
+spliced into it.
+
+root: package
+caps: NoDeclarative, NoInlineComponents
+-- input.sngl --
+import ui "sngl:ui"
+
+var count = 0
+
+component counter(label string) ui.node {
+    ui.button(text="{label} {count}", @click { count += 1 })
+}
+
+ui.app(title="t") {
+    counter(label="n")
+}
+-- expected.sngl --
+import ui "sngl:ui"
+func __n1_click_handler() {
+    count += 1
+}
+var count int = 0
+var __n0 app = lower.CreateNode("app")
+__n0.title = "t"
+var __n1 button = lower.CreateNode("button")
+__n1.text = "n" + " " + count.format(base=10, width=0, pad=" ")
+lower.AttachHandler(__n1, "click", __n1_click_handler)
+lower.AppendChild(__n0, __n1)
+lower.AppendChild(__app, __n0)

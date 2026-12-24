@@ -1,0 +1,109 @@
+# A handler's block keeps the names it declares to itself. A page's fold
+# unrolled a handler's loop over a constant list into the block around it, so
+# a local of its body was declared once per copy, which esbuild refuses, and
+# its `continue` stood outside any loop. And a branch a constant condition
+# chose was moved into the block around it on every target, so a local it
+# shadowed was declared twice.
+
+sngl test --platform=none app.sngl
+stdout 'ok   1 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok   1 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok   1 tests, 0 failures'
+sngl test --lang=c --platform=gtk4 app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# As the loop was met: a request each time round.
+sngl generate --platform=html --out=out http.sngl
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var log = ""
+    var n = 1
+    var out = ""
+
+    ui.button #go(text="go", @click {
+        for var i = [1, 2] {
+            var r = i * n
+            log += "{r},"
+        }
+        var s = "a{n}"
+        if 1 == 1 {
+            var s = "b{n}"
+            out += s
+        }
+        out += s
+        for var i = [1, 2] {
+            if i == n {
+                continue
+            }
+            out += "{i}"
+        }
+    })
+}
+
+ui.app(title="t") {
+    main()
+}
+
+func testLoop(t test.Test, m main) {
+    m.go.click()
+    t.assert(m.log == "1,2,")
+    t.assert(m.out == "b1a12")
+}
+-- http.sngl --
+import http "sngl:http"
+import ui "sngl:ui"
+
+component page ui.node {
+    var total = 0
+
+    ui.button #go(text="go", @click {
+        for var u = ["http://a.test/1", "http://a.test/2"] {
+            var r = http.get(u)
+            match r {
+                ok { total += 1 }
+                failed { total += 100 }
+            }
+        }
+    })
+    ui.text(value="{total}")
+}
+
+ui.app {
+    page
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:9c9714a5ca28630292c878ee4830d8a6
+{
+  "results": [
+    {
+      "Desc": "Loop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:36acc92f3e567be75161ae96160b79f1
+{
+  "results": [
+    {
+      "Desc": "Loop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:2b19f7695902e7c925311324591eba84
+{
+  "results": [
+    {
+      "Desc": "Loop",
+      "Passed": true
+    }
+  ]
+}

@@ -82,7 +82,7 @@ func list[T].sortBy(this ref[list[T]], before func(T, T) bool)
 // Index of the first occurrence of item in l (by equality), or -1 if
 // absent.
 #[_intrinsic("list.indexOf")]
-const func list[T].indexOf(this list[T], item T) int
+const func list[T comparable].indexOf(this list[T], item T) int
 
 // The strings of a list of strings, sep between them: what format is written
 // over, once each item is its format.
@@ -110,7 +110,7 @@ const func list[T].map[U any](this list[T], fn func(T) U) list[U]
 
 // True if item appears in l (by equality). Equivalent to
 // `list.indexOf(l, item) >= 0`.
-const func list[T].contains(this list[T], item T) => this.indexOf(item) >= 0
+const func list[T comparable].contains(this list[T], item T) => this.indexOf(item) >= 0
 
 // Generic iterator. list[T] and map[K, V] implicitly convert when passed
 // to a context expecting iter[T] (or iter<(K, V)> for map). For-loops

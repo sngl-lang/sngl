@@ -16,7 +16,14 @@ struct anyStruct {}
 #[_builtin(anyFields)]
 struct anyFields {}
 
-// A type `<` orders: a number, a single-base unit or a string. A generic body
+// A type `==` compares: any but a function, a map, an iterator and what holds
+// one. A generic body may compare two values of the type, `func same[T
+// comparable](a T, b T) => a == b`, and a list of one is searched,
+// `xs.contains(x)`.
+#[_builtin(comparable)]
+struct comparable {}
+
+// A type `<` orders, which `==` compares too: a number, a single-base unit or a string. A generic body
 // may compare two values of the type, `func least[T ordered](a T, b T) => a <
 // b ? a : b`, and a list of one sorts, `xs.sort()`.
 #[_builtin(ordered)]

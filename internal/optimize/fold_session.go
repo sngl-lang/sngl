@@ -42,6 +42,7 @@ func NewFold(pkg *ir.Package, cfg *Config) *Fold {
 		writes:     newWritesAnalysis(pkg, cfg.Platform, cfg.Language),
 		interpEnvs: map[*ir.Package]*interp.Env{},
 		hostMemo:   map[*ir.Func]bool{},
+		wraps:      map[ir.Expr]bool{},
 	}
 	// A document folds what only it binds -- a page's loop variable -- so a
 	// build-time function of one (`md.document`'s parse) is answered here

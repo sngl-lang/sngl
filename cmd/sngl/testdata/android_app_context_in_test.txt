@@ -26,7 +26,7 @@ func testTheContextIsTheApps(t test.Test) {
     t.assert(named() != "")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:0b680773c59928a223e364964ec3e486
+sha256:d9a7964d0e954e3448e9fb061630c033
 {
   "results": [
     {

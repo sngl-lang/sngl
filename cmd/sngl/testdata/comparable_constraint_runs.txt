@@ -1,0 +1,169 @@
+# `==` in a body generic over a comparable type, and a search of a list, compare
+# what the type is bound to alike on every target.
+# testdata/comparable_constraint.sngl is the interpreter's half.
+sngl test --platform=none app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '2 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct point {
+    x    int
+    tags list[string]
+}
+
+enum Side {
+    left
+
+    right
+}
+
+enum Shape {
+    circle int
+    empty
+}
+
+func same[T comparable](a T, b T) => a == b
+func differ[T comparable](a T, b T) => a != b
+func relay[T comparable](a T, b T) => same(a, b)
+func sameList[T comparable](a list[T], b list[T]) => a == b
+func atMost[T ordered](a T, b T) => a < b || a == b
+func ranked[T ordered](a T, b T) => same(a, b)
+func held[T any](v option[T]) => v != null
+func count[T comparable](xs list[T], x T) => xs.filter(func(y T) => y == x).length()
+func has[T comparable](xs list[T], x T) => xs.contains(x)
+
+func testComparable(t test.Test) {
+    var p = point{x=1, tags=["a"]}
+    var q = point{x=1, tags=["b"]}
+    var some option[int] = 3
+    var none option[int] = null
+
+    t.assert(same(1, 1))
+    t.assert(differ("a", "b"))
+    t.assert(relay(true, true))
+    t.assert(same(p, point{x=1, tags=["a"]}))
+    t.assert(!same(p, q))
+    t.assert(same(Side.left, Side.left))
+    t.assert(!same(Shape{circle=1}, Shape{circle=2}))
+    t.assert(same(Shape.empty, Shape.empty))
+    t.assert(!same(some, none))
+    t.assert(sameList([1, 2], [1, 2]))
+    t.assert(atMost(2, 2))
+    t.assert(!ranked("a", "b"))
+    t.assert(held(some))
+    t.assert(!held(none))
+    t.assert(count([1, 2, 1], 1) == 2)
+    t.assert(has(["x"], "x"))
+}
+
+component main ui.node {
+    var n = 1
+
+    ui.text(value=same(n, 1) ? "one" : "more")
+}
+
+ui.app {
+    main
+}
+
+// A list is searched as its elements compare.
+func testSearch(t test.Test) {
+    var some option[int] = 3
+    var p = point{x=1, tags=["a"]}
+
+    t.assert([p].contains(point{x=1, tags=["a"]}))
+    t.assert([point{x=2}, p].indexOf(p) == 1)
+    t.assert(!has([p], point{x=1, tags=["b"]}))
+    t.assert(has([p], point{x=1, tags=["a"]}))
+    t.assert(count([p, p], point{x=1, tags=["a"]}) == 2)
+    t.assert([Shape{circle=1}].contains(Shape{circle=1}))
+    t.assert([[1], [2]].indexOf([2]) == 1)
+    t.assert([some].contains(3))
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:20a5319c638085e8eb8fcbbc7fcaa5db
+{
+  "results": [
+    {
+      "Desc": "Comparable",
+      "Passed": true
+    },
+    {
+      "Desc": "Search",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/_/1 --
+sha256:350feb5c797a35ae8f3c2d6d3b5df115
+{
+  "results": [
+    {
+      "Desc": "Comparable",
+      "Passed": true
+    },
+    {
+      "Desc": "Search",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/_/1 --
+sha256:d198bedacd6481eb1ac919ff27017538
+{
+  "results": [
+    {
+      "Desc": "Comparable",
+      "Passed": true
+    },
+    {
+      "Desc": "Search",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/_/1 --
+sha256:ea7d2ea08cedea0c5a82cacccf52ae86
+{
+  "results": [
+    {
+      "Desc": "Comparable",
+      "Passed": true
+    },
+    {
+      "Desc": "Search",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/_/1 --
+sha256:bf12c20635652822c8ea2e954124e2a7
+{
+  "results": [
+    {
+      "Desc": "Comparable",
+      "Passed": true
+    },
+    {
+      "Desc": "Search",
+      "Passed": true
+    }
+  ]
+}

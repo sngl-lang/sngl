@@ -30,6 +30,7 @@ stdout '6 tests, 0 failures'
 // and `else` is the arm that runs when no other did. Every match is
 // exhaustive.
 
+import macro "sngl:macro"
 import . "sngl:test"
 import . "sngl:ui"
 
@@ -70,6 +71,7 @@ component panel node {
     var picked = ""
     var calls = 0
 
+    #[macro.untracked]
     func count() Status {
         calls = calls + 1
         return status
@@ -102,6 +104,7 @@ const func next(s Status) => match s {
 
 var bumps = 0
 
+#[macro.untracked]
 func bump(s Status) Status {
     bumps = bumps + 1
     return s
@@ -170,7 +173,7 @@ app {
     panel
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:41829e91c9c4e54fe5a03c0df4a3c0a7
+sha256:0ada47e30df896e2596c16b3bc1aead1
 {
   "results": [
     {
@@ -180,7 +183,7 @@ sha256:41829e91c9c4e54fe5a03c0df4a3c0a7
   ]
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:260820d78228af35c4a7bd2d8002bec3
+sha256:76a746e3f5e9040d6a70a0dafe879cc7
 {
   "results": [
     {
@@ -206,7 +209,7 @@ sha256:260820d78228af35c4a7bd2d8002bec3
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:686e528c460550da2c196585e5bf5939
+sha256:4d7daece10e4efef36e9003de65c2614
 {
   "results": [
     {
@@ -216,7 +219,7 @@ sha256:686e528c460550da2c196585e5bf5939
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:7b644043e051c61abe99c0ec845817a2
+sha256:b1243bb78497ce4ff9dae3c81b77cb25
 {
   "results": [
     {
@@ -242,7 +245,7 @@ sha256:7b644043e051c61abe99c0ec845817a2
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:e3f32be2e091908e4a99f5e74d140a8c
+sha256:8dd589b17583cf723dc50f75b63428ce
 {
   "results": [
     {
@@ -252,7 +255,7 @@ sha256:e3f32be2e091908e4a99f5e74d140a8c
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:64bccfd85bd01ca2ccbd38a2abf8b463
+sha256:266c93349b4f77793e685a34175dc834
 {
   "results": [
     {
@@ -278,7 +281,7 @@ sha256:64bccfd85bd01ca2ccbd38a2abf8b463
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:9e3b7b9319d3ba9a55dbf828290d875a
+sha256:6de2515aef32df614692e72350969954
 {
   "results": [
     {
@@ -288,7 +291,7 @@ sha256:9e3b7b9319d3ba9a55dbf828290d875a
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:f67c8d2cef7c22228373ac0e1b5ea415
+sha256:a54e688e4158b778bd50edd60464f607
 {
   "results": [
     {
@@ -314,7 +317,7 @@ sha256:f67c8d2cef7c22228373ac0e1b5ea415
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:0d8960fe5af9c9798710f0c2d22db86f
+sha256:c35a24dd03dd673c4f19b533f27aa29c
 {
   "results": [
     {
@@ -324,7 +327,7 @@ sha256:0d8960fe5af9c9798710f0c2d22db86f
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:0596b3b1a739f1c567d72475074071ca
+sha256:d1c379dbcd4282b35b82be2430e5fd4c
 {
   "results": [
     {

@@ -56,7 +56,8 @@ type irComposeContext struct {
 	// two timers' don't collide.
 	tickSeq int
 	// effectSeq does the same for the keys effects are bound to.
-	effectSeq int
+	effectSeq  int
+	unmountSeq int
 	// content is the node the activity's composable, contentScreen, is
 	// composed in place of, where its body is written around it
 	// (activityBodyKt).
@@ -326,6 +327,9 @@ func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 			propVal := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, p.Name+" = "+cc.kc.EvalExpr(propVal))
+				if cc.kc.Ctx.Pkg.HeldProps[p.Sym] {
+					args = append(args, liveParam(p.Name)+" = { "+cc.kc.EvalExpr(propVal)+" }")
+				}
 			}
 		}
 	}
@@ -603,7 +607,8 @@ func composeIntrinsic(pkg *ir.Package, n *ir.NodeInst) (*ir.Component, string) {
 // `composable` is the intrinsic id past the namespace, each declared prop is
 // the Compose argument of that name in declaration order, and children are a
 // trailing lambda. A func-typed prop is a callback, emitted as the Kotlin
-// lambda Compose takes there.
+// lambda Compose takes there under the prop's own name, whether or not the
+// declaration lets a call site leave it out (`= null`).
 //
 // Two prop names are this emitter's own: `modifier` is extended with what a
 // test build tags the node with, and `then` appends further Modifier values to
@@ -614,8 +619,14 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 		composable = cc.kc.NativeName(comp.Foreign.Path, comp.Foreign.Name)
 	}
 	var args []string
-	for p := range comp.ValueProps() {
+	for _, p := range comp.Props {
 		switch {
+		case p.IsEvent():
+			// A callback that may be left out is left to the composable's
+			// own default where the call site gives none.
+			if h := n.Handler(p.Name); h != nil {
+				args = append(args, cc.lambdaArg(p.Name, &ir.Lambda{Func: h}, len(p.Params())))
+			}
 		case p.Name == "then":
 		case p.Name == "modifier":
 			// A modifier the declaration defaults is left to Compose where

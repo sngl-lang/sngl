@@ -18,7 +18,7 @@ func at[T any](xs list[T]) T {
     return xs[i]
 }
 
-func count[T any](xs list[T], want T) int {
+func count[T comparable](xs list[T], want T) int {
     var c = 0
     for var x = xs {
         if x == want {
@@ -28,7 +28,7 @@ func count[T any](xs list[T], want T) int {
     return c
 }
 
-func both[T any](xs list[T], want T) int {
+func both[T comparable](xs list[T], want T) int {
     var c = count(xs, want)
     return c + count([at(xs)], want)
 }

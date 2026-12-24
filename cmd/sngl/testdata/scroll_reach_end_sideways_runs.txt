@@ -74,7 +74,7 @@ ui.app {
     line()
 }
 -- testrun/html/none/app.sngl/line/1 --
-sha256:1efca20e9ab119bc12197baf80b7591a
+sha256:9de32610f032b813b1d9f7ce06f88e04
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:1efca20e9ab119bc12197baf80b7591a
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:0779ec23197b7d73ead3b1f00ca512b5
+sha256:765a5d7e3994a5d6cbdbbdcdebaeb07b
 {
   "results": [
     {

@@ -2,10 +2,10 @@ package lower
 
 import (
 	"fmt"
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode"
 	"unicode/utf8"
 
@@ -21,6 +21,9 @@ import (
 // That is asked of the program's types rather than of where each value goes: a
 // literal holding a list some statement writes into is left as it is.
 func ShareLiterals(pkg *ir.Package, f Features, opts Options) {
+	if !holdsRepeated(pkg) {
+		return
+	}
 	written := writtenTypes(pkg)
 	type use struct {
 		n   int
@@ -46,13 +49,7 @@ func ShareLiterals(pkg *ir.Package, f Features, opts Options) {
 			}
 		}
 	}
-	names := spelledNames(pkg)
-	for _, n := range reservedFor(pkg, f, opts) {
-		names.taken[n] = true
-	}
-	for _, fn := range names.funcs {
-		maps.Copy(names.taken, fn.names)
-	}
+	names := sync.OnceValue(func() map[string]bool { return everyName(pkg, f, opts) })
 	for _, key := range order {
 		if uses[key].n < 2 || consts[key] != nil {
 			continue
@@ -60,10 +57,10 @@ func ShareLiterals(pkg *ir.Package, f Features, opts Options) {
 		name := literalName(pkg, uses[key].lit)
 		c := &ir.Var{Type: uses[key].lit.ExprType(), Init: ir.CloneExprSharingDecls(uses[key].lit), IsConst: true, Synthesized: true}
 		c.Name = name
-		for i := 2; names.taken[c.Name]; i++ {
+		for i := 2; names()[c.Name]; i++ {
 			c.Name = name + strconv.Itoa(i)
 		}
-		names.taken[c.Name] = true
+		names()[c.Name] = true
 		consts[key] = c
 		pkg.Consts = append(pkg.Consts, c)
 	}
@@ -123,6 +120,32 @@ func eachShareable(pkg *ir.Package, written map[string]bool, fn func(string, ir.
 		}
 		return n, nil
 	})
+}
+
+// holdsRepeated reports whether pkg may write one literal twice: two of a
+// length are asked of properly by what they hold.
+func holdsRepeated(pkg *ir.Package) bool {
+	seen := map[int]bool{}
+	found := false
+	_ = ir.WalkExprs(pkg, func(e ir.Expr) error {
+		if !worthSharing(e) {
+			return nil
+		}
+		size := 0
+		switch x := e.(type) {
+		case *ir.ListLit:
+			size = len(x.Elems)
+		case *ir.MapLitIR:
+			size = -len(x.Entries)
+		}
+		if seen[size] {
+			found = true
+			return ir.SkipAll
+		}
+		seen[size] = true
+		return nil
+	})
+	return found
 }
 
 const longScalarList = 6

@@ -29,6 +29,7 @@ targets android
 
 -- app.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
@@ -50,15 +51,15 @@ component page ui.node {
 }
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 
-#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+#[android.component(activity)]
 component player(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
@@ -66,6 +67,7 @@ component player(surfaces ...component ui.surface) ui.surface {
     #[kt.override("onResume")]
     func resumed() {}
 
+    manifest.self(supportsPictureInPicture=true, launchMode="singleTask")
     surfaces
 }
 
@@ -87,6 +89,7 @@ import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
 import android.content.ContextWrapper
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -96,28 +99,38 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 
-internal class MainScreenState {
-    var visible by mutableStateOf(true)
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
     var visible__inst1 by mutableStateOf(true)
-    var left by mutableStateOf(0)
+    var left__inst0 by mutableStateOf(0)
     var left__inst1 by mutableStateOf(0)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("main.self: no Main is alive")
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("main.self: no Main is alive")
     var __live_self__inst2: ComponentActivity? = null
     val self__inst2: ComponentActivity get() = __live_self__inst2 ?: throw IllegalStateException("player.self: no Player is alive")
-    fun leaving() {
-        left += 1
+    fun leaving__inst0() {
+        left__inst0 += 1
     }
     fun leaving__inst1() {
         left__inst1 += 1
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -139,7 +152,7 @@ class Main : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
+        state.__live_self__inst1 = this
         setContent {
             AppTheme() {
                 MainScreen()
@@ -150,13 +163,13 @@ class Main : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         val state = SnglProcess.started(this)
-        state.leaving()
+        state.leaving__inst0()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
@@ -173,7 +186,7 @@ class Player : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val state = SnglProcess.started(this)
-        resumed()
+        resumed__inst0()
     }
 
     override fun onUserLeaveHint() {
@@ -192,6 +205,7 @@ class Player : ComponentActivity() {
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
@@ -205,21 +219,22 @@ inline fun <reified T> _snglHost(context: Context): T {
     throw IllegalStateException("android.host: no activity hosts this")
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val __host = LocalContext.current
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -229,32 +244,33 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = "left " + state.left.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = ("left " + state.left__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 _snglHost<ComponentActivity>(__host).startActivity(android.content.Intent(SnglProcess.context, Player::class.java))
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                Text(text = "play")
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "play", modifier = Modifier)
             }
             Button(onClick = {
                 _snglHost<ComponentActivity>(__host).finish()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                Text(text = "done")
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "done", modifier = Modifier)
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PlayerScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun PlayerScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     val __host = LocalContext.current
     LaunchedEffect(Unit) {
-        if (!state.visible__inst1) {
+        if (!(state.visible__inst1)) {
             state.visible__inst1 = true
         }
     }
     val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible__inst1) {
-        if (!state.visible__inst1) {
+        if (!(state.visible__inst1)) {
             __closing?.finish()
         }
     }
@@ -268,22 +284,22 @@ internal fun PlayerScreen(state: MainScreenState = SnglProcess.started(LocalCont
             }
         }
         Column {
-            Text(text = "left " + state.left__inst1.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = ("left " + state.left__inst1.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 _snglHost<ComponentActivity>(__host).startActivity(android.content.Intent(SnglProcess.context, Player::class.java))
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                Text(text = "play")
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "play", modifier = Modifier)
             }
             Button(onClick = {
                 _snglHost<ComponentActivity>(__host).finish()
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                Text(text = "done")
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "done", modifier = Modifier)
             }
         }
     }
 }
 
-fun resumed() {
+fun resumed__inst0() {
 }
 -- run/kotlin/android --
-pass sha256:cdf8b0bdb428d24444dee0ea74f87c4d
+pass sha256:889dbef5a32851bc72ccb83cda433ab4

@@ -58,7 +58,7 @@ func testTheCurrentPagesTitleIsRead(t test.Test, c site) {
     t.assert(c.heading.value == "Site - Home")
 }
 -- testrun/android/kotlin/app.sngl/site/1 --
-sha256:d3eaa8b4bf2318a6032b99e187f4924f
+sha256:288116b3e25e620c7f2cf42a840025d1
 {
   "results": [
     {
@@ -72,7 +72,7 @@ sha256:d3eaa8b4bf2318a6032b99e187f4924f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/site/1 --
-sha256:fd62ecef44618e0483eab1606db996f0
+sha256:2cfd0dcb27cd3613dd40a6ee323cde45
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:fd62ecef44618e0483eab1606db996f0
   ]
 }
 -- testrun/fyne/go/app.sngl/site/1 --
-sha256:fae9c941edd3196c652bf5d9c6db3363
+sha256:ea5e452dbe166f9f0aebc16f2d9be377
 {
   "results": [
     {
@@ -100,7 +100,7 @@ sha256:fae9c941edd3196c652bf5d9c6db3363
   ]
 }
 -- testrun/gtk4/go/app.sngl/site/1 --
-sha256:3a554dd946d48ec9f6ad4f8c1ce4c48d
+sha256:a17898272d654185b84aa88162e8ffd6
 {
   "results": [
     {
@@ -114,7 +114,7 @@ sha256:3a554dd946d48ec9f6ad4f8c1ce4c48d
   ]
 }
 -- testrun/html/none/app.sngl/site/1 --
-sha256:e809af81f5e54a33cceb271796f2c0c8
+sha256:0a6ff27157223f69962d1409d11361f4
 {
   "results": [
     {

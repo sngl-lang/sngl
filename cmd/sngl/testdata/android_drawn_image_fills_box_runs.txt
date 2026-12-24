@@ -54,7 +54,7 @@ func testSmall(t test.Test, c small) {
     t.snapshot("small")
 }
 -- testrun/android/kotlin/app.sngl/exact/1 --
-sha256:95c66dafa2c02eb84b41c5b3c85533d4
+sha256:f5b06eade53f0d7ef7fdbf30ebd8ae0d
 {
   "results": [
     {
@@ -67,7 +67,7 @@ sha256:95c66dafa2c02eb84b41c5b3c85533d4
   }
 }
 -- testrun/android/kotlin/app.sngl/large/1 --
-sha256:9e85b4188aca07d61f41e56361e44e5b
+sha256:97fd9e64130b4d2615d9d137d6273ce8
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:9e85b4188aca07d61f41e56361e44e5b
   }
 }
 -- testrun/android/kotlin/app.sngl/small/1 --
-sha256:61e11e7dfe134333e58196a3a08e187c
+sha256:74d726b87510285edb7050990f39feee
 {
   "results": [
     {

@@ -104,7 +104,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/adder.sngl/page/1 --
-sha256:1c92ba1b632599e4b7a63731820a3bfe
+sha256:c570e1c734feb401d945bad57b4d3478
 {
   "results": [
     {
@@ -114,7 +114,7 @@ sha256:1c92ba1b632599e4b7a63731820a3bfe
   ]
 }
 -- testrun/android/kotlin/picker.sngl/page/1 --
-sha256:9f58aef1b2ab08e288cf0ca11b9179ae
+sha256:37911ef9453fa0468150e5ec2cd8de11
 {
   "results": [
     {
@@ -124,7 +124,7 @@ sha256:9f58aef1b2ab08e288cf0ca11b9179ae
   ]
 }
 -- testrun/bubbletea/go/adder.sngl/page/1 --
-sha256:aa8550bedf01b87b1f01a3d7dec9f6f3
+sha256:15ba3037a3d87b3f58d2e2a74460d892
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:aa8550bedf01b87b1f01a3d7dec9f6f3
   ]
 }
 -- testrun/bubbletea/go/picker.sngl/page/1 --
-sha256:02ca7cc96b60bab781f07172c000ce9f
+sha256:94ccc60a85feccf4e6f0068ebd2a017b
 {
   "results": [
     {
@@ -144,7 +144,7 @@ sha256:02ca7cc96b60bab781f07172c000ce9f
   ]
 }
 -- testrun/fyne/go/adder.sngl/page/1 --
-sha256:171f728702473d73b6ccaef730822ab8
+sha256:de7b6f298c8354f80c437a6a97ce1141
 {
   "results": [
     {
@@ -154,7 +154,7 @@ sha256:171f728702473d73b6ccaef730822ab8
   ]
 }
 -- testrun/fyne/go/picker.sngl/page/1 --
-sha256:5af6657979ff96ea7dca2d2b6d25a3d4
+sha256:5737459c9d804db730766c822cc49ca0
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:5af6657979ff96ea7dca2d2b6d25a3d4
   ]
 }
 -- testrun/gtk4/go/adder.sngl/page/1 --
-sha256:bcb4e07b2c0a88d25fe673b8cf0e5a57
+sha256:eefdf86e157e1777e205a9051529924b
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:bcb4e07b2c0a88d25fe673b8cf0e5a57
   ]
 }
 -- testrun/gtk4/go/picker.sngl/page/1 --
-sha256:57486db688d487ac521e89b4ca98b614
+sha256:65226e11f30cc5d501ee6d0e335a220a
 {
   "results": [
     {
@@ -184,7 +184,7 @@ sha256:57486db688d487ac521e89b4ca98b614
   ]
 }
 -- testrun/html/none/adder.sngl/page/1 --
-sha256:36692e79da68fb82e062eee2431c2baf
+sha256:5e0a4b815bb88242b4c896246e7b8d72
 {
   "results": [
     {
@@ -194,7 +194,7 @@ sha256:36692e79da68fb82e062eee2431c2baf
   ]
 }
 -- testrun/html/none/picker.sngl/page/1 --
-sha256:371b2f44ccf03279bafec576d8e3508d
+sha256:dc8ee25241b691eb1bed9aedc3b16508
 {
   "results": [
     {

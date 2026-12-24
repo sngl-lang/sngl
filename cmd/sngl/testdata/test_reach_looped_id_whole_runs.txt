@@ -3,25 +3,26 @@
 # one inner loop's `c.g.cell[1].length()`, and a sngl:seq sequence's. Every
 # compiled target answers it with the loop's own count, read through the
 # instance (answerTestCopyCount); before, it was `c.title undefined` on Go and
-# `undefined.length` on html, where `c.title[1]` built.
+# `undefined.length` on html, where `c.title[1]` built. A local holding the
+# whole `#id` counts as the read it stands for does.
 
 sngl test --platform=none app.sngl
-stdout 'ok   2 tests, 0 failures'
+stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=html app.sngl
-stdout 'ok   2 tests, 0 failures'
+stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=bubbletea app.sngl
-stdout 'ok   2 tests, 0 failures'
+stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=fyne app.sngl
-stdout 'ok   2 tests, 0 failures'
+stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=gtk4 app.sngl
-stdout 'ok   2 tests, 0 failures'
+stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=android app.sngl
-stdout 'ok   2 tests, 0 failures'
+stdout 'ok   3 tests, 0 failures'
 
 -- app.sngl --
 import seq "sngl:seq"
@@ -60,6 +61,11 @@ func testLoopedIDWhole(t test.Test, c card) {
     t.assert(c.title.length() == 1)
 }
 
+func testLoopedIDHeldInALocal(t test.Test, c card) {
+    var titles = c.title
+    t.assert(titles.length() == 3)
+}
+
 func testNestedAndCountedLoops(t test.Test, c card) {
     t.assert(c.g.cell.length() == 2)
     t.assert(c.g.cell[0].length() == 2)
@@ -73,9 +79,13 @@ ui.app {
     card
 }
 -- testrun/android/kotlin/app.sngl/card/1 --
-sha256:95151d824cc607fb900f7b01c942572d
+sha256:6dddd0b05cf059b67efdafe63e9ebac9
 {
   "results": [
+    {
+      "Desc": "LoopedIDHeldInALocal",
+      "Passed": true
+    },
     {
       "Desc": "LoopedIDWhole",
       "Passed": true
@@ -87,9 +97,13 @@ sha256:95151d824cc607fb900f7b01c942572d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/card/1 --
-sha256:15ef9d979280fcb75b0ed0b88b248725
+sha256:62dde7e689882af81019fe87a5b157f0
 {
   "results": [
+    {
+      "Desc": "LoopedIDHeldInALocal",
+      "Passed": true
+    },
     {
       "Desc": "LoopedIDWhole",
       "Passed": true
@@ -101,9 +115,13 @@ sha256:15ef9d979280fcb75b0ed0b88b248725
   ]
 }
 -- testrun/fyne/go/app.sngl/card/1 --
-sha256:d8d91982b9f389172992c5c6e50bddae
+sha256:18f08d8e8d559015051356fe7ae06a4a
 {
   "results": [
+    {
+      "Desc": "LoopedIDHeldInALocal",
+      "Passed": true
+    },
     {
       "Desc": "LoopedIDWhole",
       "Passed": true
@@ -115,9 +133,13 @@ sha256:d8d91982b9f389172992c5c6e50bddae
   ]
 }
 -- testrun/gtk4/go/app.sngl/card/1 --
-sha256:af9efa47273b66065ae60103c6a4a448
+sha256:5fa4a88b3929e4ce35f3b3a74daa1f0b
 {
   "results": [
+    {
+      "Desc": "LoopedIDHeldInALocal",
+      "Passed": true
+    },
     {
       "Desc": "LoopedIDWhole",
       "Passed": true
@@ -129,9 +151,13 @@ sha256:af9efa47273b66065ae60103c6a4a448
   ]
 }
 -- testrun/html/none/app.sngl/card/1 --
-sha256:54a94911657b589c7d00a7585fad44f7
+sha256:b06c910bac493727489106482df9456c
 {
   "results": [
+    {
+      "Desc": "LoopedIDHeldInALocal",
+      "Passed": true
+    },
     {
       "Desc": "LoopedIDWhole",
       "Passed": true

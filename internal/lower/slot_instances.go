@@ -702,6 +702,7 @@ func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeSta
 	// The position the instance's root stands in, a node of the same family:
 	// what a platform binds the name to is its answer.
 	place := handleRef(ir.InstancePlaceName(n.ID), root)
+	st.pkg.PlacesInstances = true
 	elRef := func(v *ir.Var) ir.Expr {
 		return &ir.Ident{Name: v.Name, Type: v.Type, IsElementRef: true, Sym: ir.SymRef(v), Synthesized: true}
 	}

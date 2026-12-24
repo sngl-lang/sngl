@@ -43,7 +43,7 @@ func testSpelling(t Test, c main) {
     t.assert(string(c.dt) == "2024-03-05T09:30:00Z")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:42821d1ff3bb58edd0c4e88b1011861a
+sha256:a4cd24f33d6c67a6287683a03a33bb8d
 {
   "results": [
     {
@@ -53,7 +53,7 @@ sha256:42821d1ff3bb58edd0c4e88b1011861a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:c264d07dbcb791bda7904f7663d2841b
+sha256:d79b4542679776ec2b705e5f28114848
 {
   "results": [
     {
@@ -63,7 +63,7 @@ sha256:c264d07dbcb791bda7904f7663d2841b
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:b77631e75121cbf47b787902d8ccfad3
+sha256:28bbf20f2288271ea69abe451e7ff2d6
 {
   "results": [
     {

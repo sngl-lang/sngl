@@ -1,11 +1,15 @@
-# What a warm compile of testdata/budget/<program> for <platform> allocates:
-# the ceilings TestAllocBudget holds it to (design/performance.md).
-# Rewritten by: SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget
+# What a warm compile of testdata/budget/<program> for <platform> costs: the
+# ceilings TestAllocBudget holds it to, and the least each has been, which no
+# raise goes far above (design/performance.md). Written by the test, not by hand:
+#	SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget
+# lowers them, and
+#	SNGL_ALLOC_BUDGET='raise: <why>' go test ./internal/build -run TestAllocBudget
+# raises them and says so below, which is a decision for whoever asked for the change.
 #
-# program platform bytes allocations
-hello html 5602536 65004
-hello android 5064520 48520
-hello gtk4 18795936 269841
-todo html 8131792 101643
-todo android 7080312 69642
-todo gtk4 22980984 330246
+# program platform | bytes allocations visits | least bytes allocations visits
+hello html | 5111256 61296 317864 | 5111256 61296 317864
+hello android | 4375272 45188 177613 | 4375272 45188 177613
+hello gtk4 | 16287048 216056 1172831 | 16287048 216056 1172831
+todo html | 7216976 91889 454989 | 7216976 91889 454989
+todo android | 6151368 65168 244036 | 6151368 65168 244036
+todo gtk4 | 19021576 250611 1320117 | 19021576 250611 1320117

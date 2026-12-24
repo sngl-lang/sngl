@@ -94,7 +94,6 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component host(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self android.ComponentActivity
@@ -105,6 +104,7 @@ component host(surfaces ...component ui.surface) ui.surface {
         android.startProcess(self)
     }
 
+    android.launcher()
     android.host(self) {
         android.theme {
             surfaces
@@ -129,11 +129,11 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component host(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self android.ComponentActivity
 
+    android.launcher()
     android.host(self) {
         android.theme {
             surfaces
@@ -179,8 +179,7 @@ component leaving ui.node {
 
     #[kt.override("onDestroy", super=never)]
     func gone() bool {
-        left = true
-        return left
+        return !left
     }
 
     ui.text(value=left ? "left" : "here")

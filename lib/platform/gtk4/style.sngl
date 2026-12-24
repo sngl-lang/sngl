@@ -132,6 +132,14 @@ const func boxLookOf(s ui.Style, otherwise int) Look {
     return look
 }
 
+// The look of a toolbar's GtkBox. The theme's class spaces the children too,
+// which GTK adds to the box's own spacing.
+const func toolbarLookOf(s ui.Style) Look {
+    var look = boxLookOf(s, 4)
+    look.css = "border-spacing: 0; " + look.css
+    return look
+}
+
 // The look of a grid's GtkBox: a box's, laid out `columns` to a row, or
 // flowing where it has none.
 const func gridLookOf(s ui.Style, columns option[int]) Look {

@@ -216,19 +216,23 @@ dialog { margin: auto; padding: 1em; }
   </style>
 </head><body>
 
-<span id="$0" data-sngl-id="shown"></span>
+<span id="$0" data-sngl-id="shown">
+</span>
 <select id="$1" data-sngl-id="s">
   <span data-sngl-slot="0" style="display:contents"></span>
 </select>
 <button id="$2" data-sngl-id="go">
   <span>go</span>
 </button>
-<span id="$3" data-sngl-id="out"></span>
-<div class="style1">
-  <span id="$4" data-sngl-id="expr"></span>
-  <span id="$5" data-sngl-id="block"></span>
+<span id="$3" data-sngl-id="out">
+</span>
+<div style="display:flex;flex-direction:column">
+  <span id="$4" data-sngl-id="expr">
+  </span>
+  <span id="$5" data-sngl-id="block">
+  </span>
 </div>
-<div class="style1" data-sngl-id="out__own0">
+<div style="display:flex;flex-direction:column" data-sngl-id="out__own0">
   <span data-sngl-slot="1" style="display:contents"></span>
   <span data-sngl-slot="2" style="display:contents"></span>
 </div>
@@ -241,13 +245,13 @@ dialog { margin: auto; padding: 1em; }
 <button id="$9" data-sngl-id="t__reach0">
   <span>toggle</span>
 </button>
-<div class="style1" data-sngl-id="box__reach0">
+<div style="display:flex;flex-direction:column" data-sngl-id="box__reach0">
   <span data-sngl-slot="3" style="display:contents"></span>
 </div>
 <button id="$11" data-sngl-id="b">
   <span>bump</span>
 </button>
-<div class="style1" data-sngl-id="box__reach1">
+<div style="display:flex;flex-direction:column" data-sngl-id="box__reach1">
   <span data-sngl-slot="4" style="display:contents"></span>
 </div>
 <button id="$13" data-sngl-id="next">
@@ -257,7 +261,7 @@ dialog { margin: auto; padding: 1em; }
   <span data-sngl-slot="5" style="display:contents"></span>
   <span data-sngl-slot="6" style="display:contents"></span>
 </div>
-<dialog data-sngl-id="window2" aria-label="">
+<dialog id="__n5" data-sngl-id="__n5" aria-label="">
   <header>
     <span></span>
     <button id="$23" aria-label="Close">
@@ -269,9 +273,6 @@ dialog { margin: auto; padding: 1em; }
   </button>
   <span data-sngl-slot="7" style="display:contents"></span>
 </dialog>
-<style>
-.style1 { display:flex; flex-direction:column; }
-</style>
 
 <script>
 window.__snglErrors = [];
@@ -291,23 +292,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var choiceRecords = [{ label: "apple", value: "apple" }, { label: "banana", value: "banana" }, { label: "cherry", value: "cherry" }];
-  if (typeof window !== "undefined") {
-    Object.assign(window, { choiceRecords });
-  }
-  var state = {
-    base: 3,
-    fruit__inst0: "apple",
-    n__inst0: 0,
-    handle: 0,
-    maybe__inst0: null,
-    a: 0,
-    visible: true,
-    on: true,
-    on__inst1: false,
-    n__inst1: 0,
-    visible__inst1: true
-  };
+  var state = { base: 3, fruit__inst0: "apple", n__inst0: 0, handle__inst0: 0, maybe__inst0: null, a__inst0: 0, visible__inst0: true, on__inst0: true, on__inst1: false, n__inst1: 0, visible__inst1: true };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("maybe__inst0" in __snglPre)) state.maybe__inst0 = 3;
@@ -339,174 +324,198 @@ window.__sngl_boot = () => {
     let x = state.base + 1;
     return x * 3;
   }
-  function pickLabel(l) {
-    let at = choiceLabeled(choiceRecords, l);
-    if (at >= 0 && choiceRecords[at].value !== state.fruit__inst0) {
-      state.fruit__inst0 = choiceRecords[at].value;
+  function pickLabel__inst0(l) {
+    let at = choiceLabeled([{ label: "apple", value: "apple" }, { label: "banana", value: "banana" }, { label: "cherry", value: "cherry" }], l);
+    if (at >= 0 && [{ label: "apple", value: "apple" }, { label: "banana", value: "banana" }, { label: "cherry", value: "cherry" }][at].value !== state.fruit__inst0) {
+      ;
+      state.fruit__inst0 = [{ label: "apple", value: "apple" }, { label: "banana", value: "banana" }, { label: "cherry", value: "cherry" }][at].value;
       $0.textContent = "picked: " + state.fruit__inst0;
-      for (const __inst0_live_uv of __inst0_live) {
-        __inst0_live_uv.__set_fruit(state.fruit__inst0);
+      for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+        ;
+        __inst1_live[__inst1_live_ui].__set___p1(state.fruit__inst0);
       }
+      ;
     }
+    ;
+    __after_sngl_platform_html_pickLabel__inst0();
   }
-  function change__trigger(value) {
-    _snglSetValue($1, choiceLabel(choiceRecords, value));
+  function change__trigger__inst0(value) {
+    _snglSetValue($1, choiceLabel([{ label: "apple", value: "apple" }, { label: "banana", value: "banana" }, { label: "cherry", value: "cherry" }], value));
     _snglFire($1, "change");
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
+      ;
       if (o.label === label) {
+        ;
         return i;
       }
+      ;
     }
+    ;
     return -1;
   }
   function choiceLabel(options, value) {
     for (const o of options) {
+      ;
       if (o.value === value) {
+        ;
         return o.label;
       }
+      ;
     }
+    ;
     return "";
   }
   function __snglTeardown() {
-    for (const __inst3_live_di of __inst3_live.keys()) {
+    for (const [__inst8_live_di, _] of __inst8_live.entries()) {
+      ;
+      let __inst8_live_dj = __inst8_live.length - 1 - __inst8_live_di;
+      __inst8_live[__inst8_live_dj].__destroy();
+    }
+    ;
+    __inst8_live = [];
+    for (const [__inst5_live_di, _] of __inst5_live.entries()) {
+      ;
+      let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
+      __inst5_live[__inst5_live_dj].__destroy();
+    }
+    ;
+    __inst5_live = [];
+    for (const [__inst3_live_di, _] of __inst3_live.entries()) {
+      ;
       let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
       __inst3_live[__inst3_live_dj].__destroy();
     }
+    ;
     __inst3_live = [];
-    for (const __inst2_live_di of __inst2_live.keys()) {
-      let __inst2_live_dj = __inst2_live.length - 1 - __inst2_live_di;
-      __inst2_live[__inst2_live_dj].__destroy();
-    }
-    __inst2_live = [];
-    for (const __inst1_live_di of __inst1_live.keys()) {
+    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
+    ;
     __inst1_live = [];
-    for (const __inst0_live_di of __inst0_live.keys()) {
-      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
-      __inst0_live[__inst0_live_dj].__destroy();
-    }
-    __inst0_live = [];
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { run, doubled, blocky, pickLabel, change__trigger, choiceLabeled, choiceLabel, __snglTeardown });
+    Object.assign(window, { run, doubled, blocky, pickLabel__inst0, change__trigger__inst0, choiceLabeled, choiceLabel, __snglTeardown });
   }
-  function __cf_appElement(props) {
+  function __cf___child0(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let opt = props.opt;
-    let fruit = props.fruit;
-    let __prop_opt = opt;
-    let __prop_fruit = fruit;
-    function __set_opt(__v) {
-      __prop_opt = __v;
-      option1.value = __prop_opt.label;
-      option1.selected = __prop_opt.value === __prop_fruit;
-      option1.textContent = __prop_opt.label;
+    let __p0 = props.__p0;
+    let __p1 = props.__p1;
+    let __prop___p0 = __p0;
+    let __prop___p1 = __p1;
+    function __set___p0(__v) {
+      __prop___p0 = __v;
+      __n0.value = __prop___p0.label;
+      __n0.selected = __prop___p0.value === __prop___p1;
+      __n0.textContent = __prop___p0.label;
     }
-    function __set_fruit(__v) {
-      if (__prop_fruit === __v) {
+    function __set___p1(__v) {
+      if (__prop___p1 === __v) {
         return;
       }
-      __prop_fruit = __v;
-      option1.selected = __prop_opt.value === __prop_fruit;
+      __prop___p1 = __v;
+      __n0.selected = __prop___p0.value === __prop___p1;
     }
-    let option1 = document.createElement("option");
-    option1.value = __prop_opt.label;
-    option1.selected = __prop_opt.value === __prop_fruit;
-    option1.textContent = __prop_opt.label;
-    __root.appendChild(option1);
+    let __n0 = document.createElement("option");
+    __n0.value = __prop___p0.label;
+    __n0.selected = __prop___p0.value === __prop___p1;
+    __n0.textContent = __prop___p0.label;
+    __root.appendChild(__n0);
     return {
       __root,
       __destroy() {
       },
-      __set_opt,
-      __set_fruit
+      __set___p0,
+      __set___p1
     };
   }
-  function __cf_appElement2(props) {
+  function __cf___child1(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let maybe = props.maybe;
-    let __prop_maybe = maybe;
-    function __set_maybe(__v) {
-      if (__prop_maybe === __v) {
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_maybe = __v;
-      text1.textContent = "[" + String(__prop_maybe * 2) + "]";
+      __prop___p0 = __v;
+      __n1.textContent = "[" + String(__prop___p0 * 2) + "]";
     }
-    let text1 = document.createElement("span");
-    text1.textContent = "[" + String(__prop_maybe * 2) + "]";
-    __root.appendChild(text1);
+    let __n1 = document.createElement("span");
+    __n1.textContent = "[" + String(__prop___p0 * 2) + "]";
+    __root.appendChild(__n1);
     return {
       __root,
       __destroy() {
       },
-      __set_maybe
+      __set___p0
     };
   }
-  function __cf_appElement3(props) {
+  function __cf___child2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let maybe = props.maybe;
-    let __prop_maybe = maybe;
-    function __set_maybe(__v) {
-      if (__prop_maybe === __v) {
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_maybe = __v;
-      text2.textContent = "[" + String(__prop_maybe + 1) + "]";
+      __prop___p0 = __v;
+      __n2.textContent = "[" + String(__prop___p0 + 1) + "]";
     }
-    let text2 = document.createElement("span");
-    text2.textContent = "[" + String(__prop_maybe + 1) + "]";
-    __root.appendChild(text2);
+    let __n2 = document.createElement("span");
+    __n2.textContent = "[" + String(__prop___p0 + 1) + "]";
+    __root.appendChild(__n2);
     return {
       __root,
       __destroy() {
       },
-      __set_maybe
+      __set___p0
     };
   }
-  function __cf_appElement4(props) {
+  function __cf___child3(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let n = props.n;
-    let __prop_n = n;
-    function __set_n(__v) {
-      if (__prop_n === __v) {
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_n = __v;
-      text3.textContent = "N=" + String(__prop_n);
+      __prop___p0 = __v;
+      __n3.textContent = "N=" + String(__prop___p0);
     }
-    let text3 = document.createElement("span");
-    text3.textContent = "N=" + String(__prop_n);
-    __root.appendChild(text3);
+    let __n3 = document.createElement("span");
+    __n3.textContent = "N=" + String(__prop___p0);
+    __root.appendChild(__n3);
     return {
       __root,
       __destroy() {
       },
-      __set_n
+      __set___p0
     };
   }
-  var __inst0_live = [];
-  var __slot1 = [];
+  var __slot0 = [];
   var __inst1_live = [];
+  var __rendering0 = false;
+  var __renderAgain0 = false;
+  var __slot1 = [];
+  var __inst3_live = [];
   var __rendering1 = false;
   var __renderAgain1 = false;
   var __slot2 = [];
-  var __inst2_live = [];
+  var __inst5_live = [];
   var __rendering2 = false;
   var __renderAgain2 = false;
   var __slot3 = [];
   var __rendering3 = false;
   var __renderAgain3 = false;
   var __slot4 = [];
-  var __inst3_live = [];
+  var __inst8_live = [];
   var __rendering4 = false;
   var __renderAgain4 = false;
   var __slot5 = [];
@@ -518,34 +527,67 @@ window.__sngl_boot = () => {
   var __slot7 = [];
   var __rendering7 = false;
   var __renderAgain7 = false;
-  function __place(parent, prev, next) {
-    let i = 0;
-    for (const n of next) {
-      let before = null;
-      if (i < prev.length) {
-        before = prev[i];
-      }
-      if (before === n) {
-        i = i + 1;
-      } else {
-        parent.insertBefore(n, before);
-      }
-    }
-    for (const e of prev) {
-      if (next.indexOf(e) < 0) {
-        parent.removeChild(e);
-      }
-    }
+  function __after_sngl_platform_html_pickLabel__inst0() {
+    return;
   }
   function __renderSlot0(parent) {
-    let __inst0_next = [];
-    for (const opt of choiceRecords) {
-      let node1 = __cf_appElement({ opt, fruit: state.fruit__inst0 });
-      __inst0_next.push(node1);
-      let node1__el = node1.__root;
-      parent.appendChild(node1__el);
+    if (__rendering0) {
+      __renderAgain0 = true;
+    } else {
+      __rendering0 = true;
+      __renderAgain0 = true;
+      try {
+        while (__renderAgain0) {
+          __renderAgain0 = false;
+          let __place0_prev = __slot0;
+          let __place0_i = 0;
+          __slot0 = [];
+          let __inst1_next = [];
+          let __inst1_i = 0;
+          for (const opt of [{ label: "apple", value: "apple" }, { label: "banana", value: "banana" }, { label: "cherry", value: "cherry" }]) {
+            let __n6 = null;
+            if (__inst1_live.length > __inst1_i) {
+              __n6 = __inst1_live[__inst1_i];
+              __n6.__set___p0(opt);
+              __n6.__set___p1(state.fruit__inst0);
+            } else {
+              if (__inst1_live.length > __inst1_i) {
+                __inst1_live[__inst1_i].__destroy();
+              }
+              let __n6__made = __cf___child0({ __p0: opt, __p1: state.fruit__inst0 });
+              __n6 = __n6__made;
+            }
+            __inst1_next.push(__n6);
+            __inst1_i = __inst1_i + 1;
+            let __n6__el = __n6.__root;
+            let __place0_i_ref0 = null;
+            if (__place0_i < __place0_prev.length) {
+              __place0_i_ref0 = __place0_prev[__place0_i];
+            }
+            if (__place0_i_ref0 === __n6__el) {
+              __place0_i = __place0_i + 1;
+            } else {
+              parent.insertBefore(__n6__el, __place0_i_ref0);
+            }
+            __slot0.push(__n6__el);
+          }
+          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
+            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
+            if (__inst1_i_j >= __inst1_i) {
+              __inst1_live[__inst1_i_j].__destroy();
+            }
+          }
+          __inst1_live = __inst1_next;
+          for (const __place0_prev_e of __place0_prev) {
+            if (__slot0.indexOf(__place0_prev_e) < 0) {
+              parent.removeChild(__place0_prev_e);
+            }
+          }
+        }
+      } finally {
+        __rendering0 = false;
+      }
     }
-    __inst0_live = __inst0_next;
   }
   function __renderSlot1(parent) {
     if (__rendering1) {
@@ -556,32 +598,49 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain1) {
           __renderAgain1 = false;
-          let __placed = __slot1;
+          let __place2_prev = __slot1;
+          let __place2_i = 0;
           __slot1 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
+          let __inst3_next = [];
+          let __inst3_i = 0;
           if (state.maybe__inst0 !== null) {
-            let node2 = null;
-            if (__inst1_live.length > __inst1_i) {
-              node2 = __inst1_live[__inst1_i];
-              node2.__set_maybe(state.maybe__inst0);
+            let __n7 = null;
+            if (__inst3_live.length > __inst3_i) {
+              __n7 = __inst3_live[__inst3_i];
+              __n7.__set___p0(state.maybe__inst0);
             } else {
-              let node2__made = __cf_appElement2({ maybe: state.maybe__inst0 });
-              node2 = node2__made;
+              if (__inst3_live.length > __inst3_i) {
+                __inst3_live[__inst3_i].__destroy();
+              }
+              let __n7__made = __cf___child1({ __p0: state.maybe__inst0 });
+              __n7 = __n7__made;
             }
-            __inst1_next.push(node2);
-            __inst1_i = __inst1_i + 1;
-            let node2__el = node2.__root;
-            __slot1.push(node2__el);
+            __inst3_next.push(__n7);
+            __inst3_i = __inst3_i + 1;
+            let __n7__el = __n7.__root;
+            let __place2_i_ref0 = null;
+            if (__place2_i < __place2_prev.length) {
+              __place2_i_ref0 = __place2_prev[__place2_i];
+            }
+            if (__place2_i_ref0 === __n7__el) {
+              __place2_i = __place2_i + 1;
+            } else {
+              parent.insertBefore(__n7__el, __place2_i_ref0);
+            }
+            __slot1.push(__n7__el);
           }
-          for (const __inst1_i_d of __inst1_live.keys()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const [__inst3_i_d, _] of __inst3_live.entries()) {
+            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
+            if (__inst3_i_j >= __inst3_i) {
+              __inst3_live[__inst3_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          __place(parent, __placed, __slot1);
+          __inst3_live = __inst3_next;
+          for (const __place2_prev_e of __place2_prev) {
+            if (__slot1.indexOf(__place2_prev_e) < 0) {
+              parent.removeChild(__place2_prev_e);
+            }
+          }
         }
       } finally {
         __rendering1 = false;
@@ -597,36 +656,62 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain2) {
           __renderAgain2 = false;
-          let __placed = __slot2;
+          let __place4_prev = __slot2;
+          let __place4_i = 0;
           __slot2 = [];
-          let __inst2_next = [];
-          let __inst2_i = 0;
+          let __inst5_next = [];
+          let __inst5_i = 0;
           if (state.maybe__inst0 === null) {
-            let text4 = document.createElement("span");
-            text4.textContent = "[none]";
-            __slot2.push(text4);
-          } else {
-            let node3 = null;
-            if (__inst2_live.length > __inst2_i) {
-              node3 = __inst2_live[__inst2_i];
-              node3.__set_maybe(state.maybe__inst0);
+            let __n8 = document.createElement("span");
+            __n8.textContent = "[none]";
+            let __place4_i_ref0 = null;
+            if (__place4_i < __place4_prev.length) {
+              __place4_i_ref0 = __place4_prev[__place4_i];
+            }
+            if (__place4_i_ref0 === __n8) {
+              __place4_i = __place4_i + 1;
             } else {
-              let node3__made = __cf_appElement3({ maybe: state.maybe__inst0 });
-              node3 = node3__made;
+              parent.insertBefore(__n8, __place4_i_ref0);
             }
-            __inst2_next.push(node3);
-            __inst2_i = __inst2_i + 1;
-            let node3__el = node3.__root;
-            __slot2.push(node3__el);
+            __slot2.push(__n8);
+          } else {
+            let __n9 = null;
+            if (__inst5_live.length > __inst5_i) {
+              __n9 = __inst5_live[__inst5_i];
+              __n9.__set___p0(state.maybe__inst0);
+            } else {
+              if (__inst5_live.length > __inst5_i) {
+                __inst5_live[__inst5_i].__destroy();
+              }
+              let __n9__made = __cf___child2({ __p0: state.maybe__inst0 });
+              __n9 = __n9__made;
+            }
+            __inst5_next.push(__n9);
+            __inst5_i = __inst5_i + 1;
+            let __n9__el = __n9.__root;
+            let __place4_i_ref1 = null;
+            if (__place4_i < __place4_prev.length) {
+              __place4_i_ref1 = __place4_prev[__place4_i];
+            }
+            if (__place4_i_ref1 === __n9__el) {
+              __place4_i = __place4_i + 1;
+            } else {
+              parent.insertBefore(__n9__el, __place4_i_ref1);
+            }
+            __slot2.push(__n9__el);
           }
-          for (const __inst2_i_d of __inst2_live.keys()) {
-            let __inst2_i_j = __inst2_live.length - 1 - __inst2_i_d;
-            if (__inst2_i_j >= __inst2_i) {
-              __inst2_live[__inst2_i_j].__destroy();
+          for (const [__inst5_i_d, _] of __inst5_live.entries()) {
+            let __inst5_i_j = __inst5_live.length - 1 - __inst5_i_d;
+            if (__inst5_i_j >= __inst5_i) {
+              __inst5_live[__inst5_i_j].__destroy();
             }
           }
-          __inst2_live = __inst2_next;
-          __place(parent, __placed, __slot2);
+          __inst5_live = __inst5_next;
+          for (const __place4_prev_e of __place4_prev) {
+            if (__slot2.indexOf(__place4_prev_e) < 0) {
+              parent.removeChild(__place4_prev_e);
+            }
+          }
         }
       } finally {
         __rendering2 = false;
@@ -642,14 +727,28 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain3) {
           __renderAgain3 = false;
-          let __placed = __slot3;
+          let __place6_prev = __slot3;
+          let __place6_i = 0;
           __slot3 = [];
           if (state.on__inst1) {
-            let text5 = document.createElement("span");
-            text5.textContent = "SUPPLIED";
-            __slot3.push(text5);
+            let __n10 = document.createElement("span");
+            __n10.textContent = "SUPPLIED";
+            let __place6_i_ref0 = null;
+            if (__place6_i < __place6_prev.length) {
+              __place6_i_ref0 = __place6_prev[__place6_i];
+            }
+            if (__place6_i_ref0 === __n10) {
+              __place6_i = __place6_i + 1;
+            } else {
+              parent.insertBefore(__n10, __place6_i_ref0);
+            }
+            __slot3.push(__n10);
           }
-          __place(parent, __placed, __slot3);
+          for (const __place6_prev_e of __place6_prev) {
+            if (__slot3.indexOf(__place6_prev_e) < 0) {
+              parent.removeChild(__place6_prev_e);
+            }
+          }
         }
       } finally {
         __rendering3 = false;
@@ -665,32 +764,49 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain4) {
           __renderAgain4 = false;
-          let __placed = __slot4;
+          let __place7_prev = __slot4;
+          let __place7_i = 0;
           __slot4 = [];
-          let __inst3_next = [];
-          let __inst3_i = 0;
+          let __inst8_next = [];
+          let __inst8_i = 0;
           if (state.n__inst1 > 0) {
-            let node4 = null;
-            if (__inst3_live.length > __inst3_i) {
-              node4 = __inst3_live[__inst3_i];
-              node4.__set_n(state.n__inst1);
+            let __n11 = null;
+            if (__inst8_live.length > __inst8_i) {
+              __n11 = __inst8_live[__inst8_i];
+              __n11.__set___p0(state.n__inst1);
             } else {
-              let node4__made = __cf_appElement4({ n: state.n__inst1 });
-              node4 = node4__made;
+              if (__inst8_live.length > __inst8_i) {
+                __inst8_live[__inst8_i].__destroy();
+              }
+              let __n11__made = __cf___child3({ __p0: state.n__inst1 });
+              __n11 = __n11__made;
             }
-            __inst3_next.push(node4);
-            __inst3_i = __inst3_i + 1;
-            let node4__el = node4.__root;
-            __slot4.push(node4__el);
+            __inst8_next.push(__n11);
+            __inst8_i = __inst8_i + 1;
+            let __n11__el = __n11.__root;
+            let __place7_i_ref0 = null;
+            if (__place7_i < __place7_prev.length) {
+              __place7_i_ref0 = __place7_prev[__place7_i];
+            }
+            if (__place7_i_ref0 === __n11__el) {
+              __place7_i = __place7_i + 1;
+            } else {
+              parent.insertBefore(__n11__el, __place7_i_ref0);
+            }
+            __slot4.push(__n11__el);
           }
-          for (const __inst3_i_d of __inst3_live.keys()) {
-            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
-            if (__inst3_i_j >= __inst3_i) {
-              __inst3_live[__inst3_i_j].__destroy();
+          for (const [__inst8_i_d, _] of __inst8_live.entries()) {
+            let __inst8_i_j = __inst8_live.length - 1 - __inst8_i_d;
+            if (__inst8_i_j >= __inst8_i) {
+              __inst8_live[__inst8_i_j].__destroy();
             }
           }
-          __inst3_live = __inst3_next;
-          __place(parent, __placed, __slot4);
+          __inst8_live = __inst8_next;
+          for (const __place7_prev_e of __place7_prev) {
+            if (__slot4.indexOf(__place7_prev_e) < 0) {
+              parent.removeChild(__place7_prev_e);
+            }
+          }
         }
       } finally {
         __rendering4 = false;
@@ -706,14 +822,28 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain5) {
           __renderAgain5 = false;
-          let __placed = __slot5;
+          let __place9_prev = __slot5;
+          let __place9_i = 0;
           __slot5 = [];
-          if (state.a === 0) {
-            let text6 = document.createElement("span");
-            text6.textContent = "ZERO";
-            __slot5.push(text6);
+          if (state.a__inst0 === 0) {
+            let __n12 = document.createElement("span");
+            __n12.textContent = "ZERO";
+            let __place9_i_ref0 = null;
+            if (__place9_i < __place9_prev.length) {
+              __place9_i_ref0 = __place9_prev[__place9_i];
+            }
+            if (__place9_i_ref0 === __n12) {
+              __place9_i = __place9_i + 1;
+            } else {
+              parent.insertBefore(__n12, __place9_i_ref0);
+            }
+            __slot5.push(__n12);
           }
-          __place(parent, __placed, __slot5);
+          for (const __place9_prev_e of __place9_prev) {
+            if (__slot5.indexOf(__place9_prev_e) < 0) {
+              parent.removeChild(__place9_prev_e);
+            }
+          }
         }
       } finally {
         __rendering5 = false;
@@ -729,14 +859,28 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain6) {
           __renderAgain6 = false;
-          let __placed = __slot6;
+          let __place10_prev = __slot6;
+          let __place10_i = 0;
           __slot6 = [];
-          if (state.a === 1) {
-            let text7 = document.createElement("span");
-            text7.textContent = "ONE";
-            __slot6.push(text7);
+          if (state.a__inst0 === 1) {
+            let __n13 = document.createElement("span");
+            __n13.textContent = "ONE";
+            let __place10_i_ref0 = null;
+            if (__place10_i < __place10_prev.length) {
+              __place10_i_ref0 = __place10_prev[__place10_i];
+            }
+            if (__place10_i_ref0 === __n13) {
+              __place10_i = __place10_i + 1;
+            } else {
+              parent.insertBefore(__n13, __place10_i_ref0);
+            }
+            __slot6.push(__n13);
           }
-          __place(parent, __placed, __slot6);
+          for (const __place10_prev_e of __place10_prev) {
+            if (__slot6.indexOf(__place10_prev_e) < 0) {
+              parent.removeChild(__place10_prev_e);
+            }
+          }
         }
       } finally {
         __rendering6 = false;
@@ -752,24 +896,37 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain7) {
           __renderAgain7 = false;
-          let __placed = __slot7;
+          let __place11_prev = __slot7;
+          let __place11_i = 0;
           __slot7 = [];
-          if (state.on) {
+          if (state.on__inst0) {
             let shown__own0 = document.createElement("span");
             shown__own0.setAttribute("data-sngl-id", "shown__own0");
             shown__own0.textContent = "SHOWN";
+            let __place11_i_ref0 = null;
+            if (__place11_i < __place11_prev.length) {
+              __place11_i_ref0 = __place11_prev[__place11_i];
+            }
+            if (__place11_i_ref0 === shown__own0) {
+              __place11_i = __place11_i + 1;
+            } else {
+              parent.insertBefore(shown__own0, __place11_i_ref0);
+            }
             __slot7.push(shown__own0);
           }
-          __place(parent, __placed, __slot7);
+          for (const __place11_prev_e of __place11_prev) {
+            if (__slot7.indexOf(__place11_prev_e) < 0) {
+              parent.removeChild(__place11_prev_e);
+            }
+          }
         }
       } finally {
         __rendering7 = false;
       }
     }
   }
-  function updateMaybe() {
-    __renderSlot1(__slotAnchor_1);
-    __renderSlot2(__slotAnchor_2);
+  function String(v) {
+    return "" + v;
   }
   function _snglFire(el, type) {
     el.dispatchEvent(new Event(type, { bubbles: true }));
@@ -779,18 +936,18 @@ window.__sngl_boot = () => {
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
+  var $11 = document.getElementById("$11");
+  var $13 = document.getElementById("$13");
+  var $15 = document.getElementById("$15");
   var $2 = document.getElementById("$2");
+  var $23 = document.getElementById("$23");
   var $3 = document.getElementById("$3");
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
   var $7 = document.getElementById("$7");
   var $8 = document.getElementById("$8");
   var $9 = document.getElementById("$9");
-  var $11 = document.getElementById("$11");
-  var $13 = document.getElementById("$13");
-  var $15 = document.getElementById("$15");
-  var $23 = document.getElementById("$23");
-  var window2 = document.querySelector('[data-sngl-id="window2"]');
+  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   var __slotAnchor_1 = document.querySelector('[data-sngl-slot="1"]');
@@ -808,21 +965,23 @@ window.__sngl_boot = () => {
   var __slotAnchor_7 = document.querySelector('[data-sngl-slot="7"]');
   __renderSlot7(__slotAnchor_7);
   $1.addEventListener("change", function(e) {
-    pickLabel(e.currentTarget.value);
+    pickLabel__inst0(e.currentTarget.value);
   });
   $2.addEventListener("click", function() {
-    state.handle = run(() => {
+    state.handle__inst0 = run(() => {
       state.n__inst0 = state.n__inst0 + 1;
       $3.textContent = "n=" + String(state.n__inst0);
     });
   });
   $7.addEventListener("click", function() {
     state.maybe__inst0 = null;
-    updateMaybe();
+    __renderSlot1(__slotAnchor_1);
+    __renderSlot2(__slotAnchor_2);
   });
   $8.addEventListener("click", function() {
     state.maybe__inst0 = 21;
-    updateMaybe();
+    __renderSlot1(__slotAnchor_1);
+    __renderSlot2(__slotAnchor_2);
   });
   $9.addEventListener("click", function() {
     state.on__inst1 = !state.on__inst1;
@@ -833,24 +992,24 @@ window.__sngl_boot = () => {
     __renderSlot4(__slotAnchor_4);
   });
   $13.addEventListener("click", function() {
-    state.a = (state.a + 1) % 2;
+    state.a__inst0 = (state.a__inst0 + 1) % 2;
     __renderSlot5(__slotAnchor_5);
     __renderSlot6(__slotAnchor_6);
   });
   $15.addEventListener("click", function() {
-    state.on = !state.on;
+    state.on__inst0 = !state.on__inst0;
     __renderSlot7(__slotAnchor_7);
   });
   $23.addEventListener("click", function() {
     state.visible__inst1 = false;
-    window2.open = state.visible__inst1;
+    __n5.open = state.visible__inst1;
   });
   function __sngl_init() {
     $0.textContent = "picked: " + state.fruit__inst0;
     $3.textContent = "n=" + String(state.n__inst0);
     $4.textContent = "expr=" + String(doubled());
     $5.textContent = "block=" + String(blocky());
-    window2.open = state.visible__inst1;
+    __n5.open = state.visible__inst1;
   }
   __sngl_init();
   window.addEventListener("pagehide", __snglTeardown);
@@ -859,9 +1018,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:fd1f324fdcd021b2440b51db140154d4
+pass sha256:25f58d31e8e8a475db1bbe382afadf7e
 -- testrun/html/none/component_browser_patches.sngl/app/1 --
-sha256:ef3d8d9dc0c5f791615bddd9a232440a
+sha256:34c0d6640c95233fa86303f105913996
 {
   "results": [
     {
@@ -871,7 +1030,7 @@ sha256:ef3d8d9dc0c5f791615bddd9a232440a
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/callback/1 --
-sha256:01baeaec9584e86766de5ef8baedd7fc
+sha256:f6adfec0ab2952c53d00d6769ec21ab1
 {
   "results": [
     {
@@ -881,7 +1040,7 @@ sha256:01baeaec9584e86766de5ef8baedd7fc
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/carousel/1 --
-sha256:492f720c1e767db9d74e863eb80374a0
+sha256:2c9ed21566d6b812224adb81154bde6c
 {
   "results": [
     {
@@ -891,7 +1050,7 @@ sha256:492f720c1e767db9d74e863eb80374a0
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/computed/1 --
-sha256:f195b32a52db410e0d53d369780fb28c
+sha256:4c3414ac589ae66d10410211f34eb046
 {
   "results": [
     {
@@ -901,7 +1060,7 @@ sha256:f195b32a52db410e0d53d369780fb28c
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/narrowed/1 --
-sha256:92b042fd72f12f910964a4b573fbec78
+sha256:57aa237a55268f06cc1c6d3cb2d83ac5
 {
   "results": [
     {
@@ -911,7 +1070,7 @@ sha256:92b042fd72f12f910964a4b573fbec78
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/picker/1 --
-sha256:44077ddd3184eee55bd0b7c9af3cd4e4
+sha256:982f7e72247a89d370d2855484b4ccdf
 {
   "results": [
     {
@@ -921,7 +1080,7 @@ sha256:44077ddd3184eee55bd0b7c9af3cd4e4
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/slots/1 --
-sha256:0ed6238eed03f2ddad0a788428c5d74a
+sha256:7ede0172cd7c74444d84889302056402
 {
   "results": [
     {

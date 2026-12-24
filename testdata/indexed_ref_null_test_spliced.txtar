@@ -146,25 +146,92 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"strings"
 )
 
-func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
-	if v, ok := m[key]; ok {
-		return v
+func snglOptEqual[T comparable](p, q *T) bool {
+	if p == nil || q == nil {
+		return p == q
 	}
-	return or
+	return *p == *q
+}
+
+type Measurement struct {
+	Px  float64
+	Em  float64
+	Rem float64
 }
 
 type Test struct {
 }
 
-type IdElem struct {
+type __anon_id_elem_cdfd47 struct {
+	Id   string
+	Elem int
+}
+
+type __anon_id_elem_c6a818 struct {
 	Id   string
 	Elem string
+}
+
+type Style struct {
+	Padding        *Measurement
+	PaddingTop     *Measurement
+	PaddingRight   *Measurement
+	PaddingBottom  *Measurement
+	PaddingLeft    *Measurement
+	PaddingX       *Measurement
+	PaddingY       *Measurement
+	Margin         *Measurement
+	MarginTop      *Measurement
+	MarginRight    *Measurement
+	MarginBottom   *Measurement
+	MarginLeft     *Measurement
+	MarginX        *Measurement
+	MarginY        *Measurement
+	Gap            *Measurement
+	Width          *Measurement
+	MinWidth       *Measurement
+	Height         *Measurement
+	MaxWidth       *Measurement
+	MaxHeight      *Measurement
+	Flex           *float64
+	FlexDirection  string
+	AlignItems     string
+	JustifyContent string
+	Position       string
+	Top            *Measurement
+	Bottom         *Measurement
+	Left           *Measurement
+	Right          *Measurement
+	ZIndex         *int
+	Color          *color.NRGBA
+	FontSize       *Measurement
+	FontFamily     string
+	FontWeight     string
+	FontStyle      string
+	TextAlign      string
+	MaxLines       *int
+	WhiteSpace     string
+	Background     *color.NRGBA
+	BorderRadius   *Measurement
+	BorderColor    *color.NRGBA
+	BorderWidth    *Measurement
+	Border         string
+	BorderBottom   string
+	BorderLeft     string
+	BorderCollapse string
+	BorderStyle    string
+	Opacity        *float64
+	Cursor         string
+	Display        string
+	ListStyleType  string
 }
 
 type ErrorEvent struct {
@@ -192,14 +259,17 @@ type modelState struct {
 	names               []string
 	skip                string
 	shown               bool
-	local               map[string]int
+	local__inst0        map[string]int
 	__effect0_live      []string
 	__effect0_desired   []string
 	__effect0_paths     []string
 	__effect0_livePaths []string
 	__effect0_pathAt    map[string]int
 	__effect0_liveAt    map[string]int
-	__effect0_left      []string
+	__effects0_settling bool
+	__effects0_pending  bool
+	__effects0_torn     bool
+	__effects0_steps    int
 	__focusID           int
 	__focusLoop2_cursor int
 
@@ -229,8 +299,8 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["shown"] {
 		m.shown = true
 	}
-	if !preset["local"] {
-		m.local = map[string]int{}
+	if !preset["local__inst0"] {
+		m.local__inst0 = map[string]int{}
 	}
 	if !preset["__effect0_live"] {
 		m.__effect0_live = []string{}
@@ -250,8 +320,17 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["__effect0_liveAt"] {
 		m.__effect0_liveAt = map[string]int{}
 	}
-	if !preset["__effect0_left"] {
-		m.__effect0_left = []string{}
+	if !preset["__effects0_settling"] {
+		m.__effects0_settling = false
+	}
+	if !preset["__effects0_pending"] {
+		m.__effects0_pending = false
+	}
+	if !preset["__effects0_torn"] {
+		m.__effects0_torn = false
+	}
+	if !preset["__effects0_steps"] {
+		m.__effects0_steps = 0
 	}
 	if !preset["__focusID"] {
 		m.__focusID = 0
@@ -270,63 +349,340 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m Model) shout() string {
+func (m Model) shout__inst0() string {
 	return "x!"
 }
 
-func __identified0(__xs []string) []IdElem {
+func __identified2(__xs []string) []__anon_id_elem_c6a818 {
 	__seen := map[string]int{}
-	__out := []IdElem{}
+	__out := []__anon_id_elem_c6a818{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		__n := __seen[__id]
-		__seen[__id] = __n + 1
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
 		if __n > 0 {
-			__id = __id + "#" + fmt.Sprint(__n)
+			__id = ((__id + "#") + fmt.Sprint(__n))
 		}
-		__out = append(__out, IdElem{Id: __id, Elem: __x})
+		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func (m *Model) check(n string) {
-	if n == "x" {
+func __identified3(__xs []string) []__anon_id_elem_c6a818 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_c6a818{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(__x, "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+	}
+	return __out
+}
+
+func BoxLook(s Style, words bool) lipgloss.Style {
+	if func(_a1, _b2 Style) bool {
+		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
+	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+		return lipgloss.NewStyle()
+	}
+	l := lipgloss.NewStyle()
+	if words && (s.Color != nil) {
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
+	}
+	if s.Background != nil {
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
+	}
+	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
+		l = l.Bold(true)
+	}
+	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
+		l = l.Faint(true)
+	}
+	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
+		l = l.Italic(true)
+	}
+	if (s.TextAlign == "center") || (s.TextAlign == "right") {
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
+	}
+	var __lt2 bool
+	if s.BorderWidth != nil {
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
+	} else {
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+	}
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
+		if s.BorderColor != nil {
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
+		}
+	}
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
+	if s.Width != nil {
+		l = l.Width(CellsOf(s.Width))
+	}
+	if s.Height != nil {
+		l = l.Height(RowsOf(s.Height))
+	}
+	if s.MaxWidth != nil {
+		l = l.MaxWidth(CellsOf(s.MaxWidth))
+	}
+	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
+		var __lt21 int
+		if s.MaxLines == nil {
+			__lt21 = 0
+		} else {
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+		}
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
+	}
+	return l
+}
+
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	return __lt0
+}
+
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 8))
+	}
+	return __lt1
+}
+
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 16))
+	}
+	return __lt1
+}
+
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
+	} else {
+		var __lt0 int
+		if lines == 0 {
+			__lt0 = height__l0
+		} else {
+			__lt0 = min(height__l0, lines)
+		}
+		__lt1 = __lt0
+	}
+	return __lt1
+}
+
+func (m *Model) check__inst0(n __anon_id_elem_c6a818) {
+	if n.Elem == "x" {
 		panic(ErrorEvent{Message: "empty", Kind: "validation"})
 	}
 }
 
-func (m *Model) shout__inst1(n IdElem) string {
-	return n.Elem + "!"
-}
-
-func (m *Model) __effect0_forget() {
-	for _, __effect0_gone := range m.__effect0_left {
-		delete(m.local, __effect0_gone)
-	}
-	m.__effect0_left = []string{}
+func (m *Model) shout__inst1(n __anon_id_elem_c6a818) string {
+	return (n.Elem + "!")
 }
 
 func (m *Model) __effect0_enter() {
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
 	m.__effect0_pathAt = map[string]int{}
-	for _, n := range __identified0(m.names) {
+	for _, n := range __identified3(m.names) {
 		__effect0_fresh := true
-		__effect0_at := snglMapGet(m.__effect0_liveAt, n.Id, -1)
+		var __effect0_at int = func() int {
+			if __v, __ok := m.__effect0_liveAt[n.Id]; __ok {
+				return __v
+			}
+			return -1
+		}()
 		if __effect0_at >= 0 {
-			__effect0_fresh = m.__effect0_live[__effect0_at] != n.Id
+			__effect0_fresh = (m.__effect0_live[__effect0_at] != n.Id)
 		}
 		m.__effect0_pathAt[n.Id] = len(m.__effect0_paths)
 		m.__effect0_paths = append(m.__effect0_paths, n.Id)
 		if __effect0_fresh {
-			m.local[n.Id] = 0
+			var __cell1_local__inst0 int = func() int {
+				if __v, __ok := m.local__inst0[n.Id]; __ok {
+					return __v
+				}
+				return 0
+			}()
+			__cell1_local__inst0 = 0
+			m.local__inst0[n.Id] = __cell1_local__inst0
 		}
 		m.__effect0_desired = append(m.__effect0_desired, n.Id)
-	}
-	for _, __effect0_path := range m.__effect0_livePaths {
-		if _, ok := m.__effect0_pathAt[__effect0_path]; !ok {
-			m.__effect0_left = append(m.__effect0_left, __effect0_path)
-		}
 	}
 	m.__effect0_live = m.__effect0_desired
 	m.__effect0_livePaths = m.__effect0_paths
@@ -334,15 +690,31 @@ func (m *Model) __effect0_enter() {
 }
 
 func (m *Model) __effects0_settle() {
-	m.__effect0_enter()
-	m.__effect0_forget()
+	if !m.__effects0_torn {
+		if m.__effects0_settling {
+			m.__effects0_pending = true
+		} else {
+			m.__effects0_settling = true
+			m.__effects0_pending = true
+			m.__effects0_steps = 0
+			for m.__effects0_pending && (m.__effects0_steps < 512) {
+				m.__effects0_pending = false
+				m.__effects0_steps = (m.__effects0_steps + 1)
+				m.__effect0_enter()
+			}
+			m.__effects0_settling = false
+			if m.__effects0_pending {
+				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
+			}
+		}
+	}
 }
 
 func (m *Model) __focusLoop2_len() int {
-	__focusCount := 0
-	for _, n := range []string{"x", "y"} {
-		if n != "y" {
-			__focusCount++
+	var __focusCount int = 0
+	for _, n := range []__anon_id_elem_c6a818{__anon_id_elem_c6a818{Id: "x", Elem: "x"}, __anon_id_elem_c6a818{Id: "y", Elem: "y"}} {
+		if n.Elem != "y" {
+			__focusCount = (__focusCount + 1)
 		}
 	}
 	return __focusCount
@@ -350,58 +722,68 @@ func (m *Model) __focusLoop2_len() int {
 
 func (m *Model) __focusShown() bool {
 	if m.__focusID == 2 {
-		return m.__focusLoop2_len() > 0
+		return (m.__focusLoop2_len() > 0)
 	}
 	return true
 }
 
 func (m *Model) __focusStepNext() {
-	switch m.__focusID {
-	case 0:
+	if m.__focusID == 0 {
 		m.__focusID = 1
-	case 1:
-		m.__focusID = 2
-		m.__focusLoop2_cursor = 0
-	default:
-		if m.__focusLoop2_cursor+1 < m.__focusLoop2_len() {
-			m.__focusLoop2_cursor++
+	} else {
+		if m.__focusID == 1 {
+			m.__focusID = 2
+			m.__focusLoop2_cursor = 0
 		} else {
-			m.__focusID = 0
+			if m.__focusID == 2 {
+				var __focusLen int = m.__focusLoop2_len()
+				if (m.__focusLoop2_cursor + 1) < __focusLen {
+					m.__focusLoop2_cursor = (m.__focusLoop2_cursor + 1)
+				} else {
+					m.__focusID = 0
+				}
+			}
 		}
 	}
 }
 
 func (m *Model) __focusStepPrev() {
-	switch m.__focusID {
-	case 0:
+	if m.__focusID == 0 {
+		var __focusLen int = m.__focusLoop2_len()
 		m.__focusID = 2
-		m.__focusLoop2_cursor = m.__focusLoop2_len() - 1
-	case 1:
-		m.__focusID = 0
-	default:
-		if m.__focusLoop2_cursor > 0 {
-			m.__focusLoop2_cursor--
+		m.__focusLoop2_cursor = (__focusLen - 1)
+	} else {
+		if m.__focusID == 1 {
+			m.__focusID = 0
 		} else {
-			m.__focusID = 1
+			if m.__focusID == 2 {
+				if m.__focusLoop2_cursor > 0 {
+					m.__focusLoop2_cursor = (m.__focusLoop2_cursor - 1)
+				} else {
+					m.__focusID = 1
+				}
+			}
 		}
 	}
 }
 
 func (m *Model) __focusNext() {
 	m.__focusStepNext()
-	tries := 1
-	for tries < 3 && !m.__focusShown() {
+	if !m.__focusShown() {
 		m.__focusStepNext()
-		tries++
+	}
+	if !m.__focusShown() {
+		m.__focusStepNext()
 	}
 }
 
 func (m *Model) __focusPrev() {
 	m.__focusStepPrev()
-	tries := 1
-	for tries < 3 && !m.__focusShown() {
+	if !m.__focusShown() {
 		m.__focusStepPrev()
-		tries++
+	}
+	if !m.__focusShown() {
+		m.__focusStepPrev()
 	}
 }
 
@@ -413,6 +795,96 @@ func (m *Model) __focusSettle() bool {
 	return false
 }
 
+func (m Model) Depth() int {
+	return m.depth
+}
+
+func (m Model) SetDepth(v int) Model {
+	m.depth = v
+	return m
+}
+
+type setDepthMsg struct{ value int }
+
+func SetDepthCmd(v int) tea.Cmd {
+	return func() tea.Msg { return setDepthMsg{value: v} }
+}
+
+func (m Model) Problem() string {
+	return m.problem
+}
+
+func (m Model) SetProblem(v string) Model {
+	m.problem = v
+	return m
+}
+
+type setProblemMsg struct{ value string }
+
+func SetProblemCmd(v string) tea.Cmd {
+	return func() tea.Msg { return setProblemMsg{value: v} }
+}
+
+func (m Model) Names() []string {
+	return m.names
+}
+
+func (m Model) SetNames(v []string) Model {
+	m.names = v
+	return m
+}
+
+type setNamesMsg struct{ value []string }
+
+func SetNamesCmd(v []string) tea.Cmd {
+	return func() tea.Msg { return setNamesMsg{value: v} }
+}
+
+func (m Model) Skip() string {
+	return m.skip
+}
+
+func (m Model) SetSkip(v string) Model {
+	m.skip = v
+	return m
+}
+
+type setSkipMsg struct{ value string }
+
+func SetSkipCmd(v string) tea.Cmd {
+	return func() tea.Msg { return setSkipMsg{value: v} }
+}
+
+func (m Model) Shown() bool {
+	return m.shown
+}
+
+func (m Model) SetShown(v bool) Model {
+	m.shown = v
+	return m
+}
+
+type setShownMsg struct{ value bool }
+
+func SetShownCmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setShownMsg{value: v} }
+}
+
+func (m Model) Local__inst0() map[string]int {
+	return m.local__inst0
+}
+
+func (m Model) SetLocal__inst0(v map[string]int) Model {
+	m.local__inst0 = v
+	return m
+}
+
+type setLocal__inst0Msg struct{ value map[string]int }
+
+func SetLocal__inst0Cmd(v map[string]int) tea.Cmd {
+	return func() tea.Msg { return setLocal__inst0Msg{value: v} }
+}
+
 func (m Model) Init() tea.Cmd {
 	return nil
 }
@@ -422,6 +894,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
+	case setDepthMsg:
+		m = m.SetDepth(msg.value)
+	case setProblemMsg:
+		m = m.SetProblem(msg.value)
+	case setNamesMsg:
+		m = m.SetNames(msg.value)
+	case setSkipMsg:
+		m = m.SetSkip(msg.value)
+	case setShownMsg:
+		m = m.SetShown(msg.value)
+	case setLocal__inst0Msg:
+		m = m.SetLocal__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -446,8 +930,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 2 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos2 := 0
-				for _, n := range []string{"x", "y"} {
-					if n != "y" {
+				for _, n := range []__anon_id_elem_c6a818{__anon_id_elem_c6a818{Id: "x", Elem: "x"}, __anon_id_elem_c6a818{Id: "y", Elem: "y"}} {
+					_ = n
+					if n.Elem != "y" {
 						if m.__focusLoop2_cursor == __focusPos2 {
 							func() {
 								defer func() {
@@ -459,9 +944,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 									if !__ok {
 										panic(__r)
 									}
+									_ = e
 									m.problem = e.Message
 								}()
-								m.check(n)
+								m.check__inst0(n)
 							}()
 							return
 						}
@@ -526,8 +1012,8 @@ func (m *Model) hideClick() {
 }
 
 func (m *Model) thPresentAt(key string) bool {
-	for __copy0, n := range []string{"x", "y"} {
-		if n != "y" {
+	for __copy0, n := range []__anon_id_elem_c6a818{__anon_id_elem_c6a818{Id: "x", Elem: "x"}, __anon_id_elem_c6a818{Id: "y", Elem: "y"}} {
+		if n.Elem != "y" {
 			if key == fmt.Sprint(__copy0) {
 				return true
 			}
@@ -543,59 +1029,62 @@ func (m Model) View() tea.View {
 	var part0 string
 	var part0Children []string
 	var part0_0 string
-	part0_0Focused := m.__focusID == 0 && m.__focusShown()
+	part0_0Focused := (m.__focusID == 0) && m.__focusShown()
 	part0_0Prefix := " "
 	if part0_0Focused {
 		part0_0Prefix = ">"
 	}
-	part0_0Text := part0_0Prefix + " " + "m"
-	part0_0 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_0Focused), tui.Avail(m.width), part0_0Text).Render(part0_0Text)
+	part0_0Text := part0_0Prefix + " " + fmt.Sprint("m")
+	part0_0 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_0Focused), tui.Avail(m.width), part0_0Text).Render(part0_0Text)
 	part0_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_0)
 	part0Children = append(part0Children, part0_0)
 	var part0_1 string
-	part0_1Focused := m.__focusID == 1 && m.__focusShown()
+	part0_1Focused := (m.__focusID == 1) && m.__focusShown()
 	part0_1Prefix := " "
 	if part0_1Focused {
 		part0_1Prefix = ">"
 	}
-	part0_1Text := part0_1Prefix + " " + "h"
-	part0_1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_1Focused), tui.Avail(m.width), part0_1Text).Render(part0_1Text)
+	part0_1Text := part0_1Prefix + " " + fmt.Sprint("h")
+	part0_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_1Focused), tui.Avail(m.width), part0_1Text).Render(part0_1Text)
 	part0_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_1)
 	part0Children = append(part0Children, part0_1)
 	var part0_2 string
 	if m.shown {
 		if m.skip == "a" {
-			part0_2Text := m.skip
-			part0_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
+			part0_2Text := fmt.Sprint(m.skip)
+			part0_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
 		} else {
-			part0_2Text := "z"
-			part0_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
+			part0_2Text := fmt.Sprint("z")
+			part0_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
 		}
 	}
 	if part0_2 != "" {
 		part0Children = append(part0Children, part0_2)
 	}
 	var part0_3 string
-	part0_3Text := "x!"
-	part0_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_3Text).Render(part0_3Text)
+	part0_3Text := fmt.Sprint("x!")
+	part0_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_3Text).Render(part0_3Text)
 	part0Children = append(part0Children, part0_3)
-	part0_4 := m.renderStep(m.depth, 0)
+	var part0_4 string
+	part0_4 = m.renderStep(m.depth, 0)
 	if part0_4 != "" {
 		part0Children = append(part0Children, part0_4)
 	}
 	var part0_5 string
 	__focusPos2 := 0
+	_ = __focusPos2
 	var part0_5Items []string
-	for _, n := range []string{"x", "y"} {
+	for _, n := range []__anon_id_elem_c6a818{__anon_id_elem_c6a818{Id: "x", Elem: "x"}, __anon_id_elem_c6a818{Id: "y", Elem: "y"}} {
+		_ = n
 		var part0_5Item string
-		if n != "y" {
-			part0_5ItemFocused := m.__focusID == 2 && m.__focusLoop2_cursor == __focusPos2 && m.__focusShown()
+		if n.Elem != "y" {
+			part0_5ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
 			part0_5ItemPrefix := " "
 			if part0_5ItemFocused {
 				part0_5ItemPrefix = ">"
 			}
-			part0_5ItemText := part0_5ItemPrefix + " " + n
-			part0_5Item = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_5ItemFocused), tui.Avail(m.width), part0_5ItemText).Render(part0_5ItemText)
+			part0_5ItemText := part0_5ItemPrefix + " " + fmt.Sprint(n.Elem)
+			part0_5Item = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_5ItemFocused), tui.Avail(m.width), part0_5ItemText).Render(part0_5ItemText)
 			part0_5Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_5Item)
 			__focusPos2++
 		}
@@ -609,14 +1098,15 @@ func (m Model) View() tea.View {
 	}
 	var part0_6 string
 	var part0_6Items []string
-	for _, n := range __identified0(m.names) {
+	for _, n := range __identified2(m.names) {
+		_ = n
 		var part0_6Item string
 		if n.Elem == "a" {
-			part0_6ItemText := n.Elem
-			part0_6Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_6ItemText).Render(part0_6ItemText)
+			part0_6ItemText := fmt.Sprint(n.Elem)
+			part0_6Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_6ItemText).Render(part0_6ItemText)
 		} else {
-			part0_6ItemText := "z"
-			part0_6Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_6ItemText).Render(part0_6ItemText)
+			part0_6ItemText := fmt.Sprint("z")
+			part0_6Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_6ItemText).Render(part0_6ItemText)
 		}
 		if part0_6Item != "" {
 			part0_6Items = append(part0_6Items, part0_6Item)
@@ -628,41 +1118,48 @@ func (m Model) View() tea.View {
 	}
 	var part0_7 string
 	var part0_7Items []string
-	for _, n := range __identified0(m.names) {
+	for _, n := range __identified3(m.names) {
+		_ = n
 		var part0_7Item_0 string
-		part0_7Item_0Text := n.Elem
-		part0_7Item_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_7Item_0Text).Render(part0_7Item_0Text)
+		part0_7Item_0Text := fmt.Sprint(n.Elem)
+		part0_7Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_7Item_0Text).Render(part0_7Item_0Text)
 		part0_7Items = append(part0_7Items, part0_7Item_0)
 		var part0_7Item_1 string
 		var part0_7Item_1Children []string
 		var part0_7Item_1_0 string
-		part0_7Item_1_0Text := fmt.Sprint(m.local[n.Id])
-		part0_7Item_1_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_7Item_1_0Text).Render(part0_7Item_1_0Text)
+		part0_7Item_1_0Text := fmt.Sprint(fmt.Sprint(func() int {
+			if __v, __ok := m.local__inst0[n.Id]; __ok {
+				return __v
+			}
+			return 0
+		}()))
+		part0_7Item_1_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_7Item_1_0Text).Render(part0_7Item_1_0Text)
 		part0_7Item_1Children = append(part0_7Item_1Children, part0_7Item_1_0)
 		var part0_7Item_1_1 string
 		if n.Elem != m.skip {
 			var part0_7Item_1_1Parts []string
 			var part0_7Item_1_1Part_0 string
-			part0_7Item_1_1Part_0Text := n.Elem + "!"
-			part0_7Item_1_1Part_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_7Item_1_1Part_0Text).Render(part0_7Item_1_1Part_0Text)
+			part0_7Item_1_1Part_0Text := fmt.Sprint((n.Elem + "!"))
+			part0_7Item_1_1Part_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_7Item_1_1Part_0Text).Render(part0_7Item_1_1Part_0Text)
 			part0_7Item_1_1Parts = append(part0_7Item_1_1Parts, part0_7Item_1_1Part_0)
 			var part0_7Item_1_1Part_1 string
 			if n.Elem == "a" {
-				part0_7Item_1_1Part_1Text := n.Elem
-				part0_7Item_1_1Part_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_7Item_1_1Part_1Text).Render(part0_7Item_1_1Part_1Text)
+				part0_7Item_1_1Part_1Text := fmt.Sprint(n.Elem)
+				part0_7Item_1_1Part_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_7Item_1_1Part_1Text).Render(part0_7Item_1_1Part_1Text)
 			} else {
-				part0_7Item_1_1Part_1Text := "z"
-				part0_7Item_1_1Part_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_7Item_1_1Part_1Text).Render(part0_7Item_1_1Part_1Text)
+				part0_7Item_1_1Part_1Text := fmt.Sprint("z")
+				part0_7Item_1_1Part_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_7Item_1_1Part_1Text).Render(part0_7Item_1_1Part_1Text)
 			}
 			if part0_7Item_1_1Part_1 != "" {
 				part0_7Item_1_1Parts = append(part0_7Item_1_1Parts, part0_7Item_1_1Part_1)
 			}
 			var part0_7Item_1_1Part_2 string
 			var part0_7Item_1_1Part_2Items []string
-			for _, i := range []int{1, 2} {
+			for _, i := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}, __anon_id_elem_cdfd47{Id: "2", Elem: 2}} {
+				_ = i
 				var part0_7Item_1_1Part_2Item string
-				part0_7Item_1_1Part_2ItemText := n.Elem + fmt.Sprint(i)
-				part0_7Item_1_1Part_2Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_7Item_1_1Part_2ItemText).Render(part0_7Item_1_1Part_2ItemText)
+				part0_7Item_1_1Part_2ItemText := fmt.Sprint((n.Elem + fmt.Sprint(i.Elem)))
+				part0_7Item_1_1Part_2Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_7Item_1_1Part_2ItemText).Render(part0_7Item_1_1Part_2ItemText)
 				part0_7Item_1_1Part_2Items = append(part0_7Item_1_1Part_2Items, part0_7Item_1_1Part_2Item)
 			}
 			part0_7Item_1_1Part_2 = tui.Spaced(false, lipgloss.Left, 0, part0_7Item_1_1Part_2Items...)
@@ -694,13 +1191,14 @@ func (m Model) View() tea.View {
 func (m Model) renderStep(n int, __depth int) string {
 	var result string
 	var resultChildren []string
-	result_0 := lipgloss.NewStyle().Render("s" + fmt.Sprint(n))
+	var result_0 string
+	result_0 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(fmt.Sprint(("s" + fmt.Sprint(n))))
 	resultChildren = append(resultChildren, result_0)
 	var result_1 string
 	if n > 0 {
 		if __depth >= 512 {
 		} else {
-			result_1 = m.renderStep(n-1, __depth+1)
+			result_1 = m.renderStep((n - 1), (__depth + 1))
 		}
 	}
 	if result_1 != "" {
@@ -727,30 +1225,30 @@ func TestSplicedCopies(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(c.thPresentAt("0")) { t.Errorf("assert failed: %s", "c.thPresentAt(\"0\")") }
-	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: %s", "!c.thPresentAt(\"1\")") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !((2 >= len(c.names))) { t.Errorf("assert failed: %s", "(2 >= len(c.names))") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !((2 >= len(c.names))) { t.Errorf("assert failed: %s", "(2 >= len(c.names))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.one != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.always != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.r != null)") }
+	if !(c.thPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.th[0] != null)") }
+	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.th[1] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[2] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[2] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] == null)") }
 	c.moveClick()
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] != null)") }
 	c.hideClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.one == null)") }
 }
 
 
@@ -773,7 +1271,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
-	"slices"
+	"os"
 	"strings"
 )
 
@@ -785,7 +1283,12 @@ type ErrorEvent struct {
 type Test struct {
 }
 
-type IdElem struct {
+type __anon_id_elem_cdfd47 struct {
+	Id   string
+	Elem int
+}
+
+type __anon_id_elem_c6a818 struct {
 	Id   string
 	Elem string
 }
@@ -797,23 +1300,32 @@ type Model struct {
 	names          []string
 	skip           string
 	shown          bool
+	__root         *fyne.Container
+	__slot1        []fyne.CanvasObject
+	__slot1_at     fyne.CanvasObject
+	__inst1_live   []*__child0Instance
+	__rendering1   bool
+	__renderAgain1 bool
 	__slot2        []fyne.CanvasObject
 	__slot2_at     fyne.CanvasObject
-	__inst2_live   []*MainOneInstance
 	__rendering2   bool
 	__renderAgain2 bool
-	__inst3_live   map[string]*EitherInstance
-	__inst4_live   map[string]*PlainInstance
-	__inst5_live   map[string]*MainContainerInstance
+	__slot3        []fyne.CanvasObject
+	__slot3_at     fyne.CanvasObject
+	__inst2_live   map[string]*__child1Instance
+	__rendering3   bool
+	__renderAgain3 bool
 
-	vbox2       *fyne.Container
+	__n10       *fyne.Container
 	move        *fynelayout.Button
 	hide        *fynelayout.Button
-	text9       *widget.Label
+	__n16       *widget.Label
 	r           *StepInstance
 	r__el       fyne.CanvasObject
-	button1     *fynelayout.Button
+	__n17       *fynelayout.Button
 	__copies_th map[string]fyne.CanvasObject
+	w           *widget.Label
+	p           *widget.Label
 }
 
 // New creates a Model with default values.
@@ -839,14 +1351,29 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["shown"] {
 		m.shown = true
 	}
+	if !preset["__root"] {
+		m.__root = container.NewVBox()
+	}
+	if !preset["__slot1"] {
+		m.__slot1 = nil
+	}
+	if !preset["__slot1_at"] {
+		m.__slot1_at = nil
+	}
+	if !preset["__inst1_live"] {
+		m.__inst1_live = []*__child0Instance{}
+	}
+	if !preset["__rendering1"] {
+		m.__rendering1 = false
+	}
+	if !preset["__renderAgain1"] {
+		m.__renderAgain1 = false
+	}
 	if !preset["__slot2"] {
 		m.__slot2 = nil
 	}
 	if !preset["__slot2_at"] {
 		m.__slot2_at = nil
-	}
-	if !preset["__inst2_live"] {
-		m.__inst2_live = []*MainOneInstance{}
 	}
 	if !preset["__rendering2"] {
 		m.__rendering2 = false
@@ -854,14 +1381,20 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["__renderAgain2"] {
 		m.__renderAgain2 = false
 	}
-	if !preset["__inst3_live"] {
-		m.__inst3_live = map[string]*EitherInstance{}
+	if !preset["__slot3"] {
+		m.__slot3 = nil
 	}
-	if !preset["__inst4_live"] {
-		m.__inst4_live = map[string]*PlainInstance{}
+	if !preset["__slot3_at"] {
+		m.__slot3_at = nil
 	}
-	if !preset["__inst5_live"] {
-		m.__inst5_live = map[string]*MainContainerInstance{}
+	if !preset["__inst2_live"] {
+		m.__inst2_live = map[string]*__child1Instance{}
+	}
+	if !preset["__rendering3"] {
+		m.__rendering3 = false
+	}
+	if !preset["__renderAgain3"] {
+		m.__renderAgain3 = false
 	}
 }
 
@@ -869,24 +1402,106 @@ func (m *Model) shout__inst0() string {
 	return "x!"
 }
 
-func __identified0(__xs []string) []IdElem {
+func __identified2(__xs []string) []__anon_id_elem_c6a818 {
 	__seen := map[string]int{}
-	__out := []IdElem{}
+	__out := []__anon_id_elem_c6a818{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		__n := __seen[__id]
-		__seen[__id] = __n + 1
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
 		if __n > 0 {
-			__id = __id + "#" + fmt.Sprint(__n)
+			__id = ((__id + "#") + fmt.Sprint(__n))
 		}
-		__out = append(__out, IdElem{Id: __id, Elem: __x})
+		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func (m *Model) check(n string) {
-	if n == "x" {
+func __identified3(__xs []string) []__anon_id_elem_c6a818 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_c6a818{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(__x, "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
+	}
+	return __out
+}
+
+func (m *Model) check__inst0(n __anon_id_elem_c6a818) {
+	if n.Elem == "x" {
 		panic(ErrorEvent{Message: "empty", Kind: "validation"})
+	}
+}
+
+func (m *Model) __renderSlot1(__parent *fyne.Container) {
+	if m.__rendering1 {
+		m.__renderAgain1 = true
+	} else {
+		m.__rendering1 = true
+		m.__renderAgain1 = true
+		func() {
+			defer func() {
+				m.__rendering1 = false
+			}()
+			for m.__renderAgain1 {
+				m.__renderAgain1 = false
+				for _, __entry := range m.__slot1 {
+					fynelayout.Remove(__parent, __entry)
+					m.__unlistInstance(__entry)
+				}
+				m.__slot1 = nil
+				m.__slot1_at = fynelayout.SlotAnchor(__parent, m.__slot1_at)
+				__inst1_next := []*__child0Instance{}
+				var __inst1_i int = 0
+				if m.shown {
+					if m.skip == "a" {
+						var __n6 *__child0Instance
+						if len(m.__inst1_live) > __inst1_i {
+							__n6 = m.__inst1_live[__inst1_i]
+							__n6.Set__p0(m.skip)
+						} else {
+							if len(m.__inst1_live) > __inst1_i {
+								m.__inst1_live[__inst1_i].Destroy()
+							}
+							__n6__made := new__child0Instance(m, m.skip)
+							__n6 = __n6__made
+						}
+						__inst1_next = append(__inst1_next, __n6)
+						__inst1_i = (__inst1_i + 1)
+						__n6__el := __n6.Root
+						fynelayout.InsertBefore(__parent, m.__slot1_at, __n6__el)
+						m.__slot1 = append(m.__slot1, __n6__el)
+					} else {
+						__n7 := widget.NewLabel("")
+						__n7.SetText("z")
+						fynelayout.InsertBefore(__parent, m.__slot1_at, __n7)
+						m.__slot1 = append(m.__slot1, __n7)
+					}
+				}
+				for __inst1_i_d, _ := range m.__inst1_live {
+					var __inst1_i_j int = ((len(m.__inst1_live) - 1) - __inst1_i_d)
+					if __inst1_i_j >= __inst1_i {
+						m.__inst1_live[__inst1_i_j].Destroy()
+					}
+				}
+				m.__inst1_live = __inst1_next
+			}
+		}()
 	}
 }
 
@@ -902,41 +1517,23 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain2 {
 				m.__renderAgain2 = false
-				__placed := m.__slot2
+				for _, __entry := range m.__slot2 {
+					fynelayout.Remove(__parent, __entry)
+					m.__unlistInstance(__entry)
+				}
 				m.__slot2 = nil
-				__inst2_next := []*MainOneInstance{}
-				__inst2_i := 0
-				if m.shown {
-					if m.skip == "a" {
-						var node2 *MainOneInstance
-						if len(m.__inst2_live) > __inst2_i {
-							node2 = m.__inst2_live[__inst2_i]
-							node2.SetSkip(m.skip)
-						} else {
-							node2__made := newMainOneInstance(m, m.skip)
-							node2 = node2__made
-						}
-						__inst2_next = append(__inst2_next, node2)
-						__inst2_i = __inst2_i + 1
-						node2__el := node2.Root
-						m.__slot2 = append(m.__slot2, node2__el)
+				m.__slot2_at = fynelayout.SlotAnchor(__parent, m.__slot2_at)
+				for _, n := range __identified2(m.names) {
+					if n.Elem == "a" {
+						m.w = widget.NewLabel("")
+						m.w.SetText(n.Elem)
+						fynelayout.InsertBefore(__parent, m.__slot2_at, m.w)
+						m.__slot2 = append(m.__slot2, m.w)
 					} else {
-						text7 := widget.NewLabel("")
-						text7.SetText("z")
-						m.__slot2 = append(m.__slot2, text7)
-					}
-				}
-				for __inst2_i_d := range m.__inst2_live {
-					__inst2_i_j := len(m.__inst2_live) - 1 - __inst2_i_d
-					if __inst2_i_j >= __inst2_i {
-						m.__inst2_live[__inst2_i_j].Destroy()
-					}
-				}
-				m.__inst2_live = __inst2_next
-				m.__slot2_at = fynelayout.Place(__parent, m.__slot2_at, __placed, m.__slot2)
-				for _, __entry := range __placed {
-					if !slices.Contains(m.__slot2, __entry) {
-						m.__unlistInstance(__entry)
+						__n8 := widget.NewLabel("")
+						__n8.SetText("z")
+						fynelayout.InsertBefore(__parent, m.__slot2_at, __n8)
+						m.__slot2 = append(m.__slot2, __n8)
 					}
 				}
 			}
@@ -945,91 +1542,115 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 }
 
 func (m *Model) __renderSlot3(__parent *fyne.Container) {
-	__inst3_next := map[string]*EitherInstance{}
-	__inst3_seen := map[string]int{}
-	for _, n := range __identified0(m.names) {
-		__key4 := fmt.Sprint(n.Id)
-		__key4_n := __inst3_seen[__key4]
-		__inst3_seen[__key4] = __key4_n + 1
-		if __key4_n > 0 {
-			__key4 = __key4 + "#" + fmt.Sprint(__key4_n)
-		}
-		w := newEitherInstance(m, n.Elem)
-		__inst3_next[__key4] = w
-		w__el := w.Root
-		__parent.Add(w__el)
-	}
-	m.__inst3_live = __inst3_next
-}
-
-func (m *Model) __renderSlot4(__parent *fyne.Container) {
-	__inst4_next := map[string]*PlainInstance{}
-	__inst4_seen := map[string]int{}
-	__inst5_next := map[string]*MainContainerInstance{}
-	__inst5_seen := map[string]int{}
-	for _, n := range __identified0(m.names) {
-		__key5 := fmt.Sprint(n.Id)
-		__key5_n := __inst4_seen[__key5]
-		__inst4_seen[__key5] = __key5_n + 1
-		if __key5_n > 0 {
-			__key5 = __key5 + "#" + fmt.Sprint(__key5_n)
-		}
-		p := newPlainInstance(m, n.Elem)
-		__inst4_next[__key5] = p
-		p__el := p.Root
-		__parent.Add(p__el)
-		__key6 := fmt.Sprint(n.Id)
-		__key6_n := __inst5_seen[__key6]
-		__inst5_seen[__key6] = __key6_n + 1
-		if __key6_n > 0 {
-			__key6 = __key6 + "#" + fmt.Sprint(__key6_n)
-		}
-		node3 := newMainContainerInstance(m, n, m.skip, func(__skip string) {
-			m.skip = __skip
-			for _, __inst5_live_uv := range m.__inst5_live {
-				__inst5_live_uv.SetSkip(m.skip)
+	if m.__rendering3 {
+		m.__renderAgain3 = true
+	} else {
+		m.__rendering3 = true
+		m.__renderAgain3 = true
+		func() {
+			defer func() {
+				m.__rendering3 = false
+			}()
+			for m.__renderAgain3 {
+				m.__renderAgain3 = false
+				for _, __entry := range m.__slot3 {
+					fynelayout.Remove(__parent, __entry)
+					m.__unlistInstance(__entry)
+				}
+				m.__slot3 = nil
+				m.__slot3_at = fynelayout.SlotAnchor(__parent, m.__slot3_at)
+				__inst2_next := map[string]*__child1Instance{}
+				__inst2_seen := map[string]int{}
+				for _, n := range __identified3(m.names) {
+					m.p = widget.NewLabel("")
+					m.p.SetText(n.Elem)
+					fynelayout.InsertBefore(__parent, m.__slot3_at, m.p)
+					m.__slot3 = append(m.__slot3, m.p)
+					var __n9 *__child1Instance
+					__key3 := fmt.Sprint(n.Id)
+					var __key3_n int = func() int {
+						if __v, __ok := __inst2_seen[__key3]; __ok {
+							return __v
+						}
+						return 0
+					}()
+					__inst2_seen[__key3] = (__key3_n + 1)
+					if __key3_n > 0 {
+						__key3 = ((__key3 + "#") + fmt.Sprint(__key3_n))
+					}
+					if func() bool { _, __ok := m.__inst2_live[__key3]; return __ok }() {
+						__n9 = func() *__child1Instance {
+							if __v, __ok := m.__inst2_live[__key3]; __ok {
+								return __v
+							}
+							return nil
+						}()
+						__n9.Set__on0(func(__skip string) {
+							m.skip = __skip
+							for _, __inst2_live_uv := range m.__inst2_live {
+								__inst2_live_uv.Set__p1(m.skip)
+							}
+							m.__renderSlot1(m.__n10)
+						})
+						__n9.Set__p0(n)
+						__n9.Set__p1(m.skip)
+					} else {
+						if func() bool { _, __ok := m.__inst2_live[__key3]; return __ok }() {
+							func() *__child1Instance {
+								if __v, __ok := m.__inst2_live[__key3]; __ok {
+									return __v
+								}
+								return nil
+							}().Destroy()
+						}
+						__n9__made := new__child1Instance(m, n, m.skip, func(__skip string) {
+							m.skip = __skip
+							for _, __inst2_live_uv := range m.__inst2_live {
+								__inst2_live_uv.Set__p1(m.skip)
+							}
+							m.__renderSlot1(m.__n10)
+						})
+						__n9 = __n9__made
+					}
+					__inst2_next[__key3] = __n9
+					__n9__el := __n9.Root
+					fynelayout.InsertBefore(__parent, m.__slot3_at, __n9__el)
+					m.__slot3 = append(m.__slot3, __n9__el)
+				}
+				for __inst2_live_k, __inst2_live_v := range m.__inst2_live {
+					if !func() bool { _, __ok := __inst2_next[__inst2_live_k]; return __ok }() {
+						__inst2_live_v.Destroy()
+					}
+				}
+				m.__inst2_live = __inst2_next
 			}
-			m.__renderSlot2(m.vbox2)
-		})
-		__inst5_next[__key6] = node3
-		node3__el := node3.Root
-		__parent.Add(node3__el)
+		}()
 	}
-	m.__inst4_live = __inst4_next
-	m.__inst5_live = __inst5_next
 }
 
 func (m *Model) __snglTeardown() {
-	for _, __inst5_live_dv := range m.__inst5_live {
-		__inst5_live_dv.Destroy()
+	for _, __inst2_live_dv := range m.__inst2_live {
+		__inst2_live_dv.Destroy()
 	}
-	m.__inst5_live = map[string]*MainContainerInstance{}
-	for _, __inst4_live_dv := range m.__inst4_live {
-		__inst4_live_dv.Destroy()
+	m.__inst2_live = map[string]*__child1Instance{}
+	for __inst1_live_di, _ := range m.__inst1_live {
+		var __inst1_live_dj int = ((len(m.__inst1_live) - 1) - __inst1_live_di)
+		m.__inst1_live[__inst1_live_dj].Destroy()
 	}
-	m.__inst4_live = map[string]*PlainInstance{}
-	for _, __inst3_live_dv := range m.__inst3_live {
-		__inst3_live_dv.Destroy()
-	}
-	m.__inst3_live = map[string]*EitherInstance{}
-	for __inst2_live_di := range m.__inst2_live {
-		__inst2_live_dj := len(m.__inst2_live) - 1 - __inst2_live_di
-		m.__inst2_live[__inst2_live_dj].Destroy()
-	}
-	m.__inst2_live = []*MainOneInstance{}
+	m.__inst1_live = []*__child0Instance{}
 }
 
 func (m *Model) move_click_handler() {
 	m.skip = "a"
-	for _, __inst5_live_uv := range m.__inst5_live {
-		__inst5_live_uv.SetSkip(m.skip)
+	for _, __inst2_live_uv := range m.__inst2_live {
+		__inst2_live_uv.Set__p1(m.skip)
 	}
-	m.__renderSlot2(m.vbox2)
+	m.__renderSlot1(m.__n10)
 }
 
 func (m *Model) hide_click_handler() {
 	m.shown = false
-	m.__renderSlot2(m.vbox2)
+	m.__renderSlot1(m.__n10)
 }
 
 // moveClick invokes the OnTapped callback on the #move widget; for tests.
@@ -1090,30 +1711,70 @@ func (m *Model) thPresentAt(key string) bool {
 	return ok
 }
 
+func (m *Model) Depth() int {
+	return m.depth
+}
+
+func (m *Model) SetDepth(v int) {
+	m.depth = v
+}
+
+func (m *Model) Problem() string {
+	return m.problem
+}
+
+func (m *Model) SetProblem(v string) {
+	m.problem = v
+}
+
+func (m *Model) Names() []string {
+	return m.names
+}
+
+func (m *Model) SetNames(v []string) {
+	m.names = v
+}
+
+func (m *Model) Skip() string {
+	return m.skip
+}
+
+func (m *Model) SetSkip(v string) {
+	m.skip = v
+}
+
+func (m *Model) Shown() bool {
+	return m.shown
+}
+
+func (m *Model) SetShown(v bool) {
+	m.shown = v
+}
+
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.vbox2 = fynelayout.NewVBox()
+	m.__n10 = fynelayout.NewVBox()
 	m.move = fynelayout.NewButton("", nil)
 	m.move.SetText("m")
 	m.move.OnTapped = m.move_click_handler
-	m.vbox2.Add(m.move)
+	m.__n10.Add(m.move)
 	m.hide = fynelayout.NewButton("", nil)
 	m.hide.SetText("h")
 	m.hide.OnTapped = m.hide_click_handler
-	m.vbox2.Add(m.hide)
-	m.__renderSlot2(m.vbox2)
-	m.text9 = widget.NewLabel("")
-	m.text9.SetText(m.shout__inst0())
-	m.vbox2.Add(m.text9)
+	m.__n10.Add(m.hide)
+	m.__renderSlot1(m.__n10)
+	m.__n16 = widget.NewLabel("")
+	m.__n16.SetText(m.shout__inst0())
+	m.__n10.Add(m.__n16)
 	m.r = newStepInstance(m, m.depth, 0)
 	m.r__el = m.r.Root
-	m.vbox2.Add(m.r__el)
-	for __copy0, n := range []string{"x", "y"} {
-		if n != "y" {
-			m.button1 = fynelayout.NewButton("", nil)
-			m.button1.SetText(n)
-			m.__list_th(fmt.Sprint(__copy0), m.button1)
-			m.button1.OnTapped = func() {
+	m.__n10.Add(m.r__el)
+	for __copy0, n := range []__anon_id_elem_c6a818{__anon_id_elem_c6a818{Id: "x", Elem: "x"}, __anon_id_elem_c6a818{Id: "y", Elem: "y"}} {
+		if n.Elem != "y" {
+			m.__n17 = fynelayout.NewButton("", nil)
+			m.__n17.SetText(n.Elem)
+			m.__list_th(fmt.Sprint(__copy0), m.__n17)
+			m.__n17.OnTapped = func() {
 				func() {
 					defer func() {
 						__r := recover()
@@ -1124,85 +1785,75 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 						if !__ok {
 							panic(__r)
 						}
+						_ = e
 						m.problem = e.Message
 					}()
-					m.check(n)
+					m.check__inst0(n)
 				}()
 			}
-			m.vbox2.Add(m.button1)
+			m.__n10.Add(m.__n17)
 		}
 	}
-	m.__renderSlot3(m.vbox2)
-	m.__renderSlot4(m.vbox2)
-	content := fyne.CanvasObject(m.vbox2)
+	m.__renderSlot2(m.__n10)
+	m.__renderSlot3(m.__n10)
+	content := fyne.CanvasObject(m.__n10)
 	return content
 }
 
-// PlainInstance is one live instance of the plain component.
-type PlainInstance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	__prop_label string
-	text1        *widget.Label
-}
-
-func newPlainInstance(__model *Model, __a_label string) *PlainInstance {
-	c := &PlainInstance{}
-	c.__model = __model
-	c.__prop_label = __a_label
-	c.text1 = widget.NewLabel("")
-	c.text1.SetText(c.__prop_label)
-	c.Root = c.text1
-	return c
-}
-
-func (c *PlainInstance) SetLabel(__v string) {
-	if c.__prop_label == __v {
-		return
-	}
-	c.__prop_label = __v
-	c.text1.SetText(c.__prop_label)
-}
-
-func (c *PlainInstance) Destroy() {}
-
-// EitherInstance is one live instance of the either component.
-type EitherInstance struct {
+// StepInstance is one live instance of the step component.
+type StepInstance struct {
 	Root           fyne.CanvasObject
 	__model        *Model
-	__prop_label   string
+	__prop_n       int
+	__prop___depth int
 	__root         *fyne.Container
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
-	__inst0_live   []*EitherWidgetInstance
+	__inst0_live   []*StepInstance
 	__rendering0   bool
 	__renderAgain0 bool
+	__n5           *fyne.Container
+	__n0           *widget.Label
 	__rooted       []fyne.CanvasObject
 }
 
-func newEitherInstance(__model *Model, __a_label string) *EitherInstance {
-	c := &EitherInstance{}
+func newStepInstance(__model *Model, __a_n int, __a___depth int) *StepInstance {
+	c := &StepInstance{}
 	c.__model = __model
-	c.__prop_label = __a_label
+	c.__prop_n = __a_n
+	c.__prop___depth = __a___depth
 	c.__root = container.NewVBox()
 	c.__slot0 = nil
-	c.__inst0_live = []*EitherWidgetInstance{}
+	c.__inst0_live = []*StepInstance{}
 	c.__rendering0 = false
 	c.__renderAgain0 = false
-	c.__renderSlot0(c.__root)
-	c.Root = c.__root
+	c.__n5 = fynelayout.NewVBox()
+	c.__n0 = widget.NewLabel("")
+	c.__n0.SetText(("s" + fmt.Sprint(c.__prop_n)))
+	c.__n5.Add(c.__n0)
+	c.__renderSlot0(c.__n5)
+	c.Root = c.__n5
 	return c
 }
 
-func (c *EitherInstance) SetLabel(__v string) {
-	if c.__prop_label == __v {
+func (c *StepInstance) SetN(__v int) {
+	if c.__prop_n == __v {
 		return
 	}
-	c.__prop_label = __v
-	c.__renderSlot0(c.__root)
+	c.__prop_n = __v
+	c.__n0.SetText(("s" + fmt.Sprint(c.__prop_n)))
+	c.__renderSlot0(c.__n5)
 }
 
-func (c *EitherInstance) __renderSlot0(__parent *fyne.Container) {
+func (c *StepInstance) Set__depth(__v int) {
+	if c.__prop___depth == __v {
+		return
+	}
+	c.__prop___depth = __v
+	c.__renderSlot0(c.__n5)
+}
+
+func (c *StepInstance) __renderSlot0(__parent *fyne.Container) {
 	if c.__rendering0 {
 		c.__renderAgain0 = true
 	} else {
@@ -1214,166 +1865,56 @@ func (c *EitherInstance) __renderSlot0(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain0 {
 				c.__renderAgain0 = false
-				__placed := c.__slot0
-				c.__slot0 = nil
-				__inst0_next := []*EitherWidgetInstance{}
-				__inst0_i := 0
-				if c.__prop_label == "a" {
-					var node1 *EitherWidgetInstance
-					if len(c.__inst0_live) > __inst0_i {
-						node1 = c.__inst0_live[__inst0_i]
-						node1.SetLabel(c.__prop_label)
-					} else {
-						node1__made := newEitherWidgetInstance(c.__model, c.__prop_label)
-						node1 = node1__made
-					}
-					__inst0_next = append(__inst0_next, node1)
-					__inst0_i = __inst0_i + 1
-					node1__el := node1.Root
-					c.__slot0 = append(c.__slot0, node1__el)
-				} else {
-					text6 := widget.NewLabel("")
-					text6.SetText("z")
-					c.__slot0 = append(c.__slot0, text6)
+				for _, __entry := range c.__slot0 {
+					fynelayout.Remove(__parent, __entry)
+					c.__model.__unlistInstance(__entry)
+					c.__rooted = c.__model.__dropRoot(c.__rooted, __entry)
 				}
-				for __inst0_i_d := range c.__inst0_live {
-					__inst0_i_j := len(c.__inst0_live) - 1 - __inst0_i_d
+				c.__slot0 = nil
+				c.__slot0_at = fynelayout.SlotAnchor(__parent, c.__slot0_at)
+				__inst0_next := []*StepInstance{}
+				var __inst0_i int = 0
+				if c.__prop_n > 0 {
+					if c.__prop___depth >= 512 {
+						panic(ErrorEvent{Message: "step: recursion exceeded 512 nested instances", Kind: "recursion"})
+					} else {
+						var __n4 *StepInstance
+						if len(c.__inst0_live) > __inst0_i {
+							__n4 = c.__inst0_live[__inst0_i]
+							__n4.SetN((c.__prop_n - 1))
+							__n4.Set__depth((c.__prop___depth + 1))
+						} else {
+							if len(c.__inst0_live) > __inst0_i {
+								c.__inst0_live[__inst0_i].Destroy()
+							}
+							__n4__made := newStepInstance(c.__model, (c.__prop_n - 1), (c.__prop___depth + 1))
+							__n4 = __n4__made
+						}
+						__inst0_next = append(__inst0_next, __n4)
+						__inst0_i = (__inst0_i + 1)
+						__n4__el := __n4.Root
+						fynelayout.InsertBefore(__parent, c.__slot0_at, __n4__el)
+						c.__slot0 = append(c.__slot0, __n4__el)
+					}
+				}
+				for __inst0_i_d, _ := range c.__inst0_live {
+					var __inst0_i_j int = ((len(c.__inst0_live) - 1) - __inst0_i_d)
 					if __inst0_i_j >= __inst0_i {
 						c.__inst0_live[__inst0_i_j].Destroy()
 					}
 				}
 				c.__inst0_live = __inst0_next
-				c.__slot0_at = fynelayout.Place(__parent, c.__slot0_at, __placed, c.__slot0)
-				for _, __entry := range __placed {
-					if !slices.Contains(c.__slot0, __entry) {
-						c.__model.__unlistInstance(__entry)
-						c.__rooted = c.__model.__dropRoot(c.__rooted, __entry)
-					}
-				}
-			}
-		}()
-	}
-}
-
-func (c *EitherInstance) Destroy() {
-	for __inst0_live_di := range c.__inst0_live {
-		__inst0_live_dj := len(c.__inst0_live) - 1 - __inst0_live_di
-		c.__inst0_live[__inst0_live_dj].Destroy()
-	}
-	c.__inst0_live = []*EitherWidgetInstance{}
-}
-
-// StepInstance is one live instance of the step component.
-type StepInstance struct {
-	Root           fyne.CanvasObject
-	__model        *Model
-	__prop_n       int
-	__prop___depth int
-	__slot1        []fyne.CanvasObject
-	__slot1_at     fyne.CanvasObject
-	__inst1_live   []*StepInstance
-	__rendering1   bool
-	__renderAgain1 bool
-	vbox1          *fyne.Container
-	text2          *widget.Label
-	__rooted       []fyne.CanvasObject
-}
-
-func newStepInstance(__model *Model, __a_n int, __a___depth int) *StepInstance {
-	c := &StepInstance{}
-	c.__model = __model
-	c.__prop_n = __a_n
-	c.__prop___depth = __a___depth
-	c.__slot1 = nil
-	c.__inst1_live = []*StepInstance{}
-	c.__rendering1 = false
-	c.__renderAgain1 = false
-	c.vbox1 = fynelayout.NewVBox()
-	c.text2 = widget.NewLabel("")
-	c.text2.SetText("s" + fmt.Sprint(c.__prop_n))
-	c.vbox1.Add(c.text2)
-	c.__renderSlot1(c.vbox1)
-	c.Root = c.vbox1
-	return c
-}
-
-func (c *StepInstance) SetN(__v int) {
-	if c.__prop_n == __v {
-		return
-	}
-	c.__prop_n = __v
-	c.text2.SetText("s" + fmt.Sprint(c.__prop_n))
-	c.__renderSlot1(c.vbox1)
-}
-
-func (c *StepInstance) Set__depth(__v int) {
-	if c.__prop___depth == __v {
-		return
-	}
-	c.__prop___depth = __v
-	c.__renderSlot1(c.vbox1)
-}
-
-func (c *StepInstance) __renderSlot1(__parent *fyne.Container) {
-	if c.__rendering1 {
-		c.__renderAgain1 = true
-	} else {
-		c.__rendering1 = true
-		c.__renderAgain1 = true
-		func() {
-			defer func() {
-				c.__rendering1 = false
-			}()
-			for c.__renderAgain1 {
-				c.__renderAgain1 = false
-				__placed := c.__slot1
-				c.__slot1 = nil
-				__inst1_next := []*StepInstance{}
-				__inst1_i := 0
-				if c.__prop_n > 0 {
-					if c.__prop___depth >= 512 {
-						panic(ErrorEvent{Message: "step: recursion exceeded 512 nested instances", Kind: "recursion"})
-					} else {
-						var step1 *StepInstance
-						if len(c.__inst1_live) > __inst1_i {
-							step1 = c.__inst1_live[__inst1_i]
-							step1.SetN(c.__prop_n - 1)
-							step1.Set__depth(c.__prop___depth + 1)
-						} else {
-							step1__made := newStepInstance(c.__model, c.__prop_n-1, c.__prop___depth+1)
-							step1 = step1__made
-						}
-						__inst1_next = append(__inst1_next, step1)
-						__inst1_i = __inst1_i + 1
-						step1__el := step1.Root
-						c.__slot1 = append(c.__slot1, step1__el)
-					}
-				}
-				for __inst1_i_d := range c.__inst1_live {
-					__inst1_i_j := len(c.__inst1_live) - 1 - __inst1_i_d
-					if __inst1_i_j >= __inst1_i {
-						c.__inst1_live[__inst1_i_j].Destroy()
-					}
-				}
-				c.__inst1_live = __inst1_next
-				c.__slot1_at = fynelayout.Place(__parent, c.__slot1_at, __placed, c.__slot1)
-				for _, __entry := range __placed {
-					if !slices.Contains(c.__slot1, __entry) {
-						c.__model.__unlistInstance(__entry)
-						c.__rooted = c.__model.__dropRoot(c.__rooted, __entry)
-					}
-				}
 			}
 		}()
 	}
 }
 
 func (c *StepInstance) Destroy() {
-	for __inst1_live_di := range c.__inst1_live {
-		__inst1_live_dj := len(c.__inst1_live) - 1 - __inst1_live_di
-		c.__inst1_live[__inst1_live_dj].Destroy()
+	for __inst0_live_di, _ := range c.__inst0_live {
+		var __inst0_live_dj int = ((len(c.__inst0_live) - 1) - __inst0_live_di)
+		c.__inst0_live[__inst0_live_dj].Destroy()
 	}
-	c.__inst1_live = []*StepInstance{}
+	c.__inst0_live = []*StepInstance{}
 }
 
 // __block_state0Instance is one live instance of the __block_state0 component.
@@ -1385,13 +1926,13 @@ type __block_state0Instance struct {
 	__prop___on_skip func(string)
 	local            int
 	__root           *fyne.Container
-	__slot5          []fyne.CanvasObject
-	__slot5_at       fyne.CanvasObject
-	__inst6_live     []*AppWidgetInstance
-	__inst7_live     []*AppEInstance
-	__inst8_live     []*AppFInstance
-	__rendering5     bool
-	__renderAgain5   bool
+	__slot4          []fyne.CanvasObject
+	__slot4_at       fyne.CanvasObject
+	__inst3_live     []*__child2Instance
+	__inst4_live     []*__child4Instance
+	__inst5_live     map[string]*__child3Instance
+	__rendering4     bool
+	__renderAgain4   bool
 	__rooted         []fyne.CanvasObject
 }
 
@@ -1403,22 +1944,22 @@ func new__block_state0Instance(__model *Model, __a_n string, __a_skip string, __
 	c.__prop___on_skip = __a___on_skip
 	c.local = 0
 	c.__root = container.NewVBox()
-	c.__slot5 = nil
-	c.__inst6_live = []*AppWidgetInstance{}
-	c.__inst7_live = []*AppEInstance{}
-	c.__inst8_live = []*AppFInstance{}
-	c.__rendering5 = false
-	c.__renderAgain5 = false
-	text3 := widget.NewLabel("")
-	text3.SetText(fmt.Sprint(c.local))
-	c.__root.Add(text3)
-	c.__renderSlot5(c.__root)
+	c.__slot4 = nil
+	c.__inst3_live = []*__child2Instance{}
+	c.__inst4_live = []*__child4Instance{}
+	c.__inst5_live = map[string]*__child3Instance{}
+	c.__rendering4 = false
+	c.__renderAgain4 = false
+	__n1 := widget.NewLabel("")
+	__n1.SetText(fmt.Sprint(c.local))
+	c.__root.Add(__n1)
+	c.__renderSlot4(c.__root)
 	c.Root = c.__root
 	return c
 }
 
 func (c *__block_state0Instance) shout__inst1() string {
-	return c.__prop_n + "!"
+	return (c.__prop_n + "!")
 }
 
 func (c *__block_state0Instance) SetN(__v string) {
@@ -1426,7 +1967,7 @@ func (c *__block_state0Instance) SetN(__v string) {
 		return
 	}
 	c.__prop_n = __v
-	c.__renderSlot5(c.__root)
+	c.__renderSlot4(c.__root)
 }
 
 func (c *__block_state0Instance) SetSkip(__v string) {
@@ -1434,330 +1975,341 @@ func (c *__block_state0Instance) SetSkip(__v string) {
 		return
 	}
 	c.__prop_skip = __v
-	c.__renderSlot5(c.__root)
+	c.__renderSlot4(c.__root)
 }
 
 func (c *__block_state0Instance) Set__on_skip(__v func(string)) {
 	c.__prop___on_skip = __v
 }
 
-func (c *__block_state0Instance) __renderSlot5(__parent *fyne.Container) {
-	if c.__rendering5 {
-		c.__renderAgain5 = true
+func (c *__block_state0Instance) __renderSlot4(__parent *fyne.Container) {
+	if c.__rendering4 {
+		c.__renderAgain4 = true
 	} else {
-		c.__rendering5 = true
-		c.__renderAgain5 = true
+		c.__rendering4 = true
+		c.__renderAgain4 = true
 		func() {
 			defer func() {
-				c.__rendering5 = false
+				c.__rendering4 = false
 			}()
-			for c.__renderAgain5 {
-				c.__renderAgain5 = false
-				__placed := c.__slot5
-				c.__slot5 = nil
-				__inst6_next := []*AppWidgetInstance{}
-				__inst6_i := 0
-				__inst7_next := []*AppEInstance{}
-				__inst7_i := 0
-				__inst8_next := []*AppFInstance{}
-				__inst8_i := 0
+			for c.__renderAgain4 {
+				c.__renderAgain4 = false
+				for _, __entry := range c.__slot4 {
+					fynelayout.Remove(__parent, __entry)
+					c.__model.__unlistInstance(__entry)
+					c.__rooted = c.__model.__dropRoot(c.__rooted, __entry)
+				}
+				c.__slot4 = nil
+				c.__slot4_at = fynelayout.SlotAnchor(__parent, c.__slot4_at)
+				__inst3_next := []*__child2Instance{}
+				var __inst3_i int = 0
+				__inst4_next := []*__child4Instance{}
+				var __inst4_i int = 0
+				__inst5_next := map[string]*__child3Instance{}
+				__inst5_seen := map[string]int{}
 				if c.__prop_n != c.__prop_skip {
-					var node4 *AppWidgetInstance
-					if len(c.__inst6_live) > __inst6_i {
-						node4 = c.__inst6_live[__inst6_i]
-						node4.SetShout(c.shout__inst1())
+					var __n11 *__child2Instance
+					if len(c.__inst3_live) > __inst3_i {
+						__n11 = c.__inst3_live[__inst3_i]
+						__n11.Set__p0(c.shout__inst1())
 					} else {
-						node4__made := newAppWidgetInstance(c.__model, c.shout__inst1())
-						node4 = node4__made
+						if len(c.__inst3_live) > __inst3_i {
+							c.__inst3_live[__inst3_i].Destroy()
+						}
+						__n11__made := new__child2Instance(c.__model, c.shout__inst1())
+						__n11 = __n11__made
 					}
-					__inst6_next = append(__inst6_next, node4)
-					__inst6_i = __inst6_i + 1
-					node4__el := node4.Root
-					c.__slot5 = append(c.__slot5, node4__el)
+					__inst3_next = append(__inst3_next, __n11)
+					__inst3_i = (__inst3_i + 1)
+					__n11__el := __n11.Root
+					fynelayout.InsertBefore(__parent, c.__slot4_at, __n11__el)
+					c.__slot4 = append(c.__slot4, __n11__el)
 					if c.__prop_n == "a" {
-						var node5 *AppEInstance
-						if len(c.__inst7_live) > __inst7_i {
-							node5 = c.__inst7_live[__inst7_i]
-							node5.SetN(c.__prop_n)
+						var __n12 *__child4Instance
+						if len(c.__inst4_live) > __inst4_i {
+							__n12 = c.__inst4_live[__inst4_i]
+							__n12.Set__p0(c.__prop_n)
 						} else {
-							node5__made := newAppEInstance(c.__model, c.__prop_n)
-							node5 = node5__made
+							if len(c.__inst4_live) > __inst4_i {
+								c.__inst4_live[__inst4_i].Destroy()
+							}
+							__n12__made := new__child4Instance(c.__model, c.__prop_n)
+							__n12 = __n12__made
 						}
-						__inst7_next = append(__inst7_next, node5)
-						__inst7_i = __inst7_i + 1
-						node5__el := node5.Root
-						c.__slot5 = append(c.__slot5, node5__el)
+						__inst4_next = append(__inst4_next, __n12)
+						__inst4_i = (__inst4_i + 1)
+						__n12__el := __n12.Root
+						fynelayout.InsertBefore(__parent, c.__slot4_at, __n12__el)
+						c.__slot4 = append(c.__slot4, __n12__el)
 					} else {
-						text8 := widget.NewLabel("")
-						text8.SetText("z")
-						c.__slot5 = append(c.__slot5, text8)
+						__n13 := widget.NewLabel("")
+						__n13.SetText("z")
+						fynelayout.InsertBefore(__parent, c.__slot4_at, __n13)
+						c.__slot4 = append(c.__slot4, __n13)
 					}
-					for _, i := range []int{1, 2} {
-						var node6 *AppFInstance
-						if len(c.__inst8_live) > __inst8_i {
-							node6 = c.__inst8_live[__inst8_i]
-							node6.SetN(c.__prop_n)
-							node6.SetI(i)
-						} else {
-							node6__made := newAppFInstance(c.__model, c.__prop_n, i)
-							node6 = node6__made
+					for _, i := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}, __anon_id_elem_cdfd47{Id: "2", Elem: 2}} {
+						var __n14 *__child3Instance
+						__key6 := fmt.Sprint(i.Id)
+						var __key6_n int = func() int {
+							if __v, __ok := __inst5_seen[__key6]; __ok {
+								return __v
+							}
+							return 0
+						}()
+						__inst5_seen[__key6] = (__key6_n + 1)
+						if __key6_n > 0 {
+							__key6 = ((__key6 + "#") + fmt.Sprint(__key6_n))
 						}
-						__inst8_next = append(__inst8_next, node6)
-						__inst8_i = __inst8_i + 1
-						node6__el := node6.Root
-						c.__slot5 = append(c.__slot5, node6__el)
+						if func() bool { _, __ok := c.__inst5_live[__key6]; return __ok }() {
+							__n14 = func() *__child3Instance {
+								if __v, __ok := c.__inst5_live[__key6]; __ok {
+									return __v
+								}
+								return nil
+							}()
+							__n14.Set__p0(c.__prop_n)
+							__n14.Set__p1(i)
+						} else {
+							if func() bool { _, __ok := c.__inst5_live[__key6]; return __ok }() {
+								func() *__child3Instance {
+									if __v, __ok := c.__inst5_live[__key6]; __ok {
+										return __v
+									}
+									return nil
+								}().Destroy()
+							}
+							__n14__made := new__child3Instance(c.__model, c.__prop_n, i)
+							__n14 = __n14__made
+						}
+						__inst5_next[__key6] = __n14
+						__n14__el := __n14.Root
+						fynelayout.InsertBefore(__parent, c.__slot4_at, __n14__el)
+						c.__slot4 = append(c.__slot4, __n14__el)
 					}
 				}
-				for __inst6_i_d := range c.__inst6_live {
-					__inst6_i_j := len(c.__inst6_live) - 1 - __inst6_i_d
-					if __inst6_i_j >= __inst6_i {
-						c.__inst6_live[__inst6_i_j].Destroy()
+				for __inst3_i_d, _ := range c.__inst3_live {
+					var __inst3_i_j int = ((len(c.__inst3_live) - 1) - __inst3_i_d)
+					if __inst3_i_j >= __inst3_i {
+						c.__inst3_live[__inst3_i_j].Destroy()
 					}
 				}
-				c.__inst6_live = __inst6_next
-				for __inst7_i_d := range c.__inst7_live {
-					__inst7_i_j := len(c.__inst7_live) - 1 - __inst7_i_d
-					if __inst7_i_j >= __inst7_i {
-						c.__inst7_live[__inst7_i_j].Destroy()
+				c.__inst3_live = __inst3_next
+				for __inst4_i_d, _ := range c.__inst4_live {
+					var __inst4_i_j int = ((len(c.__inst4_live) - 1) - __inst4_i_d)
+					if __inst4_i_j >= __inst4_i {
+						c.__inst4_live[__inst4_i_j].Destroy()
 					}
 				}
-				c.__inst7_live = __inst7_next
-				for __inst8_i_d := range c.__inst8_live {
-					__inst8_i_j := len(c.__inst8_live) - 1 - __inst8_i_d
-					if __inst8_i_j >= __inst8_i {
-						c.__inst8_live[__inst8_i_j].Destroy()
+				c.__inst4_live = __inst4_next
+				for __inst5_live_k, __inst5_live_v := range c.__inst5_live {
+					if !func() bool { _, __ok := __inst5_next[__inst5_live_k]; return __ok }() {
+						__inst5_live_v.Destroy()
 					}
 				}
-				c.__inst8_live = __inst8_next
-				c.__slot5_at = fynelayout.Place(__parent, c.__slot5_at, __placed, c.__slot5)
-				for _, __entry := range __placed {
-					if !slices.Contains(c.__slot5, __entry) {
-						c.__model.__unlistInstance(__entry)
-						c.__rooted = c.__model.__dropRoot(c.__rooted, __entry)
-					}
-				}
+				c.__inst5_live = __inst5_next
 			}
 		}()
 	}
 }
 
 func (c *__block_state0Instance) Destroy() {
-	for __inst8_live_di := range c.__inst8_live {
-		__inst8_live_dj := len(c.__inst8_live) - 1 - __inst8_live_di
-		c.__inst8_live[__inst8_live_dj].Destroy()
+	for _, __inst5_live_dv := range c.__inst5_live {
+		__inst5_live_dv.Destroy()
 	}
-	c.__inst8_live = []*AppFInstance{}
-	for __inst7_live_di := range c.__inst7_live {
-		__inst7_live_dj := len(c.__inst7_live) - 1 - __inst7_live_di
-		c.__inst7_live[__inst7_live_dj].Destroy()
+	c.__inst5_live = map[string]*__child3Instance{}
+	for __inst4_live_di, _ := range c.__inst4_live {
+		var __inst4_live_dj int = ((len(c.__inst4_live) - 1) - __inst4_live_di)
+		c.__inst4_live[__inst4_live_dj].Destroy()
 	}
-	c.__inst7_live = []*AppEInstance{}
-	for __inst6_live_di := range c.__inst6_live {
-		__inst6_live_dj := len(c.__inst6_live) - 1 - __inst6_live_di
-		c.__inst6_live[__inst6_live_dj].Destroy()
+	c.__inst4_live = []*__child4Instance{}
+	for __inst3_live_di, _ := range c.__inst3_live {
+		var __inst3_live_dj int = ((len(c.__inst3_live) - 1) - __inst3_live_di)
+		c.__inst3_live[__inst3_live_dj].Destroy()
 	}
-	c.__inst6_live = []*AppWidgetInstance{}
+	c.__inst3_live = []*__child2Instance{}
 }
 
-// EitherWidgetInstance is one live instance of the eitherWidget component.
-type EitherWidgetInstance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	__prop_label string
-	text4        *widget.Label
-}
-
-func newEitherWidgetInstance(__model *Model, __a_label string) *EitherWidgetInstance {
-	c := &EitherWidgetInstance{}
-	c.__model = __model
-	c.__prop_label = __a_label
-	c.text4 = widget.NewLabel("")
-	c.text4.SetText(c.__prop_label)
-	c.Root = c.text4
-	return c
-}
-
-func (c *EitherWidgetInstance) SetLabel(__v string) {
-	if c.__prop_label == __v {
-		return
-	}
-	c.__prop_label = __v
-	c.text4.SetText(c.__prop_label)
-}
-
-func (c *EitherWidgetInstance) Destroy() {}
-
-// MainOneInstance is one live instance of the mainOne component.
-type MainOneInstance struct {
+// __child0Instance is one live instance of the __child0 component.
+type __child0Instance struct {
 	Root        fyne.CanvasObject
 	__model     *Model
-	__prop_skip string
+	__prop___p0 string
+	__root      *fyne.Container
 	one         *widget.Label
 }
 
-func newMainOneInstance(__model *Model, __a_skip string) *MainOneInstance {
-	c := &MainOneInstance{}
+func new__child0Instance(__model *Model, __a___p0 string) *__child0Instance {
+	c := &__child0Instance{}
 	c.__model = __model
-	c.__prop_skip = __a_skip
+	c.__prop___p0 = __a___p0
+	c.__root = container.NewVBox()
 	c.one = widget.NewLabel("")
-	c.one.SetText(c.__prop_skip)
+	c.one.SetText(c.__prop___p0)
 	c.Root = c.one
 	return c
 }
 
-func (c *MainOneInstance) SetSkip(__v string) {
-	if c.__prop_skip == __v {
+func (c *__child0Instance) Set__p0(__v string) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_skip = __v
-	c.one.SetText(c.__prop_skip)
+	c.__prop___p0 = __v
+	c.one.SetText(c.__prop___p0)
 }
 
-func (c *MainOneInstance) Destroy() {}
+func (c *__child0Instance) Destroy() {}
 
-// MainContainerInstance is one live instance of the mainContainer component.
-type MainContainerInstance struct {
-	Root                  fyne.CanvasObject
-	__model               *Model
-	__prop_n              IdElem
-	__prop_skip           string
-	__prop_blockStateSkip func(string)
-	blockstate01          *__block_state0Instance
-}
-
-func newMainContainerInstance(__model *Model, __a_n IdElem, __a_skip string, __a_blockStateSkip func(string)) *MainContainerInstance {
-	c := &MainContainerInstance{}
-	c.__model = __model
-	c.__prop_n = __a_n
-	c.__prop_skip = __a_skip
-	c.__prop_blockStateSkip = __a_blockStateSkip
-	vbox3 := fynelayout.NewVBox()
-	c.blockstate01 = new__block_state0Instance(c.__model, c.__prop_n.Elem, c.__prop_skip, func(blockStateSkip_skip string) {
-		c.__prop_blockStateSkip(blockStateSkip_skip)
-	})
-	blockstate01__el := c.blockstate01.Root
-	vbox3.Add(blockstate01__el)
-	c.Root = vbox3
-	return c
-}
-
-func (c *MainContainerInstance) SetN(__v IdElem) {
-	if c.__prop_n == __v {
-		return
-	}
-	c.__prop_n = __v
-	c.blockstate01.SetN(c.__prop_n.Elem)
-}
-
-func (c *MainContainerInstance) SetSkip(__v string) {
-	if c.__prop_skip == __v {
-		return
-	}
-	c.__prop_skip = __v
-	c.blockstate01.SetSkip(c.__prop_skip)
-}
-
-func (c *MainContainerInstance) SetBlockStateSkip(__v func(string)) {
-	c.__prop_blockStateSkip = __v
-}
-
-func (c *MainContainerInstance) Destroy() {
-	c.blockstate01.Destroy()
-}
-
-// AppWidgetInstance is one live instance of the appWidget component.
-type AppWidgetInstance struct {
+// __child1Instance is one live instance of the __child1 component.
+type __child1Instance struct {
 	Root         fyne.CanvasObject
 	__model      *Model
-	__prop_shout string
-	text5        *widget.Label
+	__prop___p0  __anon_id_elem_c6a818
+	__prop___p1  string
+	__prop___on0 func(string)
+	__root       *fyne.Container
+	__n2         *__block_state0Instance
 }
 
-func newAppWidgetInstance(__model *Model, __a_shout string) *AppWidgetInstance {
-	c := &AppWidgetInstance{}
+func new__child1Instance(__model *Model, __a___p0 __anon_id_elem_c6a818, __a___p1 string, __a___on0 func(string)) *__child1Instance {
+	c := &__child1Instance{}
 	c.__model = __model
-	c.__prop_shout = __a_shout
-	c.text5 = widget.NewLabel("")
-	c.text5.SetText(c.__prop_shout)
-	c.Root = c.text5
+	c.__prop___p0 = __a___p0
+	c.__prop___p1 = __a___p1
+	c.__prop___on0 = __a___on0
+	c.__root = container.NewVBox()
+	__n15 := fynelayout.NewVBox()
+	c.__n2 = new__block_state0Instance(c.__model, c.__prop___p0.Elem, c.__prop___p1, func(__on0_0 string) {
+		c.__prop___on0(__on0_0)
+	})
+	__n2__el := c.__n2.Root
+	__n15.Add(__n2__el)
+	c.Root = __n15
 	return c
 }
 
-func (c *AppWidgetInstance) SetShout(__v string) {
-	if c.__prop_shout == __v {
+func (c *__child1Instance) Set__p0(__v __anon_id_elem_c6a818) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_shout = __v
-	c.text5.SetText(c.__prop_shout)
+	c.__prop___p0 = __v
+	c.__n2.SetN(c.__prop___p0.Elem)
 }
 
-func (c *AppWidgetInstance) Destroy() {}
-
-// AppFInstance is one live instance of the appF component.
-type AppFInstance struct {
-	Root     fyne.CanvasObject
-	__model  *Model
-	__prop_n string
-	__prop_i int
-	f        *widget.Label
+func (c *__child1Instance) Set__p1(__v string) {
+	if c.__prop___p1 == __v {
+		return
+	}
+	c.__prop___p1 = __v
+	c.__n2.SetSkip(c.__prop___p1)
 }
 
-func newAppFInstance(__model *Model, __a_n string, __a_i int) *AppFInstance {
-	c := &AppFInstance{}
+func (c *__child1Instance) Set__on0(__v func(string)) {
+	c.__prop___on0 = __v
+}
+
+func (c *__child1Instance) Destroy() {
+	c.__n2.Destroy()
+}
+
+// __child2Instance is one live instance of the __child2 component.
+type __child2Instance struct {
+	Root        fyne.CanvasObject
+	__model     *Model
+	__prop___p0 string
+	__root      *fyne.Container
+	__n3        *widget.Label
+}
+
+func new__child2Instance(__model *Model, __a___p0 string) *__child2Instance {
+	c := &__child2Instance{}
 	c.__model = __model
-	c.__prop_n = __a_n
-	c.__prop_i = __a_i
+	c.__prop___p0 = __a___p0
+	c.__root = container.NewVBox()
+	c.__n3 = widget.NewLabel("")
+	c.__n3.SetText(c.__prop___p0)
+	c.Root = c.__n3
+	return c
+}
+
+func (c *__child2Instance) Set__p0(__v string) {
+	if c.__prop___p0 == __v {
+		return
+	}
+	c.__prop___p0 = __v
+	c.__n3.SetText(c.__prop___p0)
+}
+
+func (c *__child2Instance) Destroy() {}
+
+// __child3Instance is one live instance of the __child3 component.
+type __child3Instance struct {
+	Root        fyne.CanvasObject
+	__model     *Model
+	__prop___p0 string
+	__prop___p1 __anon_id_elem_cdfd47
+	__root      *fyne.Container
+	f           *widget.Label
+}
+
+func new__child3Instance(__model *Model, __a___p0 string, __a___p1 __anon_id_elem_cdfd47) *__child3Instance {
+	c := &__child3Instance{}
+	c.__model = __model
+	c.__prop___p0 = __a___p0
+	c.__prop___p1 = __a___p1
+	c.__root = container.NewVBox()
 	c.f = widget.NewLabel("")
-	c.f.SetText(c.__prop_n + fmt.Sprint(c.__prop_i))
+	c.f.SetText((c.__prop___p0 + fmt.Sprint(c.__prop___p1.Elem)))
 	c.Root = c.f
 	return c
 }
 
-func (c *AppFInstance) SetN(__v string) {
-	if c.__prop_n == __v {
+func (c *__child3Instance) Set__p0(__v string) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_n = __v
-	c.f.SetText(c.__prop_n + fmt.Sprint(c.__prop_i))
+	c.__prop___p0 = __v
+	c.f.SetText((c.__prop___p0 + fmt.Sprint(c.__prop___p1.Elem)))
 }
 
-func (c *AppFInstance) SetI(__v int) {
-	if c.__prop_i == __v {
+func (c *__child3Instance) Set__p1(__v __anon_id_elem_cdfd47) {
+	if c.__prop___p1 == __v {
 		return
 	}
-	c.__prop_i = __v
-	c.f.SetText(c.__prop_n + fmt.Sprint(c.__prop_i))
+	c.__prop___p1 = __v
+	c.f.SetText((c.__prop___p0 + fmt.Sprint(c.__prop___p1.Elem)))
 }
 
-func (c *AppFInstance) Destroy() {}
+func (c *__child3Instance) Destroy() {}
 
-// AppEInstance is one live instance of the appE component.
-type AppEInstance struct {
-	Root     fyne.CanvasObject
-	__model  *Model
-	__prop_n string
-	e        *widget.Label
+// __child4Instance is one live instance of the __child4 component.
+type __child4Instance struct {
+	Root        fyne.CanvasObject
+	__model     *Model
+	__prop___p0 string
+	__root      *fyne.Container
+	e           *widget.Label
 }
 
-func newAppEInstance(__model *Model, __a_n string) *AppEInstance {
-	c := &AppEInstance{}
+func new__child4Instance(__model *Model, __a___p0 string) *__child4Instance {
+	c := &__child4Instance{}
 	c.__model = __model
-	c.__prop_n = __a_n
+	c.__prop___p0 = __a___p0
+	c.__root = container.NewVBox()
 	c.e = widget.NewLabel("")
-	c.e.SetText(c.__prop_n)
+	c.e.SetText(c.__prop___p0)
 	c.Root = c.e
 	return c
 }
 
-func (c *AppEInstance) SetN(__v string) {
-	if c.__prop_n == __v {
+func (c *__child4Instance) Set__p0(__v string) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_n = __v
-	c.e.SetText(c.__prop_n)
+	c.__prop___p0 = __v
+	c.e.SetText(c.__prop___p0)
 }
 
-func (c *AppEInstance) Destroy() {}
+func (c *__child4Instance) Destroy() {}
 
 func main() {
 	a := app.New()
@@ -1767,6 +2319,7 @@ func main() {
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
 	m.__snglTeardown()
+	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -1777,30 +2330,30 @@ func TestSplicedCopies(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(c.thPresentAt("0")) { t.Errorf("assert failed: %s", "c.thPresentAt(\"0\")") }
-	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: %s", "!c.thPresentAt(\"1\")") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !((2 >= len(c.names))) { t.Errorf("assert failed: %s", "(2 >= len(c.names))") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !((2 >= len(c.names))) { t.Errorf("assert failed: %s", "(2 >= len(c.names))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.one != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.always != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.r != null)") }
+	if !(c.thPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.th[0] != null)") }
+	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.th[1] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[2] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[2] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] == null)") }
 	c.moveClick()
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] != null)") }
 	c.hideClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.one == null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1831,6 +2384,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
 import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -1842,9 +2396,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.key
 import androidx.compose.ui.composed
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.derivedStateOf
 
 class Test {
@@ -1853,7 +2409,12 @@ class Test {
     override fun toString() = "Test()"
 }
 
-data class IdElem(
+data class __anon_id_elem_cdfd47(
+    var id: String = "",
+    var elem: Int = 0
+)
+
+data class __anon_id_elem_c6a818(
     var id: String = "",
     var elem: String = ""
 )
@@ -1861,6 +2422,14 @@ data class IdElem(
 data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
+
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
 val SnglCopy = SemanticsPropertyKey<String>("SnglCopy")
 
@@ -1870,7 +2439,7 @@ val SnglPresent = mutableStateMapOf<Any, String>()
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     init { SnglPresent.clear() }
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
     var depth by mutableStateOf(__snglPre(__pre, "depth") { 2 })
@@ -1878,15 +2447,15 @@ internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val names = if ("names" in __pre) (__pre["names"] as List<String>).toMutableStateList() else mutableStateListOf("a", "b")
     var skip by mutableStateOf(__snglPre(__pre, "skip") { "b" })
     var shown by mutableStateOf(__snglPre(__pre, "shown") { true })
-    val shout: String get() = "x!"
-    fun check(n: String) {
-        if (n == "x") {
-            throw SnglRaise(ErrorEvent("empty", "validation"))
+    val shout__inst0: String get() = "x!"
+    fun check__inst0(n: __anon_id_elem_c6a818) {
+        if ((n.elem == "x")) {
+        	throw SnglRaise(ErrorEvent("empty", "validation"))
         }
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1902,44 +2471,47 @@ internal object SnglProcess {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "a"
-        }, modifier = Modifier.testTag("move"), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-            Text(text = "m")
+        }, modifier = Modifier.testTag("move"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            Text(text = "m", modifier = Modifier)
         }
         Button(onClick = {
             state.shown = false
-        }, modifier = Modifier.testTag("hide"), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-            Text(text = "h")
+        }, modifier = Modifier.testTag("hide"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            Text(text = "h", modifier = Modifier)
         }
         if (state.shown) {
             Either(label = state.skip, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
         }
-        Text(text = state.shout)
+        Text(text = state.shout__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         Step(n = state.depth, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0)
-        for ((__copy0, n) in listOf("x", "y").withIndex()) {
-            if (n != "y") {
-                Button(onClick = {
-                    try {
-                        state.check(n)
-                    } catch (__e: SnglRaise) {
-                        val e = __e.event
-                        state.problem = e.message
+        for ((__copy0, n) in listOf(__anon_id_elem_c6a818(id = "x", elem = "x"), __anon_id_elem_c6a818(id = "y", elem = "y")).withIndex()) {
+            key(n.id) {
+                if ((n.elem != "y")) {
+                    Button(onClick = {
+                        try {
+                        	state.check__inst0(n)
+                        } catch (__e: SnglRaise) {
+                        	val e = __e.event
+                        	state.problem = e.message
+                        }
+                    }, modifier = Modifier.then(("th[" + __copy0.toString() + "]").let { __entry -> Modifier.composed { DisposableEffect(__entry) { val __token = Any(); SnglPresent[__token] = __entry; onDispose { SnglPresent.remove(__token) } }; Modifier } }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                        Text(text = n.elem, modifier = Modifier)
                     }
-                }, modifier = ("th[" + __copy0.toString() + "]").let { __entry -> Modifier.composed { DisposableEffect(__entry) { val __token = Any(); SnglPresent[__token] = __entry; onDispose { SnglPresent.remove(__token) } }; Modifier } }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                    Text(text = n)
                 }
             }
         }
-        for (n in __identified0(state.names)) {
+        for (n in __identified2(state.names)) {
             key(n.id) {
                 Either(label = n.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
             }
         }
-        for (n in __identified0(state.names)) {
+        for (n in __identified3(state.names)) {
             key(n.id) {
                 Plain(label = n.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 Column(modifier = Modifier.snglFlexible(false)) {
@@ -1954,26 +2526,26 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
 
 @Composable
 fun Plain(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
-    Text(text = label)
+    Text(text = label, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
 }
 
 @Composable
 fun Either(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
-    if (label == "a") {
-        Text(text = label)
+    if ((label == "a")) {
+        Text(text = label, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     } else {
-        Text(text = "z")
+        Text(text = "z", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     }
 }
 
 @Composable
 fun Step(n: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, __depth: Int = 0) {
     Column(modifier = Modifier.snglFlexible(false)) {
-        Text(text = "s" + n.toString())
-        if (n > 0) {
-            if (__depth >= 512) {
+        Text(text = ("s" + n.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+        if ((n > 0)) {
+            if ((__depth >= 512)) {
             } else {
-                Step(n = n - 1, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = __depth + 1)
+                Step(n = (n - 1), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = (__depth + 1))
             }
         }
     }
@@ -1982,60 +2554,53 @@ fun Step(n: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = 
 @Composable
 fun __block_state0(n: String, skip: String, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, onSkip: ((String) -> Unit)? = null) {
     var local by remember { mutableStateOf(0) }
-    val shout__inst1 by remember { derivedStateOf { n + "!" } }
+    val shout__inst1 by remember(n) { derivedStateOf { (n + "!") } }
 
-    Text(text = local.toString())
-    if (n != skip) {
-        Text(text = shout__inst1)
-        if (n == "a") {
-            Text(text = n)
+    Text(text = local.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+    if ((n != skip)) {
+        Text(text = shout__inst1, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+        if ((n == "a")) {
+            Text(text = n, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         } else {
-            Text(text = "z")
+            Text(text = "z", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         }
-        for (i in listOf(1, 2)) {
-            Text(text = n + i.toString())
+        for (i in listOf(__anon_id_elem_cdfd47(id = "1", elem = 1), __anon_id_elem_cdfd47(id = "2", elem = 2))) {
+            key(i.id) {
+                Text(text = (n + i.elem.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            }
         }
     }
 }
 
-fun __identified0(__xs: List<String>): List<IdElem> {
-    val __seen = mutableMapOf<String, Int>()
-    val __out = mutableListOf<IdElem>()
+fun __identified2(__xs: List<String>): List<__anon_id_elem_c6a818> {
+    var __seen = mutableMapOf<String, Int>()
+    var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
-        var __id = __x.replace("#", "##")
-        val __n = __seen.getOrDefault(__id, 0)
-        __seen[__id] = __n + 1
-        if (__n > 0) {
-            __id = __id + "#" + __n.toString()
-        }
-        __out.add(IdElem(id = __id, elem = __x))
+    	var __id = __x.replace("#", "##")
+    	var __n = __seen.getOrDefault(__id, 0)
+    	__seen[__id] = (__n + 1)
+    	if ((__n > 0)) {
+    		__id = ((__id + "#") + __n.toString())
+    	}
+    	__out.add(__anon_id_elem_c6a818(id = __id, elem = __x))
     }
     return __out
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
-
-fun _snglParseInt(s: String, base: Int): Int? =
-    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
-
-private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
-
-fun _snglParseFloat(s: String): Double? =
-    if (!_snglFloatText.matches(s)) {
-        null
-    } else {
-        when (s.lowercase().trimStart('+', '-')) {
-            "nan" -> Double.NaN
-            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
-            else -> s.toDouble().takeIf { it.isFinite() }
-        }
+fun __identified3(__xs: List<String>): List<__anon_id_elem_c6a818> {
+    var __seen = mutableMapOf<String, Int>()
+    var __out = mutableListOf<__anon_id_elem_c6a818>()
+    for (__x in __xs) {
+    	var __id = __x.replace("#", "##")
+    	var __n = __seen.getOrDefault(__id, 0)
+    	__seen[__id] = (__n + 1)
+    	if ((__n > 0)) {
+    		__id = ((__id + "#") + __n.toString())
+    	}
+    	__out.add(__anon_id_elem_c6a818(id = __id, elem = __x))
     }
-
+    return __out
+}
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -2212,30 +2777,30 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("c.shown", c.shown)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"th\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"th[\" + \"0\" + \"]\"))", composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "0" + "]"))
-        org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"th\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"th[\" + \"1\" + \"]\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "1" + "]")))
-        org.junit.Assert.assertTrue("(1 < c.names.size)", 1 < c.names.size)
-        org.junit.Assert.assertTrue("(2 >= c.names.size)", 2 >= c.names.size)
-        org.junit.Assert.assertTrue("(1 < c.names.size)", 1 < c.names.size)
-        org.junit.Assert.assertTrue("(2 >= c.names.size)", 2 >= c.names.size)
-        org.junit.Assert.assertTrue("((0 < c.names.size) && (c.names[0] != c.skip))", 0 < c.names.size && c.names[0] != c.skip)
-        org.junit.Assert.assertTrue("!((1 < c.names.size) && (c.names[1] != c.skip))", !(1 < c.names.size && c.names[1] != c.skip))
-        org.junit.Assert.assertTrue("((0 < c.names.size) && (c.names[0] != c.skip))", 0 < c.names.size && c.names[0] != c.skip)
-        org.junit.Assert.assertTrue("!((1 < c.names.size) && (c.names[1] != c.skip))", !(1 < c.names.size && c.names[1] != c.skip))
-        org.junit.Assert.assertTrue("((0 < c.names.size) && (c.names[0] != c.skip))", 0 < c.names.size && c.names[0] != c.skip)
-        org.junit.Assert.assertTrue("!((1 < c.names.size) && (c.names[1] != c.skip))", !(1 < c.names.size && c.names[1] != c.skip))
+        if (!(c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.one != null)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.always != null)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.r != null)")
+        if (!((composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "0" + "]")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.th[0] != null)")
+        if (!(!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "1" + "]")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.th[1] == null)")
+        if (!((1 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.w[1] != null)")
+        if (!(!(2 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.w[2] == null)")
+        if (!((1 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.p[1] != null)")
+        if (!(!(2 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.p[2] == null)")
+        if (!(((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[0] != null)")
+        if (!(!((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[1] == null)")
+        if (!(((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[0] != null)")
+        if (!(!((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[1] == null)")
+        if (!(((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[0] != null)")
+        if (!(!((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[1] == null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("move")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!((0 < c.names.size) && (c.names[0] != c.skip))", !(0 < c.names.size && c.names[0] != c.skip))
-        org.junit.Assert.assertTrue("((1 < c.names.size) && (c.names[1] != c.skip))", 1 < c.names.size && c.names[1] != c.skip)
-        org.junit.Assert.assertTrue("!((0 < c.names.size) && (c.names[0] != c.skip))", !(0 < c.names.size && c.names[0] != c.skip))
-        org.junit.Assert.assertTrue("((1 < c.names.size) && (c.names[1] != c.skip))", 1 < c.names.size && c.names[1] != c.skip)
-        org.junit.Assert.assertTrue("!((0 < c.names.size) && (c.names[0] != c.skip))", !(0 < c.names.size && c.names[0] != c.skip))
-        org.junit.Assert.assertTrue("((1 < c.names.size) && (c.names[1] != c.skip))", 1 < c.names.size && c.names[1] != c.skip)
+        if (!(!((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[0] == null)")
+        if (!(((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[1] != null)")
+        if (!(!((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[0] == null)")
+        if (!(((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[1] != null)")
+        if (!(!((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[0] == null)")
+        if (!(((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[1] != null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.shown", !c.shown)
+        if (!(!c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.one == null)")
     }
 
 }
@@ -2252,7 +2817,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div data-sngl-id="vbox2" style="display:flex;flex-direction:column">
+<div id="__n11" data-sngl-id="__n11" style="display:flex;flex-direction:column">
   <button id="$0" data-sngl-id="move">
     <span>m</span>
   </button>
@@ -2287,13 +2852,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = {
-    depth: 2,
-    problem: "none",
-    names: ["a", "b"],
-    skip: "b",
-    shown: true
-  };
+  var state = { depth: 2, problem: "none", names: ["a", "b"], skip: "b", shown: true };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.shout__inst0 = () => main_shout__inst0(state);
@@ -2306,42 +2865,72 @@ window.__sngl_boot = () => {
   function main_shout__inst0(state2) {
     return "x!";
   }
-  function __identified0(__xs) {
-    let __seen = new Map([]);
+  function __identified2(__xs) {
+    let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
+      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
+        ;
         __id = __id + "#" + String(__n);
       }
+      ;
       __out.push({ id: __id, elem: __x });
     }
+    ;
     return __out;
   }
-  function main_check(state2, n) {
-    if (n === "x") {
+  function __identified3(__xs) {
+    let __seen = /* @__PURE__ */ new Map([]);
+    let __out = [];
+    for (const __x of __xs) {
+      ;
+      let __id = __x.replaceAll("#", "##");
+      let __n = __seen.has(__id) ? __seen.get(__id) : 0;
+      __seen.set(__id, __n + 1);
+      if (__n > 0) {
+        ;
+        __id = __id + "#" + String(__n);
+      }
+      ;
+      __out.push({ id: __id, elem: __x });
+    }
+    ;
+    return __out;
+  }
+  function main_check__inst0(state2, n) {
+    if (n.elem === "x") {
+      ;
       throw Object.assign(new Error("empty"), { kind: "validation" });
     }
+    ;
   }
   function __snglTeardown() {
-    for (const __inst3_live_dv of __inst3_live.values()) {
-      __inst3_live_dv.__destroy();
+    for (const [__inst7_live_dk, __inst7_live_dv] of __inst7_live.entries()) {
+      ;
+      __inst7_live_dv.__destroy();
     }
-    __inst3_live = new Map([]);
-    for (const __inst2_live_dv of __inst2_live.values()) {
-      __inst2_live_dv.__destroy();
+    ;
+    __inst7_live = /* @__PURE__ */ new Map([]);
+    for (const [__inst6_live_dk, __inst6_live_dv] of __inst6_live.entries()) {
+      ;
+      __inst6_live_dv.__destroy();
     }
-    __inst2_live = new Map([]);
-    for (const __inst1_live_di of __inst1_live.keys()) {
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+    ;
+    __inst6_live = /* @__PURE__ */ new Map([]);
+    for (const [__inst3_live_di, _] of __inst3_live.entries()) {
+      ;
+      let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
+      __inst3_live[__inst3_live_dj].__destroy();
     }
-    __inst1_live = [];
+    ;
+    __inst3_live = [];
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { __identified0, main_shout__inst0, main_check, __snglTeardown });
+    Object.assign(window, { __identified2, __identified3, main_shout__inst0, main_check__inst0, __snglTeardown });
   }
   function __cf_step(props) {
     const __root = document.createElement("div");
@@ -2351,7 +2940,7 @@ window.__sngl_boot = () => {
     let __prop_n = n;
     let __prop___depth = __depth;
     let __slot0 = [];
-    let __inst0_live = [];
+    let __inst1_live = [];
     let __rendering0 = false;
     let __renderAgain0 = false;
     function __set_n(__v) {
@@ -2359,7 +2948,7 @@ window.__sngl_boot = () => {
         return;
       }
       __prop_n = __v;
-      text1.textContent = "s" + String(__prop_n);
+      __n0.textContent = "s" + String(__prop_n);
       __renderSlot0(__slotAnchor_0);
     }
     function __set___depth(__v) {
@@ -2378,37 +2967,54 @@ window.__sngl_boot = () => {
         try {
           while (__renderAgain0) {
             __renderAgain0 = false;
-            let __placed = __slot0;
+            let __place0_prev = __slot0;
+            let __place0_i = 0;
             __slot0 = [];
-            let __inst0_next = [];
-            let __inst0_i = 0;
+            let __inst1_next = [];
+            let __inst1_i = 0;
             if (__prop_n > 0) {
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("step: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let step1 = null;
-                if (__inst0_live.length > __inst0_i) {
-                  step1 = __inst0_live[__inst0_i];
-                  step1.__set_n(__prop_n - 1);
-                  step1.__set___depth(__prop___depth + 1);
+                let __n4 = null;
+                if (__inst1_live.length > __inst1_i) {
+                  __n4 = __inst1_live[__inst1_i];
+                  __n4.__set_n(__prop_n - 1);
+                  __n4.__set___depth(__prop___depth + 1);
                 } else {
-                  let step1__made = __cf_step({ n: __prop_n - 1, __depth: __prop___depth + 1 });
-                  step1 = step1__made;
+                  if (__inst1_live.length > __inst1_i) {
+                    __inst1_live[__inst1_i].__destroy();
+                  }
+                  let __n4__made = __cf_step({ n: __prop_n - 1, __depth: __prop___depth + 1 });
+                  __n4 = __n4__made;
                 }
-                __inst0_next.push(step1);
-                __inst0_i = __inst0_i + 1;
-                let step1__el = step1.__root;
-                __slot0.push(step1__el);
+                __inst1_next.push(__n4);
+                __inst1_i = __inst1_i + 1;
+                let __n4__el = __n4.__root;
+                let __place0_i_ref0 = null;
+                if (__place0_i < __place0_prev.length) {
+                  __place0_i_ref0 = __place0_prev[__place0_i];
+                }
+                if (__place0_i_ref0 === __n4__el) {
+                  __place0_i = __place0_i + 1;
+                } else {
+                  parent.insertBefore(__n4__el, __place0_i_ref0);
+                }
+                __slot0.push(__n4__el);
               }
             }
-            for (const __inst0_i_d of __inst0_live.keys()) {
-              let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
-              if (__inst0_i_j >= __inst0_i) {
-                __inst0_live[__inst0_i_j].__destroy();
+            for (const [__inst1_i_d, _] of __inst1_live.entries()) {
+              let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
+              if (__inst1_i_j >= __inst1_i) {
+                __inst1_live[__inst1_i_j].__destroy();
               }
             }
-            __inst0_live = __inst0_next;
-            __place(parent, __placed, __slot0);
+            __inst1_live = __inst1_next;
+            for (const __place0_prev_e of __place0_prev) {
+              if (__slot0.indexOf(__place0_prev_e) < 0) {
+                parent.removeChild(__place0_prev_e);
+              }
+            }
           }
         } finally {
           __rendering0 = false;
@@ -2416,22 +3022,22 @@ window.__sngl_boot = () => {
       }
     }
     function __snglTeardown2() {
-      for (const __inst0_live_di of __inst0_live.keys()) {
-        let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
-        __inst0_live[__inst0_live_dj].__destroy();
+      for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+        let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
+        __inst1_live[__inst1_live_dj].__destroy();
       }
-      __inst0_live = [];
+      __inst1_live = [];
     }
-    let vbox1 = document.createElement("div");
-    vbox1.setAttribute("style", "display:flex;flex-direction:column");
-    let text1 = document.createElement("span");
-    text1.textContent = "s" + String(__prop_n);
-    vbox1.appendChild(text1);
+    let __n5 = document.createElement("div");
+    __n5.setAttribute("style", "display:flex;flex-direction:column");
+    let __n0 = document.createElement("span");
+    __n0.textContent = "s" + String(__prop_n);
+    __n5.appendChild(__n0);
     const __slotAnchor_0 = document.createElement("span");
     __slotAnchor_0.style.display = "contents";
-    vbox1.appendChild(__slotAnchor_0);
+    __n5.appendChild(__slotAnchor_0);
     __renderSlot0(__slotAnchor_0);
-    __root.appendChild(vbox1);
+    __root.appendChild(__n5);
     return {
       __root,
       __destroy() {
@@ -2453,9 +3059,9 @@ window.__sngl_boot = () => {
     let __prop___on_skip = __on_skip;
     let local = 0;
     let __slot4 = [];
-    let __inst4_live = [];
-    let __inst5_live = [];
-    let __inst6_live = [];
+    let __inst9_live = [];
+    let __inst10_live = [];
+    let __inst11_live = /* @__PURE__ */ new Map([]);
     let __rendering4 = false;
     let __renderAgain4 = false;
     function shout__inst1() {
@@ -2487,83 +3093,137 @@ window.__sngl_boot = () => {
         try {
           while (__renderAgain4) {
             __renderAgain4 = false;
-            let __placed = __slot4;
+            let __place8_prev = __slot4;
+            let __place8_i = 0;
             __slot4 = [];
-            let __inst4_next = [];
-            let __inst4_i = 0;
-            let __inst5_next = [];
-            let __inst5_i = 0;
-            let __inst6_next = [];
-            let __inst6_i = 0;
+            let __inst9_next = [];
+            let __inst9_i = 0;
+            let __inst10_next = [];
+            let __inst10_i = 0;
+            let __inst11_next = /* @__PURE__ */ new Map([]);
+            let __inst11_seen = /* @__PURE__ */ new Map([]);
             if (__prop_n !== __prop_skip) {
-              let node4 = null;
-              if (__inst4_live.length > __inst4_i) {
-                node4 = __inst4_live[__inst4_i];
-                node4.__set_shout(__prop_n + "!");
+              let __n12 = null;
+              if (__inst9_live.length > __inst9_i) {
+                __n12 = __inst9_live[__inst9_i];
+                __n12.__set___p0(__prop_n + "!");
               } else {
-                let node4__made = __cf_appElement({ shout: __prop_n + "!" });
-                node4 = node4__made;
+                if (__inst9_live.length > __inst9_i) {
+                  __inst9_live[__inst9_i].__destroy();
+                }
+                let __n12__made = __cf___child2({ __p0: __prop_n + "!" });
+                __n12 = __n12__made;
               }
-              __inst4_next.push(node4);
-              __inst4_i = __inst4_i + 1;
-              let node4__el = node4.__root;
-              __slot4.push(node4__el);
+              __inst9_next.push(__n12);
+              __inst9_i = __inst9_i + 1;
+              let __n12__el = __n12.__root;
+              let __place8_i_ref0 = null;
+              if (__place8_i < __place8_prev.length) {
+                __place8_i_ref0 = __place8_prev[__place8_i];
+              }
+              if (__place8_i_ref0 === __n12__el) {
+                __place8_i = __place8_i + 1;
+              } else {
+                parent.insertBefore(__n12__el, __place8_i_ref0);
+              }
+              __slot4.push(__n12__el);
               if (__prop_n === "a") {
-                let node5 = null;
-                if (__inst5_live.length > __inst5_i) {
-                  node5 = __inst5_live[__inst5_i];
-                  node5.__set_n(__prop_n);
+                let __n13 = null;
+                if (__inst10_live.length > __inst10_i) {
+                  __n13 = __inst10_live[__inst10_i];
+                  __n13.__set___p0(__prop_n);
                 } else {
-                  let node5__made = __cf_appE({ n: __prop_n });
-                  node5 = node5__made;
+                  if (__inst10_live.length > __inst10_i) {
+                    __inst10_live[__inst10_i].__destroy();
+                  }
+                  let __n13__made = __cf___child4({ __p0: __prop_n });
+                  __n13 = __n13__made;
                 }
-                __inst5_next.push(node5);
-                __inst5_i = __inst5_i + 1;
-                let node5__el = node5.__root;
-                __slot4.push(node5__el);
+                __inst10_next.push(__n13);
+                __inst10_i = __inst10_i + 1;
+                let __n13__el = __n13.__root;
+                let __place8_i_ref1 = null;
+                if (__place8_i < __place8_prev.length) {
+                  __place8_i_ref1 = __place8_prev[__place8_i];
+                }
+                if (__place8_i_ref1 === __n13__el) {
+                  __place8_i = __place8_i + 1;
+                } else {
+                  parent.insertBefore(__n13__el, __place8_i_ref1);
+                }
+                __slot4.push(__n13__el);
               } else {
-                let text6 = document.createElement("span");
-                text6.textContent = "z";
-                __slot4.push(text6);
-              }
-              for (const i of [1, 2]) {
-                let node6 = null;
-                if (__inst6_live.length > __inst6_i) {
-                  node6 = __inst6_live[__inst6_i];
-                  node6.__set_n(__prop_n);
-                  node6.__set_i(i);
-                } else {
-                  let node6__made = __cf_appF({ n: __prop_n, i });
-                  node6 = node6__made;
+                let __n14 = document.createElement("span");
+                __n14.textContent = "z";
+                let __place8_i_ref2 = null;
+                if (__place8_i < __place8_prev.length) {
+                  __place8_i_ref2 = __place8_prev[__place8_i];
                 }
-                __inst6_next.push(node6);
-                __inst6_i = __inst6_i + 1;
-                let node6__el = node6.__root;
-                __slot4.push(node6__el);
+                if (__place8_i_ref2 === __n14) {
+                  __place8_i = __place8_i + 1;
+                } else {
+                  parent.insertBefore(__n14, __place8_i_ref2);
+                }
+                __slot4.push(__n14);
+              }
+              for (const i of [{ id: "1", elem: 1 }, { id: "2", elem: 2 }]) {
+                let __n15 = null;
+                let __key12 = String(i.id);
+                let __key12_n = __inst11_seen.has(__key12) ? __inst11_seen.get(__key12) : 0;
+                __inst11_seen.set(__key12, __key12_n + 1);
+                if (__key12_n > 0) {
+                  __key12 = __key12 + "#" + String(__key12_n);
+                }
+                if (__inst11_live.has(__key12)) {
+                  __n15 = __inst11_live.has(__key12) ? __inst11_live.get(__key12) : null;
+                  __n15.__set___p0(__prop_n);
+                  __n15.__set___p1(i);
+                } else {
+                  if (__inst11_live.has(__key12)) {
+                    (__inst11_live.has(__key12) ? __inst11_live.get(__key12) : null).__destroy();
+                  }
+                  let __n15__made = __cf___child3({ __p0: __prop_n, __p1: i });
+                  __n15 = __n15__made;
+                }
+                __inst11_next.set(__key12, __n15);
+                let __n15__el = __n15.__root;
+                let __place8_i_ref3 = null;
+                if (__place8_i < __place8_prev.length) {
+                  __place8_i_ref3 = __place8_prev[__place8_i];
+                }
+                if (__place8_i_ref3 === __n15__el) {
+                  __place8_i = __place8_i + 1;
+                } else {
+                  parent.insertBefore(__n15__el, __place8_i_ref3);
+                }
+                __slot4.push(__n15__el);
               }
             }
-            for (const __inst4_i_d of __inst4_live.keys()) {
-              let __inst4_i_j = __inst4_live.length - 1 - __inst4_i_d;
-              if (__inst4_i_j >= __inst4_i) {
-                __inst4_live[__inst4_i_j].__destroy();
+            for (const [__inst9_i_d, _] of __inst9_live.entries()) {
+              let __inst9_i_j = __inst9_live.length - 1 - __inst9_i_d;
+              if (__inst9_i_j >= __inst9_i) {
+                __inst9_live[__inst9_i_j].__destroy();
               }
             }
-            __inst4_live = __inst4_next;
-            for (const __inst5_i_d of __inst5_live.keys()) {
-              let __inst5_i_j = __inst5_live.length - 1 - __inst5_i_d;
-              if (__inst5_i_j >= __inst5_i) {
-                __inst5_live[__inst5_i_j].__destroy();
+            __inst9_live = __inst9_next;
+            for (const [__inst10_i_d, _] of __inst10_live.entries()) {
+              let __inst10_i_j = __inst10_live.length - 1 - __inst10_i_d;
+              if (__inst10_i_j >= __inst10_i) {
+                __inst10_live[__inst10_i_j].__destroy();
               }
             }
-            __inst5_live = __inst5_next;
-            for (const __inst6_i_d of __inst6_live.keys()) {
-              let __inst6_i_j = __inst6_live.length - 1 - __inst6_i_d;
-              if (__inst6_i_j >= __inst6_i) {
-                __inst6_live[__inst6_i_j].__destroy();
+            __inst10_live = __inst10_next;
+            for (const [__inst11_live_k, __inst11_live_v] of __inst11_live.entries()) {
+              if (!__inst11_next.has(__inst11_live_k)) {
+                __inst11_live_v.__destroy();
               }
             }
-            __inst6_live = __inst6_next;
-            __place(parent, __placed, __slot4);
+            __inst11_live = __inst11_next;
+            for (const __place8_prev_e of __place8_prev) {
+              if (__slot4.indexOf(__place8_prev_e) < 0) {
+                parent.removeChild(__place8_prev_e);
+              }
+            }
           }
         } finally {
           __rendering4 = false;
@@ -2571,28 +3231,27 @@ window.__sngl_boot = () => {
       }
     }
     function __snglTeardown2() {
-      for (const __inst6_live_di of __inst6_live.keys()) {
-        let __inst6_live_dj = __inst6_live.length - 1 - __inst6_live_di;
-        __inst6_live[__inst6_live_dj].__destroy();
+      for (const [__inst11_live_dk, __inst11_live_dv] of __inst11_live.entries()) {
+        __inst11_live_dv.__destroy();
       }
-      __inst6_live = [];
-      for (const __inst5_live_di of __inst5_live.keys()) {
-        let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
-        __inst5_live[__inst5_live_dj].__destroy();
+      __inst11_live = /* @__PURE__ */ new Map([]);
+      for (const [__inst10_live_di, _] of __inst10_live.entries()) {
+        let __inst10_live_dj = __inst10_live.length - 1 - __inst10_live_di;
+        __inst10_live[__inst10_live_dj].__destroy();
       }
-      __inst5_live = [];
-      for (const __inst4_live_di of __inst4_live.keys()) {
-        let __inst4_live_dj = __inst4_live.length - 1 - __inst4_live_di;
-        __inst4_live[__inst4_live_dj].__destroy();
+      __inst10_live = [];
+      for (const [__inst9_live_di, _] of __inst9_live.entries()) {
+        let __inst9_live_dj = __inst9_live.length - 1 - __inst9_live_di;
+        __inst9_live[__inst9_live_dj].__destroy();
       }
-      __inst4_live = [];
+      __inst9_live = [];
     }
-    let text2 = document.createElement("span");
-    text2.textContent = String(local);
+    let __n1 = document.createElement("span");
+    __n1.textContent = String(local);
     const __slotAnchor_4 = document.createElement("span");
     __slotAnchor_4.style.display = "contents";
     __renderSlot4(__slotAnchor_4);
-    __root.appendChild(text2);
+    __root.appendChild(__n1);
     __root.appendChild(__slotAnchor_4);
     return {
       __root,
@@ -2604,199 +3263,186 @@ window.__sngl_boot = () => {
       __set___on_skip
     };
   }
-  function __cf_mainOne(props) {
+  function __cf___child0(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let skip = props.skip;
-    let __prop_skip = skip;
-    function __set_skip(__v) {
-      if (__prop_skip === __v) {
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_skip = __v;
-      one.textContent = __prop_skip;
+      __prop___p0 = __v;
+      one.textContent = __prop___p0;
     }
     let one = document.createElement("span");
     one.setAttribute("data-sngl-id", "one");
-    one.textContent = __prop_skip;
+    one.textContent = __prop___p0;
     __root.appendChild(one);
     return {
       __root,
       __destroy() {
       },
-      __set_skip
+      __set___p0
     };
   }
-  function __cf_mainElement(props) {
+  function __cf___child1(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let n = props.n;
-    let skip = props.skip;
-    let blockStateSkip = props.blockStateSkip ?? ((__e0) => {
+    let __p0 = props.__p0;
+    let __p1 = props.__p1;
+    let __on0 = props.__on0 ?? ((__e0) => {
     });
-    let __prop_n = n;
-    let __prop_skip = skip;
-    let __prop_blockStateSkip = blockStateSkip;
-    function __set_n(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_n, __v)) {
+    let __prop___p0 = __p0;
+    let __prop___p1 = __p1;
+    let __prop___on0 = __on0;
+    function __set___p0(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
         return;
       }
-      __prop_n = __v;
-      blockstate01.__set_n(__prop_n.elem);
+      __prop___p0 = __v;
+      __n2.__set_n(__prop___p0.elem);
     }
-    function __set_skip(__v) {
-      if (__prop_skip === __v) {
+    function __set___p1(__v) {
+      if (__prop___p1 === __v) {
         return;
       }
-      __prop_skip = __v;
-      blockstate01.__set_skip(__prop_skip);
+      __prop___p1 = __v;
+      __n2.__set_skip(__prop___p1);
     }
-    function __set_blockStateSkip(__v) {
-      __prop_blockStateSkip = __v;
+    function __set___on0(__v) {
+      __prop___on0 = __v;
     }
-    let vbox3 = document.createElement("div");
-    vbox3.setAttribute("style", "display:flex;flex-direction:column");
-    let blockstate01 = __cf___block_state0({ n: __prop_n.elem, skip: __prop_skip, __on_skip: (blockStateSkip_skip) => {
-      __prop_blockStateSkip(blockStateSkip_skip);
+    let __n16 = document.createElement("div");
+    __n16.setAttribute("style", "display:flex;flex-direction:column");
+    let __n2 = __cf___block_state0({ n: __prop___p0.elem, skip: __prop___p1, __on_skip: (__on0_0) => {
+      __prop___on0(__on0_0);
     } });
-    let blockstate01__el = blockstate01.__root;
-    vbox3.appendChild(blockstate01__el);
-    __root.appendChild(vbox3);
+    let __n2__el = __n2.__root;
+    __n16.appendChild(__n2__el);
+    __root.appendChild(__n16);
     return {
       __root,
       __destroy() {
       },
-      __set_n,
-      __set_skip,
-      __set_blockStateSkip
+      __set___p0,
+      __set___p1,
+      __set___on0
     };
   }
-  function __cf_appElement(props) {
+  function __cf___child2(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let shout = props.shout;
-    let __prop_shout = shout;
-    function __set_shout(__v) {
-      if (__prop_shout === __v) {
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_shout = __v;
-      text3.textContent = __prop_shout;
+      __prop___p0 = __v;
+      __n3.textContent = __prop___p0;
     }
-    let text3 = document.createElement("span");
-    text3.textContent = __prop_shout;
-    __root.appendChild(text3);
+    let __n3 = document.createElement("span");
+    __n3.textContent = __prop___p0;
+    __root.appendChild(__n3);
     return {
       __root,
       __destroy() {
       },
-      __set_shout
+      __set___p0
     };
   }
-  function __cf_appF(props) {
+  function __cf___child3(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let n = props.n;
-    let i = props.i;
-    let __prop_n = n;
-    let __prop_i = i;
-    function __set_n(__v) {
-      if (__prop_n === __v) {
+    let __p0 = props.__p0;
+    let __p1 = props.__p1;
+    let __prop___p0 = __p0;
+    let __prop___p1 = __p1;
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_n = __v;
-      f.textContent = __prop_n + String(__prop_i);
+      __prop___p0 = __v;
+      f.textContent = __prop___p0 + String(__prop___p1.elem);
     }
-    function __set_i(__v) {
-      if (__prop_i === __v) {
+    function __set___p1(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p1, __v)) {
         return;
       }
-      __prop_i = __v;
-      f.textContent = __prop_n + String(__prop_i);
+      __prop___p1 = __v;
+      f.textContent = __prop___p0 + String(__prop___p1.elem);
     }
     let f = document.createElement("span");
     f.setAttribute("data-sngl-id", "f");
-    f.textContent = __prop_n + String(__prop_i);
+    f.textContent = __prop___p0 + String(__prop___p1.elem);
     __root.appendChild(f);
     return {
       __root,
       __destroy() {
       },
-      __set_n,
-      __set_i
+      __set___p0,
+      __set___p1
     };
   }
-  function __cf_appE(props) {
+  function __cf___child4(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let n = props.n;
-    let __prop_n = n;
-    function __set_n(__v) {
-      if (__prop_n === __v) {
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_n = __v;
-      e.textContent = __prop_n;
+      __prop___p0 = __v;
+      e.textContent = __prop___p0;
     }
     let e = document.createElement("span");
     e.setAttribute("data-sngl-id", "e");
-    e.textContent = __prop_n;
+    e.textContent = __prop___p0;
     __root.appendChild(e);
     return {
       __root,
       __destroy() {
       },
-      __set_n
+      __set___p0
     };
   }
-  function __cf_mainP(props) {
+  function __cf___child5(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let n = props.n;
-    let __prop_n = n;
-    function __set_n(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_n, __v)) {
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
+    function __set___p0(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
         return;
       }
-      __prop_n = __v;
-      p.textContent = __prop_n.elem;
+      __prop___p0 = __v;
+      p.textContent = __prop___p0.elem;
     }
     let p = document.createElement("span");
     p.setAttribute("data-sngl-id", "p");
-    p.textContent = __prop_n.elem;
+    p.textContent = __prop___p0.elem;
     __root.appendChild(p);
     return {
       __root,
       __destroy() {
       },
-      __set_n
+      __set___p0
     };
   }
   var __slot1 = [];
-  var __inst1_live = [];
+  var __inst3_live = [];
   var __rendering1 = false;
   var __renderAgain1 = false;
-  var __inst2_live = new Map([]);
-  var __inst3_live = new Map([]);
-  function __place(parent, prev, next) {
-    let i = 0;
-    for (const n of next) {
-      let before = null;
-      if (i < prev.length) {
-        before = prev[i];
-      }
-      if (before === n) {
-        i = i + 1;
-      } else {
-        parent.insertBefore(n, before);
-      }
-    }
-    for (const e of prev) {
-      if (next.indexOf(e) < 0) {
-        parent.removeChild(e);
-      }
-    }
-  }
+  var __slot2 = [];
+  var __rendering2 = false;
+  var __renderAgain2 = false;
+  var __slot3 = [];
+  var __inst6_live = /* @__PURE__ */ new Map([]);
+  var __inst7_live = /* @__PURE__ */ new Map([]);
+  var __rendering3 = false;
+  var __renderAgain3 = false;
   function __renderSlot1(parent) {
     if (__rendering1) {
       __renderAgain1 = true;
@@ -2806,38 +3452,64 @@ window.__sngl_boot = () => {
       try {
         while (__renderAgain1) {
           __renderAgain1 = false;
-          let __placed = __slot1;
+          let __place2_prev = __slot1;
+          let __place2_i = 0;
           __slot1 = [];
-          let __inst1_next = [];
-          let __inst1_i = 0;
+          let __inst3_next = [];
+          let __inst3_i = 0;
           if (state.shown) {
             if (state.skip === "a") {
-              let node1 = null;
-              if (__inst1_live.length > __inst1_i) {
-                node1 = __inst1_live[__inst1_i];
-                node1.__set_skip(state.skip);
+              let __n6 = null;
+              if (__inst3_live.length > __inst3_i) {
+                __n6 = __inst3_live[__inst3_i];
+                __n6.__set___p0(state.skip);
               } else {
-                let node1__made = __cf_mainOne({ skip: state.skip });
-                node1 = node1__made;
+                if (__inst3_live.length > __inst3_i) {
+                  __inst3_live[__inst3_i].__destroy();
+                }
+                let __n6__made = __cf___child0({ __p0: state.skip });
+                __n6 = __n6__made;
               }
-              __inst1_next.push(node1);
-              __inst1_i = __inst1_i + 1;
-              let node1__el = node1.__root;
-              __slot1.push(node1__el);
+              __inst3_next.push(__n6);
+              __inst3_i = __inst3_i + 1;
+              let __n6__el = __n6.__root;
+              let __place2_i_ref0 = null;
+              if (__place2_i < __place2_prev.length) {
+                __place2_i_ref0 = __place2_prev[__place2_i];
+              }
+              if (__place2_i_ref0 === __n6__el) {
+                __place2_i = __place2_i + 1;
+              } else {
+                parent.insertBefore(__n6__el, __place2_i_ref0);
+              }
+              __slot1.push(__n6__el);
             } else {
-              let text4 = document.createElement("span");
-              text4.textContent = "z";
-              __slot1.push(text4);
+              let __n7 = document.createElement("span");
+              __n7.textContent = "z";
+              let __place2_i_ref1 = null;
+              if (__place2_i < __place2_prev.length) {
+                __place2_i_ref1 = __place2_prev[__place2_i];
+              }
+              if (__place2_i_ref1 === __n7) {
+                __place2_i = __place2_i + 1;
+              } else {
+                parent.insertBefore(__n7, __place2_i_ref1);
+              }
+              __slot1.push(__n7);
             }
           }
-          for (const __inst1_i_d of __inst1_live.keys()) {
-            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-            if (__inst1_i_j >= __inst1_i) {
-              __inst1_live[__inst1_i_j].__destroy();
+          for (const [__inst3_i_d, _] of __inst3_live.entries()) {
+            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
+            if (__inst3_i_j >= __inst3_i) {
+              __inst3_live[__inst3_i_j].__destroy();
             }
           }
-          __inst1_live = __inst1_next;
-          __place(parent, __placed, __slot1);
+          __inst3_live = __inst3_next;
+          for (const __place2_prev_e of __place2_prev) {
+            if (__slot1.indexOf(__place2_prev_e) < 0) {
+              parent.removeChild(__place2_prev_e);
+            }
+          }
         }
       } finally {
         __rendering1 = false;
@@ -2845,54 +3517,177 @@ window.__sngl_boot = () => {
     }
   }
   function __renderSlot2(parent) {
-    for (const n of __identified0(state.names)) {
-      if (n.elem === "a") {
-        let w = document.createElement("span");
-        w.setAttribute("data-sngl-id", "w");
-        w.textContent = n.elem;
-        parent.appendChild(w);
-      } else {
-        let text5 = document.createElement("span");
-        text5.textContent = "z";
-        parent.appendChild(text5);
+    if (__rendering2) {
+      __renderAgain2 = true;
+    } else {
+      __rendering2 = true;
+      __renderAgain2 = true;
+      try {
+        while (__renderAgain2) {
+          __renderAgain2 = false;
+          let __place4_prev = __slot2;
+          let __place4_i = 0;
+          __slot2 = [];
+          for (const n of __identified2(state.names)) {
+            if (n.elem === "a") {
+              let w = document.createElement("span");
+              w.setAttribute("data-sngl-id", "w");
+              w.textContent = n.elem;
+              let __place4_i_ref0 = null;
+              if (__place4_i < __place4_prev.length) {
+                __place4_i_ref0 = __place4_prev[__place4_i];
+              }
+              if (__place4_i_ref0 === w) {
+                __place4_i = __place4_i + 1;
+              } else {
+                parent.insertBefore(w, __place4_i_ref0);
+              }
+              __slot2.push(w);
+            } else {
+              let __n8 = document.createElement("span");
+              __n8.textContent = "z";
+              let __place4_i_ref1 = null;
+              if (__place4_i < __place4_prev.length) {
+                __place4_i_ref1 = __place4_prev[__place4_i];
+              }
+              if (__place4_i_ref1 === __n8) {
+                __place4_i = __place4_i + 1;
+              } else {
+                parent.insertBefore(__n8, __place4_i_ref1);
+              }
+              __slot2.push(__n8);
+            }
+          }
+          for (const __place4_prev_e of __place4_prev) {
+            if (__slot2.indexOf(__place4_prev_e) < 0) {
+              parent.removeChild(__place4_prev_e);
+            }
+          }
+        }
+      } finally {
+        __rendering2 = false;
       }
     }
   }
   function __renderSlot3(parent) {
-    let __inst2_next = new Map([]);
-    let __inst2_seen = new Map([]);
-    let __inst3_next = new Map([]);
-    let __inst3_seen = new Map([]);
-    for (const n of __identified0(state.names)) {
-      let __key3 = String(n.id);
-      let __key3_n = __inst2_seen.has(__key3) ? __inst2_seen.get(__key3) : 0;
-      __inst2_seen.set(__key3, __key3_n + 1);
-      if (__key3_n > 0) {
-        __key3 = __key3 + "#" + String(__key3_n);
-      }
-      let node2 = __cf_mainP({ n });
-      __inst2_next.set(__key3, node2);
-      let node2__el = node2.__root;
-      parent.appendChild(node2__el);
-      let __key4 = String(n.id);
-      let __key4_n = __inst3_seen.has(__key4) ? __inst3_seen.get(__key4) : 0;
-      __inst3_seen.set(__key4, __key4_n + 1);
-      if (__key4_n > 0) {
-        __key4 = __key4 + "#" + String(__key4_n);
-      }
-      let node3 = __cf_mainElement({ n, skip: state.skip, blockStateSkip: (__skip) => {
-        state.skip = __skip;
-        for (const __inst3_live_uv of __inst3_live.values()) {
-          __inst3_live_uv.__set_skip(state.skip);
+    if (__rendering3) {
+      __renderAgain3 = true;
+    } else {
+      __rendering3 = true;
+      __renderAgain3 = true;
+      try {
+        while (__renderAgain3) {
+          __renderAgain3 = false;
+          let __place5_prev = __slot3;
+          let __place5_i = 0;
+          __slot3 = [];
+          let __inst6_next = /* @__PURE__ */ new Map([]);
+          let __inst6_seen = /* @__PURE__ */ new Map([]);
+          let __inst7_next = /* @__PURE__ */ new Map([]);
+          let __inst7_seen = /* @__PURE__ */ new Map([]);
+          for (const n of __identified3(state.names)) {
+            let __n9 = null;
+            let __key7 = String(n.id);
+            let __key7_n = __inst6_seen.has(__key7) ? __inst6_seen.get(__key7) : 0;
+            __inst6_seen.set(__key7, __key7_n + 1);
+            if (__key7_n > 0) {
+              __key7 = __key7 + "#" + String(__key7_n);
+            }
+            if (__inst6_live.has(__key7)) {
+              __n9 = __inst6_live.has(__key7) ? __inst6_live.get(__key7) : null;
+              __n9.__set___p0(n);
+            } else {
+              if (__inst6_live.has(__key7)) {
+                (__inst6_live.has(__key7) ? __inst6_live.get(__key7) : null).__destroy();
+              }
+              let __n9__made = __cf___child5({ __p0: n });
+              __n9 = __n9__made;
+            }
+            __inst6_next.set(__key7, __n9);
+            let __n9__el = __n9.__root;
+            let __place5_i_ref0 = null;
+            if (__place5_i < __place5_prev.length) {
+              __place5_i_ref0 = __place5_prev[__place5_i];
+            }
+            if (__place5_i_ref0 === __n9__el) {
+              __place5_i = __place5_i + 1;
+            } else {
+              parent.insertBefore(__n9__el, __place5_i_ref0);
+            }
+            __slot3.push(__n9__el);
+            let __n10 = null;
+            let __key8 = String(n.id);
+            let __key8_n = __inst7_seen.has(__key8) ? __inst7_seen.get(__key8) : 0;
+            __inst7_seen.set(__key8, __key8_n + 1);
+            if (__key8_n > 0) {
+              __key8 = __key8 + "#" + String(__key8_n);
+            }
+            if (__inst7_live.has(__key8)) {
+              __n10 = __inst7_live.has(__key8) ? __inst7_live.get(__key8) : null;
+              __n10.__set___on0((__skip) => {
+                state.skip = __skip;
+                for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
+                  ;
+                  __inst7_live_uv.__set___p1(state.skip);
+                }
+                ;
+                __renderSlot1(__slotAnchor_1);
+              });
+              __n10.__set___p0(n);
+              __n10.__set___p1(state.skip);
+            } else {
+              if (__inst7_live.has(__key8)) {
+                (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
+              }
+              let __n10__made = __cf___child1({ __p0: n, __p1: state.skip, __on0: (__skip) => {
+                state.skip = __skip;
+                for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
+                  ;
+                  __inst7_live_uv.__set___p1(state.skip);
+                }
+                ;
+                __renderSlot1(__slotAnchor_1);
+              } });
+              __n10 = __n10__made;
+            }
+            __inst7_next.set(__key8, __n10);
+            let __n10__el = __n10.__root;
+            let __place5_i_ref1 = null;
+            if (__place5_i < __place5_prev.length) {
+              __place5_i_ref1 = __place5_prev[__place5_i];
+            }
+            if (__place5_i_ref1 === __n10__el) {
+              __place5_i = __place5_i + 1;
+            } else {
+              parent.insertBefore(__n10__el, __place5_i_ref1);
+            }
+            __slot3.push(__n10__el);
+          }
+          for (const [__inst6_live_k, __inst6_live_v] of __inst6_live.entries()) {
+            if (!__inst6_next.has(__inst6_live_k)) {
+              __inst6_live_v.__destroy();
+            }
+          }
+          __inst6_live = __inst6_next;
+          for (const [__inst7_live_k, __inst7_live_v] of __inst7_live.entries()) {
+            if (!__inst7_next.has(__inst7_live_k)) {
+              __inst7_live_v.__destroy();
+            }
+          }
+          __inst7_live = __inst7_next;
+          for (const __place5_prev_e of __place5_prev) {
+            if (__slot3.indexOf(__place5_prev_e) < 0) {
+              parent.removeChild(__place5_prev_e);
+            }
+          }
         }
-        __renderSlot1(__slotAnchor_1);
-      } });
-      __inst3_next.set(__key4, node3);
-      let node3__el = node3.__root;
-      parent.appendChild(node3__el);
+      } finally {
+        __rendering3 = false;
+      }
     }
-    __inst2_live = __inst2_next;
-    __inst3_live = __inst3_next;
+  }
+  function String(v) {
+    return "" + v;
   }
   var r__pos = document.querySelector('[data-sngl-inst="r"]');
   var r = __cf_step({ n: state.depth, __depth: 0 });
@@ -2909,9 +3704,11 @@ window.__sngl_boot = () => {
   __renderSlot3(__slotAnchor_3);
   $0.addEventListener("click", function() {
     state.skip = "a";
-    for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
-      __inst3_live_uv.__set_skip(state.skip);
+    for (const [__inst7_live_uk, __inst7_live_uv] of __inst7_live.entries()) {
+      ;
+      __inst7_live_uv.__set___p1(state.skip);
     }
+    ;
     __renderSlot1(__slotAnchor_1);
   });
   $1.addEventListener("click", function() {
@@ -2920,13 +3717,17 @@ window.__sngl_boot = () => {
   });
   $6.addEventListener("click", function() {
     try {
-      main_check(state, "x");
+      ;
+      main_check__inst0(state, { id: "x", elem: "x" });
     } catch (__e) {
+      ;
       if (__e?.kind === void 0) throw __e;
+      ;
       let e = { message: __e.message, kind: __e.kind };
       void e;
       state.problem = e.message;
     }
+    ;
   });
   window.addEventListener("pagehide", __snglTeardown);
 })();
@@ -2934,10 +3735,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6c7fe938a2213210537180a3d0f9b68e
+pass sha256:6c8ad82e3492b1957e2dd21fc304f7a9
 -- run/go/fyne --
-pass sha256:810f8f40935708bf97b88b6d3b626ce9
+pass sha256:8c1b4126b3535a015e8c345c687af51b
 -- run/kotlin/android --
-pass sha256:fedfdaee5b903bac5e31ebd49500528e
+pass sha256:d6e7b02e2d90acb07fe1b77806aeea78
 -- run/none/html --
-pass sha256:1fafbfce94778a77ef86c1c69cd43676
+pass sha256:7f876d18de043a2f99b707f9e33f24f0

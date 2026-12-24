@@ -47,6 +47,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +61,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
@@ -67,19 +70,27 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-internal class MainScreenState {
-    var caught by mutableStateOf("")
-    var got by mutableStateOf(0)
-    var visible by mutableStateOf(true)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created(saved: android.os.Bundle?) {
-        edgeToEdge(self)
-        SnglProcess.start(self)
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+class MainScreenState {
+    var caught__inst0 by mutableStateOf("")
+    var got__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -99,8 +110,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
-        state.created(p0)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -111,31 +122,33 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -147,24 +160,24 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
         Column {
             Button(onClick = {
                 try {
-                    ratio(0)
+                	ratio(0)
                 } catch (__err: SnglRaise) {
-                    val e = __err.event
-                    state.caught = e.message
+                	val e = __err.event
+                	state.caught__inst0 = e.message
                 }
-            }, modifier = Modifier.testTag("b").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                Text(text = "b")
+            }, modifier = Modifier.testTag("b").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "b", modifier = Modifier)
             }
-            Text(text = state.caught + state.got.toString(), modifier = Modifier.safeDrawingPadding())
+            Text(text = (state.caught__inst0 + state.got__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
 
 fun ratio(n: Int): Int {
-    if (n > 5) {
-        throw SnglRaise(ErrorEvent("too big", "range"))
+    if ((n > 5)) {
+    	throw SnglRaise(ErrorEvent("too big", "range"))
     }
-    return 10 / n
+    return (10 / n)
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -186,36 +199,48 @@ body { font-family: system-ui, sans-serif; }
 <button id="$0">
   <span>b</span>
 </button>
-<span data-sngl-id="text1">0</span>
+<span id="__n1" data-sngl-id="__n1">
+</span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = {
-    caught: "",
-    got: 0
-  };
+  var state = { caught__inst0: "", got__inst0: 0, visible__inst0: true };
   function ratio(n) {
     if (n > 5) {
+      ;
       throw Object.assign(new Error("too big"), { kind: "range" });
     }
+    ;
     return Math.trunc(10 / n);
   }
+  function String(v) {
+    return "" + v;
+  }
   var $0 = document.getElementById("$0");
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
     try {
+      ;
       ratio(0);
     } catch (__err) {
+      ;
       if (__err?.kind === void 0) throw __err;
+      ;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
-      state.caught = e.message;
-      text1.textContent = state.caught + String(state.got);
+      state.caught__inst0 = e.message;
+      __n1.textContent = state.caught__inst0 + String(state.got__inst0);
     }
+    ;
   });
+  function __sngl_init() {
+    __n1.textContent = state.caught__inst0 + String(state.got__inst0);
+  }
+  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/kotlin/android --
-pass sha256:5e46082aaf9d460a4c672421a1c39a80
+pass sha256:8d7c3218bc5ad5e4c0a97ca5ec295661
 -- run/none/html --
-pass sha256:1f248c52c28623ad1d6e3e6231d5aa16
+pass sha256:9031796f708ce39e87f44039515ea5c7

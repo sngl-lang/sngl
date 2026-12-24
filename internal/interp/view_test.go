@@ -310,11 +310,13 @@ func normalizeRefs(v any) []map[string]any {
 	case nil:
 		return nil
 	case map[string]any:
+		dropContextOrigin(x)
 		return []map[string]any{x}
 	case []any:
 		out := make([]map[string]any, 0, len(x))
 		for _, el := range x {
 			if m, ok := el.(map[string]any); ok {
+				dropContextOrigin(m)
 				out = append(out, m)
 			}
 		}
@@ -337,10 +339,19 @@ func splitSupplied(nodes []*Node) (visible []*Node, fromSlot int) {
 	return visible, fromSlot
 }
 
+func dropContextOrigin(m map[string]any) {
+	if ctx, ok := m["__ownerContext"].(map[*ir.Context]any); ok {
+		ctx = maps.Clone(ctx)
+		delete(ctx, contextOrigin)
+		m["__ownerContext"] = ctx
+	}
+}
+
 func nodeMaps(nodes []*Node) []map[string]any {
 	out := make([]map[string]any, 0, len(nodes))
 	for _, n := range nodes {
 		m := n.Map()
+		dropContextOrigin(m)
 		// The boundaries a node is mounted under ride with its contexts, and
 		// the frozen walk predates them: a second intentional divergence.
 		if ctx, ok := m["__ownerContext"].(map[*ir.Context]any); ok && ctx[raiseScope] != nil {

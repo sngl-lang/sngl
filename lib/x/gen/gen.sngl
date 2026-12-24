@@ -28,6 +28,8 @@ import marks "sngl:internal/marks"
 // body -- and the fourth that its switch compares an option subject as `==`
 // does, the fifth that alone for an option of an enum whose members carry
 // nothing; the pass writes the rest as the if chain.
+// `workOnLoop` is a grant as well: what `async.start` runs is on the drawing
+// thread itself, on a stack of its own, so a pass hands no write back to it.
 // `cCalls` is a grant too: the language reaches C -- Go through cgo, C directly
 // -- and a platform whose handlers are written in another language withdraws
 // it. Withheld, a program that calls a `#[c.native]` function is declined.
@@ -36,7 +38,7 @@ import marks "sngl:internal/marks"
 // trigger is refused rather than handed to an invoker taking a label, and
 // held, refused only through one copy of a loop's.
 //
-enum Capability { toggle, ternary, lambda, ref, unitType, enumType, asyncReactive, asyncCalls, computed, listLambdas, reactivity, declarative, inlineComponents, implicitRecv, structSpread, viewStatements, instanceState, insertBefore, placeSlot, inlineSlots, asyncPost, copyInstances, asyncSpawn, effects, navigation, genericFuncs, genericComponents, matches, matchValues, viewMatches, optionMatches, enumOptionMatches, stringBuilders, entryWrites, unreadLocals, valueTriggers, cCalls }
+enum Capability { toggle, ternary, lambda, ref, unitType, enumType, asyncReactive, asyncCalls, computed, listLambdas, reactivity, declarative, inlineComponents, implicitRecv, structSpread, viewStatements, instanceState, insertBefore, placeSlot, inlineSlots, asyncPost, copyInstances, asyncSpawn, workOnLoop, effects, navigation, genericFuncs, genericComponents, matches, matchValues, viewMatches, optionMatches, enumOptionMatches, stringBuilders, entryWrites, unreadLocals, valueTriggers, cCalls }
 
 // What a *primitive* can do with the nodes it renders, as against what a
 // target can do with the language. Written on an `#[intrinsic]` component

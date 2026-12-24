@@ -282,8 +282,10 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 	// another holder shares it, recording the length it leaves.
 	_, held := c.kept(recv)
 	before, after := "", ""
-	if held {
+	if def := ir.LookupIntrinsic(id); held || def != nil && def.MutatesReceiver {
 		xs = irwalk.EvalMutTarget(c, recv)
+	}
+	if held {
 		if u := c.unshare(t); u != "" {
 			before, after = "\t"+u+"(l);\n", "\tsngl_kept_len(l->data, l->len);\n"
 		}
@@ -867,8 +869,8 @@ func (c *Context) hash(t *ir.Type, v string) string {
 	case ir.TypeFloat:
 		return "sngl_mapidx_float(" + v + ")"
 	case ir.TypeUnit:
-		if !multiBase(c.Ctx.Pkg, t) {
-			return "sngl_mapidx_float(" + v + ")"
+		if n := ir.NumberType(c.Ctx.Pkg, t); n != t {
+			return c.hash(n, v)
 		}
 	case ir.TypeInt, ir.TypeBool:
 		return "sngl_mapidx_mix((uint64_t)(" + v + "))"
@@ -1031,11 +1033,10 @@ func (c *Context) mapRemove(n *ir.Call) string {
 	if t == nil || t.Kind != ir.TypeMap {
 		return c.fail("map.remove of a %s", t)
 	}
-	m := c.EvalExpr(recv)
+	m := irwalk.EvalMutTarget(c, recv)
 	suffix, held := c.kept(recv)
 	alloc, before, drop, after := "sngl_alloc", "", "", ""
 	if held {
-		m = irwalk.EvalMutTarget(c, recv)
 		alloc = "sngl_keep_alloc"
 		if u := c.unshare(t); u != "" {
 			before = "\t" + u + "(m);\n"

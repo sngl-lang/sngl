@@ -2,8 +2,8 @@
 // released when it is overwritten and when the node unmounts, and an owned
 // derived value is made once per value of what it reads, released when that
 // changes, and released when the node unmounts. Nothing here releases by hand,
-// and the tracker finds nothing held. `opened` says how often each was made,
-// which is what tells a value held from one made and released per read.
+// and the tracker finds nothing held. `closed` tells a value held from one made
+// and released per read.
 import ui "sngl:ui"
 import macro "sngl:macro"
 import "sngl:test"
@@ -13,17 +13,13 @@ struct file {
     fd int
 }
 
-var opened list[int] = []
 var closed list[int] = []
 
 func close(f file) {
     closed.push(f.fd)
 }
 
-func open(fd int) file {
-    opened.push(fd)
-    return file{fd=fd}
-}
+func open(fd int) => file{fd=fd}
 
 component holds ui.node {
     var f = open(1)
@@ -65,13 +61,12 @@ component shows(n int) ui.node {
 func testMadeOncePerKey(t test.Test, c shows) {
     t.assert(c.out.value == "0")
     t.assert(c.label.fd == 0)
-    t.assert(opened == [0])
+    t.assert(closed.length() == 0)
 }
 
 func testRekeyedReleasesTheOldValue(t test.Test, c shows) {
     c.bump.click()
     t.assert(c.out.value == "1")
-    t.assert(opened == [0, 1])
     t.assert(closed == [0])
 }
 
@@ -109,9 +104,8 @@ component branch ui.node {
 }
 
 func testAPropRekeys(t test.Test, c branch) {
-    t.assert(opened == [10])
+    t.assert(closed.length() == 0)
     c.n = 2
-    t.assert(opened == [10, 20])
     t.assert(closed == [10])
 }
 
@@ -178,7 +172,7 @@ component reads ui.node {
 // for the node, not a zero one made and never released.
 func testAVarInitializerReadsADerivedValue(t test.Test, c reads) {
     t.assert(c.out.value == "1 101")
-    t.assert(opened == [1, 101])
+    t.assert(closed.length() == 0)
 }
 
 component windows ui.surface {

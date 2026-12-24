@@ -87,13 +87,13 @@ func snglOptEq[T comparable](p *T, v T) bool {
 	return p != nil && *p == v
 }
 
-type ResultString struct {
+type Result__string struct {
 	tag    int
 	Ok     string
 	Failed Failure
 }
 
-type ResultInt struct {
+type Result__int struct {
 	tag    int
 	Ok     int
 	Failed Failure
@@ -130,22 +130,26 @@ type modelState struct {
 	memory              map[string]string
 	__ctx_store         Store
 	shown               bool
-	held                *string
+	held__inst0         *string
 	held__inst1         *int
 	__effect0_live      []bool
 	__effect0_desired   []bool
-	__effect1_live      bool
+	__effect1_live      []bool
+	__effect1_desired   []bool
 	__effect2_key       *string
 	__effect2_dirty     bool
 	__effect2_absent    bool
-	__effect3_live      bool
-	__effect4_key       *int
-	__effect4_dirty     bool
-	__effect4_absent    bool
-	__effect1_want      bool
-	__effect3_want      bool
+	__effect3_live      []bool
+	__effect3_desired   []bool
+	__effect4_live      []bool
+	__effect4_desired   []bool
+	__effect5_key       *int
+	__effect5_dirty     bool
+	__effect5_absent    bool
 	__effects0_settling bool
 	__effects0_pending  bool
+	__effects0_torn     bool
+	__effects0_steps    int
 
 	width, height int
 }
@@ -171,8 +175,8 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["shown"] {
 		m.shown = true
 	}
-	if !preset["held"] {
-		m.held = nil
+	if !preset["held__inst0"] {
+		m.held__inst0 = nil
 	}
 	if !preset["held__inst1"] {
 		m.held__inst1 = nil
@@ -184,7 +188,10 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.__effect0_desired = []bool{}
 	}
 	if !preset["__effect1_live"] {
-		m.__effect1_live = false
+		m.__effect1_live = []bool{}
+	}
+	if !preset["__effect1_desired"] {
+		m.__effect1_desired = []bool{}
 	}
 	if !preset["__effect2_key"] {
 		m.__effect2_key = nil
@@ -196,28 +203,37 @@ func (m Model) __mount(preset map[string]bool) Model {
 		m.__effect2_absent = false
 	}
 	if !preset["__effect3_live"] {
-		m.__effect3_live = false
+		m.__effect3_live = []bool{}
 	}
-	if !preset["__effect4_key"] {
-		m.__effect4_key = nil
+	if !preset["__effect3_desired"] {
+		m.__effect3_desired = []bool{}
 	}
-	if !preset["__effect4_dirty"] {
-		m.__effect4_dirty = false
+	if !preset["__effect4_live"] {
+		m.__effect4_live = []bool{}
 	}
-	if !preset["__effect4_absent"] {
-		m.__effect4_absent = false
+	if !preset["__effect4_desired"] {
+		m.__effect4_desired = []bool{}
 	}
-	if !preset["__effect1_want"] {
-		m.__effect1_want = false
+	if !preset["__effect5_key"] {
+		m.__effect5_key = nil
 	}
-	if !preset["__effect3_want"] {
-		m.__effect3_want = false
+	if !preset["__effect5_dirty"] {
+		m.__effect5_dirty = false
+	}
+	if !preset["__effect5_absent"] {
+		m.__effect5_absent = false
 	}
 	if !preset["__effects0_settling"] {
 		m.__effects0_settling = false
 	}
 	if !preset["__effects0_pending"] {
 		m.__effects0_pending = false
+	}
+	if !preset["__effects0_torn"] {
+		m.__effects0_torn = false
+	}
+	if !preset["__effects0_steps"] {
+		m.__effects0_steps = 0
 	}
 	m.__effects0_settle()
 	return m
@@ -229,20 +245,25 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) loadString(name string, __ctx_store Store) *string {
-	text := m.memory[_scope(__ctx_store)+"/"+name]
+func (m *Model) load__string(name string, __ctx_store Store) *string {
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() ResultString {
-		__snglV, __snglMsg := sngljson.Decode[string](text, sngljson.StringCodec)
+	__match0 := func() Result__string {
+		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
-			return ResultString{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
+			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
 		}
-		return ResultString{tag: 0, Ok: __snglV}
+		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case __match0.tag == 0:
+	case (__match0.tag == 0):
 		got := __match0.Ok
 		return snglSome(got)
 	default:
@@ -250,31 +271,38 @@ func (m *Model) loadString(name string, __ctx_store Store) *string {
 	}
 }
 
-func (m *Model) saveInt(name string, value int, __ctx_store Store) {
-	text := sngljson.Encode[int](value, sngljson.IntCodec)
-	m.memory[_scope(__ctx_store)+"/"+name] = text
+func (m *Model) save__int(name string, value int, __ctx_store Store) {
+	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__int()
 }
 
-func (m *Model) saveString(name string, value string, __ctx_store Store) {
-	text := sngljson.Encode[string](value, sngljson.StringCodec)
-	m.memory[_scope(__ctx_store)+"/"+name] = text
+func (m *Model) save__string(name string, value string, __ctx_store Store) {
+	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__string()
 }
 
-func (m *Model) loadInt(name string, __ctx_store Store) *int {
-	text := m.memory[_scope(__ctx_store)+"/"+name]
+func (m *Model) load__int(name string, __ctx_store Store) *int {
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() ResultInt {
-		__snglV, __snglMsg := sngljson.Decode[int](text, sngljson.IntCodec)
+	__match0 := func() Result__int {
+		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
-			return ResultInt{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
+			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
 		}
-		return ResultInt{tag: 0, Ok: __snglV}
+		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case __match0.tag == 0:
-		got := __match0.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -282,10 +310,21 @@ func (m *Model) loadInt(name string, __ctx_store Store) *int {
 }
 
 func _scope(s Store) string {
+	var __lt0 string
 	if s.Scope != nil {
-		return *s.Scope
+		__lt0 = (*(s.Scope))
+	} else {
+		__lt0 = ""
 	}
-	return ""
+	return __lt0
+}
+
+func (m *Model) __after_sngl_store_settings_save__int() {
+	return
+}
+
+func (m *Model) __after_sngl_store_settings_save__string() {
+	return
 }
 
 func (m *Model) __effect0_enter() {
@@ -293,11 +332,10 @@ func (m *Model) __effect0_enter() {
 	if m.shown {
 		__effect0_fresh := true
 		if len(m.__effect0_desired) < len(m.__effect0_live) {
-			__effect0_fresh = m.__effect0_live[len(m.__effect0_desired)] != true
+			__effect0_fresh = (m.__effect0_live[len(m.__effect0_desired)] != true)
 		}
 		if __effect0_fresh {
-			m.held = nil
-			m.held__inst1 = nil
+			m.held__inst0 = nil
 		}
 		m.__effect0_desired = append(m.__effect0_desired, true)
 	}
@@ -305,28 +343,64 @@ func (m *Model) __effect0_enter() {
 }
 
 func (m *Model) __effect1_mount() {
-	got := m.loadString("language", m.__ctx_store)
+	got := m.load__string("language", m.__ctx_store)
 	var __lt0 *string
 	if got != nil {
 		__lt0 = got
 	} else {
 		__lt0 = snglSome("English")
 	}
-	m.held = __lt0
-	m.language = m.held
+	m.held__inst0 = __lt0
+	__held_value := m.held__inst0
+	m.language = __held_value
 	m.__effect2_dirty = true
 	m.__effects0_settle()
 }
 
-func (m *Model) __effect2_update() {
-	if m.__effect2_key != nil && !snglOptEq(m.held, *m.__effect2_key) {
-		m.saveString("language", *m.__effect2_key, m.__ctx_store)
-		m.held = m.__effect2_key
+func (m *Model) __effect1_down() {
+	m.__effect1_desired = []bool{}
+	if m.shown {
+		m.__effect1_desired = append(m.__effect1_desired, true)
 	}
 }
 
-func (m *Model) __effect3_mount() {
-	got := m.loadInt("count", m.__ctx_store)
+func (m *Model) __effect1_up() {
+	for __effect1_i, __effect1_k := range m.__effect1_desired {
+		if __effect1_i >= len(m.__effect1_live) {
+			m.__effect1_mount()
+		} else {
+			if m.__effect1_live[__effect1_i] != __effect1_k {
+				m.__effect1_mount()
+			}
+		}
+	}
+	m.__effect1_live = m.__effect1_desired
+}
+
+func (m *Model) __effect2_update() {
+	if (m.__effect2_key != nil) && !snglOptEq(m.held__inst0, (*(m.__effect2_key))) {
+		m.save__string("language", (*(m.__effect2_key)), m.__ctx_store)
+		m.held__inst0 = m.__effect2_key
+	}
+}
+
+func (m *Model) __effect3_enter() {
+	m.__effect3_desired = []bool{}
+	if m.shown {
+		__effect3_fresh := true
+		if len(m.__effect3_desired) < len(m.__effect3_live) {
+			__effect3_fresh = (m.__effect3_live[len(m.__effect3_desired)] != true)
+		}
+		if __effect3_fresh {
+			m.held__inst1 = nil
+		}
+		m.__effect3_desired = append(m.__effect3_desired, true)
+	}
+	m.__effect3_live = m.__effect3_desired
+}
+
+func (m *Model) __effect4_mount() {
+	got := m.load__int("count", m.__ctx_store)
 	var __lt1 *int
 	if got != nil {
 		__lt1 = got
@@ -334,91 +408,187 @@ func (m *Model) __effect3_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1 = __lt1
-	m.count = m.held__inst1
-	m.__effect4_dirty = true
+	__held_value := m.held__inst1
+	m.count = __held_value
+	m.__effect5_dirty = true
 	m.__effects0_settle()
 }
 
-func (m *Model) __effect4_update() {
-	if m.__effect4_key != nil && !snglOptEq(m.held__inst1, *m.__effect4_key) {
-		m.saveInt("count", *m.__effect4_key, m.__ctx_store)
-		m.held__inst1 = m.__effect4_key
+func (m *Model) __effect4_down() {
+	m.__effect4_desired = []bool{}
+	if m.shown {
+		m.__effect4_desired = append(m.__effect4_desired, true)
+	}
+}
+
+func (m *Model) __effect4_up() {
+	for __effect4_i, __effect4_k := range m.__effect4_desired {
+		if __effect4_i >= len(m.__effect4_live) {
+			m.__effect4_mount()
+		} else {
+			if m.__effect4_live[__effect4_i] != __effect4_k {
+				m.__effect4_mount()
+			}
+		}
+	}
+	m.__effect4_live = m.__effect4_desired
+}
+
+func (m *Model) __effect5_update() {
+	if (m.__effect5_key != nil) && !snglOptEq(m.held__inst1, (*(m.__effect5_key))) {
+		m.save__int("count", (*(m.__effect5_key)), m.__ctx_store)
+		m.held__inst1 = m.__effect5_key
 	}
 }
 
 func (m *Model) __effects0_settle() {
-	if m.__effects0_settling {
-		m.__effects0_pending = true
-		return
-	}
-	m.__effects0_settling = true
-	m.__effects0_pending = true
-	__effects0_steps := 0
-	for m.__effects0_pending && __effects0_steps < 512 {
-		m.__effects0_pending = false
-		__effects0_steps = __effects0_steps + 1
-		__effect2_seen := false
-		if m.shown {
-			if m.__effect2_dirty {
-				m.__effect2_dirty = false
-				if !m.__effect2_absent {
-					m.__effect2_key = m.language
-					m.__effect2_update()
+	if !m.__effects0_torn {
+		if m.__effects0_settling {
+			m.__effects0_pending = true
+		} else {
+			m.__effects0_settling = true
+			m.__effects0_pending = true
+			m.__effects0_steps = 0
+			for m.__effects0_pending && (m.__effects0_steps < 512) {
+				m.__effects0_pending = false
+				m.__effects0_steps = (m.__effects0_steps + 1)
+				__effect2_seen := false
+				if m.shown {
+					if m.__effect2_dirty {
+						m.__effect2_dirty = false
+						if !m.__effect2_absent {
+							m.__effect2_key = m.language
+							m.__effect2_update()
+						}
+					}
+					__effect2_seen = true
 				}
-			}
-			__effect2_seen = true
-		}
-		m.__effect2_absent = !__effect2_seen
-		if m.__effect2_absent {
-			m.__effect2_dirty = false
-		}
-		__effect4_seen := false
-		if m.shown {
-			if m.__effect4_dirty {
-				m.__effect4_dirty = false
-				if !m.__effect4_absent {
-					m.__effect4_key = m.count
-					m.__effect4_update()
+				m.__effect2_absent = !__effect2_seen
+				if m.__effect2_absent {
+					m.__effect2_dirty = false
 				}
+				__effect5_seen := false
+				if m.shown {
+					if m.__effect5_dirty {
+						m.__effect5_dirty = false
+						if !m.__effect5_absent {
+							m.__effect5_key = m.count
+							m.__effect5_update()
+						}
+					}
+					__effect5_seen = true
+				}
+				m.__effect5_absent = !__effect5_seen
+				if m.__effect5_absent {
+					m.__effect5_dirty = false
+				}
+				m.__effect0_enter()
+				m.__effect3_enter()
+				m.__effect4_down()
+				m.__effect1_down()
+				m.__effect1_up()
+				m.__effect4_up()
 			}
-			__effect4_seen = true
+			m.__effects0_settling = false
+			if m.__effects0_pending {
+				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
+			}
 		}
-		m.__effect4_absent = !__effect4_seen
-		if m.__effect4_absent {
-			m.__effect4_dirty = false
-		}
-		m.__effect0_enter()
-		m.__effect3_want = false
-		if m.shown {
-			m.__effect3_want = true
-		}
-		if m.__effect3_live && !m.__effect3_want {
-			m.__effect3_live = false
-		}
-		m.__effect1_want = false
-		if m.shown {
-			m.__effect1_want = true
-		}
-		if m.__effect1_live && !m.__effect1_want {
-			m.__effect1_live = false
-		}
-		if m.__effect1_want && !m.__effect1_live {
-			m.__effect1_live = true
-			m.__effect1_mount()
-		}
-		if m.__effect3_want && !m.__effect3_live {
-			m.__effect3_live = true
-			m.__effect3_mount()
-		}
-	}
-	m.__effects0_settling = false
-	if m.__effects0_pending {
-		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
 func (m *Model) __effect2_mark() {
 	m.__effect2_dirty = true
+}
+
+func (m Model) Language() *string {
+	return m.language
+}
+
+func (m Model) SetLanguage(v *string) Model {
+	m.language = v
+	return m
+}
+
+type setLanguageMsg struct{ value *string }
+
+func SetLanguageCmd(v *string) tea.Cmd {
+	return func() tea.Msg { return setLanguageMsg{value: v} }
+}
+
+func (m Model) Count() *int {
+	return m.count
+}
+
+func (m Model) SetCount(v *int) Model {
+	m.count = v
+	return m
+}
+
+type setCountMsg struct{ value *int }
+
+func SetCountCmd(v *int) tea.Cmd {
+	return func() tea.Msg { return setCountMsg{value: v} }
+}
+
+func (m Model) Memory() map[string]string {
+	return m.memory
+}
+
+func (m Model) SetMemory(v map[string]string) Model {
+	m.memory = v
+	return m
+}
+
+type setMemoryMsg struct{ value map[string]string }
+
+func SetMemoryCmd(v map[string]string) tea.Cmd {
+	return func() tea.Msg { return setMemoryMsg{value: v} }
+}
+
+func (m Model) Shown() bool {
+	return m.shown
+}
+
+func (m Model) SetShown(v bool) Model {
+	m.shown = v
+	return m
+}
+
+type setShownMsg struct{ value bool }
+
+func SetShownCmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setShownMsg{value: v} }
+}
+
+func (m Model) Held__inst0() *string {
+	return m.held__inst0
+}
+
+func (m Model) SetHeld__inst0(v *string) Model {
+	m.held__inst0 = v
+	return m
+}
+
+type setHeld__inst0Msg struct{ value *string }
+
+func SetHeld__inst0Cmd(v *string) tea.Cmd {
+	return func() tea.Msg { return setHeld__inst0Msg{value: v} }
+}
+
+func (m Model) Held__inst1() *int {
+	return m.held__inst1
+}
+
+func (m Model) SetHeld__inst1(v *int) Model {
+	m.held__inst1 = v
+	return m
+}
+
+type setHeld__inst1Msg struct{ value *int }
+
+func SetHeld__inst1Cmd(v *int) tea.Cmd {
+	return func() tea.Msg { return setHeld__inst1Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -430,6 +600,18 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
+	case setLanguageMsg:
+		m = m.SetLanguage(msg.value)
+	case setCountMsg:
+		m = m.SetCount(msg.value)
+	case setMemoryMsg:
+		m = m.SetMemory(msg.value)
+	case setShownMsg:
+		m = m.SetShown(msg.value)
+	case setHeld__inst0Msg:
+		m = m.SetHeld__inst0(msg.value)
+	case setHeld__inst1Msg:
+		m = m.SetHeld__inst1(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -466,8 +648,8 @@ func TestStartsAtTheDefaultAndWritesNothing(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
-	if !((c.loadString("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.loadString(\"language\", Store{Place: \"platform\"}) == nil)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
 }
 
 func TestAChangeOutlivesARemount(t *testing.T) {
@@ -477,7 +659,7 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.language = snglSome("Deutsch")
 	c.__effect2_mark()
 	c.__effects0_settle()
-	if !(snglOptEq(c.loadString("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.loadString(\"language\", Store{Place: \"platform\"}), \"Deutsch\")") }
+	if !(snglOptEq(c.load__string("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Deutsch\")") }
 	c.shown = false
 	c.__effects0_settle()
 	c.language = snglSome("English")
@@ -485,15 +667,15 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.__effects0_settle()
 	c.shown = true
 	c.__effects0_settle()
-	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"Deutsch\")") }
+	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: wanted true, got false (language == \"Deutsch\")") }
 }
 
 func TestEachTestStartsWithNone(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.loadString("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.loadString(\"language\", Store{Place: \"platform\"}) == nil)") }
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
 }
 
 func TestASeededValueIsLoaded(t *testing.T) {
@@ -501,10 +683,10 @@ func TestASeededValueIsLoaded(t *testing.T) {
 	_ = c
 	c.shown = false
 	c = mountTestComponent(c, map[string]bool{"shown": true})
-	c.saveInt("count", 7, Store{Place: "platform"})
+	c.save__int("count", 7, Store{Place: "platform"})
 	c.shown = true
 	c.__effects0_settle()
-	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 7)") }
+	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: wanted true, got false (count == 7)") }
 }
 
 func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
@@ -512,21 +694,21 @@ func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
 	_ = c
 	c.shown = false
 	c = mountTestComponent(c, map[string]bool{"shown": true})
-	c.saveString("count", "seven", Store{Place: "platform"})
+	c.save__string("count", "seven", Store{Place: "platform"})
 	c.shown = true
 	c.__effects0_settle()
-	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 1)") }
+	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: wanted true, got false (count == 1)") }
 }
 
 func TestAScopeKeepsItsOwn(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	c.saveString("language", "Español", Store{Place: "platform"})
+	c.save__string("language", "Español", Store{Place: "platform"})
 	c.__ctx_store = Store{Scope: snglSome("other"), Place: "platform"}
-	if !((c.loadString("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.loadString(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}) == nil)") }
-	c.saveString("language", "Français", Store{Scope: snglSome("other"), Place: "platform"})
-	if !(snglOptEq(c.loadString("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: %s", "snglOptEq(c.loadString(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}), \"Français\")") }
+	if !((c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
+	c.save__string("language", "Français", Store{Scope: snglSome("other"), Place: "platform"})
+	if !(snglOptEq(c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Français\")") }
 }
 
 
@@ -548,6 +730,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
+	"os"
 )
 
 func snglSome[T any](v T) *T {
@@ -570,13 +753,13 @@ type ErrorEvent struct {
 	Kind    string
 }
 
-type ResultString struct {
+type Result__string struct {
 	tag    int
 	Ok     string
 	Failed Failure
 }
 
-type ResultInt struct {
+type Result__int struct {
 	tag    int
 	Ok     int
 	Failed Failure
@@ -607,18 +790,20 @@ type Model struct {
 	held__inst1__inst0  *int
 	__effect4_live      []bool
 	__effect4_desired   []bool
-	__effect5_live      bool
+	__effect5_live      []bool
+	__effect5_desired   []bool
 	__effect6_key       *string
 	__effect6_dirty     bool
 	__effect6_absent    bool
-	__effect7_live      bool
+	__effect7_live      []bool
+	__effect7_desired   []bool
 	__effect8_key       *int
 	__effect8_dirty     bool
 	__effect8_absent    bool
-	__effect5_want      bool
-	__effect7_want      bool
 	__effects1_settling bool
 	__effects1_pending  bool
+	__effects1_torn     bool
+	__effects1_steps    int
 }
 
 // New creates a Model with default values.
@@ -657,7 +842,10 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__effect4_desired = []bool{}
 	}
 	if !preset["__effect5_live"] {
-		m.__effect5_live = false
+		m.__effect5_live = []bool{}
+	}
+	if !preset["__effect5_desired"] {
+		m.__effect5_desired = []bool{}
 	}
 	if !preset["__effect6_key"] {
 		m.__effect6_key = nil
@@ -669,7 +857,10 @@ func (m *Model) __init(preset map[string]bool) {
 		m.__effect6_absent = false
 	}
 	if !preset["__effect7_live"] {
-		m.__effect7_live = false
+		m.__effect7_live = []bool{}
+	}
+	if !preset["__effect7_desired"] {
+		m.__effect7_desired = []bool{}
 	}
 	if !preset["__effect8_key"] {
 		m.__effect8_key = nil
@@ -680,34 +871,39 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["__effect8_absent"] {
 		m.__effect8_absent = false
 	}
-	if !preset["__effect5_want"] {
-		m.__effect5_want = false
-	}
-	if !preset["__effect7_want"] {
-		m.__effect7_want = false
-	}
 	if !preset["__effects1_settling"] {
 		m.__effects1_settling = false
 	}
 	if !preset["__effects1_pending"] {
 		m.__effects1_pending = false
 	}
+	if !preset["__effects1_torn"] {
+		m.__effects1_torn = false
+	}
+	if !preset["__effects1_steps"] {
+		m.__effects1_steps = 0
+	}
 }
 
-func (m *Model) loadString(name string, __ctx_store Store) *string {
-	text := m.memory[_scope(__ctx_store)+"/"+name]
+func (m *Model) load__string(name string, __ctx_store Store) *string {
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() ResultString {
-		__snglV, __snglMsg := sngljson.Decode[string](text, sngljson.StringCodec)
+	__match0 := func() Result__string {
+		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
-			return ResultString{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
+			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
 		}
-		return ResultString{tag: 0, Ok: __snglV}
+		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case __match0.tag == 0:
+	case (__match0.tag == 0):
 		got := __match0.Ok
 		return snglSome(got)
 	default:
@@ -715,31 +911,38 @@ func (m *Model) loadString(name string, __ctx_store Store) *string {
 	}
 }
 
-func (m *Model) saveInt(name string, value int, __ctx_store Store) {
-	text := sngljson.Encode[int](value, sngljson.IntCodec)
-	m.memory[_scope(__ctx_store)+"/"+name] = text
+func (m *Model) save__int(name string, value int, __ctx_store Store) {
+	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__int()
 }
 
-func (m *Model) saveString(name string, value string, __ctx_store Store) {
-	text := sngljson.Encode[string](value, sngljson.StringCodec)
-	m.memory[_scope(__ctx_store)+"/"+name] = text
+func (m *Model) save__string(name string, value string, __ctx_store Store) {
+	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__string()
 }
 
-func (m *Model) loadInt(name string, __ctx_store Store) *int {
-	text := m.memory[_scope(__ctx_store)+"/"+name]
+func (m *Model) load__int(name string, __ctx_store Store) *int {
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() ResultInt {
-		__snglV, __snglMsg := sngljson.Decode[int](text, sngljson.IntCodec)
+	__match0 := func() Result__int {
+		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
-			return ResultInt{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
+			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
 		}
-		return ResultInt{tag: 0, Ok: __snglV}
+		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case __match0.tag == 0:
-		got := __match0.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -747,10 +950,21 @@ func (m *Model) loadInt(name string, __ctx_store Store) *int {
 }
 
 func _scope(s Store) string {
+	var __lt0 string
 	if s.Scope != nil {
-		return *s.Scope
+		__lt0 = (*(s.Scope))
+	} else {
+		__lt0 = ""
 	}
-	return ""
+	return __lt0
+}
+
+func (m *Model) __after_sngl_store_settings_save__int() {
+	return
+}
+
+func (m *Model) __after_sngl_store_settings_save__string() {
+	return
 }
 
 func (m *Model) __effect4_enter() {
@@ -758,7 +972,7 @@ func (m *Model) __effect4_enter() {
 	if m.shown {
 		__effect4_fresh := true
 		if len(m.__effect4_desired) < len(m.__effect4_live) {
-			__effect4_fresh = m.__effect4_live[len(m.__effect4_desired)] != true
+			__effect4_fresh = (m.__effect4_live[len(m.__effect4_desired)] != true)
 		}
 		if __effect4_fresh {
 			m.held__inst0__inst0 = nil
@@ -770,7 +984,7 @@ func (m *Model) __effect4_enter() {
 }
 
 func (m *Model) __effect5_mount() {
-	got := m.loadString("language", m.__ctx_store)
+	got := m.load__string("language", m.__ctx_store)
 	var __lt0 *string
 	if got != nil {
 		__lt0 = got
@@ -778,20 +992,41 @@ func (m *Model) __effect5_mount() {
 		__lt0 = snglSome("English")
 	}
 	m.held__inst0__inst0 = __lt0
-	m.language = m.held__inst0__inst0
+	__held_value := m.held__inst0__inst0
+	m.language = __held_value
 	m.__effect6_dirty = true
 	m.__effects1_settle()
 }
 
+func (m *Model) __effect5_down() {
+	m.__effect5_desired = []bool{}
+	if m.shown {
+		m.__effect5_desired = append(m.__effect5_desired, true)
+	}
+}
+
+func (m *Model) __effect5_up() {
+	for __effect5_i, __effect5_k := range m.__effect5_desired {
+		if __effect5_i >= len(m.__effect5_live) {
+			m.__effect5_mount()
+		} else {
+			if m.__effect5_live[__effect5_i] != __effect5_k {
+				m.__effect5_mount()
+			}
+		}
+	}
+	m.__effect5_live = m.__effect5_desired
+}
+
 func (m *Model) __effect6_update() {
-	if m.__effect6_key != nil && !snglOptEq(m.held__inst0__inst0, *m.__effect6_key) {
-		m.saveString("language", *m.__effect6_key, m.__ctx_store)
+	if (m.__effect6_key != nil) && !snglOptEq(m.held__inst0__inst0, (*(m.__effect6_key))) {
+		m.save__string("language", (*(m.__effect6_key)), m.__ctx_store)
 		m.held__inst0__inst0 = m.__effect6_key
 	}
 }
 
 func (m *Model) __effect7_mount() {
-	got := m.loadInt("count", m.__ctx_store)
+	got := m.load__int("count", m.__ctx_store)
 	var __lt1 *int
 	if got != nil {
 		__lt1 = got
@@ -799,91 +1034,144 @@ func (m *Model) __effect7_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt1
-	m.count = m.held__inst1__inst0
+	__held_value := m.held__inst1__inst0
+	m.count = __held_value
 	m.__effect8_dirty = true
 	m.__effects1_settle()
 }
 
+func (m *Model) __effect7_down() {
+	m.__effect7_desired = []bool{}
+	if m.shown {
+		m.__effect7_desired = append(m.__effect7_desired, true)
+	}
+}
+
+func (m *Model) __effect7_up() {
+	for __effect7_i, __effect7_k := range m.__effect7_desired {
+		if __effect7_i >= len(m.__effect7_live) {
+			m.__effect7_mount()
+		} else {
+			if m.__effect7_live[__effect7_i] != __effect7_k {
+				m.__effect7_mount()
+			}
+		}
+	}
+	m.__effect7_live = m.__effect7_desired
+}
+
 func (m *Model) __effect8_update() {
-	if m.__effect8_key != nil && !snglOptEq(m.held__inst1__inst0, *m.__effect8_key) {
-		m.saveInt("count", *m.__effect8_key, m.__ctx_store)
+	if (m.__effect8_key != nil) && !snglOptEq(m.held__inst1__inst0, (*(m.__effect8_key))) {
+		m.save__int("count", (*(m.__effect8_key)), m.__ctx_store)
 		m.held__inst1__inst0 = m.__effect8_key
 	}
 }
 
 func (m *Model) __effects1_settle() {
-	if m.__effects1_settling {
-		m.__effects1_pending = true
-		return
-	}
-	m.__effects1_settling = true
-	m.__effects1_pending = true
-	__effects1_steps := 0
-	for m.__effects1_pending && __effects1_steps < 512 {
-		m.__effects1_pending = false
-		__effects1_steps = __effects1_steps + 1
-		__effect6_seen := false
-		if m.shown {
-			if m.__effect6_dirty {
-				m.__effect6_dirty = false
-				if !m.__effect6_absent {
-					m.__effect6_key = m.language
-					m.__effect6_update()
+	if !m.__effects1_torn {
+		if m.__effects1_settling {
+			m.__effects1_pending = true
+		} else {
+			m.__effects1_settling = true
+			m.__effects1_pending = true
+			m.__effects1_steps = 0
+			for m.__effects1_pending && (m.__effects1_steps < 512) {
+				m.__effects1_pending = false
+				m.__effects1_steps = (m.__effects1_steps + 1)
+				__effect6_seen := false
+				if m.shown {
+					if m.__effect6_dirty {
+						m.__effect6_dirty = false
+						if !m.__effect6_absent {
+							m.__effect6_key = m.language
+							m.__effect6_update()
+						}
+					}
+					__effect6_seen = true
 				}
-			}
-			__effect6_seen = true
-		}
-		m.__effect6_absent = !__effect6_seen
-		if m.__effect6_absent {
-			m.__effect6_dirty = false
-		}
-		__effect8_seen := false
-		if m.shown {
-			if m.__effect8_dirty {
-				m.__effect8_dirty = false
-				if !m.__effect8_absent {
-					m.__effect8_key = m.count
-					m.__effect8_update()
+				m.__effect6_absent = !__effect6_seen
+				if m.__effect6_absent {
+					m.__effect6_dirty = false
 				}
+				__effect8_seen := false
+				if m.shown {
+					if m.__effect8_dirty {
+						m.__effect8_dirty = false
+						if !m.__effect8_absent {
+							m.__effect8_key = m.count
+							m.__effect8_update()
+						}
+					}
+					__effect8_seen = true
+				}
+				m.__effect8_absent = !__effect8_seen
+				if m.__effect8_absent {
+					m.__effect8_dirty = false
+				}
+				m.__effect4_enter()
+				m.__effect7_down()
+				m.__effect5_down()
+				m.__effect5_up()
+				m.__effect7_up()
 			}
-			__effect8_seen = true
+			m.__effects1_settling = false
+			if m.__effects1_pending {
+				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
+			}
 		}
-		m.__effect8_absent = !__effect8_seen
-		if m.__effect8_absent {
-			m.__effect8_dirty = false
-		}
-		m.__effect4_enter()
-		m.__effect7_want = false
-		if m.shown {
-			m.__effect7_want = true
-		}
-		if m.__effect7_live && !m.__effect7_want {
-			m.__effect7_live = false
-		}
-		m.__effect5_want = false
-		if m.shown {
-			m.__effect5_want = true
-		}
-		if m.__effect5_live && !m.__effect5_want {
-			m.__effect5_live = false
-		}
-		if m.__effect5_want && !m.__effect5_live {
-			m.__effect5_live = true
-			m.__effect5_mount()
-		}
-		if m.__effect7_want && !m.__effect7_live {
-			m.__effect7_live = true
-			m.__effect7_mount()
-		}
-	}
-	m.__effects1_settling = false
-	if m.__effects1_pending {
-		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
 func (m *Model) __effect6_mark() {
 	m.__effect6_dirty = true
+}
+
+func (m *Model) Language() *string {
+	return m.language
+}
+
+func (m *Model) SetLanguage(v *string) {
+	m.language = v
+}
+
+func (m *Model) Count() *int {
+	return m.count
+}
+
+func (m *Model) SetCount(v *int) {
+	m.count = v
+}
+
+func (m *Model) Memory() map[string]string {
+	return m.memory
+}
+
+func (m *Model) SetMemory(v map[string]string) {
+	m.memory = v
+}
+
+func (m *Model) Shown() bool {
+	return m.shown
+}
+
+func (m *Model) SetShown(v bool) {
+	m.shown = v
+}
+
+func (m *Model) Held__inst0__inst0() *string {
+	return m.held__inst0__inst0
+}
+
+func (m *Model) SetHeld__inst0__inst0(v *string) {
+	m.held__inst0__inst0 = v
+}
+
+func (m *Model) Held__inst1__inst0() *int {
+	return m.held__inst1__inst0
+}
+
+func (m *Model) SetHeld__inst1__inst0(v *int) {
+	m.held__inst1__inst0 = v
 }
 
 // __snglBuilding is how deep the page's builds are, and __snglAfterBuild the
@@ -930,16 +1218,20 @@ type PrefsInstance struct {
 	__prop___ctx_store   Store
 	__prop___on_language *string
 	__prop___on_count    *int
-	held                 *string
+	held__inst0          *string
 	held__inst1          *int
-	__effect0_live       bool
+	__effect0_live       []bool
+	__effect0_desired    []bool
 	__effect1_key        *string
 	__effect1_dirty      bool
-	__effect2_live       bool
+	__effect2_live       []bool
+	__effect2_desired    []bool
 	__effect3_key        *int
 	__effect3_dirty      bool
 	__effects0_settling  bool
 	__effects0_pending   bool
+	__effects0_torn      bool
+	__effects0_steps     int
 }
 
 func newPrefsInstance(__model *Model, __a___ctx_store Store, __a___on_language *string, __a___on_count *int) *PrefsInstance {
@@ -948,44 +1240,67 @@ func newPrefsInstance(__model *Model, __a___ctx_store Store, __a___on_language *
 	c.__prop___ctx_store = __a___ctx_store
 	c.__prop___on_language = __a___on_language
 	c.__prop___on_count = __a___on_count
-	c.held = nil
+	c.held__inst0 = nil
 	c.held__inst1 = nil
-	c.__effect0_live = false
+	c.__effect0_live = []bool{}
+	c.__effect0_desired = []bool{}
 	c.__effect1_key = nil
 	c.__effect1_dirty = false
-	c.__effect2_live = false
+	c.__effect2_live = []bool{}
+	c.__effect2_desired = []bool{}
 	c.__effect3_key = nil
 	c.__effect3_dirty = false
 	c.__effects0_settling = false
 	c.__effects0_pending = false
+	c.__effects0_torn = false
+	c.__effects0_steps = 0
 	__snglMountAfterBuild(c.__effects0_settle)
 	c.Root = fynelayout.Nothing()
 	return c
 }
 
 func (c *PrefsInstance) __effect0_mount() {
-	got := c.__model.loadString("language", c.__prop___ctx_store)
+	got := c.__model.load__string("language", c.__prop___ctx_store)
 	var __lt0 *string
 	if got != nil {
 		__lt0 = got
 	} else {
 		__lt0 = snglSome("English")
 	}
-	c.held = __lt0
-	c.__model.language = c.held
+	c.held__inst0 = __lt0
+	__held_value := c.held__inst0
+	c.__model.language = __held_value
 	c.__model.__effect6_dirty = true
 	c.__model.__effects1_settle()
 }
 
+func (c *PrefsInstance) __effect0_down() {
+	c.__effect0_desired = []bool{}
+	c.__effect0_desired = append(c.__effect0_desired, true)
+}
+
+func (c *PrefsInstance) __effect0_up() {
+	for __effect0_i, __effect0_k := range c.__effect0_desired {
+		if __effect0_i >= len(c.__effect0_live) {
+			c.__effect0_mount()
+		} else {
+			if c.__effect0_live[__effect0_i] != __effect0_k {
+				c.__effect0_mount()
+			}
+		}
+	}
+	c.__effect0_live = c.__effect0_desired
+}
+
 func (c *PrefsInstance) __effect1_update() {
-	if c.__effect1_key != nil && !snglOptEq(c.held, *c.__effect1_key) {
-		c.__model.saveString("language", *c.__effect1_key, c.__prop___ctx_store)
-		c.held = c.__effect1_key
+	if (c.__effect1_key != nil) && !snglOptEq(c.held__inst0, (*(c.__effect1_key))) {
+		c.__model.save__string("language", (*(c.__effect1_key)), c.__prop___ctx_store)
+		c.held__inst0 = c.__effect1_key
 	}
 }
 
 func (c *PrefsInstance) __effect2_mount() {
-	got := c.__model.loadInt("count", c.__prop___ctx_store)
+	got := c.__model.load__int("count", c.__prop___ctx_store)
 	var __lt1 *int
 	if got != nil {
 		__lt1 = got
@@ -993,56 +1308,73 @@ func (c *PrefsInstance) __effect2_mount() {
 		__lt1 = snglSome(1)
 	}
 	c.held__inst1 = __lt1
-	c.__model.count = c.held__inst1
+	__held_value := c.held__inst1
+	c.__model.count = __held_value
 	c.__model.__effect8_dirty = true
 	c.__model.__effects1_settle()
 }
 
+func (c *PrefsInstance) __effect2_down() {
+	c.__effect2_desired = []bool{}
+	c.__effect2_desired = append(c.__effect2_desired, true)
+}
+
+func (c *PrefsInstance) __effect2_up() {
+	for __effect2_i, __effect2_k := range c.__effect2_desired {
+		if __effect2_i >= len(c.__effect2_live) {
+			c.__effect2_mount()
+		} else {
+			if c.__effect2_live[__effect2_i] != __effect2_k {
+				c.__effect2_mount()
+			}
+		}
+	}
+	c.__effect2_live = c.__effect2_desired
+}
+
 func (c *PrefsInstance) __effect3_update() {
-	if c.__effect3_key != nil && !snglOptEq(c.held__inst1, *c.__effect3_key) {
-		c.__model.saveInt("count", *c.__effect3_key, c.__prop___ctx_store)
+	if (c.__effect3_key != nil) && !snglOptEq(c.held__inst1, (*(c.__effect3_key))) {
+		c.__model.save__int("count", (*(c.__effect3_key)), c.__prop___ctx_store)
 		c.held__inst1 = c.__effect3_key
 	}
 }
 
 func (c *PrefsInstance) __effects0_settle() {
-	if c.__effects0_settling {
-		c.__effects0_pending = true
-		return
-	}
-	c.__effects0_settling = true
-	c.__effects0_pending = true
-	__effects0_steps := 0
-	for c.__effects0_pending && __effects0_steps < 512 {
-		c.__effects0_pending = false
-		__effects0_steps = __effects0_steps + 1
-		if c.__effect1_dirty {
-			c.__effect1_dirty = false
-			c.__effect1_key = c.__prop___on_language
-			c.__effect1_update()
+	if !c.__effects0_torn {
+		if c.__effects0_settling {
+			c.__effects0_pending = true
+		} else {
+			c.__effects0_settling = true
+			c.__effects0_pending = true
+			c.__effects0_steps = 0
+			for c.__effects0_pending && (c.__effects0_steps < 512) {
+				c.__effects0_pending = false
+				c.__effects0_steps = (c.__effects0_steps + 1)
+				if c.__effect1_dirty {
+					c.__effect1_dirty = false
+					c.__effect1_key = c.__prop___on_language
+					c.__effect1_update()
+				}
+				if c.__effect3_dirty {
+					c.__effect3_dirty = false
+					c.__effect3_key = c.__prop___on_count
+					c.__effect3_update()
+				}
+				c.__effect2_down()
+				c.__effect0_down()
+				c.__effect0_up()
+				c.__effect2_up()
+			}
+			c.__effects0_settling = false
+			if c.__effects0_pending {
+				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
+			}
 		}
-		if c.__effect3_dirty {
-			c.__effect3_dirty = false
-			c.__effect3_key = c.__prop___on_count
-			c.__effect3_update()
-		}
-		if !c.__effect0_live {
-			c.__effect0_live = true
-			c.__effect0_mount()
-		}
-		if !c.__effect2_live {
-			c.__effect2_live = true
-			c.__effect2_mount()
-		}
-	}
-	c.__effects0_settling = false
-	if c.__effects0_pending {
-		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
 func (c *PrefsInstance) Set__ctx_store(__v Store) {
-	if func(_a1, _b2 Store) bool { return snglOptEqual(_a1.Scope, _b2.Scope) && _a1.Place == _b2.Place }(c.__prop___ctx_store, __v) {
+	if func(_a1, _b2 Store) bool { return snglOptEqual(_a1.Scope, _b2.Scope) && (_a1.Place == _b2.Place) }(c.__prop___ctx_store, __v) {
 		return
 	}
 	c.__prop___ctx_store = __v
@@ -1076,6 +1408,7 @@ func main() {
 	w.SetContent(m.BuildUI())
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
+	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -1086,8 +1419,8 @@ func TestStartsAtTheDefaultAndWritesNothing(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
-	if !((c.loadString("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.loadString(\"language\", Store{Place: \"platform\"}) == nil)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
 }
 
 func TestAChangeOutlivesARemount(t *testing.T) {
@@ -1097,7 +1430,7 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.language = snglSome("Deutsch")
 	c.__effect6_mark()
 	c.__effects1_settle()
-	if !(snglOptEq(c.loadString("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.loadString(\"language\", Store{Place: \"platform\"}), \"Deutsch\")") }
+	if !(snglOptEq(c.load__string("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Deutsch\")") }
 	c.shown = false
 	c.__effects1_settle()
 	c.language = snglSome("English")
@@ -1105,15 +1438,15 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.__effects1_settle()
 	c.shown = true
 	c.__effects1_settle()
-	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"Deutsch\")") }
+	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: wanted true, got false (language == \"Deutsch\")") }
 }
 
 func TestEachTestStartsWithNone(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.loadString("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.loadString(\"language\", Store{Place: \"platform\"}) == nil)") }
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
 }
 
 func TestASeededValueIsLoaded(t *testing.T) {
@@ -1121,10 +1454,10 @@ func TestASeededValueIsLoaded(t *testing.T) {
 	_ = c
 	c.shown = false
 	c = mountTestComponent(c, map[string]bool{"shown": true})
-	c.saveInt("count", 7, Store{Place: "platform"})
+	c.save__int("count", 7, Store{Place: "platform"})
 	c.shown = true
 	c.__effects1_settle()
-	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 7)") }
+	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: wanted true, got false (count == 7)") }
 }
 
 func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
@@ -1132,21 +1465,21 @@ func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
 	_ = c
 	c.shown = false
 	c = mountTestComponent(c, map[string]bool{"shown": true})
-	c.saveString("count", "seven", Store{Place: "platform"})
+	c.save__string("count", "seven", Store{Place: "platform"})
 	c.shown = true
 	c.__effects1_settle()
-	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 1)") }
+	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: wanted true, got false (count == 1)") }
 }
 
 func TestAScopeKeepsItsOwn(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	c.saveString("language", "Español", Store{Place: "platform"})
+	c.save__string("language", "Español", Store{Place: "platform"})
 	c.__ctx_store = Store{Scope: snglSome("other"), Place: "platform"}
-	if !((c.loadString("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.loadString(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}) == nil)") }
-	c.saveString("language", "Français", Store{Scope: snglSome("other"), Place: "platform"})
-	if !(snglOptEq(c.loadString("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: %s", "snglOptEq(c.loadString(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}), \"Français\")") }
+	if !((c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
+	c.save__string("language", "Français", Store{Scope: snglSome("other"), Place: "platform"})
+	if !(snglOptEq(c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Français\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1175,6 +1508,8 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"slices"
+	"unicode/utf8"
 	"unsafe"
 )
 
@@ -1198,13 +1533,13 @@ type ErrorEvent struct {
 	Kind    string
 }
 
-type ResultString struct {
+type Result__string struct {
 	tag    int
 	Ok     string
 	Failed Failure
 }
 
-type ResultInt struct {
+type Result__int struct {
 	tag    int
 	Ok     int
 	Failed Failure
@@ -1218,9 +1553,52 @@ type Store struct {
 type Test struct {
 }
 
+type _NamedKey struct {
+	Keyval int
+	Name   string
+}
+
+type _ToplevelState struct {
+	Title    string
+	Titled   bool
+	Visible  bool
+	Attached bool
+	Closed   func()
+	Shown    func(bool)
+}
+
+type _HeardState struct {
+	Hearing bool
+	Key     string
+	Ctrl    bool
+	Alt     bool
+	Shift   bool
+	Meta    bool
+	Editing bool
+	Stopped bool
+	Then    func()
+}
+
+type _MenuEntryState struct {
+	Label    string
+	Labeled  bool
+	Disabled bool
+	Checked  bool
+	Group    bool
+	Select   func()
+}
+
 type _IconsState struct {
 	Count int
 	Dir   string
+}
+
+type _KeyState struct {
+	Run func()
+}
+
+type _BackState struct {
+	Press func()
 }
 
 type Failure struct {
@@ -1233,45 +1611,53 @@ type snglState struct {
 	language            *string
 	count               *int
 	_attached           []cgo.Widget
+	_heard              _HeardState
 	_holding            bool
 	_started            bool
 	memory              map[string]string
 	__ctx_store         Store
 	shown               bool
-	held                *string
+	held__inst0__inst0  *string
 	held__inst1__inst0  *int
 	__effect4_live      []bool
 	__effect4_desired   []bool
-	__effect5_live      bool
+	__effect5_live      []bool
+	__effect5_desired   []bool
 	__effect6_key       *string
 	__effect6_dirty     bool
 	__effect6_absent    bool
-	__effect7_live      bool
+	__effect7_live      []bool
+	__effect7_desired   []bool
 	__effect8_key       *int
 	__effect8_dirty     bool
 	__effect8_absent    bool
-	__effect5_want      bool
-	__effect7_want      bool
 	__effects1_settling bool
 	__effects1_pending  bool
+	__effects1_torn     bool
+	__effects1_steps    int
 }
 
 var m = &snglState{}
 
-func loadString(name string, __ctx_store Store) *string {
-	text := m.memory[_scope(__ctx_store)+"/"+name]
+func Load__string(name string, __ctx_store Store) *string {
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() ResultString {
-		__snglV, __snglMsg := sngljson.Decode[string](text, sngljson.StringCodec)
+	__match0 := func() Result__string {
+		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
-			return ResultString{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
+			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
 		}
-		return ResultString{tag: 0, Ok: __snglV}
+		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case __match0.tag == 0:
+	case (__match0.tag == 0):
 		got := __match0.Ok
 		return snglSome(got)
 	default:
@@ -1279,31 +1665,38 @@ func loadString(name string, __ctx_store Store) *string {
 	}
 }
 
-func saveInt(name string, value int, __ctx_store Store) {
-	text := sngljson.Encode[int](value, sngljson.IntCodec)
-	m.memory[_scope(__ctx_store)+"/"+name] = text
+func Save__int(name string, value int, __ctx_store Store) {
+	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	__after_sngl_store_settings_save__int()
 }
 
-func saveString(name string, value string, __ctx_store Store) {
-	text := sngljson.Encode[string](value, sngljson.StringCodec)
-	m.memory[_scope(__ctx_store)+"/"+name] = text
+func Save__string(name string, value string, __ctx_store Store) {
+	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	__after_sngl_store_settings_save__string()
 }
 
-func loadInt(name string, __ctx_store Store) *int {
-	text := m.memory[_scope(__ctx_store)+"/"+name]
+func Load__int(name string, __ctx_store Store) *int {
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() ResultInt {
-		__snglV, __snglMsg := sngljson.Decode[int](text, sngljson.IntCodec)
+	__match0 := func() Result__int {
+		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
-			return ResultInt{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
+			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
 		}
-		return ResultInt{tag: 0, Ok: __snglV}
+		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case __match0.tag == 0:
-		got := __match0.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1314,14 +1707,104 @@ func _main(build func()) int {
 	return _appRun(build)
 }
 
+func _init() {
+	cgo.GtkInit()
+}
+
+func _hold() {
+	m._holding = true
+	__after_sngl_platform_gtk4__hold()
+}
+
+func _present() {
+	m._holding = false
+	__after_sngl_platform_gtk4__present()
+}
+
+func _run() int {
+	return _appRun(func() {
+	})
+}
+
+func _step() {
+	if !cgo.GMainContextIteration(nil, false) {
+		cgo.GUsleep(1000)
+	}
+}
+
+func _reset() {
+	for len(m._attached) > 0 {
+		box := m._attached[0]
+		_toplevelDetach(box)
+		if (len(m._attached) > 0) && (m._attached[0] == box) {
+			if __i := 0; __i >= 0 && __i < len(m._attached) {
+				m._attached = append(m._attached[:__i], m._attached[__i+1:]...)
+			}
+		}
+	}
+	__after_sngl_platform_gtk4__reset()
+}
+
+func _captureWindow(width int, height int) *cgo.Widget {
+	if len(m._attached) == 0 {
+		return nil
+	}
+	box := m._attached[0]
+	wrapped := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-wraps")
+	if wrapped == nil {
+		if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
+			_toplevelCreate(box)
+			made := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+			if made != nil {
+				cgo.GtkWindowSetDefaultSize((*(made)), width, height)
+			}
+		}
+		win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if win != nil {
+			cgo.GtkWindowPresent((*(win)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	}
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
+		return nil
+	}
+	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
+	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
+	_captureAlone(width, height, (*(wrapped)), box)
+	return cgo.DataWidget((cgo.Object)(unsafe.Pointer((*(wrapped)))), "sngl-capture-window")
+}
+
+func _captureDone(win cgo.Widget) {
+	root := cgo.DataWidget((cgo.Object)(unsafe.Pointer(win)), "sngl-capture-root")
+	if root != nil {
+		wrapper := cgo.DataWidget((cgo.Object)(unsafe.Pointer(win)), "sngl-capture-wrapper")
+		cgo.SetData((cgo.Object)(unsafe.Pointer((*(root)))), "sngl-capture-window", nil)
+		cgo.WindowUnsetChild((cgo.Window)(unsafe.Pointer(win)), nil)
+		cgo.GtkWindowDestroy((cgo.Window)(unsafe.Pointer(win)))
+		if wrapper != nil {
+			cgo.GtkBoxAppend((cgo.PGtkBox)(unsafe.Pointer((*(wrapper)))), (*(root)))
+			cgo.GObjectUnref(cgo.Pointer((*(root))))
+		}
+	}
+}
+
+func _captureFile(path string, width int, height int) int {
+	win := _captureWindow(width, height)
+	var status int = cgo.SnglDrawFile(win, path, width, height)
+	if win != nil {
+		_captureDone((*(win)))
+	}
+	return status
+}
+
 func _appRun(build func()) int {
 	app := cgo.GtkApplicationNew(nil, 32)
 	cgo.GSignalConnectData(cgo.SignalPointer(unsafe.Pointer(app)), "activate", func(self cgo.SignalPointer) {
 		_appActivated(app, build)
 	}, 0)
-	sigint := cgo.SnglSignalWatch(0, _onSignal, nil)
-	sigterm := cgo.SnglSignalWatch(1, _onSignal, nil)
-	status := cgo.GApplicationRun(cgo.GApplication(unsafe.Pointer(app)), 0, nil)
+	var sigint int = cgo.SnglSignalWatch(0, _onSignal, nil)
+	var sigterm int = cgo.SnglSignalWatch(1, _onSignal, nil)
+	var status int = cgo.GApplicationRun((cgo.GApplication)(unsafe.Pointer(app)), 0, nil)
 	if int(sigint) != 0 {
 		cgo.GSourceRemove(sigint)
 	}
@@ -1332,24 +1815,104 @@ func _appRun(build func()) int {
 	return status
 }
 
-func _scope(s Store) string {
-	if s.Scope != nil {
-		return *s.Scope
+func _toplevelDetach(box cgo.Widget) {
+	t := func(h any) *_ToplevelState {
+		if v, ok := h.(_ToplevelState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	if t != nil {
+		if (*(t)).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Visible: (*(t)).Visible, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
+			var at int = slices.Index(m._attached, box)
+			if at >= 0 {
+				if __i := at; __i >= 0 && __i < len(m._attached) {
+					m._attached = append(m._attached[:__i], m._attached[__i+1:]...)
+				}
+			}
+			win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+			if win != nil {
+				cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-window", nil)
+				cgo.GObjectRef(cgo.Pointer(box))
+				cgo.WindowUnsetChild((*(win)), nil)
+				cgo.GtkWindowDestroy((*(win)))
+				_barForget(box)
+				cgo.GObjectUnref(cgo.Pointer(box))
+			}
+		}
 	}
-	return ""
+	__after_sngl_platform_gtk4__toplevelDetach()
+}
+
+func _toplevelCreate(box cgo.Widget) {
+	if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
+		win := (cgo.Window)(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
+		cgo.GtkWindowSetDefaultSize(win, 480, 640)
+		t := func(h any) *_ToplevelState {
+			if v, ok := h.(_ToplevelState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+		if t != nil {
+			if (*(t)).Titled {
+				cgo.GtkWindowSetTitle(win, (*(t)).Title)
+			}
+		}
+		cgo.WindowSetChild(win, box)
+		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-window", cgo.Pointer(win))
+		cgo.ConnectCloseRequest(cgo.Pointer(win), "close-request", _closeRequest, cgo.Pointer(box), 0)
+		_keysWatch((cgo.Widget)(unsafe.Pointer(win)))
+		_menuApply(box)
+		_iconRefresh(box)
+	}
+}
+
+func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
+	if cgo.GObjectIsFloating(cgo.Pointer(root)) {
+		cgo.GObjectRefSink(cgo.Pointer(root))
+	}
+	win := (cgo.Window)(unsafe.Pointer(cgo.GtkWindowNew()))
+	cgo.GtkWindowSetDefaultSize(win, width, height)
+	cgo.WindowSetChild(win, root)
+	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-root", cgo.Pointer(root))
+	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
+	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
+	cgo.GtkWindowPresent(win)
+}
+
+func _scope(s Store) string {
+	var __lt0 string
+	if s.Scope != nil {
+		__lt0 = (*(s.Scope))
+	} else {
+		__lt0 = ""
+	}
+	return __lt0
+}
+
+func _rtSignalConnect(w cgo.Widget, signal string, fn func()) {
+	cgo.GSignalConnectData(cgo.SignalPointer(unsafe.Pointer(w)), signal, func(self cgo.SignalPointer) {
+		fn()
+	}, 0)
 }
 
 func _appActivated(app cgo.Application, build func()) {
-	cgo.GApplicationHold(cgo.GApplication(unsafe.Pointer(app)))
+	cgo.GApplicationHold((cgo.GApplication)(unsafe.Pointer(app)))
 	build()
 	m._started = true
-	i := 0
+	var i int = 0
 	for i < len(m._attached) {
 		box := m._attached[i]
 		_toplevelCreate(box)
+		if m._holding {
+			_toplevelHidden(box)
+		}
 		_toplevelShow(box)
-		i++
+		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1357,63 +1920,40 @@ func _onSignal(data cgo.Pointer) bool {
 	return true
 }
 
-func _toplevelCreate(box cgo.Widget) {
-	if cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window") == nil {
-		win := cgo.Window(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
-		cgo.GtkWindowSetDefaultSize(win, 480, 640)
-		cgo.WindowSetChild(win, box)
-		cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-window", cgo.Pointer(win))
-		cgo.ConnectCloseRequest(cgo.Pointer(win), "close-request", _closeRequest, cgo.Pointer(box), 0)
-		_keysWatch(cgo.Widget(unsafe.Pointer(win)))
-		_menuApply(box)
-		_iconRefresh(box)
-	}
+func _setToplevel(box cgo.Widget, t _ToplevelState) {
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel", t)
 }
 
-func _toplevelShow(box cgo.Widget) {
-	cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
-}
-
-func _appQuit() {
-	app := cgo.GApplicationGetDefault()
-	if app != nil {
-		cgo.GApplicationQuit(*app)
+func _barForget(box cgo.Widget) {
+	if cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header") != nil {
+		cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back", nil)
 	}
-}
-
-func _barApply(box cgo.Widget) {
-	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
-	if win != nil {
-		_barApplyTo(box, *win)
-	}
-}
-
-func _menuApply(box cgo.Widget) {
-	_barApply(box)
-	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
-	if win != nil {
-		button := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu")
-		if button != nil {
-			menu := cgo.GMenuNew()
-			group := cgo.GSimpleActionGroupNew()
-			_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
-			cgo.GtkWidgetInsertActionGroup(cgo.Widget(unsafe.Pointer(*win)), "sngl", cgo.Actions(unsafe.Pointer(group)))
-			cgo.GtkMenuButtonSetPopover(cgo.MenuButton(unsafe.Pointer(*button)), cgo.GtkPopoverMenuNewFromModel(cgo.MenuModel(unsafe.Pointer(menu))))
-			cgo.GObjectUnref(cgo.Pointer(group))
-			cgo.GObjectUnref(cgo.Pointer(menu))
-		}
-	}
+	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header", nil)
+	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu", nil)
+	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", nil)
+	cgo.SnglSearchForget(box)
 }
 
 func _windowFor(app *cgo.GApplication) cgo.Widget {
 	if app != nil {
-		return cgo.GtkApplicationWindowNew(cgo.Application(unsafe.Pointer(*app)))
+		return cgo.GtkApplicationWindowNew((cgo.Application)(unsafe.Pointer((*(app)))))
 	}
 	return cgo.GtkWindowNew()
 }
 
 func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
-	cgo.SetVisible(cgo.Widget(unsafe.Pointer(win)), false)
+	cgo.SetVisible((cgo.Widget)(unsafe.Pointer(win)), false)
+	_toplevelHidden((cgo.Widget)(unsafe.Pointer(box)))
+	t := func(h any) *_ToplevelState {
+		if v, ok := h.(_ToplevelState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(box)))), "sngl-toplevel"))
+	if t != nil {
+		closed := (*(t)).Closed
+		closed()
+	}
 	if !_anyOnScreen() {
 		_appQuit()
 	}
@@ -1421,27 +1961,299 @@ func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
 }
 
 func _keysWatch(win cgo.Widget) {
+	c := cgo.GtkEventControllerKeyNew()
+	cgo.GtkEventControllerSetPropagationPhase(c, 1)
+	cgo.ConnectKeyPressed(cgo.Pointer(c), "key-pressed", _keysPressed, cgo.Pointer(win), 0)
+	cgo.GtkWidgetAddController(win, c)
 	b := cgo.GtkEventControllerKeyNew()
 	cgo.GtkEventControllerSetPropagationPhase(b, 2)
 	cgo.ConnectKeyBack(cgo.Pointer(b), "key-pressed", _keysBack, cgo.Pointer(win), 0)
 	cgo.GtkWidgetAddController(win, b)
 }
 
-func _iconRefresh(box cgo.Widget) {
-	source := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-icon")
-	if source != nil {
-		_iconApply(box, *source)
+func _menuApply(box cgo.Widget) {
+	_barApply(box)
+	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	if win != nil {
+		button := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
+		if button != nil {
+			menu := cgo.GMenuNew()
+			group := cgo.GSimpleActionGroupNew()
+			var __lt0 *cgo.Widget
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(box)) == 1 {
+				__lt0 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
+			} else {
+				__lt0 = nil
+			}
+			only := __lt0
+			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			} else {
+				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
+			}
+			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
+			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
+			cgo.GObjectUnref(cgo.Pointer(group))
+			cgo.GObjectUnref(cgo.Pointer(menu))
+		}
 	}
 }
 
+func _iconRefresh(box cgo.Widget) {
+	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	if source != nil {
+		_iconApply(box, (*(source)))
+	}
+}
+
+func _toplevelHidden(box cgo.Widget) {
+	t := func(h any) *_ToplevelState {
+		if v, ok := h.(_ToplevelState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	if t != nil {
+		if (*(t)).Visible {
+			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
+			shown := (*(t)).Shown
+			shown(false)
+		}
+	}
+}
+
+func _toplevelShow(box cgo.Widget) {
+	t := func(h any) *_ToplevelState {
+		if v, ok := h.(_ToplevelState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	if (t != nil) && (win != nil) {
+		if (*(t)).Visible {
+			cgo.GtkWindowPresent((*(win)))
+		}
+	}
+}
+
+func _appQuit() {
+	app := cgo.GApplicationGetDefault()
+	if app != nil {
+		cgo.GApplicationQuit((*(app)))
+	}
+}
+
+func _anyOnScreen() bool {
+	var i int = 0
+	for i < len(m._attached) {
+		win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(m._attached[i])), "sngl-window")
+		if win != nil {
+			if cgo.GtkWidgetGetVisible((cgo.Widget)(unsafe.Pointer((*(win))))) {
+				return true
+			}
+		}
+		i += 1
+	}
+	return false
+}
+
+func _keysPressed(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
+	win := (cgo.Widget)(unsafe.Pointer(data))
+	box := cgo.GtkWindowGetChild((cgo.Window)(unsafe.Pointer(win)))
+	if box == nil {
+		return false
+	}
+	editing := false
+	f := cgo.GtkRootGetFocus((cgo.Root)(unsafe.Pointer(win)))
+	for (f != nil) && ((*(f)) != win) {
+		if _composing((*(f))) {
+			return false
+		}
+		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(f))))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(f))))), cgo.GtkTextViewGetType()) {
+			editing = true
+		}
+		f = cgo.ParentOf((*(f)))
+	}
+	name := _keyName(keyval, state)
+	if name == "" {
+		return false
+	}
+	return _hear((*(box)), name, (((state / 4) % 2) != 0), (((state / 8) % 2) != 0), (((state / 1) % 2) != 0), ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)), editing, func() {
+	})
+}
+
+func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
+	box := cgo.GtkWindowGetChild((cgo.Window)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(data)))))
+	if ((box == nil) || (keyval != 65307)) || (((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0))) {
+		return false
+	}
+	return (cgo.SnglSearchClose((*(box))) || _windowBack((*(box))))
+}
+
+func _barApply(box cgo.Widget) {
+	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	if win != nil {
+		_barApplyTo(box, (*(win)))
+	}
+}
+
+func _leavesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			var __lt0 int
+			if (*(e)).Group {
+				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			} else {
+				__lt0 = 1
+			}
+			return (rest + __lt0)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				return c
+			}
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if inner != nil {
+				return inner
+			}
+		}
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return nil
+}
+
+func _entriesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+			return (rest + 1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+	if c != nil {
+		var next int = n
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				next = _menuAdd(sub, group, n, (*(c)), checkable)
+			} else {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+					inner := cgo.GtkWidgetGetFirstChild((*(c)))
+					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
+				}
+			}
+		}
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+	}
+	return n
+}
+
+func _sectionless(c *cgo.Widget) *cgo.Widget {
+	first := _firstEntryFrom(c)
+	if (first != nil) && (_entriesFrom(c) == 1) {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
+		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
+			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}
+	}
+	return c
+}
+
+func _checkedFrom(c *cgo.Widget) bool {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+			return true
+		}
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return false
+}
+
+func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
+	if c != nil {
+		var next int = n
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && (*(e)).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild((*(c)))
+				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+			}
+		} else {
+			if e != nil {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
+					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+				} else {
+					sub := cgo.GMenuNew()
+					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
+					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
+					cgo.GObjectUnref(cgo.Pointer(sub))
+				}
+			}
+		}
+		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
+	}
+	return n
+}
+
 func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
-	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(toplevel)), "sngl-window")
-	tex := cgo.Data(cgo.Object(unsafe.Pointer(source)), "sngl-texture")
-	if win != nil && tex != nil {
-		display := cgo.Object(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(toplevel)), "sngl-window")
+	tex := cgo.Data((cgo.Object)(unsafe.Pointer(source)), "sngl-texture")
+	if (win != nil) && (tex != nil) {
+		display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 		dir := _iconDir(display)
 		if dir != "" {
-			count := 1
+			var count int = 1
 			icons := func(h any) *_IconsState {
 				if v, ok := h.(_IconsState); ok {
 					return &v
@@ -1449,82 +2261,179 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 				return nil
 			}(cgo.GObjectGetData(display, "sngl-icons"))
 			if icons != nil {
-				count = (*icons).Count + 1
+				count = ((*(icons)).Count + 1)
 			}
 			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: dir})
-			name := "sngl-icon-" + fmt.Sprint(cgo.Getpid()) + "-" + fmt.Sprint(count)
-			if cgo.GdkTextureSaveToPng(cgo.Texture(unsafe.Pointer(*tex)), dir+"/"+name+".png") {
-				cgo.GtkWindowSetIconName(*win, name)
+			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count))
+			if cgo.GdkTextureSaveToPng((cgo.Texture)(unsafe.Pointer((*(tex)))), (((dir + "/") + name) + ".png")) {
+				cgo.GtkWindowSetIconName((*(win)), name)
 			}
 		}
 	}
 }
 
+func _composing(w cgo.Widget) bool {
+	controllers := cgo.GtkWidgetObserveControllers(w)
+	var n int = int(cgo.GListModelGetNItems(controllers))
+	composing := false
+	var i int = 0
+	for (i < n) && !composing {
+		c := cgo.GListModelGetItem(controllers, int(i))
+		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
+			im := cgo.GtkEventControllerKeyGetImContext((cgo.KeyController)(unsafe.Pointer(c)))
+			if im != nil {
+				text := ""
+				text = cgo.GtkImContextGetPreeditString((*(im)), text, nil, nil)
+				composing = (text != "")
+			}
+		}
+		cgo.GObjectUnref(c)
+		i += 1
+	}
+	cgo.GObjectUnref(cgo.Pointer(controllers))
+	return composing
+}
+
+func _keyName(keyval int, state int) string {
+	for _, k := range []_NamedKey{_NamedKey{Keyval: 65293, Name: "Enter"}, _NamedKey{Keyval: 65421, Name: "Enter"}, _NamedKey{Keyval: 65076, Name: "Enter"}, _NamedKey{Keyval: 65289, Name: "Tab"}, _NamedKey{Keyval: 65417, Name: "Tab"}, _NamedKey{Keyval: 65056, Name: "Tab"}, _NamedKey{Keyval: 65307, Name: "Escape"}, _NamedKey{Keyval: 65288, Name: "Backspace"}, _NamedKey{Keyval: 65535, Name: "Delete"}, _NamedKey{Keyval: 65439, Name: "Delete"}, _NamedKey{Keyval: 65379, Name: "Insert"}, _NamedKey{Keyval: 65438, Name: "Insert"}, _NamedKey{Keyval: 65362, Name: "ArrowUp"}, _NamedKey{Keyval: 65431, Name: "ArrowUp"}, _NamedKey{Keyval: 65364, Name: "ArrowDown"}, _NamedKey{Keyval: 65433, Name: "ArrowDown"}, _NamedKey{Keyval: 65361, Name: "ArrowLeft"}, _NamedKey{Keyval: 65430, Name: "ArrowLeft"}, _NamedKey{Keyval: 65363, Name: "ArrowRight"}, _NamedKey{Keyval: 65432, Name: "ArrowRight"}, _NamedKey{Keyval: 65360, Name: "Home"}, _NamedKey{Keyval: 65429, Name: "Home"}, _NamedKey{Keyval: 65367, Name: "End"}, _NamedKey{Keyval: 65436, Name: "End"}, _NamedKey{Keyval: 65365, Name: "PageUp"}, _NamedKey{Keyval: 65434, Name: "PageUp"}, _NamedKey{Keyval: 65366, Name: "PageDown"}, _NamedKey{Keyval: 65435, Name: "PageDown"}, _NamedKey{Keyval: 65470, Name: "F1"}, _NamedKey{Keyval: 65471, Name: "F2"}, _NamedKey{Keyval: 65472, Name: "F3"}, _NamedKey{Keyval: 65473, Name: "F4"}, _NamedKey{Keyval: 65474, Name: "F5"}, _NamedKey{Keyval: 65475, Name: "F6"}, _NamedKey{Keyval: 65476, Name: "F7"}, _NamedKey{Keyval: 65477, Name: "F8"}, _NamedKey{Keyval: 65478, Name: "F9"}, _NamedKey{Keyval: 65479, Name: "F10"}, _NamedKey{Keyval: 65480, Name: "F11"}, _NamedKey{Keyval: 65481, Name: "F12"}} {
+		if k.Keyval == keyval {
+			return k.Name
+		}
+	}
+	var r int = int(cgo.GdkKeyvalToUnicode(int(keyval)))
+	if (((r < 32) || (r == 127)) || ((r >= 128) && (r < 160))) || !cgo.GUnicharValidate(int(r)) {
+		return ""
+	}
+	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
+		var __lt0 int
+		if ((state / 1) % 2) != 0 {
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
+		} else {
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
+		}
+		r = __lt0
+	}
+	return func(c int) string {
+		if c < 0 || c > utf8.MaxRune {
+			return string(utf8.RuneError)
+		}
+		return string(rune(c))
+	}(r)
+}
+
+func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
+	k := func(h any) *_KeyState {
+		if v, ok := h.(_KeyState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
+	if k == nil {
+		__after_sngl_platform_gtk4__hear()
+		return false
+	}
+	outer := m._heard
+	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
+	run := (*(k)).Run
+	run()
+	stopped := m._heard.Stopped
+	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
+	return stopped
+}
+
+func _windowBack(box cgo.Widget) bool {
+	b := _backFrom(cgo.GtkWidgetGetFirstChild(box))
+	if b != nil {
+		_backPress((*(b)))
+		return true
+	}
+	return false
+}
+
 func _barApplyTo(box cgo.Widget, win cgo.Window) {
-	entries := _entriesFrom(cgo.GtkWidgetGetFirstChild(box))
-	if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided") == nil {
-		cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
-		if entries > 0 || cgo.SnglSearchHas(box) {
+	var entries int = _entriesFrom(cgo.GtkWidgetGetFirstChild(box))
+	canBack := (_backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil)
+	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided") == nil {
+		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
+		if ((entries > 0) || canBack) || cgo.SnglSearchHas(box) {
 			made := cgo.GtkHeaderBarNew()
 			_setBarPart(box, "sngl-header", made)
 			cgo.GtkWindowSetTitlebar(win, made)
 			button := cgo.GtkMenuButtonNew()
 			_setBarPart(box, "sngl-header-menu", button)
-			cgo.GtkMenuButtonSetIconName(cgo.MenuButton(unsafe.Pointer(button)), "open-menu-symbolic")
-			cgo.GtkHeaderBarPackEnd(cgo.HeaderBar(unsafe.Pointer(made)), button)
+			cgo.GtkMenuButtonSetIconName((cgo.MenuButton)(unsafe.Pointer(button)), "open-menu-symbolic")
+			cgo.GtkHeaderBarPackEnd((cgo.HeaderBar)(unsafe.Pointer(made)), button)
 		}
 	}
-	back := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-back")
-	if back != nil {
-		cgo.SetVisible(*back, false)
+	if (cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back") == nil) && canBack {
+		button := cgo.GtkButtonNewFromIconName("go-previous-symbolic")
+		_setBarPart(box, "sngl-header-back", button)
+		_rtSignalConnect((cgo.Widget)(unsafe.Pointer(button)), "clicked", func() {
+			_windowBack(box)
+		})
+		header := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header")
+		if header != nil {
+			cgo.GtkHeaderBarPackStart((cgo.HeaderBar)(unsafe.Pointer((*(header)))), button)
+		} else {
+			cgo.GtkWidgetSetHalign(button, 1)
+			cgo.GtkBoxPrepend((cgo.PGtkBox)(unsafe.Pointer(box)), button)
+		}
 	}
-	menu := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu")
+	back := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back")
+	if back != nil {
+		cgo.SetVisible((*(back)), canBack)
+	}
+	menu := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
 	if menu != nil {
-		cgo.SetVisible(*menu, entries > 0)
+		cgo.SetVisible((*(menu)), (entries > 0))
 	}
 	cgo.SnglSearchApply(box)
 }
 
-func _entriesFrom(c *cgo.Widget) int {
-	if c != nil {
-		rest := _entriesFrom(cgo.GtkWidgetGetNextSibling(*c))
-		return rest
-	}
-	return 0
-}
-
-func _sectionless(c *cgo.Widget) *cgo.Widget {
-	return c
-}
-
-func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
-	if c != nil {
-		next := n
-		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling(*c), menu, group, next)
-	}
-	return n
-}
-
-func _anyOnScreen() bool {
-	i := 0
-	for i < len(m._attached) {
-		win := cgo.DataWindow(cgo.Object(unsafe.Pointer(m._attached[i])), "sngl-window")
-		if win != nil {
-			if cgo.GtkWidgetGetVisible(cgo.Widget(unsafe.Pointer(*win))) {
-				return true
-			}
+func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkable bool) int {
+	e := func(h any) *_MenuEntryState {
+		if v, ok := h.(_MenuEntryState); ok {
+			return &v
 		}
-		i++
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
+	if e != nil {
+		name := ("e" + fmt.Sprint(n))
+		a := cgo.GSimpleActionNew(name, nil)
+		if checkable {
+			a = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*(e)).Checked))
+		}
+		cgo.GSimpleActionSetEnabled(a, !(*(e)).Disabled)
+		cgo.ConnectActivate(cgo.Pointer(a), "activate", _menuActivate, cgo.Pointer(w), 0)
+		cgo.GActionMapAddAction((cgo.ActionMap)(unsafe.Pointer(group)), (cgo.Action)(unsafe.Pointer(a)))
+		cgo.GObjectUnref(cgo.Pointer(a))
+		cgo.GMenuAppend(menu, (*(e)).Label, ("sngl." + name))
 	}
-	return false
+	return (n + 1)
 }
 
-func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(data)))
-	if box == nil || keyval != 65307 || (state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0)) {
-		return false
+func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
+	sec := cgo.GMenuNew()
+	var next int = fill(sec)
+	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.GObjectUnref(cgo.Pointer(sec))
+	return next
+}
+
+func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+			return c
+		}
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
 	}
-	return cgo.SnglSearchClose(*box) || _windowBack(*box)
+	return nil
 }
 
 func _iconDir(display cgo.Object) string {
@@ -1534,28 +2443,105 @@ func _iconDir(display cgo.Object) string {
 		}
 		return nil
 	}(cgo.GObjectGetData(display, "sngl-icons"))
-	count := 0
+	var count int = 0
 	if icons != nil {
-		if (*icons).Dir != "" {
-			return (*icons).Dir
+		if (*(icons)).Dir != "" {
+			return (*(icons)).Dir
 		}
-		count = (*icons).Count
+		count = (*(icons)).Count
 	}
 	dir := cgo.GDirMakeTmp("sngl-icons-XXXXXX", nil)
 	if dir == nil {
 		return ""
 	}
-	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), *dir)
-	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: *dir})
-	return *dir
+	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), (*(dir)))
+	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: (*(dir))})
+	return (*(dir))
+}
+
+func _backFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		if func(h any) *_BackState {
+			if v, ok := h.(_BackState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-back")) != nil {
+			return c
+		}
+		return _backFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return nil
+}
+
+func _backPress(w cgo.Widget) {
+	b := func(h any) *_BackState {
+		if v, ok := h.(_BackState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-back"))
+	if b != nil {
+		(*(b)).Press()
+	}
 }
 
 func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
-	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), key, cgo.Pointer(w))
+	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), key, cgo.Pointer(w))
 }
 
-func _windowBack(box cgo.Widget) bool {
-	return false
+func _menuActivate(action cgo.Pointer, parameter cgo.Pointer, entry cgo.Pointer) {
+	_menuEntrySelect((cgo.Widget)(unsafe.Pointer(entry)))
+}
+
+func _menuEntrySelect(w cgo.Widget) {
+	e := func(h any) *_MenuEntryState {
+		if v, ok := h.(_MenuEntryState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
+	if e != nil {
+		if !(*(e)).Disabled {
+			(*(e)).Select()
+		}
+	}
+}
+
+func __after_sngl_store_settings_save__int() {
+	return
+}
+
+func __after_sngl_store_settings_save__string() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
 }
 
 func __effect4_enter() {
@@ -1563,10 +2549,10 @@ func __effect4_enter() {
 	if m.shown {
 		__effect4_fresh := true
 		if len(m.__effect4_desired) < len(m.__effect4_live) {
-			__effect4_fresh = m.__effect4_live[len(m.__effect4_desired)] != true
+			__effect4_fresh = (m.__effect4_live[len(m.__effect4_desired)] != true)
 		}
 		if __effect4_fresh {
-			m.held = nil
+			m.held__inst0__inst0 = nil
 			m.held__inst1__inst0 = nil
 		}
 		m.__effect4_desired = append(m.__effect4_desired, true)
@@ -1575,28 +2561,49 @@ func __effect4_enter() {
 }
 
 func __effect5_mount() {
-	got := loadString("language", m.__ctx_store)
+	got := Load__string("language", m.__ctx_store)
 	var __lt0 *string
 	if got != nil {
 		__lt0 = got
 	} else {
 		__lt0 = snglSome("English")
 	}
-	m.held = __lt0
-	m.language = m.held
+	m.held__inst0__inst0 = __lt0
+	__held_value := m.held__inst0__inst0
+	m.language = __held_value
 	m.__effect6_dirty = true
 	__effects1_settle()
 }
 
+func __effect5_down() {
+	m.__effect5_desired = []bool{}
+	if m.shown {
+		m.__effect5_desired = append(m.__effect5_desired, true)
+	}
+}
+
+func __effect5_up() {
+	for __effect5_i, __effect5_k := range m.__effect5_desired {
+		if __effect5_i >= len(m.__effect5_live) {
+			__effect5_mount()
+		} else {
+			if m.__effect5_live[__effect5_i] != __effect5_k {
+				__effect5_mount()
+			}
+		}
+	}
+	m.__effect5_live = m.__effect5_desired
+}
+
 func __effect6_update() {
-	if m.__effect6_key != nil && !snglOptEq(m.held, *m.__effect6_key) {
-		saveString("language", *m.__effect6_key, m.__ctx_store)
-		m.held = m.__effect6_key
+	if (m.__effect6_key != nil) && !snglOptEq(m.held__inst0__inst0, (*(m.__effect6_key))) {
+		Save__string("language", (*(m.__effect6_key)), m.__ctx_store)
+		m.held__inst0__inst0 = m.__effect6_key
 	}
 }
 
 func __effect7_mount() {
-	got := loadInt("count", m.__ctx_store)
+	got := Load__int("count", m.__ctx_store)
 	var __lt1 *int
 	if got != nil {
 		__lt1 = got
@@ -1604,86 +2611,91 @@ func __effect7_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt1
-	m.count = m.held__inst1__inst0
+	__held_value := m.held__inst1__inst0
+	m.count = __held_value
 	m.__effect8_dirty = true
 	__effects1_settle()
 }
 
+func __effect7_down() {
+	m.__effect7_desired = []bool{}
+	if m.shown {
+		m.__effect7_desired = append(m.__effect7_desired, true)
+	}
+}
+
+func __effect7_up() {
+	for __effect7_i, __effect7_k := range m.__effect7_desired {
+		if __effect7_i >= len(m.__effect7_live) {
+			__effect7_mount()
+		} else {
+			if m.__effect7_live[__effect7_i] != __effect7_k {
+				__effect7_mount()
+			}
+		}
+	}
+	m.__effect7_live = m.__effect7_desired
+}
+
 func __effect8_update() {
-	if m.__effect8_key != nil && !snglOptEq(m.held__inst1__inst0, *m.__effect8_key) {
-		saveInt("count", *m.__effect8_key, m.__ctx_store)
+	if (m.__effect8_key != nil) && !snglOptEq(m.held__inst1__inst0, (*(m.__effect8_key))) {
+		Save__int("count", (*(m.__effect8_key)), m.__ctx_store)
 		m.held__inst1__inst0 = m.__effect8_key
 	}
 }
 
 func __effects1_settle() {
-	if m.__effects1_settling {
-		m.__effects1_pending = true
-		return
-	}
-	m.__effects1_settling = true
-	m.__effects1_pending = true
-	__effects1_steps := 0
-	for m.__effects1_pending && __effects1_steps < 512 {
-		m.__effects1_pending = false
-		__effects1_steps = __effects1_steps + 1
-		__effect6_seen := false
-		if m.shown {
-			if m.__effect6_dirty {
-				m.__effect6_dirty = false
-				if !m.__effect6_absent {
-					m.__effect6_key = m.language
-					__effect6_update()
+	if !m.__effects1_torn {
+		if m.__effects1_settling {
+			m.__effects1_pending = true
+		} else {
+			m.__effects1_settling = true
+			m.__effects1_pending = true
+			m.__effects1_steps = 0
+			for m.__effects1_pending && (m.__effects1_steps < 512) {
+				m.__effects1_pending = false
+				m.__effects1_steps = (m.__effects1_steps + 1)
+				__effect6_seen := false
+				if m.shown {
+					if m.__effect6_dirty {
+						m.__effect6_dirty = false
+						if !m.__effect6_absent {
+							m.__effect6_key = m.language
+							__effect6_update()
+						}
+					}
+					__effect6_seen = true
 				}
-			}
-			__effect6_seen = true
-		}
-		m.__effect6_absent = !__effect6_seen
-		if m.__effect6_absent {
-			m.__effect6_dirty = false
-		}
-		__effect8_seen := false
-		if m.shown {
-			if m.__effect8_dirty {
-				m.__effect8_dirty = false
-				if !m.__effect8_absent {
-					m.__effect8_key = m.count
-					__effect8_update()
+				m.__effect6_absent = !__effect6_seen
+				if m.__effect6_absent {
+					m.__effect6_dirty = false
 				}
+				__effect8_seen := false
+				if m.shown {
+					if m.__effect8_dirty {
+						m.__effect8_dirty = false
+						if !m.__effect8_absent {
+							m.__effect8_key = m.count
+							__effect8_update()
+						}
+					}
+					__effect8_seen = true
+				}
+				m.__effect8_absent = !__effect8_seen
+				if m.__effect8_absent {
+					m.__effect8_dirty = false
+				}
+				__effect4_enter()
+				__effect7_down()
+				__effect5_down()
+				__effect5_up()
+				__effect7_up()
 			}
-			__effect8_seen = true
+			m.__effects1_settling = false
+			if m.__effects1_pending {
+				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
+			}
 		}
-		m.__effect8_absent = !__effect8_seen
-		if m.__effect8_absent {
-			m.__effect8_dirty = false
-		}
-		__effect4_enter()
-		m.__effect7_want = false
-		if m.shown {
-			m.__effect7_want = true
-		}
-		if m.__effect7_live && !m.__effect7_want {
-			m.__effect7_live = false
-		}
-		m.__effect5_want = false
-		if m.shown {
-			m.__effect5_want = true
-		}
-		if m.__effect5_live && !m.__effect5_want {
-			m.__effect5_live = false
-		}
-		if m.__effect5_want && !m.__effect5_live {
-			m.__effect5_live = true
-			__effect5_mount()
-		}
-		if m.__effect7_want && !m.__effect7_live {
-			m.__effect7_live = true
-			__effect7_mount()
-		}
-	}
-	m.__effects1_settling = false
-	if m.__effects1_pending {
-		panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
 	}
 }
 
@@ -1696,27 +2708,31 @@ func snglInit() {
 	m.language = nil
 	m.count = nil
 	m._attached = []cgo.Widget{}
+	m._heard = _HeardState{Then: func() {
+	}}
 	m._holding = false
 	m._started = false
 	m.memory = map[string]string{}
 	m.__ctx_store = Store{Place: "platform"}
 	m.shown = true
-	m.held = nil
+	m.held__inst0__inst0 = nil
 	m.held__inst1__inst0 = nil
 	m.__effect4_live = []bool{}
 	m.__effect4_desired = []bool{}
-	m.__effect5_live = false
+	m.__effect5_live = []bool{}
+	m.__effect5_desired = []bool{}
 	m.__effect6_key = nil
 	m.__effect6_dirty = false
 	m.__effect6_absent = false
-	m.__effect7_live = false
+	m.__effect7_live = []bool{}
+	m.__effect7_desired = []bool{}
 	m.__effect8_key = nil
 	m.__effect8_dirty = false
 	m.__effect8_absent = false
-	m.__effect5_want = false
-	m.__effect7_want = false
 	m.__effects1_settling = false
 	m.__effects1_pending = false
+	m.__effects1_torn = false
+	m.__effects1_steps = 0
 }
 
 func snglBuild() {
@@ -1726,9 +2742,49 @@ func snglBuild() {
 func snglTeardown() {
 }
 
+func snglEntryMain(build func()) int {
+	return _main(build)
+}
+
+func snglEntryInit() {
+	_init()
+}
+
+func snglEntryHold() {
+	_hold()
+}
+
+func snglEntryPresent() {
+	_present()
+}
+
+func snglEntryRun() int {
+	return _run()
+}
+
+func snglEntryStep() {
+	_step()
+}
+
+func snglEntryReset() {
+	_reset()
+}
+
+func snglEntryCaptureWindow(width int, height int) *cgo.Widget {
+	return _captureWindow(width, height)
+}
+
+func snglEntryCaptureDone(win cgo.Widget) {
+	_captureDone(win)
+}
+
+func snglEntryCaptureFile(path string, width int, height int) int {
+	return _captureFile(path, width, height)
+}
+
 func main() {
 	runtime.LockOSThread()
-	status := _main(func() {
+	status := snglEntryMain(func() {
 		snglInit()
 		snglBuild()
 	})
@@ -1753,6 +2809,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
@@ -1778,6 +2835,14 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
 enum class SnglPlace(private val sngl: String) {
     PLATFORM("platform"),
     MEMORY("memory");
@@ -1785,14 +2850,14 @@ enum class SnglPlace(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-sealed class SnglResultString {
-    data class Ok(val value: String) : SnglResultString()
-    data class Failed(val value: Failure) : SnglResultString()
+sealed class SnglResult__string {
+    data class Ok(val value: String) : SnglResult__string()
+    data class Failed(val value: Failure) : SnglResult__string()
 }
 
-sealed class SnglResultInt {
-    data class Ok(val value: Int) : SnglResultInt()
-    data class Failed(val value: Failure) : SnglResultInt()
+sealed class SnglResult__int {
+    data class Ok(val value: Int) : SnglResult__int()
+    data class Failed(val value: Failure) : SnglResult__int()
 }
 
 enum class SnglFailureKind(private val sngl: String) {
@@ -1807,13 +2872,13 @@ enum class SnglFailureKind(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-internal lateinit var state: MainScreenState
+lateinit var state: MainScreenState
 
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     init { state = this }
     var language by mutableStateOf<String?>(__snglPre(__pre, "language") { null })
     var count by mutableStateOf<Int?>(__snglPre(__pre, "count") { null })
@@ -1830,103 +2895,115 @@ internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __effect8_absent by mutableStateOf(__snglPre(__pre, "__effect8_absent") { false })
     var __effects1_settling by mutableStateOf(__snglPre(__pre, "__effects1_settling") { false })
     var __effects1_pending by mutableStateOf(__snglPre(__pre, "__effects1_pending") { false })
-    fun loadString(name: String, __ctx_store: Store): String? {
-        val text = memory.getOrDefault((if (__ctx_store.scope != null) __ctx_store.scope!! else "") + "/" + name, "")
-        if (text == "") {
-            return null
+    var __effects1_torn by mutableStateOf(__snglPre(__pre, "__effects1_torn") { false })
+    var __effects1_steps by mutableStateOf(__snglPre(__pre, "__effects1_steps") { 0 })
+    fun load__string(name: String, __ctx_store: Store): String? {
+        var text = memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "")
+        if ((text == "")) {
+        	return null
         }
-        val __match0: SnglResultString = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResultString.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResultString.Ok(__r.value) }
+        var __match0: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
         when {
-            __match0 is SnglResultString.Ok -> {
-                val got = __match0.value
-                return got
-            }
-            else -> {
-                return null
-            }
+        	(__match0 is SnglResult__string.Ok) -> {
+        		var got = (__match0 as SnglResult__string.Ok).value
+        		return got
+        	}
+        	else -> {
+        		return null
+        	}
         }
     }
-    fun saveInt(name: String, value: Int, __ctx_store: Store) {
-        val text = SnglCodec.encode(value, SnglCodec.int())
-        memory = memory + ((if (__ctx_store.scope != null) __ctx_store.scope!! else "") + "/" + name to text)
+    fun save__int(name: String, value: Int, __ctx_store: Store) {
+        var text = SnglCodec.encode(value, SnglCodec.int())
+        memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
+        __after_sngl_store_settings_save__int()
     }
-    fun saveString(name: String, value: String, __ctx_store: Store) {
-        val text = SnglCodec.encode(value, SnglCodec.string())
-        memory = memory + ((if (__ctx_store.scope != null) __ctx_store.scope!! else "") + "/" + name to text)
+    fun save__string(name: String, value: String, __ctx_store: Store) {
+        var text = SnglCodec.encode(value, SnglCodec.string())
+        memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
+        __after_sngl_store_settings_save__string()
     }
-    fun loadInt(name: String, __ctx_store: Store): Int? {
-        val text = memory.getOrDefault((if (__ctx_store.scope != null) __ctx_store.scope!! else "") + "/" + name, "")
-        if (text == "") {
-            return null
+    fun load__int(name: String, __ctx_store: Store): Int? {
+        var text = memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "")
+        if ((text == "")) {
+        	return null
         }
-        val __match0: SnglResultInt = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResultInt.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResultInt.Ok(__r.value) }
+        var __match0: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
         when {
-            __match0 is SnglResultInt.Ok -> {
-                val got = __match0.value
-                return got
-            }
-            else -> {
-                return null
-            }
+        	(__match0 is SnglResult__int.Ok) -> {
+        		var got = (__match0 as SnglResult__int.Ok).value
+        		return got
+        	}
+        	else -> {
+        		return null
+        	}
         }
+    }
+    fun __after_sngl_store_settings_save__int() {
+        return
+    }
+    fun __after_sngl_store_settings_save__string() {
+        return
     }
     fun __effect6_update() {
-        if (__effect6_key != null && __effect6_key!! != held__inst0__inst0) {
-            saveString("language", __effect6_key!!, __ctx_store)
-            held__inst0__inst0 = __effect6_key
+        if (((__effect6_key != null) && (__effect6_key!! != held__inst0__inst0))) {
+        	save__string("language", __effect6_key!!, __ctx_store)
+        	held__inst0__inst0 = __effect6_key
         }
     }
     fun __effect8_update() {
-        if (__effect8_key != null && __effect8_key!! != held__inst1__inst0) {
-            saveInt("count", __effect8_key!!, __ctx_store)
-            held__inst1__inst0 = __effect8_key
+        if (((__effect8_key != null) && (__effect8_key!! != held__inst1__inst0))) {
+        	save__int("count", __effect8_key!!, __ctx_store)
+        	held__inst1__inst0 = __effect8_key
         }
     }
     fun __effects1_settle() {
-        if (__effects1_settling) {
-            __effects1_pending = true
-            return
-        }
-        __effects1_settling = true
-        __effects1_pending = true
-        var __effects1_steps = 0
-        while (__effects1_pending && __effects1_steps < 512) {
-            __effects1_pending = false
-            __effects1_steps = __effects1_steps + 1
-            var __effect6_seen = false
-            if (shown) {
-                if (__effect6_dirty) {
-                    __effect6_dirty = false
-                    if (!__effect6_absent) {
-                        __effect6_key = language
-                        __effect6_update()
-                    }
-                }
-                __effect6_seen = true
-            }
-            __effect6_absent = !__effect6_seen
-            if (__effect6_absent) {
-                __effect6_dirty = false
-            }
-            var __effect8_seen = false
-            if (shown) {
-                if (__effect8_dirty) {
-                    __effect8_dirty = false
-                    if (!__effect8_absent) {
-                        __effect8_key = count
-                        __effect8_update()
-                    }
-                }
-                __effect8_seen = true
-            }
-            __effect8_absent = !__effect8_seen
-            if (__effect8_absent) {
-                __effect8_dirty = false
-            }
-        }
-        __effects1_settling = false
-        if (__effects1_pending) {
-            throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
+        if (!__effects1_torn) {
+        	if (__effects1_settling) {
+        		__effects1_pending = true
+        	} else {
+        		__effects1_settling = true
+        		__effects1_pending = true
+        		__effects1_steps = 0
+        		while ((__effects1_pending && (__effects1_steps < 512))) {
+        			__effects1_pending = false
+        			__effects1_steps = (__effects1_steps + 1)
+        			var __effect6_seen = false
+        			if (shown) {
+        				if (__effect6_dirty) {
+        					__effect6_dirty = false
+        					if (!__effect6_absent) {
+        						__effect6_key = language
+        						__effect6_update()
+        					}
+        				}
+        				__effect6_seen = true
+        			}
+        			__effect6_absent = !__effect6_seen
+        			if (__effect6_absent) {
+        				__effect6_dirty = false
+        			}
+        			var __effect8_seen = false
+        			if (shown) {
+        				if (__effect8_dirty) {
+        					__effect8_dirty = false
+        					if (!__effect8_absent) {
+        						__effect8_key = count
+        						__effect8_update()
+        					}
+        				}
+        				__effect8_seen = true
+        			}
+        			__effect8_absent = !__effect8_seen
+        			if (__effect8_absent) {
+        				__effect8_dirty = false
+        			}
+        		}
+        		__effects1_settling = false
+        		if (__effects1_pending) {
+        			throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
+        		}
+        	}
         }
     }
     fun __effect6_mark() {
@@ -1934,7 +3011,7 @@ internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1950,8 +3027,9 @@ internal object SnglProcess {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.shown) {
         DisposableEffect(Unit) {
             state.held__inst0__inst0 = null
@@ -1960,18 +3038,20 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
             }
         }
         DisposableEffect(Unit) {
-            val got: String? = state.loadString("language", state.__ctx_store)
-            state.held__inst0__inst0 = if (got != null) got else "English"
-            state.language = state.held__inst0__inst0
+            var got: String? = state.load__string("language", state.__ctx_store)
+            state.held__inst0__inst0 = (if ((got != null)) got else "English")
+            var __held_value: String? = state.held__inst0__inst0
+            state.language = __held_value
             state.__effect6_dirty = true
             state.__effects1_settle()
             onDispose {
             }
         }
         DisposableEffect(Unit) {
-            val got: Int? = state.loadInt("count", state.__ctx_store)
-            state.held__inst1__inst0 = if (got != null) got else 1
-            state.count = state.held__inst1__inst0
+            var got: Int? = state.load__int("count", state.__ctx_store)
+            state.held__inst1__inst0 = (if ((got != null)) got else 1)
+            var __held_value: Int? = state.held__inst1__inst0
+            state.count = __held_value
             state.__effect8_dirty = true
             state.__effects1_settle()
             onDispose {
@@ -1982,7 +3062,7 @@ internal fun MainScreen(state: MainScreenState = remember { MainScreenState() })
 
 @Composable
 fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?) {
-    var held by remember { mutableStateOf<String?>(null) }
+    var held__inst0 by remember { mutableStateOf<String?>(null) }
     var held__inst1 by remember { mutableStateOf<Int?>(null) }
     var __effect1_key by remember { mutableStateOf<String?>(null) }
     var __effect1_dirty by remember { mutableStateOf(false) }
@@ -1990,46 +3070,50 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     var __effect3_dirty by remember { mutableStateOf(false) }
     var __effects0_settling by remember { mutableStateOf(false) }
     var __effects0_pending by remember { mutableStateOf(false) }
+    var __effects0_torn by remember { mutableStateOf(false) }
+    var __effects0_steps by remember { mutableStateOf(0) }
 
     fun __effect1_update() {
-        if (__effect1_key != null && __effect1_key!! != held) {
-            state.saveString("language", __effect1_key!!, __ctx_store)
-            held = __effect1_key
+        if (((__effect1_key != null) && (__effect1_key!! != held__inst0))) {
+        	state.save__string("language", __effect1_key!!, __ctx_store)
+        	held__inst0 = __effect1_key
         }
     }
 
     fun __effect3_update() {
-        if (__effect3_key != null && __effect3_key!! != held__inst1) {
-            state.saveInt("count", __effect3_key!!, __ctx_store)
-            held__inst1 = __effect3_key
+        if (((__effect3_key != null) && (__effect3_key!! != held__inst1))) {
+        	state.save__int("count", __effect3_key!!, __ctx_store)
+        	held__inst1 = __effect3_key
         }
     }
 
     fun __effects0_settle() {
-        if (__effects0_settling) {
-            __effects0_pending = true
-            return
-        }
-        __effects0_settling = true
-        __effects0_pending = true
-        var __effects0_steps = 0
-        while (__effects0_pending && __effects0_steps < 512) {
-            __effects0_pending = false
-            __effects0_steps = __effects0_steps + 1
-            if (__effect1_dirty) {
-                __effect1_dirty = false
-                __effect1_key = __on_language
-                __effect1_update()
-            }
-            if (__effect3_dirty) {
-                __effect3_dirty = false
-                __effect3_key = __on_count
-                __effect3_update()
-            }
-        }
-        __effects0_settling = false
-        if (__effects0_pending) {
-            throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
+        if (!__effects0_torn) {
+        	if (__effects0_settling) {
+        		__effects0_pending = true
+        	} else {
+        		__effects0_settling = true
+        		__effects0_pending = true
+        		__effects0_steps = 0
+        		while ((__effects0_pending && (__effects0_steps < 512))) {
+        			__effects0_pending = false
+        			__effects0_steps = (__effects0_steps + 1)
+        			if (__effect1_dirty) {
+        				__effect1_dirty = false
+        				__effect1_key = __on_language
+        				__effect1_update()
+        			}
+        			if (__effect3_dirty) {
+        				__effect3_dirty = false
+        				__effect3_key = __on_count
+        				__effect3_update()
+        			}
+        		}
+        		__effects0_settling = false
+        		if (__effects0_pending) {
+        			throw SnglRaise(ErrorEvent("effects did not settle in 512 passes; an effect is rekeying itself", "effect"))
+        		}
+        	}
         }
     }
 
@@ -2054,48 +3138,26 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     }
 
     DisposableEffect(Unit) {
-        val got: String? = state.loadString("language", __ctx_store)
-        held = if (got != null) got else "English"
-        state.language = held
+        var got: String? = state.load__string("language", __ctx_store)
+        held__inst0 = (if ((got != null)) got else "English")
+        var __held_value: String? = held__inst0
+        state.language = __held_value
         state.__effect6_dirty = true
         state.__effects1_settle()
         onDispose {
         }
     }
     DisposableEffect(Unit) {
-        val got: Int? = state.loadInt("count", __ctx_store)
-        held__inst1 = if (got != null) got else 1
-        state.count = held__inst1
+        var got: Int? = state.load__int("count", __ctx_store)
+        held__inst1 = (if ((got != null)) got else 1)
+        var __held_value: Int? = held__inst1
+        state.count = __held_value
         state.__effect8_dirty = true
         state.__effects1_settle()
         onDispose {
         }
     }
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
-
-fun _snglParseInt(s: String, base: Int): Int? =
-    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
-
-private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
-
-fun _snglParseFloat(s: String): Double? =
-    if (!_snglFloatText.matches(s)) {
-        null
-    } else {
-        when (s.lowercase().trimStart('+', '-')) {
-            "nan" -> Double.NaN
-            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
-            else -> s.toDouble().takeIf { it.isFinite() }
-        }
-    }
-
 -- out/kotlin/android/app/src/main/java/test/sngl/settings/SnglCodec.kt --
 package test.sngl.settings
 
@@ -2565,8 +3627,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.language == \"English\")", c.language == "English")
-        org.junit.Assert.assertTrue("(c.loadString(\"language\", Store()) == null)", c.loadString("language", Store()) == null)
+        if (!((c.language == "English"))) org.junit.Assert.fail("assert failed: wanted true, got false (language == \"English\")")
+        if (!((c.load__string("language", Store()) == null))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == null)")
     }
 
     @Test fun testAChangeOutlivesARemount() {
@@ -2580,7 +3642,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.loadString(\"language\", Store()) == \"Deutsch\")", c.loadString("language", Store()) == "Deutsch")
+        if (!((c.load__string("language", Store()) == "Deutsch"))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Deutsch\")")
         composeTestRule.runOnUiThread {
             c.shown = false
             c.__effects1_settle()
@@ -2597,7 +3659,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.language == \"Deutsch\")", c.language == "Deutsch")
+        if (!((c.language == "Deutsch"))) org.junit.Assert.fail("assert failed: wanted true, got false (language == \"Deutsch\")")
     }
 
     @Test fun testEachTestStartsWithNone() {
@@ -2605,8 +3667,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.loadString(\"language\", Store()) == null)", c.loadString("language", Store()) == null)
-        org.junit.Assert.assertTrue("(c.language == \"English\")", c.language == "English")
+        if (!((c.load__string("language", Store()) == null))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == null)")
+        if (!((c.language == "English"))) org.junit.Assert.fail("assert failed: wanted true, got false (language == \"English\")")
     }
 
     @Test fun testASeededValueIsLoaded() {
@@ -2617,7 +3679,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
-            c.saveInt("count", 7, Store())
+            c.save__int("count", 7, Store())
         }
         composeTestRule.waitForIdle()
         composeTestRule.runOnUiThread {
@@ -2625,7 +3687,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.count == 7)", c.count == 7)
+        if (!((c.count == 7))) org.junit.Assert.fail("assert failed: wanted true, got false (count == 7)")
     }
 
     @Test fun testAValueThatNoLongerReadsIsPassedOver() {
@@ -2636,7 +3698,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
-            c.saveString("count", "seven", Store())
+            c.save__string("count", "seven", Store())
         }
         composeTestRule.waitForIdle()
         composeTestRule.runOnUiThread {
@@ -2644,7 +3706,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.count == 1)", c.count == 1)
+        if (!((c.count == 1))) org.junit.Assert.fail("assert failed: wanted true, got false (count == 1)")
     }
 
     @Test fun testAScopeKeepsItsOwn() {
@@ -2653,17 +3715,17 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
-            c.saveString("language", "Español", Store())
+            c.save__string("language", "Español", Store())
         }
         composeTestRule.waitForIdle()
         // t.setContext("store", ...): context override recorded; full mount-time wiring is a TODO.
         @Suppress("UNUSED_VARIABLE") val __test_ctx_store = Store(scope = "other")
-        org.junit.Assert.assertTrue("(c.loadString(\"language\", Store(scope = \"other\")) == null)", c.loadString("language", Store(scope = "other")) == null)
+        if (!((c.load__string("language", Store(scope = "other")) == null))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == null)")
         composeTestRule.runOnUiThread {
-            c.saveString("language", "Français", Store(scope = "other"))
+            c.save__string("language", "Français", Store(scope = "other"))
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.loadString(\"language\", Store(scope = \"other\")) == \"Français\")", c.loadString("language", Store(scope = "other")) == "Français")
+        if (!((c.load__string("language", Store(scope = "other")) == "Français"))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Français\")")
     }
 
 }
@@ -2699,102 +3761,117 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = {
-    language: null,
-    count: null,
-    memory: null,
-    shown: true,
-    held__inst0__inst0: null,
-    held__inst1__inst0: null
-  };
+  var state = { language: null, count: null, memory: null, shown: true, held__inst0__inst0: null, held__inst1__inst0: null };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
-  if (!("language" in __snglPre)) state.language = null;
-  if (!("count" in __snglPre)) state.count = null;
-  if (!("memory" in __snglPre)) state.memory = new Map([]);
-  if (!("held__inst0__inst0" in __snglPre)) state.held__inst0__inst0 = null;
-  if (!("held__inst1__inst0" in __snglPre)) state.held__inst1__inst0 = null;
+  if (!("memory" in __snglPre)) state.memory = /* @__PURE__ */ new Map([]);
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function loadString(name, __ctx_store2) {
-    let text = ((__m, __k) => __m.has(__k) ? __m.get(__k) : "")(state.memory, (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name);
+  function load__string(name, __ctx_store2) {
+    let text = state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "";
     if (text === "") {
+      ;
       return null;
     }
+    ;
     let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
     if (__match0.tag === "ok") {
+      ;
       let got = __match0.value;
       return got;
     } else {
+      ;
       return null;
     }
+    ;
   }
-  function saveInt(name, value, __ctx_store2) {
+  function save__int(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "i" });
     state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
+    __after_sngl_store_settings_save__int();
   }
-  function saveString(name, value, __ctx_store2) {
+  function save__string(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "str" });
     state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
+    __after_sngl_store_settings_save__string();
   }
-  function loadInt(name, __ctx_store2) {
-    let text = ((__m, __k) => __m.has(__k) ? __m.get(__k) : "")(state.memory, (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name);
+  function load__int(name, __ctx_store2) {
+    let text = state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "";
     if (text === "") {
+      ;
       return null;
     }
+    ;
     let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
     if (__match0.tag === "ok") {
+      ;
       let got = __match0.value;
       return got;
     } else {
+      ;
       return null;
     }
+    ;
   }
   function __effect5_mount() {
-    let got = loadString("language", __ctx_store);
+    let got = load__string("language", __ctx_store);
     state.held__inst0__inst0 = got !== null ? got : "English";
-    state.language = state.held__inst0__inst0;
+    let __held_value = state.held__inst0__inst0;
+    state.language = __held_value;
     __effect6_dirty = true;
     __effects1_settle();
   }
   function __effect6_update() {
     if (__effect6_key !== null && __effect6_key !== state.held__inst0__inst0) {
-      saveString("language", __effect6_key, __ctx_store);
+      ;
+      save__string("language", __effect6_key, __ctx_store);
       state.held__inst0__inst0 = __effect6_key;
     }
+    ;
   }
   function __effect7_mount() {
-    let got = loadInt("count", __ctx_store);
+    let got = load__int("count", __ctx_store);
     state.held__inst1__inst0 = got !== null ? got : 1;
-    state.count = state.held__inst1__inst0;
+    let __held_value = state.held__inst1__inst0;
+    state.count = __held_value;
     __effect8_dirty = true;
     __effects1_settle();
   }
   function __effect8_update() {
     if (__effect8_key !== null && __effect8_key !== state.held__inst1__inst0) {
-      saveInt("count", __effect8_key, __ctx_store);
+      ;
+      save__int("count", __effect8_key, __ctx_store);
       state.held__inst1__inst0 = __effect8_key;
     }
+    ;
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { loadString, saveInt, saveString, loadInt, __effect5_mount, __effect6_update, __effect7_mount, __effect8_update });
+    Object.assign(window, { load__string, save__int, save__string, load__int, __effect5_mount, __effect6_update, __effect7_mount, __effect8_update });
   }
   var __ctx_store = "__ctx_store" in __snglPre ? __snglPre.__ctx_store : { scope: null, place: "platform" };
   var __effect4_live = [];
   var __effect4_desired = [];
-  var __effect5_live = false;
+  var __effect5_live = [];
+  var __effect5_desired = [];
   var __effect6_key = null;
   var __effect6_dirty = false;
   var __effect6_absent = false;
-  var __effect7_live = false;
+  var __effect7_live = [];
+  var __effect7_desired = [];
   var __effect8_key = null;
   var __effect8_dirty = false;
   var __effect8_absent = false;
-  var __effect5_want = false;
-  var __effect7_want = false;
   var __effects1_settling = false;
   var __effects1_pending = false;
+  var __effects1_torn = false;
+  var __effects1_steps = 0;
+  function __after_sngl_store_settings_save__int() {
+    return;
+  }
+  function __after_sngl_store_settings_save__string() {
+    return;
+  }
   function __effect4_enter() {
     __effect4_desired = [];
     if (state.shown) {
@@ -2810,74 +3887,94 @@ window.__sngl_boot = () => {
     }
     __effect4_live = __effect4_desired;
   }
-  function __effects1_settle() {
-    if (__effects1_settling) {
-      __effects1_pending = true;
-      return;
+  function __effect5_down() {
+    __effect5_desired = [];
+    if (state.shown) {
+      __effect5_desired.push(true);
     }
-    __effects1_settling = true;
-    __effects1_pending = true;
-    let __effects1_steps = 0;
-    while (__effects1_pending && __effects1_steps < 512) {
-      __effects1_pending = false;
-      __effects1_steps = __effects1_steps + 1;
-      let __effect6_seen = false;
-      if (state.shown) {
-        if (__effect6_dirty) {
-          __effect6_dirty = false;
-          if (!__effect6_absent) {
-            __effect6_key = state.language;
-            __effect6_update();
-          }
-        }
-        __effect6_seen = true;
-      }
-      __effect6_absent = !__effect6_seen;
-      if (__effect6_absent) {
-        __effect6_dirty = false;
-      }
-      let __effect8_seen = false;
-      if (state.shown) {
-        if (__effect8_dirty) {
-          __effect8_dirty = false;
-          if (!__effect8_absent) {
-            __effect8_key = state.count;
-            __effect8_update();
-          }
-        }
-        __effect8_seen = true;
-      }
-      __effect8_absent = !__effect8_seen;
-      if (__effect8_absent) {
-        __effect8_dirty = false;
-      }
-      __effect4_enter();
-      __effect7_want = false;
-      if (state.shown) {
-        __effect7_want = true;
-      }
-      if (__effect7_live && !__effect7_want) {
-        __effect7_live = false;
-      }
-      __effect5_want = false;
-      if (state.shown) {
-        __effect5_want = true;
-      }
-      if (__effect5_live && !__effect5_want) {
-        __effect5_live = false;
-      }
-      if (__effect5_want && !__effect5_live) {
-        __effect5_live = true;
+  }
+  function __effect5_up() {
+    for (const [__effect5_i, __effect5_k] of __effect5_desired.entries()) {
+      if (__effect5_i >= __effect5_live.length) {
         __effect5_mount();
-      }
-      if (__effect7_want && !__effect7_live) {
-        __effect7_live = true;
-        __effect7_mount();
+      } else {
+        if (__effect5_live[__effect5_i] !== __effect5_k) {
+          __effect5_mount();
+        }
       }
     }
-    __effects1_settling = false;
-    if (__effects1_pending) {
-      throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
+    __effect5_live = __effect5_desired;
+  }
+  function __effect7_down() {
+    __effect7_desired = [];
+    if (state.shown) {
+      __effect7_desired.push(true);
+    }
+  }
+  function __effect7_up() {
+    for (const [__effect7_i, __effect7_k] of __effect7_desired.entries()) {
+      if (__effect7_i >= __effect7_live.length) {
+        __effect7_mount();
+      } else {
+        if (__effect7_live[__effect7_i] !== __effect7_k) {
+          __effect7_mount();
+        }
+      }
+    }
+    __effect7_live = __effect7_desired;
+  }
+  function __effects1_settle() {
+    if (!__effects1_torn) {
+      if (__effects1_settling) {
+        __effects1_pending = true;
+      } else {
+        __effects1_settling = true;
+        __effects1_pending = true;
+        __effects1_steps = 0;
+        while (__effects1_pending && __effects1_steps < 512) {
+          __effects1_pending = false;
+          __effects1_steps = __effects1_steps + 1;
+          let __effect6_seen = false;
+          if (state.shown) {
+            if (__effect6_dirty) {
+              __effect6_dirty = false;
+              if (!__effect6_absent) {
+                __effect6_key = state.language;
+                __effect6_update();
+              }
+            }
+            __effect6_seen = true;
+          }
+          __effect6_absent = !__effect6_seen;
+          if (__effect6_absent) {
+            __effect6_dirty = false;
+          }
+          let __effect8_seen = false;
+          if (state.shown) {
+            if (__effect8_dirty) {
+              __effect8_dirty = false;
+              if (!__effect8_absent) {
+                __effect8_key = state.count;
+                __effect8_update();
+              }
+            }
+            __effect8_seen = true;
+          }
+          __effect8_absent = !__effect8_seen;
+          if (__effect8_absent) {
+            __effect8_dirty = false;
+          }
+          __effect4_enter();
+          __effect7_down();
+          __effect5_down();
+          __effect5_up();
+          __effect7_up();
+        }
+        __effects1_settling = false;
+        if (__effects1_pending) {
+          throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
+        }
+      }
     }
   }
   function __effect6_mark() {
@@ -2918,7 +4015,7 @@ window.__sngl_boot = () => {
   var _snglDatetimeRE = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
   function _snglValidDate(s) {
     const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
-    const t = new Date(0);
+    const t = /* @__PURE__ */ new Date(0);
     t.setUTCFullYear(y, m - 1, d);
     return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   }
@@ -2962,7 +4059,7 @@ window.__sngl_boot = () => {
         return v.map((x, i) => _snglDec(x, c.e, path + "[" + i + "]"));
       case "m": {
         if (!_snglIsObject(v)) throw want();
-        const out = new Map();
+        const out = /* @__PURE__ */ new Map();
         for (const k of Object.keys(v).sort()) out.set(k, _snglDec(v[k], c.e, path + "." + k));
         return out;
       }
@@ -3031,18 +4128,78 @@ window.__sngl_boot = () => {
   function _snglJSONEncode(v, c) {
     return _snglEnc(v, c);
   }
+  function _snglEscape(s) {
+    return encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  }
+  function _snglQueryValues(v, c) {
+    switch (c.k) {
+      case "o":
+        return v === null || v === void 0 ? [] : _snglQueryValues(v, c.e);
+      case "l":
+        return v.flatMap((x) => _snglQueryValues(x, c.e));
+      case "b":
+        return [v ? "true" : "false"];
+      case "i":
+      case "f":
+        return [JSON.stringify(v)];
+      case "e":
+        return [_snglEnumWire(c, v)];
+    }
+    return [String(v)];
+  }
+  function _snglWithQuery(url, q, c) {
+    const parts = [];
+    for (const [key, wire, fc] of c.f) for (const s of _snglQueryValues(q[key], fc)) parts.push(_snglEscape(wire) + "=" + _snglEscape(s));
+    if (parts.length === 0) return url;
+    return url + (url.includes("?") ? "&" : "?") + parts.join("&");
+  }
+  var _snglLives = { n: 0, m: /* @__PURE__ */ new Map() };
+  function _snglBegin() {
+    const id = ++_snglLives.n;
+    _snglLives.m.set(id, new AbortController());
+    return id;
+  }
+  function _snglEnd(id) {
+    const c = _snglLives.m.get(id);
+    if (c) {
+      _snglLives.m.delete(id);
+      c.abort();
+    }
+  }
+  function _snglEnded(id) {
+    return id !== 0 && !_snglLives.m.has(id);
+  }
+  async function _snglHTTPSend(method, url, headers, body, life) {
+    if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
+    const init = { method: String(method).toUpperCase(), headers: {} };
+    if (headers) for (const [k, v] of headers) init.headers[k] = v;
+    if (body !== null && body !== void 0) init.body = body;
+    const c = _snglLives.m.get(life);
+    if (c) init.signal = c.signal;
+    let resp, text;
+    try {
+      resp = await fetch(url, init);
+      text = await resp.text();
+    } catch (e) {
+      if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
+      return { f: true, t: !!e && e.name === "TimeoutError", m: String(e && e.message || e) };
+    }
+    const h = /* @__PURE__ */ new Map();
+    resp.headers.forEach((v, k) => h.set(k.toLowerCase(), v));
+    return { s: resp.status, h, b: text };
+  }
   __effects1_settle();
 })();
 };
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b5327817727b8dcecb29eaecd2a237d2
+pass sha256:45d39dba0d639b8ef40f7520c7bad848
 -- run/go/fyne --
-pass sha256:1802d2568362b7950b903f920e4a04b1
+pass sha256:8d90e55a08775852c1fdeeb889c80e6f
 -- run/go/gtk4 --
-pass sha256:3eb08f16fe8de288ba731ab813e041ee
+pass sha256:250b3fc6d9a6193d46d4d90e3423a984
 -- run/kotlin/android --
-pass sha256:ffab1ac84f4a4753ca60a2bf73cb055d
+pass sha256:cfafb4b9ce305228aa3662c980dca71e
 -- run/none/html --
-pass sha256:567b500a2d4cf176c352e3bab6fd1f9e
+pass sha256:ef137ad39ffce50af0a39977c8eda05a

@@ -339,6 +339,12 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		ctx.Fail(err)
 	}
 	info.screen = screen
+	for _, o := range ir.Owners(pkg) {
+		if v := ir.ViewUntracked(pkg, o.Stmts()); v != nil {
+			ctx.Fail(ir.Decline("bubbletea", "a view reads %q, which is #[macro.untracked], and a terminal draws the whole view again after every event, so it would show a write that redraws nothing; keep what a view shows in a var that is tracked", v.WrittenName()))
+			break
+		}
+	}
 
 	for _, path := range golang.BaseImports(pkg) {
 		gc.RequireImport(path)
@@ -825,7 +831,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	posts := usesPosts(ctx.Pkg)
 	if posts {
 		gc.RequireImport("time")
-		emitPostDecls(&b)
+		emitPostDecls(&b, ctx.Pkg.UsesConfirm)
 		widgetInits = append(widgetInits, awaitPost)
 	}
 	if info.wakes() {
@@ -935,11 +941,22 @@ func emitIRTypeMethod(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
 	if !codegen.HasBody(fn) {
 		return
 	}
+	defer withoutModel(gc, fn)()
 	for _, line := range gc.EmitTypeMethodDef(fn) {
 		b.WriteString(line)
 		b.WriteByte('\n')
 	}
 	b.WriteByte('\n')
+}
+
+// withoutModel makes a goroutine fn starts take no snapshot where fn has no
+// Model in scope to take one of, until what it returns is called.
+func withoutModel(gc *golang.GoIRContext, fn *ir.Func) func() {
+	held := gc.OffLoop
+	if !gc.Ctx.ModelParamFuncs[fn] {
+		gc.OffLoop = nil
+	}
+	return func() { gc.OffLoop = held }
 }
 
 // emitIRFreeFunc emits a top-level func under its exported name, which is what
@@ -950,6 +967,7 @@ func emitIRFreeFunc(b *strings.Builder, fn *ir.Func, gc *golang.GoIRContext) {
 	}
 	fnCopy := *fn
 	fnCopy.Name = gc.FreeFuncName(fn.Name)
+	defer withoutModel(gc, fn)()
 	for _, line := range gc.EmitFuncDef(&fnCopy) {
 		b.WriteString(line)
 		b.WriteByte('\n')
@@ -1060,6 +1078,9 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	b.WriteString("\tvar cmds []tea.Cmd\n")
 	b.WriteString("\tvar cmd tea.Cmd\n")
 	b.WriteString("\t_ = cmd\n")
+	if ctx.Pkg.UsesConfirm {
+		fmt.Fprintf(b, "\tif %s.Hear(msg) {\n\t\treturn m, nil\n\t}\n", questionsVar)
+	}
 	info.keyType = windowKeyType(info, ctx.Pkg)
 	emitScreenKeyFirst(ctx.Pkg, b, info)
 	emitScreenSearchKeys(b, info, gc)

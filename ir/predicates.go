@@ -86,6 +86,10 @@ func IsErrorRaiseFunc(fn *Func) bool {
 	return fn.RecvName() == "error" && fn.Name == "raise"
 }
 
+// AlertConfirmID is sngl:dialog's Alert.confirm, the one call of Alert's that
+// waits for an answer.
+const AlertConfirmID = "Alert.confirm"
+
 // The ids sngl:test's methods are marked with. No language emits them as calls:
 // each test harness answers them where it lowers a test body.
 const (
@@ -112,6 +116,16 @@ func IsTestType(t *Type) bool {
 	}
 	sd, ok := t.Decl.Raw.(*StructDef)
 	return ok && sd.Name == "Test" && sd.PkgPath() == "sngl:test"
+}
+
+// IsLifetime reports whether t is sngl:async's Lifetime, which a request is
+// handed.
+func IsLifetime(pkg *Package, t *Type) bool {
+	if t == nil || t.Kind != TypeStruct {
+		return false
+	}
+	sd, ok := t.Decl.In(pkg).(*StructDef)
+	return ok && sd.Name == "Lifetime" && sd.PkgPath() == "sngl:async"
 }
 
 // TakesTest reports whether fn, not itself a test, takes a test's Test: a
@@ -377,7 +391,8 @@ func rebuildIncomparable(t *Type, seen []*StructDef) (string, []string) {
 			return "struct " + sd.Name, []string{"which contains itself"}
 		}
 		seen = append(seen, sd)
-		for _, f := range sd.Fields {
+		fields, _ := FieldsOf(t)
+		for _, f := range fields {
 			if f == nil {
 				continue
 			}

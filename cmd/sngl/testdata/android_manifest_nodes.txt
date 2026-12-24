@@ -23,22 +23,58 @@ stderr '<service android:name="x.S">: permission is "a" at .*clash.sngl:\d+:\d+ 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c marked.sngl
 stderr '<service android:name="x.S">: exported is "false" declared by #\[android.service\] and "true" at .*marked.sngl:\d+:\d+; a manifest entry says one'
 
-# An intent filter is of the provider, receiver or service it is written in.
+# What fits any parent, a <meta-data> or an xml.element, is held to its place
+# by the build, where the families hold the rest at the check.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c loose.sngl
-stderr 'loose.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
+stderr 'loose.sngl:\d+:\d+: a <meta-data> is written in manifest.root, manifest.application or manifest.self, or in the entry it is of'
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c misplaced.sngl
+stderr 'misplaced.sngl:\d+:\d+: a <meta-data> is the <application>''s; write it in manifest.application'
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c filter.sngl
+stderr 'filter.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
 
-# A prop handed down is no constant where the node is written.
-! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c handed.sngl
-stderr 'a manifest declaration''s props are constants the build reads where the node is written; write them out, or name a const that does'
+# xml.element is any element, and one the package has a node of is the same
+# entry written either way. manifest.application's attrs are the
+# <application>'s own, and stand over what the build writes. A portal in a
+# declaration lifts what it holds out of it.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=x raw.sngl
+cmp x/app/src/main/AndroidManifest.xml want_raw.xml
 
-# What a declaration holds is other declarations, and nothing that is shown:
-# not a component with no body of its own (ui.text), not a component whose
-# body shows something, and not one whose body is empty.
-! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c shown.sngl
-stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
+# What is no XML, or what the build writes itself, is declined.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c raw_attr.sngl
+stderr 'raw_attr.sngl:\d+:\d+: "tools:node" is no attribute a manifest entry has; one is a name, or android: and a name'
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c raw_sdk.sngl
+stderr 'raw_sdk.sngl:\d+:\d+: the build writes the <uses-sdk>; android.app''s minSdk and sdk say what it holds'
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c raw_class.sngl
+stderr 'raw_class.sngl:\d+:\d+: the application''s class is the program''s #\[android.component\(application\)\], and no attribute says it'
+
+# A component's props are what its node gives them, wherever the declaration
+# reading one stands in it: rendered twice, it declares an entry for each, a
+# declaration in its caller's slot reads the caller's props, and a bool its
+# node leaves out says nothing of a library's.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=h handed.sngl
+cmp h/app/src/main/AndroidManifest.xml want_handed.xml
+
+# A loop over a constant list is read an iteration at a time, in a
+# declaration and outside one, so its variable feeds a const prop.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=l looped.sngl
+cmp l/app/src/main/AndroidManifest.xml want_looped.xml
+
+# One over a list the build cannot read holds an unknown number of children.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c uncounted.sngl
+stderr 'a manifest declaration''s props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does'
+
+# Components that render each other each declare what the other does,
+# whichever is rendered first.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=m mutual.sngl
+grep 'android:name="x.Tree"' m/app/src/main/AndroidManifest.xml
+grep 'android:name="x.Branch"' m/app/src/main/AndroidManifest.xml
+
+# What the build cannot read where the node is written is declined.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c computed.sngl
+stderr 'a manifest declaration''s props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does'
+
+# A declaration holds what is always there: an `if` goes around the portal.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c unheld.sngl
-stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
-! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c empty.sngl
 stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
 
 # A component whose body holds only declarations stands in a declaration as
@@ -50,21 +86,15 @@ cmp u/AndroidManifest.xml want_wrapped.xml
 
 # A wrapper rendered both in a declaration and outside any is read in the
 # one, its props bound, and walked in the other, whichever is written first.
-# An intent filter walked outside any declaration is declined as that, ahead
-# of the props it leaves unbound.
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=k1 key_held_first.sngl
 cmp k1/AndroidManifest.xml want_key.xml
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=k2 key_loose_first.sngl
 cmp k2/AndroidManifest.xml want_key.xml
-! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c boot_held_first.sngl
-stderr 'boot_held_first.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
-! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c boot_loose_first.sngl
-stderr 'boot_loose_first.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
 
 # Wrappers that hold each other are no wrappers: the build declines them.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c cycle.sngl
 stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
-! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c cycle_in_filter.sngl
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c cycle_in_element.sngl
 stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
 
 -- app.sngl --
@@ -74,30 +104,40 @@ import ui "sngl:ui"
 
 #[android.service(".Plain")]
 const component brought ui.node {
-    manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup") {
-        manifest.metaData(name="a.One", value="androidx.startup")
-    }
-    manifest.service(name="x.Job", exported=true, permission="android.permission.BIND_JOB_SERVICE", enabled="@bool/on")
-    manifest.receiver(name="x.Outer$Inner") {
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.BOOT_COMPLETED")
+    manifest.application {
+        manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup") {
+            manifest.metaData(name="a.One", value="androidx.startup")
+        }
+        manifest.service(name="x.Job", exported=true, permission="android.permission.BIND_JOB_SERVICE", enabled="@bool/on")
+        manifest.receiver(name="x.Outer$Inner") {
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.BOOT_COMPLETED")
+            }
         }
     }
-    manifest.permission(name="android.permission.RECEIVE_BOOT_COMPLETED")
-    manifest.definesPermission(name="$\{applicationId}.P", protectionLevel="signature")
-    manifest.appComponentFactory(name="x.Factory")
-    manifest.metaData(name="top", resource="@xml/top")
+    manifest.root {
+        manifest.permission(name="android.permission.RECEIVE_BOOT_COMPLETED")
+        manifest.definesPermission(name="$\{applicationId}.P", protectionLevel="signature")
+    }
+    manifest.application {
+        manifest.appComponentFactory(name="x.Factory")
+        manifest.metaData(name="top", resource="@xml/top")
+    }
 }
 
 const component again ui.node {
-    manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup") {
-        manifest.metaData(name="b.Two", value="androidx.startup")
+    manifest.application {
+        manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup") {
+            manifest.metaData(name="b.Two", value="androidx.startup")
+        }
+        manifest.receiver(name="lost.R", from="g:a:1.0")
     }
-    manifest.receiver(name="lost.R", from="g:a:1.0")
 }
 
 const component never ui.node {
-    manifest.receiver(name="never.R")
+    manifest.application {
+        manifest.receiver(name="never.R")
+    }
 }
 
 ui.app {
@@ -110,11 +150,15 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 const component one ui.node {
-    manifest.service(name="x.S", permission="a")
+    manifest.application {
+        manifest.service(name="x.S", permission="a")
+    }
 }
 
 const component two ui.node {
-    manifest.service(name="x.S", permission="b")
+    manifest.application {
+        manifest.service(name="x.S", permission="b")
+    }
 }
 
 ui.app {
@@ -129,7 +173,9 @@ import ui "sngl:ui"
 
 #[android.service("x.S")]
 const component one ui.node {
-    manifest.service(name="x.S", exported=true)
+    manifest.application {
+        manifest.service(name="x.S", exported=true)
+    }
 }
 
 ui.app {
@@ -141,30 +187,29 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 ui.app {
-    manifest.intentFilter {
-        manifest.action(name="a")
+    manifest.metaData(name="k", value="v")
+    ui.text(value="x")
+}
+-- misplaced.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.root {
+        manifest.metaData(name="k", value="v")
     }
     ui.text(value="x")
 }
--- handed.sngl --
+-- filter.sngl --
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
-
-const component brings(who const string) ui.node {
-    manifest.receiver(name=who)
-}
+import xml "sngl:platform/android/xml"
 
 ui.app {
-    brings(who="x.R")
-    ui.text(value="x")
-}
--- shown.sngl --
-import manifest "sngl:platform/android/manifest"
-import ui "sngl:ui"
-
-ui.app {
-    manifest.provider(name="x.P", authority="a") {
-        ui.text(value="y")
+    manifest.application {
+        xml.element(tag="intent-filter") {
+            xml.element(tag="action", attrs={"android:name"="a"})
+        }
     }
     ui.text(value="x")
 }
@@ -172,25 +217,204 @@ ui.app {
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
-const component shows ui.node {
-    ui.text(value="y")
-}
-
 ui.app {
-    manifest.receiver(name="x.R") {
-        shows()
+    var on = true
+    manifest.application {
+        if on {
+            manifest.receiver(name="x.R")
+        }
     }
     ui.text(value="x")
 }
--- empty.sngl --
+-- raw.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+import xml "sngl:platform/android/xml"
+
+const component beacon manifest.applicationEntry {
+    manifest.receiver(name="x.Beacon", permission="x.P") {
+        manifest.root {
+            manifest.permission(name="x.P", maxSdk=30)
+        }
+    }
+}
+
+ui.app {
+    manifest.root {
+        xml.element(tag="supports-screens", attrs={"android:smallScreens"="false"})
+        xml.element(tag="uses-permission", attrs={"android:name"="x.P", "android:maxSdkVersion"="30"})
+        xml.element(tag="uses-permission", attrs={"android:name"="x.Q", "android:usesPermissionFlags"="neverForLocation"})
+    }
+    manifest.application(attrs={"android:largeHeap"="true", "android:allowBackup"="false"}) {
+        beacon()
+        xml.element(tag="receiver", attrs={"android:name"="x.Beacon", "android:exported"="true", "android:process"=":b"}) {
+            xml.element(tag="property", attrs={"android:name"="k", "android:value"="$\{applicationId}.v"})
+        }
+        xml.element(tag="uses-library", attrs={"android:name"="lib&co", "android:required"="false"})
+    }
+    ui.text(value="x")
+}
+-- raw_attr.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+import xml "sngl:platform/android/xml"
+
+ui.app {
+    manifest.application {
+        xml.element(tag="receiver", attrs={"android:name"="x.R", "tools:node"="remove"})
+    }
+    ui.text(value="x")
+}
+-- raw_sdk.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+import xml "sngl:platform/android/xml"
+
+ui.app {
+    manifest.root {
+        xml.element(tag="uses-sdk", attrs={"android:minSdkVersion"="21"})
+    }
+    ui.text(value="x")
+}
+-- raw_class.sngl --
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
-const component nothing ui.node {}
+ui.app {
+    manifest.application(attrs={"android:name"=".Mine"})
+    ui.text(value="x")
+}
+-- handed.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const component brings(who const string, guard const string = "") ui.node {
+    manifest.application {
+        manifest.receiver(name=who, permission=guard)
+    }
+}
+
+const component around(who const string, children ...component ui.node) ui.node {
+    brings(who="{who}.Around")
+    children
+}
+
+const component both(who const string) ui.node {
+    around(who="x.In") {
+        manifest.application {
+            manifest.receiver(name=who)
+        }
+    }
+}
 
 ui.app {
-    manifest.receiver(name="x.R") {
-        nothing()
+    brings(who="x.R")
+    brings(who="x.S", guard="x.P")
+    both(who="x.Caller")
+    ui.text(value="x")
+}
+-- looped.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+struct entry {
+    name string
+    guard string
+}
+
+const (
+    hosts = ["a.example", "b.example"]
+    guarded = [entry{name="x.One", guard="p.One"}, entry{name="x.Two", guard="p.Two"}]
+)
+
+const component links(schemes const list[string]) manifest.componentEntry {
+    manifest.intentFilter {
+        manifest.action(name="android.intent.action.VIEW")
+        for var scheme = schemes {
+            for var host = [...hosts, "c.example"] {
+                manifest.data(scheme=scheme, host="www.{host}")
+            }
+        }
+    }
+}
+
+const component receives(name const string, guard const string) ui.node {
+    manifest.application {
+        manifest.receiver(name=name, permission=guard)
+    }
+}
+
+ui.app {
+    manifest.application {
+        manifest.receiver(name="x.Links") {
+            links(schemes=["http", "https"])
+        }
+    }
+    for var e = guarded {
+        receives(name=e.name, guard=e.guard)
+    }
+    for var i, name = ["x.First", "x.Second"] {
+        manifest.root {
+            manifest.permission(name=name, maxSdk=i)
+        }
+    }
+    ui.text(value="x")
+}
+-- uncounted.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const func actions(n int) list[string] {
+    return n > 1 ? ["a"] : ["b"]
+}
+
+ui.app {
+    manifest.application {
+        manifest.receiver(name="x.R") {
+            manifest.intentFilter {
+                for var a = actions(2) {
+                    manifest.action(name=a)
+                }
+            }
+        }
+    }
+    ui.text(value="x")
+}
+-- mutual.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+component tree(who const string, depth int) ui.node {
+    if depth > 0 {
+        branch(who=who, depth=depth - 1)
+    }
+    manifest.application {
+        manifest.receiver(name=who)
+    }
+}
+
+component branch(who const string, depth int) ui.node {
+    if depth > 0 {
+        tree(who=who, depth=depth - 1)
+    }
+    ui.text(value="b")
+}
+
+ui.app {
+    tree(who="x.Tree", depth=2)
+    branch(who="x.Branch", depth=2)
+}
+-- computed.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const func named(n int) string {
+    return n > 1 ? "x.Many" : "x.One"
+}
+
+ui.app {
+    manifest.application {
+        manifest.receiver(name=named(2))
     }
     ui.text(value="x")
 }
@@ -198,15 +422,17 @@ ui.app {
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
-const component bootFilter[F any](action const string) F {
+const component bootFilter(action const string) manifest.componentEntry {
     manifest.intentFilter {
         manifest.action(name=action)
     }
 }
 
 ui.app {
-    manifest.receiver(name=".Boot", exported=true) {
-        bootFilter(action="android.intent.action.BOOT_COMPLETED")
+    manifest.application {
+        manifest.receiver(name=".Boot", exported=true) {
+            bootFilter(action="android.intent.action.BOOT_COMPLETED")
+        }
     }
     ui.text(value="x")
 }
@@ -215,9 +441,11 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 ui.app {
-    manifest.receiver(name=".Boot", exported=true) {
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.BOOT_COMPLETED")
+    manifest.application {
+        manifest.receiver(name=".Boot", exported=true) {
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.BOOT_COMPLETED")
+            }
         }
     }
     ui.text(value="x")
@@ -231,10 +459,14 @@ const component key[F any] F {
 }
 
 ui.app {
-    manifest.provider(name="x.P", authority="a") {
+    manifest.application {
+        manifest.provider(name="x.P", authority="a") {
+            key()
+        }
+    }
+    manifest.application {
         key()
     }
-    key()
     ui.text(value="x")
 }
 -- key_loose_first.sngl --
@@ -246,43 +478,13 @@ const component key[F any] F {
 }
 
 ui.app {
-    key()
-    manifest.provider(name="x.P", authority="a") {
+    manifest.application {
         key()
     }
-    ui.text(value="x")
-}
--- boot_held_first.sngl --
-import manifest "sngl:platform/android/manifest"
-import ui "sngl:ui"
-
-const component bootFilter[F any](action const string) F {
-    manifest.intentFilter {
-        manifest.action(name=action)
-    }
-}
-
-ui.app {
-    manifest.receiver(name=".Boot") {
-        bootFilter(action="android.intent.action.BOOT_COMPLETED")
-    }
-    bootFilter(action="android.intent.action.BOOT_COMPLETED")
-    ui.text(value="x")
-}
--- boot_loose_first.sngl --
-import manifest "sngl:platform/android/manifest"
-import ui "sngl:ui"
-
-const component bootFilter[F any](action const string) F {
-    manifest.intentFilter {
-        manifest.action(name=action)
-    }
-}
-
-ui.app {
-    bootFilter(action="android.intent.action.BOOT_COMPLETED")
-    manifest.receiver(name=".Boot") {
-        bootFilter(action="android.intent.action.BOOT_COMPLETED")
+    manifest.application {
+        manifest.provider(name="x.P", authority="a") {
+            key()
+        }
     }
     ui.text(value="x")
 }
@@ -299,18 +501,20 @@ const component wb[F any] F {
 }
 
 ui.app {
-    manifest.receiver(name="x.R") {
-        wa()
+    manifest.application {
+        manifest.receiver(name="x.R") {
+            wa()
+        }
     }
     ui.text(value="x")
 }
--- cycle_in_filter.sngl --
+-- cycle_in_element.sngl --
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
+import xml "sngl:platform/android/xml"
 
 const component wa[F any] F {
-    manifest.intentFilter {
-        manifest.action(name="a")
+    xml.element(tag="a") {
         wb()
     }
 }
@@ -320,7 +524,7 @@ const component wb[F any] F {
 }
 
 ui.app {
-    manifest.receiver(name="x.R") {
+    manifest.application {
         wa()
     }
     ui.text(value="x")
@@ -330,8 +534,10 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 ui.app {
-    manifest.receiver(name="androidx.profileinstaller.ProfileInstallReceiver") {
-        manifest.metaData(name="mine.Key", value="v")
+    manifest.application {
+        manifest.receiver(name="androidx.profileinstaller.ProfileInstallReceiver") {
+            manifest.metaData(name="mine.Key", value="v")
+        }
     }
     ui.text(value="x")
 }
@@ -625,5 +831,122 @@ ui.app {
             </intent-filter>
         </receiver>
         <meta-data android:name="k" android:value="v" />
+    </application>
+</manifest>
+-- want_handed.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="x.Caller"
+            android:exported="false" />
+        <receiver
+            android:name="x.In.Around"
+            android:exported="false" />
+        <receiver
+            android:name="x.R"
+            android:exported="false" />
+        <receiver
+            android:name="x.S"
+            android:exported="false"
+            android:permission="x.P" />
+    </application>
+</manifest>
+-- want_looped.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="x.First" />
+    <uses-permission android:name="x.Second" android:maxSdkVersion="1" />
+    <application
+        android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="x.Links"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="http" android:host="www.a.example" />
+                <data android:scheme="http" android:host="www.b.example" />
+                <data android:scheme="http" android:host="www.c.example" />
+                <data android:scheme="https" android:host="www.a.example" />
+                <data android:scheme="https" android:host="www.b.example" />
+                <data android:scheme="https" android:host="www.c.example" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="x.One"
+            android:exported="false"
+            android:permission="p.One" />
+        <receiver
+            android:name="x.Two"
+            android:exported="false"
+            android:permission="p.Two" />
+    </application>
+</manifest>
+-- want_raw.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="x.P" android:maxSdkVersion="30" />
+    <uses-permission android:name="x.Q" android:usesPermissionFlags="neverForLocation" />
+    <supports-screens android:smallScreens="false" />
+    <application
+        android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
+        android:largeHeap="true"
+        android:allowBackup="false"
+        android:label="App"
+        android:supportsRtl="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver
+            android:name="x.Beacon"
+            android:exported="true"
+            android:permission="x.P"
+            android:process=":b">
+            <property android:name="k" android:value="test.sngl.app.v" />
+        </receiver>
+        <uses-library android:name="lib&amp;co" android:required="false" />
     </application>
 </manifest>

@@ -230,9 +230,9 @@ func zeroFact(t *ir.Type) fact {
 	case ir.TypeBool:
 		return factFalse
 	case ir.TypeInt:
-		return numberFact("i", 0)
+		return "i0"
 	case ir.TypeFloat:
-		return numberFact("f", 0)
+		return "f0"
 	case ir.TypeString:
 		return `""`
 	}
@@ -405,9 +405,7 @@ func (h *heldTypes) called(b *bodyFacts, c *ir.Call) {
 		if fn.ReturnCAlias.IsCHeld() {
 			return
 		}
-		handed := map[*ast.StructDef]bool{}
 		for _, a := range c.Args {
-			h.eachStruct(a.Value.ExprType(), 0, func(sd *ir.StructDef) { handed[sd.AST] = true })
 			if t := a.Value.ExprType(); t != nil && t.Kind == ir.TypeRef && !c.ReceiverArg {
 				if sd := h.tracked(t); sd != nil {
 					h.make(sd)
@@ -415,7 +413,11 @@ func (h *heldTypes) called(b *bodyFacts, c *ir.Call) {
 			}
 		}
 		h.eachStruct(c.Type, 0, func(sd *ir.StructDef) {
-			if !handed[sd.AST] {
+			handed := false
+			for _, a := range c.Args {
+				h.eachStruct(a.Value.ExprType(), 0, func(arg *ir.StructDef) { handed = handed || arg.AST == sd.AST })
+			}
+			if !handed {
 				h.make(sd)
 			}
 		})

@@ -118,11 +118,79 @@ func (r *reducer) hold(e ir.Expr) ir.Expr {
 
 // value is e, an expression of the body, folded under what the body has bound.
 func (r *reducer) value(e ir.Expr) ir.Expr {
-	e = substituteParams(r.ctx.pkg, cloneExpr(e), r.params)
-	return foldExpr(r.replace(e, func(sym ir.Symbol) (ir.Expr, bool) {
-		v, ok := r.locals[sym]
-		return cloneExpr(v), ok
-	}), r.ctx)
+	return foldExpr(r.bound().expr(r.ctx.pkg, cloneExpr(e)), r.ctx)
+}
+
+func (r *reducer) bound() substitution {
+	return substitution{params: r.params, locals: r.locals}
+}
+
+// decides answers e, a condition, where it comes to whether something is null
+// and that can be told by looking, without a copy of e folded to say it.
+func (r *reducer) decides(e ir.Expr) (answer, ok bool) {
+	b, isBinary := e.(*ir.Binary)
+	if !isBinary {
+		if id, isIdent := e.(*ir.Ident); isIdent {
+			v, _ := r.bound().of(id.Sym.In(r.ctx.pkg))
+			return lower.BoolLiteral(v)
+		}
+		return false, false
+	}
+	switch b.Op {
+	case ast.BinAnd, ast.BinOr:
+		left, ok := r.decides(b.Left)
+		if !ok || left == (b.Op == ast.BinOr) {
+			return left, ok
+		}
+		return r.decides(b.Right)
+	case ast.BinEq, ast.BinNeq:
+		if !ir.IsNullLiteral(b.Right) {
+			return false, false
+		}
+		null, ok := r.isNull(b.Left)
+		return null == (b.Op == ast.BinEq), ok
+	}
+	return false, false
+}
+
+func (r *reducer) isNull(e ir.Expr) (null, ok bool) {
+	field := ""
+	if sel, isField := e.(*ir.Select); isField {
+		e, field = sel.Operand, sel.Field
+	}
+	id, isIdent := e.(*ir.Ident)
+	if !isIdent {
+		return false, false
+	}
+	v, bound := r.bound().of(id.Sym.In(r.ctx.pkg))
+	if !bound {
+		return false, false
+	}
+	if field != "" {
+		if v = heldIn(v, field); v == nil {
+			return false, false
+		}
+	}
+	if ir.IsNullLiteral(v) {
+		return true, true
+	}
+	c, isConversion := v.(*ir.Conversion)
+	return false, isConversion && ir.IsOptionWrap(c)
+}
+
+// heldIn is what e, a struct literal, holds in field, to be looked at only.
+func heldIn(e ir.Expr, field string) ir.Expr {
+	lit, ok := e.(*ir.StructLit)
+	if !ok || slices.ContainsFunc(lit.Fields, func(f ir.FieldInit) bool { return f.Spread }) {
+		return nil
+	}
+	if i := slices.IndexFunc(lit.Fields, func(f ir.FieldInit) bool { return f.Name == field }); i >= 0 {
+		return lit.Fields[i].Value
+	}
+	if d := lit.LeftOut(field); d != nil {
+		return ir.FieldZero(lit.Type, d)
+	}
+	return nil
 }
 
 func (r *reducer) replace(e ir.Expr, with func(ir.Symbol) (ir.Expr, bool)) ir.Expr {
@@ -157,7 +225,10 @@ func (r *reducer) run(stmts []ir.Stmt) (ret ir.Expr, ok bool) {
 		case *ir.Return:
 			return r.value(n.Value), true
 		case *ir.If:
-			cond, settled := lower.BoolLiteral(r.value(n.Cond))
+			cond, settled := r.decides(n.Cond)
+			if !settled {
+				cond, settled = lower.BoolLiteral(r.value(n.Cond))
+			}
 			if !settled {
 				return nil, false
 			}

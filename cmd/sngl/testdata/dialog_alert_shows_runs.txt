@@ -1,0 +1,337 @@
+# Alert.info, warn and error each put a dialog up over the window on gtk4 and
+# win32, all at once, and toast a line that goes by itself, while the handler
+# showing them goes on. With the window hidden one is a line on stderr, and
+# the window closing takes what is up with it and ends the program. A test puts
+# none of them on screen.
+
+[toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
+
+exec sh -c 'cat native.sngl go.txt > go_win32.sngl; cat native.sngl c.txt > c_win32.sngl; for l in go c; do sed "s/sources=/pkgConfig=[\"gtk4\"], sources=/" ${l}_win32.sngl > ${l}_gtk4.sngl; done'
+sngl run --platform win32 go_win32.sngl
+cmp stdout want.txt
+[toolchain] stderr 'error: nobody sees'
+sngl test --platform win32 go_win32.sngl
+stdout '1 tests, 0 failures'
+sngl run --target cwin32 c_win32.sngl
+cmp stdout want.txt
+[toolchain] stderr 'error: nobody sees'
+sngl test --target cwin32 c_win32.sngl
+stdout '1 tests, 0 failures'
+
+[!gtk4] skip 'gtk4 needs its development libraries to build'
+sngl run --platform gtk4 go_gtk4.sngl
+cmp stdout want.txt
+[toolchain] stderr 'error: nobody sees'
+sngl test --platform gtk4 go_gtk4.sngl
+stdout '1 tests, 0 failures'
+sngl run --target cgtk4 c_gtk4.sngl
+cmp stdout want.txt
+[toolchain] stderr 'error: nobody sees'
+sngl test --target cgtk4 c_gtk4.sngl
+stdout '1 tests, 0 failures'
+
+-- want.txt --
+went on, none up yet: true
+info true, warning true, error true, toasts true true
+pressed: info false, warning false, error false, toasts true true
+later: toasts false false
+again: info true, toast true
+closing
+-- native.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+c.link(include="look.h", sources=["look.h"])
+
+// Whether a dialog titled title is on screen saying text, or a toast where
+// title is empty.
+#[c.native("shows")]
+func shows(title string, text string) bool
+
+// Presses the OK of the dialog titled title.
+#[c.native("press")]
+func press(title string)
+
+// Hides the program's window and shows it again, behind the program's back.
+#[c.native("hide")]
+func hide(hidden bool)
+
+#[c.native("shut")]
+func shut()
+
+#[c.native("say")]
+func say(s string)
+
+var ticks = 0
+
+func tell() {
+    dialog.Alert.info("for your information")
+    dialog.Alert.warn("mind the gap")
+    dialog.Alert.error("it broke")
+    dialog.Alert.toast("saved", "success")
+    dialog.Alert.toast("and synced", "info")
+}
+
+func alerts() {
+    tell()
+    say("went on, none up yet: {!shows("Information", "for your information")}")
+}
+
+func look() => "info {shows("Information", "for your information")}, warning {shows("Warning", "mind the gap")}, error {shows("Error", "it broke")}, toasts {shows("", "saved")} {shows("", "and synced")}"
+
+func testShowsNothing(t test.Test) {
+    tell()
+    t.wait(func() => ticks > 0, 5000)
+    t.assert(look() == "info false, warning false, error false, toasts false false")
+}
+
+time.timer(interval=200ms, @tick {
+    ticks += 1
+    if ticks == 3 {
+        alerts()
+    }
+    if ticks == 5 {
+        say(look())
+        press("Information")
+        press("Warning")
+        press("Error")
+    }
+    if ticks == 7 {
+        say("pressed: {look()}")
+    }
+    if ticks == 25 {
+        say("later: toasts {shows("", "saved")} {shows("", "and synced")}")
+        dialog.Alert.info("last words")
+        dialog.Alert.toast("going", "warning")
+    }
+    if ticks == 27 {
+        say("again: info {shows("Information", "last words")}, toast {shows("", "going")}")
+        hide(true)
+        dialog.Alert.error("nobody sees")
+    }
+    if ticks == 29 {
+        hide(false)
+    }
+    if ticks == 31 {
+        dialog.Alert.toast("going too", "info")
+    }
+    if ticks == 32 {
+        say("closing")
+        shut()
+    }
+})
+-- go.txt --
+
+ui.app(name="Tells") {
+    ui.text(value="{ticks}")
+}
+-- c.txt --
+
+c.main #cgtk4(name="Tells") {
+    gtk4.app {
+        ui.window {
+            ui.text(value="{ticks}")
+        }
+    }
+}
+
+c.main #cwin32(name="Tells") {
+    win32.app {
+        ui.window {
+            ui.text(value="{ticks}")
+        }
+    }
+}
+-- look.h --
+#ifndef LOOK_H
+#define LOOK_H
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#include <commctrl.h>
+#include <fcntl.h>
+#include <io.h>
+
+static inline void say(const char *s) {
+	_setmode(_fileno(stdout), _O_BINARY);
+	puts(s);
+	fflush(stdout);
+}
+
+typedef struct {
+	const char *title, *text;
+	HWND found, app;
+} looked;
+
+static inline BOOL CALLBACK look_kid(HWND w, LPARAM at) {
+	looked *l = (looked *)at;
+	char text[256];
+	GetWindowTextA(w, text, sizeof text);
+	if (strcmp(text, l->text) == 0) {
+		l->found = w;
+	}
+	return l->found == NULL;
+}
+
+static inline BOOL CALLBACK look_top(HWND w, LPARAM at) {
+	looked *l = (looked *)at;
+	char class[64], text[256] = "";
+	GetClassNameA(w, class, sizeof class);
+	if (l->text == NULL) {
+		if (strcmp(class, "SnglToplevel") == 0) {
+			l->app = w;
+		}
+		return TRUE;
+	}
+	if (l->title[0] == '\0' && IsWindowVisible(w) && strcmp(class, TOOLTIPS_CLASSA) == 0) {
+		WCHAR wide[256] = L"";
+		TTTOOLINFOW tool = {.cbSize = TTTOOLINFOW_V1_SIZE, .hwnd = GetWindow(w, GW_OWNER), .lpszText = wide};
+		SendMessageW(w, TTM_GETTEXTW, 256, (LPARAM)&tool);
+		WideCharToMultiByte(CP_UTF8, 0, wide, -1, text, sizeof text, NULL, NULL);
+		if (strcmp(text, l->text) == 0) {
+			l->found = w;
+		}
+	} else if (IsWindowVisible(w) && strcmp(class, "#32770") == 0) {
+		GetWindowTextA(w, text, sizeof text);
+		if (strcmp(text, l->title) == 0) {
+			l->app = w;
+			EnumChildWindows(w, look_kid, at);
+		}
+	}
+	return l->found == NULL;
+}
+
+static inline looked look_for(const char *title, const char *text) {
+	looked l = {title, text, NULL, NULL};
+	EnumThreadWindows(GetCurrentThreadId(), look_top, (LPARAM)&l);
+	return l;
+}
+
+static inline int shows(const char *title, const char *text) { return look_for(title, text).found != NULL; }
+
+static inline void press(const char *title) {
+	SendMessageW(GetDlgItem(look_for(title, "OK").app, IDOK), BM_CLICK, 0, 0);
+}
+
+static inline void hide(int hidden) { ShowWindow(look_for(NULL, NULL).app, hidden ? SW_HIDE : SW_SHOW); }
+
+static inline void shut(void) { PostMessageW(look_for(NULL, NULL).app, WM_CLOSE, 0, 0); }
+#else
+#include <gtk/gtk.h>
+
+static inline void say(const char *s) {
+	puts(s);
+	fflush(stdout);
+}
+
+static inline GtkWidget *look_in(GtkWidget *w, const char *text) {
+	if (GTK_IS_LABEL(w) && gtk_widget_get_mapped(w) && strcmp(gtk_label_get_text(GTK_LABEL(w)), text) == 0) {
+		return w;
+	}
+	GtkWidget *found = NULL;
+	for (GtkWidget *kid = gtk_widget_get_first_child(w); kid != NULL && found == NULL; kid = gtk_widget_get_next_sibling(kid)) {
+		found = look_in(kid, text);
+	}
+	return found;
+}
+
+static inline GtkWidget *top_titled(const char *title) {
+	GListModel *all = gtk_window_get_toplevels();
+	for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
+		GtkWidget *w = g_list_model_get_item(all, i);
+		g_object_unref(w);
+		const char *has = gtk_window_get_title(GTK_WINDOW(w));
+		bool dialog = gtk_window_get_transient_for(GTK_WINDOW(w)) != NULL;
+		if (title[0] == '\0' ? !dialog : dialog && has != NULL && strcmp(has, title) == 0) {
+			return w;
+		}
+	}
+	return NULL;
+}
+
+static inline int shows(const char *title, const char *text) {
+	GtkWidget *top = top_titled(title);
+	GtkWidget *label = top != NULL ? look_in(top, text) : NULL;
+	return label != NULL && (title[0] != '\0' || gtk_widget_get_ancestor(label, GTK_TYPE_POPOVER) != NULL);
+}
+
+static inline void press(const char *title) {
+	GtkWidget *top = top_titled(title);
+	if (top != NULL) {
+		g_signal_emit_by_name(gtk_window_get_default_widget(GTK_WINDOW(top)), "clicked");
+	}
+}
+
+static inline void hide(int hidden) { gtk_widget_set_visible(top_titled(""), !hidden); }
+
+static inline void shut(void) { gtk_window_close(GTK_WINDOW(top_titled(""))); }
+#endif
+#endif
+-- testrun/gtk4/c/c_gtk4.sngl/_/1 --
+sha256:d403a401fc77cde3554c141317b1546c
+{
+  "results": [
+    {
+      "Desc": "ShowsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/go_gtk4.sngl/_/1 --
+sha256:55ecc9053d7a558da7f2eea9bc3708ad
+{
+  "results": [
+    {
+      "Desc": "ShowsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/run/gtk4/c/cgtk4/c_gtk4.sngl/1 --
+sha256:afdfd1e69807d870516a4f65be44cefa
+{
+  "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
+}
+-- testrun/run/gtk4/go/go_gtk4.sngl/1 --
+sha256:57f92a209c2684a1aca3016ed9e222e9
+{
+  "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
+}
+-- testrun/run/win32/c/cwin32/c_win32.sngl/1 --
+sha256:8d16e1a90afd62d3d7811a45628e1dd4
+{
+  "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
+}
+-- testrun/run/win32/go/go_win32.sngl/1 --
+sha256:746423ff66267f57403d70793b6f67f2
+{
+  "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
+}
+-- testrun/win32/c/c_win32.sngl/_/1 --
+sha256:c64b0ce3e65c0c8407269b543b613128
+{
+  "results": [
+    {
+      "Desc": "ShowsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/go_win32.sngl/_/1 --
+sha256:a9e655d6656af83f2acd07fd9d72e423
+{
+  "results": [
+    {
+      "Desc": "ShowsNothing",
+      "Passed": true
+    }
+  ]
+}

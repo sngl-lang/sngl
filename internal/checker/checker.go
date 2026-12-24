@@ -326,17 +326,18 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 	c.verifyRefCoercions(c.pkg)
 	c.analyzeErrors()
 	c.analyzeAsync()
-	analyzePointsTo(c.pkg)
+	_, c.held = analyzePointsTo(c.pkg)
 	// A slot colored async makes a call through it async, which may make
 	// another function async and so color another slot.
 	for {
 		c.analyzeAsyncWithPointsTo()
-		if !colorAsyncSlots(c.pkg.PointsTo) {
+		if !colorAsyncSlots(c.pkg.PointsTo, c.held) {
 			break
 		}
 		c.analyzeAsync()
 	}
 	c.checkAsyncRules()
+	c.held.forget(c.pkg.PointsTo)
 	c.checkOwnedDerived()
 	c.checkRetainsOutsideNode()
 	c.checkCDeclarations(c.pkg)
@@ -360,6 +361,7 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 }
 
 type checker struct {
+	held *heldFuncs
 	// defaultsResolving is each struct type parameter whose default is
 	// being resolved (typeParamDefault), so one that names its own struct
 	// is reported rather than resolved forever.
@@ -470,12 +472,9 @@ type checker struct {
 	propDefaultsChecked map[*ir.Component]bool
 	// selfMarks and componentMarks are what #[kt.self] and
 	// #[android.component] said, held for checkHostClass to pair.
-	selfMarks      map[*ir.Var]selfMark
-	componentMarks map[*ir.Component]componentMark
-	// filterMarks are the intent filters #[android.intentFilter] and
-	// #[android.launcher] said of each component, in the order written, held
-	// for checkHostClass to put on its class. Made at the first.
-	filterMarks map[*ir.Component][]filterMark
+	selfMarks       map[*ir.Var]selfMark
+	untrackedLocals []*ir.Var
+	componentMarks  map[*ir.Component]componentMark
 	// ktOverrides is where each func's #[kt.override] was written, held for
 	// checkKtOverrides to report at.
 	ktOverrides map[*ir.Func]ast.Pos
@@ -843,6 +842,10 @@ type checker struct {
 	// Arguments bound to a const parameter or prop, judged with the
 	// assertions above. See constparams.go.
 	constArgs []constArg
+
+	// loopIter is what each loop variable's loop iterates over, for the const
+	// props that may read one (loopConst).
+	loopIter map[*ir.LoopVar]ir.Expr
 	// defaultMatches are the defaults a type's method was measured against a
 	// constraint's by, judged once every body's defaults are checked.
 	defaultMatches []func()
@@ -911,6 +914,13 @@ func newChecker(docs []*ast.Document, cfg *Config) *checker {
 		libs:          cfg.libCache(),
 		generating:    cfg.generatingStack(),
 		schemeClashes: map[*ir.Scheme]bool{},
+	}
+	if cfg.FS != nil {
+		fsys, dir := cfg.FS, cfg.PkgPath
+		c.pkg.ReadBeside = func(name string) ([]byte, error) {
+			_, data, err := readBeside(fsys, dir, name, "file")
+			return data, err
+		}
 	}
 	c.hold = cfg.libHold(c.libs)
 	c.endHold = c.hold.check()
@@ -1204,6 +1214,18 @@ func compDeclPos(comp *ir.Component) ast.Pos {
 		return comp.AST.Pos
 	}
 	return ast.Pos{}
+}
+
+func (c *checker) claimVar(pos ast.Pos, name string) bool {
+	if c.scope == c.symtab.Root {
+		return c.claimTopLevel(name, pos, bindDecl, "")
+	}
+	c.rejectReservedName(pos, name)
+	prev, dup := c.scope.LookupLocal(name)
+	if dup {
+		c.error(pos, "%q redeclared in this scope (previous declaration at %s)", name, declPos(prev))
+	}
+	return !dup
 }
 
 // bindVar binds a var or const from a registration path that serves both file
@@ -2737,8 +2759,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 		anyAt := c.holdAny(decl, func() { typ = c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default) })
 		var vars []*ir.Var
 		for _, name := range spec.Names {
-			if _, exists := c.scope.LookupLocal(name); exists {
-				c.error(decl.Pos, "duplicate declaration of %q", name)
+			if !c.claimVar(decl.Pos, name) {
 				continue
 			}
 			v := &ir.Var{
@@ -2750,7 +2771,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 			c.applyMarks(decl, v)
 			c.refuseVarHandlers(spec, name)
 			c.declPkg().Vars = append(c.declPkg().Vars, v)
-			c.bindVar(decl.Pos, v)
+			c.bindDeclared(true, v)
 			vars = append(vars, v)
 		}
 		if len(vars) > 0 {
@@ -4188,20 +4209,23 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 			if !hasDeclaredBody(fn) {
 				continue
 			}
-			if p := highestCalledPurity(fn); p > fn.Purity {
-				fn.Purity = p
+			if raiseToCalled(fn) {
 				changed = true
 			}
 		}
 	}
 
 	c.checkConstFuncs(allFuncs)
+	c.checkValueFuncWrites(pkg, c.declaredFuncs(pkg))
 	c.checkApplicationFuncs(pkg)
+	c.checkDrawsNothing(pkg)
 	c.reportImpureViewSpreads()
 	c.reportImpureMatchSubjects()
 
 	// After the fixpoint, because the rule reads what a handler writes through
 	// the functions it calls and those sets are only complete now.
+	c.refuseUntrackedLocals(pkg)
+	c.checkUntrackedInViews(pkg)
 	c.checkEffectSelfRekey(pkg)
 	c.checkEffectChanges(pkg)
 
@@ -5481,6 +5505,7 @@ type declTables struct {
 	// is the names already taken in each, since two signatures can spell one.
 	anonStructs map[*ir.Package]map[string]*ir.StructDef
 	anonNames   map[*ir.Package]map[string]bool
+	anonUnits   map[*ast.UnitDef]*ir.UnitDef
 	// nested is the funcs written inside another function body and hoisted
 	// out of it (checkNestedFunc). A func at the root of a window body is
 	// hoisted too and is not one: it is the window's own. Which is which is

@@ -42,6 +42,8 @@ type reactiveProp struct {
 
 // reactivityState carries the analysis built up before mutation injection.
 type reactivityState struct {
+	// bodies is what each function calls, for gatherFuncReads.
+	bodies       bodyRefs
 	pkg          *ir.Package
 	reactiveVars map[*ir.Var]bool
 	reverseDeps  map[*ir.Var][]reactiveProp
@@ -734,6 +736,12 @@ func (st *reactivityState) findSlotVar(name string) *ir.Var {
 }
 
 func collectReactiveVars(pkg *ir.Package) map[*ir.Var]bool {
+	out := programVars(pkg)
+	maps.DeleteFunc(out, func(v *ir.Var, _ bool) bool { return v.Untracked })
+	return out
+}
+
+func programVars(pkg *ir.Package) map[*ir.Var]bool {
 	out := make(map[*ir.Var]bool)
 	add := func(vars []*ir.Var) {
 		for _, v := range vars {
@@ -1179,14 +1187,15 @@ func (st *reactivityState) exprDeps(e ir.Expr) map[*ir.Var]bool {
 // visited guards recursive call graphs. nil fn (dynamic/native call) is a
 // no-op.
 func (st *reactivityState) gatherFuncReads(fn *ir.Func, out map[*ir.Var]bool, visited map[*ir.Func]bool) {
-	gatherFuncReads(st.pkg, fn, st.reactiveVars, out, visited)
+	st.bodies.pkg = st.pkg
+	gatherFuncReads(&st.bodies, fn, st.reactiveVars, out, visited)
 }
 
 // gatherFuncReads is that without a reactivityState, so passEffect can ask it
 // too: an `on` written as a call reads whatever the callee reads, and a bracket
 // keyed on one settled on nothing while the pass looked only at the identifiers
 // the expression itself spelled.
-func gatherFuncReads(pkg *ir.Package, fn *ir.Func, reactive map[*ir.Var]bool, out map[*ir.Var]bool, visited map[*ir.Func]bool) {
+func gatherFuncReads(bodies *bodyRefs, fn *ir.Func, reactive map[*ir.Var]bool, out map[*ir.Var]bool, visited map[*ir.Func]bool) {
 	if fn == nil {
 		return
 	}
@@ -1205,12 +1214,9 @@ func gatherFuncReads(pkg *ir.Package, fn *ir.Func, reactive map[*ir.Var]bool, ou
 	// Every call the body makes, a lambda's included: `all.filter(func(f) =>
 	// f != picked())` reads what picked reads
 	// (cmd/sngl/testdata/slot_method_reads_prop_runs.txt).
-	_ = ir.WalkExprs(fn.Block, func(e ir.Expr) error {
-		if c, ok := e.(*ir.Call); ok {
-			gatherFuncReads(pkg, c.Func.In(pkg), reactive, out, visited)
-		}
-		return nil
-	})
+	for _, callee := range bodies.of(fn).calls {
+		gatherFuncReads(bodies, callee, reactive, out, visited)
+	}
 }
 
 func (st *reactivityState) gatherDeps(e ir.Expr, out map[*ir.Var]bool) {

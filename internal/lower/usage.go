@@ -26,7 +26,8 @@ func stampUsage(pkg *ir.Package, _ Features, _ Options) error {
 	u := scanUsage(pkg)
 	pkg.UsesI18n = u.i18n
 	pkg.UsesAlert = u.alert
-	pkg.UsesErrorHandling = pkgUsesErrorHandling(pkg)
+	pkg.UsesConfirm = u.confirm
+	pkg.UsesErrorHandling = u.caught || pkgUsesErrorHandling(pkg)
 	return nil
 }
 
@@ -35,20 +36,31 @@ type usage struct {
 	// i18n: an i18n entry-point call (ir.IsI18nCall), or a bare
 	// i18n.<pluralKey> Select surviving in a plural-map literal.
 	i18n bool
-	// alert: a call whose receiver is the Alert stdlib namespace.
-	alert bool
+	// alert: a call whose receiver is the Alert stdlib namespace, but confirm.
+	alert   bool
+	confirm bool
+	// caught: a catch block anywhere -- a lambda's included, which is where an
+	// offloaded handler's goes -- recovers a raise by its payload. A window's
+	// boundary catches whether or not a handler was written for it, so a block
+	// with nothing to run still names the type.
+	caught bool
 }
 
 func scanUsage(pkg *ir.Package) usage {
 	var u usage
-	_ = ir.WalkExprs(pkg, func(e ir.Expr) error {
-		switch n := e.(type) {
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		switch n := n.(type) {
+		case *ir.If:
+			u.caught = u.caught || n.Catch != nil
 		case *ir.Call:
 			if ir.IsI18nCall(n) {
 				u.i18n = true
 			}
 			if n.Func.In(pkg) != nil {
-				if n.Func.In(pkg).RecvName() == "Alert" {
+				switch {
+				case n.Func.In(pkg).Intrinsic == ir.AlertConfirmID:
+					u.confirm = true
+				case n.Func.In(pkg).RecvName() == "Alert":
 					u.alert = true
 				}
 			}
@@ -57,7 +69,7 @@ func scanUsage(pkg *ir.Package) usage {
 				u.i18n = true
 			}
 		}
-		if u.i18n && u.alert {
+		if u.i18n && u.alert && u.confirm && u.caught {
 			return ir.SkipAll
 		}
 		return nil
@@ -87,19 +99,7 @@ func pkgUsesErrorHandling(pkg *ir.Package) bool {
 			return true
 		}
 	}
-	// A catch block anywhere -- a lambda's included, which is where an
-	// offloaded handler's goes -- recovers a raise by its payload. A window's
-	// boundary catches whether or not a handler was written for it, so a
-	// block with nothing to run still names the type.
-	caught := false
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if x, ok := n.(*ir.If); ok && x.Catch != nil {
-			caught = true
-			return ir.SkipAll
-		}
-		return nil
-	})
-	return caught
+	return false
 }
 
 func stmtsUseErrorHandling(stmts []ir.Stmt) bool {

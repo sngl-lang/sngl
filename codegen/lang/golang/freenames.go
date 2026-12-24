@@ -186,7 +186,7 @@ var emitterNames = func() map[string]bool {
 	result rpcIn rpcOut run runs runtime rv s sBack sFocused sPrefix sRows sText seen self
 	sess setCurrentTestModel signal signalConnect size skey slices snapshotBytes spec sraw src
 	start started status step stop stopped strconv strings sv sx sync t tabbed tea test
-	testagent testing textarea textinput this time toastDismissMsg toastStyle tui typ unsafe
+	testagent testing textarea textinput that this time toastDismissMsg toastStyle tui typ unsafe
 	url utf8 v val variant view visible vs w widget win x y yield zero
 `) {
 		out[name] = true

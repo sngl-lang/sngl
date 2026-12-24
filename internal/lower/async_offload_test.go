@@ -112,41 +112,54 @@ func intrinsicClosure(pkg *ir.Package, t *testing.T, s ir.Stmt, id string) []ir.
 	return lam.Func.Block
 }
 
-// The split is over one flat run of statements, so the two shapes it cannot
-// take are a statement wedged between two blocking calls and a blocking call
-// inside a branch. Both are refused, and each has to say which of the two it
-// is: one message covering both named "no answer to hand back" for an `if`,
-// which is not what is wrong with it and sends the reader to rewrite the call
-// rather than lift it out of the branch.
-func TestTheShapesTheSplitCannotTakeSayWhichTheyAre(t *testing.T) {
-	wedged := func() *ir.Package {
-		pkg, h := blockingHandlerPkg()
-		// The blocking call first, so the write to busy sits between it and a
-		// second one.
-		h.Block = []ir.Stmt{h.Block[1], h.Block[0], h.Block[1]}
-		return pkg
+// A statement between two blocking calls waits for the first and runs before
+// the second, on the drawing thread; so the second is split off the closure
+// the first posts back.
+func TestAStatementBetweenTwoBlockingCallsRunsBetweenThem(t *testing.T) {
+	pkg, h := blockingHandlerPkg()
+	h.Block = []ir.Stmt{h.Block[1], h.Block[0], ir.CloneStmtsSharingDecls(h.Block[1:2])[0]}
+	if err := applyAsyncOffload(pkg, withAsyncPost("asyncCalls"), Options{Platform: "fyne"}); err != nil {
+		t.Fatal(err)
 	}
-	branched := func() *ir.Package {
-		pkg, h := blockingHandlerPkg()
-		h.Block = []ir.Stmt{&ir.If{Cond: &ir.Literal{Type: ir.TypBool, Value: "true"}, Body: []ir.Stmt{h.Block[1]}}}
-		return pkg
+	first := intrinsicClosure(pkg, t, h.Block[0], AsyncStartIntrinsic)
+	back := intrinsicClosure(pkg, t, first[len(first)-1], AsyncDoIntrinsic)
+	if len(back) != 3 {
+		t.Fatalf("the first answer posts back %d statements, want its write, the one between and the second call's goroutine", len(back))
 	}
-	for _, tc := range []struct {
-		name string
-		mk   func() *ir.Package
-		want string
-	}{
-		{"between two blocking calls", wedged, "has to run somewhere"},
-		{"inside a branch", branched, "inside an if, a for or a match"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			err := applyAsyncOffload(tc.mk(), withAsyncPost("asyncCalls"), Options{Platform: "fyne"})
-			if err == nil {
-				t.Fatal("a shape the split cannot take was accepted; the offload would have moved work the program did not ask to move")
-			}
-			if !strings.Contains(err.Error(), tc.want) {
-				t.Errorf("the refusal does not say what is wrong with this shape: %v", err)
-			}
-		})
+	intrinsicClosure(pkg, t, back[2], AsyncStartIntrinsic)
+}
+
+// Whether a branch's blocking call happens is decided on the drawing thread,
+// and what follows the branch runs once whichever way it went.
+func TestABlockingCallInABranchHoldsWhatFollowsIt(t *testing.T) {
+	pkg, h := blockingHandlerPkg()
+	h.Block = []ir.Stmt{
+		&ir.If{Cond: &ir.Literal{Type: ir.TypBool, Value: "true"}, Body: []ir.Stmt{h.Block[1]}},
+		h.Block[2],
 	}
+	if err := applyAsyncOffload(pkg, withAsyncPost("asyncCalls"), Options{Platform: "fyne"}); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Block) != 2 {
+		t.Fatalf("the handler holds %d statements, want what follows bound once and the branch", len(h.Block))
+	}
+	branch, ok := h.Block[1].(*ir.If)
+	if !ok || len(branch.Else) != 1 {
+		t.Fatalf("the branch not taken does not run what follows it: %#v", h.Block[1])
+	}
+	intrinsicClosure(pkg, t, branch.Body[0], AsyncStartIntrinsic)
+}
+
+func TestABlockingCallInALoopRunsTheLoopWhole(t *testing.T) {
+	pkg, h := blockingHandlerPkg()
+	h.Block = []ir.Stmt{&ir.For{Body: []ir.Stmt{h.Block[1]}}}
+	if err := applyAsyncOffload(pkg, withAsyncPost("asyncCalls"), Options{Platform: "fyne"}); err != nil {
+		t.Fatal(err)
+	}
+	work := intrinsicClosure(pkg, t, h.Block[0], AsyncStartIntrinsic)
+	loop, ok := work[0].(*ir.For)
+	if !ok || len(work) != 1 {
+		t.Fatalf("the goroutine runs %#v, want the loop alone", work)
+	}
+	intrinsicClosure(pkg, t, loop.Body[len(loop.Body)-1], AsyncRunIntrinsic)
 }

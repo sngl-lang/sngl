@@ -1,0 +1,328 @@
+# Alert.confirm puts a real dialog up on each target a program runs on here,
+# and the program goes on from the button pressed in it: the first question is
+# confirmed and the second cancelled. The timer goes on ticking while a
+# question is up, since nothing waits on the thread that draws; in the C
+# interop program it is the timer that presses the button.
+#
+# dialog_confirm_android_runs.txt does it for android, and html's is the
+# browser's own.
+
+[toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
+
+exec sh -c 'root="${SNGL_HOST_GO_MOD%/go.mod}"; sed "s|^module .*|module example.com/app|" "$root/go.mod" > go.mod; printf "\nrequire duckfam.us/sngl v0.0.0\n\nreplace duckfam.us/sngl => %s\n" "$root" >> go.mod; cp "$root/go.sum" go.sum'
+
+sngl generate --platform fyne --opt main=true -o fyne app.sngl
+sngl generate --platform bubbletea --opt main=true -o bubbletea app.sngl
+gobuild ./...
+[toolchain] exec go build -o fyne.exe ./fyne
+[toolchain] exec ./fyne.exe
+[toolchain] stderr 'first 1\n.*second 1 ticked\n'
+[toolchain] exec go build -o bubbletea.exe ./bubbletea
+[toolchain] exec ./bubbletea.exe
+[toolchain] stderr 'first 1\n.*second 1 ticked\n'
+
+# GTK's flags are gtk4's alone, so the link is written per platform.
+exec sh -c 'cp native.sngl win32.sngl; sed "s/sources=/pkgConfig=[\"gtk4\"], sources=/" native.sngl > gtk4.sngl'
+sngl run --platform win32 win32.sngl
+stdout '^first 1\r?\nsecond 1 ticked\r?$'
+sngl run --target cwin32 win32.sngl
+stdout '^first 1\r?\nsecond 1 ticked\r?$'
+
+[!gtk4] skip 'gtk4 needs its development libraries to build'
+sngl run --platform gtk4 gtk4.sngl
+stdout '^first 1\nsecond 1 ticked$'
+sngl run --target cgtk4 gtk4.sngl
+stdout '^first 1\nsecond 1 ticked$'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import go "sngl:language/go"
+import time "sngl:time"
+import ui "sngl:ui"
+
+#[go.native("os", "os.Exit")]
+func exit(code int)
+
+// To stderr: a terminal program's stdout is its screen.
+#[go.native("log", "log.Print")]
+func print(s string)
+
+var ticks = 0
+var removed = 0
+
+func ask() {
+    if dialog.Alert.confirm("the first?") {
+        removed += 1
+    }
+    print("first {removed}")
+    var before = ticks
+    if dialog.Alert.confirm("the second?") {
+        removed += 1
+    }
+    print("second {removed} {ticks > before ? "ticked" : "stopped"}")
+    exit(0)
+}
+
+time.timer(interval=200ms, @tick {
+    ticks += 1
+    if ticks == 3 {
+        ask()
+    }
+})
+
+ui.app(name="Asks") {
+    ui.text(value="{removed} of {ticks}")
+}
+-- fyne/press.go --
+package main
+
+import (
+	"time"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/test"
+	"fyne.io/fyne/v2/widget"
+)
+
+// Presses the dialog's Yes the first time one is up, its No the next.
+func init() {
+	go func() {
+		for i, label := 0, "Yes"; i < 200; i++ {
+			time.Sleep(300 * time.Millisecond)
+			if fyne.CurrentApp() == nil {
+				continue
+			}
+			fyne.DoAndWait(func() {
+				for _, w := range fyne.CurrentApp().Driver().AllWindows() {
+					top := w.Canvas().Overlays().Top()
+					if top == nil {
+						continue
+					}
+					for _, o := range test.LaidOutObjects(top) {
+						if b, ok := o.(*widget.Button); ok && b.Text == label {
+							label = "No"
+							b.OnTapped()
+							return
+						}
+					}
+				}
+			})
+		}
+	}()
+}
+-- bubbletea/press.go --
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+	"unsafe"
+)
+
+// Runs the program on a terminal of its own, and types there what a user
+// reading the screen would: enter at the first question, escape at the next.
+func init() {
+	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR, 0)
+	if err != nil {
+		panic(err)
+	}
+	ioctl := func(req uintptr, arg unsafe.Pointer) {
+		if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, master.Fd(), req, uintptr(arg)); e != 0 {
+			panic(e)
+		}
+	}
+	var unlock, n int32
+	ioctl(syscall.TIOCSPTLCK, unsafe.Pointer(&unlock))
+	ioctl(syscall.TIOCGPTN, unsafe.Pointer(&n))
+	size := [4]uint16{24, 80, 0, 0}
+	ioctl(syscall.TIOCSWINSZ, unsafe.Pointer(&size))
+	tty, err := os.OpenFile(fmt.Sprintf("/dev/pts/%d", n), os.O_RDWR|syscall.O_NOCTTY, 0)
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("TERM", "xterm-256color")
+	os.Stdin, os.Stdout = tty, tty
+	var mu sync.Mutex
+	var screen strings.Builder
+	shows := func(s string) {
+		for range 200 {
+			mu.Lock()
+			seen := strings.Contains(screen.String(), s)
+			mu.Unlock()
+			if seen {
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		fmt.Fprintf(os.Stderr, "never drew %q\n", s)
+		os.Exit(1)
+	}
+	go func() {
+		buf := make([]byte, 4096)
+		for {
+			k, err := master.Read(buf)
+			if err != nil {
+				return
+			}
+			mu.Lock()
+			screen.Write(buf[:k])
+			mu.Unlock()
+		}
+	}()
+	go func() {
+		shows("first?")
+		time.Sleep(500 * time.Millisecond)
+		io.WriteString(master, "\r")
+		// The second is drawn as what changed of the first.
+		time.Sleep(time.Second)
+		io.WriteString(master, "\x1b")
+	}()
+}
+-- native.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import time "sngl:time"
+import ui "sngl:ui"
+
+c.link(include="press.h", sources=["press.h"])
+
+// Presses the OK of the dialog that is up, or its Cancel.
+#[c.native("press")]
+func press(ok bool)
+
+#[c.native("say")]
+func say(s string)
+
+#[c.native("quit")]
+func quit()
+
+var ticks = 0
+var asked = 0
+var removed = 0
+
+func ask() {
+    if dialog.Alert.confirm("the first?") {
+        removed += 1
+    }
+    asked += 1
+    say("first {removed}")
+    var before = ticks
+    if dialog.Alert.confirm("the second?") {
+        removed += 1
+    }
+    say("second {removed} {ticks > before ? "ticked" : "stopped"}")
+    quit()
+}
+
+time.timer(interval=200ms, @tick {
+    ticks += 1
+    if ticks == 3 {
+        ask()
+    }
+    if ticks % 3 == 2 {
+        press(asked == 0)
+    }
+})
+
+ui.app(name="Asks") {
+    ui.text(value="{removed} of {ticks}")
+}
+
+c.main #cgtk4(name="Asks") {
+    gtk4.app {
+        ui.window {
+            ui.text(value="{removed} of {ticks}")
+        }
+    }
+}
+
+c.main #cwin32(name="Asks") {
+    win32.app {
+        ui.window {
+            ui.text(value="{removed} of {ticks}")
+        }
+    }
+}
+-- press.h --
+#ifndef PRESS_H
+#define PRESS_H
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+static inline void say(const char *s) {
+	puts(s);
+	fflush(stdout);
+}
+
+static inline void quit(void) { exit(0); }
+
+#ifdef _WIN32
+#include <windows.h>
+
+static inline void press(int ok) {
+	HWND box = FindWindowW(L"#32770", NULL);
+	if (box != NULL) {
+		SendMessageW(GetDlgItem(box, ok ? IDOK : IDCANCEL), BM_CLICK, 0, 0);
+	}
+}
+#else
+#include <gtk/gtk.h>
+#include <string.h>
+
+static inline bool press_in(GtkWidget *w, const char *label) {
+	const char *text = GTK_IS_BUTTON(w) ? gtk_button_get_label(GTK_BUTTON(w)) : NULL;
+	if (text != NULL && strcmp(text, label) == 0) {
+		g_signal_emit_by_name(w, "clicked");
+		return true;
+	}
+	for (GtkWidget *kid = gtk_widget_get_first_child(w); kid != NULL; kid = gtk_widget_get_next_sibling(kid)) {
+		if (press_in(kid, label)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+static inline void press(int ok) {
+	GListModel *all = gtk_window_get_toplevels();
+	for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
+		GtkWidget *w = g_list_model_get_item(all, i);
+		g_object_unref(w);
+		if (press_in(w, ok ? "_OK" : "_Cancel")) {
+			return;
+		}
+	}
+}
+#endif
+#endif
+-- testrun/gobuild/.../1 --
+sha256:ecc44ecb97a2435ab032d7174337893e
+{}
+-- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
+sha256:bf3bfdeccd123d78570ad3800006cbbe
+{
+  "stdout": "first 1\nsecond 1 ticked\n"
+}
+-- testrun/run/gtk4/go/gtk4.sngl/1 --
+sha256:8c716101cc60a332a12bb9647caa6aad
+{
+  "stdout": "first 1\nsecond 1 ticked\n"
+}
+-- testrun/run/win32/c/cwin32/win32.sngl/1 --
+sha256:3eb2bb4e9e319289e22f2068597da7d5
+{
+  "stdout": "first 1\r\nsecond 1 ticked\r\n"
+}
+-- testrun/run/win32/go/win32.sngl/1 --
+sha256:57a2ff6ee9d23f734b5669e4d227884b
+{
+  "stdout": "first 1\r\nsecond 1 ticked\r\n"
+}

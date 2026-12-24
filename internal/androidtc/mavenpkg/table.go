@@ -2,6 +2,8 @@
 // declarations of sngl:platform/android/manifest, and which XML each is.
 package mavenpkg
 
+import "strconv"
+
 // Kind is what a declaration's prop holds, and so how its value is written.
 type Kind int
 
@@ -24,6 +26,8 @@ type AttrSpec struct {
 	// Build says the build writes the column from its own facts: no primitive
 	// declares it, Read reads none, and Source refuses an element holding one.
 	Build bool
+	// Yes says a Bool defaults to true, so false is what is written.
+	Yes bool
 }
 
 // Unset reports whether value says nothing of the attribute: a string left
@@ -34,9 +38,9 @@ func (a AttrSpec) Unset(value string) bool {
 }
 
 // Default reports whether value is what the prop holds where a declaration
-// does not write it: nothing, or a bool that is false.
+// does not write it: nothing, or a bool that is its default.
 func (a AttrSpec) Default(value string) bool {
-	return a.Unset(value) || a.Kind == Bool && value == "false"
+	return a.Unset(value) || a.Kind == Bool && value == strconv.FormatBool(a.Yes)
 }
 
 // TagSpec is one manifest element: its tag, the component of
@@ -71,6 +75,12 @@ func number(prop, xml string) AttrSpec   { return AttrSpec{Prop: prop, XML: xml,
 var tags = []TagSpec{
 	{"uses-permission", "permission", []AttrSpec{required("name", "android:name"), number("maxSdk", "android:maxSdkVersion")}},
 	{"permission", "definesPermission", []AttrSpec{required("name", "android:name"), required("protectionLevel", "android:protectionLevel")}},
+	{"uses-feature", "feature", []AttrSpec{required("name", "android:name"), {Prop: "required", XML: "android:required", Kind: Bool, Yes: true}}},
+	// What the app looks for among the others installed: a <package> or an
+	// <intent> each.
+	{"queries", "queries", nil},
+	{"package", "package", []AttrSpec{required("name", "android:name")}},
+	{"intent", "intent", nil},
 	{"application", "appComponentFactory", []AttrSpec{
 		{Prop: "class", XML: "android:name", Build: true},
 		required("name", "android:appComponentFactory"),
@@ -102,7 +112,7 @@ var tags = []TagSpec{
 	{"meta-data", "metaData", []AttrSpec{required("name", "android:name"), str("value", "android:value"), str("resource", "android:resource")}},
 	// An intent filter says nothing of its own: it is its children, an
 	// <action> or more, and any <category> and <data>.
-	{"intent-filter", "intentFilter", nil},
+	{"intent-filter", "intentFilter", []AttrSpec{boolean("autoVerify", "android:autoVerify")}},
 	{"action", "action", []AttrSpec{required("name", "android:name")}},
 	{"category", "category", []AttrSpec{required("name", "android:name")}},
 	{"data", "data", []AttrSpec{
@@ -126,3 +136,13 @@ func Spec(tag string) (TagSpec, bool) {
 
 // Tags are the elements, in manifest order.
 func Tags() []TagSpec { return tags }
+
+// Portal is the portal of sngl:platform/android/manifest an entry of tag is
+// written in: "root" for what the <manifest> holds, else "application".
+func Portal(tag string) string {
+	switch tag {
+	case "uses-permission", "permission", "uses-feature", "queries":
+		return "root"
+	}
+	return "application"
+}

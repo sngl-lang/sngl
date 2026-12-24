@@ -168,8 +168,14 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 	// synthesized as an inlined widget's zero-value default, like the bubbletea
 	// datepicker's `mustParseDate("0001-01-01")`. Sweep every expression in the
 	// package so such literals still flag their parse helper.
-	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		switch n := e.(type) {
+	loopHeads := map[ir.Expr]bool{}
+	codecs := false
+	_ = ir.Walk(pkg, func(x ir.Node) error {
+		switch n := x.(type) {
+		case *ir.For:
+			if ir.CountedSeq(n) != nil {
+				loopHeads[n.Iter] = true
+			}
 		case *ir.Literal:
 			recordValueHelpers(pkg, &h, n.Type)
 		case *ir.Conversion:
@@ -179,8 +185,19 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			}
 			h.needUnitString(UnitStringConversion(pkg, n))
 		case *ir.Call:
+			// A counted loop's own iterable is its bounds (ForHead), and no call.
+			if fn := n.Func.In(pkg); fn != nil && !loopHeads[n] {
+				switch fn.Intrinsic {
+				case "seq.count", "seq.range", "seq.step":
+					h.NeedSeq = true
+				}
+			}
+			codecs = codecs || codegen.IsCodecCall(pkg, n)
 			recordProtoHelpers(&h, n)
 			h.RecordMapGet(n)
+			if t := ir.IndexOfElem(pkg, n); t != nil {
+				(&goEqualer{pkg: pkg, h: &h}).indexOf(t, "a", "b")
+			}
 		case *ir.Binary:
 			if _, _, ok := OptionCompare(n); ok && !bareCompare(pkg, n) {
 				h.NeedOptEq = true
@@ -197,8 +214,9 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			}
 		}
 	}
-	h.NeedSeq = packageBuildsASequence(pkg)
-	h.Codecs = codegen.CodecsOf(pkg)
+	if codecs {
+		h.Codecs = codegen.CodecsOf(pkg)
+	}
 	return h
 }
 
@@ -221,33 +239,6 @@ func (h *HelperSet) RecordMapGet(e ir.Expr) {
 		}
 	}
 	h.NeedMapGet = true
-}
-
-// packageBuildsASequence reports whether any sngl:seq call has to produce a
-// value. A call that is a counted loop's own iterable does not -- ForHead
-// emits the bounds as a counting loop and never renders the call -- so a
-// program that only writes sequences in loop heads needs no helper.
-func packageBuildsASequence(pkg *ir.Package) bool {
-	inLoopHead := map[ir.Expr]bool{}
-	ir.WalkStmts(pkg, func(s ir.Stmt) error {
-		if f, ok := s.(*ir.For); ok && ir.CountedSeq(f) != nil {
-			inLoopHead[f.Iter] = true
-		}
-		return nil
-	})
-	found := false
-	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		call, ok := e.(*ir.Call)
-		if !ok || call.Func.In(pkg) == nil || inLoopHead[e] {
-			return nil
-		}
-		switch call.Func.In(pkg).Intrinsic {
-		case "seq.count", "seq.range", "seq.step":
-			found = true
-		}
-		return nil
-	})
-	return found
 }
 
 // Imports returns the stdlib import paths needed by the recorded
@@ -292,9 +283,9 @@ func (h HelperSet) EmitUnitStringFuncs() string {
 		case UnitDuration:
 			// A time.Duration counts nanoseconds and the declared base is ms,
 			// the same divide the cast makes.
-			fmt.Fprintf(&b, "\treturn fmt.Sprint(float64(v)/float64(time.Millisecond)) + %q\n", ud.Bases()[0].Name)
+			fmt.Fprintf(&b, "\treturn fmt.Sprint(int64(v/time.Millisecond)) + %q\n", ud.Bases()[0].Name)
 		case UnitScalar:
-			fmt.Fprintf(&b, "\treturn fmt.Sprint(float64(v)) + %q\n", ud.Bases()[0].Name)
+			fmt.Fprintf(&b, "\treturn fmt.Sprint(%s(v)) + %q\n", baseGoType(ud.Bases()[0]), ud.Bases()[0].Name)
 		case UnitMultiBase:
 			b.WriteString("\ts := \"\"\n")
 			for i, base := range ud.Bases() {

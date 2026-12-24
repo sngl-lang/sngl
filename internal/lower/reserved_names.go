@@ -2,7 +2,6 @@ package lower
 
 import (
 	"maps"
-	"slices"
 	"strings"
 
 	"duckfam.us/sngl/ir"
@@ -600,7 +599,9 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		}
 	}
+	var held orphans
 	visit := func(n ir.Node) (ir.Node, error) {
+		held.note(n)
 		switch x := n.(type) {
 		case *ir.Ident:
 			if nn, ok := r.syms[x.Sym.In(pkg)]; ok && x.Sym.In(pkg) != nil {
@@ -649,10 +650,10 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 		return n, nil
 	}
 	_ = ir.Rewrite(pkg, visit)
-	for _, h := range orphanHandlers(pkg) {
+	held.each(func(h *ir.Func) {
 		r.funcStrings(h, renameLocalRefs)
 		_ = ir.Rewrite(h, visit)
-	}
+	})
 	for _, fn := range pkg.Funcs {
 		r.funcStrings(fn, renameLocalRefs)
 	}
@@ -688,34 +689,51 @@ func aliasedHandler(n ir.Node) *ir.Func {
 	return h
 }
 
-// orphanHandlers is each handler pkg holds only by such an alias: the
-// boundary that owned it was spliced away (passBoundaryPassthrough), so a
-// walk of pkg reaches its body nowhere.
-func orphanHandlers(pkg *ir.Package) []*ir.Func {
-	owned := map[*ir.Func]bool{}
-	seen := map[*ir.Func]bool{}
-	var aliased []*ir.Func
-	var visit func(ir.Node) error
-	visit = func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.NodeInst:
-			for h := range x.Handlers() {
-				owned[h.Func()] = true
-			}
-		case *ir.ErrorBoundary:
-			owned[x.Handler] = true
-		case *ir.Call:
-			owned[x.ErrorHandler] = true
+// orphans finds each handler a package holds only by such an alias: the
+// boundary that owned it was spliced away (passBoundaryPassthrough), so a walk
+// of the package reaches its body nowhere.
+type orphans struct {
+	owned, seen map[*ir.Func]bool
+	aliased     []*ir.Func
+}
+
+// note is handed every node of a walk of the package, and of each orphan.
+func (o *orphans) note(n ir.Node) {
+	own := func(h *ir.Func) {
+		if h == nil {
+			return
 		}
-		if h := aliasedHandler(n); h != nil && !seen[h] {
-			seen[h] = true
-			aliased = append(aliased, h)
-			_ = ir.Walk(h, visit)
+		if o.owned == nil {
+			o.owned = map[*ir.Func]bool{}
 		}
-		return nil
+		o.owned[h] = true
 	}
-	_ = ir.Walk(pkg, visit)
-	return slices.DeleteFunc(aliased, func(h *ir.Func) bool { return owned[h] })
+	switch x := n.(type) {
+	case *ir.NodeInst:
+		for h := range x.Handlers() {
+			own(h.Func())
+		}
+	case *ir.ErrorBoundary:
+		own(x.Handler)
+	case *ir.Call:
+		own(x.ErrorHandler)
+	}
+	if h := aliasedHandler(n); h != nil && !o.seen[h] {
+		if o.seen == nil {
+			o.seen = map[*ir.Func]bool{}
+		}
+		o.seen[h] = true
+		o.aliased = append(o.aliased, h)
+	}
+}
+
+// each hands visit every orphan noted, those visit's own walk notes included.
+func (o *orphans) each(visit func(*ir.Func)) {
+	for i := 0; i < len(o.aliased); i++ {
+		if h := o.aliased[i]; !o.owned[h] {
+			visit(h)
+		}
+	}
 }
 
 // testReach reports whether sel selects off a test's own instance.

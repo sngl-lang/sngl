@@ -46,7 +46,7 @@ ui.app {
     box
 }
 -- testrun/html/none/app.sngl/box/1 --
-sha256:878ad6a9b89560233db4483f771d2d35
+sha256:98bcb6ddb09ed3fb72d75ceb701692e3
 {
   "results": [
     {

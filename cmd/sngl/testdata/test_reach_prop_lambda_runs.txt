@@ -38,7 +38,7 @@ func testALambdaInAPropIsRead(t test.Test, c wrapped) {
     t.assert(c.inner.joined.value == "ASH, ELM")
 }
 -- testrun/android/kotlin/app.sngl/wrapped/1 --
-sha256:1b44dbbdaccb2c0235e89bebe57713ca
+sha256:8eba7f070fd31c7cf5bb8988312b96c5
 {
   "results": [
     {
@@ -48,7 +48,7 @@ sha256:1b44dbbdaccb2c0235e89bebe57713ca
   ]
 }
 -- testrun/bubbletea/go/app.sngl/wrapped/1 --
-sha256:ee31ae4108d5c2f8995a15ccf871d1e2
+sha256:b7e07be982575c4454719c22f295c135
 {
   "results": [
     {
@@ -58,7 +58,7 @@ sha256:ee31ae4108d5c2f8995a15ccf871d1e2
   ]
 }
 -- testrun/fyne/go/app.sngl/wrapped/1 --
-sha256:704862299aa1b81127c09dff75a51e34
+sha256:3f06a7a0f2a0616d8b82f6d7eabdbf5c
 {
   "results": [
     {
@@ -68,7 +68,7 @@ sha256:704862299aa1b81127c09dff75a51e34
   ]
 }
 -- testrun/gtk4/go/app.sngl/wrapped/1 --
-sha256:436af9fd5c049e5fdbc945e619afba17
+sha256:59000f09ce66a258b14a5ed385cbff01
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:436af9fd5c049e5fdbc945e619afba17
   ]
 }
 -- testrun/html/none/app.sngl/wrapped/1 --
-sha256:f884f96de38847df38bb6cec233ccc3f
+sha256:f0481941a9bca6263cde946d1c9f026f
 {
   "results": [
     {

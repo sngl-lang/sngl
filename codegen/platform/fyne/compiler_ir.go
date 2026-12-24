@@ -892,8 +892,6 @@ func fyneIRAlertFunc(gc *golang.GoIRContext, method string, args []ir.CallArg) [
 	case "info", "warn", "error":
 		msg := gc.EvalExpr(args[0].Value)
 		return []string{fmt.Sprintf("m.showToast(%s, %q)", msg, method)}
-	case "confirm":
-		return []string{"// Alert.confirm not supported in Fyne"}
 	}
 	return []string{"// unsupported Alert." + method}
 }

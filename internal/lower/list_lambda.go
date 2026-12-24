@@ -595,7 +595,7 @@ func returnsTo(stmts []ir.Stmt, use func(ir.Expr) ir.Stmt) ([]ir.Stmt, bool) {
 			continue
 		}
 		branch, ok := s.(*ir.If)
-		if !ok || branch.Catch != nil || branch.Finally != nil {
+		if !ok || branch.Guarded() {
 			return nil, false
 		}
 		rest := branch.Else

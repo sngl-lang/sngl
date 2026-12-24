@@ -115,9 +115,11 @@ func (d *Document) BlankBefore(line int) bool {
 type EnumMember struct {
 	Pos     Pos
 	Name    string
-	Payload TypeExpr    `json:",omitempty"`
-	Value   Expr        // nil for bare members
-	Attrs   []MacroAttr `json:",omitempty"`
+	Payload TypeExpr `json:",omitempty"`
+	// SharesPayload is set on the a of `a, b int`: its Payload is b's node.
+	SharesPayload bool        `json:",omitempty"`
+	Value         Expr        // nil for bare members
+	Attrs         []MacroAttr `json:",omitempty"`
 }
 
 // EnumBodyItem is one element inside an enum body — a member or a nested func.
@@ -277,9 +279,14 @@ func (u *UnitDef) Suffixes() []*UnitSuffix {
 
 // UnitSuffix defines a single suffix within a unit declaration.
 type UnitSuffix struct {
-	Pos    Pos
-	Name   string // "ms", "px"
-	Factor Expr   // nil for bare suffixes
+	Pos  Pos
+	Name string // "ms", "px"
+	// Type is what a base counts in, `ms int`; nil for one that names none
+	// and for a suffix with a factor.
+	Type TypeExpr `json:",omitempty"`
+	// SharesType is set on the px of `px, em int`: its Type is em's node.
+	SharesType bool `json:",omitempty"`
+	Factor     Expr // nil for bare suffixes
 }
 
 // --- Variables and constants ---

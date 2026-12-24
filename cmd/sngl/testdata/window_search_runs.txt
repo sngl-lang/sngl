@@ -316,7 +316,7 @@ func testTheProgramClosesTheField(t Test, c app) {
     t.assert(*c.main.query == "dogs")
 }
 -- testrun/android/kotlin/android.sngl/app/1 --
-sha256:769794e707679ac8501bd5cc21461dde
+sha256:c1680b5703367daa79538428f13d8333
 {
   "results": [
     {
@@ -338,7 +338,7 @@ sha256:769794e707679ac8501bd5cc21461dde
   ]
 }
 -- testrun/bubbletea/go/term.sngl/app/1 --
-sha256:e3861e0cfff645032d6ef48b65dfed80
+sha256:c314a55334f79487d33c13fd8831b98b
 {
   "results": [
     {
@@ -360,7 +360,7 @@ sha256:e3861e0cfff645032d6ef48b65dfed80
   ]
 }
 -- testrun/fyne/go/fyne.sngl/app/1 --
-sha256:71f354fccb30ecf07e9289e9d80882f4
+sha256:6e6469061aab9e7922bf487dcfc19a6f
 {
   "results": [
     {
@@ -374,7 +374,7 @@ sha256:71f354fccb30ecf07e9289e9d80882f4
   ]
 }
 -- testrun/gtk4/go/gtk.sngl/app/1 --
-sha256:92e64e263496b55c0c07a25aa1a5b029
+sha256:028e1ee60b8984541e32521171e3076e
 {
   "results": [
     {
@@ -396,7 +396,7 @@ sha256:92e64e263496b55c0c07a25aa1a5b029
   ]
 }
 -- testrun/html/none/html.sngl/app/1 --
-sha256:f60d03080b493a23bc7ebf5e6dec5586
+sha256:6a88ccd531d4c7c7f74ad9a79f85e844
 {
   "results": [
     {
@@ -410,7 +410,7 @@ sha256:f60d03080b493a23bc7ebf5e6dec5586
   ]
 }
 -- testrun/win32/c/win32.sngl/app/1 --
-sha256:e10a6844038dee5df465316bc39ab8d6
+sha256:e2fa6b3d19466df343554b3e7c0e7c28
 {
   "results": [
     {

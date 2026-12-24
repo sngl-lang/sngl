@@ -38,17 +38,86 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 )
+
+func snglOptEqual[T comparable](p, q *T) bool {
+	if p == nil || q == nil {
+		return p == q
+	}
+	return *p == *q
+}
+
+type Measurement struct {
+	Px  float64
+	Em  float64
+	Rem float64
+}
 
 type Test struct {
 }
 
-type ChoiceRecord struct {
+type Choice__record__string struct {
 	Label string
 	Value string
+}
+
+type Style struct {
+	Padding        *Measurement
+	PaddingTop     *Measurement
+	PaddingRight   *Measurement
+	PaddingBottom  *Measurement
+	PaddingLeft    *Measurement
+	PaddingX       *Measurement
+	PaddingY       *Measurement
+	Margin         *Measurement
+	MarginTop      *Measurement
+	MarginRight    *Measurement
+	MarginBottom   *Measurement
+	MarginLeft     *Measurement
+	MarginX        *Measurement
+	MarginY        *Measurement
+	Gap            *Measurement
+	Width          *Measurement
+	MinWidth       *Measurement
+	Height         *Measurement
+	MaxWidth       *Measurement
+	MaxHeight      *Measurement
+	Flex           *float64
+	FlexDirection  string
+	AlignItems     string
+	JustifyContent string
+	Position       string
+	Top            *Measurement
+	Bottom         *Measurement
+	Left           *Measurement
+	Right          *Measurement
+	ZIndex         *int
+	Color          *color.NRGBA
+	FontSize       *Measurement
+	FontFamily     string
+	FontWeight     string
+	FontStyle      string
+	TextAlign      string
+	MaxLines       *int
+	WhiteSpace     string
+	Background     *color.NRGBA
+	BorderRadius   *Measurement
+	BorderColor    *color.NRGBA
+	BorderWidth    *Measurement
+	Border         string
+	BorderBottom   string
+	BorderLeft     string
+	BorderCollapse string
+	BorderStyle    string
+	Opacity        *float64
+	Cursor         string
+	Display        string
+	ListStyleType  string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -90,6 +159,7 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["__focusLoop0_cursor"] {
 		m.__focusLoop0_cursor = 0
 	}
+	m.__focusSettle()
 	return m
 }
 
@@ -99,34 +169,332 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) pickValue(v__l0 string) {
+func BoxLook(s Style, words bool) lipgloss.Style {
+	if func(_a1, _b2 Style) bool {
+		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
+	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+		return lipgloss.NewStyle()
+	}
+	l := lipgloss.NewStyle()
+	if words && (s.Color != nil) {
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
+	}
+	if s.Background != nil {
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
+	}
+	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
+		l = l.Bold(true)
+	}
+	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
+		l = l.Faint(true)
+	}
+	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
+		l = l.Italic(true)
+	}
+	if (s.TextAlign == "center") || (s.TextAlign == "right") {
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
+	}
+	var __lt2 bool
+	if s.BorderWidth != nil {
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
+	} else {
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+	}
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
+		if s.BorderColor != nil {
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
+		}
+	}
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
+	if s.Width != nil {
+		l = l.Width(CellsOf(s.Width))
+	}
+	if s.Height != nil {
+		l = l.Height(RowsOf(s.Height))
+	}
+	if s.MaxWidth != nil {
+		l = l.MaxWidth(CellsOf(s.MaxWidth))
+	}
+	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
+		var __lt21 int
+		if s.MaxLines == nil {
+			__lt21 = 0
+		} else {
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+		}
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
+	}
+	return l
+}
+
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	return __lt0
+}
+
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 8))
+	}
+	return __lt1
+}
+
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 16))
+	}
+	return __lt1
+}
+
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
+	} else {
+		var __lt0 int
+		if lines == 0 {
+			__lt0 = height__l0
+		} else {
+			__lt0 = min(height__l0, lines)
+		}
+		__lt1 = __lt0
+	}
+	return __lt1
+}
+
+func (m *Model) pickValue__inst0(v__l0 string) {
 	if v__l0 != m.sel {
 		m.sel = v__l0
 	}
 }
 
 func (m *Model) __focusLoop0_len() int {
-	return 3
+	var __focusCount int = 0
+	for range []Choice__record__string{Choice__record__string{Label: "small", Value: "small"}, Choice__record__string{Label: "medium", Value: "medium"}, Choice__record__string{Label: "large", Value: "large"}} {
+		__focusCount = (__focusCount + 1)
+	}
+	return __focusCount
 }
 
 func (m *Model) __focusShown() bool {
-	return m.__focusLoop0_len() > 0
+	if m.__focusID == 0 {
+		return (m.__focusLoop0_len() > 0)
+	}
+	return true
+}
+
+func (m *Model) __focusStepNext() {
+	if m.__focusID == 0 {
+		var __focusLen int = m.__focusLoop0_len()
+		if (m.__focusLoop0_cursor + 1) < __focusLen {
+			m.__focusLoop0_cursor = (m.__focusLoop0_cursor + 1)
+		} else {
+			m.__focusID = 0
+			m.__focusLoop0_cursor = 0
+		}
+	}
+}
+
+func (m *Model) __focusStepPrev() {
+	if m.__focusID == 0 {
+		if m.__focusLoop0_cursor > 0 {
+			m.__focusLoop0_cursor = (m.__focusLoop0_cursor - 1)
+		} else {
+			var __focusLen int = m.__focusLoop0_len()
+			m.__focusID = 0
+			m.__focusLoop0_cursor = (__focusLen - 1)
+		}
+	}
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
-		m.__focusLoop0_cursor++
-	} else {
-		m.__focusLoop0_cursor = 0
-	}
+	m.__focusStepNext()
 }
 
 func (m *Model) __focusPrev() {
-	if m.__focusLoop0_cursor > 0 {
-		m.__focusLoop0_cursor--
-	} else {
-		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
+	m.__focusStepPrev()
+}
+
+func (m *Model) __focusSettle() bool {
+	if !m.__focusShown() {
+		m.__focusNext()
+		return true
 	}
+	return false
+}
+
+func (m Model) Sel() string {
+	return m.sel
+}
+
+func (m Model) SetSel(v string) Model {
+	m.sel = v
+	return m
+}
+
+type setSelMsg struct{ value string }
+
+func SetSelCmd(v string) tea.Cmd {
+	return func() tea.Msg { return setSelMsg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -138,6 +506,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
+	case setSelMsg:
+		m = m.SetSel(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -156,12 +526,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeySpace && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			if __list := []ChoiceRecord{{Label: "small", Value: "small"}, {Label: "medium", Value: "medium"}, {Label: "large", Value: "large"}}; m.__focusLoop0_cursor < len(__list) {
-				opt := __list[m.__focusLoop0_cursor]
-				m.pickValue(opt.Value)
-			}
+			func() {
+				__focusPos0 := 0
+				for _, opt := range []Choice__record__string{Choice__record__string{Label: "small", Value: "small"}, Choice__record__string{Label: "medium", Value: "medium"}, Choice__record__string{Label: "large", Value: "large"}} {
+					_ = opt
+					var __lt0 string
+					_ = __lt0
+					if opt.Value == m.sel {
+						__lt0 = "(•) "
+					} else {
+						__lt0 = "( ) "
+					}
+					if m.__focusLoop0_cursor == __focusPos0 {
+						m.pickValue__inst0(opt.Value)
+						return
+					}
+					__focusPos0++
+				}
+			}()
 		}
 	}
+	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -195,8 +580,10 @@ func (m Model) View() tea.View {
 	var contentChildren []string
 	var content_0 string
 	__focusPos0 := 0
+	_ = __focusPos0
 	var content_0Items []string
-	for _, opt := range []ChoiceRecord{{Label: "small", Value: "small"}, {Label: "medium", Value: "medium"}, {Label: "large", Value: "large"}} {
+	for _, opt := range []Choice__record__string{Choice__record__string{Label: "small", Value: "small"}, Choice__record__string{Label: "medium", Value: "medium"}, Choice__record__string{Label: "large", Value: "large"}} {
+		_ = opt
 		var content_0Item string
 		var __lt0 string
 		if opt.Value == m.sel {
@@ -204,12 +591,12 @@ func (m Model) View() tea.View {
 		} else {
 			__lt0 = "( ) "
 		}
-		content_0ItemFocused := m.__focusID == 0 && m.__focusLoop0_cursor == __focusPos0 && m.__focusShown()
+		content_0ItemFocused := ((m.__focusID == 0) && (m.__focusLoop0_cursor == __focusPos0)) && m.__focusShown()
 		content_0ItemPrefix := " "
 		if content_0ItemFocused {
 			content_0ItemPrefix = ">"
 		}
-		content_0ItemText := content_0ItemPrefix + " " + (__lt0 + opt.Label)
+		content_0ItemText := content_0ItemPrefix + " " + fmt.Sprint((__lt0 + opt.Label))
 		content_0Item = tui.Within(tui.Focused(lipgloss.NewStyle(), content_0ItemFocused), tui.Avail(m.width), content_0ItemText).Render(content_0ItemText)
 		content_0Item = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, content_0Item)
 		__focusPos0++
@@ -244,11 +631,11 @@ func TestRadioValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.sel == "medium")) { t.Errorf("assert failed: %s", "(c.sel == \"medium\")") }
+	if !((c.sel == "medium")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "medium", c.sel) }
 	c.sel = "large"
-	if !((c.sel == "large")) { t.Errorf("assert failed: %s", "(c.sel == \"large\")") }
+	if !((c.sel == "large")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "large", c.sel) }
 	c.sel = "small"
-	if !((c.sel == "small")) { t.Errorf("assert failed: %s", "(c.sel == \"small\")") }
+	if !((c.sel == "small")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "small", c.sel) }
 }
 
 
@@ -268,22 +655,29 @@ import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"fyne.io/fyne/v2/container"
+	"os"
 )
 
 type Test struct {
 }
 
-type ChoiceRecord struct {
+type Choice__record__string struct {
 	Label string
 	Value string
 }
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	sel          string
-	__inst0_live []*MainWidgetInstance
+	sel            string
+	__root         *fyne.Container
+	__slot0        []fyne.CanvasObject
+	__slot0_at     fyne.CanvasObject
+	__inst0_live   []*__child0Instance
+	__rendering0   bool
+	__renderAgain0 bool
 
-	radio1 *fyne.Container
+	__n2 *fyne.Container
 }
 
 // New creates a Model with default values.
@@ -297,105 +691,174 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["sel"] {
 		m.sel = "medium"
 	}
+	if !preset["__root"] {
+		m.__root = container.NewVBox()
+	}
+	if !preset["__slot0"] {
+		m.__slot0 = nil
+	}
+	if !preset["__slot0_at"] {
+		m.__slot0_at = nil
+	}
 	if !preset["__inst0_live"] {
-		m.__inst0_live = []*MainWidgetInstance{}
+		m.__inst0_live = []*__child0Instance{}
+	}
+	if !preset["__rendering0"] {
+		m.__rendering0 = false
+	}
+	if !preset["__renderAgain0"] {
+		m.__renderAgain0 = false
 	}
 }
 
-func (m *Model) pickValue(v string) {
+func (m *Model) pickValue__inst0(v string) {
 	if v != m.sel {
 		m.sel = v
-		for _, __inst0_live_uv := range m.__inst0_live {
-			__inst0_live_uv.SetSel(m.sel)
+		for __inst0_live_ui, _ := range m.__inst0_live {
+			m.__inst0_live[__inst0_live_ui].Set__p1(m.sel)
 		}
 	}
 }
 
 func (m *Model) __renderSlot0(__parent *fyne.Container) {
-	__inst0_next := []*MainWidgetInstance{}
-	for _, opt := range []ChoiceRecord{{Label: "small", Value: "small"}, {Label: "medium", Value: "medium"}, {Label: "large", Value: "large"}} {
-		node1 := newMainWidgetInstance(m, opt, m.sel, func(on bool) {
-			if on {
-				m.pickValue(opt.Value)
+	if m.__rendering0 {
+		m.__renderAgain0 = true
+	} else {
+		m.__rendering0 = true
+		m.__renderAgain0 = true
+		func() {
+			defer func() {
+				m.__rendering0 = false
+			}()
+			for m.__renderAgain0 {
+				m.__renderAgain0 = false
+				for _, __entry := range m.__slot0 {
+					fynelayout.Remove(__parent, __entry)
+				}
+				m.__slot0 = nil
+				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
+				__inst0_next := []*__child0Instance{}
+				var __inst0_i int = 0
+				for _, opt := range []Choice__record__string{Choice__record__string{Label: "small", Value: "small"}, Choice__record__string{Label: "medium", Value: "medium"}, Choice__record__string{Label: "large", Value: "large"}} {
+					var __n1 *__child0Instance
+					if len(m.__inst0_live) > __inst0_i {
+						__n1 = m.__inst0_live[__inst0_i]
+						__n1.Set__on0(func(on bool) {
+							if on {
+								m.pickValue__inst0(opt.Value)
+							}
+						})
+						__n1.Set__p0(opt)
+						__n1.Set__p1(m.sel)
+					} else {
+						if len(m.__inst0_live) > __inst0_i {
+							m.__inst0_live[__inst0_i].Destroy()
+						}
+						__n1__made := new__child0Instance(m, opt, m.sel, func(on bool) {
+							if on {
+								m.pickValue__inst0(opt.Value)
+							}
+						})
+						__n1 = __n1__made
+					}
+					__inst0_next = append(__inst0_next, __n1)
+					__inst0_i = (__inst0_i + 1)
+					__n1__el := __n1.Root
+					fynelayout.InsertBefore(__parent, m.__slot0_at, __n1__el)
+					m.__slot0 = append(m.__slot0, __n1__el)
+				}
+				for __inst0_i_d, _ := range m.__inst0_live {
+					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
+					if __inst0_i_j >= __inst0_i {
+						m.__inst0_live[__inst0_i_j].Destroy()
+					}
+				}
+				m.__inst0_live = __inst0_next
 			}
-		})
-		__inst0_next = append(__inst0_next, node1)
-		node1__el := node1.Root
-		__parent.Add(node1__el)
+		}()
 	}
-	m.__inst0_live = __inst0_next
 }
 
 func (m *Model) __wrote_sel() {
-	for _, __inst0_live_uv := range m.__inst0_live {
-		__inst0_live_uv.SetSel(m.sel)
+	for __inst0_live_ui, _ := range m.__inst0_live {
+		m.__inst0_live[__inst0_live_ui].Set__p1(m.sel)
 	}
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst0_live_di := range m.__inst0_live {
-		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
+	for __inst0_live_di, _ := range m.__inst0_live {
+		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
 		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
-	m.__inst0_live = []*MainWidgetInstance{}
+	m.__inst0_live = []*__child0Instance{}
+}
+
+func (m *Model) Sel() string {
+	return m.sel
+}
+
+func (m *Model) SetSel(v string) {
+	m.sel = v
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	m.radio1 = fynelayout.NewHBox()
-	m.__renderSlot0(m.radio1)
-	content := fyne.CanvasObject(m.radio1)
+	m.__n2 = fynelayout.NewHBox()
+	m.__renderSlot0(m.__n2)
+	content := fyne.CanvasObject(m.__n2)
 	return content
 }
 
-// MainWidgetInstance is one live instance of the mainWidget component.
-type MainWidgetInstance struct {
-	Root                fyne.CanvasObject
-	__model             *Model
-	__prop_opt          ChoiceRecord
-	__prop_sel          string
-	__prop_widgetToggle func(bool)
-	check1              *fynelayout.Check
+// __child0Instance is one live instance of the __child0 component.
+type __child0Instance struct {
+	Root         fyne.CanvasObject
+	__model      *Model
+	__prop___p0  Choice__record__string
+	__prop___p1  string
+	__prop___on0 func(bool)
+	__root       *fyne.Container
+	__n0         *fynelayout.Check
 }
 
-func newMainWidgetInstance(__model *Model, __a_opt ChoiceRecord, __a_sel string, __a_widgetToggle func(bool)) *MainWidgetInstance {
-	c := &MainWidgetInstance{}
+func new__child0Instance(__model *Model, __a___p0 Choice__record__string, __a___p1 string, __a___on0 func(bool)) *__child0Instance {
+	c := &__child0Instance{}
 	c.__model = __model
-	c.__prop_opt = __a_opt
-	c.__prop_sel = __a_sel
-	c.__prop_widgetToggle = __a_widgetToggle
-	c.check1 = fynelayout.NewCheck("", nil)
-	c.check1.SetText(c.__prop_opt.Label)
-	c.check1.SetChecked(c.__prop_opt.Value == c.__prop_sel)
-	c.check1.OnChanged = func(widgetToggle_on bool) {
-		c.__prop_widgetToggle(widgetToggle_on)
+	c.__prop___p0 = __a___p0
+	c.__prop___p1 = __a___p1
+	c.__prop___on0 = __a___on0
+	c.__root = container.NewVBox()
+	c.__n0 = fynelayout.NewCheck("", nil)
+	c.__n0.SetText(c.__prop___p0.Label)
+	c.__n0.SetChecked((c.__prop___p0.Value == c.__prop___p1))
+	c.__n0.OnChanged = func(__on0_0 bool) {
+		c.__prop___on0(__on0_0)
 	}
-	c.Root = c.check1
+	c.Root = c.__n0
 	return c
 }
 
-func (c *MainWidgetInstance) SetOpt(__v ChoiceRecord) {
-	if c.__prop_opt == __v {
+func (c *__child0Instance) Set__p0(__v Choice__record__string) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_opt = __v
-	c.check1.SetText(c.__prop_opt.Label)
-	c.check1.SetChecked(c.__prop_opt.Value == c.__prop_sel)
+	c.__prop___p0 = __v
+	c.__n0.SetText(c.__prop___p0.Label)
+	c.__n0.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
 
-func (c *MainWidgetInstance) SetSel(__v string) {
-	if c.__prop_sel == __v {
+func (c *__child0Instance) Set__p1(__v string) {
+	if c.__prop___p1 == __v {
 		return
 	}
-	c.__prop_sel = __v
-	c.check1.SetChecked(c.__prop_opt.Value == c.__prop_sel)
+	c.__prop___p1 = __v
+	c.__n0.SetChecked((c.__prop___p0.Value == c.__prop___p1))
 }
 
-func (c *MainWidgetInstance) SetWidgetToggle(__v func(bool)) {
-	c.__prop_widgetToggle = __v
+func (c *__child0Instance) Set__on0(__v func(bool)) {
+	c.__prop___on0 = __v
 }
 
-func (c *MainWidgetInstance) Destroy() {}
+func (c *__child0Instance) Destroy() {}
 
 func main() {
 	a := app.New()
@@ -405,6 +868,7 @@ func main() {
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
 	m.__snglTeardown()
+	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -415,13 +879,13 @@ func TestRadioValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.sel == "medium")) { t.Errorf("assert failed: %s", "(c.sel == \"medium\")") }
+	if !((c.sel == "medium")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "medium", c.sel) }
 	c.sel = "large"
 	c.__wrote_sel()
-	if !((c.sel == "large")) { t.Errorf("assert failed: %s", "(c.sel == \"large\")") }
+	if !((c.sel == "large")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "large", c.sel) }
 	c.sel = "small"
 	c.__wrote_sel()
-	if !((c.sel == "small")) { t.Errorf("assert failed: %s", "(c.sel == \"small\")") }
+	if !((c.sel == "small")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "small", c.sel) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -448,6 +912,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Row
@@ -463,25 +928,33 @@ class Test {
     override fun toString() = "Test()"
 }
 
-data class ChoiceRecord(
+data class Choice__record__string(
     var label: String = "",
     var value: String = ""
 )
+
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var sel by mutableStateOf(__snglPre(__pre, "sel") { "medium" })
-    fun pickValue(v: String) {
-        if (v != sel) {
-            sel = v
+    fun pickValue__inst0(v: String) {
+        if ((v != sel)) {
+        	sel = v
         }
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -497,43 +970,20 @@ internal object SnglProcess {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Row(modifier = Modifier.safeDrawingPadding()) {
-        for (opt in listOf(ChoiceRecord(label = "small", value = "small"), ChoiceRecord(label = "medium", value = "medium"), ChoiceRecord(label = "large", value = "large"))) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = state.sel == opt.value, onClick = {
-                    state.pickValue(opt.value)
+        for (opt in listOf(Choice__record__string(label = "small", value = "small"), Choice__record__string(label = "medium", value = "medium"), Choice__record__string(label = "large", value = "large"))) {
+            Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = (state.sel == opt.value), onClick = {
+                    state.pickValue__inst0(opt.value)
                 })
-                Text(text = opt.label)
+                Text(text = opt.label, modifier = Modifier)
             }
         }
     }
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
-
-fun _snglParseInt(s: String, base: Int): Int? =
-    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
-
-private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
-
-fun _snglParseFloat(s: String): Double? =
-    if (!_snglFloatText.matches(s)) {
-        null
-    } else {
-        when (s.lowercase().trimStart('+', '-')) {
-            "nan" -> Double.NaN
-            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
-            else -> s.toDouble().takeIf { it.isFinite() }
-        }
-    }
-
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from component_radio.sngl; DO NOT EDIT.
 
@@ -560,17 +1010,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.sel == \"medium\")", c.sel == "medium")
+        if (!((c.sel == "medium"))) org.junit.Assert.fail("assert failed: wanted \"" + ("medium").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.sel).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.sel)")
         composeTestRule.runOnUiThread {
             c.sel = "large"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.sel == \"large\")", c.sel == "large")
+        if (!((c.sel == "large"))) org.junit.Assert.fail("assert failed: wanted \"" + ("large").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.sel).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.sel)")
         composeTestRule.runOnUiThread {
             c.sel = "small"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.sel == \"small\")", c.sel == "small")
+        if (!((c.sel == "small"))) org.junit.Assert.fail("assert failed: wanted \"" + ("small").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.sel).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.sel)")
     }
 
 }
@@ -587,7 +1037,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<fieldset data-sngl-id="radio1" style="border:none;padding:0px;gap:8px;display:flex;flex-direction:row">
+<fieldset id="__n3" data-sngl-id="__n3" style="border:none;padding:0px;gap:8px;display:flex;flex-direction:row">
   <span data-sngl-slot="0" style="display:contents"></span>
 </fieldset>
 
@@ -609,13 +1059,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var choiceRecords = [{ label: "small", value: "small" }, { label: "medium", value: "medium" }, { label: "large", value: "large" }];
-  if (typeof window !== "undefined") {
-    Object.assign(window, { choiceRecords });
-  }
-  var state = {
-    sel: "medium"
-  };
+  var state = { sel: "medium" };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (typeof window !== "undefined") {
@@ -623,99 +1067,171 @@ window.__sngl_boot = () => {
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
+      ;
       if (o.label === label) {
+        ;
         return i;
       }
+      ;
     }
+    ;
     return -1;
   }
-  function main_pickValue(state2, v) {
+  function main_pickValue__inst0(state2, v) {
     if (v !== state2.sel) {
+      ;
       state2.sel = v;
-      for (const __inst0_live_uv of __inst0_live) {
-        __inst0_live_uv.__set_sel(state2.sel);
+      for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+        ;
+        __inst1_live[__inst1_live_ui].__set___p1(state2.sel);
       }
+      ;
     }
+    ;
   }
   function __snglTeardown() {
-    for (const __inst0_live_di of __inst0_live.keys()) {
-      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
-      __inst0_live[__inst0_live_dj].__destroy();
+    for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+      ;
+      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
+      __inst1_live[__inst1_live_dj].__destroy();
     }
-    __inst0_live = [];
+    ;
+    __inst1_live = [];
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { choiceLabeled, main_pickValue, __snglTeardown });
+    Object.assign(window, { choiceLabeled, main_pickValue__inst0, __snglTeardown });
   }
-  function __cf_mainElement(props) {
+  function __cf___child0(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let opt = props.opt;
-    let sel = props.sel;
-    let elementChange = props.elementChange ?? ((__e0) => {
+    let __p0 = props.__p0;
+    let __p1 = props.__p1;
+    let __on0 = props.__on0 ?? ((__e0) => {
     });
-    let __prop_opt = opt;
-    let __prop_sel = sel;
-    let __prop_elementChange = elementChange;
-    function __set_opt(__v) {
-      __prop_opt = __v;
-      input1.value = __prop_opt.label;
-      input1.checked = __prop_opt.value === __prop_sel;
-      span1.textContent = __prop_opt.label;
+    let __prop___p0 = __p0;
+    let __prop___p1 = __p1;
+    let __prop___on0 = __on0;
+    function __set___p0(__v) {
+      __prop___p0 = __v;
+      __n0.value = __prop___p0.label;
+      __n0.checked = __prop___p0.value === __prop___p1;
+      __n1.textContent = __prop___p0.label;
     }
-    function __set_sel(__v) {
-      if (__prop_sel === __v) {
+    function __set___p1(__v) {
+      if (__prop___p1 === __v) {
         return;
       }
-      __prop_sel = __v;
-      input1.checked = __prop_opt.value === __prop_sel;
+      __prop___p1 = __v;
+      __n0.checked = __prop___p0.value === __prop___p1;
     }
-    function __set_elementChange(__v) {
-      __prop_elementChange = __v;
+    function __set___on0(__v) {
+      __prop___on0 = __v;
     }
-    let label1 = document.createElement("label");
-    label1.setAttribute("style", "gap:4px;display:inline-flex;align-items:center");
-    let input1 = document.createElement("input");
-    input1.value = __prop_opt.label;
-    input1.checked = __prop_opt.value === __prop_sel;
-    input1.disabled = false;
-    input1.setAttribute("type", "radio");
-    input1.addEventListener("change", (elementChange_e) => {
-      __prop_elementChange(elementChange_e);
+    let __n4 = document.createElement("label");
+    __n4.setAttribute("style", "gap:4px;display:inline-flex;align-items:center");
+    let __n0 = document.createElement("input");
+    __n0.value = __prop___p0.label;
+    __n0.checked = __prop___p0.value === __prop___p1;
+    __n0.disabled = false;
+    __n0.setAttribute("type", "radio");
+    __n0.addEventListener("change", (__on0_0) => {
+      __prop___on0(__on0_0);
     });
-    label1.appendChild(input1);
-    let span1 = document.createElement("span");
-    span1.textContent = __prop_opt.label;
-    label1.appendChild(span1);
-    __root.appendChild(label1);
+    __n4.appendChild(__n0);
+    let __n1 = document.createElement("span");
+    __n1.textContent = __prop___p0.label;
+    __n4.appendChild(__n1);
+    __root.appendChild(__n4);
     return {
       __root,
       __destroy() {
       },
-      __set_opt,
-      __set_sel,
-      __set_elementChange
+      __set___p0,
+      __set___p1,
+      __set___on0
     };
   }
-  var __inst0_live = [];
+  var __slot0 = [];
+  var __inst1_live = [];
+  var __rendering0 = false;
+  var __renderAgain0 = false;
   function __renderSlot0(parent) {
-    let __inst0_next = [];
-    for (const opt of choiceRecords) {
-      let node1 = __cf_mainElement({ opt, sel: state.sel, elementChange: (e) => {
-        let at = choiceLabeled(choiceRecords, e.currentTarget.value);
-        if (at >= 0) {
-          main_pickValue(state, choiceRecords[at].value);
+    if (__rendering0) {
+      __renderAgain0 = true;
+    } else {
+      __rendering0 = true;
+      __renderAgain0 = true;
+      try {
+        while (__renderAgain0) {
+          __renderAgain0 = false;
+          let __place0_prev = __slot0;
+          let __place0_i = 0;
+          __slot0 = [];
+          let __inst1_next = [];
+          let __inst1_i = 0;
+          for (const opt of [{ label: "small", value: "small" }, { label: "medium", value: "medium" }, { label: "large", value: "large" }]) {
+            let __n2 = null;
+            if (__inst1_live.length > __inst1_i) {
+              __n2 = __inst1_live[__inst1_i];
+              __n2.__set___on0((e) => {
+                let at = choiceLabeled([{ label: "small", value: "small" }, { label: "medium", value: "medium" }, { label: "large", value: "large" }], e.currentTarget.value);
+                if (at >= 0) {
+                  ;
+                  main_pickValue__inst0(state, [{ label: "small", value: "small" }, { label: "medium", value: "medium" }, { label: "large", value: "large" }][at].value);
+                }
+                ;
+              });
+              __n2.__set___p0(opt);
+              __n2.__set___p1(state.sel);
+            } else {
+              if (__inst1_live.length > __inst1_i) {
+                __inst1_live[__inst1_i].__destroy();
+              }
+              let __n2__made = __cf___child0({ __p0: opt, __p1: state.sel, __on0: (e) => {
+                let at = choiceLabeled([{ label: "small", value: "small" }, { label: "medium", value: "medium" }, { label: "large", value: "large" }], e.currentTarget.value);
+                if (at >= 0) {
+                  ;
+                  main_pickValue__inst0(state, [{ label: "small", value: "small" }, { label: "medium", value: "medium" }, { label: "large", value: "large" }][at].value);
+                }
+                ;
+              } });
+              __n2 = __n2__made;
+            }
+            __inst1_next.push(__n2);
+            __inst1_i = __inst1_i + 1;
+            let __n2__el = __n2.__root;
+            let __place0_i_ref0 = null;
+            if (__place0_i < __place0_prev.length) {
+              __place0_i_ref0 = __place0_prev[__place0_i];
+            }
+            if (__place0_i_ref0 === __n2__el) {
+              __place0_i = __place0_i + 1;
+            } else {
+              parent.insertBefore(__n2__el, __place0_i_ref0);
+            }
+            __slot0.push(__n2__el);
+          }
+          for (const [__inst1_i_d, _] of __inst1_live.entries()) {
+            let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
+            if (__inst1_i_j >= __inst1_i) {
+              __inst1_live[__inst1_i_j].__destroy();
+            }
+          }
+          __inst1_live = __inst1_next;
+          for (const __place0_prev_e of __place0_prev) {
+            if (__slot0.indexOf(__place0_prev_e) < 0) {
+              parent.removeChild(__place0_prev_e);
+            }
+          }
         }
-      } });
-      __inst0_next.push(node1);
-      let node1__el = node1.__root;
-      parent.appendChild(node1__el);
+      } finally {
+        __rendering0 = false;
+      }
     }
-    __inst0_live = __inst0_next;
   }
   function __wrote_sel() {
-    for (const __inst0_live_uv of __inst0_live) {
-      __inst0_live_uv.__set_sel(state.sel);
+    for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
+      __inst1_live[__inst1_live_ui].__set___p1(state.sel);
     }
   }
   if (typeof window !== "undefined") {
@@ -729,15 +1245,15 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:70d3f3f53890e72fe626071410420fae
+pass sha256:bb12d846dbfb88ad332341ef9c680486
 -- run/go/fyne --
-pass sha256:ff972a215b0e197f087713ad474648bd
+pass sha256:05d8b69f0cc471d41027d83f8b294ea4
 -- run/kotlin/android --
-pass sha256:3b3fccf95a18121cb3d392a58cb6a7dc
+pass sha256:b06866576e06cf84ce839f71272ba8d1
 -- run/none/html --
-pass sha256:82b6d7cbb2ec36c3745503d79b83e692
+pass sha256:2e6e7099bb667ed52d55090c46931d41
 -- testrun/html/none/component_radio.sngl/main/1 --
-sha256:8afd089e2a3bd24114aa9015a1e91cb3
+sha256:14d3be17ff746aefcf7b724d493f8d3c
 {
   "results": [
     {

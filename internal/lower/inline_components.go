@@ -36,12 +36,12 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 		return nil
 	}
 	cycles := findRecursiveCycles(pkg, opts)
-	reactive := collectReactiveVars(pkg)
+	reactive := programVars(pkg)
 	onList := make(map[*ir.Component]bool, len(pkg.Components))
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, copyCells: map[*ir.Var]copyCell{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, compares: ir.BoundReach{Unbound: ir.ComparesParam}, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, copyCells: map[*ir.Var]copyCell{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -409,6 +409,7 @@ type inlineCompState struct {
 	// and taken the names a copy may not take.
 	genericComponents bool
 	codecs            ir.CodecReach
+	compares          ir.BoundReach
 	compInsts         map[*ir.Component][]componentInstance
 	taken             map[string]bool
 	// names is passInlinePure's as well; see Options.names.
@@ -461,6 +462,15 @@ type classInstance struct {
 	vars  map[string]*ir.Var
 	funcs map[*ir.Func]*ir.Func
 	owner *[]*ir.Func
+}
+
+// nameHint is how a second render of hc's component is a class of its own,
+// where the component takes a name (HostClass.NameProp).
+func nameHint(hc *ir.HostClass) string {
+	if hc.NameProp == "" {
+		return ""
+	}
+	return ", or give it another " + hc.NameProp
 }
 
 // foreignClass reports whether hc's class is in another language than the
@@ -1234,11 +1244,14 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 				hc := comp.HostClass
 				switch {
 				case hc.Kind == "activity":
-					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.HostClass.Component, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
 				case st.handleRead(st.spliceHandle(n)) || n.HasBindings() || n.Ref != nil:
-					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.HostClass.Component, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
 				}
 				return nil, true, nil
+			}
+			if at := st.pkg.Reached.UnreadClass; at != "" && comp.HostClass.NameProp != "" {
+				return nil, false, ir.Decline(st.platform, "%s: %s is the name of a class, which the build reads where the node is written, and this is no constant there; write it out, or name a const that does", at, comp.HostClass.NameProp)
 			}
 			if rc.in || rc.repeated || st.hoist.comp != nil && st.hoist.comp != st.main {
 				if err := st.instantiateRuntime(n); err != nil {
@@ -1250,7 +1263,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 			}
 			if inst := st.classSpliced[comp]; inst != nil {
 				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 || n.Ref != nil {
-					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props, content or handlers the one instance would not have: render it once", nodePos(n), comp.Name, comp.HostClass.Name)
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props, content or handlers the one instance would not have: render it once%s", nodePos(n), comp.HostClass.Component, comp.HostClass.Name, nameHint(comp.HostClass))
 				}
 				if h := st.spliceHandle(n); h != nil {
 					st.reachInstance(h, inst)
@@ -1763,6 +1776,9 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	for i := funcStart; i < len(*hoist.funcs); i++ {
 		(*hoist.funcs)[i].Block = substituteEventsInFunc(st.pkg, (*hoist.funcs)[i], n)
 	}
+	for _, v := range (*hoist.vars)[varStart:] {
+		substituteEventsInInit(st.pkg, v, n)
+	}
 	body = substituteSlots(st.pkg, body, n)
 	body = calleeReadsInContent(st.pkg, body, calleeProps(comp, bindings), renames, symRenames)
 	// A library body -- a builtin node this target composes, and the
@@ -2238,16 +2254,30 @@ func cloneFuncShallow(f *ir.Func) *ir.Func {
 // Once the whole pass has run, rather than as each call is spliced: a call
 // reaches its callee through ir.Call.Func, which renameIdents repoints, so the
 // site that needs fixing may be in a body inlined after the declaration was.
+//
+// passNoImplicitRecv has made most calls' receiver their first argument, which
+// goes too: what a component's caller writes in its slot calls the component's
+// own method through its #id, `card #c { button(@click { c.open() }) }`, and
+// the splice points that call at the clone as it does the component's own.
 func clearDemotedReceivers(pkg *ir.Package, demoted map[*ir.Func]bool) {
 	if len(demoted) == 0 {
 		return
 	}
-	_ = ir.Walk(pkg, func(n ir.Node) error {
+	drop := func(n ir.Node) error {
 		if call, ok := n.(*ir.Call); ok && demoted[call.Func.In(pkg)] {
 			call.Receiver = nil
+			if len(call.Args) == len(call.Func.In(pkg).Params)+1 {
+				call.Args = call.Args[1:]
+			}
 		}
 		return nil
-	})
+	}
+	_ = ir.Walk(pkg, drop)
+	// A closure's function is a reference the walk does not follow: a handler
+	// under a boundary calling `submit()`.
+	for _, fn := range closureFuncs(pkg, pkg) {
+		_ = ir.Walk(fn, drop)
+	}
 }
 
 // expandPerCopy splices a component with state of its own where it is written,

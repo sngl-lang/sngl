@@ -88,6 +88,9 @@ paragraph here per change: this file is loaded into every session.
 - **A build of a program that checked clean succeeds or fails with an
   `ir.Declined`** (`ir.Decline` where no more particular type fits); any
   other error from codegen is a compiler fault, and `FuzzPipeline` reports it.
+- **A build over its budget is reported, not re-recorded.** When
+  `TestAllocBudget` fails, take the cost out; where that cannot be done, tell
+  the user what it costs and why, and raise a ceiling only once they agree.
 - **A platform translates a `ui.Style` in SNGL**, in its own package, and
   lists each field it cannot express, with a reason, in its `unstyled` const;
   no generator reads a Style field in Go.

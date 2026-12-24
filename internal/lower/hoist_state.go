@@ -323,12 +323,8 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 	return site
 }
 
-// bindLateState is what wrap does with a read of its owner's state, for
-// state a pass declares on comp after the blocks were wrapped: a block comp's
-// view instantiates whose body, or a body it instantiates in turn, reads one
-// of cells takes it as a two-way prop bound to what comp reads it as. A copy
-// the inliner splices where it stands, as a link's is, reads what comp does.
-// cells maps each var to that.
+// bindLateState binds what a pass declares on comp after its blocks were
+// wrapped. A copy the inliner splices, as a link's is, reads what comp does.
 func bindLateState(pkg *ir.Package, comp *ir.Component, blocks map[*ir.Component]bool, cells map[ir.Symbol]ir.Symbol) {
 	ir.WalkView(comp.Stmts, func(s ir.Stmt) bool {
 		site, ok := s.(*ir.NodeInst)
@@ -376,7 +372,6 @@ func bindLateState(pkg *ir.Package, comp *ir.Component, blocks map[*ir.Component
 	})
 }
 
-// rebindReads points each read in w of a var cells holds at what it maps to.
 func rebindReads(pkg *ir.Package, w *ir.Component, cells map[ir.Symbol]ir.Symbol) {
 	_ = ir.RewriteExprs(w, func(e ir.Expr) (ir.Expr, error) {
 		id, ok := e.(*ir.Ident)
@@ -392,8 +387,6 @@ func rebindReads(pkg *ir.Package, w *ir.Component, cells map[ir.Symbol]ir.Symbol
 	})
 }
 
-// lateStateReads is each of cells w's body reads, or a body it instantiates
-// does, in the order first read.
 func lateStateReads(pkg *ir.Package, w *ir.Component, cells map[ir.Symbol]ir.Symbol, seen map[*ir.Component]bool) []*ir.Var {
 	if seen[w] {
 		return nil

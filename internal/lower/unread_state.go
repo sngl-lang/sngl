@@ -210,7 +210,7 @@ func countUses(pkg *ir.Package, uses map[ir.Symbol]*varUses) {
 			if sym == nil || bound[x] {
 				return nil
 			}
-			if u := uses[sym]; u != nil && !readsSym(pkg, []ir.Stmt{&ir.Return{Value: x.Value}}, sym) {
+			if u := uses[sym]; u != nil && !readsSym(pkg, x.Value, sym) {
 				if _, ok := effectsOf(pkg, x.Value); ok {
 					u.stores++
 				}
@@ -231,7 +231,7 @@ func storedState(pkg *ir.Package, a *ir.Assign) ir.Symbol {
 			return nil
 		}
 		v, ok := id.Sym.In(pkg).(*ir.Var)
-		if !ok || readsSym(pkg, []ir.Stmt{&ir.Return{Value: at.Idx}}, v) {
+		if !ok || readsSym(pkg, at.Idx, v) {
 			return nil
 		}
 		return v

@@ -112,20 +112,32 @@ enum Color { Red, Green, Blue }
 Unit declaration
 ================
 
-unit duration { ms, s = 1000, m = 60000 }
+unit duration { ms int, s = 1000ms }
+unit cell {
+    col
+    em float
+}
 
 ---
 
 (source_file
   (unit_declaration
     name: (identifier)
-    (identifier)
-    (named_arg
+    (unit_suffix
       name: (identifier)
-      value: (integer_literal))
-    (named_arg
+      type: (type_identifier
+        (identifier)))
+    (unit_suffix
       name: (identifier)
-      value: (integer_literal))))
+      factor: (unit_literal)))
+  (unit_declaration
+    name: (identifier)
+    (unit_suffix
+      name: (identifier))
+    (unit_suffix
+      name: (identifier)
+      type: (type_identifier
+        (identifier)))))
 
 ================
 Const declaration
@@ -468,6 +480,23 @@ func greet(#[marks.pure] n int) string
         (identifier)))
     (type_identifier
       (identifier))))
+
+================
+Enum members sharing a payload
+================
+enum Edge { from, to int }
+
+---
+
+(source_file
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier)
+      (type_identifier
+        (identifier)))))
 
 ================
 An enum's payloads, values and methods

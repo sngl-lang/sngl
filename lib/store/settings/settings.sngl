@@ -47,7 +47,7 @@ func save[T any](name string, value T) {
 // the program makes after.
 //
 // It renders nothing, so it goes in any tree.
-component kept[T any, F any](
+component kept[T comparable, F any](
     // The name the value is kept under.
     name    string,
     // The value where none is stored.

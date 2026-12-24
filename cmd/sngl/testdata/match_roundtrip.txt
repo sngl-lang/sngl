@@ -12,7 +12,7 @@ cmp first.sngl second.sngl
 
 grep 'match d \{ up, down => "vertical"; else => "horizontal" \}' first.sngl
 grep 'match \{' first.sngl
-grep 'match hand \{ left \{' first.sngl
+grep 'match hand \{\s*left \{' first.sngl
 grep 'null => "none"' first.sngl
 grep 'left => Dir.up' first.sngl
 

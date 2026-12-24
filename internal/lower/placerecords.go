@@ -295,6 +295,7 @@ func shareRecordNodes(pkg *ir.Package, comp *ir.Component, fields map[string]*ir
 
 func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	comp := r.comp
+	mount := p.mounts.of(pkg, r)
 	// The fields: the component's vars, then the nodes its body makes.
 	fields := map[string]*ir.StructField{}
 	vars := map[*ir.Var]bool{}
@@ -420,6 +421,9 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 		return &ir.Ident{Name: recordRoot, Type: r.nodeType, IsElementRef: true, Synthesized: true}
 	}
 	stmts := comp.Stmts
+	if mount != nil {
+		mount.hold(stmts, local())
+	}
 	single := len(r.tops) == 1 && !usesRoot(comp)
 	if !single {
 		var ok bool
@@ -476,8 +480,14 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	// The destroy: its teardown, where it has one. A return besides, so the
 	// function has a body for what holdRead adds before it.
 	self := r.destroy.Params[0]
+	destroyed := func() ir.Expr {
+		return &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: r.typ, Synthesized: true}
+	}
+	if mount != nil {
+		r.destroy.Block = append(r.destroy.Block, mount.drop(destroyed()))
+	}
 	if r.teardown != nil {
-		r.destroy.Block = append(r.destroy.Block, &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(r.teardown), Args: []ir.CallArg{{Value: &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: r.typ, Synthesized: true}}}, Type: ir.TypVoid}})
+		r.destroy.Block = append(r.destroy.Block, &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(r.teardown), Args: []ir.CallArg{{Value: destroyed()}}, Type: ir.TypVoid}})
 	}
 	r.destroy.Block = append(r.destroy.Block, &ir.Return{})
 	pkg.Funcs = append(pkg.Funcs, r.destroy)
@@ -632,7 +642,7 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 		return true
 	}
 	for _, s := range stmts {
-		if rendersInto(s) && !flush() {
+		if len(pending) > 0 && rendersInto(s) && !flush() {
 			return nil, false
 		}
 		out = append(out, s)
@@ -709,11 +719,11 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 	attach(ref())
 }
 
-// readsRecord reports whether e reads one of a record's vars or calls one of
+// readsRecord reports whether root reads one of a record's vars or calls one of
 // its functions, which read it.
-func readsRecord(pkg *ir.Package, e ir.Expr, vars map[*ir.Var]bool, funcs map[*ir.Func]bool) bool {
+func readsRecord(pkg *ir.Package, root any, vars map[*ir.Var]bool, funcs map[*ir.Func]bool) bool {
 	found := false
-	_ = ir.Walk(e, func(n ir.Node) error {
+	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
 			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && vars[v] {
@@ -722,6 +732,10 @@ func readsRecord(pkg *ir.Package, e ir.Expr, vars map[*ir.Var]bool, funcs map[*i
 		case *ir.Call:
 			if x.Func.In(pkg) != nil && funcs[x.Func.In(pkg)] {
 				found = true
+			}
+		case *ir.Closure:
+			if fn := x.Func.In(pkg); fn != nil {
+				found = readsRecord(pkg, fn.Block, vars, funcs)
 			}
 		}
 		if found {

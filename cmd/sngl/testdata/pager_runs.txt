@@ -69,7 +69,7 @@ ui.app(title="Pages") {
     pages()
 }
 -- testrun/android/kotlin/app.sngl/pages/1 --
-sha256:81fd9e6220e4704d13dda0880769f1bd
+sha256:82e67147f893a7426aad0ae9e8891edb
 {
   "results": [
     {
@@ -79,7 +79,7 @@ sha256:81fd9e6220e4704d13dda0880769f1bd
   ]
 }
 -- testrun/android/kotlin/swipe.sngl/pages/1 --
-sha256:10fb7fe338860e20c7020517ff2e5a20
+sha256:d4685eed2c6c4840a51687117109fda1
 {
   "results": [
     {
@@ -89,7 +89,7 @@ sha256:10fb7fe338860e20c7020517ff2e5a20
   ]
 }
 -- testrun/html/none/app.sngl/pages/1 --
-sha256:0afb0c6c12ce2ee43670f6f50ee9248f
+sha256:bbfb839a4252e7995ed086151c2ebb63
 {
   "results": [
     {

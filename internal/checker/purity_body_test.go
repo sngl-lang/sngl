@@ -71,15 +71,13 @@ func called(a int) P {
     return r
 }
 
-func boxed(h Holder) Holder {
+func boxed(h Holder) {
     var r = h
     r.at.x = 1
-    return r
 }
 
-func throughRef(p ref[P]) int {
+func throughRef(p ref[P]) {
     p.x = 1
-    return p.x
 }
 
 func nested(p P) Outer {

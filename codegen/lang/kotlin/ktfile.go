@@ -23,7 +23,7 @@ func Format(src string) string {
 	return layOut(toks)
 }
 
-type ktKind int
+type ktKind uint8
 
 const (
 	ktName ktKind = iota
@@ -35,10 +35,10 @@ const (
 )
 
 type ktToken struct {
-	kind ktKind
 	text string
 	// pair is the index of the bracket this one opens or closes with.
 	pair    int
+	kind    ktKind
 	dropped bool
 }
 
@@ -51,7 +51,7 @@ var ktOps = []string{
 // scanKotlin is src in tokens, a string literal one of them with whatever its
 // templates hold. It answers false where a bracket or a literal is left open.
 func scanKotlin(src string) ([]ktToken, bool) {
-	var toks []ktToken
+	toks := make([]ktToken, 0, len(src)/3)
 	var open []int
 	for i := 0; i < len(src); {
 		start, kind := i, ktOp

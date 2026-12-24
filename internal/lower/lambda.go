@@ -285,7 +285,7 @@ func lowerLambda(pkg *ir.Package, _ Features, _ Options) error {
 		skip: func(f *ir.Func) bool { return f.IsTest },
 	})
 
-	if err := assertNoLambdaSurvives(pkg); err != nil {
+	if err := assertNoLambdaSurvives(pkg, l); err != nil {
 		return err
 	}
 	return nil
@@ -312,12 +312,16 @@ func liftLambdas(e ir.Expr, l *lifter) ir.Expr {
 		if namesTypeParam(x.Func) {
 			return x
 		}
+		// Lifted now, its state would hold a copy of a context that may change.
+		if l.readsContext(x.Func) {
+			return x
+		}
 		// Lift directly. l.Lift pushes its frame and rewrites the body via
 		// rewriteStmts/rewriteExpr — those encounter nested *ir.Lambda nodes
 		// and lift them inline (with the outer frame on the stack), so that
 		// nested closures can reuse the outer's already-ref-typed capture
 		// fields.
-		return l.Lift(x.Func.Block, x.Func.Params, x.Func.Return, x.AST)
+		return l.liftLambda(x)
 	case *ir.Binary:
 		x.Left = liftLambdas(x.Left, l)
 		x.Right = liftLambdas(x.Right, l)
@@ -451,11 +455,11 @@ func liftLambdasInStmt(s ir.Stmt, l *lifter) {
 // *ir.Lambda remains in an initializer or a default, where nothing after this
 // pass answers one. Cheap (one extra walk); failure here means the pass
 // missed a position.
-func assertNoLambdaSurvives(pkg *ir.Package) error {
+func assertNoLambdaSurvives(pkg *ir.Package, l *lifter) error {
 	var found bool
 	walkPackage(pkg, walkFuncs{
 		expr: func(e ir.Expr) ir.Expr {
-			if x, ok := e.(*ir.Lambda); ok && !emits(x.Func) && !namesTypeParam(x.Func) {
+			if x, ok := e.(*ir.Lambda); ok && !emits(x.Func) && !namesTypeParam(x.Func) && !l.readsContext(x.Func) {
 				found = true
 			}
 			return e
@@ -479,6 +483,26 @@ type lifter struct {
 	enclosing []scopeFrame
 	// written is writtenVars(pkg), read on the first Lift.
 	written map[*ir.Var]bool
+	reach   *Reachable
+}
+
+func (l *lifter) readsContext(f *ir.Func) bool {
+	if len(l.pkg.Contexts) == 0 {
+		return false
+	}
+	if l.reach == nil {
+		reach := computeReachability(l.pkg, collectReachableExternalFuncs(l.pkg))
+		l.reach = &reach
+	}
+	if len(directContextReads(l.pkg, f.Block)) > 0 {
+		return true
+	}
+	calls := callsIn(l.pkg, f.Block)
+	return slices.ContainsFunc(l.pkg.Contexts, func(ctx *ir.Context) bool {
+		return slices.ContainsFunc(calls, func(c callEdge) bool {
+			return c.fn != nil && l.reach.Funcs[ctx][c.fn] && !c.scope.Binds(ctx)
+		})
+	})
 }
 
 // newLifter seeds the name registry from the package as it stands. Seeding
@@ -506,6 +530,14 @@ type scopeFrame struct {
 	captureField map[ir.Symbol]ir.Expr
 	// captureMutable[sym] is true iff the captured field is ref[T].
 	captureMutable map[ir.Symbol]bool
+}
+
+func (l *lifter) liftLambda(x *ir.Lambda) *ir.Closure {
+	cl := l.Lift(x.Func.Block, x.Func.Params, x.Func.Return, x.AST)
+	if ir.WaitedFor(x.Type) {
+		cl.Type.Sig.Color = ir.ColorAsync
+	}
+	return cl
 }
 
 // Lift converts a closure-shaped (body, params, return) into a top-level Func
@@ -822,7 +854,7 @@ func (l *lifter) rewriteExpr(e ir.Expr, captureField map[ir.Symbol]ir.Expr, capt
 		// the outer's bare Select for any Sym both lambdas capture. An outer
 		// lambda holding one that emits emits too, so is never lifted with
 		// this one inside it.
-		return l.Lift(x.Func.Block, x.Func.Params, x.Func.Return, x.AST)
+		return l.liftLambda(x)
 	case *ir.Closure:
 		// Already lifted; do not descend.
 		return x

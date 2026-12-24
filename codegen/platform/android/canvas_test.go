@@ -78,7 +78,7 @@ func TestCanvasComposeEmission(t *testing.T) {
 	mustContain("drawCircle(")
 	// The stdlib data classes for the canvas structs.
 	mustContain("data class Style(")
-	mustContain("data class Color(")
+	mustContain("typealias Color = ")
 	// The circle radius must read the reactive state var inside the draw
 	// lambda so Compose recomposition redraws the canvas (no explicit
 	// redraw call needed). In non-test mode the var is read bare.

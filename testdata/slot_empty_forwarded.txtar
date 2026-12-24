@@ -68,22 +68,84 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"strings"
 )
 
-func snglMapGet[K comparable, V any](m map[K]V, key K, or V) V {
-	if v, ok := m[key]; ok {
-		return v
+func snglOptEqual[T comparable](p, q *T) bool {
+	if p == nil || q == nil {
+		return p == q
 	}
-	return or
+	return *p == *q
 }
 
-type IdElem struct {
+type Measurement struct {
+	Px  float64
+	Em  float64
+	Rem float64
+}
+
+type __anon_id_elem_cdfd47 struct {
 	Id   string
 	Elem int
+}
+
+type Style struct {
+	Padding        *Measurement
+	PaddingTop     *Measurement
+	PaddingRight   *Measurement
+	PaddingBottom  *Measurement
+	PaddingLeft    *Measurement
+	PaddingX       *Measurement
+	PaddingY       *Measurement
+	Margin         *Measurement
+	MarginTop      *Measurement
+	MarginRight    *Measurement
+	MarginBottom   *Measurement
+	MarginLeft     *Measurement
+	MarginX        *Measurement
+	MarginY        *Measurement
+	Gap            *Measurement
+	Width          *Measurement
+	MinWidth       *Measurement
+	Height         *Measurement
+	MaxWidth       *Measurement
+	MaxHeight      *Measurement
+	Flex           *float64
+	FlexDirection  string
+	AlignItems     string
+	JustifyContent string
+	Position       string
+	Top            *Measurement
+	Bottom         *Measurement
+	Left           *Measurement
+	Right          *Measurement
+	ZIndex         *int
+	Color          *color.NRGBA
+	FontSize       *Measurement
+	FontFamily     string
+	FontWeight     string
+	FontStyle      string
+	TextAlign      string
+	MaxLines       *int
+	WhiteSpace     string
+	Background     *color.NRGBA
+	BorderRadius   *Measurement
+	BorderColor    *color.NRGBA
+	BorderWidth    *Measurement
+	Border         string
+	BorderBottom   string
+	BorderLeft     string
+	BorderCollapse string
+	BorderStyle    string
+	Opacity        *float64
+	Cursor         string
+	Display        string
+	ListStyleType  string
 }
 
 type ErrorEvent struct {
@@ -106,9 +168,9 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	n                   int
-	xs                  []int
-	visible             bool
+	n__inst0            int
+	xs__inst0           []int
+	visible__inst0      bool
 	m__inst0            map[string]int
 	m__inst1            map[string]int
 	n__inst1            map[string]int
@@ -119,21 +181,28 @@ type modelState struct {
 	__effect0_livePaths []string
 	__effect0_pathAt    map[string]int
 	__effect0_liveAt    map[string]int
-	__effect0_left      []string
 	__effect1_live      []string
 	__effect1_desired   []string
 	__effect1_paths     []string
 	__effect1_livePaths []string
 	__effect1_pathAt    map[string]int
 	__effect1_liveAt    map[string]int
-	__effect1_left      []string
 	__effect2_live      []string
 	__effect2_desired   []string
 	__effect2_paths     []string
 	__effect2_livePaths []string
 	__effect2_pathAt    map[string]int
 	__effect2_liveAt    map[string]int
-	__effect2_left      []string
+	__effect3_live      []string
+	__effect3_desired   []string
+	__effect3_paths     []string
+	__effect3_livePaths []string
+	__effect3_pathAt    map[string]int
+	__effect3_liveAt    map[string]int
+	__effects0_settling bool
+	__effects0_pending  bool
+	__effects0_torn     bool
+	__effects0_steps    int
 	__focusID           int
 	__focusLoop0_cursor int
 
@@ -145,9 +214,9 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.n = 2
-	m.xs = []int{1, 2}
-	m.visible = true
+	m.n__inst0 = 2
+	m.xs__inst0 = []int{1, 2}
+	m.visible__inst0 = true
 	m.m__inst0 = map[string]int{}
 	m.m__inst1 = map[string]int{}
 	m.n__inst1 = map[string]int{}
@@ -158,23 +227,31 @@ func New() Model {
 	m.__effect0_livePaths = []string{}
 	m.__effect0_pathAt = map[string]int{}
 	m.__effect0_liveAt = map[string]int{}
-	m.__effect0_left = []string{}
 	m.__effect1_live = []string{}
 	m.__effect1_desired = []string{}
 	m.__effect1_paths = []string{}
 	m.__effect1_livePaths = []string{}
 	m.__effect1_pathAt = map[string]int{}
 	m.__effect1_liveAt = map[string]int{}
-	m.__effect1_left = []string{}
 	m.__effect2_live = []string{}
 	m.__effect2_desired = []string{}
 	m.__effect2_paths = []string{}
 	m.__effect2_livePaths = []string{}
 	m.__effect2_pathAt = map[string]int{}
 	m.__effect2_liveAt = map[string]int{}
-	m.__effect2_left = []string{}
+	m.__effect3_live = []string{}
+	m.__effect3_desired = []string{}
+	m.__effect3_paths = []string{}
+	m.__effect3_livePaths = []string{}
+	m.__effect3_pathAt = map[string]int{}
+	m.__effect3_liveAt = map[string]int{}
+	m.__effects0_settling = false
+	m.__effects0_pending = false
+	m.__effects0_torn = false
+	m.__effects0_steps = 0
 	m.__focusID = 0
 	m.__focusLoop0_cursor = 0
+	m.__focusSettle()
 	m.__effects0_settle()
 	return m
 }
@@ -185,87 +262,341 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func __identified0(__xs []int) []IdElem {
+func __identified1(__xs []int) []__anon_id_elem_cdfd47 {
 	__seen := map[string]int{}
-	__out := []IdElem{}
+	__out := []__anon_id_elem_cdfd47{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(fmt.Sprint(__x), "#", "##")
-		__n := __seen[__id]
-		__seen[__id] = __n + 1
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
 		if __n > 0 {
-			__id = __id + "#" + fmt.Sprint(__n)
+			__id = ((__id + "#") + fmt.Sprint(__n))
 		}
-		__out = append(__out, IdElem{Id: __id, Elem: __x})
+		__out = append(__out, __anon_id_elem_cdfd47{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func (m *Model) __effect0_forget() {
-	for _, __effect0_gone := range m.__effect0_left {
-		delete(m.m__inst0, __effect0_gone)
-		delete(m.m__inst1, __effect0_gone)
+func BoxLook(s Style, words bool) lipgloss.Style {
+	if func(_a1, _b2 Style) bool {
+		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
+	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+		return lipgloss.NewStyle()
 	}
-	m.__effect0_left = []string{}
+	l := lipgloss.NewStyle()
+	if words && (s.Color != nil) {
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
+	}
+	if s.Background != nil {
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
+	}
+	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
+		l = l.Bold(true)
+	}
+	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
+		l = l.Faint(true)
+	}
+	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
+		l = l.Italic(true)
+	}
+	if (s.TextAlign == "center") || (s.TextAlign == "right") {
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
+	}
+	var __lt2 bool
+	if s.BorderWidth != nil {
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
+	} else {
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+	}
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
+		if s.BorderColor != nil {
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
+		}
+	}
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
+	if s.Width != nil {
+		l = l.Width(CellsOf(s.Width))
+	}
+	if s.Height != nil {
+		l = l.Height(RowsOf(s.Height))
+	}
+	if s.MaxWidth != nil {
+		l = l.MaxWidth(CellsOf(s.MaxWidth))
+	}
+	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
+		var __lt21 int
+		if s.MaxLines == nil {
+			__lt21 = 0
+		} else {
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+		}
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
+	}
+	return l
+}
+
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	return __lt0
+}
+
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 8))
+	}
+	return __lt1
+}
+
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 16))
+	}
+	return __lt1
+}
+
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
+	} else {
+		var __lt0 int
+		if lines == 0 {
+			__lt0 = height__l0
+		} else {
+			__lt0 = min(height__l0, lines)
+		}
+		__lt1 = __lt0
+	}
+	return __lt1
 }
 
 func (m *Model) __effect0_enter() {
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
 	m.__effect0_pathAt = map[string]int{}
-	for _, x := range __identified0(m.xs) {
+	for _, x := range __identified1(m.xs__inst0) {
 		__effect0_fresh := true
-		__effect0_at := snglMapGet(m.__effect0_liveAt, x.Id, -1)
+		var __effect0_at int = func() int {
+			if __v, __ok := m.__effect0_liveAt[x.Id]; __ok {
+				return __v
+			}
+			return -1
+		}()
 		if __effect0_at >= 0 {
-			__effect0_fresh = m.__effect0_live[__effect0_at] != x.Id
+			__effect0_fresh = (m.__effect0_live[__effect0_at] != x.Id)
 		}
 		m.__effect0_pathAt[x.Id] = len(m.__effect0_paths)
 		m.__effect0_paths = append(m.__effect0_paths, x.Id)
 		if __effect0_fresh {
-			m.m__inst0[x.Id] = 0
-			m.m__inst1[x.Id] = 0
+			var __cell1_m__inst0 int = func() int {
+				if __v, __ok := m.m__inst0[x.Id]; __ok {
+					return __v
+				}
+				return 0
+			}()
+			__cell1_m__inst0 = 0
+			m.m__inst0[x.Id] = __cell1_m__inst0
 		}
 		m.__effect0_desired = append(m.__effect0_desired, x.Id)
-	}
-	for _, __effect0_path := range m.__effect0_livePaths {
-		if _, ok := m.__effect0_pathAt[__effect0_path]; !ok {
-			m.__effect0_left = append(m.__effect0_left, __effect0_path)
-		}
 	}
 	m.__effect0_live = m.__effect0_desired
 	m.__effect0_livePaths = m.__effect0_paths
 	m.__effect0_liveAt = m.__effect0_pathAt
 }
 
-func (m *Model) __effect1_forget() {
-	for _, __effect1_gone := range m.__effect1_left {
-		delete(m.n__inst1, __effect1_gone)
-	}
-	m.__effect1_left = []string{}
-}
-
 func (m *Model) __effect1_enter() {
 	m.__effect1_desired = []string{}
 	m.__effect1_paths = []string{}
 	m.__effect1_pathAt = map[string]int{}
-	for _, x := range __identified0(m.xs) {
-		for __copy1 := range []int{1} {
+	for _, x := range __identified1(m.xs__inst0) {
+		for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
 			__effect1_fresh := true
-			__copyKey1 := x.Id + "\x1f" + fmt.Sprint(__copy1)
-			__effect1_at := snglMapGet(m.__effect1_liveAt, __copyKey1, -1)
+			var __effect1_at int = func() int {
+				if __v, __ok := m.__effect1_liveAt[((x.Id + "\x1f") + y.Id)]; __ok {
+					return __v
+				}
+				return -1
+			}()
 			if __effect1_at >= 0 {
-				__effect1_fresh = m.__effect1_live[__effect1_at] != __copyKey1
+				__effect1_fresh = (m.__effect1_live[__effect1_at] != ((x.Id + "\x1f") + y.Id))
 			}
-			m.__effect1_pathAt[__copyKey1] = len(m.__effect1_paths)
-			m.__effect1_paths = append(m.__effect1_paths, __copyKey1)
+			m.__effect1_pathAt[((x.Id + "\x1f") + y.Id)] = len(m.__effect1_paths)
+			m.__effect1_paths = append(m.__effect1_paths, ((x.Id + "\x1f") + y.Id))
 			if __effect1_fresh {
-				m.n__inst1[__copyKey1] = 0
+				var __cell1_n__inst1 int = func() int {
+					if __v, __ok := m.n__inst1[((x.Id + "\x1f") + y.Id)]; __ok {
+						return __v
+					}
+					return 0
+				}()
+				__cell1_n__inst1 = 0
+				m.n__inst1[((x.Id + "\x1f") + y.Id)] = __cell1_n__inst1
 			}
-			m.__effect1_desired = append(m.__effect1_desired, __copyKey1)
-		}
-	}
-	for _, __effect1_path := range m.__effect1_livePaths {
-		if _, ok := m.__effect1_pathAt[__effect1_path]; !ok {
-			m.__effect1_left = append(m.__effect1_left, __effect1_path)
+			m.__effect1_desired = append(m.__effect1_desired, ((x.Id + "\x1f") + y.Id))
 		}
 	}
 	m.__effect1_live = m.__effect1_desired
@@ -273,85 +604,265 @@ func (m *Model) __effect1_enter() {
 	m.__effect1_liveAt = m.__effect1_pathAt
 }
 
-func (m *Model) __effect2_forget() {
-	for _, __effect2_gone := range m.__effect2_left {
-		delete(m.n__inst2, __effect2_gone)
-	}
-	m.__effect2_left = []string{}
-}
-
 func (m *Model) __effect2_enter() {
 	m.__effect2_desired = []string{}
 	m.__effect2_paths = []string{}
 	m.__effect2_pathAt = map[string]int{}
-	for _, x := range __identified0(m.xs) {
-		for __copy1 := range []int{1} {
-			__effect2_fresh := true
-			__copyKey1 := x.Id + "\x1f" + fmt.Sprint(__copy1)
-			__effect2_at := snglMapGet(m.__effect2_liveAt, __copyKey1, -1)
-			if __effect2_at >= 0 {
-				__effect2_fresh = m.__effect2_live[__effect2_at] != __copyKey1
+	for _, x := range __identified1(m.xs__inst0) {
+		__effect2_fresh := true
+		var __effect2_at int = func() int {
+			if __v, __ok := m.__effect2_liveAt[x.Id]; __ok {
+				return __v
 			}
-			m.__effect2_pathAt[__copyKey1] = len(m.__effect2_paths)
-			m.__effect2_paths = append(m.__effect2_paths, __copyKey1)
-			if __effect2_fresh {
-				m.n__inst2[__copyKey1] = 0
-			}
-			m.__effect2_desired = append(m.__effect2_desired, __copyKey1)
+			return -1
+		}()
+		if __effect2_at >= 0 {
+			__effect2_fresh = (m.__effect2_live[__effect2_at] != x.Id)
 		}
-	}
-	for _, __effect2_path := range m.__effect2_livePaths {
-		if _, ok := m.__effect2_pathAt[__effect2_path]; !ok {
-			m.__effect2_left = append(m.__effect2_left, __effect2_path)
+		m.__effect2_pathAt[x.Id] = len(m.__effect2_paths)
+		m.__effect2_paths = append(m.__effect2_paths, x.Id)
+		if __effect2_fresh {
+			var __cell1_m__inst1 int = func() int {
+				if __v, __ok := m.m__inst1[x.Id]; __ok {
+					return __v
+				}
+				return 0
+			}()
+			__cell1_m__inst1 = 0
+			m.m__inst1[x.Id] = __cell1_m__inst1
 		}
+		m.__effect2_desired = append(m.__effect2_desired, x.Id)
 	}
 	m.__effect2_live = m.__effect2_desired
 	m.__effect2_livePaths = m.__effect2_paths
 	m.__effect2_liveAt = m.__effect2_pathAt
 }
 
+func (m *Model) __effect3_enter() {
+	m.__effect3_desired = []string{}
+	m.__effect3_paths = []string{}
+	m.__effect3_pathAt = map[string]int{}
+	for _, x := range __identified1(m.xs__inst0) {
+		for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+			__effect3_fresh := true
+			var __effect3_at int = func() int {
+				if __v, __ok := m.__effect3_liveAt[((x.Id + "\x1f") + y.Id)]; __ok {
+					return __v
+				}
+				return -1
+			}()
+			if __effect3_at >= 0 {
+				__effect3_fresh = (m.__effect3_live[__effect3_at] != ((x.Id + "\x1f") + y.Id))
+			}
+			m.__effect3_pathAt[((x.Id + "\x1f") + y.Id)] = len(m.__effect3_paths)
+			m.__effect3_paths = append(m.__effect3_paths, ((x.Id + "\x1f") + y.Id))
+			if __effect3_fresh {
+				var __cell1_n__inst2 int = func() int {
+					if __v, __ok := m.n__inst2[((x.Id + "\x1f") + y.Id)]; __ok {
+						return __v
+					}
+					return 0
+				}()
+				__cell1_n__inst2 = 0
+				m.n__inst2[((x.Id + "\x1f") + y.Id)] = __cell1_n__inst2
+			}
+			m.__effect3_desired = append(m.__effect3_desired, ((x.Id + "\x1f") + y.Id))
+		}
+	}
+	m.__effect3_live = m.__effect3_desired
+	m.__effect3_livePaths = m.__effect3_paths
+	m.__effect3_liveAt = m.__effect3_pathAt
+}
+
 func (m *Model) __effects0_settle() {
-	m.__effect0_enter()
-	m.__effect1_enter()
-	m.__effect2_enter()
-	m.__effect0_forget()
-	m.__effect1_forget()
-	m.__effect2_forget()
+	if !m.__effects0_torn {
+		if m.__effects0_settling {
+			m.__effects0_pending = true
+		} else {
+			m.__effects0_settling = true
+			m.__effects0_pending = true
+			m.__effects0_steps = 0
+			for m.__effects0_pending && (m.__effects0_steps < 512) {
+				m.__effects0_pending = false
+				m.__effects0_steps = (m.__effects0_steps + 1)
+				m.__effect0_enter()
+				m.__effect1_enter()
+				m.__effect2_enter()
+				m.__effect3_enter()
+			}
+			m.__effects0_settling = false
+			if m.__effects0_pending {
+				panic(ErrorEvent{Message: "effects did not settle in 512 passes; an effect is rekeying itself", Kind: "effect"})
+			}
+		}
+	}
 }
 
 func (m *Model) __focusLoop0_len() int {
-	__focusCount := 0
-	for range __identified0(m.xs) {
-		__focusCount++
-		for range []int{1} {
-			__focusCount++
+	var __focusCount int = 0
+	for range __identified1(m.xs__inst0) {
+		__focusCount = (__focusCount + 1)
+		for range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+			__focusCount = (__focusCount + 1)
 		}
-		__focusCount++
-		for range []int{1} {
-			__focusCount++
+		__focusCount = (__focusCount + 1)
+		for range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+			__focusCount = (__focusCount + 1)
 		}
 	}
 	return __focusCount
 }
 
 func (m *Model) __focusShown() bool {
-	return m.__focusLoop0_len() > 0
+	if m.__focusID == 0 {
+		return (m.__focusLoop0_len() > 0)
+	}
+	return true
+}
+
+func (m *Model) __focusStepNext() {
+	if m.__focusID == 0 {
+		var __focusLen int = m.__focusLoop0_len()
+		if (m.__focusLoop0_cursor + 1) < __focusLen {
+			m.__focusLoop0_cursor = (m.__focusLoop0_cursor + 1)
+		} else {
+			m.__focusID = 0
+			m.__focusLoop0_cursor = 0
+		}
+	}
+}
+
+func (m *Model) __focusStepPrev() {
+	if m.__focusID == 0 {
+		if m.__focusLoop0_cursor > 0 {
+			m.__focusLoop0_cursor = (m.__focusLoop0_cursor - 1)
+		} else {
+			var __focusLen int = m.__focusLoop0_len()
+			m.__focusID = 0
+			m.__focusLoop0_cursor = (__focusLen - 1)
+		}
+	}
 }
 
 func (m *Model) __focusNext() {
-	if m.__focusLoop0_cursor+1 < m.__focusLoop0_len() {
-		m.__focusLoop0_cursor++
-	} else {
-		m.__focusLoop0_cursor = 0
-	}
+	m.__focusStepNext()
 }
 
 func (m *Model) __focusPrev() {
-	if m.__focusLoop0_cursor > 0 {
-		m.__focusLoop0_cursor--
-	} else {
-		m.__focusLoop0_cursor = m.__focusLoop0_len() - 1
+	m.__focusStepPrev()
+}
+
+func (m *Model) __focusSettle() bool {
+	if !m.__focusShown() {
+		m.__focusNext()
+		return true
 	}
+	return false
+}
+
+func (m Model) N__inst0() int {
+	return m.n__inst0
+}
+
+func (m Model) SetN__inst0(v int) Model {
+	m.n__inst0 = v
+	return m
+}
+
+type setN__inst0Msg struct{ value int }
+
+func SetN__inst0Cmd(v int) tea.Cmd {
+	return func() tea.Msg { return setN__inst0Msg{value: v} }
+}
+
+func (m Model) Xs__inst0() []int {
+	return m.xs__inst0
+}
+
+func (m Model) SetXs__inst0(v []int) Model {
+	m.xs__inst0 = v
+	return m
+}
+
+type setXs__inst0Msg struct{ value []int }
+
+func SetXs__inst0Cmd(v []int) tea.Cmd {
+	return func() tea.Msg { return setXs__inst0Msg{value: v} }
+}
+
+func (m Model) Visible__inst0() bool {
+	return m.visible__inst0
+}
+
+func (m Model) SetVisible__inst0(v bool) Model {
+	m.visible__inst0 = v
+	return m
+}
+
+type setVisible__inst0Msg struct{ value bool }
+
+func SetVisible__inst0Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
+}
+
+func (m Model) M__inst0() map[string]int {
+	return m.m__inst0
+}
+
+func (m Model) SetM__inst0(v map[string]int) Model {
+	m.m__inst0 = v
+	return m
+}
+
+type setM__inst0Msg struct{ value map[string]int }
+
+func SetM__inst0Cmd(v map[string]int) tea.Cmd {
+	return func() tea.Msg { return setM__inst0Msg{value: v} }
+}
+
+func (m Model) M__inst1() map[string]int {
+	return m.m__inst1
+}
+
+func (m Model) SetM__inst1(v map[string]int) Model {
+	m.m__inst1 = v
+	return m
+}
+
+type setM__inst1Msg struct{ value map[string]int }
+
+func SetM__inst1Cmd(v map[string]int) tea.Cmd {
+	return func() tea.Msg { return setM__inst1Msg{value: v} }
+}
+
+func (m Model) N__inst1() map[string]int {
+	return m.n__inst1
+}
+
+func (m Model) SetN__inst1(v map[string]int) Model {
+	m.n__inst1 = v
+	return m
+}
+
+type setN__inst1Msg struct{ value map[string]int }
+
+func SetN__inst1Cmd(v map[string]int) tea.Cmd {
+	return func() tea.Msg { return setN__inst1Msg{value: v} }
+}
+
+func (m Model) N__inst2() map[string]int {
+	return m.n__inst2
+}
+
+func (m Model) SetN__inst2(v map[string]int) Model {
+	m.n__inst2 = v
+	return m
+}
+
+type setN__inst2Msg struct{ value map[string]int }
+
+func SetN__inst2Cmd(v map[string]int) tea.Cmd {
+	return func() tea.Msg { return setN__inst2Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -363,6 +874,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
+	case setN__inst0Msg:
+		m = m.SetN__inst0(msg.value)
+	case setXs__inst0Msg:
+		m = m.SetXs__inst0(msg.value)
+	case setVisible__inst0Msg:
+		m = m.SetVisible__inst0(msg.value)
+	case setM__inst0Msg:
+		m = m.SetM__inst0(msg.value)
+	case setM__inst1Msg:
+		m = m.SetM__inst1(msg.value)
+	case setN__inst1Msg:
+		m = m.SetN__inst1(msg.value)
+	case setN__inst2Msg:
+		m = m.SetN__inst2(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -375,8 +900,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			m.visible = false
-			return m, tea.Quit
+			if m.visible__inst0 {
+				m.visible__inst0 = false
+			}
+			if !(m.visible__inst0) {
+				return m, tea.Quit
+			}
+			return m, nil
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
@@ -384,27 +914,82 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos0 := 0
-				for _, x := range __identified0(m.xs) {
+				for _, x := range __identified1(m.xs__inst0) {
+					_ = x
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.m__inst0[x.Id] = m.m__inst0[x.Id] + 1
+						var __cell2_m__inst0 int = func() int {
+							if __v, __ok := m.m__inst0[x.Id]; __ok {
+								return __v
+							}
+							return 0
+						}()
+						__cell2_m__inst0 = (func() int {
+							if __v, __ok := m.m__inst0[x.Id]; __ok {
+								return __v
+							}
+							return 0
+						}() + 1)
+						m.m__inst0[x.Id] = __cell2_m__inst0
 						return
 					}
 					__focusPos0++
-					for __copy1 := range []int{1} {
+					for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+						_ = y
+						__lt0 := "empty"
+						_ = __lt0
 						if m.__focusLoop0_cursor == __focusPos0 {
-							m.n__inst1[x.Id+"\x1f"+fmt.Sprint(__copy1)] = m.n__inst1[x.Id+"\x1f"+fmt.Sprint(__copy1)] + 1
+							var __cell2_n__inst1 int = func() int {
+								if __v, __ok := m.n__inst1[((x.Id + "\x1f") + y.Id)]; __ok {
+									return __v
+								}
+								return 0
+							}()
+							__cell2_n__inst1 = (func() int {
+								if __v, __ok := m.n__inst1[((x.Id + "\x1f") + y.Id)]; __ok {
+									return __v
+								}
+								return 0
+							}() + 1)
+							m.n__inst1[((x.Id + "\x1f") + y.Id)] = __cell2_n__inst1
 							return
 						}
 						__focusPos0++
 					}
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.m__inst1[x.Id] = m.m__inst1[x.Id] + 1
+						var __cell2_m__inst1 int = func() int {
+							if __v, __ok := m.m__inst1[x.Id]; __ok {
+								return __v
+							}
+							return 0
+						}()
+						__cell2_m__inst1 = (func() int {
+							if __v, __ok := m.m__inst1[x.Id]; __ok {
+								return __v
+							}
+							return 0
+						}() + 1)
+						m.m__inst1[x.Id] = __cell2_m__inst1
 						return
 					}
 					__focusPos0++
-					for __copy1 := range []int{1} {
+					for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+						_ = y
+						__lt1 := "has"
+						_ = __lt1
 						if m.__focusLoop0_cursor == __focusPos0 {
-							m.n__inst2[x.Id+"\x1f"+fmt.Sprint(__copy1)] = m.n__inst2[x.Id+"\x1f"+fmt.Sprint(__copy1)] + 1
+							var __cell2_n__inst2 int = func() int {
+								if __v, __ok := m.n__inst2[((x.Id + "\x1f") + y.Id)]; __ok {
+									return __v
+								}
+								return 0
+							}()
+							__cell2_n__inst2 = (func() int {
+								if __v, __ok := m.n__inst2[((x.Id + "\x1f") + y.Id)]; __ok {
+									return __v
+								}
+								return 0
+							}() + 1)
+							m.n__inst2[((x.Id + "\x1f") + y.Id)] = __cell2_n__inst2
 							return
 						}
 						__focusPos0++
@@ -413,6 +998,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}()
 		}
 	}
+	m.__focusSettle()
 	return m, tea.Batch(cmds...)
 }
 
@@ -444,54 +1030,68 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible {
+	if m.visible__inst0 {
 		var part0Parts []string
 		var part0Part_0 string
 		part0Part_0_content := func() string {
 			var result string
-			resultText := "x"
-			result = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), resultText).Render(resultText)
+			resultText := fmt.Sprint("x")
+			result = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), resultText).Render(resultText)
 			return result
 		}
-		part0Part_0 = m.renderTree(m.n, 0, false, part0Part_0_content)
+		part0Part_0 = m.renderTree(m.n__inst0, 0, false, part0Part_0_content)
 		if part0Part_0 != "" {
 			part0Parts = append(part0Parts, part0Part_0)
 		}
-		part0Part_1 := m.renderTree(m.n, 0, true, nil)
+		var part0Part_1 string
+		part0Part_1 = m.renderTree(m.n__inst0, 0, true, nil)
 		if part0Part_1 != "" {
 			part0Parts = append(part0Parts, part0Part_1)
 		}
 		var part0Part_2 string
 		__focusPos0 := 0
+		_ = __focusPos0
 		var part0Part_2Items []string
-		for _, x := range __identified0(m.xs) {
+		for _, x := range __identified1(m.xs__inst0) {
+			_ = x
 			var part0Part_2Item_0 string
-			part0Part_2Item_0Focused := m.__focusID == 0 && m.__focusLoop0_cursor == __focusPos0 && m.__focusShown()
+			part0Part_2Item_0Focused := ((m.__focusID == 0) && (m.__focusLoop0_cursor == __focusPos0)) && m.__focusShown()
 			part0Part_2Item_0Prefix := " "
 			if part0Part_2Item_0Focused {
 				part0Part_2Item_0Prefix = ">"
 			}
-			part0Part_2Item_0Text := part0Part_2Item_0Prefix + " " + fmt.Sprint(m.m__inst0[x.Id])
-			part0Part_2Item_0 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0Part_2Item_0Focused), tui.Avail(m.width), part0Part_2Item_0Text).Render(part0Part_2Item_0Text)
+			part0Part_2Item_0Text := part0Part_2Item_0Prefix + " " + fmt.Sprint(fmt.Sprint(func() int {
+				if __v, __ok := m.m__inst0[x.Id]; __ok {
+					return __v
+				}
+				return 0
+			}()))
+			part0Part_2Item_0 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0Part_2Item_0Focused), tui.Avail(m.width), part0Part_2Item_0Text).Render(part0Part_2Item_0Text)
 			part0Part_2Item_0 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0Part_2Item_0)
 			__focusPos0++
 			part0Part_2Items = append(part0Part_2Items, part0Part_2Item_0)
 			var part0Part_2Item_1 string
 			var part0Part_2Item_1Items []string
-			for __copy1 := range []int{1} {
+			for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+				_ = y
 				__lt0 := "empty"
 				var part0Part_2Item_1Item_1 string
-				part0Part_2Item_1Item_1Text := __lt0
-				part0Part_2Item_1Item_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_2Item_1Item_1Text).Render(part0Part_2Item_1Item_1Text)
+				part0Part_2Item_1Item_1Text := fmt.Sprint(__lt0)
+				part0Part_2Item_1Item_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0Part_2Item_1Item_1Text).Render(part0Part_2Item_1Item_1Text)
 				part0Part_2Item_1Items = append(part0Part_2Item_1Items, part0Part_2Item_1Item_1)
 				var part0Part_2Item_1Item_2 string
-				part0Part_2Item_1Item_2Focused := m.__focusID == 0 && m.__focusLoop0_cursor == __focusPos0 && m.__focusShown()
+				part0Part_2Item_1Item_2Focused := ((m.__focusID == 0) && (m.__focusLoop0_cursor == __focusPos0)) && m.__focusShown()
 				part0Part_2Item_1Item_2Prefix := " "
 				if part0Part_2Item_1Item_2Focused {
 					part0Part_2Item_1Item_2Prefix = ">"
 				}
-				part0Part_2Item_1Item_2Text := part0Part_2Item_1Item_2Prefix + " " + fmt.Sprint(m.n__inst1[x.Id+"\x1f"+fmt.Sprint(__copy1)])
-				part0Part_2Item_1Item_2 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0Part_2Item_1Item_2Focused), tui.Avail(m.width), part0Part_2Item_1Item_2Text).Render(part0Part_2Item_1Item_2Text)
+				part0Part_2Item_1Item_2Text := part0Part_2Item_1Item_2Prefix + " " + fmt.Sprint(fmt.Sprint(func() int {
+					if __v, __ok := m.n__inst1[((x.Id + "\x1f") + y.Id)]; __ok {
+						return __v
+					}
+					return 0
+				}()))
+				part0Part_2Item_1Item_2 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0Part_2Item_1Item_2Focused), tui.Avail(m.width), part0Part_2Item_1Item_2Text).Render(part0Part_2Item_1Item_2Text)
 				part0Part_2Item_1Item_2 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0Part_2Item_1Item_2)
 				__focusPos0++
 				part0Part_2Item_1Items = append(part0Part_2Item_1Items, part0Part_2Item_1Item_2)
@@ -501,38 +1101,49 @@ func (m Model) View() tea.View {
 				part0Part_2Items = append(part0Part_2Items, part0Part_2Item_1)
 			}
 			var part0Part_2Item_2 string
-			part0Part_2Item_2Focused := m.__focusID == 0 && m.__focusLoop0_cursor == __focusPos0 && m.__focusShown()
+			part0Part_2Item_2Focused := ((m.__focusID == 0) && (m.__focusLoop0_cursor == __focusPos0)) && m.__focusShown()
 			part0Part_2Item_2Prefix := " "
 			if part0Part_2Item_2Focused {
 				part0Part_2Item_2Prefix = ">"
 			}
-			part0Part_2Item_2Text := part0Part_2Item_2Prefix + " " + fmt.Sprint(m.m__inst1[x.Id])
-			part0Part_2Item_2 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0Part_2Item_2Focused), tui.Avail(m.width), part0Part_2Item_2Text).Render(part0Part_2Item_2Text)
+			part0Part_2Item_2Text := part0Part_2Item_2Prefix + " " + fmt.Sprint(fmt.Sprint(func() int {
+				if __v, __ok := m.m__inst1[x.Id]; __ok {
+					return __v
+				}
+				return 0
+			}()))
+			part0Part_2Item_2 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0Part_2Item_2Focused), tui.Avail(m.width), part0Part_2Item_2Text).Render(part0Part_2Item_2Text)
 			part0Part_2Item_2 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0Part_2Item_2)
 			__focusPos0++
 			part0Part_2Items = append(part0Part_2Items, part0Part_2Item_2)
 			var part0Part_2Item_3 string
 			var part0Part_2Item_3Items []string
-			for __copy1 := range []int{1} {
+			for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+				_ = y
 				__lt1 := "has"
 				var part0Part_2Item_3Item_1 string
-				part0Part_2Item_3Item_1Text := __lt1
-				part0Part_2Item_3Item_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_2Item_3Item_1Text).Render(part0Part_2Item_3Item_1Text)
+				part0Part_2Item_3Item_1Text := fmt.Sprint(__lt1)
+				part0Part_2Item_3Item_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0Part_2Item_3Item_1Text).Render(part0Part_2Item_3Item_1Text)
 				part0Part_2Item_3Items = append(part0Part_2Item_3Items, part0Part_2Item_3Item_1)
 				var part0Part_2Item_3Item_2 string
-				part0Part_2Item_3Item_2Focused := m.__focusID == 0 && m.__focusLoop0_cursor == __focusPos0 && m.__focusShown()
+				part0Part_2Item_3Item_2Focused := ((m.__focusID == 0) && (m.__focusLoop0_cursor == __focusPos0)) && m.__focusShown()
 				part0Part_2Item_3Item_2Prefix := " "
 				if part0Part_2Item_3Item_2Focused {
 					part0Part_2Item_3Item_2Prefix = ">"
 				}
-				part0Part_2Item_3Item_2Text := part0Part_2Item_3Item_2Prefix + " " + fmt.Sprint(m.n__inst2[x.Id+"\x1f"+fmt.Sprint(__copy1)])
-				part0Part_2Item_3Item_2 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0Part_2Item_3Item_2Focused), tui.Avail(m.width), part0Part_2Item_3Item_2Text).Render(part0Part_2Item_3Item_2Text)
+				part0Part_2Item_3Item_2Text := part0Part_2Item_3Item_2Prefix + " " + fmt.Sprint(fmt.Sprint(func() int {
+					if __v, __ok := m.n__inst2[((x.Id + "\x1f") + y.Id)]; __ok {
+						return __v
+					}
+					return 0
+				}()))
+				part0Part_2Item_3Item_2 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0Part_2Item_3Item_2Focused), tui.Avail(m.width), part0Part_2Item_3Item_2Text).Render(part0Part_2Item_3Item_2Text)
 				part0Part_2Item_3Item_2 = m.__clicks.Mark(snglStop{slot: 0, pos: __focusPos0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0Part_2Item_3Item_2)
 				__focusPos0++
 				part0Part_2Item_3Items = append(part0Part_2Item_3Items, part0Part_2Item_3Item_2)
 				var part0Part_2Item_3Item_3 string
-				part0Part_2Item_3Item_3Text := "a" + fmt.Sprint(x.Elem)
-				part0Part_2Item_3Item_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_2Item_3Item_3Text).Render(part0Part_2Item_3Item_3Text)
+				part0Part_2Item_3Item_3Text := fmt.Sprint(("a" + fmt.Sprint(x.Elem)))
+				part0Part_2Item_3Item_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0Part_2Item_3Item_3Text).Render(part0Part_2Item_3Item_3Text)
 				part0Part_2Item_3Items = append(part0Part_2Item_3Items, part0Part_2Item_3Item_3)
 			}
 			part0Part_2Item_3 = tui.Spaced(false, lipgloss.Left, 0, part0Part_2Item_3Items...)
@@ -559,11 +1170,12 @@ func (m Model) renderTree(d int, __depth int, __empty_content bool, content func
 	var parts []string
 	var __lt0 string
 	if __empty_content {
-		__lt0 = "empty " + fmt.Sprint(d)
+		__lt0 = ("empty " + fmt.Sprint(d))
 	} else {
-		__lt0 = "full " + fmt.Sprint(d)
+		__lt0 = ("full " + fmt.Sprint(d))
 	}
-	part2 := lipgloss.NewStyle().Render(__lt0)
+	var part2 string
+	part2 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(fmt.Sprint(__lt0))
 	parts = append(parts, part2)
 	var part3 string
 	if d > 0 {
@@ -576,7 +1188,7 @@ func (m Model) renderTree(d int, __depth int, __empty_content bool, content func
 				}
 				return result
 			}
-			part3 = m.renderTree(d-1, __depth+1, __empty_content, part3_content)
+			part3 = m.renderTree((d - 1), (__depth + 1), __empty_content, part3_content)
 		}
 	}
 	if part3 != "" {
@@ -606,6 +1218,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"os"
 	"strings"
 )
 
@@ -614,24 +1227,28 @@ type ErrorEvent struct {
 	Kind    string
 }
 
-type IdElem struct {
+type __anon_id_elem_cdfd47 struct {
 	Id   string
 	Elem int
 }
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	n__inst0     int
-	xs           []int
-	visible      bool
-	__inst7_live map[string]*OuterInstance
-	__inst8_live map[string]*Outer__slot1Instance
+	n__inst0       int
+	xs__inst0      []int
+	visible__inst0 bool
+	__slot7        []fyne.CanvasObject
+	__slot7_at     fyne.CanvasObject
+	__inst7_live   map[string]*OuterInstance
+	__inst8_live   map[string]*Outer__slot1Instance
+	__rendering7   bool
+	__renderAgain7 bool
 
-	app1      *fynelayout.Toplevel
-	tree1     *Tree__slot0Instance
-	tree1__el fyne.CanvasObject
-	tree2     *TreeInstance
-	tree2__el fyne.CanvasObject
+	__n11     *fynelayout.Toplevel
+	__n12     *Tree__slot0Instance
+	__n12__el fyne.CanvasObject
+	__n13     *TreeInstance
+	__n13__el fyne.CanvasObject
 	__built   bool
 }
 
@@ -639,57 +1256,146 @@ type Model struct {
 func New() *Model {
 	m := &Model{}
 	m.n__inst0 = 2
-	m.xs = []int{1, 2}
-	m.visible = true
+	m.xs__inst0 = []int{1, 2}
+	m.visible__inst0 = true
+	m.__slot7 = nil
+	m.__slot7_at = nil
 	m.__inst7_live = map[string]*OuterInstance{}
 	m.__inst8_live = map[string]*Outer__slot1Instance{}
+	m.__rendering7 = false
+	m.__renderAgain7 = false
 	return m
 }
 
-func __identified0(__xs []int) []IdElem {
+func __identified1(__xs []int) []__anon_id_elem_cdfd47 {
 	__seen := map[string]int{}
-	__out := []IdElem{}
+	__out := []__anon_id_elem_cdfd47{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(fmt.Sprint(__x), "#", "##")
-		__n := __seen[__id]
-		__seen[__id] = __n + 1
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
 		if __n > 0 {
-			__id = __id + "#" + fmt.Sprint(__n)
+			__id = ((__id + "#") + fmt.Sprint(__n))
 		}
-		__out = append(__out, IdElem{Id: __id, Elem: __x})
+		__out = append(__out, __anon_id_elem_cdfd47{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
 func (m *Model) __renderSlot7(__parent *fyne.Container) {
-	__inst7_next := map[string]*OuterInstance{}
-	__inst7_seen := map[string]int{}
-	__inst8_next := map[string]*Outer__slot1Instance{}
-	__inst8_seen := map[string]int{}
-	for _, x := range __identified0(m.xs) {
-		__key8 := fmt.Sprint(x.Id)
-		__key8_n := __inst7_seen[__key8]
-		__inst7_seen[__key8] = __key8_n + 1
-		if __key8_n > 0 {
-			__key8 = __key8 + "#" + fmt.Sprint(__key8_n)
-		}
-		outer1 := newOuterInstance(m)
-		__inst7_next[__key8] = outer1
-		outer1__el := outer1.Root
-		__parent.Add(outer1__el)
-		__key9 := fmt.Sprint(x.Id)
-		__key9_n := __inst8_seen[__key9]
-		__inst8_seen[__key9] = __key9_n + 1
-		if __key9_n > 0 {
-			__key9 = __key9 + "#" + fmt.Sprint(__key9_n)
-		}
-		outer2 := newOuter__slot1Instance(m, x)
-		__inst8_next[__key9] = outer2
-		outer2__el := outer2.Root
-		__parent.Add(outer2__el)
+	if m.__rendering7 {
+		m.__renderAgain7 = true
+	} else {
+		m.__rendering7 = true
+		m.__renderAgain7 = true
+		func() {
+			defer func() {
+				m.__rendering7 = false
+			}()
+			for m.__renderAgain7 {
+				m.__renderAgain7 = false
+				for _, __entry := range m.__slot7 {
+					fynelayout.Remove(__parent, __entry)
+				}
+				m.__slot7 = nil
+				m.__slot7_at = fynelayout.SlotAnchor(__parent, m.__slot7_at)
+				__inst7_next := map[string]*OuterInstance{}
+				__inst7_seen := map[string]int{}
+				__inst8_next := map[string]*Outer__slot1Instance{}
+				__inst8_seen := map[string]int{}
+				for _, x := range __identified1(m.xs__inst0) {
+					var __n21 *OuterInstance
+					__key8 := fmt.Sprint(x.Id)
+					var __key8_n int = func() int {
+						if __v, __ok := __inst7_seen[__key8]; __ok {
+							return __v
+						}
+						return 0
+					}()
+					__inst7_seen[__key8] = (__key8_n + 1)
+					if __key8_n > 0 {
+						__key8 = ((__key8 + "#") + fmt.Sprint(__key8_n))
+					}
+					if func() bool { _, __ok := m.__inst7_live[__key8]; return __ok }() {
+						__n21 = func() *OuterInstance {
+							if __v, __ok := m.__inst7_live[__key8]; __ok {
+								return __v
+							}
+							return nil
+						}()
+					} else {
+						if func() bool { _, __ok := m.__inst7_live[__key8]; return __ok }() {
+							func() *OuterInstance {
+								if __v, __ok := m.__inst7_live[__key8]; __ok {
+									return __v
+								}
+								return nil
+							}().Destroy()
+						}
+						__n21__made := newOuterInstance(m)
+						__n21 = __n21__made
+					}
+					__inst7_next[__key8] = __n21
+					__n21__el := __n21.Root
+					fynelayout.InsertBefore(__parent, m.__slot7_at, __n21__el)
+					m.__slot7 = append(m.__slot7, __n21__el)
+					var __n22 *Outer__slot1Instance
+					__key9 := fmt.Sprint(x.Id)
+					var __key9_n int = func() int {
+						if __v, __ok := __inst8_seen[__key9]; __ok {
+							return __v
+						}
+						return 0
+					}()
+					__inst8_seen[__key9] = (__key9_n + 1)
+					if __key9_n > 0 {
+						__key9 = ((__key9 + "#") + fmt.Sprint(__key9_n))
+					}
+					if func() bool { _, __ok := m.__inst8_live[__key9]; return __ok }() {
+						__n22 = func() *Outer__slot1Instance {
+							if __v, __ok := m.__inst8_live[__key9]; __ok {
+								return __v
+							}
+							return nil
+						}()
+						__n22.Set__p0(x)
+					} else {
+						if func() bool { _, __ok := m.__inst8_live[__key9]; return __ok }() {
+							func() *Outer__slot1Instance {
+								if __v, __ok := m.__inst8_live[__key9]; __ok {
+									return __v
+								}
+								return nil
+							}().Destroy()
+						}
+						__n22__made := newOuter__slot1Instance(m, x)
+						__n22 = __n22__made
+					}
+					__inst8_next[__key9] = __n22
+					__n22__el := __n22.Root
+					fynelayout.InsertBefore(__parent, m.__slot7_at, __n22__el)
+					m.__slot7 = append(m.__slot7, __n22__el)
+				}
+				for __inst7_live_k, __inst7_live_v := range m.__inst7_live {
+					if !func() bool { _, __ok := __inst7_next[__inst7_live_k]; return __ok }() {
+						__inst7_live_v.Destroy()
+					}
+				}
+				m.__inst7_live = __inst7_next
+				for __inst8_live_k, __inst8_live_v := range m.__inst8_live {
+					if !func() bool { _, __ok := __inst8_next[__inst8_live_k]; return __ok }() {
+						__inst8_live_v.Destroy()
+					}
+				}
+				m.__inst8_live = __inst8_next
+			}
+		}()
 	}
-	m.__inst7_live = __inst7_next
-	m.__inst8_live = __inst8_next
 }
 
 func (m *Model) __snglTeardown() {
@@ -703,29 +1409,57 @@ func (m *Model) __snglTeardown() {
 	m.__inst7_live = map[string]*OuterInstance{}
 }
 
-func (m *Model) app1_visible_handler(__visible bool) {
-	m.visible = __visible
-	m.app1.SetVisible(m.visible)
+func (m *Model) __n11_closed_handler() {
+}
+
+func (m *Model) __n11_visible_handler(__visible bool) {
+	m.visible__inst0 = __visible
+	m.__n11.SetVisible(m.visible__inst0)
+}
+
+func (m *Model) N__inst0() int {
+	return m.n__inst0
+}
+
+func (m *Model) SetN__inst0(v int) {
+	m.n__inst0 = v
+}
+
+func (m *Model) Xs__inst0() []int {
+	return m.xs__inst0
+}
+
+func (m *Model) SetXs__inst0(v []int) {
+	m.xs__inst0 = v
+}
+
+func (m *Model) Visible__inst0() bool {
+	return m.visible__inst0
+}
+
+func (m *Model) SetVisible__inst0(v bool) {
+	m.visible__inst0 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.app1.Container
+		return m.__n11.Container
 	}
 	m.__built = true
-	m.app1 = fynelayout.NewToplevel()
-	m.app1.SetVisible(m.visible)
-	m.app1.OnVisible = m.app1_visible_handler
-	m.tree1 = newTree__slot0Instance(m, m.n__inst0, 0)
-	m.tree1__el = m.tree1.Root
-	m.app1.Add(m.tree1__el)
-	m.tree2 = newTreeInstance(m, m.n__inst0, 0, true)
-	m.tree2__el = m.tree2.Root
-	m.app1.Add(m.tree2__el)
-	m.__renderSlot7(m.app1.Container)
-	fynelayout.AppAttach(m.app1)
-	return m.app1.Container
+	m.__n11 = fynelayout.NewToplevel()
+	m.__n11.SetVisible(m.visible__inst0)
+	m.__n11.OnClosed = m.__n11_closed_handler
+	m.__n11.OnVisible = m.__n11_visible_handler
+	m.__n12 = newTree__slot0Instance(m, m.n__inst0, 0)
+	m.__n12__el = m.__n12.Root
+	m.__n11.Add(m.__n12__el)
+	m.__n13 = newTreeInstance(m, m.n__inst0, 0, true)
+	m.__n13__el = m.__n13.Root
+	m.__n11.Add(m.__n13__el)
+	m.__renderSlot7(m.__n11.Container)
+	fynelayout.AppAttach(m.__n11)
+	return m.__n11.Container
 }
 
 // TreeInstance is one live instance of the tree component.
@@ -741,7 +1475,7 @@ type TreeInstance struct {
 	__inst0_live           []*Tree__slot2Instance
 	__rendering0           bool
 	__renderAgain0         bool
-	text1                  *widget.Label
+	__n0                   *widget.Label
 }
 
 func newTreeInstance(__model *Model, __a_d int, __a___depth int, __a___empty_content bool) *TreeInstance {
@@ -757,13 +1491,13 @@ func newTreeInstance(__model *Model, __a_d int, __a___depth int, __a___empty_con
 	c.__renderAgain0 = false
 	var __lt2 string
 	if c.__prop___empty_content {
-		__lt2 = "empty " + fmt.Sprint(c.__prop_d)
+		__lt2 = ("empty " + fmt.Sprint(c.__prop_d))
 	} else {
-		__lt2 = "full " + fmt.Sprint(c.__prop_d)
+		__lt2 = ("full " + fmt.Sprint(c.__prop_d))
 	}
-	c.text1 = widget.NewLabel("")
-	c.text1.SetText(__lt2)
-	c.__root.Add(c.text1)
+	c.__n0 = widget.NewLabel("")
+	c.__n0.SetText(__lt2)
+	c.__root.Add(c.__n0)
 	c.__renderSlot0(c.__root)
 	c.Root = c.__root
 	return c
@@ -776,11 +1510,11 @@ func (c *TreeInstance) SetD(__v int) {
 	c.__prop_d = __v
 	var __lt0 string
 	if c.__prop___empty_content {
-		__lt0 = "empty " + fmt.Sprint(c.__prop_d)
+		__lt0 = ("empty " + fmt.Sprint(c.__prop_d))
 	} else {
-		__lt0 = "full " + fmt.Sprint(c.__prop_d)
+		__lt0 = ("full " + fmt.Sprint(c.__prop_d))
 	}
-	c.text1.SetText(__lt0)
+	c.__n0.SetText(__lt0)
 	c.__renderSlot0(c.__root)
 }
 
@@ -799,11 +1533,11 @@ func (c *TreeInstance) Set__empty_content(__v bool) {
 	c.__prop___empty_content = __v
 	var __lt1 string
 	if c.__prop___empty_content {
-		__lt1 = "empty " + fmt.Sprint(c.__prop_d)
+		__lt1 = ("empty " + fmt.Sprint(c.__prop_d))
 	} else {
-		__lt1 = "full " + fmt.Sprint(c.__prop_d)
+		__lt1 = ("full " + fmt.Sprint(c.__prop_d))
 	}
-	c.text1.SetText(__lt1)
+	c.__n0.SetText(__lt1)
 }
 
 func (c *TreeInstance) __renderSlot0(__parent *fyne.Container) {
@@ -818,45 +1552,51 @@ func (c *TreeInstance) __renderSlot0(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain0 {
 				c.__renderAgain0 = false
-				__placed := c.__slot0
+				for _, __entry := range c.__slot0 {
+					fynelayout.Remove(__parent, __entry)
+				}
 				c.__slot0 = nil
+				c.__slot0_at = fynelayout.SlotAnchor(__parent, c.__slot0_at)
 				__inst0_next := []*Tree__slot2Instance{}
-				__inst0_i := 0
+				var __inst0_i int = 0
 				if c.__prop_d > 0 {
 					if c.__prop___depth >= 512 {
 						panic(ErrorEvent{Message: "tree: recursion exceeded 512 nested instances", Kind: "recursion"})
 					} else {
-						var tree3 *Tree__slot2Instance
+						var __n14 *Tree__slot2Instance
 						if len(c.__inst0_live) > __inst0_i {
-							tree3 = c.__inst0_live[__inst0_i]
-							tree3.SetD(c.__prop_d - 1)
-							tree3.Set__depth(c.__prop___depth + 1)
+							__n14 = c.__inst0_live[__inst0_i]
+							__n14.SetD((c.__prop_d - 1))
+							__n14.Set__depth((c.__prop___depth + 1))
 						} else {
-							tree3__made := newTree__slot2Instance(c.__model, c.__prop_d-1, c.__prop___depth+1)
-							tree3 = tree3__made
+							if len(c.__inst0_live) > __inst0_i {
+								c.__inst0_live[__inst0_i].Destroy()
+							}
+							__n14__made := newTree__slot2Instance(c.__model, (c.__prop_d - 1), (c.__prop___depth + 1))
+							__n14 = __n14__made
 						}
-						__inst0_next = append(__inst0_next, tree3)
-						__inst0_i = __inst0_i + 1
-						tree3__el := tree3.Root
-						c.__slot0 = append(c.__slot0, tree3__el)
+						__inst0_next = append(__inst0_next, __n14)
+						__inst0_i = (__inst0_i + 1)
+						__n14__el := __n14.Root
+						fynelayout.InsertBefore(__parent, c.__slot0_at, __n14__el)
+						c.__slot0 = append(c.__slot0, __n14__el)
 					}
 				}
-				for __inst0_i_d := range c.__inst0_live {
-					__inst0_i_j := len(c.__inst0_live) - 1 - __inst0_i_d
+				for __inst0_i_d, _ := range c.__inst0_live {
+					var __inst0_i_j int = ((len(c.__inst0_live) - 1) - __inst0_i_d)
 					if __inst0_i_j >= __inst0_i {
 						c.__inst0_live[__inst0_i_j].Destroy()
 					}
 				}
 				c.__inst0_live = __inst0_next
-				c.__slot0_at = fynelayout.Place(__parent, c.__slot0_at, __placed, c.__slot0)
 			}
 		}()
 	}
 }
 
 func (c *TreeInstance) Destroy() {
-	for __inst0_live_di := range c.__inst0_live {
-		__inst0_live_dj := len(c.__inst0_live) - 1 - __inst0_live_di
+	for __inst0_live_di, _ := range c.__inst0_live {
+		var __inst0_live_dj int = ((len(c.__inst0_live) - 1) - __inst0_live_di)
 		c.__inst0_live[__inst0_live_dj].Destroy()
 	}
 	c.__inst0_live = []*Tree__slot2Instance{}
@@ -874,7 +1614,7 @@ type Tree__slot5Instance struct {
 	__inst1_live   []*Tree__slot5Instance
 	__rendering1   bool
 	__renderAgain1 bool
-	text2          *widget.Label
+	__n1           *widget.Label
 }
 
 func newTree__slot5Instance(__model *Model, __a_d int, __a___depth int) *Tree__slot5Instance {
@@ -887,9 +1627,9 @@ func newTree__slot5Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst1_live = []*Tree__slot5Instance{}
 	c.__rendering1 = false
 	c.__renderAgain1 = false
-	c.text2 = widget.NewLabel("")
-	c.text2.SetText("empty " + fmt.Sprint(c.__prop_d))
-	c.__root.Add(c.text2)
+	c.__n1 = widget.NewLabel("")
+	c.__n1.SetText(("empty " + fmt.Sprint(c.__prop_d)))
+	c.__root.Add(c.__n1)
 	c.__renderSlot1(c.__root)
 	c.Root = c.__root
 	return c
@@ -900,7 +1640,7 @@ func (c *Tree__slot5Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	c.text2.SetText("empty " + fmt.Sprint(c.__prop_d))
+	c.__n1.SetText(("empty " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot1(c.__root)
 }
 
@@ -924,45 +1664,51 @@ func (c *Tree__slot5Instance) __renderSlot1(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain1 {
 				c.__renderAgain1 = false
-				__placed := c.__slot1
+				for _, __entry := range c.__slot1 {
+					fynelayout.Remove(__parent, __entry)
+				}
 				c.__slot1 = nil
+				c.__slot1_at = fynelayout.SlotAnchor(__parent, c.__slot1_at)
 				__inst1_next := []*Tree__slot5Instance{}
-				__inst1_i := 0
+				var __inst1_i int = 0
 				if c.__prop_d > 0 {
 					if c.__prop___depth >= 512 {
 						panic(ErrorEvent{Message: "tree: recursion exceeded 512 nested instances", Kind: "recursion"})
 					} else {
-						var tree4 *Tree__slot5Instance
+						var __n15 *Tree__slot5Instance
 						if len(c.__inst1_live) > __inst1_i {
-							tree4 = c.__inst1_live[__inst1_i]
-							tree4.SetD(c.__prop_d - 1)
-							tree4.Set__depth(c.__prop___depth + 1)
+							__n15 = c.__inst1_live[__inst1_i]
+							__n15.SetD((c.__prop_d - 1))
+							__n15.Set__depth((c.__prop___depth + 1))
 						} else {
-							tree4__made := newTree__slot5Instance(c.__model, c.__prop_d-1, c.__prop___depth+1)
-							tree4 = tree4__made
+							if len(c.__inst1_live) > __inst1_i {
+								c.__inst1_live[__inst1_i].Destroy()
+							}
+							__n15__made := newTree__slot5Instance(c.__model, (c.__prop_d - 1), (c.__prop___depth + 1))
+							__n15 = __n15__made
 						}
-						__inst1_next = append(__inst1_next, tree4)
-						__inst1_i = __inst1_i + 1
-						tree4__el := tree4.Root
-						c.__slot1 = append(c.__slot1, tree4__el)
+						__inst1_next = append(__inst1_next, __n15)
+						__inst1_i = (__inst1_i + 1)
+						__n15__el := __n15.Root
+						fynelayout.InsertBefore(__parent, c.__slot1_at, __n15__el)
+						c.__slot1 = append(c.__slot1, __n15__el)
 					}
 				}
-				for __inst1_i_d := range c.__inst1_live {
-					__inst1_i_j := len(c.__inst1_live) - 1 - __inst1_i_d
+				for __inst1_i_d, _ := range c.__inst1_live {
+					var __inst1_i_j int = ((len(c.__inst1_live) - 1) - __inst1_i_d)
 					if __inst1_i_j >= __inst1_i {
 						c.__inst1_live[__inst1_i_j].Destroy()
 					}
 				}
 				c.__inst1_live = __inst1_next
-				c.__slot1_at = fynelayout.Place(__parent, c.__slot1_at, __placed, c.__slot1)
 			}
 		}()
 	}
 }
 
 func (c *Tree__slot5Instance) Destroy() {
-	for __inst1_live_di := range c.__inst1_live {
-		__inst1_live_dj := len(c.__inst1_live) - 1 - __inst1_live_di
+	for __inst1_live_di, _ := range c.__inst1_live {
+		var __inst1_live_dj int = ((len(c.__inst1_live) - 1) - __inst1_live_di)
 		c.__inst1_live[__inst1_live_dj].Destroy()
 	}
 	c.__inst1_live = []*Tree__slot5Instance{}
@@ -980,7 +1726,7 @@ type Tree__slot3Instance struct {
 	__inst2_live   []*Tree__slot3Instance
 	__rendering2   bool
 	__renderAgain2 bool
-	text3          *widget.Label
+	__n2           *widget.Label
 }
 
 func newTree__slot3Instance(__model *Model, __a_d int, __a___depth int) *Tree__slot3Instance {
@@ -993,9 +1739,9 @@ func newTree__slot3Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst2_live = []*Tree__slot3Instance{}
 	c.__rendering2 = false
 	c.__renderAgain2 = false
-	c.text3 = widget.NewLabel("")
-	c.text3.SetText("full " + fmt.Sprint(c.__prop_d))
-	c.__root.Add(c.text3)
+	c.__n2 = widget.NewLabel("")
+	c.__n2.SetText(("full " + fmt.Sprint(c.__prop_d)))
+	c.__root.Add(c.__n2)
 	c.__renderSlot2(c.__root)
 	c.Root = c.__root
 	return c
@@ -1006,7 +1752,7 @@ func (c *Tree__slot3Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	c.text3.SetText("full " + fmt.Sprint(c.__prop_d))
+	c.__n2.SetText(("full " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot2(c.__root)
 }
 
@@ -1030,45 +1776,51 @@ func (c *Tree__slot3Instance) __renderSlot2(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain2 {
 				c.__renderAgain2 = false
-				__placed := c.__slot2
+				for _, __entry := range c.__slot2 {
+					fynelayout.Remove(__parent, __entry)
+				}
 				c.__slot2 = nil
+				c.__slot2_at = fynelayout.SlotAnchor(__parent, c.__slot2_at)
 				__inst2_next := []*Tree__slot3Instance{}
-				__inst2_i := 0
+				var __inst2_i int = 0
 				if c.__prop_d > 0 {
 					if c.__prop___depth >= 512 {
 						panic(ErrorEvent{Message: "tree: recursion exceeded 512 nested instances", Kind: "recursion"})
 					} else {
-						var tree5 *Tree__slot3Instance
+						var __n16 *Tree__slot3Instance
 						if len(c.__inst2_live) > __inst2_i {
-							tree5 = c.__inst2_live[__inst2_i]
-							tree5.SetD(c.__prop_d - 1)
-							tree5.Set__depth(c.__prop___depth + 1)
+							__n16 = c.__inst2_live[__inst2_i]
+							__n16.SetD((c.__prop_d - 1))
+							__n16.Set__depth((c.__prop___depth + 1))
 						} else {
-							tree5__made := newTree__slot3Instance(c.__model, c.__prop_d-1, c.__prop___depth+1)
-							tree5 = tree5__made
+							if len(c.__inst2_live) > __inst2_i {
+								c.__inst2_live[__inst2_i].Destroy()
+							}
+							__n16__made := newTree__slot3Instance(c.__model, (c.__prop_d - 1), (c.__prop___depth + 1))
+							__n16 = __n16__made
 						}
-						__inst2_next = append(__inst2_next, tree5)
-						__inst2_i = __inst2_i + 1
-						tree5__el := tree5.Root
-						c.__slot2 = append(c.__slot2, tree5__el)
+						__inst2_next = append(__inst2_next, __n16)
+						__inst2_i = (__inst2_i + 1)
+						__n16__el := __n16.Root
+						fynelayout.InsertBefore(__parent, c.__slot2_at, __n16__el)
+						c.__slot2 = append(c.__slot2, __n16__el)
 					}
 				}
-				for __inst2_i_d := range c.__inst2_live {
-					__inst2_i_j := len(c.__inst2_live) - 1 - __inst2_i_d
+				for __inst2_i_d, _ := range c.__inst2_live {
+					var __inst2_i_j int = ((len(c.__inst2_live) - 1) - __inst2_i_d)
 					if __inst2_i_j >= __inst2_i {
 						c.__inst2_live[__inst2_i_j].Destroy()
 					}
 				}
 				c.__inst2_live = __inst2_next
-				c.__slot2_at = fynelayout.Place(__parent, c.__slot2_at, __placed, c.__slot2)
 			}
 		}()
 	}
 }
 
 func (c *Tree__slot3Instance) Destroy() {
-	for __inst2_live_di := range c.__inst2_live {
-		__inst2_live_dj := len(c.__inst2_live) - 1 - __inst2_live_di
+	for __inst2_live_di, _ := range c.__inst2_live {
+		var __inst2_live_dj int = ((len(c.__inst2_live) - 1) - __inst2_live_di)
 		c.__inst2_live[__inst2_live_dj].Destroy()
 	}
 	c.__inst2_live = []*Tree__slot3Instance{}
@@ -1086,7 +1838,7 @@ type Tree__slot2Instance struct {
 	__inst3_live   []*Tree__slot5Instance
 	__rendering3   bool
 	__renderAgain3 bool
-	text4          *widget.Label
+	__n3           *widget.Label
 }
 
 func newTree__slot2Instance(__model *Model, __a_d int, __a___depth int) *Tree__slot2Instance {
@@ -1099,9 +1851,9 @@ func newTree__slot2Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst3_live = []*Tree__slot5Instance{}
 	c.__rendering3 = false
 	c.__renderAgain3 = false
-	c.text4 = widget.NewLabel("")
-	c.text4.SetText("empty " + fmt.Sprint(c.__prop_d))
-	c.__root.Add(c.text4)
+	c.__n3 = widget.NewLabel("")
+	c.__n3.SetText(("empty " + fmt.Sprint(c.__prop_d)))
+	c.__root.Add(c.__n3)
 	c.__renderSlot3(c.__root)
 	c.Root = c.__root
 	return c
@@ -1112,7 +1864,7 @@ func (c *Tree__slot2Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	c.text4.SetText("empty " + fmt.Sprint(c.__prop_d))
+	c.__n3.SetText(("empty " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot3(c.__root)
 }
 
@@ -1136,45 +1888,51 @@ func (c *Tree__slot2Instance) __renderSlot3(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain3 {
 				c.__renderAgain3 = false
-				__placed := c.__slot3
+				for _, __entry := range c.__slot3 {
+					fynelayout.Remove(__parent, __entry)
+				}
 				c.__slot3 = nil
+				c.__slot3_at = fynelayout.SlotAnchor(__parent, c.__slot3_at)
 				__inst3_next := []*Tree__slot5Instance{}
-				__inst3_i := 0
+				var __inst3_i int = 0
 				if c.__prop_d > 0 {
 					if c.__prop___depth >= 512 {
 						panic(ErrorEvent{Message: "tree: recursion exceeded 512 nested instances", Kind: "recursion"})
 					} else {
-						var tree6 *Tree__slot5Instance
+						var __n17 *Tree__slot5Instance
 						if len(c.__inst3_live) > __inst3_i {
-							tree6 = c.__inst3_live[__inst3_i]
-							tree6.SetD(c.__prop_d - 1)
-							tree6.Set__depth(c.__prop___depth + 1)
+							__n17 = c.__inst3_live[__inst3_i]
+							__n17.SetD((c.__prop_d - 1))
+							__n17.Set__depth((c.__prop___depth + 1))
 						} else {
-							tree6__made := newTree__slot5Instance(c.__model, c.__prop_d-1, c.__prop___depth+1)
-							tree6 = tree6__made
+							if len(c.__inst3_live) > __inst3_i {
+								c.__inst3_live[__inst3_i].Destroy()
+							}
+							__n17__made := newTree__slot5Instance(c.__model, (c.__prop_d - 1), (c.__prop___depth + 1))
+							__n17 = __n17__made
 						}
-						__inst3_next = append(__inst3_next, tree6)
-						__inst3_i = __inst3_i + 1
-						tree6__el := tree6.Root
-						c.__slot3 = append(c.__slot3, tree6__el)
+						__inst3_next = append(__inst3_next, __n17)
+						__inst3_i = (__inst3_i + 1)
+						__n17__el := __n17.Root
+						fynelayout.InsertBefore(__parent, c.__slot3_at, __n17__el)
+						c.__slot3 = append(c.__slot3, __n17__el)
 					}
 				}
-				for __inst3_i_d := range c.__inst3_live {
-					__inst3_i_j := len(c.__inst3_live) - 1 - __inst3_i_d
+				for __inst3_i_d, _ := range c.__inst3_live {
+					var __inst3_i_j int = ((len(c.__inst3_live) - 1) - __inst3_i_d)
 					if __inst3_i_j >= __inst3_i {
 						c.__inst3_live[__inst3_i_j].Destroy()
 					}
 				}
 				c.__inst3_live = __inst3_next
-				c.__slot3_at = fynelayout.Place(__parent, c.__slot3_at, __placed, c.__slot3)
 			}
 		}()
 	}
 }
 
 func (c *Tree__slot2Instance) Destroy() {
-	for __inst3_live_di := range c.__inst3_live {
-		__inst3_live_dj := len(c.__inst3_live) - 1 - __inst3_live_di
+	for __inst3_live_di, _ := range c.__inst3_live {
+		var __inst3_live_dj int = ((len(c.__inst3_live) - 1) - __inst3_live_di)
 		c.__inst3_live[__inst3_live_dj].Destroy()
 	}
 	c.__inst3_live = []*Tree__slot5Instance{}
@@ -1192,7 +1950,7 @@ type Tree__slot0Instance struct {
 	__inst4_live   []*Tree__slot3Instance
 	__rendering4   bool
 	__renderAgain4 bool
-	text5          *widget.Label
+	__n4           *widget.Label
 }
 
 func newTree__slot0Instance(__model *Model, __a_d int, __a___depth int) *Tree__slot0Instance {
@@ -1205,9 +1963,9 @@ func newTree__slot0Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst4_live = []*Tree__slot3Instance{}
 	c.__rendering4 = false
 	c.__renderAgain4 = false
-	c.text5 = widget.NewLabel("")
-	c.text5.SetText("full " + fmt.Sprint(c.__prop_d))
-	c.__root.Add(c.text5)
+	c.__n4 = widget.NewLabel("")
+	c.__n4.SetText(("full " + fmt.Sprint(c.__prop_d)))
+	c.__root.Add(c.__n4)
 	c.__renderSlot4(c.__root)
 	c.Root = c.__root
 	return c
@@ -1218,7 +1976,7 @@ func (c *Tree__slot0Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	c.text5.SetText("full " + fmt.Sprint(c.__prop_d))
+	c.__n4.SetText(("full " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot4(c.__root)
 }
 
@@ -1242,45 +2000,51 @@ func (c *Tree__slot0Instance) __renderSlot4(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain4 {
 				c.__renderAgain4 = false
-				__placed := c.__slot4
+				for _, __entry := range c.__slot4 {
+					fynelayout.Remove(__parent, __entry)
+				}
 				c.__slot4 = nil
+				c.__slot4_at = fynelayout.SlotAnchor(__parent, c.__slot4_at)
 				__inst4_next := []*Tree__slot3Instance{}
-				__inst4_i := 0
+				var __inst4_i int = 0
 				if c.__prop_d > 0 {
 					if c.__prop___depth >= 512 {
 						panic(ErrorEvent{Message: "tree: recursion exceeded 512 nested instances", Kind: "recursion"})
 					} else {
-						var tree7 *Tree__slot3Instance
+						var __n18 *Tree__slot3Instance
 						if len(c.__inst4_live) > __inst4_i {
-							tree7 = c.__inst4_live[__inst4_i]
-							tree7.SetD(c.__prop_d - 1)
-							tree7.Set__depth(c.__prop___depth + 1)
+							__n18 = c.__inst4_live[__inst4_i]
+							__n18.SetD((c.__prop_d - 1))
+							__n18.Set__depth((c.__prop___depth + 1))
 						} else {
-							tree7__made := newTree__slot3Instance(c.__model, c.__prop_d-1, c.__prop___depth+1)
-							tree7 = tree7__made
+							if len(c.__inst4_live) > __inst4_i {
+								c.__inst4_live[__inst4_i].Destroy()
+							}
+							__n18__made := newTree__slot3Instance(c.__model, (c.__prop_d - 1), (c.__prop___depth + 1))
+							__n18 = __n18__made
 						}
-						__inst4_next = append(__inst4_next, tree7)
-						__inst4_i = __inst4_i + 1
-						tree7__el := tree7.Root
-						c.__slot4 = append(c.__slot4, tree7__el)
+						__inst4_next = append(__inst4_next, __n18)
+						__inst4_i = (__inst4_i + 1)
+						__n18__el := __n18.Root
+						fynelayout.InsertBefore(__parent, c.__slot4_at, __n18__el)
+						c.__slot4 = append(c.__slot4, __n18__el)
 					}
 				}
-				for __inst4_i_d := range c.__inst4_live {
-					__inst4_i_j := len(c.__inst4_live) - 1 - __inst4_i_d
+				for __inst4_i_d, _ := range c.__inst4_live {
+					var __inst4_i_j int = ((len(c.__inst4_live) - 1) - __inst4_i_d)
 					if __inst4_i_j >= __inst4_i {
 						c.__inst4_live[__inst4_i_j].Destroy()
 					}
 				}
 				c.__inst4_live = __inst4_next
-				c.__slot4_at = fynelayout.Place(__parent, c.__slot4_at, __placed, c.__slot4)
 			}
 		}()
 	}
 }
 
 func (c *Tree__slot0Instance) Destroy() {
-	for __inst4_live_di := range c.__inst4_live {
-		__inst4_live_dj := len(c.__inst4_live) - 1 - __inst4_live_di
+	for __inst4_live_di, _ := range c.__inst4_live {
+		var __inst4_live_dj int = ((len(c.__inst4_live) - 1) - __inst4_live_di)
 		c.__inst4_live[__inst4_live_dj].Destroy()
 	}
 	c.__inst4_live = []*Tree__slot3Instance{}
@@ -1292,8 +2056,9 @@ type InnerInstance struct {
 	__model                *Model
 	__prop___empty_content bool
 	n                      int
-	text6                  *widget.Label
-	button1                *fynelayout.Button
+	__root                 *fyne.Container
+	__n5                   *widget.Label
+	__n6                   *fynelayout.Button
 }
 
 func newInnerInstance(__model *Model, __a___empty_content bool) *InnerInstance {
@@ -1301,21 +2066,22 @@ func newInnerInstance(__model *Model, __a___empty_content bool) *InnerInstance {
 	c.__model = __model
 	c.__prop___empty_content = __a___empty_content
 	c.n = 0
+	c.__root = container.NewVBox()
 	var __lt1 string
 	if c.__prop___empty_content {
 		__lt1 = "empty"
 	} else {
 		__lt1 = "has"
 	}
-	c.text6 = widget.NewLabel("")
-	c.text6.SetText(__lt1)
-	c.button1 = fynelayout.NewButton("", nil)
-	c.button1.SetText(fmt.Sprint(c.n))
-	c.button1.OnTapped = func() {
-		c.n = c.n + 1
-		c.button1.SetText(fmt.Sprint(c.n))
+	c.__n5 = widget.NewLabel("")
+	c.__n5.SetText(__lt1)
+	c.__n6 = fynelayout.NewButton("", nil)
+	c.__n6.SetText(fmt.Sprint(c.n))
+	c.__n6.OnTapped = func() {
+		c.n = (c.n + 1)
+		c.__n6.SetText(fmt.Sprint(c.n))
 	}
-	c.Root = container.NewVBox(c.text6, c.button1)
+	c.Root = container.NewVBox(c.__n5, c.__n6)
 	return c
 }
 
@@ -1330,58 +2096,64 @@ func (c *InnerInstance) Set__empty_content(__v bool) {
 	} else {
 		__lt0 = "has"
 	}
-	c.text6.SetText(__lt0)
+	c.__n5.SetText(__lt0)
 }
 
 func (c *InnerInstance) Destroy() {}
 
 // Inner__slot4Instance is one live instance of the inner__slot4 component.
 type Inner__slot4Instance struct {
-	Root     fyne.CanvasObject
-	__model  *Model
-	__prop_x IdElem
-	n        int
-	button2  *fynelayout.Button
-	text7    *widget.Label
+	Root        fyne.CanvasObject
+	__model     *Model
+	__prop___p0 __anon_id_elem_cdfd47
+	n           int
+	__root      *fyne.Container
+	__n7        *fynelayout.Button
+	__n8        *widget.Label
 }
 
-func newInner__slot4Instance(__model *Model, __a_x IdElem) *Inner__slot4Instance {
+func newInner__slot4Instance(__model *Model, __a___p0 __anon_id_elem_cdfd47) *Inner__slot4Instance {
 	c := &Inner__slot4Instance{}
 	c.__model = __model
-	c.__prop_x = __a_x
+	c.__prop___p0 = __a___p0
 	c.n = 0
-	text8 := widget.NewLabel("")
-	text8.SetText("has")
-	c.button2 = fynelayout.NewButton("", nil)
-	c.button2.SetText(fmt.Sprint(c.n))
-	c.button2.OnTapped = func() {
-		c.n = c.n + 1
-		c.button2.SetText(fmt.Sprint(c.n))
+	c.__root = container.NewVBox()
+	__n23 := widget.NewLabel("")
+	__n23.SetText("has")
+	c.__n7 = fynelayout.NewButton("", nil)
+	c.__n7.SetText(fmt.Sprint(c.n))
+	c.__n7.OnTapped = func() {
+		c.n = (c.n + 1)
+		c.__n7.SetText(fmt.Sprint(c.n))
 	}
-	c.text7 = widget.NewLabel("")
-	c.text7.SetText("a" + fmt.Sprint(c.__prop_x.Elem))
-	c.Root = container.NewVBox(text8, c.button2, c.text7)
+	c.__n8 = widget.NewLabel("")
+	c.__n8.SetText(("a" + fmt.Sprint(c.__prop___p0.Elem)))
+	c.Root = container.NewVBox(__n23, c.__n7, c.__n8)
 	return c
 }
 
-func (c *Inner__slot4Instance) SetX(__v IdElem) {
-	if c.__prop_x == __v {
+func (c *Inner__slot4Instance) Set__p0(__v __anon_id_elem_cdfd47) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_x = __v
-	c.text7.SetText("a" + fmt.Sprint(c.__prop_x.Elem))
+	c.__prop___p0 = __v
+	c.__n8.SetText(("a" + fmt.Sprint(c.__prop___p0.Elem)))
 }
 
 func (c *Inner__slot4Instance) Destroy() {}
 
 // OuterInstance is one live instance of the outer component.
 type OuterInstance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	m__r1        int
-	__root       *fyne.Container
-	__inst5_live []*InnerInstance
-	button3      *fynelayout.Button
+	Root           fyne.CanvasObject
+	__model        *Model
+	m__r1          int
+	__root         *fyne.Container
+	__slot5        []fyne.CanvasObject
+	__slot5_at     fyne.CanvasObject
+	__inst5_live   map[string]*InnerInstance
+	__rendering5   bool
+	__renderAgain5 bool
+	__n9           *fynelayout.Button
 }
 
 func newOuterInstance(__model *Model) *OuterInstance {
@@ -1389,95 +2161,217 @@ func newOuterInstance(__model *Model) *OuterInstance {
 	c.__model = __model
 	c.m__r1 = 0
 	c.__root = container.NewVBox()
-	c.__inst5_live = []*InnerInstance{}
-	c.button3 = fynelayout.NewButton("", nil)
-	c.button3.SetText(fmt.Sprint(c.m__r1))
-	c.button3.OnTapped = func() {
-		c.m__r1 = c.m__r1 + 1
-		c.button3.SetText(fmt.Sprint(c.m__r1))
+	c.__slot5 = nil
+	c.__inst5_live = map[string]*InnerInstance{}
+	c.__rendering5 = false
+	c.__renderAgain5 = false
+	c.__n9 = fynelayout.NewButton("", nil)
+	c.__n9.SetText(fmt.Sprint(c.m__r1))
+	c.__n9.OnTapped = func() {
+		c.m__r1 = (c.m__r1 + 1)
+		c.__n9.SetText(fmt.Sprint(c.m__r1))
 	}
-	c.__root.Add(c.button3)
+	c.__root.Add(c.__n9)
 	c.__renderSlot5(c.__root)
 	c.Root = c.__root
 	return c
 }
 
 func (c *OuterInstance) __renderSlot5(__parent *fyne.Container) {
-	__inst5_next := []*InnerInstance{}
-	for range []int{1} {
-		inner1 := newInnerInstance(c.__model, true)
-		__inst5_next = append(__inst5_next, inner1)
-		inner1__el := inner1.Root
-		__parent.Add(inner1__el)
+	if c.__rendering5 {
+		c.__renderAgain5 = true
+	} else {
+		c.__rendering5 = true
+		c.__renderAgain5 = true
+		func() {
+			defer func() {
+				c.__rendering5 = false
+			}()
+			for c.__renderAgain5 {
+				c.__renderAgain5 = false
+				for _, __entry := range c.__slot5 {
+					fynelayout.Remove(__parent, __entry)
+				}
+				c.__slot5 = nil
+				c.__slot5_at = fynelayout.SlotAnchor(__parent, c.__slot5_at)
+				__inst5_next := map[string]*InnerInstance{}
+				__inst5_seen := map[string]int{}
+				for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+					var __n19 *InnerInstance
+					__key6 := fmt.Sprint(y.Id)
+					var __key6_n int = func() int {
+						if __v, __ok := __inst5_seen[__key6]; __ok {
+							return __v
+						}
+						return 0
+					}()
+					__inst5_seen[__key6] = (__key6_n + 1)
+					if __key6_n > 0 {
+						__key6 = ((__key6 + "#") + fmt.Sprint(__key6_n))
+					}
+					if func() bool { _, __ok := c.__inst5_live[__key6]; return __ok }() {
+						__n19 = func() *InnerInstance {
+							if __v, __ok := c.__inst5_live[__key6]; __ok {
+								return __v
+							}
+							return nil
+						}()
+						__n19.Set__empty_content(true)
+					} else {
+						if func() bool { _, __ok := c.__inst5_live[__key6]; return __ok }() {
+							func() *InnerInstance {
+								if __v, __ok := c.__inst5_live[__key6]; __ok {
+									return __v
+								}
+								return nil
+							}().Destroy()
+						}
+						__n19__made := newInnerInstance(c.__model, true)
+						__n19 = __n19__made
+					}
+					__inst5_next[__key6] = __n19
+					__n19__el := __n19.Root
+					fynelayout.InsertBefore(__parent, c.__slot5_at, __n19__el)
+					c.__slot5 = append(c.__slot5, __n19__el)
+				}
+				for __inst5_live_k, __inst5_live_v := range c.__inst5_live {
+					if !func() bool { _, __ok := __inst5_next[__inst5_live_k]; return __ok }() {
+						__inst5_live_v.Destroy()
+					}
+				}
+				c.__inst5_live = __inst5_next
+			}
+		}()
 	}
-	c.__inst5_live = __inst5_next
 }
 
 func (c *OuterInstance) Destroy() {
-	for __inst5_live_di := range c.__inst5_live {
-		__inst5_live_dj := len(c.__inst5_live) - 1 - __inst5_live_di
-		c.__inst5_live[__inst5_live_dj].Destroy()
+	for _, __inst5_live_dv := range c.__inst5_live {
+		__inst5_live_dv.Destroy()
 	}
-	c.__inst5_live = []*InnerInstance{}
+	c.__inst5_live = map[string]*InnerInstance{}
 }
 
 // Outer__slot1Instance is one live instance of the outer__slot1 component.
 type Outer__slot1Instance struct {
-	Root         fyne.CanvasObject
-	__model      *Model
-	__prop_x     IdElem
-	m__r2        int
-	__root       *fyne.Container
-	__inst6_live []*Inner__slot4Instance
-	button4      *fynelayout.Button
+	Root           fyne.CanvasObject
+	__model        *Model
+	__prop___p0    __anon_id_elem_cdfd47
+	m__r2          int
+	__root         *fyne.Container
+	__slot6        []fyne.CanvasObject
+	__slot6_at     fyne.CanvasObject
+	__inst6_live   map[string]*Inner__slot4Instance
+	__rendering6   bool
+	__renderAgain6 bool
+	__n10          *fynelayout.Button
 }
 
-func newOuter__slot1Instance(__model *Model, __a_x IdElem) *Outer__slot1Instance {
+func newOuter__slot1Instance(__model *Model, __a___p0 __anon_id_elem_cdfd47) *Outer__slot1Instance {
 	c := &Outer__slot1Instance{}
 	c.__model = __model
-	c.__prop_x = __a_x
+	c.__prop___p0 = __a___p0
 	c.m__r2 = 0
 	c.__root = container.NewVBox()
-	c.__inst6_live = []*Inner__slot4Instance{}
-	c.button4 = fynelayout.NewButton("", nil)
-	c.button4.SetText(fmt.Sprint(c.m__r2))
-	c.button4.OnTapped = func() {
-		c.m__r2 = c.m__r2 + 1
-		c.button4.SetText(fmt.Sprint(c.m__r2))
+	c.__slot6 = nil
+	c.__inst6_live = map[string]*Inner__slot4Instance{}
+	c.__rendering6 = false
+	c.__renderAgain6 = false
+	c.__n10 = fynelayout.NewButton("", nil)
+	c.__n10.SetText(fmt.Sprint(c.m__r2))
+	c.__n10.OnTapped = func() {
+		c.m__r2 = (c.m__r2 + 1)
+		c.__n10.SetText(fmt.Sprint(c.m__r2))
 	}
-	c.__root.Add(c.button4)
+	c.__root.Add(c.__n10)
 	c.__renderSlot6(c.__root)
 	c.Root = c.__root
 	return c
 }
 
-func (c *Outer__slot1Instance) SetX(__v IdElem) {
-	if c.__prop_x == __v {
+func (c *Outer__slot1Instance) Set__p0(__v __anon_id_elem_cdfd47) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_x = __v
+	c.__prop___p0 = __v
 	for _, __inst6_live_uv := range c.__inst6_live {
-		__inst6_live_uv.SetX(c.__prop_x)
+		__inst6_live_uv.Set__p0(c.__prop___p0)
 	}
 }
 
 func (c *Outer__slot1Instance) __renderSlot6(__parent *fyne.Container) {
-	__inst6_next := []*Inner__slot4Instance{}
-	for range []int{1} {
-		inner2 := newInner__slot4Instance(c.__model, c.__prop_x)
-		__inst6_next = append(__inst6_next, inner2)
-		inner2__el := inner2.Root
-		__parent.Add(inner2__el)
+	if c.__rendering6 {
+		c.__renderAgain6 = true
+	} else {
+		c.__rendering6 = true
+		c.__renderAgain6 = true
+		func() {
+			defer func() {
+				c.__rendering6 = false
+			}()
+			for c.__renderAgain6 {
+				c.__renderAgain6 = false
+				for _, __entry := range c.__slot6 {
+					fynelayout.Remove(__parent, __entry)
+				}
+				c.__slot6 = nil
+				c.__slot6_at = fynelayout.SlotAnchor(__parent, c.__slot6_at)
+				__inst6_next := map[string]*Inner__slot4Instance{}
+				__inst6_seen := map[string]int{}
+				for _, y := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}} {
+					var __n20 *Inner__slot4Instance
+					__key7 := fmt.Sprint(y.Id)
+					var __key7_n int = func() int {
+						if __v, __ok := __inst6_seen[__key7]; __ok {
+							return __v
+						}
+						return 0
+					}()
+					__inst6_seen[__key7] = (__key7_n + 1)
+					if __key7_n > 0 {
+						__key7 = ((__key7 + "#") + fmt.Sprint(__key7_n))
+					}
+					if func() bool { _, __ok := c.__inst6_live[__key7]; return __ok }() {
+						__n20 = func() *Inner__slot4Instance {
+							if __v, __ok := c.__inst6_live[__key7]; __ok {
+								return __v
+							}
+							return nil
+						}()
+						__n20.Set__p0(c.__prop___p0)
+					} else {
+						if func() bool { _, __ok := c.__inst6_live[__key7]; return __ok }() {
+							func() *Inner__slot4Instance {
+								if __v, __ok := c.__inst6_live[__key7]; __ok {
+									return __v
+								}
+								return nil
+							}().Destroy()
+						}
+						__n20__made := newInner__slot4Instance(c.__model, c.__prop___p0)
+						__n20 = __n20__made
+					}
+					__inst6_next[__key7] = __n20
+					__n20__el := __n20.Root
+					fynelayout.InsertBefore(__parent, c.__slot6_at, __n20__el)
+					c.__slot6 = append(c.__slot6, __n20__el)
+				}
+				for __inst6_live_k, __inst6_live_v := range c.__inst6_live {
+					if !func() bool { _, __ok := __inst6_next[__inst6_live_k]; return __ok }() {
+						__inst6_live_v.Destroy()
+					}
+				}
+				c.__inst6_live = __inst6_next
+			}
+		}()
 	}
-	c.__inst6_live = __inst6_next
 }
 
 func (c *Outer__slot1Instance) Destroy() {
-	for __inst6_live_di := range c.__inst6_live {
-		__inst6_live_dj := len(c.__inst6_live) - 1 - __inst6_live_di
-		c.__inst6_live[__inst6_live_dj].Destroy()
+	for _, __inst6_live_dv := range c.__inst6_live {
+		__inst6_live_dv.Destroy()
 	}
-	c.__inst6_live = []*Inner__slot4Instance{}
+	c.__inst6_live = map[string]*Inner__slot4Instance{}
 }
 
 func main() {
@@ -1486,6 +2380,7 @@ func main() {
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
 	m.__snglTeardown()
+	_ = os.Stderr
 }
 -- out/kotlin/android/MainScreen.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
@@ -1501,6 +2396,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -1509,6 +2405,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.material3.Button
@@ -1517,7 +2415,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class IdElem(
+data class __anon_id_elem_cdfd47(
     var id: String = "",
     var elem: Int = 0
 )
@@ -1526,19 +2424,27 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-internal class MainScreenState {
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+class MainScreenState {
     var n__inst0 by mutableStateOf(2)
-    val xs = mutableStateListOf(1, 2)
-    var visible by mutableStateOf(true)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created(saved: android.os.Bundle?) {
-        edgeToEdge(self)
-        SnglProcess.start(self)
+    val xs__inst0 = mutableStateListOf(1, 2)
+    var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1558,8 +2464,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
-        state.created(p0)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -1570,31 +2476,33 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -1605,14 +2513,14 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
         }
         Column {
             Tree(d = state.n__inst0, __depth = 0, __empty_content = false, content = {
-                Text(text = "x")
+                Text(text = "x", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             })
             Tree(d = state.n__inst0, __depth = 0, __empty_content = true)
-            for (x in __identified0(state.xs)) {
+            for (x in __identified1(state.xs__inst0)) {
                 key(x.id) {
                     Outer(__empty_content = true)
                     Outer(__empty_content = false, content = {
-                        Text(text = "a" + x.elem.toString())
+                        Text(text = ("a" + x.elem.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     })
                 }
             }
@@ -1622,11 +2530,11 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
 
 @Composable
 fun Tree(d: Int = 0, __depth: Int = 0, __empty_content: Boolean = true, content: (@Composable () -> Unit)? = null) {
-    Text(text = if (__empty_content) ("empty " + d.toString()) else "full " + d.toString())
-    if (d > 0) {
-        if (__depth >= 512) {
+    Text(text = (if (__empty_content) ("empty " + d.toString()) else ("full " + d.toString())), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+    if ((d > 0)) {
+        if ((__depth >= 512)) {
         } else {
-            Tree(d = d - 1, __depth = __depth + 1, __empty_content = __empty_content, content = {
+            Tree(d = (d - 1), __depth = (__depth + 1), __empty_content = __empty_content, content = {
                 content?.invoke()
             })
         }
@@ -1637,11 +2545,11 @@ fun Tree(d: Int = 0, __depth: Int = 0, __empty_content: Boolean = true, content:
 fun Inner(__empty_content: Boolean = true, slotContent: (@Composable () -> Unit)? = null) {
     var n by remember { mutableStateOf(0) }
 
-    Text(text = if (__empty_content) "empty" else "has")
+    Text(text = (if (__empty_content) "empty" else "has"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     Button(onClick = {
-        n = n + 1
-    }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-        Text(text = n.toString())
+        n = (n + 1)
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        Text(text = n.toString(), modifier = Modifier)
     }
     slotContent?.invoke()
 }
@@ -1651,28 +2559,30 @@ fun Outer(__empty_content: Boolean = true, content: (@Composable () -> Unit)? = 
     var m by remember { mutableStateOf(0) }
 
     Button(onClick = {
-        m = m + 1
-    }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-        Text(text = m.toString())
+        m = (m + 1)
+    }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        Text(text = m.toString(), modifier = Modifier)
     }
-    for (y in listOf(1)) {
-        Inner(__empty_content = __empty_content, slotContent = {
-            content?.invoke()
-        })
+    for (y in listOf(__anon_id_elem_cdfd47(id = "1", elem = 1))) {
+        key(y.id) {
+            Inner(__empty_content = __empty_content, slotContent = {
+                content?.invoke()
+            })
+        }
     }
 }
 
-fun __identified0(__xs: List<Int>): List<IdElem> {
-    val __seen = mutableMapOf<String, Int>()
-    val __out = mutableListOf<IdElem>()
+fun __identified1(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
+    var __seen = mutableMapOf<String, Int>()
+    var __out = mutableListOf<__anon_id_elem_cdfd47>()
     for (__x in __xs) {
-        var __id = __x.toString().replace("#", "##")
-        val __n = __seen.getOrDefault(__id, 0)
-        __seen[__id] = __n + 1
-        if (__n > 0) {
-            __id = __id + "#" + __n.toString()
-        }
-        __out.add(IdElem(id = __id, elem = __x))
+    	var __id = __x.toString().replace("#", "##")
+    	var __n = __seen.getOrDefault(__id, 0)
+    	__seen[__id] = (__n + 1)
+    	if ((__n > 0)) {
+    		__id = ((__id + "#") + __n.toString())
+    	}
+    	__out.add(__anon_id_elem_cdfd47(id = __id, elem = __x))
     }
     return __out
 }
@@ -1693,40 +2603,45 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-inst="tree1" style="display:contents"></span>
-<span data-sngl-inst="tree2" style="display:contents"></span>
+<span data-sngl-inst="__n12" style="display:contents"></span>
+<span data-sngl-inst="__n13" style="display:contents"></span>
 <span data-sngl-slot="7" style="display:contents"></span>
 
 <script>
 (() => {
   // sngl-entry.js
-  var state = {
-    n__inst0: 2,
-    xs: [1, 2]
-  };
-  function __identified0(__xs) {
-    let __seen = new Map([]);
+  var state = { n__inst0: 2, xs__inst0: [1, 2], visible__inst0: true };
+  function __identified1(__xs) {
+    let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
+      ;
       let __id = String(__x).replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
+        ;
         __id = __id + "#" + String(__n);
       }
+      ;
       __out.push({ id: __id, elem: __x });
     }
+    ;
     return __out;
   }
   function __snglTeardown() {
-    for (const __inst8_live_dv of __inst8_live.values()) {
-      __inst8_live_dv.__destroy();
+    for (const [__inst16_live_dk, __inst16_live_dv] of __inst16_live.entries()) {
+      ;
+      __inst16_live_dv.__destroy();
     }
-    __inst8_live = new Map([]);
-    for (const __inst7_live_dv of __inst7_live.values()) {
-      __inst7_live_dv.__destroy();
+    ;
+    __inst16_live = /* @__PURE__ */ new Map([]);
+    for (const [__inst15_live_dk, __inst15_live_dv] of __inst15_live.entries()) {
+      ;
+      __inst15_live_dv.__destroy();
     }
-    __inst7_live = new Map([]);
+    ;
+    __inst15_live = /* @__PURE__ */ new Map([]);
   }
   function __cf_tree(props) {
     const __root = document.createElement("div");
@@ -1738,7 +2653,7 @@ body { font-family: system-ui, sans-serif; }
     let __prop___depth = __depth;
     let __prop___empty_content = __empty_content;
     let __slot0 = [];
-    let __inst0_live = [];
+    let __inst1_live = [];
     let __rendering0 = false;
     let __renderAgain0 = false;
     function __set_d(__v) {
@@ -1746,7 +2661,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_d = __v;
-      text1.textContent = __prop___empty_content ? "empty " + String(__prop_d) : "full " + String(__prop_d);
+      __n0.textContent = __prop___empty_content ? "empty " + String(__prop_d) : "full " + String(__prop_d);
       __renderSlot0(__slotAnchor_0);
     }
     function __set___depth(__v) {
@@ -1761,7 +2676,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop___empty_content = __v;
-      text1.textContent = __prop___empty_content ? "empty " + String(__prop_d) : "full " + String(__prop_d);
+      __n0.textContent = __prop___empty_content ? "empty " + String(__prop_d) : "full " + String(__prop_d);
     }
     function __renderSlot0(parent) {
       if (__rendering0) {
@@ -1772,37 +2687,54 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain0) {
             __renderAgain0 = false;
-            let __placed = __slot0;
+            let __place0_prev = __slot0;
+            let __place0_i = 0;
             __slot0 = [];
-            let __inst0_next = [];
-            let __inst0_i = 0;
+            let __inst1_next = [];
+            let __inst1_i = 0;
             if (__prop_d > 0) {
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("tree: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let tree3 = null;
-                if (__inst0_live.length > __inst0_i) {
-                  tree3 = __inst0_live[__inst0_i];
-                  tree3.__set_d(__prop_d - 1);
-                  tree3.__set___depth(__prop___depth + 1);
+                let __n14 = null;
+                if (__inst1_live.length > __inst1_i) {
+                  __n14 = __inst1_live[__inst1_i];
+                  __n14.__set_d(__prop_d - 1);
+                  __n14.__set___depth(__prop___depth + 1);
                 } else {
-                  let tree3__made = __cf_tree__slot2({ d: __prop_d - 1, __depth: __prop___depth + 1 });
-                  tree3 = tree3__made;
+                  if (__inst1_live.length > __inst1_i) {
+                    __inst1_live[__inst1_i].__destroy();
+                  }
+                  let __n14__made = __cf_tree__slot2({ d: __prop_d - 1, __depth: __prop___depth + 1 });
+                  __n14 = __n14__made;
                 }
-                __inst0_next.push(tree3);
-                __inst0_i = __inst0_i + 1;
-                let tree3__el = tree3.__root;
-                __slot0.push(tree3__el);
+                __inst1_next.push(__n14);
+                __inst1_i = __inst1_i + 1;
+                let __n14__el = __n14.__root;
+                let __place0_i_ref0 = null;
+                if (__place0_i < __place0_prev.length) {
+                  __place0_i_ref0 = __place0_prev[__place0_i];
+                }
+                if (__place0_i_ref0 === __n14__el) {
+                  __place0_i = __place0_i + 1;
+                } else {
+                  parent.insertBefore(__n14__el, __place0_i_ref0);
+                }
+                __slot0.push(__n14__el);
               }
             }
-            for (const __inst0_i_d of __inst0_live.keys()) {
-              let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
-              if (__inst0_i_j >= __inst0_i) {
-                __inst0_live[__inst0_i_j].__destroy();
+            for (const [__inst1_i_d, _] of __inst1_live.entries()) {
+              let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
+              if (__inst1_i_j >= __inst1_i) {
+                __inst1_live[__inst1_i_j].__destroy();
               }
             }
-            __inst0_live = __inst0_next;
-            __place(parent, __placed, __slot0);
+            __inst1_live = __inst1_next;
+            for (const __place0_prev_e of __place0_prev) {
+              if (__slot0.indexOf(__place0_prev_e) < 0) {
+                parent.removeChild(__place0_prev_e);
+              }
+            }
           }
         } finally {
           __rendering0 = false;
@@ -1810,18 +2742,18 @@ body { font-family: system-ui, sans-serif; }
       }
     }
     function __snglTeardown2() {
-      for (const __inst0_live_di of __inst0_live.keys()) {
-        let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
-        __inst0_live[__inst0_live_dj].__destroy();
+      for (const [__inst1_live_di, _] of __inst1_live.entries()) {
+        let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
+        __inst1_live[__inst1_live_dj].__destroy();
       }
-      __inst0_live = [];
+      __inst1_live = [];
     }
-    let text1 = document.createElement("span");
-    text1.textContent = __prop___empty_content ? "empty " + String(__prop_d) : "full " + String(__prop_d);
+    let __n0 = document.createElement("span");
+    __n0.textContent = __prop___empty_content ? "empty " + String(__prop_d) : "full " + String(__prop_d);
     const __slotAnchor_0 = document.createElement("span");
     __slotAnchor_0.style.display = "contents";
     __renderSlot0(__slotAnchor_0);
-    __root.appendChild(text1);
+    __root.appendChild(__n0);
     __root.appendChild(__slotAnchor_0);
     return {
       __root,
@@ -1841,7 +2773,7 @@ body { font-family: system-ui, sans-serif; }
     let __prop_d = d;
     let __prop___depth = __depth;
     let __slot1 = [];
-    let __inst1_live = [];
+    let __inst3_live = [];
     let __rendering1 = false;
     let __renderAgain1 = false;
     function __set_d(__v) {
@@ -1849,7 +2781,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_d = __v;
-      text2.textContent = "empty " + String(__prop_d);
+      __n1.textContent = "empty " + String(__prop_d);
       __renderSlot1(__slotAnchor_1);
     }
     function __set___depth(__v) {
@@ -1868,37 +2800,54 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain1) {
             __renderAgain1 = false;
-            let __placed = __slot1;
+            let __place2_prev = __slot1;
+            let __place2_i = 0;
             __slot1 = [];
-            let __inst1_next = [];
-            let __inst1_i = 0;
+            let __inst3_next = [];
+            let __inst3_i = 0;
             if (__prop_d > 0) {
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("tree: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let tree4 = null;
-                if (__inst1_live.length > __inst1_i) {
-                  tree4 = __inst1_live[__inst1_i];
-                  tree4.__set_d(__prop_d - 1);
-                  tree4.__set___depth(__prop___depth + 1);
+                let __n15 = null;
+                if (__inst3_live.length > __inst3_i) {
+                  __n15 = __inst3_live[__inst3_i];
+                  __n15.__set_d(__prop_d - 1);
+                  __n15.__set___depth(__prop___depth + 1);
                 } else {
-                  let tree4__made = __cf_tree__slot5({ d: __prop_d - 1, __depth: __prop___depth + 1 });
-                  tree4 = tree4__made;
+                  if (__inst3_live.length > __inst3_i) {
+                    __inst3_live[__inst3_i].__destroy();
+                  }
+                  let __n15__made = __cf_tree__slot5({ d: __prop_d - 1, __depth: __prop___depth + 1 });
+                  __n15 = __n15__made;
                 }
-                __inst1_next.push(tree4);
-                __inst1_i = __inst1_i + 1;
-                let tree4__el = tree4.__root;
-                __slot1.push(tree4__el);
+                __inst3_next.push(__n15);
+                __inst3_i = __inst3_i + 1;
+                let __n15__el = __n15.__root;
+                let __place2_i_ref0 = null;
+                if (__place2_i < __place2_prev.length) {
+                  __place2_i_ref0 = __place2_prev[__place2_i];
+                }
+                if (__place2_i_ref0 === __n15__el) {
+                  __place2_i = __place2_i + 1;
+                } else {
+                  parent.insertBefore(__n15__el, __place2_i_ref0);
+                }
+                __slot1.push(__n15__el);
               }
             }
-            for (const __inst1_i_d of __inst1_live.keys()) {
-              let __inst1_i_j = __inst1_live.length - 1 - __inst1_i_d;
-              if (__inst1_i_j >= __inst1_i) {
-                __inst1_live[__inst1_i_j].__destroy();
+            for (const [__inst3_i_d, _] of __inst3_live.entries()) {
+              let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
+              if (__inst3_i_j >= __inst3_i) {
+                __inst3_live[__inst3_i_j].__destroy();
               }
             }
-            __inst1_live = __inst1_next;
-            __place(parent, __placed, __slot1);
+            __inst3_live = __inst3_next;
+            for (const __place2_prev_e of __place2_prev) {
+              if (__slot1.indexOf(__place2_prev_e) < 0) {
+                parent.removeChild(__place2_prev_e);
+              }
+            }
           }
         } finally {
           __rendering1 = false;
@@ -1906,18 +2855,18 @@ body { font-family: system-ui, sans-serif; }
       }
     }
     function __snglTeardown2() {
-      for (const __inst1_live_di of __inst1_live.keys()) {
-        let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-        __inst1_live[__inst1_live_dj].__destroy();
+      for (const [__inst3_live_di, _] of __inst3_live.entries()) {
+        let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
+        __inst3_live[__inst3_live_dj].__destroy();
       }
-      __inst1_live = [];
+      __inst3_live = [];
     }
-    let text2 = document.createElement("span");
-    text2.textContent = "empty " + String(__prop_d);
+    let __n1 = document.createElement("span");
+    __n1.textContent = "empty " + String(__prop_d);
     const __slotAnchor_1 = document.createElement("span");
     __slotAnchor_1.style.display = "contents";
     __renderSlot1(__slotAnchor_1);
-    __root.appendChild(text2);
+    __root.appendChild(__n1);
     __root.appendChild(__slotAnchor_1);
     return {
       __root,
@@ -1936,7 +2885,7 @@ body { font-family: system-ui, sans-serif; }
     let __prop_d = d;
     let __prop___depth = __depth;
     let __slot2 = [];
-    let __inst2_live = [];
+    let __inst5_live = [];
     let __rendering2 = false;
     let __renderAgain2 = false;
     function __set_d(__v) {
@@ -1944,7 +2893,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_d = __v;
-      text3.textContent = "full " + String(__prop_d);
+      __n2.textContent = "full " + String(__prop_d);
       __renderSlot2(__slotAnchor_2);
     }
     function __set___depth(__v) {
@@ -1963,37 +2912,54 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain2) {
             __renderAgain2 = false;
-            let __placed = __slot2;
+            let __place4_prev = __slot2;
+            let __place4_i = 0;
             __slot2 = [];
-            let __inst2_next = [];
-            let __inst2_i = 0;
+            let __inst5_next = [];
+            let __inst5_i = 0;
             if (__prop_d > 0) {
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("tree: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let tree5 = null;
-                if (__inst2_live.length > __inst2_i) {
-                  tree5 = __inst2_live[__inst2_i];
-                  tree5.__set_d(__prop_d - 1);
-                  tree5.__set___depth(__prop___depth + 1);
+                let __n16 = null;
+                if (__inst5_live.length > __inst5_i) {
+                  __n16 = __inst5_live[__inst5_i];
+                  __n16.__set_d(__prop_d - 1);
+                  __n16.__set___depth(__prop___depth + 1);
                 } else {
-                  let tree5__made = __cf_tree__slot3({ d: __prop_d - 1, __depth: __prop___depth + 1 });
-                  tree5 = tree5__made;
+                  if (__inst5_live.length > __inst5_i) {
+                    __inst5_live[__inst5_i].__destroy();
+                  }
+                  let __n16__made = __cf_tree__slot3({ d: __prop_d - 1, __depth: __prop___depth + 1 });
+                  __n16 = __n16__made;
                 }
-                __inst2_next.push(tree5);
-                __inst2_i = __inst2_i + 1;
-                let tree5__el = tree5.__root;
-                __slot2.push(tree5__el);
+                __inst5_next.push(__n16);
+                __inst5_i = __inst5_i + 1;
+                let __n16__el = __n16.__root;
+                let __place4_i_ref0 = null;
+                if (__place4_i < __place4_prev.length) {
+                  __place4_i_ref0 = __place4_prev[__place4_i];
+                }
+                if (__place4_i_ref0 === __n16__el) {
+                  __place4_i = __place4_i + 1;
+                } else {
+                  parent.insertBefore(__n16__el, __place4_i_ref0);
+                }
+                __slot2.push(__n16__el);
               }
             }
-            for (const __inst2_i_d of __inst2_live.keys()) {
-              let __inst2_i_j = __inst2_live.length - 1 - __inst2_i_d;
-              if (__inst2_i_j >= __inst2_i) {
-                __inst2_live[__inst2_i_j].__destroy();
+            for (const [__inst5_i_d, _] of __inst5_live.entries()) {
+              let __inst5_i_j = __inst5_live.length - 1 - __inst5_i_d;
+              if (__inst5_i_j >= __inst5_i) {
+                __inst5_live[__inst5_i_j].__destroy();
               }
             }
-            __inst2_live = __inst2_next;
-            __place(parent, __placed, __slot2);
+            __inst5_live = __inst5_next;
+            for (const __place4_prev_e of __place4_prev) {
+              if (__slot2.indexOf(__place4_prev_e) < 0) {
+                parent.removeChild(__place4_prev_e);
+              }
+            }
           }
         } finally {
           __rendering2 = false;
@@ -2001,18 +2967,18 @@ body { font-family: system-ui, sans-serif; }
       }
     }
     function __snglTeardown2() {
-      for (const __inst2_live_di of __inst2_live.keys()) {
-        let __inst2_live_dj = __inst2_live.length - 1 - __inst2_live_di;
-        __inst2_live[__inst2_live_dj].__destroy();
+      for (const [__inst5_live_di, _] of __inst5_live.entries()) {
+        let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
+        __inst5_live[__inst5_live_dj].__destroy();
       }
-      __inst2_live = [];
+      __inst5_live = [];
     }
-    let text3 = document.createElement("span");
-    text3.textContent = "full " + String(__prop_d);
+    let __n2 = document.createElement("span");
+    __n2.textContent = "full " + String(__prop_d);
     const __slotAnchor_2 = document.createElement("span");
     __slotAnchor_2.style.display = "contents";
     __renderSlot2(__slotAnchor_2);
-    __root.appendChild(text3);
+    __root.appendChild(__n2);
     __root.appendChild(__slotAnchor_2);
     return {
       __root,
@@ -2031,7 +2997,7 @@ body { font-family: system-ui, sans-serif; }
     let __prop_d = d;
     let __prop___depth = __depth;
     let __slot3 = [];
-    let __inst3_live = [];
+    let __inst7_live = [];
     let __rendering3 = false;
     let __renderAgain3 = false;
     function __set_d(__v) {
@@ -2039,7 +3005,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_d = __v;
-      text4.textContent = "empty " + String(__prop_d);
+      __n3.textContent = "empty " + String(__prop_d);
       __renderSlot3(__slotAnchor_3);
     }
     function __set___depth(__v) {
@@ -2058,37 +3024,54 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain3) {
             __renderAgain3 = false;
-            let __placed = __slot3;
+            let __place6_prev = __slot3;
+            let __place6_i = 0;
             __slot3 = [];
-            let __inst3_next = [];
-            let __inst3_i = 0;
+            let __inst7_next = [];
+            let __inst7_i = 0;
             if (__prop_d > 0) {
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("tree: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let tree6 = null;
-                if (__inst3_live.length > __inst3_i) {
-                  tree6 = __inst3_live[__inst3_i];
-                  tree6.__set_d(__prop_d - 1);
-                  tree6.__set___depth(__prop___depth + 1);
+                let __n17 = null;
+                if (__inst7_live.length > __inst7_i) {
+                  __n17 = __inst7_live[__inst7_i];
+                  __n17.__set_d(__prop_d - 1);
+                  __n17.__set___depth(__prop___depth + 1);
                 } else {
-                  let tree6__made = __cf_tree__slot5({ d: __prop_d - 1, __depth: __prop___depth + 1 });
-                  tree6 = tree6__made;
+                  if (__inst7_live.length > __inst7_i) {
+                    __inst7_live[__inst7_i].__destroy();
+                  }
+                  let __n17__made = __cf_tree__slot5({ d: __prop_d - 1, __depth: __prop___depth + 1 });
+                  __n17 = __n17__made;
                 }
-                __inst3_next.push(tree6);
-                __inst3_i = __inst3_i + 1;
-                let tree6__el = tree6.__root;
-                __slot3.push(tree6__el);
+                __inst7_next.push(__n17);
+                __inst7_i = __inst7_i + 1;
+                let __n17__el = __n17.__root;
+                let __place6_i_ref0 = null;
+                if (__place6_i < __place6_prev.length) {
+                  __place6_i_ref0 = __place6_prev[__place6_i];
+                }
+                if (__place6_i_ref0 === __n17__el) {
+                  __place6_i = __place6_i + 1;
+                } else {
+                  parent.insertBefore(__n17__el, __place6_i_ref0);
+                }
+                __slot3.push(__n17__el);
               }
             }
-            for (const __inst3_i_d of __inst3_live.keys()) {
-              let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
-              if (__inst3_i_j >= __inst3_i) {
-                __inst3_live[__inst3_i_j].__destroy();
+            for (const [__inst7_i_d, _] of __inst7_live.entries()) {
+              let __inst7_i_j = __inst7_live.length - 1 - __inst7_i_d;
+              if (__inst7_i_j >= __inst7_i) {
+                __inst7_live[__inst7_i_j].__destroy();
               }
             }
-            __inst3_live = __inst3_next;
-            __place(parent, __placed, __slot3);
+            __inst7_live = __inst7_next;
+            for (const __place6_prev_e of __place6_prev) {
+              if (__slot3.indexOf(__place6_prev_e) < 0) {
+                parent.removeChild(__place6_prev_e);
+              }
+            }
           }
         } finally {
           __rendering3 = false;
@@ -2096,18 +3079,18 @@ body { font-family: system-ui, sans-serif; }
       }
     }
     function __snglTeardown2() {
-      for (const __inst3_live_di of __inst3_live.keys()) {
-        let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
-        __inst3_live[__inst3_live_dj].__destroy();
+      for (const [__inst7_live_di, _] of __inst7_live.entries()) {
+        let __inst7_live_dj = __inst7_live.length - 1 - __inst7_live_di;
+        __inst7_live[__inst7_live_dj].__destroy();
       }
-      __inst3_live = [];
+      __inst7_live = [];
     }
-    let text4 = document.createElement("span");
-    text4.textContent = "empty " + String(__prop_d);
+    let __n3 = document.createElement("span");
+    __n3.textContent = "empty " + String(__prop_d);
     const __slotAnchor_3 = document.createElement("span");
     __slotAnchor_3.style.display = "contents";
     __renderSlot3(__slotAnchor_3);
-    __root.appendChild(text4);
+    __root.appendChild(__n3);
     __root.appendChild(__slotAnchor_3);
     return {
       __root,
@@ -2126,7 +3109,7 @@ body { font-family: system-ui, sans-serif; }
     let __prop_d = d;
     let __prop___depth = __depth;
     let __slot4 = [];
-    let __inst4_live = [];
+    let __inst9_live = [];
     let __rendering4 = false;
     let __renderAgain4 = false;
     function __set_d(__v) {
@@ -2134,7 +3117,7 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop_d = __v;
-      text5.textContent = "full " + String(__prop_d);
+      __n4.textContent = "full " + String(__prop_d);
       __renderSlot4(__slotAnchor_4);
     }
     function __set___depth(__v) {
@@ -2153,37 +3136,54 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain4) {
             __renderAgain4 = false;
-            let __placed = __slot4;
+            let __place8_prev = __slot4;
+            let __place8_i = 0;
             __slot4 = [];
-            let __inst4_next = [];
-            let __inst4_i = 0;
+            let __inst9_next = [];
+            let __inst9_i = 0;
             if (__prop_d > 0) {
               if (__prop___depth >= 512) {
                 throw Object.assign(new Error("tree: recursion exceeded 512 nested instances"), { kind: "recursion" });
               } else {
-                let tree7 = null;
-                if (__inst4_live.length > __inst4_i) {
-                  tree7 = __inst4_live[__inst4_i];
-                  tree7.__set_d(__prop_d - 1);
-                  tree7.__set___depth(__prop___depth + 1);
+                let __n18 = null;
+                if (__inst9_live.length > __inst9_i) {
+                  __n18 = __inst9_live[__inst9_i];
+                  __n18.__set_d(__prop_d - 1);
+                  __n18.__set___depth(__prop___depth + 1);
                 } else {
-                  let tree7__made = __cf_tree__slot3({ d: __prop_d - 1, __depth: __prop___depth + 1 });
-                  tree7 = tree7__made;
+                  if (__inst9_live.length > __inst9_i) {
+                    __inst9_live[__inst9_i].__destroy();
+                  }
+                  let __n18__made = __cf_tree__slot3({ d: __prop_d - 1, __depth: __prop___depth + 1 });
+                  __n18 = __n18__made;
                 }
-                __inst4_next.push(tree7);
-                __inst4_i = __inst4_i + 1;
-                let tree7__el = tree7.__root;
-                __slot4.push(tree7__el);
+                __inst9_next.push(__n18);
+                __inst9_i = __inst9_i + 1;
+                let __n18__el = __n18.__root;
+                let __place8_i_ref0 = null;
+                if (__place8_i < __place8_prev.length) {
+                  __place8_i_ref0 = __place8_prev[__place8_i];
+                }
+                if (__place8_i_ref0 === __n18__el) {
+                  __place8_i = __place8_i + 1;
+                } else {
+                  parent.insertBefore(__n18__el, __place8_i_ref0);
+                }
+                __slot4.push(__n18__el);
               }
             }
-            for (const __inst4_i_d of __inst4_live.keys()) {
-              let __inst4_i_j = __inst4_live.length - 1 - __inst4_i_d;
-              if (__inst4_i_j >= __inst4_i) {
-                __inst4_live[__inst4_i_j].__destroy();
+            for (const [__inst9_i_d, _] of __inst9_live.entries()) {
+              let __inst9_i_j = __inst9_live.length - 1 - __inst9_i_d;
+              if (__inst9_i_j >= __inst9_i) {
+                __inst9_live[__inst9_i_j].__destroy();
               }
             }
-            __inst4_live = __inst4_next;
-            __place(parent, __placed, __slot4);
+            __inst9_live = __inst9_next;
+            for (const __place8_prev_e of __place8_prev) {
+              if (__slot4.indexOf(__place8_prev_e) < 0) {
+                parent.removeChild(__place8_prev_e);
+              }
+            }
           }
         } finally {
           __rendering4 = false;
@@ -2191,18 +3191,18 @@ body { font-family: system-ui, sans-serif; }
       }
     }
     function __snglTeardown2() {
-      for (const __inst4_live_di of __inst4_live.keys()) {
-        let __inst4_live_dj = __inst4_live.length - 1 - __inst4_live_di;
-        __inst4_live[__inst4_live_dj].__destroy();
+      for (const [__inst9_live_di, _] of __inst9_live.entries()) {
+        let __inst9_live_dj = __inst9_live.length - 1 - __inst9_live_di;
+        __inst9_live[__inst9_live_dj].__destroy();
       }
-      __inst4_live = [];
+      __inst9_live = [];
     }
-    let text5 = document.createElement("span");
-    text5.textContent = "full " + String(__prop_d);
+    let __n4 = document.createElement("span");
+    __n4.textContent = "full " + String(__prop_d);
     const __slotAnchor_4 = document.createElement("span");
     __slotAnchor_4.style.display = "contents";
     __renderSlot4(__slotAnchor_4);
-    __root.appendChild(text5);
+    __root.appendChild(__n4);
     __root.appendChild(__slotAnchor_4);
     return {
       __root,
@@ -2224,23 +3224,23 @@ body { font-family: system-ui, sans-serif; }
         return;
       }
       __prop___empty_content = __v;
-      text6.textContent = __prop___empty_content ? "empty" : "has";
+      __n5.textContent = __prop___empty_content ? "empty" : "has";
     }
-    let text6 = document.createElement("span");
-    text6.textContent = __prop___empty_content ? "empty" : "has";
-    let button1 = document.createElement("button");
-    button1.disabled = false;
-    button1.addEventListener("click", () => {
+    let __n5 = document.createElement("span");
+    __n5.textContent = __prop___empty_content ? "empty" : "has";
+    let __n23 = document.createElement("button");
+    __n23.disabled = false;
+    __n23.addEventListener("click", () => {
       n = n + 1;
-      span1.textContent = String(n);
+      __n6.textContent = String(n);
     });
-    button1.addEventListener("contextmenu", () => {
+    __n23.addEventListener("contextmenu", () => {
     });
-    let span1 = document.createElement("span");
-    span1.textContent = String(n);
-    button1.appendChild(span1);
-    __root.appendChild(text6);
-    __root.appendChild(button1);
+    let __n6 = document.createElement("span");
+    __n6.textContent = String(n);
+    __n23.appendChild(__n6);
+    __root.appendChild(__n5);
+    __root.appendChild(__n23);
     return {
       __root,
       __destroy() {
@@ -2251,78 +3251,132 @@ body { font-family: system-ui, sans-serif; }
   function __cf_inner__slot4(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let x = props.x;
-    let __prop_x = x;
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
     let n = 0;
-    function __set_x(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_x, __v)) {
+    function __set___p0(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
         return;
       }
-      __prop_x = __v;
-      text7.textContent = "a" + String(__prop_x.elem);
+      __prop___p0 = __v;
+      __n8.textContent = "a" + String(__prop___p0.elem);
     }
-    let text8 = document.createElement("span");
-    text8.textContent = "has";
-    let button2 = document.createElement("button");
-    button2.disabled = false;
-    button2.addEventListener("click", () => {
+    let __n24 = document.createElement("span");
+    __n24.textContent = "has";
+    let __n25 = document.createElement("button");
+    __n25.disabled = false;
+    __n25.addEventListener("click", () => {
       n = n + 1;
-      span2.textContent = String(n);
+      __n7.textContent = String(n);
     });
-    button2.addEventListener("contextmenu", () => {
+    __n25.addEventListener("contextmenu", () => {
     });
-    let span2 = document.createElement("span");
-    span2.textContent = String(n);
-    button2.appendChild(span2);
-    let text7 = document.createElement("span");
-    text7.textContent = "a" + String(__prop_x.elem);
-    __root.appendChild(text8);
-    __root.appendChild(button2);
-    __root.appendChild(text7);
+    let __n7 = document.createElement("span");
+    __n7.textContent = String(n);
+    __n25.appendChild(__n7);
+    let __n8 = document.createElement("span");
+    __n8.textContent = "a" + String(__prop___p0.elem);
+    __root.appendChild(__n24);
+    __root.appendChild(__n25);
+    __root.appendChild(__n8);
     return {
       __root,
       __destroy() {
       },
-      __set_x
+      __set___p0
     };
   }
   function __cf_outer(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
     let m = 0;
-    let __inst5_live = [];
+    let __slot5 = [];
+    let __inst11_live = /* @__PURE__ */ new Map([]);
+    let __rendering5 = false;
+    let __renderAgain5 = false;
     function __renderSlot5(parent) {
-      let __inst5_next = [];
-      for (const y of [1]) {
-        let inner1 = __cf_inner({ __empty_content: true });
-        __inst5_next.push(inner1);
-        let inner1__el = inner1.__root;
-        parent.appendChild(inner1__el);
+      if (__rendering5) {
+        __renderAgain5 = true;
+      } else {
+        __rendering5 = true;
+        __renderAgain5 = true;
+        try {
+          while (__renderAgain5) {
+            __renderAgain5 = false;
+            let __place10_prev = __slot5;
+            let __place10_i = 0;
+            __slot5 = [];
+            let __inst11_next = /* @__PURE__ */ new Map([]);
+            let __inst11_seen = /* @__PURE__ */ new Map([]);
+            for (const y of [{ id: "1", elem: 1 }]) {
+              let __n19 = null;
+              let __key12 = String(y.id);
+              let __key12_n = __inst11_seen.has(__key12) ? __inst11_seen.get(__key12) : 0;
+              __inst11_seen.set(__key12, __key12_n + 1);
+              if (__key12_n > 0) {
+                __key12 = __key12 + "#" + String(__key12_n);
+              }
+              if (__inst11_live.has(__key12)) {
+                __n19 = __inst11_live.has(__key12) ? __inst11_live.get(__key12) : null;
+                __n19.__set___empty_content(true);
+              } else {
+                if (__inst11_live.has(__key12)) {
+                  (__inst11_live.has(__key12) ? __inst11_live.get(__key12) : null).__destroy();
+                }
+                let __n19__made = __cf_inner({ __empty_content: true });
+                __n19 = __n19__made;
+              }
+              __inst11_next.set(__key12, __n19);
+              let __n19__el = __n19.__root;
+              let __place10_i_ref0 = null;
+              if (__place10_i < __place10_prev.length) {
+                __place10_i_ref0 = __place10_prev[__place10_i];
+              }
+              if (__place10_i_ref0 === __n19__el) {
+                __place10_i = __place10_i + 1;
+              } else {
+                parent.insertBefore(__n19__el, __place10_i_ref0);
+              }
+              __slot5.push(__n19__el);
+            }
+            for (const [__inst11_live_k, __inst11_live_v] of __inst11_live.entries()) {
+              if (!__inst11_next.has(__inst11_live_k)) {
+                __inst11_live_v.__destroy();
+              }
+            }
+            __inst11_live = __inst11_next;
+            for (const __place10_prev_e of __place10_prev) {
+              if (__slot5.indexOf(__place10_prev_e) < 0) {
+                parent.removeChild(__place10_prev_e);
+              }
+            }
+          }
+        } finally {
+          __rendering5 = false;
+        }
       }
-      __inst5_live = __inst5_next;
     }
     function __snglTeardown2() {
-      for (const __inst5_live_di of __inst5_live.keys()) {
-        let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
-        __inst5_live[__inst5_live_dj].__destroy();
+      for (const [__inst11_live_dk, __inst11_live_dv] of __inst11_live.entries()) {
+        __inst11_live_dv.__destroy();
       }
-      __inst5_live = [];
+      __inst11_live = /* @__PURE__ */ new Map([]);
     }
-    let button3 = document.createElement("button");
-    button3.disabled = false;
-    button3.addEventListener("click", () => {
+    let __n26 = document.createElement("button");
+    __n26.disabled = false;
+    __n26.addEventListener("click", () => {
       m = m + 1;
-      span3.textContent = String(m);
+      __n9.textContent = String(m);
     });
-    button3.addEventListener("contextmenu", () => {
+    __n26.addEventListener("contextmenu", () => {
     });
-    let span3 = document.createElement("span");
-    span3.textContent = String(m);
-    button3.appendChild(span3);
+    let __n9 = document.createElement("span");
+    __n9.textContent = String(m);
+    __n26.appendChild(__n9);
     const __slotAnchor_5 = document.createElement("span");
     __slotAnchor_5.style.display = "contents";
     __renderSlot5(__slotAnchor_5);
-    __root.appendChild(button3);
+    __root.appendChild(__n26);
     __root.appendChild(__slotAnchor_5);
     return {
       __root,
@@ -2334,117 +3388,226 @@ body { font-family: system-ui, sans-serif; }
   function __cf_outer__slot1(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let x = props.x;
-    let __prop_x = x;
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
     let m = 0;
-    let __inst6_live = [];
-    function __set_x(__v) {
-      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop_x, __v)) {
+    let __slot6 = [];
+    let __inst13_live = /* @__PURE__ */ new Map([]);
+    let __rendering6 = false;
+    let __renderAgain6 = false;
+    function __set___p0(__v) {
+      if (((a, b) => a == null || b == null ? a === b : a.id === b.id && a.elem === b.elem)(__prop___p0, __v)) {
         return;
       }
-      __prop_x = __v;
-      for (const __inst6_live_uv of __inst6_live) {
-        __inst6_live_uv.__set_x(__prop_x);
+      __prop___p0 = __v;
+      for (const [__inst13_live_uk, __inst13_live_uv] of __inst13_live.entries()) {
+        __inst13_live_uv.__set___p0(__prop___p0);
       }
     }
     function __renderSlot6(parent) {
-      let __inst6_next = [];
-      for (const y of [1]) {
-        let inner2 = __cf_inner__slot4({ x: __prop_x });
-        __inst6_next.push(inner2);
-        let inner2__el = inner2.__root;
-        parent.appendChild(inner2__el);
+      if (__rendering6) {
+        __renderAgain6 = true;
+      } else {
+        __rendering6 = true;
+        __renderAgain6 = true;
+        try {
+          while (__renderAgain6) {
+            __renderAgain6 = false;
+            let __place12_prev = __slot6;
+            let __place12_i = 0;
+            __slot6 = [];
+            let __inst13_next = /* @__PURE__ */ new Map([]);
+            let __inst13_seen = /* @__PURE__ */ new Map([]);
+            for (const y of [{ id: "1", elem: 1 }]) {
+              let __n20 = null;
+              let __key14 = String(y.id);
+              let __key14_n = __inst13_seen.has(__key14) ? __inst13_seen.get(__key14) : 0;
+              __inst13_seen.set(__key14, __key14_n + 1);
+              if (__key14_n > 0) {
+                __key14 = __key14 + "#" + String(__key14_n);
+              }
+              if (__inst13_live.has(__key14)) {
+                __n20 = __inst13_live.has(__key14) ? __inst13_live.get(__key14) : null;
+                __n20.__set___p0(__prop___p0);
+              } else {
+                if (__inst13_live.has(__key14)) {
+                  (__inst13_live.has(__key14) ? __inst13_live.get(__key14) : null).__destroy();
+                }
+                let __n20__made = __cf_inner__slot4({ __p0: __prop___p0 });
+                __n20 = __n20__made;
+              }
+              __inst13_next.set(__key14, __n20);
+              let __n20__el = __n20.__root;
+              let __place12_i_ref0 = null;
+              if (__place12_i < __place12_prev.length) {
+                __place12_i_ref0 = __place12_prev[__place12_i];
+              }
+              if (__place12_i_ref0 === __n20__el) {
+                __place12_i = __place12_i + 1;
+              } else {
+                parent.insertBefore(__n20__el, __place12_i_ref0);
+              }
+              __slot6.push(__n20__el);
+            }
+            for (const [__inst13_live_k, __inst13_live_v] of __inst13_live.entries()) {
+              if (!__inst13_next.has(__inst13_live_k)) {
+                __inst13_live_v.__destroy();
+              }
+            }
+            __inst13_live = __inst13_next;
+            for (const __place12_prev_e of __place12_prev) {
+              if (__slot6.indexOf(__place12_prev_e) < 0) {
+                parent.removeChild(__place12_prev_e);
+              }
+            }
+          }
+        } finally {
+          __rendering6 = false;
+        }
       }
-      __inst6_live = __inst6_next;
     }
     function __snglTeardown2() {
-      for (const __inst6_live_di of __inst6_live.keys()) {
-        let __inst6_live_dj = __inst6_live.length - 1 - __inst6_live_di;
-        __inst6_live[__inst6_live_dj].__destroy();
+      for (const [__inst13_live_dk, __inst13_live_dv] of __inst13_live.entries()) {
+        __inst13_live_dv.__destroy();
       }
-      __inst6_live = [];
+      __inst13_live = /* @__PURE__ */ new Map([]);
     }
-    let button4 = document.createElement("button");
-    button4.disabled = false;
-    button4.addEventListener("click", () => {
+    let __n27 = document.createElement("button");
+    __n27.disabled = false;
+    __n27.addEventListener("click", () => {
       m = m + 1;
-      span4.textContent = String(m);
+      __n10.textContent = String(m);
     });
-    button4.addEventListener("contextmenu", () => {
+    __n27.addEventListener("contextmenu", () => {
     });
-    let span4 = document.createElement("span");
-    span4.textContent = String(m);
-    button4.appendChild(span4);
+    let __n10 = document.createElement("span");
+    __n10.textContent = String(m);
+    __n27.appendChild(__n10);
     const __slotAnchor_6 = document.createElement("span");
     __slotAnchor_6.style.display = "contents";
     __renderSlot6(__slotAnchor_6);
-    __root.appendChild(button4);
+    __root.appendChild(__n27);
     __root.appendChild(__slotAnchor_6);
     return {
       __root,
       __destroy() {
         __snglTeardown2();
       },
-      __set_x
+      __set___p0
     };
   }
-  var __inst7_live = new Map([]);
-  var __inst8_live = new Map([]);
-  function __place(parent, prev, next) {
-    let i = 0;
-    for (const n of next) {
-      let before = null;
-      if (i < prev.length) {
-        before = prev[i];
-      }
-      if (before === n) {
-        i = i + 1;
-      } else {
-        parent.insertBefore(n, before);
-      }
-    }
-    for (const e of prev) {
-      if (next.indexOf(e) < 0) {
-        parent.removeChild(e);
-      }
-    }
-  }
+  var __slot7 = [];
+  var __inst15_live = /* @__PURE__ */ new Map([]);
+  var __inst16_live = /* @__PURE__ */ new Map([]);
+  var __rendering7 = false;
+  var __renderAgain7 = false;
   function __renderSlot7(parent) {
-    let __inst7_next = new Map([]);
-    let __inst7_seen = new Map([]);
-    let __inst8_next = new Map([]);
-    let __inst8_seen = new Map([]);
-    for (const x of __identified0(state.xs)) {
-      let __key8 = String(x.id);
-      let __key8_n = __inst7_seen.has(__key8) ? __inst7_seen.get(__key8) : 0;
-      __inst7_seen.set(__key8, __key8_n + 1);
-      if (__key8_n > 0) {
-        __key8 = __key8 + "#" + String(__key8_n);
+    if (__rendering7) {
+      __renderAgain7 = true;
+    } else {
+      __rendering7 = true;
+      __renderAgain7 = true;
+      try {
+        while (__renderAgain7) {
+          __renderAgain7 = false;
+          let __place14_prev = __slot7;
+          let __place14_i = 0;
+          __slot7 = [];
+          let __inst15_next = /* @__PURE__ */ new Map([]);
+          let __inst15_seen = /* @__PURE__ */ new Map([]);
+          let __inst16_next = /* @__PURE__ */ new Map([]);
+          let __inst16_seen = /* @__PURE__ */ new Map([]);
+          for (const x of __identified1(state.xs__inst0)) {
+            let __n21 = null;
+            let __key16 = String(x.id);
+            let __key16_n = __inst15_seen.has(__key16) ? __inst15_seen.get(__key16) : 0;
+            __inst15_seen.set(__key16, __key16_n + 1);
+            if (__key16_n > 0) {
+              __key16 = __key16 + "#" + String(__key16_n);
+            }
+            if (__inst15_live.has(__key16)) {
+              __n21 = __inst15_live.has(__key16) ? __inst15_live.get(__key16) : null;
+            } else {
+              if (__inst15_live.has(__key16)) {
+                (__inst15_live.has(__key16) ? __inst15_live.get(__key16) : null).__destroy();
+              }
+              let __n21__made = __cf_outer({});
+              __n21 = __n21__made;
+            }
+            __inst15_next.set(__key16, __n21);
+            let __n21__el = __n21.__root;
+            let __place14_i_ref0 = null;
+            if (__place14_i < __place14_prev.length) {
+              __place14_i_ref0 = __place14_prev[__place14_i];
+            }
+            if (__place14_i_ref0 === __n21__el) {
+              __place14_i = __place14_i + 1;
+            } else {
+              parent.insertBefore(__n21__el, __place14_i_ref0);
+            }
+            __slot7.push(__n21__el);
+            let __n22 = null;
+            let __key17 = String(x.id);
+            let __key17_n = __inst16_seen.has(__key17) ? __inst16_seen.get(__key17) : 0;
+            __inst16_seen.set(__key17, __key17_n + 1);
+            if (__key17_n > 0) {
+              __key17 = __key17 + "#" + String(__key17_n);
+            }
+            if (__inst16_live.has(__key17)) {
+              __n22 = __inst16_live.has(__key17) ? __inst16_live.get(__key17) : null;
+              __n22.__set___p0(x);
+            } else {
+              if (__inst16_live.has(__key17)) {
+                (__inst16_live.has(__key17) ? __inst16_live.get(__key17) : null).__destroy();
+              }
+              let __n22__made = __cf_outer__slot1({ __p0: x });
+              __n22 = __n22__made;
+            }
+            __inst16_next.set(__key17, __n22);
+            let __n22__el = __n22.__root;
+            let __place14_i_ref1 = null;
+            if (__place14_i < __place14_prev.length) {
+              __place14_i_ref1 = __place14_prev[__place14_i];
+            }
+            if (__place14_i_ref1 === __n22__el) {
+              __place14_i = __place14_i + 1;
+            } else {
+              parent.insertBefore(__n22__el, __place14_i_ref1);
+            }
+            __slot7.push(__n22__el);
+          }
+          for (const [__inst15_live_k, __inst15_live_v] of __inst15_live.entries()) {
+            if (!__inst15_next.has(__inst15_live_k)) {
+              __inst15_live_v.__destroy();
+            }
+          }
+          __inst15_live = __inst15_next;
+          for (const [__inst16_live_k, __inst16_live_v] of __inst16_live.entries()) {
+            if (!__inst16_next.has(__inst16_live_k)) {
+              __inst16_live_v.__destroy();
+            }
+          }
+          __inst16_live = __inst16_next;
+          for (const __place14_prev_e of __place14_prev) {
+            if (__slot7.indexOf(__place14_prev_e) < 0) {
+              parent.removeChild(__place14_prev_e);
+            }
+          }
+        }
+      } finally {
+        __rendering7 = false;
       }
-      let outer1 = __cf_outer({});
-      __inst7_next.set(__key8, outer1);
-      let outer1__el = outer1.__root;
-      parent.appendChild(outer1__el);
-      let __key9 = String(x.id);
-      let __key9_n = __inst8_seen.has(__key9) ? __inst8_seen.get(__key9) : 0;
-      __inst8_seen.set(__key9, __key9_n + 1);
-      if (__key9_n > 0) {
-        __key9 = __key9 + "#" + String(__key9_n);
-      }
-      let outer2 = __cf_outer__slot1({ x });
-      __inst8_next.set(__key9, outer2);
-      let outer2__el = outer2.__root;
-      parent.appendChild(outer2__el);
     }
-    __inst7_live = __inst7_next;
-    __inst8_live = __inst8_next;
   }
-  var tree1__pos = document.querySelector('[data-sngl-inst="tree1"]');
-  var tree1 = __cf_tree__slot0({ d: state.n__inst0, __depth: 0 });
-  tree1__pos.appendChild(tree1.__root);
-  var tree2__pos = document.querySelector('[data-sngl-inst="tree2"]');
-  var tree2 = __cf_tree({ d: state.n__inst0, __depth: 0, __empty_content: true });
-  tree2__pos.appendChild(tree2.__root);
+  function String(v) {
+    return "" + v;
+  }
+  var __n12__pos = document.querySelector('[data-sngl-inst="__n12"]');
+  var __n12 = __cf_tree__slot0({ d: state.n__inst0, __depth: 0 });
+  __n12__pos.appendChild(__n12.__root);
+  var __n13__pos = document.querySelector('[data-sngl-inst="__n13"]');
+  var __n13 = __cf_tree({ d: state.n__inst0, __depth: 0, __empty_content: true });
+  __n13__pos.appendChild(__n13.__root);
   var __slotAnchor_7 = document.querySelector('[data-sngl-slot="7"]');
   __renderSlot7(__slotAnchor_7);
   window.addEventListener("pagehide", __snglTeardown);
@@ -2452,10 +3615,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:baf8df13414e9606d864b7bb6fb986af
+pass sha256:0766db02364c6f8cd0d8edf8518ec562
 -- run/go/fyne --
-pass sha256:5ec6ec7f748645d5e38e6d21191ecd5b
+pass sha256:4212ba0972db2fd071f43dfeb649a73b
 -- run/kotlin/android --
-pass sha256:7e1e1fe2a85397cd8fee81564f352a96
+pass sha256:6bf086d1c0159949c19ad444df8c9061
 -- run/none/html --
-pass sha256:c6a18992817459a4dff28dec90cf80f5
+pass sha256:c6e720e156ee17933cab6c14892d79c2

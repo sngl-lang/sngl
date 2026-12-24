@@ -9,12 +9,6 @@ reports. Re-checked against d254ab750; what was fixed by then is gone.
 
 ## Compiler and runtime bugs
 
-- **Two functions compare, and no Go target compiles it** (*reproduced*).
-  `a == b` of two `func` values checks, since operands of one kind do
-  (`comparableEq`). Go refuses it, so bubbletea, fyne and gtk4 fail in
-  `go build`; html and android compare identity. A function is no map key
-  either, so the checker should refuse this too.
-
 ### Break a tutorial program
 
 1. **The persistence program won't build as a Go server for html**
@@ -321,8 +315,13 @@ bubbletea, re-checked against d254ab750.
   the texts, it is tall enough.
 - **`ui.menu` and `ui.popover` are stubs**: the menu is an empty `Text`,
   the popover an inline Column that ignores `open`.
-- `ui.input`'s `maxLength` counts UTF-16 units, and Kotlin's
-  `string.substring` does not clamp as the spec says.
+- Parts of an APK no node writes yet (#342): a baseline profile compiled from
+  its `.txt`, the Compose compiler's stability config, files at the root of the
+  zip (`META-INF/services`), and a func that brings a Maven library. A
+  `<provider>` inside `<queries>` cannot be written, and a Maven library's own
+  `<uses-feature>` and `<queries>` are not declared by its `maven:` package,
+  since that would move every pin.
+- `ui.input`'s `maxLength` counts UTF-16 units (#343).
 - **A page's title must be a constant.** `nav.page`'s `title`
   is read off the route's declaration (`codegen/platform/android/nav.go`),
   so `title=id == 0 ? "New playlist" : "Edit playlist"` is refused
@@ -369,16 +368,10 @@ bubbletea, re-checked against d254ab750.
   before a two-way prop: `settings.kept(name="todos", default=[], value=&todos)`
   over `var todos option[list[Todo]]` is "cannot bind :value: … target must be
   assignable"; `settings.kept[list[Todo]](…)` or `default=[Todo{}]` checks.
-- **fyne and gtk4: a push through a two-way prop is lost.** A block built at
-  run time that pushes onto a list it was handed as a two-way prop writes
-  `__self.__prop_x = append(...)` and calls no `__on_x`, so the owner never
-  sees it: `items.push` in an `if { var c … }` block fails a test on fyne. A
-  `go` from a page holding a `var` pushes the stack's history so, and `back`
-  then finds it empty on those targets.
 - **android: a page block cannot see its stack's controller.** A page holding
   a `var` is its own composable (`__block_state0`), which calls
   `pages__nav.navigate(...)`, a local of `MainScreen`
-  (`codegen/platform/android/nav.go`). Judged from the generated Kotlin.
+  (`codegen/platform/android/nav.go`); kotlinc refuses it.
 - **A test cannot reach a node of a table column's cell, nor of a
   library table's own body.** A cell is a population by name of a
   `ui.column`, a record, which renders nothing to reach it through
@@ -472,3 +465,85 @@ bubbletea, re-checked against d254ab750.
   `if c.field != null` runs on the interpreter; bubbletea calls a
   `fieldReadValue` nothing writes, fyne names a bare `value`, and html reads
   `value` off undefined. The same read of an input that is always there works.
+
+# Left over from the backlog sweep (!330)
+
+Found while closing issues there and not fixed. Strings are #343.
+
+## Text
+
+- Go writes some JavaScript strings with `%q`, whose escapes are Go's.
+- **interpreter:** `i18n {n, number}` prints a `float32` in full.
+- An overflowing `float32` literal is written `+Inf.0` on every compiled
+  target.
+
+## Tests on compiled targets
+
+- A program's own context that a test reaches reads its default.
+- `t.setContext` after mounting is ignored on html and C, as is a second one
+  for the same context on html and android.
+- A test calling a `js:` import, or holding a local named like a component
+  member, fails.
+
+## Functions kept as values
+
+- **html, Go:** a raise through a function value does not reach its boundary.
+- **html, C:** a list of functions in `&` rows loses its second write.
+- **C:** a function made in a handler keeps an old value where only a test
+  writes the provider's variable, and a lambda in a var keeps a plain prop's
+  first value. A list of functions beside a bound place does not compile.
+- **bubbletea:** a function kept in a list row keeps the row's old index after
+  an insert. A list of optional functions does not compile.
+- **fyne:** a plain function var that waits, called from a view, stays blank.
+- **android:** a waiting function in a list field of a struct may not be waited
+  for (reported by a review, not reproduced).
+- A struct field's default lambda that reads a context under a provider fails
+  to lower on every compiled target.
+- **checker:** a view may still call a waiting function that arrives when a
+  whole struct is replaced, where calling one out of a container is refused. A
+  component's own waiting function called from a view is reported by an older
+  message, twice. Long chains of functions handing one on are slow to check:
+  about 1 s at 100 deep, 84 s at 400.
+
+## Order of evaluation and lost writes
+
+- **html:** overlapping `out += get()` loses one.
+- **html, C:** `*v += f(3)` where `f` writes `*v` adds to the old value.
+- **Go:** `"{n}{bump()}"` and `xs[n] + val(0)` read `n` in the wrong order. A
+  request's first reads run on the loop's next turn, where the other targets
+  make them at once.
+- A separate list and index prop read past the end after a removal.
+
+## Does not compile
+
+- **android:** `grid[1][i] = 9` on a list of lists; `m[k].push`; `go` from a
+  page holding a `var`; `stop()` in a key handler that waits; two functions of
+  a recursive component that call each other.
+- **Go:** a `map[K, option[int]]` literal; a program's struct named `request`,
+  which clashes with http's.
+- **C:** `name == null ? "z" : null` on an option.
+
+## Elsewhere
+
+- **interpreter:** toggling `flags[1]!!` fails.
+- **fyne:** `ui.link` drops `disabled`, `focusable` and `@click`.
+- **gtk4, win32:** a confirm of 90 lines pushes its buttons off the screen.
+- **C:** a page that is only loops logs a `g_object_ref` critical on gtk4.
+- `sngl fmt` moves trailing comments in struct methods.
+- `docs/lookup.Index` is unused.
+- #309 looks stale, and #129 needs a new scope.
+
+# Left over from units with a typed base (!332)
+
+Found by its review. The first three were reproduced, each on `main` as well.
+
+- **Go:** a `unit Size` of the program and one of a package it imports are both
+  declared in one file, and the build fails with Go's "redeclared". A struct
+  there is declined by name (`promoteForeignStructs`), which units cannot copy
+  as it stands: html declares neither, and builds.
+- **html:** a map keyed by a struct, or by a unit of several bases, never finds
+  its key. A JavaScript `Map` compares an object by identity.
+- **android:** a struct field's non-empty list or map default is dropped:
+  `xs list[int] = [1]` starts as `listOf()`, and `r.xs[0]` crashes.
+- **android:** a struct named `r` does not build, perhaps clashing with
+  Android's `R`. Seen once, on that branch only, and not looked into.

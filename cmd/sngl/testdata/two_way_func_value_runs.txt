@@ -1,0 +1,823 @@
+# A component's own function handed on as a value -- an argument, a var, a
+# struct's field -- writes the two-way prop where it is called. The write was
+# lost under the one before it, and on gtk4 and win32 the value named a function
+# the instance's record had to be handed to.
+
+sngl test --platform=none app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+# inits.sngl holds each in the var of a component spliced and of one built at run
+# time. A lambda written in the var's initializer wrote the prop's own copy.
+
+sngl test --platform=none inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+sngl test --platform=html inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+sngl test --platform=bubbletea inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+sngl test --platform=fyne inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+sngl test --platform=gtk4 inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+sngl test --platform=win32 inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+sngl test --target cgtk4 inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+sngl test --platform=android inits.sngl
+stdout '^ok +14 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct job {
+    run func()
+}
+
+component row(n ref[int] = 0) ui.node {
+    func inc() {
+        *n += 1
+    }
+    func twice(f func()) {
+        f()
+        f()
+    }
+    ui.button #named(text="named", @click {
+        *n = 10
+        twice(inc)
+        *n += 1
+    })
+    ui.button #held(text="held", @click {
+        var f = inc
+        *n = 10
+        f()
+        *n += 1
+    })
+    ui.button #field(text="field", @click {
+        var j = job{run=inc}
+        *n = 10
+        j.run()
+        *n += 1
+    })
+}
+
+struct box {
+    n int
+}
+
+component page ui.node {
+    var v = 0
+    var bs = [box{}, box{}]
+    ui.text(value="{v}")
+    row #r(n=&v)
+    for var &b = bs {
+        row #p(n=&b.n)
+    }
+}
+
+func testNamed(t test.Test, c page) {
+    c.r.named.click()
+    t.assert(c.v == 13)
+    c.p[1].named.click()
+    t.assert(c.bs[1].n == 13)
+}
+
+func testHeld(t test.Test, c page) {
+    c.r.held.click()
+    t.assert(c.v == 12)
+    c.p[1].held.click()
+    t.assert(c.bs[1].n == 12)
+}
+
+func testField(t test.Test, c page) {
+    c.r.field.click()
+    t.assert(c.v == 12)
+    c.p[1].field.click()
+    t.assert(c.bs[1].n == 12)
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- inits.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct entry {
+    run func()
+}
+
+component speaker(said ref[string] = "") ui.node {
+    func show() {
+        *said = "x"
+    }
+
+    func with(f func()) {
+        f()
+    }
+
+    var held = show
+    var kept = entry{run=show}
+    var list = [entry{run=show}]
+    var written = [entry{run=func() { *said = "x" }}]
+    ui.button #direct(text="d", @click { show() })
+    ui.button #byVar(text="v", @click { held() })
+    ui.button #byField(text="f", @click { kept.run() })
+    ui.button #byList(text="l", @click { list[0].run() })
+    ui.button #byLambda(text="w", @click { written[0].run() })
+    ui.button #byArg(text="a", @click { with(show) })
+    ui.vbox {
+        ui.button #elsewhere(text="e", @click { held() })
+    }
+}
+
+component page ui.node {
+    var said = ""
+    var rows = [1]
+    speaker #one(said=&said)
+    for var r = rows {
+        speaker #many(said=&said)
+    }
+}
+
+func testSDirect(t test.Test, c page) {
+    c.one.direct.click()
+    t.assert(c.said == "x")
+}
+
+func testSByVar(t test.Test, c page) {
+    c.one.byVar.click()
+    t.assert(c.said == "x")
+}
+
+func testSByField(t test.Test, c page) {
+    c.one.byField.click()
+    t.assert(c.said == "x")
+}
+
+func testSByList(t test.Test, c page) {
+    c.one.byList.click()
+    t.assert(c.said == "x")
+}
+
+func testSByLambda(t test.Test, c page) {
+    c.one.byLambda.click()
+    t.assert(c.said == "x")
+}
+
+func testSByArg(t test.Test, c page) {
+    c.one.byArg.click()
+    t.assert(c.said == "x")
+}
+
+func testSElsewhere(t test.Test, c page) {
+    c.one.elsewhere.click()
+    t.assert(c.said == "x")
+}
+
+func testRDirect(t test.Test, c page) {
+    c.many[0].direct.click()
+    t.assert(c.said == "x")
+}
+
+func testRByVar(t test.Test, c page) {
+    c.many[0].byVar.click()
+    t.assert(c.said == "x")
+}
+
+func testRByField(t test.Test, c page) {
+    c.many[0].byField.click()
+    t.assert(c.said == "x")
+}
+
+func testRByList(t test.Test, c page) {
+    c.many[0].byList.click()
+    t.assert(c.said == "x")
+}
+
+func testRByLambda(t test.Test, c page) {
+    c.many[0].byLambda.click()
+    t.assert(c.said == "x")
+}
+
+func testRByArg(t test.Test, c page) {
+    c.many[0].byArg.click()
+    t.assert(c.said == "x")
+}
+
+func testRElsewhere(t test.Test, c page) {
+    c.many[0].elsewhere.click()
+    t.assert(c.said == "x")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:08953d6ca250844f89493ab7d516fed8
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/inits.sngl/page/1 --
+sha256:eb0a0c27dfc905696631a56f7e346cd8
+{
+  "results": [
+    {
+      "Desc": "RByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "RByField",
+      "Passed": true
+    },
+    {
+      "Desc": "RByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "RByList",
+      "Passed": true
+    },
+    {
+      "Desc": "RByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "RElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "SByField",
+      "Passed": true
+    },
+    {
+      "Desc": "SByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "SByList",
+      "Passed": true
+    },
+    {
+      "Desc": "SByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "SDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "SElsewhere",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:5d31cb83f13642a5b92a4c8c128606aa
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/inits.sngl/page/1 --
+sha256:a9321da2605d1230a7be324d2a0d15d3
+{
+  "results": [
+    {
+      "Desc": "RByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "RByField",
+      "Passed": true
+    },
+    {
+      "Desc": "RByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "RByList",
+      "Passed": true
+    },
+    {
+      "Desc": "RByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "RElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "SByField",
+      "Passed": true
+    },
+    {
+      "Desc": "SByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "SByList",
+      "Passed": true
+    },
+    {
+      "Desc": "SByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "SDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "SElsewhere",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:5a333c241040ba62f6c335d0622767a5
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/inits.sngl/page/1 --
+sha256:5f98e11f3fd080d74dbd95fb6c57b638
+{
+  "results": [
+    {
+      "Desc": "RByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "RByField",
+      "Passed": true
+    },
+    {
+      "Desc": "RByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "RByList",
+      "Passed": true
+    },
+    {
+      "Desc": "RByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "RElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "SByField",
+      "Passed": true
+    },
+    {
+      "Desc": "SByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "SByList",
+      "Passed": true
+    },
+    {
+      "Desc": "SByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "SDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "SElsewhere",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:a158c20993c52efbeae26553bde7b1b3
+{
+  "results": [
+    {
+      "Desc": "Named",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Field",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/inits.sngl/page/1 --
+sha256:be77adedc552efc26dc014242b3b3853
+{
+  "results": [
+    {
+      "Desc": "SDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "SByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "SByField",
+      "Passed": true
+    },
+    {
+      "Desc": "SByList",
+      "Passed": true
+    },
+    {
+      "Desc": "SByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "SByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "SElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "RDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "RByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RByField",
+      "Passed": true
+    },
+    {
+      "Desc": "RByList",
+      "Passed": true
+    },
+    {
+      "Desc": "RByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "RByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "RElsewhere",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:264ca52bf85694d485b366321687208d
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/inits.sngl/page/1 --
+sha256:a04a4663cedfac82107ab9e90aea1691
+{
+  "results": [
+    {
+      "Desc": "RByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "RByField",
+      "Passed": true
+    },
+    {
+      "Desc": "RByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "RByList",
+      "Passed": true
+    },
+    {
+      "Desc": "RByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "RElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "SByField",
+      "Passed": true
+    },
+    {
+      "Desc": "SByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "SByList",
+      "Passed": true
+    },
+    {
+      "Desc": "SByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "SDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "SElsewhere",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:144305d9ba1e75ecdca3ce4e9d07a2df
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/inits.sngl/page/1 --
+sha256:0984d102d9322e10fada41d7e58dd8fd
+{
+  "results": [
+    {
+      "Desc": "RByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "RByField",
+      "Passed": true
+    },
+    {
+      "Desc": "RByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "RByList",
+      "Passed": true
+    },
+    {
+      "Desc": "RByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "RElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "SByField",
+      "Passed": true
+    },
+    {
+      "Desc": "SByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "SByList",
+      "Passed": true
+    },
+    {
+      "Desc": "SByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "SDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "SElsewhere",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:0640e433abb01e81c51fce58f5e5732d
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Held",
+      "Passed": true
+    },
+    {
+      "Desc": "Named",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/inits.sngl/page/1 --
+sha256:1fee0d54939f737ea57c6f1d6c712ef1
+{
+  "results": [
+    {
+      "Desc": "RByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "RByField",
+      "Passed": true
+    },
+    {
+      "Desc": "RByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "RByList",
+      "Passed": true
+    },
+    {
+      "Desc": "RByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "RDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "RElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SByArg",
+      "Passed": true
+    },
+    {
+      "Desc": "SByField",
+      "Passed": true
+    },
+    {
+      "Desc": "SByLambda",
+      "Passed": true
+    },
+    {
+      "Desc": "SByList",
+      "Passed": true
+    },
+    {
+      "Desc": "SByVar",
+      "Passed": true
+    },
+    {
+      "Desc": "SDirect",
+      "Passed": true
+    },
+    {
+      "Desc": "SElsewhere",
+      "Passed": true
+    }
+  ]
+}

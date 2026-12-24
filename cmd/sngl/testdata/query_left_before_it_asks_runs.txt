@@ -1,0 +1,636 @@
+# A query whose page goes away before its fetch has read what it asks about: in
+# the handler that opened the page, and at the end of a test. The fetch reads
+# through the page's own guard, `about != null`, which no longer holds.
+
+sngl test --platform=none app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=fyne app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=gtk4 app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=win32 app.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=android app.sngl
+stdout 'ok +4 tests, 0 failures'
+
+# bare.sngl's fetch is handed no lifetime, so what gave up on it is known only
+# to the query that began it. held.sngl's functions take one and do not use it.
+
+sngl test --platform=none bare.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=html bare.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=fyne bare.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=gtk4 bare.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=bubbletea bare.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --platform=win32 bare.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --target cgtk4 bare.sngl
+stdout 'ok +4 tests, 0 failures'
+sngl test --target cwin32 bare.sngl
+stdout 'ok +4 tests, 0 failures'
+
+sngl test --platform=none held.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=html held.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=fyne held.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=gtk4 held.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=bubbletea held.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=win32 held.sngl
+stdout 'ok +2 tests, 0 failures'
+
+-- app.sngl --
+import async "sngl:async"
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct aboutInfo {
+    name string
+}
+
+func lookup(k string, life async.Lifetime) async.Result[string] {
+    match var r = http.get(url="http://127.0.0.1:1/{k}", life=life) {
+        failed { return {failed=r} }
+        ok { return {ok=k} }
+    }
+}
+
+component cached(key string, fetch func(async.Lifetime) async.Result[string]) ui.node {
+    if key != "q" {
+        async.query(on=key, fetch=func(k string, life async.Lifetime) => fetch(life))
+    }
+}
+
+component asking(name string) ui.node {
+    if name != "z" {
+        cached(key="k/{name}", fetch=func(life async.Lifetime) => lookup(name, life))
+    }
+}
+
+component main ui.node {
+    var about option[aboutInfo] = null
+    var n = 0
+    ui.vbox {
+        ui.button #both(text="both", @click {
+            about = aboutInfo{name="a"}
+            about = null
+        })
+        ui.button #open(text="open", @click { about = aboutInfo{name="b"} })
+        ui.button #close(text="close", @click { about = null })
+        ui.button #bump(text="bump", @click { n += 1 })
+        if about != null {
+            asking(name=about.name)
+        }
+        ui.text(value="{n}")
+    }
+}
+
+func testBoth(t test.Test, c main) {
+    c.both.click()
+    t.wait(func() => c.n == 9, 300)
+    c.bump.click()
+    t.assert(c.n == 1)
+}
+
+func testOpenedThenClosed(t test.Test, c main) {
+    c.open.click()
+    c.close.click()
+    t.wait(func() => c.n == 9, 300)
+    c.bump.click()
+    t.assert(c.n == 1)
+}
+
+func testLeavesOneAsking(t test.Test, c main) {
+    c.open.click()
+}
+
+func testNext(t test.Test, c main) {
+    t.wait(func() => c.n == 9, 300)
+    t.assert(c.about == null)
+}
+-- bare.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import async "sngl:async"
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct aboutInfo {
+    name string
+}
+
+func lookup(k string, life async.Lifetime) async.Result[string] {
+    match var r = http.get(url="http://127.0.0.1:1/{k}", life=life) {
+        failed { return {failed=r} }
+        ok { return {ok=k} }
+    }
+}
+
+component cached(key string, fetch func() async.Result[string]) ui.node {
+    if key != "q" {
+        async.query(on=key, fetch=func(k string, life async.Lifetime) => fetch())
+    }
+}
+
+component asking(name string) ui.node {
+    if name != "z" {
+        cached(key="k/{name}", fetch=func() => lookup(name, async.forever))
+    }
+}
+
+component main ui.node {
+    var about option[aboutInfo] = null
+    var n = 0
+    ui.vbox {
+        ui.button #both(text="both", @click {
+            about = aboutInfo{name="a"}
+            about = null
+        })
+        ui.button #open(text="open", @click { about = aboutInfo{name="b"} })
+        ui.button #close(text="close", @click { about = null })
+        ui.button #bump(text="bump", @click { n += 1 })
+        if about != null {
+            asking(name=about.name)
+        }
+        ui.text(value="{n}")
+    }
+}
+
+func testBoth(t test.Test, c main) {
+    c.both.click()
+    t.wait(func() => c.n == 9, 300)
+    c.bump.click()
+    t.assert(c.n == 1)
+}
+
+func testOpenedThenClosed(t test.Test, c main) {
+    c.open.click()
+    c.close.click()
+    t.wait(func() => c.n == 9, 300)
+    c.bump.click()
+    t.assert(c.n == 1)
+}
+
+func testLeavesOneAsking(t test.Test, c main) {
+    c.open.click()
+}
+
+func testNext(t test.Test, c main) {
+    t.wait(func() => c.n == 9, 300)
+    t.assert(c.about == null)
+}
+
+ui.app {
+    main
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
+        }
+    }
+}
+-- held.sngl --
+import async "sngl:async"
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func lookup(k string, life async.Lifetime) async.Result[string] {
+    match var r = http.get(url="http://127.0.0.1:1/{k}", life=life) {
+        failed { return {failed=r} }
+        ok { return {ok=k} }
+    }
+}
+
+component main ui.node {
+    var n = 0
+    var got = ""
+    var ignores func(async.Lifetime) async.Result[string] = func(_ async.Lifetime) async.Result[string] {
+        return lookup("b{n}", async.forever)
+    }
+    var shadows func(async.Lifetime) async.Result[string] = func(life async.Lifetime) async.Result[string] {
+        if n == 10 {
+            var life = "x{n}"
+            var r = lookup("{life}{n}", async.forever)
+            var more = "{life}{n}"
+            match r {
+                failed { return {ok=more} }
+                ok { return {ok="reached"} }
+            }
+        }
+        return lookup("b{n}", life)
+    }
+    ui.button #go(text="go", @click {
+        match var r = ignores(async.forever) {
+            failed { got = "failed" }
+            ok { got = r }
+        }
+        n += 10
+    })
+    ui.button #again(text="again", @click {
+        match var r = shadows(async.forever) {
+            failed { got = "failed" }
+            ok { got = r }
+        }
+        n += 1
+    })
+    ui.text(value="{n} {got}")
+}
+
+func testALifetimeNotNamed(t test.Test, c main) {
+    c.go.click()
+    t.wait(func() => c.n == 10, 3000)
+    t.assert(c.got == "failed")
+}
+
+func testAnotherOfItsName(t test.Test, c main) {
+    c.go.click()
+    t.wait(func() => c.n == 10, 3000)
+    c.again.click()
+    t.wait(func() => c.n == 11, 3000)
+    t.assert(c.got == "x1010")
+}
+
+ui.app {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:cabd51a786d5bd691d8ffb289a1c69d4
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:caf27515a032ff0f719f07809332938a
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/bare.sngl/main/1 --
+sha256:d71270e9b3f9154020822380999d4879
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/held.sngl/main/1 --
+sha256:99855faf5bb13aa569b11eac2c668720
+{
+  "results": [
+    {
+      "Desc": "ALifetimeNotNamed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnotherOfItsName",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:9ab92d070ba4b5820d99de03dab08627
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/bare.sngl/main/1 --
+sha256:88b486b1d93148a070f8f2a747eda3c5
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/held.sngl/main/1 --
+sha256:0bf374669bf61c4788445b1cd096b200
+{
+  "results": [
+    {
+      "Desc": "ALifetimeNotNamed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnotherOfItsName",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/bare.sngl/main/1 --
+sha256:78197f686ee1c7a6746a1c652f0354dc
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:e0d0ced1eebe88d164551b79b2af9072
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/bare.sngl/main/1 --
+sha256:db725d6ac4a4f7090434d85b17b99d8e
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/held.sngl/main/1 --
+sha256:174e45cc004539e1155028636664ca35
+{
+  "results": [
+    {
+      "Desc": "ALifetimeNotNamed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnotherOfItsName",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:f6c6bf86ff1dfc0d521999cd8704ad31
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/bare.sngl/main/1 --
+sha256:a82d30e4c4b4f8af1ca9548b34f35c50
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/held.sngl/main/1 --
+sha256:b25d6181062e7fb4972850bae88f03e2
+{
+  "results": [
+    {
+      "Desc": "ALifetimeNotNamed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnotherOfItsName",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/bare.sngl/main/1 --
+sha256:662c19ba3f8185c7c3b482484b3f6f9b
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/1 --
+sha256:15640ecba8957b67fbd66bf2fac75047
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/bare.sngl/main/1 --
+sha256:9c17624d78a0c830c955941aa56a1dcd
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/held.sngl/main/1 --
+sha256:c43789218dc5afce92f2f0e10b61a195
+{
+  "results": [
+    {
+      "Desc": "ALifetimeNotNamed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnotherOfItsName",
+      "Passed": true
+    }
+  ]
+}

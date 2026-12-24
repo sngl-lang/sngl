@@ -1,0 +1,97 @@
+# A float32 equals the constant it was given on every target: C compared it with
+# the constant as a double, which it is not.
+
+sngl test --platform=none f8.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=html f8.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=bubbletea f8.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=fyne f8.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --target cgtk4 f8.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=android f8.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+-- f8.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var tenth = float32(0.1)
+    ui.text(value="{tenth}")
+}
+
+func testEq(t test.Test, c page) {
+    t.assert(c.tenth == float32(0.1))
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/f8.sngl/page/1 --
+sha256:4d59260aecba742c88adbcf96968b7d7
+{
+  "results": [
+    {
+      "Desc": "Eq",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/f8.sngl/page/1 --
+sha256:9e40404c79057c3d91136efd653bb993
+{
+  "results": [
+    {
+      "Desc": "Eq",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/f8.sngl/page/1 --
+sha256:57f8b27fb13c6c101569a692ee4d3937
+{
+  "results": [
+    {
+      "Desc": "Eq",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/f8.sngl/page/1 --
+sha256:80b6a4d3724c76e8dad3ae63ea048657
+{
+  "results": [
+    {
+      "Desc": "Eq",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/f8.sngl/page/1 --
+sha256:5184d428878b99404e72d64a4c704d61
+{
+  "results": [
+    {
+      "Desc": "Eq",
+      "Passed": true
+    }
+  ]
+}

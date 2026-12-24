@@ -1,0 +1,14 @@
+// Package apk is what an Android app carries beside its code, its manifest and
+// its resources: assets and native libraries, a file to a node. One is in the
+// app where it is rendered, as `android.library` is, and its `src` is beside
+// the file it is written in, or below it.
+//
+//     component maps ui.node {
+//         apk.asset(src="tiles.bin")
+//         apk.nativeLib(src="arm64/libtiles.so", abi="arm64-v8a")
+//         …
+//     }
+//
+// Two that name one place and hold the same are one; the program's own stands
+// over an imported package's. A build that writes sources only
+// (`--opt main=false`) carries none.

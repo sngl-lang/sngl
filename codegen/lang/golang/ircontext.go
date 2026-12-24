@@ -44,12 +44,8 @@ type GoIRContext struct {
 
 	// FreeFuncScope makes calls to component/window-scoped user funcs and
 	// computeds render as free, exported package-level functions
-	// (`Fib(n-1)`) rather than Model-receiver methods (`m.fib(n-1)`). Set by
-	// hosts that emit user funcs as free functions in a separate package —
-	// today only the android `go { android() }` go-lib (gomobile bind)
-	// module. Without it a recursive or mutually-recursive go-lib func
-	// renders its call with an `m.` receiver that has no binding in the free
-	// function, producing Go that does not compile.
+	// (`Fib(n-1)`) rather than Model-receiver methods (`m.fib(n-1)`), as in a
+	// program with no model to hold them (WriteProgram).
 	FreeFuncScope bool
 
 	// Wrapping is the import path of the package of Go wrappers of C
@@ -321,16 +317,30 @@ func (gc *GoIRContext) EvalStmt(s ir.Stmt) []string { return irwalk.EvalStmt(gc,
 
 func (gc *GoIRContext) NilExpr() string              { return "nil" }
 func (gc *GoIRContext) Literal(n *ir.Literal) string { return gc.evalLiteral(n) }
-func (gc *GoIRContext) Ident(n *ir.Ident) string     { return gc.evalIdent(n) }
+func (gc *GoIRContext) Ident(n *ir.Ident) string {
+	if s, ok := gc.hostValueIdent(n); ok {
+		return gc.wholeDuration(n.Type, s)
+	}
+	return gc.evalIdent(n)
+}
 
 func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 	if out, ok := goMultiBaseUnitBinary(gc.Ctx.Pkg, n, left, right); ok {
+		if n.Op == ast.BinMod {
+			gc.RequireImport("math")
+		}
 		return out
 	}
 	if out, ok := goUnitRatio(n, left, right); ok {
 		return out
 	}
 	if out, ok := goScalarUnitScale(gc.Ctx.Pkg, n, left, right); ok {
+		if strings.Contains(out, "time.") {
+			gc.RequireImport("time")
+		}
+		if strings.Contains(out, "math.") {
+			gc.RequireImport("math")
+		}
 		return out
 	}
 	// A list, an option or a struct holding one, written out from its type
@@ -366,9 +376,20 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 		right = "func() " + typeToGo(n.Right.ExprType(), gc.site()) + " { return " + right + " }()"
 	}
 	if n.Op == ast.BinMod && n.Type != nil && n.Type.Kind == ir.TypeFloat {
+		// An untyped constant converts to the float64 it is written as.
+		if n.Type.Bits == 32 {
+			left, right = float32Operand(n.Left, left), float32Operand(n.Right, right)
+		}
 		return gc.floatMod(n.Type, left, right)
 	}
 	return "(" + left + " " + irBinaryOp(n.Op) + " " + right + ")"
+}
+
+func float32Operand(e ir.Expr, v string) string {
+	if _, ok := e.(*ir.Literal); ok {
+		return "float32(" + v + ")"
+	}
+	return v
 }
 
 // floatMod is `%` on floats, which Go defines only on integers.
@@ -394,8 +415,7 @@ func isZeroLiteral(e ir.Expr) bool {
 // dimensionless float the two magnitudes divide to. Both operands are the
 // unit's host representation -- an integer time.Duration for a duration -- so
 // the bare `/` is Go's integer division and the func returning it does not
-// compile against its float64 result. Widening before the divide is also what
-// keeps a sub-millisecond ratio from truncating to zero.
+// compile against its float64 result.
 //
 // No conversion out of the representation is needed: it cancels.
 func goUnitRatio(n *ir.Binary, left, right string) (string, bool) {
@@ -422,15 +442,6 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		return "(" + left + " " + op + " " + right + ")", true
 	}
 
-	// A base is a float64 and Go will not scale one by an int; an int literal
-	// is an untyped constant and needs nothing.
-	if !leftIsStruct && isIntVar(n.Left) {
-		left = "float64(" + left + ")"
-	}
-	if !rightIsStruct && isIntVar(n.Right) {
-		right = "float64(" + right + ")"
-	}
-
 	bases := UnitBases(ud)
 	parts := make([]string, 0, len(bases))
 	for _, base := range bases {
@@ -438,14 +449,28 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		lhs := left + "." + field
 		rhs := right + "." + field
 		if !leftIsStruct {
-			lhs = left
+			lhs = baseScalarGo(base, n.Left, left)
 		}
 		if !rightIsStruct {
-			rhs = right
+			rhs = baseScalarGo(base, n.Right, right)
+		}
+		if n.Op == ast.BinMod && !base.Integer() {
+			parts = append(parts, fmt.Sprintf("%s: %s(math.Mod(float64(%s), float64(%s)))", field, baseGoType(base), lhs, baseGoType(base)+"("+rhs+")"))
+			continue
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s %s %s", field, lhs, op, rhs))
 	}
 	return fmt.Sprintf("%s{%s}", TypeName(pkg, ud.Name), strings.Join(parts, ", ")), true
+}
+
+// baseScalarGo is v, a number a unit is scaled by, in the type base is held
+// in, since Go scales neither a float64 by an int nor the reverse. A literal
+// is an untyped constant and needs nothing.
+func baseScalarGo(base *ir.UnitSuffix, e ir.Expr, v string) string {
+	if _, lit := e.(*ir.Literal); lit || e.ExprType().Equal(base.CountType()) {
+		return v
+	}
+	return baseGoType(base) + "(" + v + ")"
 }
 
 func (gc *GoIRContext) Unary(n *ir.Unary, operand string) string {
@@ -485,11 +510,11 @@ func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
 	// Select on a RawFieldAccess Ident: `c.out` is an element ref and
 	// `.value` is a prop of the element it names.
 	//
-	// Not when the inner reads a struct: `c.state.entry` is a field of a
+	// Not when the inner reads a struct or a unit: `c.state.entry` is a field of a
 	// value the component holds, and it rendered as the getter
 	// `c.stateEntry()`, which is nobody's method.
 	if inner, ok := n.Operand.(*ir.Select); ok {
-		if id, ok := inner.Operand.(*ir.Ident); ok && gc.rawFieldAccess(id) && !isStructExpr(gc.Ctx.Pkg, inner) {
+		if id, ok := inner.Operand.(*ir.Ident); ok && gc.rawFieldAccess(id) && !isStructExpr(gc.Ctx.Pkg, inner) && !isMultiBaseUnitType(gc.Ctx.Pkg, inner.ExprType()) {
 			return fmt.Sprintf("%s.%s%s()", id.Name, inner.Field, ExportName(n.Field))
 		}
 	}
@@ -505,21 +530,32 @@ func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
 	if field, ok := gc.modelField(n); ok {
 		return operand + "." + field
 	}
-	return operand + "." + goFieldName(gc.Ctx.Pkg, n.Operand.ExprType(), n.Field)
+	read := operand + "." + goFieldName(gc.Ctx.Pkg, n.Operand.ExprType(), n.Field)
+	if sd, ok := structDefOf(gc.Ctx.Pkg, n.Operand.ExprType()); ok && sd.Foreign.Path != "" && !sd.Foreign.Marked {
+		return gc.wholeDuration(n.ExprType(), read)
+	}
+	return read
+}
+
+// structDefOf is the struct a value of t, or of an option of it, is.
+func structDefOf(pkg *ir.Package, t *ir.Type) (*ir.StructDef, bool) {
+	for t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
+		t = t.Elems[0]
+	}
+	if t == nil {
+		return nil, false
+	}
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
+	return sd, ok
 }
 
 // goFieldName is how Go spells field of a value of type t: a struct a go:
 // import declared keeps the Go field's own name (`URL`), which ExportName of
 // the imported `url` is not.
 func goFieldName(pkg *ir.Package, t *ir.Type, field string) string {
-	for t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
-		t = t.Elems[0]
-	}
-	if t != nil {
-		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Path != "" {
-			if f := ir.FieldNamed(sd.Fields, field); f != nil && f.Foreign.Name != "" {
-				return f.Foreign.Name
-			}
+	if sd, ok := structDefOf(pkg, t); ok && sd.Foreign.Path != "" {
+		if f := ir.FieldNamed(sd.Fields, field); f != nil && f.Foreign.Name != "" {
+			return f.Foreign.Name
 		}
 	}
 	return ExportName(field)
@@ -591,7 +627,7 @@ func structAtGoZero(pkg *ir.Package, lit *ir.StructLit) bool {
 		return false
 	}
 	zero := true
-	lit.EachField(func(f ir.FieldInit) { zero = zero && !f.Spread && atGoZero(pkg, f) })
+	lit.LookFields(func(f ir.FieldInit) { zero = zero && !f.Spread && atGoZero(pkg, f) })
 	return zero
 }
 
@@ -694,7 +730,14 @@ func (gc *GoIRContext) structLitParts(n *ir.StructLit, fieldStrs []string) []str
 
 func (gc *GoIRContext) Spread(_ *ir.Spread, operand string) string { return operand }
 
-func (gc *GoIRContext) Call(n *ir.Call) string             { return gc.maybeWrapErrorReturn(n, gc.evalCall(n)) }
+func (gc *GoIRContext) Call(n *ir.Call) string {
+	out := gc.maybeWrapErrorReturn(n, gc.evalCall(n))
+	if fn := n.Func.In(gc.Ctx.Pkg); fn != nil && fn.Foreign.Path != "" && !fn.Foreign.Marked {
+		return gc.wholeDuration(fn.Return, out)
+	}
+	return out
+}
+
 func (gc *GoIRContext) Conversion(n *ir.Conversion) string { return gc.evalConversion(n) }
 func (gc *GoIRContext) Lambda(n *ir.Lambda) string         { return gc.evalLambda(n) }
 
@@ -994,7 +1037,8 @@ func (gc *GoIRContext) modelField(n *ir.Select) (string, bool) {
 	}
 	// A component instance's record reaches the Model through a field, which is
 	// a receiver by another name than RecvName.
-	if _, ok := id.Sym.In(gc.Ctx.Pkg).(*codegen.Receiver); !ok && id.Name != gc.RecvName() {
+	outer := gc.Ctx != nil && gc.Ctx.OuterReceiver != "" && id.Name == gc.Ctx.OuterReceiver
+	if _, ok := id.Sym.In(gc.Ctx.Pkg).(*codegen.Receiver); !ok && id.Name != gc.RecvName() && !outer {
 		return "", false
 	}
 	// And it has to *be* the receiver. A binding that merely shares its name
@@ -1286,13 +1330,10 @@ const PostFunc = "__snglPost"
 // was posted: it runs the posts that arrive within a duration.
 const RunPostsFunc = "__snglRunPosts"
 
-// evalPost spells async.do inside an off-loop literal where the event loop
-// owns the Model: the closure runs against the Model the literal was made
-// from rather than the snapshot the literal reads, since what it writes is
-// what the loop shows. Anywhere else the platform's registered emitter
-// spells the post.
+// evalPost spells a post made off the loop: its closure writes the live
+// Model, not the snapshot the code around it reads.
 func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
-	if gc.OffLoop == nil || gc.LiveModel == "" || n.Func.In(gc.Ctx.Pkg) == nil || n.Func.In(gc.Ctx.Pkg).Intrinsic != lower.AsyncDoIntrinsic || len(n.Args) != 1 {
+	if gc.OffLoop == nil || gc.LiveModel == "" || !lower.IsPost(n.Func.In(gc.Ctx.Pkg)) || len(n.Args) != 1 {
 		return "", false
 	}
 	l, ok := n.Args[0].Value.(*ir.Lambda)
@@ -1304,9 +1345,17 @@ func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
 	body := inner.evalLambda(l)
 	head, rest, ok := strings.Cut(body, "{")
 	if !ok || head != "func() " {
-		return PostFunc + "(" + body + ")", true
+		return gc.post(n, body), true
 	}
-	return PostFunc + "(func() {\n\t\t" + postedModel + rest + ")", true
+	return gc.post(n, "func() {\n\t\t"+postedModel+rest), true
+}
+
+func (gc *GoIRContext) post(n *ir.Call, f string) string {
+	if n.Func.In(gc.Ctx.Pkg).Intrinsic != lower.AsyncRunIntrinsic {
+		return PostFunc + "(" + f + ")"
+	}
+	gc.RequireImport(asyncRuntime)
+	return runPosted(PostFunc, f)
 }
 
 func (gc *GoIRContext) evalCall(n *ir.Call) string {
@@ -1338,6 +1387,9 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 	}
 	if out, ok := gc.sqlCall(n); ok {
 		return out
+	}
+	if fn := n.Func.In(gc.Ctx.Pkg); fn != nil && fn.Intrinsic == ir.AlertConfirmID {
+		return gc.evalConfirm(n)
 	}
 	// Dispatch by intrinsic ID, never by method name. An unregistered ID falls
 	// through to the paths below.
@@ -1395,7 +1447,7 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 			// name, which is also what a reference to one as a value renders
 			// (NameFunc below); the Model and instance-record paths keep the
 			// name as written.
-			return gc.recvFor(fsym) + "." + gc.StateFieldName(fname) + "(" + strings.Join(args, ", ") + ")"
+			return gc.liveRecv(n, gc.recvFor(fsym)) + "." + gc.StateFieldName(fname) + "(" + strings.Join(args, ", ") + ")"
 		}
 
 		// A declaration called is never the local or the state a name
@@ -1685,12 +1737,12 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 		// against a receiver no test file declares.
 		name := gc.StateFieldName(method)
 		if len(args) >= 1 && (args[0] == gc.RecvName() || gc.rawFieldAccess(n.Args[0].Value)) {
-			return args[0] + "." + name + "(" + strings.Join(args[1:], ", ") + ")"
+			return gc.liveRecv(n, args[0]) + "." + name + "(" + strings.Join(args[1:], ", ") + ")"
 		}
 		// Inside a component instance record, a method the component does
 		// not declare is the Model's: a write there updating the page calls
 		// the root's functions through what holds the record.
-		return gc.recvFor(n.Func.In(pkg)) + "." + name + "(" + strings.Join(args, ", ") + ")"
+		return gc.liveRecv(n, gc.recvFor(n.Func.In(pkg))) + "." + name + "(" + strings.Join(args, ", ") + ")"
 	}
 
 	// In a test body the component instance is a local — `c := newTestComponent()`
@@ -1708,7 +1760,11 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 		if gc.Ctx.StateFieldsExported {
 			goName = gc.RecvName() + "." + goName
 		}
-		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
+		args = gc.withModelArg(n.Func.In(pkg), args)
+		for i := range args {
+			args[i] = gc.liveRecv(n, args[i])
+		}
+		return goName + "(" + strings.Join(args, ", ") + ")"
 	}
 
 	codegen.RequireIntrinsicFallback(pkg, langGo, n)
@@ -1944,6 +2000,21 @@ func (gc *GoIRContext) emitHandlerInvoke(evt string, handler *ir.Func) []string 
 	return lines
 }
 
+func (gc *GoIRContext) evalConfirm(n *ir.Call) string {
+	ask, imports, ok := codegen.EmitIntrinsicCall(gc.Ctx.Pkg, langGo, gc.Ctx.Platform, n, gc.EvalExpr)
+	if !ok {
+		codegen.RequireIntrinsicFallback(gc.Ctx.Pkg, langGo, n)
+	}
+	for _, imp := range imports {
+		gc.RequireImport(imp)
+	}
+	hook := codegen.ConfirmHook(n)
+	if hook == nil {
+		return ask
+	}
+	return fmt.Sprintf("func() bool { if __snglH := %s; __snglH != nil { return (*__snglH)(%s) }; return %s }()", gc.EvalExpr(hook), gc.EvalExpr(n.Args[0].Value), ask)
+}
+
 func (gc *GoIRContext) evalAlertCall(method string, args []ir.CallArg) string {
 	if gc.AlertFunc != nil {
 		return strings.Join(gc.AlertFunc(gc, method, args), "; ")
@@ -1959,8 +2030,6 @@ func (gc *GoIRContext) evalAlertCall(method string, args []ir.CallArg) string {
 	case "info", "warn", "error":
 		msg := gc.EvalExpr(args[0].Value)
 		return fmt.Sprintf("m.toasts = append(m.toasts, snglToast{%s, %q})", msg, method)
-	case "confirm":
-		return "true"
 	}
 	return "// unsupported Alert." + method
 }
@@ -2116,6 +2185,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 		gc.RequireImport("fmt")
 		return "fmt.Sprint(" + operand + ")"
 	}
+	if parse := StringToNumberHelper(n); parse != "" {
+		return parse + "(" + operand + ")"
+	}
 	if expr := gc.durationToNumber(n, goType, operand); expr != "" {
 		return expr
 	}
@@ -2139,15 +2211,9 @@ func (gc *GoIRContext) durationToNumber(n *ir.Conversion, goType, operand string
 		return ""
 	}
 	switch n.Type.Kind {
-	case ir.TypeInt:
+	case ir.TypeInt, ir.TypeFloat:
 		gc.RequireImport("time")
 		return goType + "(" + operand + " / time.Millisecond)"
-	case ir.TypeFloat:
-		// Not `d / time.Millisecond` converted after: that is integer
-		// division, so a duration finer than a millisecond would truncate to
-		// zero where the other targets report a fraction.
-		gc.RequireImport("time")
-		return goType + "(" + operand + ") / " + goType + "(time.Millisecond)"
 	}
 	return ""
 }
@@ -2348,7 +2414,7 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 			return body
 		}
 		if !reads && !gc.ModelIsValue {
-			return strings.ReplaceAll(body, "\n\t\t"+postedModel, "")
+			return strings.ReplaceAll(strings.ReplaceAll(body, "\n\t\t"+postedModel, ""), liveModelVar, codegen.ModelReceiver)
 		}
 		gc.OffLoop.Used = gc.OffLoop.Used || reads
 		snap := SnapshotRefMethod
@@ -2884,6 +2950,15 @@ func (gc *GoIRContext) StateFieldName(name string) string {
 		return ExportName(name)
 	}
 	return name
+}
+
+// liveRecv is recv, or the live Model's name where recv is the snapshot's and
+// n calls a function that posts what it does to the Model it is called on.
+func (gc *GoIRContext) liveRecv(n *ir.Call, recv string) string {
+	if name := strings.TrimPrefix(recv, "&"); gc.LiveModel != "" && name == codegen.ModelReceiver && n.Func.In(gc.Ctx.Pkg).OffLoop {
+		return strings.TrimSuffix(recv, name) + gc.LiveModel
+	}
+	return recv
 }
 
 func (gc *GoIRContext) RecvName() string {

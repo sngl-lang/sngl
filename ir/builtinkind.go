@@ -36,12 +36,13 @@ const (
 	// and a type parameter's constraint names (TypeConstraint): AnyStruct a
 	// struct, AnyFields a type with fields, FieldsOf[S] one with S's fields
 	// and MethodsOf[S] one with a method fitting each function S declares;
-	// Ordered a type `<` orders.
-	BuiltinAnyStruct BuiltinKind = "anyStruct"
-	BuiltinAnyFields BuiltinKind = "anyFields"
-	BuiltinFieldsOf  BuiltinKind = "fieldsOf"
-	BuiltinMethodsOf BuiltinKind = "methodsOf"
-	BuiltinOrdered   BuiltinKind = "ordered"
+	// Comparable a type `==` compares, and Ordered one `<` orders.
+	BuiltinAnyStruct  BuiltinKind = "anyStruct"
+	BuiltinAnyFields  BuiltinKind = "anyFields"
+	BuiltinFieldsOf   BuiltinKind = "fieldsOf"
+	BuiltinMethodsOf  BuiltinKind = "methodsOf"
+	BuiltinComparable BuiltinKind = "comparable"
+	BuiltinOrdered    BuiltinKind = "ordered"
 
 	// The sized numerics, each a scalar of the width and signedness its name
 	// says (TypInt8 … TypFloat64).
@@ -209,6 +210,9 @@ const (
 	// says so (lower.passTestAnswer).
 	BuiltinHTTPAnswer BuiltinKind = "httpAnswer"
 	BuiltinHTTPClosed BuiltinKind = "httpClosed"
+	// DialogAnswer and DialogCancel are the same pair in sngl:dialog.
+	BuiltinDialogAnswer BuiltinKind = "dialogAnswer"
+	BuiltinDialogCancel BuiltinKind = "dialogCancel"
 
 	// Predeclared constants. These annotate a const declaration whose written
 	// value is a placeholder: the real one is not known until a build picks a
@@ -272,7 +276,7 @@ func (b BuiltinKind) IsFamilyRole() bool {
 // something about a type parameter, which only a constraint may name.
 func (b BuiltinKind) IsConstraint() bool {
 	switch b {
-	case BuiltinAnyStruct, BuiltinAnyFields, BuiltinFieldsOf, BuiltinMethodsOf, BuiltinOrdered:
+	case BuiltinAnyStruct, BuiltinAnyFields, BuiltinFieldsOf, BuiltinMethodsOf, BuiltinComparable, BuiltinOrdered:
 		return true
 	}
 	return false
@@ -342,7 +346,7 @@ func (b BuiltinKind) IsConst() bool {
 func AllBuiltinKinds() []BuiltinKind {
 	return []BuiltinKind{
 		BuiltinInt, BuiltinFloat, BuiltinString, BuiltinBool, BuiltinAny,
-		BuiltinAnyStruct, BuiltinAnyFields, BuiltinFieldsOf, BuiltinMethodsOf, BuiltinOrdered,
+		BuiltinAnyStruct, BuiltinAnyFields, BuiltinFieldsOf, BuiltinMethodsOf, BuiltinComparable, BuiltinOrdered,
 		BuiltinInt8, BuiltinInt16, BuiltinInt32, BuiltinInt64,
 		BuiltinUint8, BuiltinUint16, BuiltinUint32, BuiltinUint64,
 		BuiltinFloat32, BuiltinFloat64,
@@ -356,7 +360,7 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
 		BuiltinCString, BuiltinCInt, BuiltinCDouble, BuiltinCBool, BuiltinCHeld, BuiltinText,
 		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith, BuiltinIdentity, BuiltinHeard,
-		BuiltinHTTPAnswer, BuiltinHTTPClosed,
+		BuiltinHTTPAnswer, BuiltinHTTPClosed, BuiltinDialogAnswer, BuiltinDialogCancel,
 		BuiltinNull, BuiltinTargetPlatform,
 	}
 }
@@ -366,5 +370,16 @@ func AllBuiltinKinds() []BuiltinKind {
 func (b BuiltinKind) Valid() bool {
 	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
 		b.IsSlotBound() || b.IsFamilyRole() || b.IsNode() || b.IsDirective() || b.IsEmitter() || b.IsCommand() || b.IsCMarshal() || b.IsConst() || b == BuiltinText || b == BuiltinCHeld ||
-		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinIdentity || b == BuiltinHeard || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
+		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinIdentity || b == BuiltinHeard || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed || b == BuiltinDialogAnswer || b == BuiltinDialogCancel
+}
+
+// TestAnswer pairs a context that answers a call in place of the network or
+// the user with the function every test starts it as.
+type TestAnswer struct {
+	Context, Start BuiltinKind
+}
+
+var TestAnswers = []TestAnswer{
+	{BuiltinHTTPAnswer, BuiltinHTTPClosed},
+	{BuiltinDialogAnswer, BuiltinDialogCancel},
 }

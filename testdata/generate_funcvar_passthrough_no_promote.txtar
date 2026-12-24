@@ -57,6 +57,7 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
+  var state = { visible__inst0: true };
   function syncHello() {
     return "sync";
   }
@@ -66,7 +67,7 @@ body { font-family: system-ui, sans-serif; }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   $0.addEventListener("click", async function() {
-    await run(syncHello());
+    await run(syncHello);
   });
   $1.addEventListener("click", async function() {
     await run(fetchHello);
@@ -75,4 +76,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:c69940f7317e103d65a8285766295773
+pass sha256:921095ee88d85ae876172e6586c5f81b

@@ -67,11 +67,13 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"os"
 	"strings"
 )
 
@@ -106,70 +108,73 @@ func (m *Model) __init(preset map[string]bool) {
 		m.ns = []int{1, 2}
 	}
 	if !preset["ps"] {
-		m.ps = []Point{{X: 1, Y: 2}}
+		m.ps = []Point{Point{X: 1, Y: 2}}
 	}
 }
 
-func renderInt(label string, vs []int) string {
-	out := label + ":"
+func Render__int(label string, vs []int) string {
+	out := (label + ":")
 	for _, v := range vs {
-		out = out + (" <" + fmt.Sprint(v) + ">")
+		out = (out + ((" <" + fmt.Sprint(v)) + ">"))
 	}
 	__list0 := []string{}
-	for _, x := range vs {
-		__list0 = append(__list0, fmt.Sprint(x))
+	for _, __item0 := range vs {
+		__list0 = append(__list0, fmt.Sprint(__item0))
 	}
-	return out + (" [" + strings.Join(__list0, ", ") + "]")
+	return (out + ((" [" + strings.Join(__list0, ", ")) + "]"))
 }
 
-func renderPoint(label string, vs []Point) string {
-	out := label + ":"
+func Render__Point(label string, vs []Point) string {
+	out := (label + ":")
 	for _, v := range vs {
-		out = out + (" <" + ("(" + fmt.Sprint(v.X) + ", " + fmt.Sprint(v.Y) + ")") + ">")
+		out = (out + ((" <" + (((("(" + fmt.Sprint(v.X)) + ", ") + fmt.Sprint(v.Y)) + ")")) + ">"))
 	}
 	__list1 := []string{}
-	for _, x := range vs {
-		__list1 = append(__list1, "("+fmt.Sprint(x.X)+", "+fmt.Sprint(x.Y)+")")
+	for _, __item1 := range vs {
+		__list1 = append(__list1, (((("(" + fmt.Sprint(__item1.X)) + ", ") + fmt.Sprint(__item1.Y)) + ")"))
 	}
-	return out + (" [" + strings.Join(__list1, ", ") + "]")
+	return (out + ((" [" + strings.Join(__list1, ", ")) + "]"))
 }
 
-func hexFunc(v int) string {
+func Hex__int(v int) string {
 	s := _baseText(v, 16)
 	return s
 }
 
 func _baseText(x int, base int) string {
-	if base < 2 || base > 36 {
+	if (base < 2) || (base > 36) {
 		return fmt.Sprint(x)
 	}
 	if x == 0 {
 		return "0"
 	}
 	out := ""
-	m__l0 := func(x int) int {
+	var m__l0 int = func(x int) int {
 		if x < 0 {
 			return -x
 		}
 		return x
 	}(x)
 	for m__l0 > 0 {
-		d := m__l0 % base
-		out = string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:d+1]) + out
-		m__l0 = m__l0 / base
+		var d int = (m__l0 % base)
+		out = (snglstring.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
+		m__l0 = (m__l0 / base)
 	}
+	var __lt0 string
 	if x < 0 {
-		return "-" + out
+		__lt0 = ("-" + out)
+	} else {
+		__lt0 = out
 	}
-	return out
+	return __lt0
 }
 
 func (m *Model) grow_click_handler() {
 	m.ns = append(m.ns, 3)
-	m.ints.SetText(renderInt("n", m.ns))
-	m.hexed.SetText(hexFunc(m.ns[0] + 254))
+	m.ints.SetText(Render__int("n", m.ns))
+	m.hexed.SetText(Hex__int((m.ns[0] + 254)))
 	m.ps = append(m.ps, Point{Y: 4})
-	m.points.SetText(renderPoint("p", m.ps))
+	m.points.SetText(Render__Point("p", m.ps))
 }
 
 // growClick invokes the OnTapped callback on the #grow widget; for tests.
@@ -179,14 +184,30 @@ func (m *Model) growClick() {
 	}
 }
 
+func (m *Model) Ns() []int {
+	return m.ns
+}
+
+func (m *Model) SetNs(v []int) {
+	m.ns = v
+}
+
+func (m *Model) Ps() []Point {
+	return m.ps
+}
+
+func (m *Model) SetPs(v []Point) {
+	m.ps = v
+}
+
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.ints = widget.NewLabel("")
-	m.ints.SetText(renderInt("n", m.ns))
+	m.ints.SetText(Render__int("n", m.ns))
 	m.points = widget.NewLabel("")
-	m.points.SetText(renderPoint("p", m.ps))
+	m.points.SetText(Render__Point("p", m.ps))
 	m.hexed = widget.NewLabel("")
-	m.hexed.SetText(hexFunc(m.ns[0] + 254))
+	m.hexed.SetText(Hex__int((m.ns[0] + 254)))
 	m.grow = fynelayout.NewButton("", nil)
 	m.grow.SetText("grow")
 	m.grow.OnTapped = m.grow_click_handler
@@ -205,6 +226,7 @@ func main() {
 	w.SetContent(m.BuildUI())
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
+	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -215,12 +237,12 @@ func TestShown(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((renderInt("n", c.ns) == "n: <1> <2> [1, 2]")) { t.Errorf("assert failed: %s", "(renderInt(\"n\", c.ns) == \"n: <1> <2> [1, 2]\")") }
-	if !((renderPoint("p", c.ps) == "p: <(1, 2)> [(1, 2)]")) { t.Errorf("assert failed: %s", "(renderPoint(\"p\", c.ps) == \"p: <(1, 2)> [(1, 2)]\")") }
-	if !((hexFunc((c.ns[0] + 254)) == "ff")) { t.Errorf("assert failed: %s", "(hexFunc((c.ns[0] + 254)) == \"ff\")") }
+	if !((Render__int("n", c.ns) == "n: <1> <2> [1, 2]")) { t.Errorf("assert failed: wanted %q, got %q (c.ints.value)", "n: <1> <2> [1, 2]", Render__int("n", c.ns)) }
+	if !((Render__Point("p", c.ps) == "p: <(1, 2)> [(1, 2)]")) { t.Errorf("assert failed: wanted %q, got %q (c.points.value)", "p: <(1, 2)> [(1, 2)]", Render__Point("p", c.ps)) }
+	if !((Hex__int((c.ns[0] + 254)) == "ff")) { t.Errorf("assert failed: wanted %q, got %q (c.hexed.value)", "ff", Hex__int((c.ns[0] + 254))) }
 	c.growClick()
-	if !((renderInt("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]")) { t.Errorf("assert failed: %s", "(renderInt(\"n\", c.ns) == \"n: <1> <2> <3> [1, 2, 3]\")") }
-	if !((renderPoint("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]")) { t.Errorf("assert failed: %s", "(renderPoint(\"p\", c.ps) == \"p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]\")") }
+	if !((Render__int("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]")) { t.Errorf("assert failed: wanted %q, got %q (c.ints.value)", "n: <1> <2> <3> [1, 2, 3]", Render__int("n", c.ns)) }
+	if !((Render__Point("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]")) { t.Errorf("assert failed: wanted %q, got %q (c.points.value)", "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]", Render__Point("p", c.ps)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -246,6 +268,7 @@ package test.sngl.app
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
 import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Column
@@ -253,6 +276,8 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -268,16 +293,24 @@ class Test {
     override fun toString() = "Test()"
 }
 
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
 
-internal class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
+class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val ns = if ("ns" in __pre) (__pre["ns"] as List<Int>).toMutableStateList() else mutableStateListOf(1, 2)
     val ps = if ("ps" in __pre) (__pre["ps"] as List<Point>).toMutableStateList() else mutableStateListOf(Point(x = 1, y = 2))
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -293,82 +326,59 @@ internal object SnglProcess {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
+fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
-        Text(text = renderInt("n", state.ns), modifier = Modifier.testTag("ints").safeDrawingPadding())
-        Text(text = renderPoint("p", state.ps), modifier = Modifier.testTag("points").safeDrawingPadding())
-        Text(text = hex(state.ns[0] + 254), modifier = Modifier.testTag("hexed").safeDrawingPadding())
+        Text(text = render__int("n", state.ns), modifier = Modifier.testTag("ints").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = render__Point("p", state.ps), modifier = Modifier.testTag("points").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = hex__int((state.ns[0] + 254)), modifier = Modifier.testTag("hexed").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
             state.ns.add(3)
             state.ps.add(Point(y = 4))
-        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-            Text(text = "grow")
+        }, modifier = Modifier.testTag("grow").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            Text(text = "grow", modifier = Modifier)
         }
     }
 }
 
-fun renderInt(label: String, vs: List<Int>): String {
-    var out = label + ":"
+fun render__int(label: String, vs: List<Int>): String {
+    var out = (label + ":")
     for (v in vs) {
-        out = out + (" <" + v.toString() + ">")
+    	out = (out + ((" <" + v.toString()) + ">"))
     }
-    return out + (" [" + vs.map({ x: Int -> x.toString() }).joinToString(", ") + "]")
+    return (out + ((" [" + vs.map({ x: Int -> x.toString() }).joinToString(", ")) + "]"))
 }
 
-fun renderPoint(label: String, vs: List<Point>): String {
-    var out = label + ":"
+fun render__Point(label: String, vs: List<Point>): String {
+    var out = (label + ":")
     for (v in vs) {
-        out = out + (" <" + ("(" + v.x.toString() + ", " + v.y.toString() + ")") + ">")
+    	out = (out + ((" <" + (((("(" + v.x.toString()) + ", ") + v.y.toString()) + ")")) + ">"))
     }
-    return out + (" [" + vs.map({ x: Point -> "(" + x.x.toString() + ", " + x.y.toString() + ")" }).joinToString(", ") + "]")
+    return (out + ((" [" + vs.map({ x: Point -> (((("(" + x.x.toString()) + ", ") + x.y.toString()) + ")") }).joinToString(", ")) + "]"))
 }
 
-fun hex(v: Int): String {
-    val s = _baseText(v, 16)
+fun hex__int(v: Int): String {
+    var s = _baseText(v, 16)
     return s
 }
 
 fun _baseText(x: Int, base: Int): String {
-    if (base < 2 || base > 36) {
-        return x.toString()
+    if (((base < 2) || (base > 36))) {
+    	return x.toString()
     }
-    if (x == 0) {
-        return "0"
+    if ((x == 0)) {
+    	return "0"
     }
     var out = ""
     var m = kotlin.math.abs(x)
-    while (m > 0) {
-        val d = m % base
-        out = "0123456789abcdefghijklmnopqrstuvwxyz".substring(d, d + 1) + out
-        m = m / base
+    while ((m > 0)) {
+    	var d = (m % base)
+    	out = (run { val __s = "0123456789abcdefghijklmnopqrstuvwxyz"; val __a = (d).coerceIn(0, __s.length); __s.substring(__a, ((d + 1)).coerceIn(__a, __s.length)) } + out)
+    	m = (m / base)
     }
-    return if (x < 0) ("-" + out) else out
+    return (if ((x < 0)) ("-" + out) else out)
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
-
-fun _snglParseInt(s: String, base: Int): Int? =
-    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
-
-private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
-
-fun _snglParseFloat(s: String): Double? =
-    if (!_snglFloatText.matches(s)) {
-        null
-    } else {
-        when (s.lowercase().trimStart('+', '-')) {
-            "nan" -> Double.NaN
-            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
-            else -> s.toDouble().takeIf { it.isFinite() }
-        }
-    }
-
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from generic_constraint_method.sngl; DO NOT EDIT.
 
@@ -397,12 +407,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(renderInt(\"n\", c.ns) == \"n: <1> <2> [1, 2]\")", renderInt("n", c.ns) == "n: <1> <2> [1, 2]")
-        org.junit.Assert.assertTrue("(renderPoint(\"p\", c.ps) == \"p: <(1, 2)> [(1, 2)]\")", renderPoint("p", c.ps) == "p: <(1, 2)> [(1, 2)]")
-        org.junit.Assert.assertTrue("(hex((c.ns[0] + 254)) == \"ff\")", hex(c.ns[0] + 254) == "ff")
+        if (!((render__int("n", c.ns) == "n: <1> <2> [1, 2]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("n: <1> <2> [1, 2]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__int("n", c.ns)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.ints.value)")
+        if (!((render__Point("p", c.ps) == "p: <(1, 2)> [(1, 2)]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("p: <(1, 2)> [(1, 2)]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__Point("p", c.ps)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.points.value)")
+        if (!((hex__int((c.ns[0] + 254)) == "ff"))) org.junit.Assert.fail("assert failed: wanted \"" + ("ff").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (hex__int((c.ns[0] + 254))).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.hexed.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("grow")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(renderInt(\"n\", c.ns) == \"n: <1> <2> <3> [1, 2, 3]\")", renderInt("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]")
-        org.junit.Assert.assertTrue("(renderPoint(\"p\", c.ps) == \"p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]\")", renderPoint("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]")
+        if (!((render__int("n", c.ns) == "n: <1> <2> <3> [1, 2, 3]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("n: <1> <2> <3> [1, 2, 3]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__int("n", c.ns)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.ints.value)")
+        if (!((render__Point("p", c.ps) == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (render__Point("p", c.ps)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.points.value)")
     }
 
 }
@@ -419,9 +429,12 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="$0" data-sngl-id="ints"></span>
-<span id="$1" data-sngl-id="points"></span>
-<span id="$2" data-sngl-id="hexed"></span>
+<span id="$0" data-sngl-id="ints">
+</span>
+<span id="$1" data-sngl-id="points">
+</span>
+<span id="$2" data-sngl-id="hexed">
+</span>
 <button id="$3" data-sngl-id="grow">
   <span>grow</span>
 </button>
@@ -444,10 +457,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = {
-    ns: [1, 2],
-    ps: null
-  };
+  var state = { ns: [1, 2], ps: null };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("ps" in __snglPre)) state.ps = [{ x: 1, y: 2 }];
@@ -455,42 +465,55 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function renderInt(label, vs) {
+  function render__int(label, vs) {
     let out = label + ":";
     for (const v of vs) {
+      ;
       out = out + (" <" + String(v) + ">");
     }
+    ;
     return out + (" [" + vs.map((x) => String(x)).join(", ") + "]");
   }
-  function renderPoint(label, vs) {
+  function render__Point(label, vs) {
     let out = label + ":";
     for (const v of vs) {
+      ;
       out = out + (" <" + ("(" + String(v.x) + ", " + String(v.y) + ")") + ">");
     }
+    ;
     return out + (" [" + vs.map((x) => "(" + String(x.x) + ", " + String(x.y) + ")").join(", ") + "]");
   }
-  function hex(v) {
+  function hex__int(v) {
     let s = _baseText(v, 16);
     return s;
   }
   function _baseText(x, base) {
     if (base < 2 || base > 36) {
+      ;
       return String(x);
     }
+    ;
     if (x === 0) {
+      ;
       return "0";
     }
+    ;
     let out = "";
     let m = Math.abs(x);
     while (m > 0) {
+      ;
       let d = m % base;
-      out = "0123456789abcdefghijklmnopqrstuvwxyz".substring(d, d + 1) + out;
+      out = ((s, a, b) => a < b ? s.substring(a, b) : "")("0123456789abcdefghijklmnopqrstuvwxyz", d, d + 1) + out;
       m = Math.trunc(m / base);
     }
+    ;
     return x < 0 ? "-" + out : out;
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { renderInt, renderPoint, hex, _baseText });
+    Object.assign(window, { render__int, render__Point, hex__int, _baseText });
+  }
+  function String(v) {
+    return "" + v;
   }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
@@ -498,15 +521,15 @@ window.__sngl_boot = () => {
   var $3 = document.getElementById("$3");
   $3.addEventListener("click", function() {
     state.ns.push(3);
-    $0.textContent = renderInt("n", state.ns);
-    $2.textContent = hex(state.ns[0] + 254);
+    $0.textContent = render__int("n", state.ns);
+    $2.textContent = hex__int(state.ns[0] + 254);
     state.ps.push({ x: 0, y: 4 });
-    $1.textContent = renderPoint("p", state.ps);
+    $1.textContent = render__Point("p", state.ps);
   });
   function __sngl_init() {
-    $0.textContent = renderInt("n", state.ns);
-    $1.textContent = renderPoint("p", state.ps);
-    $2.textContent = hex(state.ns[0] + 254);
+    $0.textContent = render__int("n", state.ns);
+    $1.textContent = render__Point("p", state.ps);
+    $2.textContent = hex__int(state.ns[0] + 254);
   }
   __sngl_init();
 })();
@@ -514,8 +537,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:d49eebafe5fc2aecfbe9e542a7323239
+pass sha256:a010cef9ebd35a2663296f3b6c1272a9
 -- run/kotlin/android --
-pass sha256:83bf5639ad5caf8a5b85f1b30bef116d
+pass sha256:d65b92ada06c6236c430390153eee6a7
 -- run/none/html --
-pass sha256:9ff5a089cb7bd04ec632985c462c34b9
+pass sha256:ee245589459e11cbcfe04f1fa6ac20e1

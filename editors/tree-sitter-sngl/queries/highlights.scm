@@ -44,6 +44,7 @@
 (override_target target: (identifier) @module)
 (struct_field name: (identifier) @property)
 (enum_member name: (identifier) @constant)
+(unit_suffix name: (identifier) @constant)
 (var_spec (identifier_list (identifier) @variable))
 (const_spec (identifier_list (identifier) @constant))
 

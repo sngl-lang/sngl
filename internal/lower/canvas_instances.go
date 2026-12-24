@@ -21,7 +21,7 @@ func lowerCanvasInstances(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg)}
+	st := &slotChildSynth{pkg: pkg, reactive: programVars(pkg)}
 	for _, c := range append([]*ir.Component(nil), pkg.Components...) {
 		if c != nil {
 			st.owner = c.Name

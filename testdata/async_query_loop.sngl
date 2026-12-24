@@ -6,10 +6,9 @@ import async "sngl:async"
 import . "sngl:test"
 import . "sngl:ui"
 
-var asked list[string] = []
+var asked = 0
 
 func lookup(name string, life async.Lifetime) async.Result[int] {
-    asked.push(name)
     return {ok=name.length()}
 }
 
@@ -17,7 +16,7 @@ func lookup(name string, life async.Lifetime) async.Result[int] {
 // caches per argument.
 component card(name string) node {
     var length option[int] = null
-    async.query(on=name, fetch=lookup, value=&length)
+    async.query(on=name, fetch=lookup, value=&length, @load { asked += 1 })
     text #len(value=length != null ? "{name} {length}" : name)
 }
 
@@ -42,11 +41,11 @@ func testEachCopyAsksForItsOwn(t Test, c cards) {
 }
 
 func testAnUnmountedQueryIsAskedAgainWhenItReturns(t Test, c cards) {
-    var before = asked.length()
+    var before = asked
     c.toggle.click()
-    t.assert(asked.length() == before)
+    t.assert(asked == before)
     c.toggle.click()
-    t.assert(asked.length() == before + 2)
+    t.assert(asked == before + 2)
 }
 
 app {

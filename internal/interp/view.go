@@ -613,7 +613,7 @@ func (m *mounter) stmts(env *Env, stmts []ir.Stmt, prefix string) ([]*Node, erro
 
 		case *ir.If:
 			p := join(fmt.Sprintf("if@%d", next("if")))
-			cond, err := env.Eval(n.Cond)
+			cond, err := env.view(n.Cond)
 			b, _ := cond.(bool)
 			branch, path := n.Else, p+":else"
 			if err == nil && b {
@@ -627,7 +627,7 @@ func (m *mounter) stmts(env *Env, stmts []ir.Stmt, prefix string) ([]*Node, erro
 
 		case *ir.Match:
 			p := join(fmt.Sprintf("match@%d", next("match")))
-			i, err := env.matchArm(&n.MatchArms)
+			i, err := env.viewArm(&n.MatchArms)
 			if err != nil || i < 0 {
 				continue
 			}
@@ -856,7 +856,7 @@ func (m *mounter) callStmt(env *Env, cs *ir.CallStmt, name, id, path string) ([]
 					if arg.Name == "" {
 						continue
 					}
-					if v, err := env.Eval(arg.Value); err == nil {
+					if v, err := env.view(arg.Value); err == nil {
 						node.Props[arg.Name] = v
 						node.PropOrder = append(node.PropOrder, arg.Name)
 					}
@@ -892,7 +892,7 @@ func (m *mounter) callStmt(env *Env, cs *ir.CallStmt, name, id, path string) ([]
 			if arg.Name == "" {
 				continue
 			}
-			if v, err := env.Eval(arg.Value); err == nil {
+			if v, err := env.view(arg.Value); err == nil {
 				node.Props[arg.Name] = v
 				node.PropOrder = append(node.PropOrder, arg.Name)
 			}
@@ -945,11 +945,12 @@ func (m *mounter) slotInst(env *Env, si *ir.SlotInst, path string) ([]*Node, err
 	if sc != nil && len(sc.Params) > 0 {
 		cenv = frame.env.Snapshot()
 		cenv.mountCopy = true
+		cenv.viewAt += "|" + env.viewAt
 		for i, prm := range sc.Params {
 			if i >= len(si.Args) {
 				break
 			}
-			v, err := env.Eval(si.Args[i])
+			v, err := env.view(si.Args[i])
 			if err != nil {
 				continue
 			}
@@ -1015,11 +1016,12 @@ func (m *mounter) entryInst(env *Env, x *ir.SlotInst, path string) ([]*Node, err
 	if len(content.Params) > 0 {
 		cenv = f.env.Snapshot()
 		cenv.mountCopy = true
+		cenv.viewAt += "|" + env.viewAt
 		for i, prm := range content.Params {
 			if i >= len(x.Args) {
 				break
 			}
-			v, err := env.Eval(x.Args[i])
+			v, err := env.view(x.Args[i])
 			if err != nil {
 				continue
 			}
@@ -1058,7 +1060,7 @@ func (m *mounter) mountBody(child *Env, path string) ([]*Node, error) {
 // reordered. Without one there is nothing but the index, and a reorder then
 // reads as every element's contents changing.
 func (m *mounter) forStmt(env *Env, f *ir.For, path string) ([]*Node, error) {
-	iterVal, err := env.Eval(f.Iter)
+	iterVal, err := env.view(f.Iter)
 	if err != nil {
 		return m.stmts(env, f.Else, path+":else")
 	}
@@ -1082,10 +1084,11 @@ func (m *mounter) forStmt(env *Env, f *ir.For, path string) ([]*Node, error) {
 
 		id := strconv.Itoa(i)
 		if keyExpr != nil {
-			if v, evalErr := child.Eval(keyExpr); evalErr == nil {
+			if v, evalErr := child.view(keyExpr); evalErr == nil {
 				id = iterationID(fmt.Sprintf("%v", v), seen)
 			}
 		}
+		child.viewAt = env.viewAt + "/" + id
 		copyPath := fmt.Sprintf("%s:body[%s]", path, id)
 		m.iters = append(slices.Clip(iters), copyPath)
 		m.view.iterations = append(m.view.iterations, iteration{owner: m.owner, supplied: m.supplied, base: m.base, path: m.iters, loop: f})
@@ -1139,7 +1142,7 @@ func latePropsOf(env *Env, inst *ir.NodeInst, node *Node) {
 		if _, ok := node.Props[p.Name]; ok {
 			continue
 		}
-		if v, err := env.Eval(p.Read()); err == nil {
+		if v, err := env.view(p.Read()); err == nil {
 			node.Props[p.Name] = v
 			node.PropOrder = append(node.PropOrder, p.Name)
 		}
@@ -1153,7 +1156,7 @@ func evalProps(env *Env, inst *ir.NodeInst) (map[string]any, []string) {
 		if p.Name == "" {
 			continue
 		}
-		v, err := env.Eval(p.Read())
+		v, err := env.view(p.Read())
 		if err != nil {
 			continue
 		}

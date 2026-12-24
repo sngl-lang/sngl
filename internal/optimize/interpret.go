@@ -92,7 +92,11 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 		}
 		declared, _ := ir.FieldsOf(t)
 		fields := make([]ir.FieldInit, 0, len(v.Fields))
+		lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd)}
 		for _, f := range v.Fields {
+			if f.Value == nil && lit.HoldsNull(f.Name) {
+				continue
+			}
 			ft := structFieldType(sd, f.Name)
 			// A payload enum's literal names its member, whose type is the
 			// member's payload: no struct declares it as a field.
@@ -116,7 +120,7 @@ func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 		}
 		// The literal holds what the value sets: a field at what it would
 		// hold left out is left out, as a program writes it.
-		lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd), Fields: fields}
+		lit.Fields = fields
 		lit.Fields = slices.DeleteFunc(lit.Fields, lit.HoldsOmitted)
 		return lit
 	case map[string]any:
@@ -222,16 +226,136 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 
 	copiedArgs := make([]any, len(args))
 	for i, a := range args {
-		copiedArgs[i] = interp.CloneValue(a)
+		v, ok := bindUnits(ctx, interp.CloneValue(a), fn.Params[i].Type)
+		if !ok {
+			return nil, false
+		}
+		copiedArgs[i] = v
 	}
 
 	// A pure body writes none of the package's bindings, so it may read them
 	// through a frame rather than a copy.
 	result, err := env.Frame().CallUserFuncValues(fn, copiedArgs)
-	if err != nil {
+	if err != nil || unitKeyed(fn.Return) {
 		return nil, false
 	}
+	if holdsUnitNumber(result) {
+		result = unbindUnits(interp.CloneValue(result))
+	}
 	return result, true
+}
+
+// bindUnits is v, a value of type t the folder made, as the interpreter holds
+// it. The folder holds a single-base unit as its bare magnitude, which the
+// interpreter prints with no suffix and finds equal to no unit. It writes into
+// v, and refuses a map keyed by a unit, whose keys the two spell apart.
+func bindUnits(ctx *evalCtx, v any, t *ir.Type) (any, bool) {
+	if ctx == nil || t == nil || v == nil {
+		return v, true
+	}
+	switch t.Kind {
+	case ir.TypeUnit:
+		ud := ir.UnitDeclOf(ctx.pkg, t)
+		if ud == nil || !ud.IsSingleBase() {
+			return v, true
+		}
+		switch v.(type) {
+		case int, uint64, float64:
+			return interp.UnitOf(ud, v, &ctx.evalCache().units), true
+		}
+	case ir.TypeOption:
+		return bindUnits(ctx, v, t.Elems[0])
+	case ir.TypeList, ir.TypeIter:
+		if xs, ok := v.([]any); ok {
+			for i := range xs {
+				if xs[i], ok = bindUnits(ctx, xs[i], t.Elems[0]); !ok {
+					return nil, false
+				}
+			}
+		}
+	case ir.TypeMap:
+		if unitKeyed(t) {
+			return nil, false
+		}
+		if m, ok := v.(map[string]any); ok {
+			for k := range m {
+				if m[k], ok = bindUnits(ctx, m[k], t.Elems[1]); !ok {
+					return nil, false
+				}
+			}
+		}
+	default:
+		switch x := v.(type) {
+		case interp.EnumValue:
+			payload, ok := bindUnits(ctx, x.Payload, ir.MemberPayload(t, x.Member))
+			x.Payload = payload
+			return x, ok
+		case *interp.Struct:
+			fields, _ := ir.FieldsOf(t)
+			for i := range x.Fields {
+				f := ir.FieldNamed(fields, x.Fields[i].Name)
+				if f == nil {
+					continue
+				}
+				fv, ok := bindUnits(ctx, x.Fields[i].Value, f.Type)
+				if !ok {
+					return nil, false
+				}
+				x.Fields[i].Value = fv
+			}
+		}
+	}
+	return v, true
+}
+
+func unitKeyed(t *ir.Type) bool {
+	return t.Any(func(e *ir.Type) bool {
+		return e.Kind == ir.TypeMap && len(e.Elems) == 2 && e.Elems[0].Kind == ir.TypeUnit
+	})
+}
+
+func holdsUnitNumber(v any) bool {
+	switch x := v.(type) {
+	case []any:
+		return slices.ContainsFunc(x, holdsUnitNumber)
+	case map[string]any:
+		for _, e := range x {
+			if holdsUnitNumber(e) {
+				return true
+			}
+		}
+	case *interp.Struct:
+		return slices.ContainsFunc(x.Fields, func(f interp.Field) bool { return holdsUnitNumber(f.Value) })
+	case interp.EnumValue:
+		return holdsUnitNumber(x.Payload)
+	}
+	_, ok := interp.UnitNumber(v)
+	return ok
+}
+
+// unbindUnits undoes bindUnits, in v.
+func unbindUnits(v any) any {
+	switch x := v.(type) {
+	case []any:
+		for i := range x {
+			x[i] = unbindUnits(x[i])
+		}
+	case map[string]any:
+		for k := range x {
+			x[k] = unbindUnits(x[k])
+		}
+	case *interp.Struct:
+		for i := range x.Fields {
+			x.Fields[i].Value = unbindUnits(x.Fields[i].Value)
+		}
+	case interp.EnumValue:
+		x.Payload = unbindUnits(x.Payload)
+		return x
+	}
+	if n, ok := interp.UnitNumber(v); ok {
+		return n
+	}
+	return v
 }
 
 // bodyUsesNativeCall reports whether fn's body contains any unresolved
@@ -509,12 +633,12 @@ func structFieldType(sd *ir.StructDef, name string) *ir.Type {
 // A call runs in a Frame over it (interpretFunc), and a pure body writes none of it.
 func (ctx *evalCtx) interpEnv() *interp.Env {
 	if ctx.interpEnvs == nil {
-		return interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations)
+		return interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations, ctx.textLanguage())
 	}
 	if env, ok := ctx.interpEnvs[ctx.pkg]; ok {
 		return env
 	}
-	env := interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations)
+	env := interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations, ctx.textLanguage())
 	if ctx.host != nil {
 		env.SetBuildHost(ctx.host)
 	}
@@ -525,7 +649,7 @@ func (ctx *evalCtx) interpEnv() *interp.Env {
 // unitValueExpr spells a unit value back as the sum of a literal per base it
 // carries, in the order the unit declares them: `3px + 2em`. A value carrying
 // none is the zero in the first base. Nil when typ is no unit to spell it in.
-func unitValueExpr(pkg *ir.Package, amounts map[string]float64, typ *ir.Type) ir.Expr {
+func unitValueExpr(pkg *ir.Package, amounts map[string]any, typ *ir.Type) ir.Expr {
 	ud := ir.UnitDeclOf(pkg, typ)
 	if ud == nil {
 		return nil
@@ -533,10 +657,10 @@ func unitValueExpr(pkg *ir.Package, amounts map[string]float64, typ *ir.Type) ir
 	var sum ir.Expr
 	for _, b := range ud.Bases() {
 		m, ok := amounts[b.Name]
-		if !ok || m == 0 {
+		if !ok {
 			continue
 		}
-		lit := &ir.Literal{Type: typ, Value: ir.FormatUnitMagnitude(m), Suffix: b.Name}
+		lit := &ir.Literal{Type: typ, Value: ir.FormatUnitAmount(m, b.CountType()), Suffix: b.Name}
 		if sum == nil {
 			sum = lit
 		} else {

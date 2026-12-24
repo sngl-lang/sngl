@@ -1,0 +1,18 @@
+// Package res is what an Android app's `res/` holds, a file or a value to a
+// node. One is in the app where it is rendered, as `android.library` is, so a
+// component ships what it needs beside what it shows:
+//
+//     component chime ui.node {
+//         res.file(type="raw", src="chime.ogg")
+//         res.string(name="chime_channel", value="Chimes")
+//         …
+//     }
+//
+// Code names one with `res.id("raw/chime")`, and the manifest and the other
+// resources as `@raw/chime`. Two that name one resource and say the same are
+// one; the program's own stands over an imported package's, and any over what
+// the build writes itself, `Theme.App` and the colors of the `color` option
+// among it.
+//
+// A build that writes sources only (`--opt main=false`) ships none: the host's
+// project holds its resources.

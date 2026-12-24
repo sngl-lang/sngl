@@ -1,0 +1,55 @@
+// `==` in a generic body needs a constraint saying the type compares, and a
+// type bound to one is held to it at the call. A function, a map and an
+// iterator do not compare, nor does what holds one.
+import seq "sngl:seq"
+import ui "sngl:ui"
+
+struct hooks {
+    done func()
+}
+
+struct box[T any] {
+    v T
+}
+
+enum Bag {
+    items list[int]
+    none
+}
+
+struct sack {
+    bag Bag
+}
+
+func loose[T any](a T, b T) => a == b                      // ERROR(check) "T is not constrained to be comparable, `T comparable`"
+func looseList[T any](a list[T], b list[T]) => a != b      // ERROR(check) "(element of list[T])"
+func looseBox[T any](a box[T], b box[T]) => a == b         // ERROR(check) "(field v of box[T])"
+func looseFind[T any](xs list[T], x T) => xs.contains(x)   // ERROR(check) "contains needs its receiver's T to satisfy comparable"
+func looseRelay[T any](a T) => same(a, a)                  // ERROR(check) "T does not satisfy comparable, the constraint on T"
+func mixed[T comparable, U comparable](a T, b U) => a == b // ERROR(check) "operator == not defined for T and U"
+func absent[T comparable](a T) => a == null                // ERROR(check) "declare it option[T] to ask whether there is one"
+
+func same[T comparable](a T, b T) => a == b
+
+func noop() {}
+
+component main ui.node {
+    var m map[string, int] = {}
+    var h = hooks{}
+    var fs list[func()] = [noop]
+    var s = sack{bag=Bag.none}
+
+    ui.text(value=same(noop, noop) ? "a" : "b")                               // ERROR(check) "func() does not satisfy comparable"
+    ui.text(value=same(h, h) ? "a" : "b")                                     // ERROR(check) "func() is not comparable (field done of hooks)"
+    ui.text(value=same(m, m) ? "a" : "b")                                     // ERROR(check) "map[string, int] does not satisfy comparable"
+    ui.text(value=same(box[func()]{v=noop}, box[func()]{v=noop}) ? "a" : "b") // ERROR(check) "(field v of box[func()])"
+    ui.text(value=fs.contains(noop) ? "a" : "b")                              // ERROR(check) "contains needs its receiver's T to satisfy comparable"
+    ui.text(value="{fs.indexOf(noop)}")                                       // ERROR(check) "indexOf needs its receiver's T to satisfy comparable"
+    ui.text(value=m == m ? "a" : "b")                                         // ERROR(check) "map[string, int] is not comparable"
+    ui.text(value=seq.count(2) == seq.count(2) ? "a" : "b")                   // ERROR(check) "iter[int] is not comparable"
+    ui.text(value=s == s ? "a" : "b")                                         // ERROR(check) "Bag is not comparable"
+}
+
+ui.app {
+    main
+}

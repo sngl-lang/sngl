@@ -94,13 +94,13 @@ func writesOver(base *ir.StructLit, over ir.Expr) ([]ir.FieldInit, bool) {
 		return nil, false
 	}
 	blank := map[string]bool{}
-	base.EachField(func(f ir.FieldInit) {
+	base.LookFields(func(f ir.FieldInit) {
 		zero, known := ir.ZeroKnown(f.Value)
 		blank[f.Name] = known && zero
 	})
 	var writes []ir.FieldInit
 	ok := true
-	lit.EachField(func(f ir.FieldInit) {
+	lit.LookFields(func(f ir.FieldInit) {
 		switch zero, known := ir.ZeroKnown(f.Value); {
 		case known && zero:
 		case known, blank[f.Name]:

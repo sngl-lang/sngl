@@ -1,0 +1,37 @@
+// A manifest node is written where the manifest has it: an entry of
+// `<manifest>` in `manifest.root`, one of `<application>` in
+// `manifest.application`, a filter in the component it is of. Each is a family,
+// so one in another's place, or outside any portal, is an error where it is
+// written.
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const component opens(host const string) manifest.componentEntry {
+    manifest.intentFilter {
+        manifest.action(name="android.intent.action.VIEW")
+        manifest.data(scheme="https", host=host)
+    }
+}
+
+const component needs ui.node {
+    manifest.root {
+        manifest.permission(name="android.permission.CAMERA")
+        manifest.receiver(name="x.R") // ERROR(check) "expected rootEntry component in root, got receiver"
+    }
+    manifest.application {
+        manifest.permission(name="android.permission.CAMERA") // ERROR(check) "expected applicationEntry component in application, got permission"
+        opens(host="a.example")                               // ERROR(check) "expected applicationEntry component in application, got opens"
+        manifest.receiver(name="x.R") {
+            opens(host="a.example")
+            manifest.metaData(name="k", value="v")
+            manifest.action(name="a") // ERROR(check) "expected componentEntry component in receiver, got action"
+            ui.text(value="y")        // ERROR(check) "expected componentEntry component in receiver, got text"
+        }
+    }
+}
+
+ui.app {
+    needs()
+    manifest.permission(name="android.permission.CAMERA") // ERROR(check) "expected node component in app, got permission"
+    ui.text(value="x")
+}

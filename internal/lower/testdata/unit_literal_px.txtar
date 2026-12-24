@@ -12,7 +12,7 @@ component main node {
 import . "sngl:ui"
 unit length {
     px
-    em = 16
+    em = 16px
 }
 component main node {
     var w length = 32

@@ -8,6 +8,9 @@
 # On C, passLambda lifts the filter's body before reactivity runs, and the
 # lifted body reads `prefix` through its state param; the slot's deps are
 # what that state is built from, or setting `prefix` re-renders nothing.
+#
+# count.sngl filters in a function a node's prop calls, which a test reading
+# the prop calls too. fyne's test named a Model member nothing declares.
 
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
@@ -34,6 +37,24 @@ sngl test --target cwin32 app.sngl
 stdout '2 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout '2 tests, 0 failures'
+
+sngl test --platform=none count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android count.sngl
+stdout '1 tests, 0 failures'
 
 -- app.sngl --
 import c "sngl:language/c"
@@ -100,8 +121,29 @@ c.main #cwin32 {
         }
     }
 }
+-- count.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+func countOf(names list[string], prefix string) int {
+    return names.filter(func(n string) => string.startsWith(n, prefix)).length()
+}
+
+component names ui.node {
+    var all = ["ab", "abc", "b", "bcd"]
+    var prefix = "a"
+    ui.text #count(value="{countOf(all, prefix)}")
+}
+
+func testCount(t test.Test, c names) {
+    t.assert(c.count.value == "2")
+}
+
+ui.app {
+    names()
+}
 -- testrun/android/kotlin/app.sngl/names/1 --
-sha256:90ce4e53be10d26f48f038f86ad512e5
+sha256:ea05158bb2c84a35b7f8e4f2f3b433cd
 {
   "results": [
     {
@@ -110,12 +152,22 @@ sha256:90ce4e53be10d26f48f038f86ad512e5
     },
     {
       "Desc": "TheLoopFollowsWhatItFilters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/count.sngl/names/1 --
+sha256:04b118f18f61d853e424fe99b3f3ff33
+{
+  "results": [
+    {
+      "Desc": "Count",
       "Passed": true
     }
   ]
 }
 -- testrun/bubbletea/go/app.sngl/names/1 --
-sha256:099ca28b0b79a436babfb198fbcfb51e
+sha256:4234a5071abc3304f5d2ab97e532ac85
 {
   "results": [
     {
@@ -124,12 +176,22 @@ sha256:099ca28b0b79a436babfb198fbcfb51e
     },
     {
       "Desc": "TheLoopFollowsWhatItFilters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/count.sngl/names/1 --
+sha256:abbbe9921e7fcd4a2d5add6752965120
+{
+  "results": [
+    {
+      "Desc": "Count",
       "Passed": true
     }
   ]
 }
 -- testrun/fyne/go/app.sngl/names/1 --
-sha256:b03295f754cb8fa8ac5c477a21aa403e
+sha256:0324ff88d90c3b36bed7f2eacf216b01
 {
   "results": [
     {
@@ -142,8 +204,18 @@ sha256:b03295f754cb8fa8ac5c477a21aa403e
     }
   ]
 }
+-- testrun/fyne/go/count.sngl/names/1 --
+sha256:98a4157c585d46a3db773707b7e6df31
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/c/app.sngl/names/1 --
-sha256:877ae29026ea7e4802fd9e6e78867340
+sha256:1b95f3b75ea44fce849f5df4a6cc59fa
 {
   "results": [
     {
@@ -157,7 +229,7 @@ sha256:877ae29026ea7e4802fd9e6e78867340
   ]
 }
 -- testrun/gtk4/go/app.sngl/names/1 --
-sha256:05a4e938203c898b3d28da5ee22eb5ea
+sha256:b898a5afdddc0905966fdd16481e857e
 {
   "results": [
     {
@@ -166,12 +238,22 @@ sha256:05a4e938203c898b3d28da5ee22eb5ea
     },
     {
       "Desc": "TheLoopFollowsWhatItFilters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/count.sngl/names/1 --
+sha256:548061172ee4212172f22d1f1401b041
+{
+  "results": [
+    {
+      "Desc": "Count",
       "Passed": true
     }
   ]
 }
 -- testrun/html/none/app.sngl/names/1 --
-sha256:7ca8660d83ebb6e66536daf26a7dcccf
+sha256:23c4a6cf90070e8b777d45c8b457af4d
 {
   "results": [
     {
@@ -184,8 +266,18 @@ sha256:7ca8660d83ebb6e66536daf26a7dcccf
     }
   ]
 }
+-- testrun/html/none/count.sngl/names/1 --
+sha256:e4e87af0d11236447411708bda3795de
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/win32/c/app.sngl/names/1 --
-sha256:5dccc98cb3cd38c24d822f9f6f7796de
+sha256:1cbac1dd7addd5daedb15545204e1aa5
 {
   "results": [
     {
@@ -199,7 +291,7 @@ sha256:5dccc98cb3cd38c24d822f9f6f7796de
   ]
 }
 -- testrun/win32/go/app.sngl/names/1 --
-sha256:cbab51413be4470a822909dadce5956f
+sha256:5ec35561771736e7433d31117a20fcb7
 {
   "results": [
     {

@@ -105,6 +105,10 @@ type Package struct {
 	// package and a native scheme's shell. A build-time function asks it who
 	// is reaching the host, and what code a stored answer depends on.
 	Origin *PackageOrigin `json:"-"`
+	// ReadBeside reads a file of the package's directory or below it, by its
+	// path from there: what a node of the package names is found by it. Nil for
+	// a package of no directory.
+	ReadBeside func(name string) ([]byte, error) `json:"-"`
 	// Schemes are the import schemes the package declares with gen.scheme,
 	// taken out of its body where they were written. An importer reaches
 	// them, and everything its imports reach, through Imports.
@@ -194,6 +198,9 @@ type Package struct {
 	// runtime function, recorded by the flatten_struct_spread lowering pass
 	// when it rewrites an opaque (non-literal) spread. Deduped by *StructDef.
 	MergeStructs []*StructDef
+	// PlacesInstances says a handler of the package builds an instance again
+	// where it stood, and so reads its place (InstancePlacesRead).
+	PlacesInstances bool `json:",omitempty"`
 	// MergeSets lists the fields a generated __set_<Struct>_<field> writes:
 	// a field written after a spread the build cannot read, which the merge
 	// would skip where it holds its zero. Deduped.
@@ -206,7 +213,7 @@ type Package struct {
 	// in contexts where no single source file applies.
 	SourcePath string
 
-	// UsesI18n, UsesAlert, and UsesErrorHandling are stamped by the
+	// UsesI18n, UsesAlert, UsesConfirm, and UsesErrorHandling are stamped by the
 	// passStampUsage lowering pass (always-on, runs last) so codegen reads a
 	// field instead of re-walking the whole package. They reflect the
 	// fully-lowered IR for the active target — i18n in particular must be
@@ -215,6 +222,7 @@ type Package struct {
 	// before generating, so readers never observe the unstamped state.
 	UsesI18n          bool
 	UsesAlert         bool
+	UsesConfirm       bool
 	UsesErrorHandling bool
 	// NoTernary says lowering hoisted every ternary into statements, for a
 	// target that writes none, so nothing after it may put one back: the
@@ -245,6 +253,10 @@ type Package struct {
 	// lowering while the prop is a parameter nothing writes, and read by
 	// passComponentProps, whose setter is the one write it gets.
 	PropReports map[*Param][]PropReport `json:"-"`
+
+	// HeldProps are the two-way props a composable reads live from its
+	// caller, a parameter being stale until the next composition.
+	HeldProps map[*Param]bool `json:"-"`
 
 	// RecordPicks are the calls in a test that fire an event on a record a
 	// node's data slot holds -- `c.main.menu[1].children[2].select()`, an
@@ -988,6 +1000,11 @@ type DeclInfo struct {
 	// Services are the services an android app the declaration is reached
 	// in declares in its manifest: what its #[android.service] marks name.
 	Services []AndroidService `json:",omitempty"`
+	// Manifest are the other manifest entries and files an android app the
+	// declaration is reached in holds: what its #[android.feature],
+	// #[android.queries], #[android.resource], #[android.asset] and
+	// #[android.nativeLib] marks say.
+	Manifest []ManifestElement `json:",omitempty"`
 	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.
@@ -1130,9 +1147,13 @@ type Func struct {
 	// the optimizer. Const is what the declaration says: `const func`, a
 	// contract the checker holds the body to and callers may rely on. Only
 	// Const makes a call a compile-time value (IsConst).
-	Purity Purity
-	Const  bool `json:",omitempty"`
-	IsTest bool
+	Purity    Purity
+	Const     bool `json:",omitempty"`
+	Untracked bool `json:",omitempty"`
+	// WritesUntracked is what Purity leaves out: such a function is Readonly, yet
+	// calling it twice differs from calling it once.
+	WritesUntracked bool `json:",omitempty"`
+	IsTest          bool
 	// KtOverride is the host method `#[kt.override(…)]` says runs this func,
 	// written in a component's body: android's Activity overrides the method
 	// and calls it. Empty for every other function.
@@ -1163,6 +1184,9 @@ type Func struct {
 	HasErrorReturn bool
 	CanError       bool // set by effect analysis; true if body raises or calls a CanError func
 	IsAsync        bool // for native imports: declared async (e.g. TS Promise<T>). For SNGL funcs: set by effect analysis when body transitively calls an IsAsync func.
+	// OffLoop is a function a goroutine runs whole, which hands the drawing
+	// thread what it does with the program's state.
+	OffLoop bool `json:",omitempty"`
 	// NativeMethod is the `method` flag on a native mark: the identifier is
 	// invoked *on* its first argument rather than passed it. A host API is one
 	// shape or the other and the name cannot say which -- cairo takes the
@@ -1607,6 +1631,8 @@ type Var struct {
 	// instance was spliced into.
 	Library bool `json:"-"`
 
+	Untracked bool `json:",omitempty"`
+
 	// SelfOf is the host class whose `this` the var is: a #[kt.self] var.
 	// Copied with the var, so the build's copy and each splice's (`__instN`)
 	// say it too, which is how a backend finds the class once the component
@@ -1677,8 +1703,11 @@ type HostClass struct {
 	// Component is the declaring component's name, which a read of the self
 	// var while no instance is alive names.
 	Component string
-	// Kind is "activity", "service" or "application".
+	// Kind is "activity", "service", "receiver" or "application".
 	Kind string
+	// NameProp is the const prop a render names its class in
+	// (#[android.component(name=…)]), "" where every render is of Name's.
+	NameProp string
 	// Library is true where the component is declared in a library package.
 	Library bool
 	// Provides are the contexts the component provides with its self var,
@@ -1690,29 +1719,6 @@ type HostClass struct {
 	// method of the class calls ahead of other components' funcs naming it.
 	// A build's copy of a func keeps its AST, so it is found by that.
 	Own []*ast.FuncDef `json:"-"`
-	// Service is a service's manifest entry, its Class "." + Name. Zero for
-	// an activity.
-	Service AndroidService
-	// Filters are an activity's or a service's intent filters, one per
-	// #[android.intentFilter] or #[android.launcher] in the order written,
-	// each an <intent-filter> holding its actions, then its categories, then
-	// a <data> per value (schemes, hosts, paths, pathPrefixes, mimeTypes);
-	// Pos is the mark's.
-	Filters []ManifestElement `json:",omitempty"`
-	// Activity is an activity's manifest settings, as its mark said them.
-	Activity ActivityOptions `json:",omitzero"`
-}
-
-// ActivityOptions are what #[android.component(activity, …)] says of an
-// activity's manifest entry. A launchMode, configChanges or
-// supportsPictureInPicture it leaves unset is the app's where the activity is
-// the launcher.
-type ActivityOptions struct {
-	// ExportedSet is true where the mark wrote exported; otherwise an
-	// activity is exported where it has an intent filter.
-	ExportedSet, Exported     bool
-	LaunchMode, ConfigChanges string
-	SupportsPictureInPicture  bool
 }
 
 // Component represents a resolved component declaration.
@@ -1721,6 +1727,9 @@ type Component struct {
 	// #[android.libraryFrom], with the one that says a library needs the JVM
 	// tools where the mark names it. Nil for every other component.
 	LibraryProps *LibraryProps `json:",omitempty"`
+	// Launches says the component makes the activity around it the launcher's
+	// (#[android.launches]).
+	Launches bool `json:",omitempty"`
 	// ManifestTag is the XML element #[manifest.element] names, each
 	// instance being one such element of an android app's manifest; ""
 	// otherwise.
@@ -2030,6 +2039,8 @@ func (c *Component) InsertsOf(slot *SlotDecl) SlotInserts {
 	}
 	return slot.Inserts
 }
+
+const EntryPrefix = "__entry"
 
 // RecordID is the field a data family's record carries when the family
 // declares content: which of the records written at the call site it is, so
@@ -2441,6 +2452,7 @@ type EnumMember struct {
 type UnitDef struct {
 	AST *ast.UnitDef
 	DeclInfo
+	Anon     bool `json:",omitempty"` // written in place; Name is the compiler's
 	Suffixes []*UnitSuffix
 	// Fields are the unit's members, looked up the way a struct's are: one per
 	// base suffix, because a unit value is a magnitude per base and that is
@@ -2471,6 +2483,7 @@ type UnitSuffix struct {
 	Name     string
 	Factor   float64 // multiplier reducing this suffix into BaseName (1.0 for bases)
 	BaseName string  // the base suffix this one reduces to (== Name when this *is* a base)
+	Type     *Type   `json:",omitempty"` // what its base counts in; nil is float
 }
 
 // IsBase reports whether this suffix is itself a base of its unit

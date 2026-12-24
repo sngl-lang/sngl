@@ -9,12 +9,13 @@ import (
 // way of building a program runs it, a test's and a snapshot's included, so
 // that what is tested or drawn is what is generated.
 func Finish(pkg *ir.Package, cfg *Config, feats lower.Features, opts lower.Options) error {
-	lower.SettleTemps(pkg)
-	lower.SpliceCalledLambdas(pkg)
+	if lower.SettleTemps(pkg) {
+		lower.SpliceCalledLambdas(pkg)
+	}
 	if err := lower.DropUnreadLocals(pkg, feats); err != nil {
 		return err
 	}
-	lower.DropEmptyFuncs(pkg)
+	dropped := lower.DropEmptyFuncs(pkg)
 	if err := Shake(pkg, cfg); err != nil {
 		return err
 	}
@@ -22,9 +23,11 @@ func Finish(pkg *ir.Package, cfg *Config, feats lower.Features, opts lower.Optio
 	lower.ShareUpdates(pkg, feats, opts)
 	lower.ShareLiterals(pkg, feats, opts)
 	lower.SettleNames(pkg, feats, opts)
-	lower.SnapshotOffloadedReads(pkg)
-	if err := lower.DropUnreadLocals(pkg, feats); err != nil {
-		return err
+	copied := lower.SnapshotOffloadedReads(pkg, feats)
+	if dropped || copied {
+		if err := lower.DropUnreadLocals(pkg, feats); err != nil {
+			return err
+		}
 	}
 	// A backend follows references by hand, so every body the build names is
 	// its own before one starts.

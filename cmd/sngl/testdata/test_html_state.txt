@@ -21,7 +21,7 @@ app {
     main
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:32a139382a63ccdfd5ae551bb293aa3e
+sha256:203c99c927acc17fb7bdcc2351350ecb
 {
   "results": [
     {

@@ -138,29 +138,42 @@ sngl build --target tui -o bin shared.sngl
 # artifact of the same file builds it as ever.
 
 ! sngl generate --target tui --out=rt read.sngl
-stderr 'read.sngl:25:\d+: component playback is the kotlin service Playback'
+stderr 'read.sngl:31:\d+: component playback is the kotlin service Playback'
 stderr 'which a bubbletea build has no host to make, and the program reads it here'
 sngl generate --target phone --opt=gradle=false --out=rp read.sngl
 grep -count=1 'class Playback : Service\(\) \{' rp/MainScreen.kt
 
 -- app.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[kt.native("android.app.Service")]
 struct Service {}
 
-#[android.component(service, foregroundServiceType="mediaPlayback", action="x.Play")]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
+    }
+
+    manifest.self(foregroundServiceType="mediaPlayback") {
+        manifest.intentFilter {
+            manifest.action(name="x.Play")
+        }
     }
 }
 
@@ -362,11 +375,17 @@ component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
     }
 }
 
@@ -425,23 +444,32 @@ ui.app {
 }
 -- bare.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[kt.native("android.app.Service")]
 struct Service {}
 
-#[android.component(service, foregroundServiceType="mediaPlayback")]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
-        binds += 1
-        return null
+        return binder
     }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
+        binds += 1
+        binder = null
+    }
+
+    manifest.self(foregroundServiceType="mediaPlayback")
 }
 
 component player ui.node {
@@ -460,6 +488,7 @@ android.app #phone(package="us.x") {
 }
 -- shared.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import bubbletea "sngl:platform/bubbletea"
 import go "sngl:language/go"
 import kt "sngl:language/kotlin"
@@ -468,17 +497,25 @@ import ui "sngl:ui"
 #[kt.native("android.app.Service")]
 struct Service {}
 
-#[android.component(service, foregroundServiceType="mediaPlayback")]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
-        binds += 1
-        return null
+        return binder
     }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
+        binds += 1
+        binder = null
+    }
+
+    manifest.self(foregroundServiceType="mediaPlayback")
 }
 
 component player ui.node {
@@ -516,11 +553,17 @@ component playback ui.node {
     #[kt.self]
     var self Service
     var binds = 0
+    var binder option[android.Binder] = null
 
     #[kt.override("onBind", super=never)]
     func bound(intent android.Intent) option[android.Binder] {
+        return binder
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
         binds += 1
-        return null
+        binder = null
     }
 }
 
@@ -632,27 +675,27 @@ go.main #tui {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:787a8ebdf36d324d04473eed14472982
+sha256:2e864813161a425d44bb200a769ec7f7
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/ids.sngl/1 --
-sha256:b8abd3e032726928fa34a4b4eb9918ca
+sha256:ffb571800a09ca6703194cfb500372f5
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/bare.sngl/1 --
-sha256:15c936d440d7c0abc8cea53e71ae3a0a
+sha256:67307c5a7c78c9b46ad0ea826a665721
 {
   "stdout": "phone"
 }
 -- testrun/build/android/kotlin/two.sngl/1 --
-sha256:00146976c27726e4165b427c0eb1a0ad
+sha256:0de64d802977cddd14dce515cf0c27d7
 {
   "stdout": "app"
 }
 -- testrun/build/bubbletea/go/tui/shared.sngl/1 --
-sha256:08ede5d9148a47cc4bcdea85b5cec044
+sha256:1ee19a85f9b174cd0e601d7b73f277f2
 {
   "stdout": "tui"
 }

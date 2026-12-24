@@ -134,7 +134,7 @@ func ownModifiedParams(pkg *ir.Package, f *ir.Func) {
 // writesTo is the most a body does to p: an assignment or toggle rooted at
 // it, a mutating builtin called on it or on a part of it, or a loop binding
 // its elements with `&`, whose writes land in it.
-func writesTo(pkg *ir.Package, body []ir.Stmt, p *ir.Param) paramWrite {
+func writesTo(pkg *ir.Package, body []ir.Stmt, p ir.Symbol) paramWrite {
 	most := paramUnwritten
 	note := func(w paramWrite) {
 		if w > most {
@@ -170,7 +170,7 @@ func writesTo(pkg *ir.Package, body []ir.Stmt, p *ir.Param) paramWrite {
 }
 
 // rootedAt reports whether e is p or a field or element path down from it.
-func rootedAt(pkg *ir.Package, e ir.Expr, p *ir.Param) bool {
+func rootedAt(pkg *ir.Package, e ir.Expr, p ir.Symbol) bool {
 	for {
 		switch x := e.(type) {
 		case *ir.Select:

@@ -39,7 +39,7 @@ func testAStringKeepsWhatItWrote(t test.Test, c receipt) {
     t.assert(string.length("a\x0cb") == 3 && "$cost" != "")
 }
 -- testrun/android/kotlin/app.sngl/receipt/1 --
-sha256:48d49ba1a40fdf6429eacce566ea9c50
+sha256:a6cfccfa5e8973262b806edc69b3c349
 {
   "results": [
     {
@@ -49,7 +49,7 @@ sha256:48d49ba1a40fdf6429eacce566ea9c50
   ]
 }
 -- testrun/bubbletea/go/app.sngl/receipt/1 --
-sha256:6772ac5ab5f757fc0ccf820c45b24cba
+sha256:36e37774585fdc10c67d1384442ecf6d
 {
   "results": [
     {
@@ -59,7 +59,7 @@ sha256:6772ac5ab5f757fc0ccf820c45b24cba
   ]
 }
 -- testrun/fyne/go/app.sngl/receipt/1 --
-sha256:3f85177efd95e36f296cb5e1260ec5e0
+sha256:bf23465339bea6e56bd3666a3ed335d6
 {
   "results": [
     {
@@ -69,7 +69,7 @@ sha256:3f85177efd95e36f296cb5e1260ec5e0
   ]
 }
 -- testrun/gtk4/go/app.sngl/receipt/1 --
-sha256:6ea25526eab1e2833dfc7b90988fcd26
+sha256:081bc9a4677f4abaee4462d7099f0fd0
 {
   "results": [
     {
@@ -79,7 +79,7 @@ sha256:6ea25526eab1e2833dfc7b90988fcd26
   ]
 }
 -- testrun/html/none/app.sngl/receipt/1 --
-sha256:6230f019e2d01231df5c9c2e176d4ad4
+sha256:a1e60b223a0091f436c17c33015355af
 {
   "results": [
     {

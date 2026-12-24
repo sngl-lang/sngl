@@ -63,6 +63,8 @@ type writeLog struct {
 	// watching is how many running effects read the log. With none, nothing is
 	// recorded: a program with no `@update` pays for no log.
 	watching int
+	held     heldViews
+	indexes  map[*ir.Index]*ir.Var
 }
 
 func (l *writeLog) end() int { return l.base + len(l.entries) }
@@ -107,6 +109,10 @@ func (env *Env) canonical() *Env {
 
 // noteWrite records a write to target, if anything is watching.
 func (env *Env) noteWrite(target ir.Expr, kind writeKind, index int, item any) {
+	env.wroteState(target)
+	if owner := env.rootOwner(target); owner != nil {
+		_ = env.rereadSiblings(owner, nil)
+	}
 	l := env.writes()
 	if l.watching == 0 {
 		return
@@ -121,6 +127,9 @@ func (env *Env) noteWrite(target ir.Expr, kind writeKind, index int, item any) {
 // NoteReplace records that a harness replaced sym's value in this scope -- a
 // test's `c.n = 1`, which reaches the binding without an assignment statement.
 func (env *Env) NoteReplace(sym ir.Symbol) {
+	if !isUntracked(sym) {
+		env.Redraws()
+	}
 	l := env.writes()
 	if l.watching == 0 {
 		return
@@ -256,4 +265,48 @@ func relate(w, c []any) (below, at, above, ok bool) {
 		return false, true, false, true
 	}
 	return false, false, true, true
+}
+
+// rootOwner is the scope whose binding a write below place lands in, or nil
+// where place is the binding itself, which its own write answers for.
+func (env *Env) rootOwner(place ir.Expr) *Env {
+	root := rootOf(place)
+	id, ok := deref(root).(*ir.Ident)
+	if !ok {
+		return nil
+	}
+	owner := env.findVarOwner(id.Sym.Raw)
+	if owner == nil {
+		return nil
+	}
+	if ref, ok := owner.vals.at(id.Sym.Raw).(*listRef); ok {
+		if ref.at == nil || ref.iter == nil {
+			return nil
+		}
+		return ref.at.rootOwner(&ir.Index{Operand: ref.iter})
+	}
+	if root == place {
+		return nil
+	}
+	return owner
+}
+
+func deref(e ir.Expr) ir.Expr {
+	if x, ok := e.(*ir.Unary); ok && x.Op == ast.UnaryDeref {
+		return x.Operand
+	}
+	return e
+}
+
+func rootOf(place ir.Expr) ir.Expr {
+	for {
+		switch x := place.(type) {
+		case *ir.Select:
+			place = x.Operand
+		case *ir.Index:
+			place = x.Operand
+		default:
+			return place
+		}
+	}
 }

@@ -1,0 +1,898 @@
+# A function that waits is waited for wherever the program kept it: in a list,
+# a map, a struct in a list, an option, a generic struct, a list of lists, a
+# list grown by push, handed on or returned, an enum's payload, or behind a
+# two-way prop. Its caller read a function's type off a list that does not say
+# one of them waits, so html answered a promise, android did not compile and a
+# Go program called it on its drawing thread.
+
+sngl test --platform=none app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '14 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '14 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct action {
+    name string
+    run  func()
+}
+
+struct holder[T any] {
+    item T
+}
+
+enum res[T any] {
+    none
+    ok T
+}
+
+struct reg {
+    mk func(f func()) list[func()]
+}
+
+func keepOne(f func()) list[func()] {
+    return [f]
+}
+
+func keepNone(f func()) list[func()] {
+    return []
+}
+
+struct menu {
+    acts list[func()]
+}
+
+enum task {
+    idle
+    once func(n int) string
+    many list[func()]
+}
+
+func holder[T].with(h holder[T], x T) holder[T] {
+    return holder[T]{item=x}
+}
+
+func each(fs list[func()]) {
+    for var f = fs {
+        f()
+    }
+}
+
+component picker(to ref[func()], g func()) ui.node {
+    ui.button #set(text="set", @click { *to = g })
+}
+
+component page ui.node {
+    var log = ""
+    var done = false
+
+    func yes(what string) => dialog.Alert.confirm(what) ? "yes" : "no"
+
+    func plain() {
+        log += "p"
+    }
+
+    func asks() {
+        log += yes("a")
+    }
+
+    func one() string {
+        return "one"
+    }
+
+    func ask() string {
+        return yes("b")
+    }
+
+    var stored list[func()] = []
+    var keyed map[string, func()] = {}
+    var acts list[action] = []
+    var grown list[func()] = []
+    var answers list[func() string] = []
+    var nested list[list[func()]] = []
+    var act func() = plain
+    var maybe option[func()] = null
+    var held = holder[func()]{item=plain}
+    var top = menu{acts=[]}
+
+    func fill() {
+        stored = [plain, asks, func() { log += "l" }]
+        keyed = {a=asks}
+        acts = [{name="p", run=plain}, {name="a", run=asks}]
+        grown = [plain]
+        answers = [one, ask]
+        nested = [[plain], [asks, plain]]
+        held = holder[func()]{item=asks}
+        top = menu{acts=[asks, plain]}
+    }
+
+    func last() list[func()] {
+        return [plain, asks]
+    }
+
+    ui.button #b0(text="b", @click {
+        fill()
+        for var f = stored {
+            f()
+        }
+        done = true
+    })
+    ui.button #b1(text="b", @click {
+        fill()
+        stored[1]()
+        stored[0]()
+        done = true
+    })
+    ui.button #b2(text="b", @click {
+        fill()
+        keyed["a"]()
+        for var k, f = keyed {
+            log += k
+            f()
+        }
+        done = true
+    })
+    ui.button #b3(text="b", @click {
+        fill()
+        for var a = acts {
+            log += a.name
+            a.run()
+        }
+        done = true
+    })
+    ui.button #b4(text="b", @click {
+        fill()
+        grown.push(asks)
+        var mine = grown
+        for var f = mine {
+            f()
+        }
+        done = true
+    })
+    ui.button #b5(text="b", @click {
+        fill()
+        each(stored)
+        each(last())
+        done = true
+    })
+    ui.button #b6(text="b", @click {
+        fill()
+        for var f = answers {
+            log += f() + ","
+        }
+        log += answers[1]() + answers[0]()
+        done = true
+    })
+    ui.button #b7(text="b", @click {
+        fill()
+        for var fs = nested {
+            for var f = fs {
+                f()
+            }
+        }
+        nested[1][0]()
+        done = true
+    })
+    ui.button #b8(text="b", @click {
+        fill()
+        maybe = asks
+        if maybe != null {
+            maybe()
+        }
+        var g = held.item
+        g()
+        for var f = top.acts {
+            f()
+        }
+        var pick = done ? plain : asks
+        pick()
+        done = true
+    })
+    picker #pick(to=&act, g=asks)
+    ui.button #b9(text="b", @click {
+        act()
+        stored = [plain]
+        stored[0] = asks
+        stored[0]()
+        log += "."
+        done = true
+    })
+    ui.button #b10(text="b", @click {
+        var t = task{once=func(n int) => yes("c") + "{n}"}
+        var u = task{many=[plain, asks]}
+        match var v = t {
+            once { log += v(1) }
+            else { log += "none" }
+        }
+        match var v = u {
+            many {
+                for var f = v {
+                    f()
+                }
+            }
+            else { log += "none" }
+        }
+        done = true
+    })
+    ui.button #b11(text="b", @click {
+        held = held.with(asks)
+        var g = held.item
+        g()
+        var maker func(f func()) list[func()] = func(f func()) => [f, plain]
+        for var f = maker(asks) {
+            f()
+        }
+        done = true
+    })
+    ui.button #b12(text="b", @click {
+        var t = task{once=func(n int) => yes("d") + "{n}"}
+        var g = t.once
+        if g != null {
+            log += g(1)
+        }
+        var u = task{many=[asks]}
+        var fs = u.many
+        if fs != null {
+            fs[0]()
+        }
+        var r = res[func()]{ok=asks}
+        match var v = r {
+            ok { v() }
+            else { log += "none" }
+        }
+        done = true
+    })
+    ui.button #b13(text="b", @click {
+        var from = reg{mk=keepOne}
+        var to = reg{mk=keepNone}
+        to = from
+        for var f = to.mk(asks) {
+            f()
+        }
+        done = true
+    })
+    ui.text(value=log)
+}
+
+func testPayloadByName(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b12.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yes1yesyes")
+}
+
+func testCopiedStruct(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b13.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yes")
+}
+
+func testPayload(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b10.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yes1pyes")
+}
+
+func testThroughAValue(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b11.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesyesp")
+}
+
+func testAssigned(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.pick.set.click()
+    c.b9.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesyes.")
+}
+
+func testList(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b0.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyesl")
+}
+
+func testIndex(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b1.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesp")
+}
+
+func testMap(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b2.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesayes")
+}
+
+func testStruct(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b3.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "ppayes")
+}
+
+func testPushed(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b4.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyes")
+}
+
+func testPassed(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b5.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyeslpyes")
+}
+
+func testAnswers(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b6.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "one,yes,yesone")
+}
+
+func testNested(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b7.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "pyespyes")
+}
+
+func testWrapped(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.b8.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesyesyespyes")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:9c616e87cc5064d5638c59fb49a98563
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:3489f0595f9205e4b918a24d86219c89
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:2459e29c04adcfa0f68b085b3795407a
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:6b94ab8a125e6025f58c9a0610be08b6
+{
+  "results": [
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:6653515c51614dd95dd3f4597f7951f5
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:fd70920dc2594509725c3289e716e1b6
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:3bfaa00bd477c0f64dcea27eb3af6166
+{
+  "results": [
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:5f83a9acb6696b6a091f044a39efd281
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}

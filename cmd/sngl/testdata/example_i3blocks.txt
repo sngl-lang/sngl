@@ -45,12 +45,12 @@ stdout '"name":"load"'
 exec sh -c '(echo "["; echo "{\"name\":\"load\",\"instance\":\"4\",\"button\":1,\"relative_x\":1,\"relative_y\":1}"; sleep 1) | ./fyne/bar'
 stdout '"name":"load"'
 -- testrun/build/fyne/go/onfyne/i3blocks/bar.sngl/1 --
-sha256:fe254d81f2db3abdeb114651157ea156
+sha256:cdf22d76809f8e2f4064274e23916768
 {
   "stdout": "bar"
 }
 -- testrun/build/gtk4/go/ongtk/i3blocks/bar.sngl/1 --
-sha256:ea7f86caea4f9acf015865b8ae0666b2
+sha256:fc29ef6a9b4b7c22f2373a3f2149c097
 {
   "stdout": "bar"
 }

@@ -144,7 +144,7 @@ ui.app {
     flush
 }
 -- testrun/android/kotlin/app.sngl/fixed/1 --
-sha256:4f99698151c0054caf7e4724c177eea5
+sha256:d8b18cc368dba0c70eff721c193b528a
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:4f99698151c0054caf7e4724c177eea5
   }
 }
 -- testrun/android/kotlin/app.sngl/flush/1 --
-sha256:99b730f741ce2c31f4f0db0859ffd3f6
+sha256:059118da4d0a5426adccfaa7e5fb2776
 {
   "results": [
     {
@@ -170,7 +170,7 @@ sha256:99b730f741ce2c31f4f0db0859ffd3f6
   }
 }
 -- testrun/android/kotlin/app.sngl/kept/1 --
-sha256:2543d60cf6aa6bc2cfaa49633ec3c748
+sha256:67b889f00eba1a9ccd2c54c18682d3f3
 {
   "results": [
     {
@@ -183,7 +183,7 @@ sha256:2543d60cf6aa6bc2cfaa49633ec3c748
   }
 }
 -- testrun/android/kotlin/app.sngl/sides/1 --
-sha256:e9ff0d36a60d9bdd59160de47bcb0cc9
+sha256:a554df9ea53bb761fb90a60ecab1675c
 {
   "results": [
     {
@@ -196,7 +196,7 @@ sha256:e9ff0d36a60d9bdd59160de47bcb0cc9
   }
 }
 -- testrun/bubbletea/go/app.sngl/fixed/1 --
-sha256:59767ec6b7c99b7c2c9c9800ab891967
+sha256:e477e80e3f8fc4543ee3107d427de9e7
 {
   "results": [
     {
@@ -209,7 +209,7 @@ sha256:59767ec6b7c99b7c2c9c9800ab891967
   }
 }
 -- testrun/bubbletea/go/app.sngl/flush/1 --
-sha256:25ac1b80748747e59ea50ee09ed1789e
+sha256:4019d2daca1673c3dea436c32bda261d
 {
   "results": [
     {
@@ -222,7 +222,7 @@ sha256:25ac1b80748747e59ea50ee09ed1789e
   }
 }
 -- testrun/bubbletea/go/app.sngl/kept/1 --
-sha256:fa70cc42702834c497cbc255895d3afa
+sha256:a312731cfa6026210236ce09f585f105
 {
   "results": [
     {
@@ -235,7 +235,7 @@ sha256:fa70cc42702834c497cbc255895d3afa
   }
 }
 -- testrun/bubbletea/go/app.sngl/sides/1 --
-sha256:502236fcaa2675ded86e927b04ab0bfc
+sha256:5ef1d059ba16751a0e1f5c3da88f8530
 {
   "results": [
     {
@@ -248,7 +248,7 @@ sha256:502236fcaa2675ded86e927b04ab0bfc
   }
 }
 -- testrun/fyne/go/app.sngl/fixed/1 --
-sha256:3e178bf3b2f34c25354b84e70d95ca1e
+sha256:32fe3dc78d50ce51464fccb6d9ecdcd2
 {
   "results": [
     {
@@ -261,7 +261,7 @@ sha256:3e178bf3b2f34c25354b84e70d95ca1e
   }
 }
 -- testrun/fyne/go/app.sngl/flush/1 --
-sha256:d0687c80342402dea2281a398c5d8e85
+sha256:4e72a1ffe25fe4e3a761011e958224e6
 {
   "results": [
     {
@@ -274,7 +274,7 @@ sha256:d0687c80342402dea2281a398c5d8e85
   }
 }
 -- testrun/fyne/go/app.sngl/kept/1 --
-sha256:072fde6ad47c306fdaf56fac25773e6f
+sha256:396a770f24898cc0918d758854e1ff99
 {
   "results": [
     {
@@ -287,7 +287,7 @@ sha256:072fde6ad47c306fdaf56fac25773e6f
   }
 }
 -- testrun/fyne/go/app.sngl/sides/1 --
-sha256:6750ece9d49f543ecb143816855b4c2c
+sha256:970dee73e16dd139097d92a1d6c202f8
 {
   "results": [
     {
@@ -300,7 +300,7 @@ sha256:6750ece9d49f543ecb143816855b4c2c
   }
 }
 -- testrun/gtk4/go/app.sngl/fixed/1 --
-sha256:81ea07351327ec2177ce5eb27a6fb76c
+sha256:b09708091d2744794ef3f75626ef78a7
 {
   "results": [
     {
@@ -313,7 +313,7 @@ sha256:81ea07351327ec2177ce5eb27a6fb76c
   }
 }
 -- testrun/gtk4/go/app.sngl/flush/1 --
-sha256:214fc067f7ec021e6266d60c95512c44
+sha256:09dedd600fb334f695386a39fdb9e2b0
 {
   "results": [
     {
@@ -326,7 +326,7 @@ sha256:214fc067f7ec021e6266d60c95512c44
   }
 }
 -- testrun/gtk4/go/app.sngl/kept/1 --
-sha256:de44afff12c295a9ffba1af5da920988
+sha256:28abfe5ed8ff807e234c84d0748f2f19
 {
   "results": [
     {
@@ -339,7 +339,7 @@ sha256:de44afff12c295a9ffba1af5da920988
   }
 }
 -- testrun/gtk4/go/app.sngl/sides/1 --
-sha256:efd52693fafa47bcb1e191cb52e81299
+sha256:ec0ddeca826a9d9663507794a93a19fb
 {
   "results": [
     {
@@ -352,7 +352,7 @@ sha256:efd52693fafa47bcb1e191cb52e81299
   }
 }
 -- testrun/html/none/page.sngl/bare/1 --
-sha256:fdf4a3ec3da13e5a0db150544f894618
+sha256:d992ce220db3ac863b83c639ef04981e
 {
   "results": [
     {
@@ -362,7 +362,7 @@ sha256:fdf4a3ec3da13e5a0db150544f894618
   ]
 }
 -- testrun/html/none/page.sngl/flush/1 --
-sha256:a5f1cc2beddcf6ec2dcb4d722f2eb56d
+sha256:4d445f0a6d154d4bb7c71e5c66b00886
 {
   "results": [
     {
@@ -372,7 +372,7 @@ sha256:a5f1cc2beddcf6ec2dcb4d722f2eb56d
   ]
 }
 -- testrun/html/none/page.sngl/kept/1 --
-sha256:defd1d3f3aa6c87857b9bcc9b9f9e3de
+sha256:0be68b41ba94a2c28a230a503a44f7c5
 {
   "results": [
     {

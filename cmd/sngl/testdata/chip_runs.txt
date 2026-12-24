@@ -50,7 +50,7 @@ ui.app(title="Tags") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:4cf3b5d8a47c77ca7f02b5e3fb76de43
+sha256:b1e945ddc495fa9876d6f9a7bc5fd306
 {
   "results": [
     {

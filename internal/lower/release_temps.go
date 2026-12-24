@@ -490,21 +490,24 @@ func (st *releaseTemps) releases(temps []temp) []ir.Stmt {
 }
 
 // dropReleasedOnly removes each allocation the fold left nothing reading but
-// the release after it.
-func dropReleasedOnly(pkg *ir.Package) {
+// the release after it, and reports whether pkg holds a temp for SettleTemps
+// and a statement for SpliceCalledLambdas.
+func dropReleasedOnly(pkg *ir.Package) (held, called bool) {
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
 		for i := 0; i < len(stmts); i++ {
 			lv, ok := stmts[i].(*ir.LocalVar)
-			if !ok || lv.Sym == nil || lv.Init == nil || !silent(pkg, lv.Init) {
+			held = held || ok && holdsArgument(lv)
+			called = called || !ok && callsLambda(stmts[i])
+			if !ok || lv.Sym == nil || lv.Init == nil || !isAllocation(lv.Init) || !silent(pkg, lv.Init) {
 				continue
 			}
 			// A local naming what something else holds is released there for
 			// it, and a release the program wrote may do more than free.
 			release := ir.ReleaseOf(pkg, lv.Type)
-			if !isAllocation(lv.Init) || release == nil || !strings.HasPrefix(release.PkgPath(), "sngl:") {
+			if release == nil || !strings.HasPrefix(release.PkgPath(), "sngl:") {
 				continue
 			}
-			at := slices.IndexFunc(stmts[i+1:], func(s ir.Stmt) bool { return readsSym(pkg, []ir.Stmt{s}, lv.Sym) }) + i + 1
+			at := slices.IndexFunc(stmts[i+1:], func(s ir.Stmt) bool { return readsSym(pkg, s, lv.Sym) }) + i + 1
 			if at == i || !releases(pkg, stmts[at], release, lv.Sym) || readsSym(pkg, stmts[at+1:], lv.Sym) {
 				continue
 			}
@@ -513,6 +516,7 @@ func dropReleasedOnly(pkg *ir.Package) {
 		}
 		return stmts
 	})
+	return held, called
 }
 
 func releases(pkg *ir.Package, s ir.Stmt, release *ir.Func, sym ir.Symbol) bool {

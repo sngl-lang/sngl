@@ -14,7 +14,10 @@ import "sngl:ui"
 
 enum Mood { calm, busy, gone }
 
-enum Shape { circle int, none }
+enum Shape {
+    circle int
+    none
+}
 
 func word(m Mood) string {
     match m {
@@ -192,9 +195,9 @@ func TestBranches(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((((((((word(c.m__r2) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + " ") + side(c.n)) == "calm 4 -1 right")) { t.Errorf("assert failed: %s", "(((((((word(c.m__r2) + \" \") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + \" \") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + \" \") + side(c.n)) == \"calm 4 -1 right\")") }
+	if !((((((((word(c.m__r2) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + " ") + side(c.n)) == "calm 4 -1 right")) { t.Errorf("assert failed: wanted %q, got %q (c.o.value)", "calm 4 -1 right", ((((((word(c.m__r2) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + " ") + side(c.n))) }
 	c.go__r0Click()
-	if !((((((((word(c.m__r2) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + " ") + side(c.n)) == "gone 9 -1 left")) { t.Errorf("assert failed: %s", "(((((((word(c.m__r2) + \" \") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + \" \") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + \" \") + side(c.n)) == \"gone 9 -1 left\")") }
+	if !((((((((word(c.m__r2) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + " ") + side(c.n)) == "gone 9 -1 left")) { t.Errorf("assert failed: wanted %q, got %q (c.o.value)", "gone 9 -1 left", ((((((word(c.m__r2) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 0, Circle: c.n}))) + " ") + fmt.Sprint(sizeFunc(Shape{tag: 1}))) + " ") + side(c.n))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -323,8 +326,10 @@ fun side(n: Int): String {
         return "right"
     }
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -523,9 +528,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(((((((word(c.m) + \" \") + size(Shape.Circle(c.n)).toString()) + \" \") + size(Shape.None).toString()) + \" \") + side(c.n)) == \"calm 4 -1 right\")", word(c.m) + " " + size(Shape.Circle(c.n)).toString() + " " + size(Shape.None).toString() + " " + side(c.n) == "calm 4 -1 right")
+        if (!(word(c.m) + " " + size(Shape.Circle(c.n)).toString() + " " + size(Shape.None).toString() + " " + side(c.n) == "calm 4 -1 right")) org.junit.Assert.fail("assert failed: wanted \"" + "calm 4 -1 right".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (word(c.m) + " " + size(Shape.Circle(c.n)).toString() + " " + size(Shape.None).toString() + " " + side(c.n)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.o.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("go")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(((((((word(c.m) + \" \") + size(Shape.Circle(c.n)).toString()) + \" \") + size(Shape.None).toString()) + \" \") + side(c.n)) == \"gone 9 -1 left\")", word(c.m) + " " + size(Shape.Circle(c.n)).toString() + " " + size(Shape.None).toString() + " " + side(c.n) == "gone 9 -1 left")
+        if (!(word(c.m) + " " + size(Shape.Circle(c.n)).toString() + " " + size(Shape.None).toString() + " " + side(c.n) == "gone 9 -1 left")) org.junit.Assert.fail("assert failed: wanted \"" + "gone 9 -1 left".replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (word(c.m) + " " + size(Shape.Circle(c.n)).toString() + " " + size(Shape.None).toString() + " " + side(c.n)).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.o.value)")
     }
 
 }
@@ -626,8 +631,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:6a374c46231fff329cc29ee67d4ff2e4
+pass sha256:5b75b78effc28e4c05328cef797ed1fe
 -- run/kotlin/android --
-pass sha256:5ea2fbbd15862d27e15f547611b4abe5
+pass sha256:b07ba3d6eafe6583362ff3cedc11adfe
 -- run/none/html --
 pass sha256:a6907b654806804f1db57b9b5addd64d

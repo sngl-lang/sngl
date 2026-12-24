@@ -41,6 +41,7 @@ type monomorph struct {
 	// a library's are left alone.
 	lib       *[]*ir.Func
 	copy      func(*ir.Func) bool
+	keep      func([]*ir.Type) bool
 	slot      map[*ir.Func]*[]*ir.Func
 	instances map[*ir.Func][]instance
 	kept      map[*ir.Func]bool
@@ -54,6 +55,13 @@ type monomorph struct {
 // does not know. After the splice, since a generic component's body is
 // spliced at its bound types only then, and the calls it makes are bound
 // only from then.
+//
+// Where the target keeps a generic function whole it copies one comparing two
+// values of its type parameter too (ir.ComparesParam), at each binding whose
+// == is not the target's own: JavaScript's === is an object's identity, so two
+// structs alike differed in a body that knew them as a T. A binding that
+// compares erased, an int's or a string's, keeps the original
+// (testdata/comparable_constraint.sngl).
 //
 // On a target that emits no type parameter it copies every library generic a
 // spliced body calls, for passMonomorphize's reason: a generic override --
@@ -73,14 +81,19 @@ var passMonomorphizeCodecs = pass{
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, c Features, _ Options) error {
 		var reach ir.CodecReach
-		monomorphizeFuncs(pkg, func(fn *ir.Func) bool {
+		compares := ir.BoundReach{Unbound: ir.ComparesParam}
+		codec := func(fn *ir.Func) bool {
 			return (!c.GenericFuncs && !pkg.PastInstances[fn]) || len(reach.GenericCodecs(fn)) > 0
-		}, false)
+		}
+		monomorphizeFuncs(pkg, codec, false)
+		if c.GenericFuncs {
+			copyFuncs(pkg, func(fn *ir.Func) bool { return compares.Reaches(fn) }, func(args []*ir.Type) bool {
+				return !slices.ContainsFunc(args, func(t *ir.Type) bool { return !ir.ComparesErased(pkg, t) })
+			}, false)
+		}
 		if !c.GenericFuncs && pkg != nil {
 			names := declNames(pkg)
-			monomorphizeEnums(pkg, names)
-			monomorphizeStructs(pkg, names)
-			monomorphizeEnums(pkg, names)
+			monomorphizeTypes(pkg, names)
 		}
 		return nil
 	},
@@ -107,6 +120,16 @@ func declNames(pkg *ir.Package) map[string]bool {
 	return names
 }
 
+// monomorphizeTypes copies each generic enum and struct per instantiation:
+// the enums on each side of the structs, since a payload may name a generic
+// struct and a struct's field a generic enum.
+func monomorphizeTypes(pkg *ir.Package, names map[string]bool) {
+	types := typesOf(pkg)
+	monomorphizeEnums(types, names)
+	types = monomorphizeStructs(types, names)
+	monomorphizeEnums(types, names)
+}
+
 func lowerMonomorphize(pkg *ir.Package, _ Features, _ Options) error {
 	monomorphizeFuncs(pkg, func(*ir.Func) bool { return true }, true)
 	return nil
@@ -116,12 +139,19 @@ func lowerMonomorphize(pkg *ir.Package, _ Features, _ Options) error {
 // instantiation, and with types the struct and enum instantiations the
 // copies name.
 func monomorphizeFuncs(pkg *ir.Package, copy func(*ir.Func) bool, types bool) {
+	copyFuncs(pkg, copy, func([]*ir.Type) bool { return false }, types)
+}
+
+// copyFuncs is monomorphizeFuncs leaving a reference that binds what keep says
+// on the original.
+func copyFuncs(pkg *ir.Package, copy func(*ir.Func) bool, keep func([]*ir.Type) bool, types bool) {
 	if pkg == nil {
 		return
 	}
 	m := &monomorph{
 		pkg:       pkg,
 		copy:      copy,
+		keep:      keep,
 		slot:      map[*ir.Func]*[]*ir.Func{},
 		instances: map[*ir.Func][]instance{},
 		kept:      map[*ir.Func]bool{},
@@ -153,9 +183,7 @@ func monomorphizeFuncs(pkg *ir.Package, copy func(*ir.Func) bool, types bool) {
 		m.lib = &pkg.Funcs
 	}
 	if types {
-		defer monomorphizeEnums(pkg, m.names)
-		defer monomorphizeStructs(pkg, m.names)
-		defer monomorphizeEnums(pkg, m.names)
+		defer monomorphizeTypes(pkg, m.names)
 	}
 	if len(m.slot) == 0 && m.lib == nil {
 		return
@@ -291,6 +319,10 @@ func (m *monomorph) instance(fn *ir.Func, b map[string]*ir.Type) *ir.Func {
 		}
 		args[i] = t
 		key = append(key, typeKey(t))
+	}
+	if m.keep(args) {
+		m.kept[fn] = true
+		return nil
 	}
 	for _, in := range m.instances[fn] {
 		if slices.EqualFunc(in.args, args, (*ir.Type).Equal) {

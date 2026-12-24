@@ -1,0 +1,35 @@
+# The class a color is held in is a runtime file beside the program, and
+# MainScreen.kt names it in the program's own package. A sources-only build
+# puts it below that package, where a second program in the same host project
+# has its own.
+
+sngl generate --platform=android --opt=main=false --out=beside app.sngl
+grep 'typealias Color = test.sngl.app.snglcolor.Color' beside/MainScreen.kt
+grep 'package test.sngl.app.snglcolor' beside/snglcolor/SnglColor.kt
+
+sngl generate --platform=android --opt=main=true --opt=gradle=true --out=whole app.sngl
+exists whole/app/src/main/kotlin/us/duckfam/git/jonathan/sngl/snglcolor/SnglColor.kt
+
+sngl generate --platform=android --out=none plain.sngl
+! exists none/SnglColor.kt
+! exists none/app/src/main/kotlin/us/duckfam/git/jonathan/sngl/snglcolor/SnglColor.kt
+
+-- app.sngl --
+import ui "sngl:ui"
+
+component main ui.node {
+    var c = #336699
+
+    ui.text(value=c)
+    ui.button(text="next", @click { c = c.darken(0.1) })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- plain.sngl --
+import ui "sngl:ui"
+
+ui.app(title="t") {
+    ui.text(value="hi")
+}

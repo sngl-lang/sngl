@@ -42,6 +42,9 @@ func (r *slotRender) unlessOnce(stmts ...ir.Stmt) []ir.Stmt {
 // no list of them kept, no instance looked up and no guard against a render
 // asking for itself.
 func (st *reactivityState) settleSlotRenders() {
+	if !slices.ContainsFunc(st.renders, func(r *slotRender) bool { return !r.refired }) {
+		return
+	}
 	calls := st.slotRenderCalls()
 	for _, r := range st.renders {
 		if r.refired || calls[r.fn] != 1 {
@@ -67,25 +70,29 @@ func (st *reactivityState) settleSlotRenders() {
 // in another slot's render counting as many.
 func (st *reactivityState) slotRenderCalls() map[*ir.Func]int {
 	calls := map[*ir.Func]int{}
-	count := func(root any) {
+	var count func(root any, looped bool)
+	count = func(root any, looped bool) {
 		ir.Walk(root, func(n ir.Node) error {
-			if c, ok := n.(*ir.Call); ok {
-				if fn := c.Func.In(st.pkg); fn != nil && fn.Lowered.SlotRender {
+			switch x := n.(type) {
+			case *ir.For:
+				if !looped {
+					count(x, true)
+					return ir.SkipDir
+				}
+			case *ir.Call:
+				if fn := x.Func.In(st.pkg); fn != nil && fn.Lowered.SlotRender {
 					calls[fn]++
+					if looped {
+						calls[fn]++
+					}
 				}
 			}
 			return nil
 		})
 	}
-	count(st.pkg)
-	ir.Walk(st.pkg, func(n ir.Node) error {
-		if loop, ok := n.(*ir.For); ok {
-			count(loop)
-		}
-		return nil
-	})
+	count(st.pkg, false)
 	for _, r := range st.renders {
-		count(r.fn)
+		count(r.fn, false)
 	}
 	return calls
 }

@@ -223,7 +223,9 @@ int64_t sngl_string_find(sngl_string s, sngl_string sub, int64_t from);
 
 /* A value's format, as `{x}` writes it and every target writes it. */
 sngl_string sngl_int_format(int64_t v);
+sngl_string sngl_uint_format(uint64_t v);
 sngl_string sngl_float_format(double v);
+sngl_string sngl_float32_format(float v);
 
 /* One base's magnitude of a unit as it is displayed, `3px`: whole as an
  * integer, otherwise as a float writes. */
@@ -272,6 +274,11 @@ void *sngl_work_self(void);
 void sngl_work_wait(void);
 void sngl_work_wake(void *work);
 
+/* sngl_work_ask has ask, a platform's sngl_ask, put message to the user from
+ * the loop, and gives the loop back until they have answered: whether answer,
+ * its sngl_ask_answer, says they confirmed. */
+bool sngl_work_ask(void (*ask)(const char *message, void (*answered)(void *ctx), void *ctx, void (*release)(void *ctx)), int (*answer)(void), sngl_string message);
+
 /* A work runs with an arena and catch points of its own: sngl_stack_swap
  * exchanges the running ones for *arena and *catching, and sngl_arena_free
  * gives back an arena a work finished with. */
@@ -283,6 +290,8 @@ void sngl_arena_free(void *arena);
  * handler or boundary catches it. */
 int64_t sngl_div(int64_t a, int64_t b);
 int64_t sngl_mod(int64_t a, int64_t b);
+uint64_t sngl_udiv(uint64_t a, uint64_t b);
+uint64_t sngl_umod(uint64_t a, uint64_t b);
 
 /* sngl_codec.c: what sngl:json, sngl:http's query and sngl:settings need,
  * read and written as Go's sngljson and snglsettings do, in the same words.

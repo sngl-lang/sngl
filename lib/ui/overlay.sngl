@@ -78,12 +78,14 @@ component _example_tooltip node {
 
 // Floating content panel anchored to a trigger. Children include the
 // trigger and the panel contents; `open` controls visibility and is
-// two-way bound. `openOn` is "click", "hover", or "focus". `position`
-// hints at placement; the runtime flips to an opposite side if there
-// is not enough room. Clicking outside emits `@close`.
+// two-way bound: a target that dismisses the panel itself, as gtk4 does
+// when a press lands outside it, writes false. `openOn` is "click",
+// "hover", or "focus". `position` hints at placement; the runtime flips
+// to an opposite side if there is not enough room. Clicking outside
+// emits `@close`.
 component popover(
     style    Style = Style{},
-    open     bool = false,
+    open     ref[bool] = false,
     position string = "",
     openOn   string = "",
     close    func() = null,
@@ -93,7 +95,7 @@ component popover(
 component _example_popover node {
     var showPop = false
     vbox(style={padding=16px}) {
-        popover(open=showPop, position="bottom", openOn="click") {
+        popover(open=&showPop, position="bottom", openOn="click") {
             button(text="Toggle", @click { showPop!! })
         }
     }

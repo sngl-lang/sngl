@@ -70,6 +70,29 @@ func gorunCmd() script.Cmd {
 	)
 }
 
+// gotestCmd is `go test -race` of the generated packages a script names and
+// the tests it puts beside them, answered as gobuild is: what a program does
+// on its own loop, which `sngl test` runs in the program's place.
+func gotestCmd() script.Cmd {
+	return script.Command(
+		script.CmdUsage{
+			Summary: "go test -race packages, answered from the script's record",
+			Args:    "pkgs...",
+		},
+		func(s *script.State, args ...string) (script.WaitFunc, error) {
+			if len(args) == 0 {
+				return nil, script.ErrUsage
+			}
+			test := func() (string, error) {
+				_, err := goIn(s, append([]string{"test", "-race", "-timeout=60s"}, args...)...)
+				return "", err
+			}
+			_, err := testRuns.AnswerTool(path.Join("gotest", strings.Join(args, "+")), s.Getwd(), args, test)
+			return nil, err
+		},
+	)
+}
+
 func goIn(s *script.State, args ...string) ([]byte, error) {
 	c := exec.Command("go", args...)
 	c.Dir = s.Getwd()

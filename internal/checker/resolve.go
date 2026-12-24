@@ -8,6 +8,7 @@ import (
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/imports"
+	"duckfam.us/sngl/internal/opeval"
 	"duckfam.us/sngl/ir"
 )
 
@@ -417,7 +418,17 @@ func (c *checker) resolveAnonEnum(e *ast.EnumDef) *ir.Type {
 }
 
 func (c *checker) resolveAnonUnit(u *ast.UnitDef) *ir.Type {
+	t := c.tables()
+	if ud, ok := t.anonUnits[u]; ok {
+		return ud.SymType()
+	}
 	ud := c.buildUnitDef(u)
+	ud.Anon = true
+	ud.Name = t.anonName(c.declPkg(), ir.AnonUnitBaseName(c.libPkgName+c.cfg.PkgPath, ud))
+	if t.anonUnits == nil {
+		t.anonUnits = map[*ast.UnitDef]*ir.UnitDef{}
+	}
+	t.anonUnits[u] = ud
 	return ud.SymType()
 }
 
@@ -677,11 +688,20 @@ func (c *checker) buildEnumDef(e *ast.EnumDef) *ir.EnumDef {
 func (c *checker) resolveEnumBody(ed *ir.EnumDef) {
 	defer pushTypeParams(c, ed.AST.TypeParams)()
 	ed.TypeParams = c.resolveTypeParams(ed.AST.TypeParams)
+	shared := 0
 	for i, m := range ed.AST.Members() {
 		if m.Payload == nil {
 			continue
 		}
-		ed.Members[i].Payload = c.resolveType(m.Payload)
+		if m.SharesPayload {
+			shared++
+			continue
+		}
+		payload := c.resolveType(m.Payload)
+		for ; shared > 0; shared-- {
+			ed.Members[i-shared].Payload = payload
+		}
+		ed.Members[i].Payload = payload
 		if m.Value != nil {
 			c.error(m.Pos, "member %s carries a payload, so it takes no value", m.Name)
 			ed.Members[i].Value = nil
@@ -736,6 +756,7 @@ func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 	// expressions like `s = 1000ms` resolve against `ms` before registration.
 	localFactors := map[string]float64{}
 	localBaseNames := map[string]string{}
+	baseTypes := map[string]*ir.Type{}
 	for i, s := range astSuffixes {
 		us := &ir.UnitSuffix{
 			Name:     s.Name,
@@ -747,6 +768,15 @@ func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 			if base, ok := unitFactorBaseName(s.Factor, localBaseNames); ok {
 				us.BaseName = base
 			}
+			us.Type = baseTypes[us.BaseName]
+			if s.Type != nil {
+				c.error(s.Pos, "suffix %s counts in what its base does, so it takes no type", s.Name)
+			} else if us.Integer() {
+				c.wholeUnitFactor(s, us, localFactors)
+			}
+		} else if s.Type != nil {
+			us.Type = c.unitBaseType(s)
+			baseTypes[s.Name] = us.Type
 		}
 		localFactors[s.Name] = us.Factor
 		localBaseNames[s.Name] = us.BaseName
@@ -764,6 +794,51 @@ func (c *checker) buildUnitDef(u *ast.UnitDef) *ir.UnitDef {
 	ud.Fields = ir.UnitFields(ud)
 	ud.Format = ir.NewDefaultFormat(ud.SymType(), ud.Pkg)
 	return ud
+}
+
+// unitBaseType is the number type s, a base, names, or nil for float.
+func (c *checker) unitBaseType(s *ast.UnitSuffix) *ir.Type {
+	t := c.resolveType(s.Type)
+	switch {
+	case t.IsNumeric() && !t.Equal(TypFloat):
+		return t
+	case t.Kind != ir.TypeInvalid && !t.IsNumeric():
+		c.error(s.Pos, "base %s counts in a number type, not %s", s.Name, t)
+	}
+	return nil
+}
+
+// wholeUnitFactor settles us, a suffix of an int base, on a whole number of
+// it, so a whole number of us is one too.
+func (c *checker) wholeUnitFactor(s *ast.UnitSuffix, us *ir.UnitSuffix, local map[string]float64) {
+	num, factor := strconv.FormatFloat(us.Factor, 'f', -1, 64), 1.0
+	if ul, ok := s.Factor.(*ast.UnitLiteral); ok {
+		if f, ok := local[ul.Suffix]; ok {
+			num, factor = strings.TrimSuffix(ul.Raw, ul.Suffix), f
+		}
+	}
+	count, err := ir.UnitCount(num, factor, us.Type)
+	n, _ := opeval.ConvertFloat(count, 64)
+	exact, _ := opeval.ConvertInt(n, us.Type.Bits, us.Type.Unsigned)
+	us.Factor = 1
+	switch {
+	case err == ir.ErrUnitNotWhole || err == nil && n.(float64) < 1:
+		c.error(s.Pos, "1%s is not a whole number of %s, which counts in %s", s.Name, us.BaseName, us.Type)
+	case err != nil:
+		c.error(s.Pos, "1%s is more %s than %s", s.Name, us.BaseName, countLimit(us.Type))
+	case exact != count:
+		c.error(s.Pos, "1%s is a number of %s past 2^53 that a float does not hold exactly", s.Name, us.BaseName)
+	default:
+		us.Factor = n.(float64)
+	}
+}
+
+// countLimit is what a count that does not fit t is more than.
+func countLimit(t *ir.Type) string {
+	if t.Equal(TypInt) {
+		return "an int holds on every target"
+	}
+	return t.String() + " holds"
 }
 
 // unitFactorBaseName walks a suffix's factor expression to find which base

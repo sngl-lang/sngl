@@ -299,11 +299,13 @@ Units declare named suffixes with optional conversion factors. The standard libr
 <!-- SNGL-nocheck -->
 
 ```sngl
-unit duration { ms, s = 1000ms, m = 60s, h = 60m }
+unit duration { ms int, s = 1000ms, m = 60s, h = 60m }
 unit measurement { px, em, rem = 16em, vw, vh, pct }
 ```
 
 Same-base additions normalize automatically (`1s + 500ms` becomes `1500ms`). Different-base additions produce compound values (`16px + 2em`). Scalar multiplication and division work as expected (`3px * 2` is `6px`).
+
+A base may name the type it counts in, and is a `float` where it names none. `duration` counts whole milliseconds, so `1.5s` is `1500ms`, `1.5ms` is an error, a quotient truncates (`1s / 7` is `142ms`), and it is scaled by an `int` only. Name a sized type where the width matters: `unit bytes { b uint64, kb = 1024b }` counts past 2^53 on every target, which an `int` does not. For a fraction of one, multiply before dividing: `d * 3 / 2` rather than `d * 1.5`.
 
 ### Type inference
 
@@ -337,7 +339,7 @@ var transform func(string) string = null
 var callback func(string) int = null
 ```
 
-`null` here is a function that does nothing, so calling one is always safe and comparing one with `null` is an error. Declare `option[func()]` where the program must ask whether there is one.
+`null` here is a function that does nothing, so calling one is always safe and comparing one with `null` is an error. Declare `option[func()]` where the program must ask whether there is one. Two functions are not compared either, nor two structs or lists holding them: compare a name or an id kept beside the function.
 
 ## Type Conversions
 
@@ -589,7 +591,38 @@ func increment(n int) {
 
 Declare an action where its state lives: inside the component or window whose vars it writes, or at the top level when it writes package state.
 
-Keep the two kinds apart. A function you read from a view -- a zero-arg derived value, a formatter -- should only read; a function that writes should be called from a handler. The compiler infers which is which from the body, and a read-only function is what it can re-evaluate freely.
+The two kinds are kept apart: a function that returns a value may not write state, directly or through an action it calls. Where you want both, write an action and read the state after it:
+
+<!-- SNGL-component -->
+
+```sngl
+var last = 0
+var ids list[int] = []
+func issue() {
+    last += 1
+}
+func add() {
+    issue()
+    ids.push(last)
+}
+```
+
+What a function builds is its own to write, so a function may fill a local list and return it.
+
+`#[macro.untracked]` is the way out, and it goes on one of two things. On a var, it says the var is bookkeeping no view follows: a cache, a counter that hands out ids, a handle kept for later. Any function may write it, and a write redraws nothing, so keep what a view shows in an ordinary var. On a function, it lets the function answer a value and write state that does redraw, which is what a host callback such as `onKeyUp` needs:
+
+<!-- SNGL-component -->
+
+```sngl
+#[macro.untracked]
+var issued = 0
+func next() int {
+    issued += 1
+    return issued
+}
+```
+
+Prefer the mark on the var. A marked function's writes land where the target evaluates the call, so call one in a statement of its own and never as an index beside what it writes.
 
 ### Type methods
 
@@ -635,7 +668,7 @@ element type binds from the value they are called on:
 ```sngl
 func list[T].push(this ref[list[T]], item T)
 func list[T].reverse(this list[T]) list[T]
-func list[T].indexOf(this list[T], item T) int
+func list[T comparable].indexOf(this list[T], item T) int
 func list[T].filter(this list[T], pred func(T) bool) list[T]
 func list[T].map[U any](this list[T], fn func(T) U) list[U]
 ```

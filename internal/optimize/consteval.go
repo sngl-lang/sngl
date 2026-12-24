@@ -17,6 +17,7 @@ import (
 	"duckfam.us/sngl/internal/interp"
 	"duckfam.us/sngl/internal/opeval"
 	"duckfam.us/sngl/ir"
+	"duckfam.us/sngl/pkg/go/snglstring"
 )
 
 // unprovidedDefault is the default a read of a compile-time context folds to
@@ -222,7 +223,13 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 				}
 			}
 		}
-		return evalBinaryOp(x.Op, left, right, numKindOf(x.Type))
+		kind := numKindOf(x.Type)
+		if t := ir.UnitDeclOf(ctx.pkg, x.Type).CountType(); t != nil {
+			if kind = numKindOf(t); t.Equal(ir.TypInt) && !countFits(x.Op, left, right) {
+				return nil, false
+			}
+		}
+		return evalBinaryOp(x.Op, left, right, kind)
 	case *ir.Unary:
 		operand, ok := evalExpr(x.Operand, ctx)
 		if !ok {
@@ -295,7 +302,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		// constant Style without its `a`, and its hex read 0 there.
 		result := interp.NewStruct(x.Def.In(ctx.pkg), x.Type)
 		ok := true
-		x.EachField(func(f ir.FieldInit) {
+		x.LookFields(func(f ir.FieldInit) {
 			if !ok {
 				return
 			}
@@ -354,10 +361,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 			}
 		}
 		// A base of a multi-base unit; one the value does not carry is zero.
-		if amounts, ok := interp.UnitAmounts(recv); ok {
-			return amounts[x.Field], true
-		}
-		return nil, false
+		return interp.UnitAmount(recv, x.Field)
 	case *ir.Index:
 		operand, ok := evalExpr(x.Operand, ctx)
 		if !ok {
@@ -538,9 +542,10 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 // folds the same Style through css on node after node, and interpreted each
 // time that was the cost that sank translating it in SNGL.
 type interpretKey struct {
-	fn   *ir.Func
-	pkg  *ir.Package
-	args string
+	language string
+	fn       *ir.Func
+	pkg      *ir.Package
+	args     string
 }
 
 type interpretedResult struct {
@@ -586,7 +591,7 @@ func interpretKeyOf(fn *ir.Func, args []any, ctx *evalCtx) (interpretKey, []any,
 			return interpretKey{}, nil, false
 		}
 	}
-	return interpretKey{fn: fn, pkg: ctx.pkg, args: string(b)}, pins, true
+	return interpretKey{fn: fn, pkg: ctx.pkg, language: ctx.textLanguage(), args: string(b)}, pins, true
 }
 
 // maxFoldedSequence bounds what a sequence folds to on a target that does not
@@ -761,7 +766,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		return evalExpr(conv.Operand, ctx)
 	}
 	if conv.Type.Kind == ir.TypeString {
-		if s, ok := multiBaseUnitString(ctx.pkg, conv.Operand); ok {
+		if s, ok := multiBaseUnitString(ctx, conv.Operand); ok {
 			return s, true
 		}
 	}
@@ -779,10 +784,10 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		// A folded unit arrives as the bare float64 its magnitude is, so
 		// without this the constant `"{500ms}"` was "500" on every target
 		// while the same read off a var was the target's own spelling.
-		if s, ok := unitConversionString(ctx.pkg, conv, operand); ok {
+		if s, ok := unitConversionString(ctx, conv, operand); ok {
 			return s, true
 		}
-		return fmt.Sprintf("%v", operand), true
+		return opeval.Text(operand, conv.Operand.ExprType(), ctx.textLanguage()), true
 	case ir.TypeInt:
 		// Numeric operands go through the shared width-aware converter so a
 		// folded int8(x)/uint64(x) matches the interpreter exactly. String
@@ -843,6 +848,9 @@ func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 		if err != nil {
 			return 0.0
 		}
+		if lit.Type.Bits == 32 {
+			return float64(float32(f))
+		}
 		return f
 	case ir.TypeString:
 		return lit.Value
@@ -871,11 +879,8 @@ func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 			v, _ := interp.UnitLiteralValue(lit, &cache.units)
 			return v
 		}
-		mag, _, ok := ir.UnitMagnitude(lit)
-		if !ok {
-			return nil
-		}
-		return mag
+		n, _, _ := ir.UnitAmount(lit)
+		return n
 	}
 	return nil
 }
@@ -926,20 +931,12 @@ func unitLiteral(pkg *ir.Package, val any, typ *ir.Type) *ir.Literal {
 	if ud == nil || !ud.IsSingleBase() {
 		return nil
 	}
-	var mag float64
-	switch v := val.(type) {
-	case float64:
-		mag = v
-	case int:
-		mag = float64(v)
-	default:
-		return nil
+	switch val.(type) {
+	case float64, int, uint64:
+		base := ud.Bases()[0]
+		return &ir.Literal{Type: typ, Value: ir.FormatUnitAmount(val, base.CountType()), Suffix: base.Name}
 	}
-	bases := ud.Bases()
-	if len(bases) != 1 {
-		return nil
-	}
-	return &ir.Literal{Type: typ, Value: ir.FormatUnitMagnitude(mag), Suffix: bases[0].Name}
+	return nil
 }
 
 // intLitType returns typ when it is an integer type (preserving a sized
@@ -969,6 +966,17 @@ func numKindOf(t *ir.Type) opeval.NumKind {
 		return opeval.NumKind{}
 	}
 	return opeval.NumKind{Bits: t.Bits, Unsigned: t.Unsigned, Float: t.Kind == ir.TypeFloat}
+}
+
+// countFits reports whether left op right, a value of an int unit, is a count
+// every target holds. An int's own arithmetic would wrap it.
+func countFits(op ast.BinaryOp, left, right any) bool {
+	v, err := opeval.Arith(op, left, right, opeval.NumKind{Float: true})
+	if err != nil {
+		return false
+	}
+	f, ok := v.(float64)
+	return ok && math.Abs(f) <= ir.MaxUnitCount
 }
 
 func evalBinaryOp(op ast.BinaryOp, left, right any, kind opeval.NumKind) (any, bool) {
@@ -1225,11 +1233,7 @@ func evalQualifiedMethod(qualName string, args []any) (any, bool) {
 		start, stok := toInt(args[1])
 		end, eok := toInt(args[2])
 		if sok && stok && eok {
-			// Rune indices, not byte indices (bugs.md #16).
-			runes := []rune(s)
-			if start >= 0 && end <= len(runes) && start <= end {
-				return string(runes[start:end]), true
-			}
+			return snglstring.Substring(s, start, end), true
 		}
 	case "string.startsWith":
 		s, sok := args[0].(string)
@@ -1356,80 +1360,57 @@ func floatToStr(v float64) string {
 	return fmt.Sprintf("%v", v)
 }
 
-// unitConversionString spells a folded unit value the way every target
+func (ctx *evalCtx) textLanguage() string {
+	if ctx.platform == "html" && ctx.language != "go" {
+		return "js"
+	}
+	return ctx.language
+}
+
+// unitConversionString spells a folded unit value the way its target
 // displays one. Only a single-base unit reaches it: evalLiteral declines to
 // reduce a multi-base value to a number at all, so one never folds.
-func unitConversionString(pkg *ir.Package, conv *ir.Conversion, operand any) (string, bool) {
+func unitConversionString(ctx *evalCtx, conv *ir.Conversion, operand any) (string, bool) {
 	if conv.Operand == nil {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(pkg, conv.Operand.ExprType())
+	ud := ir.UnitDeclOf(ctx.pkg, conv.Operand.ExprType())
 	if ud == nil || !ud.IsSingleBase() {
 		return "", false
 	}
-	var mag float64
-	switch v := operand.(type) {
-	case float64:
-		mag = v
-	case int:
-		mag = float64(v)
-	default:
-		return "", false
+	switch operand.(type) {
+	case float64, int, uint64:
+		return opeval.UnitText(operand, ud.Bases()[0], ctx.textLanguage()), true
 	}
-	return ir.FormatUnitTerm(mag, ud.Bases()[0].Name), true
+	return "", false
 }
 
 // multiBaseUnitString displays a constant multi-base unit value, which
 // evalLiteral declines to reduce to a number and so never reaches
 // unitConversionString.
-func multiBaseUnitString(pkg *ir.Package, e ir.Expr) (string, bool) {
-	ud := ir.UnitDeclOf(pkg, e.ExprType())
+func multiBaseUnitString(ctx *evalCtx, e ir.Expr) (string, bool) {
+	ud := ir.UnitDeclOf(ctx.pkg, e.ExprType())
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
-	amounts := map[string]float64{}
-	if !unitAmounts(pkg, e, 1, amounts, map[*ir.Var]bool{}) {
+	v, ok := evalExpr(e, ctx)
+	if !ok {
+		return "", false
+	}
+	amounts, ok := interp.UnitAmounts(v)
+	if !ok {
 		return "", false
 	}
 	var terms []string
 	for _, b := range ud.Bases() {
-		if m := amounts[b.Name]; m != 0 {
-			terms = append(terms, ir.FormatUnitTerm(m, b.Name))
+		if n, ok := amounts[b.Name]; ok {
+			terms = append(terms, opeval.UnitText(n, b, ctx.textLanguage()))
 		}
 	}
 	if len(terms) == 0 {
 		return ir.FormatUnitZero(ud), true
 	}
 	return strings.Join(terms, ir.UnitTermSep), true
-}
-
-// unitAmounts adds sign times e's magnitude per base into out, for the
-// literals, consts, sums and differences a constant unit value is written as.
-func unitAmounts(pkg *ir.Package, e ir.Expr, sign float64, out map[string]float64, seen map[*ir.Var]bool) bool {
-	switch x := e.(type) {
-	case *ir.Literal:
-		mag, base, ok := ir.UnitMagnitude(x)
-		if ok {
-			out[base] += sign * mag
-		}
-		return ok
-	case *ir.Ident:
-		v, ok := x.Sym.In(pkg).(*ir.Var)
-		if !ok || !v.IsConst || v.Init == nil || seen[v] {
-			return false
-		}
-		seen[v] = true
-		defer delete(seen, v)
-		return unitAmounts(pkg, v.Init, sign, out, seen)
-	case *ir.Binary:
-		switch x.Op {
-		case ast.BinAdd:
-			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, sign, out, seen)
-		case ast.BinSub:
-			return unitAmounts(pkg, x.Left, sign, out, seen) && unitAmounts(pkg, x.Right, -sign, out, seen)
-		}
-	}
-	return false
 }
 
 // foldNavHref is `nav.href(to, params)` where both are known: the page's href

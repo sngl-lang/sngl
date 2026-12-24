@@ -251,7 +251,7 @@ func (cc *irComposeContext) emitDrawIf(s *ir.If) {
 // collision drops just that one decl.
 //
 // Color is not among them: a canvas is one of two ways a program reaches the
-// color type, so it is emitted by colorKotlinDecl for both.
+// color type, so emitIR declares it for both.
 func canvasKotlinDecls(kc *kotlin.KtIRContext, declared map[string]struct{}) string {
 	var b strings.Builder
 	if _, ok := declared["Style"]; !ok {
@@ -326,16 +326,6 @@ fun {DrawScope}.snglDrawLeave() {
 }
 
 `
-
-// colorKotlinDecl returns the Color data class, or "" when the program
-// declares a struct of that name itself -- that one is emitted from
-// info.Structs and is what every reference resolves to.
-func colorKotlinDecl(declared map[string]struct{}) string {
-	if _, ok := declared["Color"]; ok {
-		return ""
-	}
-	return kotlin.ColorDecl + "\n"
-}
 
 // namesColor reports whether the built-in color type reached this package's
 // struct list -- promoteForeignStructs puts it there when a function this

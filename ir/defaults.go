@@ -78,13 +78,13 @@ func ZeroExpr(t *Type) Expr {
 // the checker writes it, since a target may hold one option's null otherwise
 // than another's. The tree it goes in owns it, and may write to it.
 func NullOf(t *Type) Expr {
+	if t == nil || t.Kind != TypeOption {
+		return &Literal{Type: TypNull, Value: "null"}
+	}
 	n := &struct {
 		conv Conversion
 		null Literal
 	}{null: Literal{Type: TypNull, Value: "null"}}
-	if t == nil || t.Kind != TypeOption {
-		return &n.null
-	}
 	n.conv = Conversion{Type: t, Operand: &n.null}
 	return &n.conv
 }

@@ -1,0 +1,370 @@
+# A list pushed what a body waits for is the list, not a copy of it: a push in
+# a body that runs whole was lost on the Go platforms.
+
+sngl test --platform=none app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '5 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct box {
+    xs list[string]
+}
+
+component page ui.node {
+    var xs list[string] = ["a"]
+    var b = box{}
+    var ks map[string, list[string]] = {}
+    var n = 0
+    var log = ""
+    var done = false
+
+    func ask() string {
+        return dialog.Alert.confirm("ok?") ? "yes" : "no"
+    }
+
+    func with(f func()) {
+        f()
+    }
+
+    func say(what string) => what
+
+    ui.button #plain(text="b", @click {
+        with(func() {
+            xs.push(ask())
+            done = true
+        })
+    })
+    ui.button #inserted(text="b", @click {
+        with(func() {
+            xs.insert(0, ask())
+            done = true
+        })
+    })
+    ui.button #nested(text="b", @click {
+        with(func() {
+            b.xs.push(ask())
+            ks["k"].push(ask())
+            ks[ask()].push(ask() + say("!"))
+            done = true
+        })
+    })
+    ui.button #local(text="b", @click {
+        with(func() {
+            var mine list[string] = []
+            mine.push(ask())
+            mine.push(say("x") + ask())
+            for var m = mine {
+                log += m + ","
+            }
+            done = true
+        })
+    })
+    ui.button #loop(text="b", @click {
+        for var i = [0, 1, 2] {
+            xs.push(ask() + string(i))
+            b.xs.push(ask())
+            n += 1
+        }
+        done = true
+    })
+    ui.text(value="{xs.length()} {b.xs.length()} {n} {log}")
+}
+
+func testPlain(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.plain.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.xs.length() == 2)
+    t.assert(c.xs[1] == "yes")
+}
+
+func testInserted(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.inserted.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.xs.length() == 2)
+    t.assert(c.xs[0] == "yes")
+}
+
+func testNested(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.nested.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.b.xs.length() == 1)
+    t.assert(c.ks["k"].length() == 1)
+    t.assert(c.ks["yes"][0] == "yes!")
+}
+
+func testLocal(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.local.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yes,xyes,")
+}
+
+func testLoop(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.loop.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.xs.length() == 4)
+    t.assert(c.xs[3] == "yes2")
+    t.assert(c.b.xs.length() == 3)
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:8fb9351ee4de7f6b7e0566fab09f5534
+{
+  "results": [
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:ad4cc09e9063d18b8166d405db702009
+{
+  "results": [
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:2b079ef6aaaddc1b35dd1d111b40bcdc
+{
+  "results": [
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:a06e9acf99bae00825a8ec83d2aa2c20
+{
+  "results": [
+    {
+      "Desc": "Plain",
+      "Passed": true
+    },
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:907aa86f902350cca21f7e38c0ac8338
+{
+  "results": [
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:ebaa6809b8154ee0f1c1b858133ae435
+{
+  "results": [
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:2d3dad99b9792355d30cd22faccdf20b
+{
+  "results": [
+    {
+      "Desc": "Plain",
+      "Passed": true
+    },
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:497acfb14cd3aa2500e0c3f5032d8f5e
+{
+  "results": [
+    {
+      "Desc": "Inserted",
+      "Passed": true
+    },
+    {
+      "Desc": "Local",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}

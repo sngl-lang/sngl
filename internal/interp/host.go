@@ -3,6 +3,7 @@ package interp
 import (
 	"fmt"
 	"io"
+	"maps"
 	"strings"
 
 	"duckfam.us/sngl/pkg/go/snglhost"
@@ -65,9 +66,7 @@ func wireValue(v any) any {
 			return x.magnitude()
 		}
 		out := make(map[string]any, len(x.Amounts))
-		for b, v := range x.Amounts {
-			out[b] = v
-		}
+		maps.Copy(out, x.Amounts)
 		return out
 	}
 	return v

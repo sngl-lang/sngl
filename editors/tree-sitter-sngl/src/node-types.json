@@ -1966,22 +1966,46 @@
       "required": false,
       "types": [
         {
-          "type": "_expression",
-          "named": true
-        },
-        {
-          "type": "event_arg",
-          "named": true
-        },
-        {
-          "type": "named_arg",
-          "named": true
-        },
-        {
-          "type": "spread_expression",
+          "type": "unit_suffix",
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "unit_suffix",
+    "named": true,
+    "fields": {
+      "factor": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_identifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {

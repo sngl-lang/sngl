@@ -44,11 +44,11 @@ func (g *Generator) BatchSnapshot(docs []codegen.BatchDoc, width, height int) (m
 		return nil, err
 	}
 
-	tmpDir, err := os.MkdirTemp("", "sngl-android-batchsnap-*")
+	tmpDir, release, err := codegen.WorkDir("snapshot")
 	if err != nil {
 		return nil, fmt.Errorf("creating temp dir: %w", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer release()
 
 	plans, err := buildDocPlans(docs)
 	if err != nil {

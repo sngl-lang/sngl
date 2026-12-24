@@ -62,11 +62,18 @@ func (c *checker) applyMarks(decl ast.Stmt, sym any) {
 
 // applyViewMarks runs the marks of a declaration written in a block.
 func (c *checker) applyViewMarks(decl ast.Stmt, sym ir.Symbol) {
+	defer c.enterProgramDecl(sym)()
+	c.applyMarks(decl, sym)
+}
+
+// enterProgramDecl notes sym while its marks run, where it is declared in the
+// program's own block. The func returned ends that.
+func (c *checker) enterProgramDecl(sym ir.Symbol) func() {
+	prev := c.programDecl
 	if c.once && c.funcDepth == 0 && c.currentComponent == nil {
-		defer func(prev ir.Symbol) { c.programDecl = prev }(c.programDecl)
 		c.programDecl = sym
 	}
-	c.applyMarks(decl, sym)
+	return func() { c.programDecl = prev }
 }
 
 // afterMarks runs f once the marks registered ahead of it have run: at the
@@ -113,6 +120,7 @@ type pendingMark struct {
 var paramMarks = map[markKey]bool{
 	{"macro", "wildcard"}:  true,
 	{"macro", "construct"}: true,
+	{"macro", "untracked"}: true,
 	{"x/gen", "connects"}:  true,
 }
 
@@ -358,15 +366,6 @@ func (a markArgs) Ident(name string) string {
 		return a.vals[i].ident
 	}
 	return ""
-}
-
-// Strings is the value of a list[string] parameter, empty when the mark
-// supplied none.
-func (a markArgs) Strings(name string) []string {
-	if i := a.index(name); i >= 0 {
-		return a.vals[i].idents
-	}
-	return nil
 }
 
 // Idents is the value of a list-typed parameter, empty when the mark supplied

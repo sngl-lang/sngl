@@ -3,65 +3,69 @@
 import manifest "sngl:platform/android/manifest"
 
 const component library[F any] F {
-    manifest.permission(name="android.permission.ACCESS_NETWORK_STATE", from="androidx.work:work-runtime:2.10.0")
-    manifest.permission(name="android.permission.FOREGROUND_SERVICE", from="androidx.work:work-runtime:2.10.0")
-    manifest.permission(name="android.permission.RECEIVE_BOOT_COMPLETED", from="androidx.work:work-runtime:2.10.0")
-    manifest.permission(name="android.permission.WAKE_LOCK", from="androidx.work:work-runtime:2.10.0")
-    manifest.service(name="androidx.work.impl.background.systemalarm.SystemAlarmService", exported=false, enabled="@bool/enable_system_alarm_service_default", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
-    manifest.service(name="androidx.work.impl.background.systemjob.SystemJobService", exported=true, enabled="@bool/enable_system_job_service_default", permission="android.permission.BIND_JOB_SERVICE", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
-    manifest.service(name="androidx.work.impl.foreground.SystemForegroundService", exported=false, enabled="@bool/enable_system_foreground_service_default", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
-    manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.metaData(name="androidx.work.WorkManagerInitializer", value="androidx.startup")
+    manifest.root {
+        manifest.permission(name="android.permission.ACCESS_NETWORK_STATE", from="androidx.work:work-runtime:2.10.0")
+        manifest.permission(name="android.permission.FOREGROUND_SERVICE", from="androidx.work:work-runtime:2.10.0")
+        manifest.permission(name="android.permission.RECEIVE_BOOT_COMPLETED", from="androidx.work:work-runtime:2.10.0")
+        manifest.permission(name="android.permission.WAKE_LOCK", from="androidx.work:work-runtime:2.10.0")
     }
-    manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.ACTION_POWER_CONNECTED")
+    manifest.application {
+        manifest.service(name="androidx.work.impl.background.systemalarm.SystemAlarmService", exported=false, enabled="@bool/enable_system_alarm_service_default", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
+        manifest.service(name="androidx.work.impl.background.systemjob.SystemJobService", exported=true, enabled="@bool/enable_system_job_service_default", permission="android.permission.BIND_JOB_SERVICE", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
+        manifest.service(name="androidx.work.impl.foreground.SystemForegroundService", exported=false, enabled="@bool/enable_system_foreground_service_default", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
+        manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup", exported=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.metaData(name="androidx.work.WorkManagerInitializer", value="androidx.startup")
         }
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.ACTION_POWER_DISCONNECTED")
+        manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.ACTION_POWER_CONNECTED")
+            }
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.ACTION_POWER_DISCONNECTED")
+            }
         }
+        manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.BATTERY_LOW")
+            }
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.BATTERY_OKAY")
+            }
+        }
+        manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.intentFilter {
+                manifest.action(name="android.net.conn.CONNECTIVITY_CHANGE")
+            }
+        }
+        manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.DEVICE_STORAGE_LOW")
+            }
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.DEVICE_STORAGE_OK")
+            }
+        }
+        manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver", exported=false, enabled="@bool/enable_system_alarm_service_default", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.intentFilter {
+                manifest.action(name="androidx.work.impl.background.systemalarm.UpdateProxies")
+            }
+        }
+        manifest.receiver(name="androidx.work.impl.background.systemalarm.RescheduleReceiver", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.BOOT_COMPLETED")
+            }
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.TIMEZONE_CHANGED")
+            }
+            manifest.intentFilter {
+                manifest.action(name="android.intent.action.TIME_SET")
+            }
+        }
+        manifest.receiver(name="androidx.work.impl.diagnostics.DiagnosticsReceiver", exported=true, enabled="true", permission="android.permission.DUMP", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
+            manifest.intentFilter {
+                manifest.action(name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS")
+            }
+        }
+        manifest.receiver(name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver", exported=false, enabled="true", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
     }
-    manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.BATTERY_LOW")
-        }
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.BATTERY_OKAY")
-        }
-    }
-    manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter {
-            manifest.action(name="android.net.conn.CONNECTIVITY_CHANGE")
-        }
-    }
-    manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.DEVICE_STORAGE_LOW")
-        }
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.DEVICE_STORAGE_OK")
-        }
-    }
-    manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver", exported=false, enabled="@bool/enable_system_alarm_service_default", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter {
-            manifest.action(name="androidx.work.impl.background.systemalarm.UpdateProxies")
-        }
-    }
-    manifest.receiver(name="androidx.work.impl.background.systemalarm.RescheduleReceiver", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.BOOT_COMPLETED")
-        }
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.TIMEZONE_CHANGED")
-        }
-        manifest.intentFilter {
-            manifest.action(name="android.intent.action.TIME_SET")
-        }
-    }
-    manifest.receiver(name="androidx.work.impl.diagnostics.DiagnosticsReceiver", exported=true, enabled="true", permission="android.permission.DUMP", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter {
-            manifest.action(name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS")
-        }
-    }
-    manifest.receiver(name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver", exported=false, enabled="true", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
 }

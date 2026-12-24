@@ -77,7 +77,6 @@ func applyNoContext(pkg *ir.Package, _ Features, _ Options) error {
 	hiddenParams := buildHiddenParamIndex(pkg, reach, extra)
 	lowerProviders(pkg, reach, extra, hiddenParams)
 	rewriteReads(pkg, reach, extra, hiddenParams)
-	bindClosureContexts(pkg, hiddenParams)
 
 	pkg.Contexts = nil
 	return reportSurvivingReads(pkg)
@@ -398,15 +397,31 @@ func callsIn(pkg *ir.Package, root any) []callEdge {
 
 // --- Hidden params ---
 
+// contextNames is what each context's hidden var and params are named: its own
+// name after a prefix, and a number after that where two packages declare one
+// alike, as sngl:http and sngl:dialog do `answer`.
+func contextNames(pkg *ir.Package) map[*ir.Context]string {
+	out, taken := map[*ir.Context]string{}, map[string]bool{}
+	for _, ctx := range pkg.Contexts {
+		name := ctx.Name
+		for n := 2; taken[name]; n++ {
+			name = ctx.Name + "_" + strconv.Itoa(n)
+		}
+		taken[name] = true
+		out[ctx] = name
+	}
+	return out
+}
+
 // addHiddenParams adds a synthesized __ctx_<name> Var to every component in
 // Reach(ctx), initialized to ctx.Default, and a __ctx_<name> Param to every
 // func in it. A func takes the value as a parameter rather than reading its
 // owner's var because its caller is what says which provider it runs under:
 // the same func called inside and outside `depth(5) { … }` reads two values.
 func addHiddenParams(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func) {
-	funcs := contextFuncs(pkg, extraFuncs)
+	funcs, names := contextFuncs(pkg, extraFuncs), contextNames(pkg)
 	for _, ctx := range pkg.Contexts {
-		paramName := "__ctx_" + ctx.Name
+		paramName := contextVarPrefix + names[ctx]
 		for _, comp := range pkg.Components {
 			if !reach.Components[ctx][comp] || hasComponentVar(comp, paramName) {
 				continue
@@ -444,6 +459,7 @@ type hiddenParamIndex struct {
 }
 
 func buildHiddenParamIndex(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func) hiddenParamIndex {
+	names := contextNames(pkg)
 	idx := hiddenParamIndex{
 		funcs: map[*ir.Func]map[*ir.Context]*ir.Param{},
 		comps: map[*ir.Component]map[*ir.Context]*ir.Var{},
@@ -454,7 +470,7 @@ func buildHiddenParamIndex(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Fu
 				continue
 			}
 			for _, p := range fn.Params {
-				if p.Name == "__ctx_"+ctx.Name {
+				if p.Name == contextVarPrefix+names[ctx] {
 					if idx.funcs[fn] == nil {
 						idx.funcs[fn] = map[*ir.Context]*ir.Param{}
 					}
@@ -470,7 +486,7 @@ func buildHiddenParamIndex(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Fu
 				continue
 			}
 			for _, v := range comp.Vars {
-				if v.Name == "__ctx_"+ctx.Name {
+				if v.Name == contextVarPrefix+names[ctx] {
 					if idx.comps[comp] == nil {
 						idx.comps[comp] = map[*ir.Context]*ir.Var{}
 					}
@@ -570,6 +586,7 @@ type provLower struct {
 	reach  Reachable
 	hidden hiddenParamIndex
 	order  []*ir.Context
+	names  map[*ir.Context]string
 }
 
 // lowerProviders rewrites ContextProvider nodes to plain children, threading
@@ -582,6 +599,7 @@ func lowerProviders(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func, hid
 		reach:  reach,
 		hidden: hidden,
 		order:  pkg.Contexts,
+		names:  contextNames(pkg),
 	}
 	// Made before the first body is lowered: its slot table is read long after,
 	// and this walk splices every provider out of the body it was written in.
@@ -743,7 +761,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 				if !l.pc.reach.Components[ctx][x.Component.In(l.pkg)] {
 					continue
 				}
-				paramName := "__ctx_" + ctx.Name
+				paramName := contextVarPrefix + l.pc.names[ctx]
 				// A copy per call: passSlotChildInstances repoints a read it
 				// lifts in place, and one node shared by two lifted bodies
 				// left the second reading the first's prop.
@@ -759,7 +777,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		// argument naming the context becomes the name, since a read would
 		// outlive the pass and a test lowering needs only which context it was.
 		if i, ctx := ir.SetContextArg(l.pkg, x.Call); ctx != nil {
-			x.Call.Args[i].Value = &ir.Literal{Type: ir.TypString, Value: ctx.Name}
+			x.Call.Args[i].Value = &ir.Literal{Type: ir.TypString, Value: l.pc.names[ctx]}
 		}
 
 	case *ir.Call:
@@ -777,67 +795,11 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		}
 
 	case *ir.Ident:
-		if fn, ok := x.Sym.In(l.pkg).(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && !fn.IsMethod() {
+		if fn, ok := x.Sym.In(l.pkg).(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && (!fn.IsMethod() || methodOfComponent(l.pkg, fn)) {
 			return funcValueUnder(l.pkg, x, fn, s, l.pc), ir.SkipDir
 		}
-
-	case *ir.Closure:
-		closureUnder(l.pkg, x, s, l.pc)
 	}
 	return n, nil
-}
-
-// closureUnder binds what a lambda NoLambda lifted reads of each context
-// where the closure is made, as funcValueUnder does for a function taken as
-// a value: into the closure's state, beside what it captured. A hidden
-// parameter would be one its thunk, which hands it only the lambda's own
-// arguments, never passes (bindClosureContexts takes it back off).
-func closureUnder(pkg *ir.Package, x *ir.Closure, s ir.DynScope, pc *provLower) {
-	hidden := pc.hidden.funcs[x.Func.In(pkg)]
-	if len(hidden) == 0 || x.State == nil || len(x.Func.In(pkg).Params) == 0 {
-		return
-	}
-	sd, _ := x.Func.In(pkg).Params[0].Type.Decl.In(pkg).(*ir.StructDef)
-	if sd == nil {
-		return
-	}
-	for _, ctx := range pc.order {
-		p := hidden[ctx]
-		if p == nil || slices.ContainsFunc(x.State.Fields, func(f ir.FieldInit) bool { return f.Name == p.Name }) {
-			continue
-		}
-		if !slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == p.Name }) {
-			sd.Fields = append(sd.Fields, &ir.StructField{Name: p.Name, Type: p.Type})
-		}
-		val, _ := s.Value(ctx)
-		x.State.Fields = append(x.State.Fields, ir.FieldInit{Name: p.Name, Value: ir.CloneExprSharingDecls(val)})
-	}
-}
-
-// bindClosureContexts has each lifted lambda read a context from its state,
-// where closureUnder bound it, in place of the hidden parameter
-// addHiddenParams gave it.
-func bindClosureContexts(pkg *ir.Package, hidden hiddenParamIndex) {
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		x, ok := n.(*ir.Closure)
-		if !ok || len(hidden.funcs[x.Func.In(pkg)]) == 0 || len(x.Func.In(pkg).Params) == 0 {
-			return nil
-		}
-		fn := x.Func.In(pkg)
-		state := fn.Params[0]
-		bound := map[ir.Symbol]bool{}
-		for _, p := range hidden.funcs[fn] {
-			bound[p] = true
-		}
-		fn.Params = slices.DeleteFunc(fn.Params, func(p *ir.Param) bool { return bound[p] })
-		return ir.RewriteExprs(fn, func(e ir.Expr) (ir.Expr, error) {
-			id, ok := e.(*ir.Ident)
-			if !ok || !bound[id.Sym.In(pkg)] {
-				return e, nil
-			}
-			return &ir.Select{Operand: &ir.Ident{Name: state.Name, Type: state.Type, Sym: ir.SymRef(state)}, Field: id.Name, Type: id.Type}, nil
-		})
-	})
 }
 
 // spliceProviders replaces each provider under stmts, in whatever block it
@@ -906,7 +868,7 @@ func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, p
 	wrapper := &ir.Func{Return: fn.Return, Purity: fn.Purity, CanError: fn.CanError, IsAsync: fn.IsAsync}
 	call := &ir.Call{Type: fn.Return, Func: ir.RefTo(fn)}
 	for i, p := range fn.Params {
-		if hidden[p] {
+		if hidden[p] || i == 0 && isInstanceArg(p.Type) {
 			continue
 		}
 		// A name of its own: the lambda stands where the function was taken,
@@ -924,6 +886,11 @@ func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, p
 		wrapper.Block = []ir.Stmt{&ir.Return{Value: call}}
 	}
 	return &ir.Lambda{Type: id.Type, Func: wrapper}
+}
+
+func methodOfComponent(pkg *ir.Package, fn *ir.Func) bool {
+	_, ok := fn.RecvDecl(pkg).(*ir.Component)
+	return ok && fn.IsMethod()
 }
 
 // hasCallArgNamed reports whether args already contains a named arg with

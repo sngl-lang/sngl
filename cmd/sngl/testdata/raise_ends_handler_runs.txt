@@ -106,7 +106,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/gtk4/c/app.sngl/form/1 --
-sha256:d274f12ad88e76ce7aa1dbd79242179b
+sha256:28b1421b973349f149f17e01b60b0f20
 {
   "results": [
     {
@@ -120,7 +120,7 @@ sha256:d274f12ad88e76ce7aa1dbd79242179b
   ]
 }
 -- testrun/gtk4/go/app.sngl/form/1 --
-sha256:c329797889da2be8c58ef57e857813f6
+sha256:a60e2d5e34c661dd5e4274fb257a6743
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:c329797889da2be8c58ef57e857813f6
   ]
 }
 -- testrun/html/none/app.sngl/form/1 --
-sha256:9df86cf0261d094c104331e281d8904b
+sha256:452343347176a3d888f6f4e990263f27
 {
   "results": [
     {

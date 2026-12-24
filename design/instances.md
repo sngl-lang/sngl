@@ -438,7 +438,13 @@ node of a slot body that reads state into a synthesized component
 reads becomes a prop, read at the site as the subtree wrote it (`liftValues`) -- a
 synthesized var such as the context lowering's `__ctx_locale` stays one, which
 html binds on the page rather than on `state` -- and the slot keeps the instances across renders as it
-keeps any other. passReactivity's `registerSlotBodyDeps` then subscribes such
+keeps any other. What it reads of an `&` loop's element (`ir.Index.LoopElem`) is
+one prop, `jobs[i].n`, and never the list and the index: each prop has a setter
+of its own, and a copy kept past a removal was handed the shorter list while it
+held its old index (`cmd/sngl/testdata/loop_identity_runs.txt`). An index the
+program wrote is still lifted read by read, since it may stand under a test of
+its range that the site does not make, and a component handed a list and an
+index into it by its caller is still set one prop at a time. passReactivity's `registerSlotBodyDeps` then subscribes such
 an instance's props to the vars they read rather than the slot to them, and a
 write hands every live instance at the site the new value through its setter
 (`liveUpdaters`, a loop over the site's registry). A prop reading something
@@ -589,6 +595,53 @@ what a library component was spliced as (`Var.Library`, `FuncLowering.Library`,
 set where the inliner copies them). A program's own unread `var` is left as it
 was written, since the person reading the generated code wrote it
 (`testdata/unread_state_dropped.txtar`).
+
+**A write inside a two-way prop writes the caller's value** -- `tags.push(x)`,
+`tags[0] = x` -- as an assignment of the prop does. Spliced, the prop is the
+caller's state and the place is the caller's. Built at run time it is a cell of
+the instance's own, or on android a parameter, so `passInstancePlaces` writes a
+copy and reports that, after the inliners have settled which components are
+built: rewritten before them, a spliced component's `push` became a
+replacement, and the caller's `@insert` heard an `@update`. A component built at
+run time still reports one, since what crosses is a value.
+
+**The local holding a write stands in for the prop only where nothing else can
+write it.** Each write is reported as it is made, and the caller answers before
+the next statement, so the prop -- the caller's place, or the instance's cell --
+is what the next one reads. passPropBindings holds a written value in a local
+for the reads after it all the same, which a control given a one-way value
+needs, and a statement that may itself write the prop ends that: a write in a
+block it holds, a call of a function of the component that writes one or of a
+func value that may, a wait (`writtenUnder`), and an event or a write of another
+two-way prop, whose handler or binding may reach the same place
+(`writtenByCaller`). A closure never reads the local,
+since it may run after a later write. Carried past those, a push after a call of
+`addOne` lost what `addOne` pushed, and a push under an `if` changed the local
+alone. C lifts a lambda out of the component before passInstancePlaces, so
+there the places one writes are reported with the bindings.
+
+On android the parameter holds the old value until the next composition, so a
+composable one of whose bodies may read the prop after writing it
+(`readAfterWrite`, noted in `Package.HeldProps`) is handed a lambda reading the
+bound place beside the value, and shadows the parameter with a `derivedStateOf`
+over it (`emitHeldProps`). A prop the caller binds to one of its own two-way
+props has that one read live too (`holdForwarded`). A copy whose place its
+caller has just removed reads the value it was composed with. A cell of the
+composable's own, which this was at first, missed what the caller wrote. Kotlin's generator rebuilds a
+`go:` record to write a field and reports a prop's, so one of those takes the
+copy only where the block reads the prop again
+(`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
+
+**What a composable remembers reads the props it holds now.** A prop on android
+is a parameter, which no snapshot observes, so whatever outlives a composition
+captures the props of the one that wrote it: a computed is remembered by the
+props it reads (`propsRead`), an `@unmount` that reads a prop, a loop's variable
+or a function or handler of the component is held in `rememberUpdatedState`
+(`holdUnmount`), and the readers a test build registers are registered again
+when a prop they read changes. A computed reading a `#[macro.untracked]` var is
+not remembered at all: each composition makes it over the props it holds. A copy told
+apart by its position said goodbye to the element it mounted with
+(`cmd/sngl/testdata/copy_reads_the_prop_it_holds_runs.txt`).
 
 **A two-way prop the caller leaves unbound is state of the instance**
 (`ir.UnboundProps`): a cell that starts from what the call site gave the prop,
@@ -816,7 +869,7 @@ variables and the population's parameters are bound. What the mount writes to
 a binding that scope holds is carried back once the copy has mounted
 (`writeBackMountCopies`), as a handler's writes are when it returns
 (`runHandler`), and the next copy's snapshot is taken after that. Nothing
-carried it before: a var initializer counting in a package var left the count
+carried it before: a var initializer whose action counts in a package var left the count
 at 0, and every copy got the first value. A copy's own state is its
 component's scope, cached by the copy's path, which no snapshot holds, so it
 stays per copy (`testdata/for_copy_initializer_writes_package.sngl`).
@@ -946,12 +999,20 @@ at their anchors, from a factory too (`rewriteSlotCallsToAnchors`), and
 Kotlin writes a map entry in a field of a state struct by copying the path
 back to the state, as a field write is (`AssignText`), since an entry
 assigned in place recomposed nothing
-(`cmd/sngl/testdata/instance_writes_page_state_runs.txt`). On fyne and gtk4
-an instance built inside the page's first build holds its first settle until
-the build ends (`golang.HoldMountsDuring`), as a component's own first settle
-runs after its body: a mount answering at once patched a node the build had
-not made yet
-(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). On android the page's state is a class,
+(`cmd/sngl/testdata/instance_writes_page_state_runs.txt`). An
+instance built inside the page's first build holds its first settle until the
+build ends, as a component's own first settle runs after its body: a mount
+answering at once patched a node the build had not made yet
+(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). fyne's
+generator holds them (`golang.HoldMountsDuring`); on gtk4 and win32, in Go
+and in C, passPlacement does (`heldMounts`), settling them after the page's own and siblings in the order
+the page places them, as the interpreter mounts them. A child built inside
+another instance is not a sibling: the interpreter mounts the row first, and
+these targets the child, which finishes building first. Each
+constructor takes a ticket and waits in a map of its record's type, since no
+language holds two types in one list, and a record destroyed while it waits
+leaves the map, since C has given its memory back
+(`cmd/sngl/testdata/instance_mount_writes_named_node_runs.txt`). On android the page's state is a class,
 `MainScreenState`: an app's process holds one (`SnglProcess`) and a test
 makes its own. A composable other than MainScreen is handed none, so where
 one reads page state (`sharedPageState`), or calls a package function that

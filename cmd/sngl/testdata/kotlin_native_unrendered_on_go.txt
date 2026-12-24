@@ -52,7 +52,6 @@ component logger ui.node {
 component Layers(activity android.ComponentActivity, surfaces ...component ui.surface) ui.surface
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
@@ -63,6 +62,7 @@ component main(surfaces ...component ui.surface) ui.surface {
         android.startProcess(self)
     }
 
+    android.launcher()
     android.host(self) {
         android.theme {
             Layers(activity=self) {

@@ -1,6 +1,11 @@
 package win32
 
-import "strings"
+import (
+	"strings"
+
+	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/ir"
+)
 
 // shimFile is the Go file holding the runtime calls a Go program's entry, its
 // test agent, its posting and its carried files make, each a function of the
@@ -93,9 +98,12 @@ func snglWin32CarryFile(name, data string, n int) {
 `
 
 // shim is shimFile's text for a program that calls C directly or not.
-func shim(direct bool) string {
+func shim(pkg *ir.Package) string {
+	direct := pkg.CCalls == ir.CCallsDirect
+	text := strings.TrimSpace(shimWrapper) + "\n"
 	if direct {
-		return shimDirect
+		text = shimDirect
 	}
-	return strings.TrimSpace(shimWrapper) + "\n"
+	text += codegen.DialogShim(pkg)
+	return text
 }

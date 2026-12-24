@@ -1,0 +1,58 @@
+# A call's own error handler reads what it caught in a component's handler. C
+# took the name for one of the handler's captures, which nothing declares.
+
+sngl test --platform=none app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import http "sngl:http"
+import test "sngl:test"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import ui "sngl:ui"
+
+component page ui.node {
+    var n = 0
+    var seen = ""
+    var done = false
+
+    func save() {
+        http.get(url="http://x.test/{n}")
+        error.raise("bad", "save")
+    }
+
+    ui.button #heard(text="b", @click {
+        save(@error(e) {
+            seen = "heard {e.message}"
+        })
+        done = true
+    })
+    ui.text(value="{n} {seen}")
+}
+
+func testRaisesToItsCall(t test.Test, c page) {
+    c.heard.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.seen == "heard bad")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:99a6363043c7b076527f1dccc7616df1
+{
+  "results": [
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}

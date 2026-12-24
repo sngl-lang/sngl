@@ -42,7 +42,6 @@ func current() => level
 func scaled(k int) => current() * k
 
 func lookup(n int, life async.Lifetime) async.Result[string] {
-    asked.push(n)
     return {ok="level {n}"}
 }
 
@@ -60,7 +59,7 @@ component gauge ui.node {
     effect(on=current(), @mount(n) {
         mounts.push(n)
     })
-    async.query(on=current(), fetch=lookup, value=&answer)
+    async.query(on=current(), fetch=lookup, value=&answer, @load { asked.push(current()) })
     ui.text #shown(value=answer != null ? answer : "-")
 }
 
@@ -105,7 +104,7 @@ func testAWriteOutsideAsksTheQueryAgain(t test.Test, c app) {
     t.assert(asked.format(",") == "0,0,0,1,1,1")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:b3011d50ad26f47bb82f312b64258441
+sha256:010a40eab9b4e59ea03802abc909c248
 {
   "results": [
     {
@@ -123,7 +122,7 @@ sha256:b3011d50ad26f47bb82f312b64258441
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:a111e179c6ffb2194a7eb7a3b0e4d538
+sha256:51c88a51b30d3c0213ba14d73a37298e
 {
   "results": [
     {
@@ -141,7 +140,7 @@ sha256:a111e179c6ffb2194a7eb7a3b0e4d538
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:2501b611468f0c325a7b3218e6d328ba
+sha256:ab4d8f406f826b7340953c15369c9323
 {
   "results": [
     {
@@ -159,7 +158,7 @@ sha256:2501b611468f0c325a7b3218e6d328ba
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:1aeb31053f800396337fafab8f9e8076
+sha256:ba4070ced7e9db72c6b3d2c1f9712101
 {
   "results": [
     {
@@ -177,7 +176,7 @@ sha256:1aeb31053f800396337fafab8f9e8076
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:49130a0bcdd2615f3bfa06ca655f472e
+sha256:4df0c38b1a36c1d24a6e76ebbe4c1a66
 {
   "results": [
     {

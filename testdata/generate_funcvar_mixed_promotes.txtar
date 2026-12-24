@@ -58,10 +58,8 @@ body { font-family: system-ui, sans-serif; }
   }
 
   // sngl-entry.js
-  var state = {
-    handler: null
-  };
-  state.handler = fetchHello;
+  var state = { handler__inst0: null, visible__inst0: true };
+  state.handler__inst0 = fetchHello;
   function syncFetch() {
     return "sync";
   }
@@ -69,16 +67,16 @@ body { font-family: system-ui, sans-serif; }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   $0.addEventListener("click", function() {
-    state.handler = syncFetch();
+    state.handler__inst0 = syncFetch;
   });
   $1.addEventListener("click", function() {
-    state.handler = fetchHello;
+    state.handler__inst0 = fetchHello;
   });
   $2.addEventListener("click", async function() {
-    await state.handler();
+    await state.handler__inst0();
   });
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:a1f490bf1a3ad1fcfd1fe397855e4de1
+pass sha256:859555a27a9504c54a7bd27076e37739

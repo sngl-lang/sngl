@@ -120,6 +120,9 @@ type Features struct {
 	// the platform's, because starting work is a property of the host language
 	// and getting back to the drawing thread is a property of the surface.
 	AsyncSpawn bool
+	// WorkOnLoop says what async.start runs is on the drawing thread itself,
+	// on a stack of its own, so it touches the program's state where it stands.
+	WorkOnLoop bool
 	// CCalls says the build's handlers reach C: Go's through cgo, C's
 	// directly (codegen.CInterop). A grant on the language's axis that a
 	// platform writing its handlers in another language -- html's JavaScript,
@@ -371,6 +374,7 @@ func (f Features) String() string {
 		{"InlineSlots", f.InlineSlots},
 		{"AsyncPost", f.AsyncPost},
 		{"AsyncSpawn", f.AsyncSpawn},
+		{"WorkOnLoop", f.WorkOnLoop},
 		{"CCalls", f.CCalls},
 		{"Effects", f.Effects},
 		{"Navigation", f.Navigation},

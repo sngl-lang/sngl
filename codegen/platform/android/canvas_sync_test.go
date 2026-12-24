@@ -8,10 +8,11 @@ import (
 	"duckfam.us/sngl/codegen/lang/kotlin"
 	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/lib"
+	"duckfam.us/sngl/pkg/kotlin/snglcolor"
 )
 
 // TestCanvasKotlinDeclsInSync guards against drift between the hand-written
-// Kotlin data class decls (canvasKotlinDecls, colorKotlinDecl) and the
+// Kotlin data class decls (canvasKotlinDecls, pkg/kotlin/snglcolor) and the
 // source-of-truth SNGL struct declarations in lib/ui/draw/draw.sngl
 // (Style) and lib/builtin/color.sngl (color → Color). These
 // Kotlin decls are hand-written because
@@ -74,10 +75,10 @@ func TestCanvasKotlinDeclsInSync(t *testing.T) {
 		}
 	}
 
-	// Color is emitted by colorKotlinDecl rather than canvasKotlinDecls -- a
+	// Color is the runtime's rather than canvasKotlinDecls -- a
 	// canvas is one of two ways a program reaches the type -- so the guard
 	// reads both.
-	decls := canvasKotlinDecls(kotlin.NewIRContext(nil), nil) + colorKotlinDecl(nil)
+	decls := canvasKotlinDecls(kotlin.NewIRContext(nil), nil) + snglcolor.Source
 
 	// Split the emitted Kotlin into per-data-class bodies so a field present in
 	// one decl can't satisfy a check for another struct.
@@ -113,7 +114,7 @@ func TestCanvasKotlinDeclsInSync(t *testing.T) {
 				!strings.Contains(body, "var "+field+" ") {
 				t.Errorf("stdlib struct %s field %q is declared in lib/%s "+
 					"but missing as a property in emitted data class %q — "+
-					"update android canvas.go / kotlin.ColorDecl to match",
+					"update android canvas.go / pkg/kotlin/snglcolor to match",
 					structName, field, want[structName], kName)
 			}
 		}

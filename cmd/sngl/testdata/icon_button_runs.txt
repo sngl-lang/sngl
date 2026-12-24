@@ -110,7 +110,7 @@ ui.app(title="Player") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:6bc731e1bab447be71acd26d25575475
+sha256:607092fd7c3e8ba1f3224645c44ecfb4
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:6bc731e1bab447be71acd26d25575475
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:c124abb6205f88f773d7073abe22a071
+sha256:aa66da8f79807486888c913127150254
 {
   "results": [
     {
@@ -146,7 +146,7 @@ sha256:c124abb6205f88f773d7073abe22a071
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:5a943a7351cf05273cab7375503a488a
+sha256:a63fa893cd3331c9adae1c78bae3de41
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:5a943a7351cf05273cab7375503a488a
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d97852c5dc8ffcaf7aff0e6f1eb093bc
+sha256:bb71e788f3277fb2ba73ba3d733c1c62
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:d97852c5dc8ffcaf7aff0e6f1eb093bc
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:ae60a434f0bbc1f315ab9e246c531119
+sha256:7b7f5b6f838278b3a8f9d7c7ea093033
 {
   "results": [
     {
@@ -200,7 +200,7 @@ sha256:ae60a434f0bbc1f315ab9e246c531119
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:9e6700300f1bf8e16656231024fe5a88
+sha256:bcb3b42f902ebf4c4483a0658c6cd2ae
 {
   "results": [
     {

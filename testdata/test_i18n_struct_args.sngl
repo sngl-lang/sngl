@@ -1,6 +1,7 @@
-import . "sngl:ui"
-import . "sngl:test"
 import "sngl:i18n"
+import macro "sngl:macro"
+import . "sngl:test"
+import . "sngl:ui"
 
 // i18n.tr and i18n.format take their arguments as a struct whose fields are
 // the template's placeholders, and the template as written.
@@ -13,6 +14,7 @@ component Greeter node {
     var who = Who{name="Ada", count=3}
     var calls = 0
 
+    #[macro.untracked]
     func next() Who {
         calls = calls + 1
         return who

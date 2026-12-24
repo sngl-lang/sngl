@@ -58,7 +58,7 @@ func testTapOpensItsCell(t test.Test, c host) {
     t.assert(c.opened == "b")
 }
 -- testrun/android/kotlin/app.sngl/host/1 --
-sha256:089f723d7c3325a9e03e27efa9caa1f6
+sha256:a7496d7d0135c8635e14e553c896f058
 {
   "results": [
     {
@@ -68,7 +68,7 @@ sha256:089f723d7c3325a9e03e27efa9caa1f6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/host/1 --
-sha256:1de8066c45c5f0b4781ea9fd12298222
+sha256:58166097472a446bdae3cb217ea02259
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:1de8066c45c5f0b4781ea9fd12298222
   ]
 }
 -- testrun/fyne/go/app.sngl/host/1 --
-sha256:587ebb0b96a6c2bb882d95c49412cafc
+sha256:bb7abf73800a526e9a78de3d20d6ee48
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:587ebb0b96a6c2bb882d95c49412cafc
   ]
 }
 -- testrun/gtk4/go/app.sngl/host/1 --
-sha256:6ba0fb6d56e65d3325d17c72998009c6
+sha256:0289c7a8d094e5a5ddeea8c373c06fe1
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:6ba0fb6d56e65d3325d17c72998009c6
   ]
 }
 -- testrun/html/none/app.sngl/host/1 --
-sha256:b910f9978eb92f1adf04bc9e21b59928
+sha256:4fae1de386c43434de2925f46e64a429
 {
   "results": [
     {

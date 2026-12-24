@@ -56,7 +56,7 @@ func testEmpty(t Test, x empty) {
     t.assert(x.c.dflt != null)
 }
 -- testrun/android/kotlin/app.sngl/empty/1 --
-sha256:9c5ca5c80066128f841b76045c77349c
+sha256:a0f44e9b33c7895095ce200c8e7c6d6e
 {
   "results": [
     {
@@ -66,7 +66,7 @@ sha256:9c5ca5c80066128f841b76045c77349c
   ]
 }
 -- testrun/android/kotlin/app.sngl/filled/1 --
-sha256:a10d3d960508e6ef0c5d10184f82c66d
+sha256:5602b6796ae4aed9b7d0aca3ef69a025
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:a10d3d960508e6ef0c5d10184f82c66d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/empty/1 --
-sha256:6de5f1389c26113a7b59c61747daa499
+sha256:08712c8c64e10c29bafd0e359d456f2d
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:6de5f1389c26113a7b59c61747daa499
   ]
 }
 -- testrun/bubbletea/go/app.sngl/filled/1 --
-sha256:86fb69362369bb2d7859c0b1b7b8d90b
+sha256:a30b26f743b704de2deeae0bcd5d9a67
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:86fb69362369bb2d7859c0b1b7b8d90b
   ]
 }
 -- testrun/fyne/go/app.sngl/empty/1 --
-sha256:f159dd7c9440ecd823e795924ca28582
+sha256:e474abcb012d1f7a543e8546770f360c
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:f159dd7c9440ecd823e795924ca28582
   ]
 }
 -- testrun/fyne/go/app.sngl/filled/1 --
-sha256:b7aa8bdb8ae0e1fa1c8fb7c7a9cf2435
+sha256:28199129b3cac3099ebe33cbbe11925f
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:b7aa8bdb8ae0e1fa1c8fb7c7a9cf2435
   ]
 }
 -- testrun/gtk4/go/app.sngl/empty/1 --
-sha256:54deb83d18210e113629ee4f6e6d4b1f
+sha256:82e4c2bc301eefe79d9d450efa963271
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:54deb83d18210e113629ee4f6e6d4b1f
   ]
 }
 -- testrun/gtk4/go/app.sngl/filled/1 --
-sha256:e268e780ac445ae5b2f84d71cecfe4e1
+sha256:69e0e7d5a2b4b5200d8dacb109b5f67b
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:e268e780ac445ae5b2f84d71cecfe4e1
   ]
 }
 -- testrun/html/none/app.sngl/empty/1 --
-sha256:75c8d0d096f50ac63db1efe4f501df8d
+sha256:1b0227a499e659c7c2d45ef19161612e
 {
   "results": [
     {
@@ -146,7 +146,7 @@ sha256:75c8d0d096f50ac63db1efe4f501df8d
   ]
 }
 -- testrun/html/none/app.sngl/filled/1 --
-sha256:702400595621902c5e22bfea3b96dd10
+sha256:2eed7beb51f2027d48ff1614b799b2a6
 {
   "results": [
     {

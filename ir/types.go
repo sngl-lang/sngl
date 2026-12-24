@@ -157,6 +157,18 @@ func anonStructString(sd *StructDef) string {
 	return "struct { " + strings.Join(parts, ", ") + " }"
 }
 
+func anonUnitString(ud *UnitDef) string {
+	suffixes := make([]string, len(ud.Suffixes))
+	for i, s := range ud.Suffixes {
+		if s.IsBase() {
+			suffixes[i] = s.Name + " " + s.CountType().String()
+		} else {
+			suffixes[i] = s.Name + " = " + FormatUnitTerm(s.Factor, &UnitSuffix{Name: s.BaseName})
+		}
+	}
+	return "unit { " + strings.Join(suffixes, ", ") + " }"
+}
+
 // constraintFuncString spells fn, a constraint's function, as declared:
 // `const func format(base int) string`.
 func constraintFuncString(fn *Func) string {
@@ -280,6 +292,9 @@ func (t *Type) String() string {
 		}
 		return "enum"
 	case TypeUnit:
+		if ud, ok := t.Decl.Raw.(*UnitDef); ok && ud.Anon {
+			return anonUnitString(ud)
+		}
 		if t.Decl.Raw != nil {
 			return t.Decl.Raw.SymName()
 		}

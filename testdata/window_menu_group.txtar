@@ -57,6 +57,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -66,40 +67,50 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-data class MenuItemRecord(
+data class MenuItem__record(
     var label: String = "",
     var disabled: Boolean = false,
     var checked: Boolean = false,
     var group: Boolean = false,
-    var children: List<MenuItemRecord> = listOf(),
+    var children: List<MenuItem__record> = listOf(),
     var select: () -> Unit = {  -> }
 )
 
 data class MenuSection(
     var label: String = "",
-    var entries: List<MenuItemRecord> = listOf()
+    var entries: List<MenuItem__record> = listOf()
 )
 
-internal class MainScreenState {
-    var unread by mutableStateOf(false)
-    var editing by mutableStateOf(false)
-    var opened by mutableStateOf("")
-    var visible by mutableStateOf(true)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created(saved: android.os.Bundle?) {
-        edgeToEdge(self)
-        SnglProcess.start(self)
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+class MainScreenState {
+    var unread__inst0 by mutableStateOf(false)
+    var editing__inst0 by mutableStateOf(false)
+    var opened__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -119,8 +130,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
-        state.created(p0)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -131,31 +142,33 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -166,30 +179,30 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
         }
         SnglAppBar(title = "Feed", canGoBack = false, upTag = "main__back", onUp = {
         }, icon = null, actions = {
-            for ((i, it) in listOf(MenuItemRecord(label = "More", children = listOf(MenuItemRecord(label = "Refresh", children = listOf<MenuItemRecord>(), select = {  ->
-                state.opened = "refresh"
-            }), MenuItemRecord(label = "Show", group = true, children = listOf(MenuItemRecord(label = "Unread only", checked = state.unread, children = listOf<MenuItemRecord>(), select = {  ->
-                state.unread = !state.unread
-            })), select = {  ->
-            }), MenuItemRecord(group = true, children = listOf(*(if (state.editing) listOf(MenuItemRecord(label = "Rename", children = listOf<MenuItemRecord>(), select = {  ->
-                state.opened = "rename"
-            })) else listOf<MenuItemRecord>()).toTypedArray()), select = {  ->
-            }), MenuItemRecord(group = true, children = listOf(MenuItemRecord(label = "Settings", children = listOf<MenuItemRecord>(), select = {  ->
-                state.opened = "settings"
-            })), select = {  ->
-            })), select = {  ->
-            })).withIndex()) {
+            for ((i, it) in listOf(MenuItem__record(label = "More", children = listOf(MenuItem__record(label = "Refresh", children = listOf<MenuItem__record>(), select = {  ->
+    state.opened__inst0 = "refresh"
+}), MenuItem__record(label = "Show", group = true, children = listOf(MenuItem__record(label = "Unread only", checked = state.unread__inst0, children = listOf<MenuItem__record>(), select = {  ->
+    state.unread__inst0 = !state.unread__inst0
+})), select = {  ->
+}), MenuItem__record(group = true, children = listOf(*(if (state.editing__inst0) listOf(MenuItem__record(label = "Rename", children = listOf<MenuItem__record>(), select = {  ->
+    state.opened__inst0 = "rename"
+})) else listOf<MenuItem__record>()).toTypedArray()), select = {  ->
+}), MenuItem__record(group = true, children = listOf(MenuItem__record(label = "Settings", children = listOf<MenuItem__record>(), select = {  ->
+    state.opened__inst0 = "settings"
+})), select = {  ->
+})), select = {  ->
+})).withIndex()) {
                 if (it.group) {
                     for (top in menuEntries(it.children)) {
-                        SnglMenuAction(label = top.label, enabled = !top.disabled, hasEntries = (menuEntries(top.children).size > 0), onClick = {
+                        SnglMenuAction(label = top.label, enabled = !top.disabled, hasEntries = (menuEntries(top.children).size > 0), modifier = Modifier, onClick = {
                             top.select()
                         }) {
                             for ((k, t) in menuSections(top.children).withIndex()) {
-                                if (k > 0) {
+                                if ((k > 0)) {
                                     SnglMenuDivider()
                                 }
                                 for (sub in t.entries) {
-                                    SnglMenuEntry(label = sub.label, enabled = !sub.disabled, checked = sub.checked, onClick = {
+                                    SnglMenuEntry(label = sub.label, enabled = !sub.disabled, checked = sub.checked, modifier = Modifier, onClick = {
                                         sub.select()
                                     })
                                 }
@@ -197,7 +210,7 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                         }
                     }
                 } else {
-                    SnglMenuAction(label = it.label, enabled = !it.disabled, hasEntries = (menuEntries(it.children).size > 0), onClick = {
+                    SnglMenuAction(label = it.label, enabled = !it.disabled, hasEntries = (menuEntries(it.children).size > 0), modifier = Modifier, onClick = {
                         it.select()
                     }) {
                         for ((j, sub) in it.children.withIndex()) {
@@ -208,18 +221,18 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                                 for ((m, g) in sub.children.withIndex()) {
                                     if (g.group) {
                                         for (h in menuEntries(g.children)) {
-                                            SnglMenuEntry(label = h.label, enabled = !h.disabled, checked = h.checked, onClick = {
+                                            SnglMenuEntry(label = h.label, enabled = !h.disabled, checked = h.checked, modifier = Modifier, onClick = {
                                                 h.select()
                                             })
                                         }
                                     } else {
-                                        SnglMenuEntry(label = g.label, enabled = !g.disabled, checked = g.checked, onClick = {
+                                        SnglMenuEntry(label = g.label, enabled = !g.disabled, checked = g.checked, modifier = Modifier, onClick = {
                                             g.select()
                                         })
                                     }
                                 }
                             } else {
-                                SnglMenuEntry(label = sub.label, enabled = !sub.disabled, checked = sub.checked, onClick = {
+                                SnglMenuEntry(label = sub.label, enabled = !sub.disabled, checked = sub.checked, modifier = Modifier, onClick = {
                                     sub.select()
                                 })
                             }
@@ -229,11 +242,11 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }) {
             Column {
-                Text(text = state.opened, modifier = Modifier.safeDrawingPadding())
+                Text(text = state.opened__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 Button(onClick = {
-                    state.editing = !state.editing
-                }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                    Text(text = "edit")
+                    state.editing__inst0 = !state.editing__inst0
+                }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    Text(text = "edit", modifier = Modifier)
                 }
             }
         }
@@ -244,55 +257,55 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun menuEntries(items: List<MenuItemRecord>): List<MenuItemRecord> {
-    var out = mutableListOf<MenuItemRecord>()
+fun menuEntries(items: List<MenuItem__record>): List<MenuItem__record> {
+    var out = mutableListOf<MenuItem__record>()
     for (it in items) {
-        if (it.group) {
-            out = listOf(*out.toTypedArray(), *menuEntries(it.children).toTypedArray()).toMutableList()
-        } else {
-            out = listOf(*out.toTypedArray(), it).toMutableList()
-        }
+    	if (it.group) {
+    		out = (listOf(*out.toTypedArray(), *menuEntries(it.children).toTypedArray())).toMutableList()
+    	} else {
+    		out = (listOf(*out.toTypedArray(), it)).toMutableList()
+    	}
     }
     return out
 }
 
-fun menuSections(items: List<MenuItemRecord>): List<MenuSection> {
+fun menuSections(items: List<MenuItem__record>): List<MenuSection> {
     var out = mutableListOf<MenuSection>()
-    var run = mutableListOf<MenuItemRecord>()
+    var run = mutableListOf<MenuItem__record>()
     for (it in items) {
-        if (it.group) {
-            if (run.size > 0) {
-                out = listOf(*out.toTypedArray(), MenuSection(entries = run)).toMutableList()
-                run = (listOf<MenuItemRecord>()).toMutableList()
-            }
-            val entries = menuEntries(it.children)
-            if (entries.size > 0) {
-                out = listOf(*out.toTypedArray(), MenuSection(label = it.label, entries = entries)).toMutableList()
-            }
-        } else {
-            run = listOf(*run.toTypedArray(), it).toMutableList()
-        }
+    	if (it.group) {
+    		if ((run.size > 0)) {
+    			out = (listOf(*out.toTypedArray(), MenuSection(entries = run))).toMutableList()
+    			run = (listOf<MenuItem__record>()).toMutableList()
+    		}
+    		var entries = menuEntries(it.children)
+    		if ((entries.size > 0)) {
+    			out = (listOf(*out.toTypedArray(), MenuSection(label = it.label, entries = entries))).toMutableList()
+    		}
+    	} else {
+    		run = (listOf(*run.toTypedArray(), it)).toMutableList()
+    	}
     }
-    if (run.size > 0) {
-        out = listOf(*out.toTypedArray(), MenuSection(entries = run)).toMutableList()
+    if ((run.size > 0)) {
+    	out = (listOf(*out.toTypedArray(), MenuSection(entries = run))).toMutableList()
     }
     return out
 }
 
-fun menuDividerBefore(items: List<MenuItemRecord>, k: Int): Boolean {
+fun menuDividerBefore(items: List<MenuItem__record>, k: Int): Boolean {
     if (!_drawsEntries(items[k])) {
-        return false
+    	return false
     }
     var last = -1
     for ((i, it) in items.withIndex()) {
-        if (i < k && (!it.group || menuEntries(it.children).size > 0)) {
-            last = i
-        }
+    	if (((i < k) && (!it.group || (menuEntries(it.children).size > 0)))) {
+    		last = i
+    	}
     }
-    return last >= 0 && (items[k].group || items[last].group)
+    return ((last >= 0) && (items[k].group || items[last].group))
 }
 
-fun _drawsEntries(it: MenuItemRecord): Boolean = !it.group || menuEntries(it.children).size > 0
+fun _drawsEntries(it: MenuItem__record): Boolean = (!it.group || (menuEntries(it.children).size > 0))
 -- out/kotlin/android/SnglAppBar.kt --
 package test.sngl.app
 
@@ -468,7 +481,7 @@ fun SnglMenuAction(
     label: String,
     enabled: Boolean,
     hasEntries: Boolean,
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
     onClick: () -> Unit,
     entries: @Composable () -> Unit,
 ) {
@@ -497,7 +510,7 @@ fun SnglMenuDivider() {
 // SnglMenuEntry is an entry of a SnglMenuAction's DropdownMenu, a check before
 // it where it is checked, which closes the menu as it runs onClick.
 @Composable
-fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val close = LocalSnglMenuClose.current
     // bodyLarge rather than the item's labelLarge, the size the system's and
     // Google's apps give a menu's entries.
@@ -529,11 +542,12 @@ body { font-family: system-ui, sans-serif; }
 
 <header class="sngl-bar" style="padding-top:8px;padding-right:12px;padding-bottom:8px;padding-left:12px;gap:8px;display:flex;align-items:center;border-bottom:1px solid #ddd">
   <span style="flex:1;min-width:0;min-height:0;font-weight:bold">Feed</span>
-  <nav data-sngl-id="menubar1" style="gap:4px;display:flex" role="menubar">
+  <nav id="__n15" data-sngl-id="__n15" style="gap:4px;display:flex" role="menubar">
     <span data-sngl-slot="0" style="display:contents"></span>
   </nav>
 </header>
-<span data-sngl-id="text1"></span>
+<span id="__n0" data-sngl-id="__n0">
+</span>
 <button id="$2">
   <span>edit</span>
 </button>
@@ -541,54 +555,72 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = {
-    unread: false,
-    editing: false,
-    opened: ""
-  };
+  var state = { unread__inst0: false, editing__inst0: false, opened__inst0: "", visible__inst0: true };
   function menuEntries(items) {
     let out = [];
     for (const it of items) {
+      ;
       if (it.group) {
+        ;
         out = [...out, ...menuEntries(it.children)];
       } else {
+        ;
         out = [...out, it];
       }
+      ;
     }
+    ;
     return out;
   }
   function menuSections(items) {
     let out = [];
     let run = [];
     for (const it of items) {
+      ;
       if (it.group) {
+        ;
         if (run.length > 0) {
+          ;
           out = [...out, { label: "", entries: run }];
           run = [];
         }
+        ;
         let entries = menuEntries(it.children);
         if (entries.length > 0) {
+          ;
           out = [...out, { label: it.label, entries }];
         }
+        ;
       } else {
+        ;
         run = [...run, it];
       }
+      ;
     }
+    ;
     if (run.length > 0) {
+      ;
       out = [...out, { label: "", entries: run }];
     }
+    ;
     return out;
   }
   function menuDividerBefore(items, k) {
     if (!_drawsEntries(items[k])) {
+      ;
       return false;
     }
+    ;
     let last = -1;
     for (const [i, it] of items.entries()) {
+      ;
       if (i < k && (!it.group || menuEntries(it.children).length > 0)) {
+        ;
         last = i;
       }
+      ;
     }
+    ;
     return last >= 0 && (items[k].group || items[last].group);
   }
   function _drawsEntries(it) {
@@ -597,25 +629,6 @@ body { font-family: system-ui, sans-serif; }
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
-  function __place(parent, prev, next) {
-    let i = 0;
-    for (const n of next) {
-      let before = null;
-      if (i < prev.length) {
-        before = prev[i];
-      }
-      if (before === n) {
-        i = i + 1;
-      } else {
-        parent.insertBefore(n, before);
-      }
-    }
-    for (const e of prev) {
-      if (next.indexOf(e) < 0) {
-        parent.removeChild(e);
-      }
-    }
-  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -625,148 +638,171 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain0) {
           __renderAgain0 = false;
-          let __placed = __slot0;
+          let __place0_prev = __slot0;
+          let __place0_i = 0;
           __slot0 = [];
-          for (const it of [{ label: "More", disabled: false, checked: false, group: false, children: [{ label: "Refresh", disabled: false, checked: false, group: false, children: [], select: () => {
-            state.opened = "refresh";
-            text1.textContent = state.opened;
-          } }, { label: "Show", disabled: false, checked: false, group: true, children: [{ label: "Unread only", disabled: false, checked: state.unread, group: false, children: [], select: () => {
-            state.unread = !state.unread;
+          for (const [i, it] of [{ label: "More", disabled: false, checked: false, group: false, children: [{ label: "Refresh", disabled: false, checked: false, group: false, children: [], select: () => {
+            state.opened__inst0 = "refresh";
+            __n0.textContent = state.opened__inst0;
+          } }, { label: "Show", disabled: false, checked: false, group: true, children: [{ label: "Unread only", disabled: false, checked: state.unread__inst0, group: false, children: [], select: () => {
+            state.unread__inst0 = !state.unread__inst0;
             __renderSlot0(__slotAnchor_0);
           } }], select: () => {
-          } }, { label: "", disabled: false, checked: false, group: true, children: [...state.editing ? [{ label: "Rename", disabled: false, checked: false, group: false, children: [], select: () => {
-            state.opened = "rename";
-            text1.textContent = state.opened;
+          } }, { label: "", disabled: false, checked: false, group: true, children: [...state.editing__inst0 ? [{ label: "Rename", disabled: false, checked: false, group: false, children: [], select: () => {
+            state.opened__inst0 = "rename";
+            __n0.textContent = state.opened__inst0;
           } }] : []], select: () => {
           } }, { label: "", disabled: false, checked: false, group: true, children: [{ label: "Settings", disabled: false, checked: false, group: false, children: [], select: () => {
-            state.opened = "settings";
-            text1.textContent = state.opened;
+            state.opened__inst0 = "settings";
+            __n0.textContent = state.opened__inst0;
           } }], select: () => {
           } }], select: () => {
-          } }]) {
+          } }].entries()) {
             if (it.group) {
               for (const top of menuEntries(it.children)) {
-                let menubarEntry1 = document.createElement("details");
-                menubarEntry1.setAttribute("style", "position:relative");
-                let summary1 = document.createElement("summary");
-                summary1.textContent = top.label;
-                summary1.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
-                summary1.setAttribute("role", "menuitem");
-                summary1.addEventListener("click", () => {
+                let __n1 = document.createElement("details");
+                __n1.setAttribute("style", "position:relative");
+                let __n2 = document.createElement("summary");
+                __n2.textContent = top.label;
+                __n2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+                __n2.setAttribute("role", "menuitem");
+                __n2.addEventListener("click", () => {
                   top.select();
                 });
-                menubarEntry1.appendChild(summary1);
+                __n1.appendChild(__n2);
                 if (menuEntries(top.children).length > 0) {
-                  let div1 = document.createElement("div");
-                  div1.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
-                  div1.setAttribute("role", "menu");
+                  let __n3 = document.createElement("div");
+                  __n3.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                  __n3.setAttribute("role", "menu");
                   for (const [k, t] of menuSections(top.children).entries()) {
                     if (k > 0) {
-                      let menuSectionHead1 = document.createElement("hr");
-                      menuSectionHead1.setAttribute("role", "separator");
-                      menuSectionHead1.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
-                      div1.appendChild(menuSectionHead1);
+                      let __n4 = document.createElement("hr");
+                      __n4.setAttribute("role", "separator");
+                      __n4.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                      __n3.appendChild(__n4);
                     }
                     if (t.label !== "") {
-                      let div2 = document.createElement("div");
-                      div2.setAttribute("role", "presentation");
-                      div2.textContent = t.label;
-                      div2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
-                      div1.appendChild(div2);
+                      let __n5 = document.createElement("div");
+                      __n5.setAttribute("role", "presentation");
+                      __n5.textContent = t.label;
+                      __n5.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                      __n3.appendChild(__n5);
                     }
                     for (const sub of t.entries) {
-                      let button1 = document.createElement("button");
-                      button1.setAttribute("role", "menuitemcheckbox");
-                      button1.setAttribute("aria-checked", sub.checked ? "true" : "false");
-                      button1.disabled = sub.disabled;
-                      button1.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
-                      button1.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                      button1.addEventListener("click", () => {
+                      let __n6 = document.createElement("button");
+                      __n6.setAttribute("role", "menuitemcheckbox");
+                      __n6.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                      __n6.disabled = sub.disabled;
+                      __n6.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                      __n6.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                      __n6.addEventListener("click", () => {
                         sub.select();
                       });
-                      div1.appendChild(button1);
+                      __n3.appendChild(__n6);
                     }
                   }
-                  menubarEntry1.appendChild(div1);
+                  __n1.appendChild(__n3);
                 }
-                __slot0.push(menubarEntry1);
+                let __place0_i_ref0 = null;
+                if (__place0_i < __place0_prev.length) {
+                  __place0_i_ref0 = __place0_prev[__place0_i];
+                }
+                if (__place0_i_ref0 === __n1) {
+                  __place0_i = __place0_i + 1;
+                } else {
+                  parent.insertBefore(__n1, __place0_i_ref0);
+                }
+                __slot0.push(__n1);
               }
             } else {
-              let details1 = document.createElement("details");
-              details1.setAttribute("style", "position:relative");
-              let summary2 = document.createElement("summary");
-              summary2.textContent = it.label;
-              summary2.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
-              summary2.setAttribute("role", "menuitem");
-              summary2.addEventListener("click", () => {
+              let __n7 = document.createElement("details");
+              __n7.setAttribute("style", "position:relative");
+              let __n8 = document.createElement("summary");
+              __n8.textContent = it.label;
+              __n8.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;cursor:pointer;list-style-type:none");
+              __n8.setAttribute("role", "menuitem");
+              __n8.addEventListener("click", () => {
                 it.select();
               });
-              details1.appendChild(summary2);
+              __n7.appendChild(__n8);
               if (menuEntries(it.children).length > 0) {
-                let div3 = document.createElement("div");
-                div3.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
-                div3.setAttribute("role", "menu");
+                let __n9 = document.createElement("div");
+                __n9.setAttribute("style", "border:1px solid #ddd;padding:4px;display:flex;flex-direction:column;position:absolute;right:0px;z-index:100;background-color:#ffffff;border-radius:4px");
+                __n9.setAttribute("role", "menu");
                 for (const [j, sub] of it.children.entries()) {
                   if (menuDividerBefore(it.children, j)) {
-                    let menuSectionHead2 = document.createElement("hr");
-                    menuSectionHead2.setAttribute("role", "separator");
-                    menuSectionHead2.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
-                    div3.appendChild(menuSectionHead2);
+                    let __n10 = document.createElement("hr");
+                    __n10.setAttribute("role", "separator");
+                    __n10.setAttribute("style", "border:none;margin-top:4px;margin-bottom:4px;height:1px;background-color:#dddddd");
+                    __n9.appendChild(__n10);
                   }
                   if ((sub.group && menuEntries(sub.children).length > 0 ? sub.label : "") !== "") {
-                    let div4 = document.createElement("div");
-                    div4.setAttribute("role", "presentation");
-                    div4.textContent = sub.group && menuEntries(sub.children).length > 0 ? sub.label : "";
-                    div4.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
-                    div3.appendChild(div4);
+                    let __n11 = document.createElement("div");
+                    __n11.setAttribute("role", "presentation");
+                    __n11.textContent = sub.group && menuEntries(sub.children).length > 0 ? sub.label : "";
+                    __n11.setAttribute("style", "padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;font-size:12px;opacity:0.6");
+                    __n9.appendChild(__n11);
                   }
                   if (sub.group) {
-                    for (const g of sub.children) {
+                    for (const [m, g] of sub.children.entries()) {
                       if (g.group) {
                         for (const h of menuEntries(g.children)) {
-                          let button2 = document.createElement("button");
-                          button2.setAttribute("role", "menuitemcheckbox");
-                          button2.setAttribute("aria-checked", h.checked ? "true" : "false");
-                          button2.disabled = h.disabled;
-                          button2.textContent = h.checked ? "\u2713 " + h.label : h.label;
-                          button2.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                          button2.addEventListener("click", () => {
+                          let __n12 = document.createElement("button");
+                          __n12.setAttribute("role", "menuitemcheckbox");
+                          __n12.setAttribute("aria-checked", h.checked ? "true" : "false");
+                          __n12.disabled = h.disabled;
+                          __n12.textContent = h.checked ? "\u2713 " + h.label : h.label;
+                          __n12.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                          __n12.addEventListener("click", () => {
                             h.select();
                           });
-                          div3.appendChild(button2);
+                          __n9.appendChild(__n12);
                         }
                       } else {
-                        let button3 = document.createElement("button");
-                        button3.setAttribute("role", "menuitemcheckbox");
-                        button3.setAttribute("aria-checked", g.checked ? "true" : "false");
-                        button3.disabled = g.disabled;
-                        button3.textContent = g.checked ? "\u2713 " + g.label : g.label;
-                        button3.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                        button3.addEventListener("click", () => {
+                        let __n13 = document.createElement("button");
+                        __n13.setAttribute("role", "menuitemcheckbox");
+                        __n13.setAttribute("aria-checked", g.checked ? "true" : "false");
+                        __n13.disabled = g.disabled;
+                        __n13.textContent = g.checked ? "\u2713 " + g.label : g.label;
+                        __n13.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                        __n13.addEventListener("click", () => {
                           g.select();
                         });
-                        div3.appendChild(button3);
+                        __n9.appendChild(__n13);
                       }
                     }
                   } else {
-                    let button4 = document.createElement("button");
-                    button4.setAttribute("role", "menuitemcheckbox");
-                    button4.setAttribute("aria-checked", sub.checked ? "true" : "false");
-                    button4.disabled = sub.disabled;
-                    button4.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
-                    button4.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
-                    button4.addEventListener("click", () => {
+                    let __n14 = document.createElement("button");
+                    __n14.setAttribute("role", "menuitemcheckbox");
+                    __n14.setAttribute("aria-checked", sub.checked ? "true" : "false");
+                    __n14.disabled = sub.disabled;
+                    __n14.textContent = sub.checked ? "\u2713 " + sub.label : sub.label;
+                    __n14.setAttribute("style", "border:none;padding-top:4px;padding-right:8px;padding-bottom:4px;padding-left:8px;text-align:left;white-space:nowrap;background-color:#00000000;cursor:pointer");
+                    __n14.addEventListener("click", () => {
                       sub.select();
                     });
-                    div3.appendChild(button4);
+                    __n9.appendChild(__n14);
                   }
                 }
-                details1.appendChild(div3);
+                __n7.appendChild(__n9);
               }
-              __slot0.push(details1);
+              let __place0_i_ref1 = null;
+              if (__place0_i < __place0_prev.length) {
+                __place0_i_ref1 = __place0_prev[__place0_i];
+              }
+              if (__place0_i_ref1 === __n7) {
+                __place0_i = __place0_i + 1;
+              } else {
+                parent.insertBefore(__n7, __place0_i_ref1);
+              }
+              __slot0.push(__n7);
             }
           }
-          __place(parent, __placed, __slot0);
+          for (const __place0_prev_e of __place0_prev) {
+            if (__slot0.indexOf(__place0_prev_e) < 0) {
+              parent.removeChild(__place0_prev_e);
+            }
+          }
         }
       } finally {
         __rendering0 = false;
@@ -774,16 +810,21 @@ body { font-family: system-ui, sans-serif; }
     }
   }
   var $2 = document.getElementById("$2");
+  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   $2.addEventListener("click", function() {
-    state.editing = !state.editing;
+    state.editing__inst0 = !state.editing__inst0;
     __renderSlot0(__slotAnchor_0);
   });
+  function __sngl_init() {
+    __n0.textContent = state.opened__inst0;
+  }
+  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/kotlin/android --
-pass sha256:7ee6e2fd780a92f0590364ab17035619
+pass sha256:b1ea12421c926944f3fca9f505621718
 -- run/none/html --
-pass sha256:64cb927fc2189cd89eb63c410034445d
+pass sha256:8b1d437fa3964418078c3b8a24d45307

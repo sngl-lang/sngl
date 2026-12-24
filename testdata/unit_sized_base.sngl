@@ -1,0 +1,87 @@
+import . "sngl:test"
+import "sngl:time"
+import ui "sngl:ui"
+
+// A base counts in any number type, with that type's range, wraparound and
+// precision.
+unit tiny { a int8, da = 10a }
+unit octet { o uint8 }
+unit wide { w uint64, kw = 1000w }
+unit id { i int64 }
+unit narrow { f float32 }
+unit mixed {
+    l int8
+    r float32
+    v float
+}
+
+const (
+    k_tiny tiny = 100a + 100a
+    k_wide wide = 18446744073709551615w / 3
+    k_narrow narrow = 0.1f * 3.0
+    k_mixed mixed = 100l * 2 + 0.1r
+)
+
+func testFoldsAtItsWidth(t Test) {
+    t.assert("{k_tiny}" == "-56a")
+    t.assert("{k_wide}" == "6148914691236517205w")
+    t.assert("{k_narrow}" == "0.3f")
+    t.assert("{k_mixed}" == "-56l + 0.1r")
+}
+
+func testWrapsAtItsWidth(t Test) {
+    var a tiny = 10da
+    var o octet = 0
+    a += 100a
+    o -= 1o
+    t.assert(a == -56a)
+    t.assert(o == 255o)
+    a *= 2
+    t.assert(a == -112a)
+}
+
+func testHoldsAll64Bits(t Test) {
+    var w wide = 18446744073709551615w
+    var i id = 9007199254740993i
+    t.assert("{w}" == "18446744073709551615w")
+    t.assert(w % 10 == 5w)
+    t.assert("{i + 1i}" == "9007199254740994i")
+    t.assert(int64(i) == 9007199254740993)
+    t.assert(i != 9007199254740992i)
+}
+
+func testScalesByItsOwnType(t Test) {
+    var a tiny = 50a
+    var by int8 = 2
+    var n narrow = 0.1f
+    var half float32 = 0.5
+    t.assert(a * by == 100a)
+    t.assert(a / 3 == 16a)
+    t.assert("{n + n + n}" == "0.3f" || "{n + n + n}" == "0.30000001f")
+    t.assert(n * half == 0.05f)
+}
+
+func testNegates(t Test) {
+    var d time.duration = -1.5s
+    var least tiny = -128a
+    var m mixed = 2l + 1.5v
+    t.assert(-d == 1500ms)
+    t.assert(-least == least)
+    t.assert("{-m}" == "-2l + -1.5v")
+}
+
+func testCompoundAssigns(t Test) {
+    var d time.duration = 1s
+    var c mixed = 1l
+    d += 1s
+    d -= 200ms
+    d *= 2
+    d /= 7
+    d %= 100
+    c += 2v
+    t.assert(d == 14ms)
+    t.assert("{c}" == "1l + 2v")
+}
+
+ui.app {
+}

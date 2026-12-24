@@ -59,7 +59,7 @@ func lowerInstanceSlots(pkg *ir.Package, _ Features, _ Options) error {
 	}
 	st := &instanceSlots{
 		pkg:       pkg,
-		synth:     &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg)},
+		synth:     &slotChildSynth{pkg: pkg, reactive: programVars(pkg)},
 		template:  map[*ir.Component][]ir.Stmt{},
 		origin:    map[ir.Stmt]ir.Stmt{},
 		copies:    map[copyKey][]slotVariant{},

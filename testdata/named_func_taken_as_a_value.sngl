@@ -1,0 +1,47 @@
+// SKIP(codegen) "html and android have no way to start work without waiting for it; the interpreter runs it"
+import async "sngl:async"
+import test "sngl:test"
+import ui "sngl:ui"
+
+// A function taking nothing is the function where one is wanted, and not the
+// answer a bare read of its name gives: the interpreter ran `work` and handed
+// `async.start` the nothing it returned.
+func run(f func()) {
+    f()
+    f()
+}
+
+func seven() func() int {
+    return func() => 7
+}
+
+func answerOf(make func() func() int) int {
+    var answer = make()
+    return answer()
+}
+
+component page ui.node {
+    var n = 0
+    func work() {
+        n += 1
+    }
+    ui.button #once(text="{n}", @click { async.start(work) })
+    ui.button #twice(text="twice", @click { run(work) })
+}
+
+func testANamedFuncIsStarted(t test.Test, c page) {
+    c.once.click()
+    t.wait(func() => c.n == 1, 1000)
+    t.assert(c.n == 1)
+}
+
+func testANamedFuncIsHandedOn(t test.Test, c page) {
+    c.twice.click()
+    t.assert(c.n == 2)
+}
+
+func testANamedFuncAnsweringAFunc(t test.Test) {
+    t.assert(answerOf(seven) == 7)
+    var made = seven()
+    t.assert(made() == 7)
+}

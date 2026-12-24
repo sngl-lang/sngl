@@ -105,7 +105,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:f75057584db771bd60860413ef82ec31
+sha256:d8819e8b2331915326bd16378f2cf5c1
 {
   "results": [
     {
@@ -122,6 +122,50 @@ sha256:f75057584db771bd60860413ef82ec31
     },
     {
       "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:4f8ce242e5fef10d667f3b049e123cd3
+{
+  "results": [
+    {
+      "Desc": "ChangeThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EditThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:4defd43ad60c74ba723ced706baf2844
+{
+  "results": [
+    {
+      "Desc": "EditThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeThenBlurCommitsOnce",
       "Passed": true
     }
   ]
@@ -166,50 +210,6 @@ sha256:e110157d9bd2ab7972800e664b3b99b5
     },
     {
       "Desc": "ProgramWriteThenBlurCommitsNothing",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/main/1 --
-sha256:0a017b02f04fdae6182ffa3390cab47f
-{
-  "results": [
-    {
-      "Desc": "ChangeThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "EditThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "EnterThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "ProgramWriteThenBlurCommitsNothing",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/main/1 --
-sha256:3d76bc79c50b603cfec18eca619832f7
-{
-  "results": [
-    {
-      "Desc": "EditThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "EnterThenBlurCommitsOnce",
-      "Passed": true
-    },
-    {
-      "Desc": "ProgramWriteThenBlurCommitsNothing",
-      "Passed": true
-    },
-    {
-      "Desc": "ChangeThenBlurCommitsOnce",
       "Passed": true
     }
   ]

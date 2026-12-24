@@ -1,6 +1,6 @@
 Converting a duration to a number, on every target.
 
-`unit duration { ms, s = 1000ms, m = 60s, h = 60m }` declares one base, so a
+`unit duration { ms int, s = 1000ms, m = 60s, h = 60m }` declares one base, so a
 duration is a number of ms and `int(500ms)` is 500. JavaScript and Kotlin hold
 it that way and always agreed. Go does not: a duration is a `time.Duration`
 there, whose unit is nanoseconds, and the cast handed that straight out -- so
@@ -16,12 +16,9 @@ multiplying the unit one -- and each is correct in ns right up to the cast that
 divides it out. Read the Go column: the division lands outside the parentheses
 the arithmetic already carries.
 
-A scale by a float is taken in float64 and converted back, since
-time.Duration counts whole nanoseconds and `time.Duration(0.5)` is zero.
-
-`float` divides as floats rather than converting after an integer division, so
-a duration finer than a millisecond reports a fraction here as it does
-elsewhere rather than truncating to zero.
+A quotient leaves the milliseconds: `one / n` is 333333ns in Go, so it is cut
+to the whole ones a duration counts, which JavaScript's and Kotlin's division
+of an integer is too.
 
 deny out/go/bubbletea/model.go `int\(m\.d(__inst0)?\)` -- the bare cast is the bug: a time.Duration handed out as a number is nanoseconds
 deny out/go/bubbletea/model.go `float64\(m\.d(__inst0)?\)\)` -- the same for the float cast, which must divide rather than widen
@@ -37,7 +34,6 @@ component main ui.node {
     var d time.duration = 500ms
     var one time.duration = 1ms
     var n = 3
-    var half = 0.5
 
     ui.text(value="i {int(d)}")
     ui.text(value="f {float(d)}")
@@ -45,7 +41,7 @@ component main ui.node {
     ui.text(value="secs {int(d + 1s)}")
     ui.text(value="scaled {int(d * 2)}")
     ui.text(value="built {int(one * n)}")
-    ui.text(value="halved {float(one * half)} {float(d * 1.5)}")
+    ui.text(value="divided {float(one / n)} {float(d * 3 / 2)}")
 }
 
 ui.app {
@@ -59,11 +55,80 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
 	"time"
 )
+
+func snglOptEqual[T comparable](p, q *T) bool {
+	if p == nil || q == nil {
+		return p == q
+	}
+	return *p == *q
+}
+
+type Measurement struct {
+	Px  float64
+	Em  float64
+	Rem float64
+}
+
+type Style struct {
+	Padding        *Measurement
+	PaddingTop     *Measurement
+	PaddingRight   *Measurement
+	PaddingBottom  *Measurement
+	PaddingLeft    *Measurement
+	PaddingX       *Measurement
+	PaddingY       *Measurement
+	Margin         *Measurement
+	MarginTop      *Measurement
+	MarginRight    *Measurement
+	MarginBottom   *Measurement
+	MarginLeft     *Measurement
+	MarginX        *Measurement
+	MarginY        *Measurement
+	Gap            *Measurement
+	Width          *Measurement
+	MinWidth       *Measurement
+	Height         *Measurement
+	MaxWidth       *Measurement
+	MaxHeight      *Measurement
+	Flex           *float64
+	FlexDirection  string
+	AlignItems     string
+	JustifyContent string
+	Position       string
+	Top            *Measurement
+	Bottom         *Measurement
+	Left           *Measurement
+	Right          *Measurement
+	ZIndex         *int
+	Color          *color.NRGBA
+	FontSize       *Measurement
+	FontFamily     string
+	FontWeight     string
+	FontStyle      string
+	TextAlign      string
+	MaxLines       *int
+	WhiteSpace     string
+	Background     *color.NRGBA
+	BorderRadius   *Measurement
+	BorderColor    *color.NRGBA
+	BorderWidth    *Measurement
+	Border         string
+	BorderBottom   string
+	BorderLeft     string
+	BorderCollapse string
+	BorderStyle    string
+	Opacity        *float64
+	Cursor         string
+	Display        string
+	ListStyleType  string
+}
 
 // Model is the Bubble Tea model for this SNGL UI.
 type Model struct {
@@ -72,11 +137,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	d       time.Duration
-	one     time.Duration
-	n       int
-	half    float64
-	visible bool
+	d__inst0       time.Duration
+	one__inst0     time.Duration
+	n__inst0       int
+	visible__inst0 bool
 
 	width, height int
 }
@@ -84,11 +148,10 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.d = time.Duration(500) * time.Millisecond
-	m.one = time.Duration(1) * time.Millisecond
-	m.n = 3
-	m.half = 0.5
-	m.visible = true
+	m.d__inst0 = (time.Duration(500) * time.Millisecond)
+	m.one__inst0 = (time.Duration(1) * time.Millisecond)
+	m.n__inst0 = 3
+	m.visible__inst0 = true
 	return m
 }
 
@@ -96,6 +159,318 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
+}
+
+func BoxLook(s Style, words bool) lipgloss.Style {
+	if func(_a1, _b2 Style) bool {
+		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
+	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+		return lipgloss.NewStyle()
+	}
+	l := lipgloss.NewStyle()
+	if words && (s.Color != nil) {
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
+	}
+	if s.Background != nil {
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
+	}
+	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
+		l = l.Bold(true)
+	}
+	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
+		l = l.Faint(true)
+	}
+	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
+		l = l.Italic(true)
+	}
+	if (s.TextAlign == "center") || (s.TextAlign == "right") {
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
+	}
+	var __lt2 bool
+	if s.BorderWidth != nil {
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
+	} else {
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+	}
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
+		if s.BorderColor != nil {
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
+		}
+	}
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
+	if s.Width != nil {
+		l = l.Width(CellsOf(s.Width))
+	}
+	if s.Height != nil {
+		l = l.Height(RowsOf(s.Height))
+	}
+	if s.MaxWidth != nil {
+		l = l.MaxWidth(CellsOf(s.MaxWidth))
+	}
+	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
+		var __lt21 int
+		if s.MaxLines == nil {
+			__lt21 = 0
+		} else {
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+		}
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
+	}
+	return l
+}
+
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	return __lt0
+}
+
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 8))
+	}
+	return __lt1
+}
+
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 16))
+	}
+	return __lt1
+}
+
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
+	} else {
+		var __lt0 int
+		if lines == 0 {
+			__lt0 = height__l0
+		} else {
+			__lt0 = min(height__l0, lines)
+		}
+		__lt1 = __lt0
+	}
+	return __lt1
+}
+
+func (m Model) D__inst0() time.Duration {
+	return m.d__inst0
+}
+
+func (m Model) SetD__inst0(v time.Duration) Model {
+	m.d__inst0 = v
+	return m
+}
+
+type setD__inst0Msg struct{ value time.Duration }
+
+func SetD__inst0Cmd(v time.Duration) tea.Cmd {
+	return func() tea.Msg { return setD__inst0Msg{value: v} }
+}
+
+func (m Model) One__inst0() time.Duration {
+	return m.one__inst0
+}
+
+func (m Model) SetOne__inst0(v time.Duration) Model {
+	m.one__inst0 = v
+	return m
+}
+
+type setOne__inst0Msg struct{ value time.Duration }
+
+func SetOne__inst0Cmd(v time.Duration) tea.Cmd {
+	return func() tea.Msg { return setOne__inst0Msg{value: v} }
+}
+
+func (m Model) N__inst0() int {
+	return m.n__inst0
+}
+
+func (m Model) SetN__inst0(v int) Model {
+	m.n__inst0 = v
+	return m
+}
+
+type setN__inst0Msg struct{ value int }
+
+func SetN__inst0Cmd(v int) tea.Cmd {
+	return func() tea.Msg { return setN__inst0Msg{value: v} }
+}
+
+func (m Model) Visible__inst0() bool {
+	return m.visible__inst0
+}
+
+func (m Model) SetVisible__inst0(v bool) Model {
+	m.visible__inst0 = v
+	return m
+}
+
+type setVisible__inst0Msg struct{ value bool }
+
+func SetVisible__inst0Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -107,14 +482,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
+	case setD__inst0Msg:
+		m = m.SetD__inst0(msg.value)
+	case setOne__inst0Msg:
+		m = m.SetOne__inst0(msg.value)
+	case setN__inst0Msg:
+		m = m.SetN__inst0(msg.value)
+	case setVisible__inst0Msg:
+		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			m.visible = false
-			return m, tea.Quit
+			if m.visible__inst0 {
+				m.visible__inst0 = false
+			}
+			if !(m.visible__inst0) {
+				return m, tea.Quit
+			}
+			return m, nil
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -122,35 +510,35 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m Model) View() tea.View {
 	var content string
-	if m.visible {
+	if m.visible__inst0 {
 		var contentParts []string
 		var contentPart_0 string
-		contentPart_0Text := "i " + fmt.Sprint(int(m.d/time.Millisecond))
-		contentPart_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
+		contentPart_0Text := fmt.Sprint(("i " + fmt.Sprint(int(m.d__inst0/time.Millisecond))))
+		contentPart_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := "f " + fmt.Sprint(float64(m.d)/float64(time.Millisecond))
-		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
+		contentPart_1Text := fmt.Sprint(("f " + fmt.Sprint(float64(m.d__inst0/time.Millisecond))))
+		contentPart_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
-		contentPart_2Text := "sum " + fmt.Sprint(int((m.d+time.Duration(100)*time.Millisecond)/time.Millisecond))
-		contentPart_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
+		contentPart_2Text := fmt.Sprint(("sum " + fmt.Sprint(int((m.d__inst0+(time.Duration(100)*time.Millisecond))/time.Millisecond))))
+		contentPart_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_2Text).Render(contentPart_2Text)
 		contentParts = append(contentParts, contentPart_2)
 		var contentPart_3 string
-		contentPart_3Text := "secs " + fmt.Sprint(int((m.d+time.Duration(1000)*time.Millisecond)/time.Millisecond))
-		contentPart_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
+		contentPart_3Text := fmt.Sprint(("secs " + fmt.Sprint(int((m.d__inst0+(time.Duration(1000)*time.Millisecond))/time.Millisecond))))
+		contentPart_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_3Text).Render(contentPart_3Text)
 		contentParts = append(contentParts, contentPart_3)
 		var contentPart_4 string
-		contentPart_4Text := "scaled " + fmt.Sprint(int(m.d*2/time.Millisecond))
-		contentPart_4 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
+		contentPart_4Text := fmt.Sprint(("scaled " + fmt.Sprint(int((m.d__inst0*2)/time.Millisecond))))
+		contentPart_4 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentParts = append(contentParts, contentPart_4)
 		var contentPart_5 string
-		contentPart_5Text := "built " + fmt.Sprint(int(m.one*time.Duration(m.n)/time.Millisecond))
-		contentPart_5 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
+		contentPart_5Text := fmt.Sprint(("built " + fmt.Sprint(int((m.one__inst0*time.Duration(m.n__inst0))/time.Millisecond))))
+		contentPart_5 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
 		contentParts = append(contentParts, contentPart_5)
 		var contentPart_6 string
-		contentPart_6Text := "halved " + fmt.Sprint(float64(time.Duration(float64(m.one)*m.half))/float64(time.Millisecond)) + " " + fmt.Sprint(float64(time.Duration(float64(m.d)*1.5))/float64(time.Millisecond))
-		contentPart_6 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_6Text).Render(contentPart_6Text)
+		contentPart_6Text := fmt.Sprint(((("divided " + fmt.Sprint(float64((m.one__inst0/time.Duration(m.n__inst0)).Truncate(time.Millisecond)/time.Millisecond))) + " ") + fmt.Sprint(float64(((m.d__inst0*3)/2).Truncate(time.Millisecond)/time.Millisecond))))
+		contentPart_6 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_6Text).Render(contentPart_6Text)
 		contentParts = append(contentParts, contentPart_6)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
 	}
@@ -180,6 +568,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -189,24 +578,33 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-internal class MainScreenState {
-    var d by mutableStateOf(500L)
-    var one by mutableStateOf(1L)
-    var n by mutableStateOf(3)
-    var half by mutableStateOf(0.5)
-    var visible by mutableStateOf(true)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created(saved: android.os.Bundle?) {
-        edgeToEdge(self)
-        SnglProcess.start(self)
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+class MainScreenState {
+    var d__inst0 by mutableStateOf(500L)
+    var one__inst0 by mutableStateOf(1L)
+    var n__inst0 by mutableStateOf(3)
+    var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -226,8 +624,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
-        state.created(p0)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -238,31 +636,33 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -272,13 +672,13 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = "i " + state.d.toInt().toString(), modifier = Modifier.safeDrawingPadding())
-            Text(text = "f " + _snglFloatStr(state.d.toDouble()), modifier = Modifier.safeDrawingPadding())
-            Text(text = "sum " + (state.d + 100L).toInt().toString(), modifier = Modifier.safeDrawingPadding())
-            Text(text = "secs " + (state.d + 1000L).toInt().toString(), modifier = Modifier.safeDrawingPadding())
-            Text(text = "scaled " + (state.d * 2).toInt().toString(), modifier = Modifier.safeDrawingPadding())
-            Text(text = "built " + (state.one * state.n).toInt().toString(), modifier = Modifier.safeDrawingPadding())
-            Text(text = "halved " + _snglFloatStr((state.one * state.half).toDouble()) + " " + _snglFloatStr((state.d * 1.5).toDouble()), modifier = Modifier.safeDrawingPadding())
+            Text(text = ("i " + state.d__inst0.toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("f " + _snglFloatStr(state.d__inst0.toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("sum " + (state.d__inst0 + 100L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("secs " + (state.d__inst0 + 1000L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("scaled " + (state.d__inst0 * 2).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("built " + (state.one__inst0 * state.n__inst0).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((("divided " + _snglFloatStr((state.one__inst0 / state.n__inst0).toDouble())) + " ") + _snglFloatStr(((state.d__inst0 * 3) / 2).toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -286,9 +686,6 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
 -- out/none/html/index.html --
 <!-- Code generated by sngl (html) from app.sngl; DO NOT EDIT. -->
 
@@ -302,22 +699,51 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span data-sngl-id="text1">i 500</span>
-<span data-sngl-id="text2">f 500</span>
-<span data-sngl-id="text3">sum 600</span>
-<span data-sngl-id="text4">secs 1500</span>
-<span data-sngl-id="text5">scaled 1000</span>
-<span data-sngl-id="text6">built 3</span>
-<span data-sngl-id="text7">halved 0.5 750</span>
+<span id="__n1" data-sngl-id="__n1">
+</span>
+<span id="__n2" data-sngl-id="__n2">
+</span>
+<span id="__n3" data-sngl-id="__n3">
+</span>
+<span id="__n4" data-sngl-id="__n4">
+</span>
+<span id="__n5" data-sngl-id="__n5">
+</span>
+<span id="__n6" data-sngl-id="__n6">
+</span>
+<span id="__n7" data-sngl-id="__n7">
+</span>
 
 <script>
 (() => {
+  // sngl-entry.js
+  var state = { d__inst0: 500, one__inst0: 1, n__inst0: 3, visible__inst0: true };
+  function String(v) {
+    return "" + v;
+  }
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
+  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
+  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
+  var __n6 = document.querySelector('[data-sngl-id="__n6"]');
+  var __n7 = document.querySelector('[data-sngl-id="__n7"]');
+  function __sngl_init() {
+    __n1.textContent = "i " + String(Math.trunc(state.d__inst0));
+    __n2.textContent = "f " + String(parseFloat(state.d__inst0));
+    __n3.textContent = "sum " + String(Math.trunc(state.d__inst0 + 100));
+    __n4.textContent = "secs " + String(Math.trunc(state.d__inst0 + 1e3));
+    __n5.textContent = "scaled " + String(Math.trunc(state.d__inst0 * 2));
+    __n6.textContent = "built " + String(Math.trunc(state.one__inst0 * state.n__inst0));
+    __n7.textContent = "divided " + String(parseFloat(Math.trunc(state.one__inst0 / state.n__inst0))) + " " + String(parseFloat(Math.trunc(state.d__inst0 * 3 / 2)));
+  }
+  __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:df60a28ebc0ea51c422375303179a841
+pass sha256:e3df7e48542ec5db0eedef3352ab4935
 -- run/kotlin/android --
-pass sha256:e69bb7a944adbc535d6f1518ea0101d1
+pass sha256:f15a89e4aceb9798c78b5ab577b2f290
 -- run/none/html --
-pass sha256:65d0fcb93e567b526329dfffbf857f45
+pass sha256:863074ab010cd9ad1ab90f77f67018aa

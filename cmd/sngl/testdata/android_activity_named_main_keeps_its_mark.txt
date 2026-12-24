@@ -9,15 +9,17 @@ grep 'android:configChanges="orientation\|screenSize"' gen/AndroidManifest.xml
 
 -- app.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
-#[android.component(activity, configChanges="orientation|screenSize", supportsPictureInPicture=true)]
-#[android.launcher]
+#[android.component(activity)]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self android.ComponentActivity
 
+    android.launcher()
+    manifest.self(configChanges="orientation|screenSize", supportsPictureInPicture=true)
     android.host(self) { android.theme { surfaces } }
 }
 

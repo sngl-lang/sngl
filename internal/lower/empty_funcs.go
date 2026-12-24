@@ -13,7 +13,7 @@ import (
 // and most programs give it no body (settlesByHook); one whose body is a
 // single settle is called as that settle. A handler its node's own protocol
 // attaches is not attached where it came to say nothing.
-func DropEmptyFuncs(pkg *ir.Package) {
+func DropEmptyFuncs(pkg *ir.Package) (dropped bool) {
 	unwrapHooks(pkg)
 	detachEmpty(pkg)
 	for {
@@ -26,7 +26,7 @@ func DropEmptyFuncs(pkg *ir.Package) {
 			}
 		})
 		if len(empty) == 0 {
-			return
+			return dropped
 		}
 		ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
 			dead := func(s ir.Stmt) bool {
@@ -36,18 +36,24 @@ func DropEmptyFuncs(pkg *ir.Package) {
 			if !slices.ContainsFunc(stmts, dead) {
 				return stmts
 			}
+			dropped = true
 			return slices.DeleteFunc(slices.Clone(stmts), dead)
 		})
 		if !dropUncalled(pkg, slices.Collect(maps.Keys(empty))) {
-			return
+			return dropped
 		}
 	}
 }
 
 func detachEmpty(pkg *ir.Package) {
+	some := false
+	eachFuncList(pkg, func(fns *[]*ir.Func) { some = some || slices.ContainsFunc(*fns, emptyBody) })
+	if !some {
+		return
+	}
 	var empty []*ir.Func
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
-		return slices.DeleteFunc(slices.Clone(stmts), func(s ir.Stmt) bool {
+		attachesNothing := func(s ir.Stmt) bool {
 			call, ok := s.(*ir.CallStmt)
 			if !ok || len(call.Call.Args) != 4 {
 				return false
@@ -66,7 +72,11 @@ func detachEmpty(pkg *ir.Package) {
 			}
 			empty = append(empty, fn)
 			return true
-		})
+		}
+		if !slices.ContainsFunc(stmts, attachesNothing) {
+			return stmts
+		}
+		return slices.DeleteFunc(slices.Clone(stmts), attachesNothing)
 	})
 	dropUncalled(pkg, empty)
 }
@@ -111,6 +121,9 @@ func unwrapHooks(pkg *ir.Package) {
 // dropUncalled removes each of fns nothing names any longer, and reports
 // whether there was one.
 func dropUncalled(pkg *ir.Package, fns []*ir.Func) bool {
+	if len(fns) == 0 {
+		return false
+	}
 	uncalled := map[*ir.Func]bool{}
 	for _, f := range fns {
 		uncalled[f] = true

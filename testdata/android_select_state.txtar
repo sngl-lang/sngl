@@ -52,6 +52,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -95,12 +96,12 @@ data class Measurement(
     val rem: Double = 0.0
 )
 
-data class ChoiceRecord(
+data class Choice__record__string(
     var label: String = "",
     var value: String = ""
 )
 
-data class IdElem(
+data class __anon_id_elem_c6a818(
     var id: String = "",
     var elem: String = ""
 )
@@ -127,10 +128,10 @@ data class Style(
     var maxWidth: Measurement? = null,
     var maxHeight: Measurement? = null,
     var flex: Double? = null,
-    var flexDirection: SnglFlexDirection? = null,
-    var alignItems: SnglAlignment? = null,
-    var justifyContent: SnglJustification? = null,
-    var position: SnglPosition? = null,
+    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
+    var alignItems: SnglAlignment = SnglAlignment.UNSET,
+    var justifyContent: SnglJustification = SnglJustification.UNSET,
+    var position: SnglPosition = SnglPosition.UNSET,
     var top: Measurement? = null,
     var bottom: Measurement? = null,
     var left: Measurement? = null,
@@ -139,11 +140,11 @@ data class Style(
     var color: Color? = null,
     var fontSize: Measurement? = null,
     var fontFamily: String = "",
-    var fontWeight: SnglFontWeight? = null,
-    var fontStyle: SnglFontStyle? = null,
-    var textAlign: SnglTextAlign? = null,
+    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
+    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
+    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
     var maxLines: Int? = null,
-    var whiteSpace: SnglWhiteSpace? = null,
+    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
     var background: Color? = null,
     var borderRadius: Measurement? = null,
     var borderColor: Color? = null,
@@ -152,24 +153,25 @@ data class Style(
     var borderBottom: String = "",
     var borderLeft: String = "",
     var borderCollapse: String = "",
-    var borderStyle: SnglBorderStyle? = null,
+    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
     var opacity: Double? = null,
     var cursor: String = "",
-    var display: SnglDisplay? = null,
-    var listStyleType: SnglListStyle? = null
+    var display: SnglDisplay = SnglDisplay.UNSET,
+    var listStyleType: SnglListStyle = SnglListStyle.UNSET
 )
 
-data class Color(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
+
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
 }
 
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
 enum class SnglFlexDirection(private val sngl: String) {
+    UNSET("unset"),
     ROW("row"),
     COLUMN("column"),
     ROWREVERSE("rowReverse"),
@@ -179,6 +181,7 @@ enum class SnglFlexDirection(private val sngl: String) {
 }
 
 enum class SnglAlignment(private val sngl: String) {
+    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -189,6 +192,7 @@ enum class SnglAlignment(private val sngl: String) {
 }
 
 enum class SnglJustification(private val sngl: String) {
+    UNSET("unset"),
     START("start"),
     CENTER("center"),
     END("end"),
@@ -200,6 +204,7 @@ enum class SnglJustification(private val sngl: String) {
 }
 
 enum class SnglPosition(private val sngl: String) {
+    UNSET("unset"),
     STATIC("static"),
     RELATIVE("relative"),
     ABSOLUTE("absolute"),
@@ -210,6 +215,7 @@ enum class SnglPosition(private val sngl: String) {
 }
 
 enum class SnglFontWeight(private val sngl: String) {
+    UNSET("unset"),
     NORMAL("normal"),
     BOLD("bold"),
     LIGHTER("lighter"),
@@ -219,6 +225,7 @@ enum class SnglFontWeight(private val sngl: String) {
 }
 
 enum class SnglFontStyle(private val sngl: String) {
+    UNSET("unset"),
     NORMAL("normal"),
     ITALIC("italic"),
     OBLIQUE("oblique");
@@ -227,6 +234,7 @@ enum class SnglFontStyle(private val sngl: String) {
 }
 
 enum class SnglTextAlign(private val sngl: String) {
+    UNSET("unset"),
     LEFT("left"),
     CENTER("center"),
     RIGHT("right"),
@@ -236,6 +244,7 @@ enum class SnglTextAlign(private val sngl: String) {
 }
 
 enum class SnglWhiteSpace(private val sngl: String) {
+    UNSET("unset"),
     NORMAL("normal"),
     PRE("pre"),
     PREWRAP("preWrap"),
@@ -246,6 +255,7 @@ enum class SnglWhiteSpace(private val sngl: String) {
 }
 
 enum class SnglBorderStyle(private val sngl: String) {
+    UNSET("unset"),
     NONE("none"),
     SOLID("solid"),
     DASHED("dashed"),
@@ -256,6 +266,7 @@ enum class SnglBorderStyle(private val sngl: String) {
 }
 
 enum class SnglDisplay(private val sngl: String) {
+    UNSET("unset"),
     FLEX("flex"),
     BLOCK("block"),
     INLINE("inline"),
@@ -268,6 +279,7 @@ enum class SnglDisplay(private val sngl: String) {
 }
 
 enum class SnglListStyle(private val sngl: String) {
+    UNSET("unset"),
     NONE("none"),
     DISC("disc"),
     CIRCLE("circle"),
@@ -277,34 +289,39 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-internal class MainScreenState {
+class MainScreenState {
     val rows = mutableStateListOf("a", "b")
     val picks = mutableStateListOf("", "")
     var shown by mutableStateOf(true)
     var one by mutableStateOf("")
     var open__inst0 by mutableStateOf(false)
-    var visible by mutableStateOf(true)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun choose__inst0(label: String) {
         open__inst0 = false
-        var at = choiceLabeled(listOf(ChoiceRecord(label = "x", value = "x")), label)
-        for ((i, o) in listOf(ChoiceRecord(label = "x", value = "x")).withIndex()) {
-            if (at < 0 && o.value.toString() == label) {
-                at = i
-            }
+        var at = choiceLabeled__string(listOf(Choice__record__string(label = "x", value = "x")), label)
+        for ((i, o) in listOf(Choice__record__string(label = "x", value = "x")).withIndex()) {
+        	if (((at < 0) && (o.value.toString() == label))) {
+        		at = i
+        	}
         }
-        if (at >= 0 && listOf(ChoiceRecord(label = "x", value = "x"))[at].value != one) {
-            one = listOf(ChoiceRecord(label = "x", value = "x"))[at].value
+        if (((at >= 0) && (listOf(Choice__record__string(label = "x", value = "x"))[at].value != one))) {
+        	var __held_value = listOf(Choice__record__string(label = "x", value = "x"))[at].value
+        	one = __held_value
         }
+        __after_sngl_platform_android_choose__inst0()
     }
-    fun created(saved: android.os.Bundle?) {
-        edgeToEdge(self)
-        SnglProcess.start(self)
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
+    }
+    fun __after_sngl_platform_android_choose__inst0() {
+        return
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -324,8 +341,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
-        state.created(p0)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -336,31 +353,33 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -371,79 +390,79 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Box(modifier = Modifier.snglChooses({ v: String ->
-                state.choose__inst0(v)
-            })) {
-                OutlinedTextField(value = choiceLabel(listOf(ChoiceRecord(label = "x", value = "x")), state.one), readOnly = true, enabled = true, singleLine = true, onValueChange = {}, trailingIcon = {
-                    Text(text = "▾")
+    state.choose__inst0(v)
+})) {
+                OutlinedTextField(value = choiceLabel__string(listOf(Choice__record__string(label = "x", value = "x")), state.one), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, trailingIcon = {
+                    Text(text = "▾", modifier = Modifier)
                 })
                 Box(modifier = Modifier.matchParentSize().clickable(enabled = true, onClick = {  ->
-                    state.open__inst0 = true
-                })) {
+    state.open__inst0 = true
+})) {
                 }
                 DropdownMenu(expanded = state.open__inst0, onDismissRequest = {
                     state.open__inst0 = false
                 }) {
-                    for (opt in listOf(ChoiceRecord(label = "x", value = "x"))) {
+                    for (opt in listOf(Choice__record__string(label = "x", value = "x"))) {
                         DropdownMenuItem(onClick = {
                             state.choose__inst0(opt.label)
                         }, text = {
-                            Text(text = opt.label)
+                            Text(text = opt.label, modifier = Modifier)
                         })
                     }
                 }
             }
             for ((i, r) in __identified0(state.rows).withIndex()) {
                 key(r.id) {
-                    __select_state0(__start_value = "", placeholder = r.elem, options = listOf(ChoiceRecord(label = "x", value = "x"), ChoiceRecord(label = "y", value = "y")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onChange = { v ->
+                    __select_state0(__start_value = "", placeholder = r.elem, options = listOf(Choice__record__string(label = "x", value = "x"), Choice__record__string(label = "y", value = "y")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onChange = { v ->
                         state.picks[i] = v
                     })
                 }
             }
             if (state.shown) {
-                Select__string(value = state.one, options = listOf(ChoiceRecord(label = "z", value = "z")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onValue = { __value ->
+                Select__string(value = state.one, options = listOf(Choice__record__string(label = "z", value = "z")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onValue = { __value ->
                     state.one = __value
                 })
             }
             Button(onClick = {
                 state.shown = !state.shown
-            }, enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                Text(text = "t")
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "t", modifier = Modifier)
             }
         }
     }
 }
 
 @Composable
-fun Select__string(placeholder: String = "", value: String, disabled: Boolean = false, focusable: Boolean = true, style: Style = Style(), options: List<ChoiceRecord> = listOf<ChoiceRecord>(), __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, slotContent: (@Composable () -> Unit)? = null, onChange: ((String) -> Unit)? = null, onFocus: (() -> Unit)? = null, onBlur: (() -> Unit)? = null, onValue: ((String) -> Unit)? = null, __testTag: String = "") {
+fun Select__string(placeholder: String = "", value: String, disabled: Boolean = false, focusable: Boolean = true, style: Style = Style(), options: List<Choice__record__string> = listOf<Choice__record__string>(), __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, slotContent: (@Composable () -> Unit)? = null, onChange: ((String) -> Unit)? = null, onFocus: (() -> Unit)? = null, onBlur: (() -> Unit)? = null, onValue: ((String) -> Unit)? = null, __testTag: String = "") {
     var open by remember { mutableStateOf(false) }
 
     fun choose(label: String) {
         open = false
-        var at = choiceLabeled(options, label)
+        var at = choiceLabeled__string(options, label)
         for ((i, o) in options.withIndex()) {
-            if (at < 0 && o.value.toString() == label) {
-                at = i
-            }
+        	if (((at < 0) && (o.value.toString() == label))) {
+        		at = i
+        	}
         }
-        if (at >= 0 && options[at].value != value) {
-            onValue?.invoke(options[at].value)
-            onChange?.invoke(options[at].value)
+        if (((at >= 0) && (options[at].value != value))) {
+        	onValue?.invoke(options[at].value)
+        	onChange?.invoke(options[at].value)
         }
     }
 
-    Box(modifier = (if (__testTag.isEmpty()) Modifier else Modifier.testTag(__testTag)).then(flexed(if (style == Style()) Modifier else styleModifier(style, true), style.flex, __ctx_flexShare).snglChooses({ v: String ->
-        choose(v)
-    }))) {
-        OutlinedTextField(value = choiceLabel(options, value), readOnly = true, enabled = disabled == false, singleLine = true, modifier = if (focusable) Modifier else Modifier.snglUnfocusable(), onValueChange = {}, label = {
-            if (placeholder != "") {
-                Text(text = placeholder)
+    Box(modifier = Modifier.then(if (__testTag.isEmpty()) Modifier else Modifier.testTag(__testTag)).then(flexed((if ((style == Style())) Modifier else styleModifier(style, true)), style.flex, __ctx_flexShare).snglChooses({ v: String ->
+    choose(v)
+}))) {
+        OutlinedTextField(value = choiceLabel__string(options, value), readOnly = true, enabled = (disabled == false), singleLine = true, modifier = (if (focusable) Modifier else Modifier.snglUnfocusable()), onValueChange = {}, label = {
+            if ((placeholder != "")) {
+                Text(text = placeholder, modifier = Modifier)
             }
         }, trailingIcon = {
-            Text(text = "▾")
+            Text(text = "▾", modifier = Modifier)
         })
-        Box(modifier = focusOf(Modifier.matchParentSize(), focusable).clickable(enabled = disabled == false, onClick = {  ->
-            open = true
-        })) {
+        Box(modifier = focusOf(Modifier.matchParentSize(), focusable).clickable(enabled = (disabled == false), onClick = {  ->
+    open = true
+})) {
         }
         DropdownMenu(expanded = open, onDismissRequest = {
             open = false
@@ -452,7 +471,7 @@ fun Select__string(placeholder: String = "", value: String, disabled: Boolean = 
                 DropdownMenuItem(onClick = {
                     choose(opt.label)
                 }, text = {
-                    Text(text = opt.label)
+                    Text(text = opt.label, modifier = Modifier)
                 })
             }
         }
@@ -460,37 +479,39 @@ fun Select__string(placeholder: String = "", value: String, disabled: Boolean = 
 }
 
 @Composable
-fun __select_state0(__start_value: String = "", placeholder: String, options: List<ChoiceRecord>, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, onChange: ((String) -> Unit)? = null) {
+fun __select_state0(__start_value: String = "", placeholder: String, options: List<Choice__record__string>, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, onChange: ((String) -> Unit)? = null) {
     var value by remember { mutableStateOf(__start_value) }
     var open__inst1 by remember { mutableStateOf(false) }
 
     fun choose__inst1(label: String) {
         open__inst1 = false
-        var at = choiceLabeled(options, label)
+        var at = choiceLabeled__string(options, label)
         for ((i, o) in options.withIndex()) {
-            if (at < 0 && o.value.toString() == label) {
-                at = i
-            }
+        	if (((at < 0) && (o.value.toString() == label))) {
+        		at = i
+        	}
         }
-        if (at >= 0 && options[at].value != value) {
-            value = options[at].value
-            onChange?.invoke(options[at].value)
+        if (((at >= 0) && (options[at].value != value))) {
+        	var __held_value = options[at].value
+        	value = __held_value
+        	var __held_change0 = options[at].value
+        	onChange?.invoke(__held_change0)
         }
     }
 
     Box(modifier = Modifier.snglChooses({ v: String ->
-        choose__inst1(v)
-    })) {
-        OutlinedTextField(value = choiceLabel(options, value), readOnly = true, enabled = true, singleLine = true, onValueChange = {}, label = {
-            if (placeholder != "") {
-                Text(text = placeholder)
+    choose__inst1(v)
+})) {
+        OutlinedTextField(value = choiceLabel__string(options, value), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, label = {
+            if ((placeholder != "")) {
+                Text(text = placeholder, modifier = Modifier)
             }
         }, trailingIcon = {
-            Text(text = "▾")
+            Text(text = "▾", modifier = Modifier)
         })
         Box(modifier = Modifier.matchParentSize().clickable(enabled = true, onClick = {  ->
-            open__inst1 = true
-        })) {
+    open__inst1 = true
+})) {
         }
         DropdownMenu(expanded = open__inst1, onDismissRequest = {
             open__inst1 = false
@@ -499,42 +520,42 @@ fun __select_state0(__start_value: String = "", placeholder: String, options: Li
                 DropdownMenuItem(onClick = {
                     choose__inst1(opt.label)
                 }, text = {
-                    Text(text = opt.label)
+                    Text(text = opt.label, modifier = Modifier)
                 })
             }
         }
     }
 }
 
-fun __identified0(__xs: List<String>): List<IdElem> {
-    val __seen = mutableMapOf<String, Int>()
-    val __out = mutableListOf<IdElem>()
+fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
+    var __seen = mutableMapOf<String, Int>()
+    var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
-        var __id = __x.replace("#", "##")
-        val __n = __seen.getOrDefault(__id, 0)
-        __seen[__id] = __n + 1
-        if (__n > 0) {
-            __id = __id + "#" + __n.toString()
-        }
-        __out.add(IdElem(id = __id, elem = __x))
+    	var __id = __x.replace("#", "##")
+    	var __n = __seen.getOrDefault(__id, 0)
+    	__seen[__id] = (__n + 1)
+    	if ((__n > 0)) {
+    		__id = ((__id + "#") + __n.toString())
+    	}
+    	__out.add(__anon_id_elem_c6a818(id = __id, elem = __x))
     }
     return __out
 }
 
-fun choiceLabeled(options: List<ChoiceRecord>, label: String): Int {
+fun choiceLabeled__string(options: List<Choice__record__string>, label: String): Int {
     for ((i, o) in options.withIndex()) {
-        if (o.label == label) {
-            return i
-        }
+    	if ((o.label == label)) {
+    		return i
+    	}
     }
     return -1
 }
 
-fun choiceLabel(options: List<ChoiceRecord>, value: String): String {
+fun choiceLabel__string(options: List<Choice__record__string>, value: String): String {
     for (o in options) {
-        if (o.value == value) {
-            return o.label
-        }
+    	if ((o.value == value)) {
+    		return o.label
+    	}
     }
     return ""
 }
@@ -543,60 +564,60 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
-fun focusOf(m: androidx.compose.ui.Modifier, focusable: Boolean): androidx.compose.ui.Modifier = if (focusable) m else m.snglUnfocusable()
+fun focusOf(m: androidx.compose.ui.Modifier, focusable: Boolean): androidx.compose.ui.Modifier = (if (focusable) m else m.snglUnfocusable())
 
-fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = if (flex == null || flex <= 0.0) m else m.then(share(flex.toFloat()))
+fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = (if (((flex == null) || (flex!! <= 0.0))) m else m.then(share(flex!!.toFloat())))
 
 fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     var m: androidx.compose.ui.Modifier = Modifier
-    var top: Measurement? = if (s.marginTop != null) s.marginTop else if (s.marginY != null) s.marginY else s.margin
-    var right: Measurement? = if (s.marginRight != null) s.marginRight else if (s.marginX != null) s.marginX else s.margin
-    var bottom: Measurement? = if (s.marginBottom != null) s.marginBottom else if (s.marginY != null) s.marginY else s.margin
-    var left: Measurement? = if (s.marginLeft != null) s.marginLeft else if (s.marginX != null) s.marginX else s.margin
-    if (top != null || right != null || bottom != null || left != null) {
-        m = m.padding(Dp((nonNegative(if (left == null) 0.0 else left!!.px + 16.0 * (left!!.em + left!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (top == null) 0.0 else top!!.px + 16.0 * (top!!.em + top!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (right == null) 0.0 else right!!.px + 16.0 * (right!!.em + right!!.rem)) + 0.0).toFloat()), Dp((nonNegative(if (bottom == null) 0.0 else bottom!!.px + 16.0 * (bottom!!.em + bottom!!.rem)) + 0.0).toFloat()))
+    var top: Measurement? = (if ((s.marginTop != null)) s.marginTop else (if ((s.marginY != null)) s.marginY else s.margin))
+    var right: Measurement? = (if ((s.marginRight != null)) s.marginRight else (if ((s.marginX != null)) s.marginX else s.margin))
+    var bottom: Measurement? = (if ((s.marginBottom != null)) s.marginBottom else (if ((s.marginY != null)) s.marginY else s.margin))
+    var left: Measurement? = (if ((s.marginLeft != null)) s.marginLeft else (if ((s.marginX != null)) s.marginX else s.margin))
+    if (((((top != null) || (right != null)) || (bottom != null)) || (left != null))) {
+    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + 0.0).toFloat()))
     }
-    if (s.zIndex != null) {
-        m = m.zIndex(s.zIndex!!.toFloat())
+    if ((s.zIndex != null)) {
+    	m = m.zIndex(s.zIndex!!.toFloat())
     }
-    if (s.minWidth != null || s.maxWidth != null) {
-        m = m.widthIn(if (s.minWidth != null) Dp((s.minWidth!!.px + 16.0 * (s.minWidth!!.em + s.minWidth!!.rem)).toFloat()) else Dp.Unspecified, if (s.maxWidth != null) Dp((s.maxWidth!!.px + 16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem)).toFloat()) else Dp.Unspecified)
+    if (((s.minWidth != null) || (s.maxWidth != null))) {
+    	m = m.widthIn((if ((s.minWidth != null)) Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat()) else Dp.Unspecified), (if ((s.maxWidth != null)) Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat()) else Dp.Unspecified))
     }
-    if (s.maxHeight != null) {
-        m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + 16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem)).toFloat()))
+    if ((s.maxHeight != null)) {
+    	m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
     }
-    if (s.width != null) {
-        m = m.width(Dp((s.width!!.px + 16.0 * (s.width!!.em + s.width!!.rem)).toFloat()))
+    if ((s.width != null)) {
+    	m = m.width(Dp((s.width!!.px + (16.0 * (s.width!!.em + s.width!!.rem))).toFloat()))
     }
-    if (s.height != null) {
-        m = m.height(Dp((s.height!!.px + 16.0 * (s.height!!.em + s.height!!.rem)).toFloat()))
+    if ((s.height != null)) {
+    	m = m.height(Dp((s.height!!.px + (16.0 * (s.height!!.em + s.height!!.rem))).toFloat()))
     }
-    if (s.opacity != null) {
-        m = m.alpha(s.opacity!!.toFloat())
+    if ((s.opacity != null)) {
+    	m = m.alpha(s.opacity!!.toFloat())
     }
-    val shape: androidx.compose.ui.graphics.Shape = if (s.borderRadius == null) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + 16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem)).toFloat()))
-    if (s.borderRadius != null) {
-        m = m.clip(shape)
+    var shape: androidx.compose.ui.graphics.Shape = (if ((s.borderRadius == null)) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat())))
+    if ((s.borderRadius != null)) {
+    	m = m.clip(shape)
     }
     var edge = 0.0
-    if (s.borderWidth != null) {
-        edge = s.borderWidth!!.px + 16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)
-        m = m.border(Dp((s.borderWidth!!.px + 16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)).toFloat()), composeOf(if (s.borderColor != null) s.borderColor!! else if (s.color != null) s.color!! else Color()), shape)
+    if ((s.borderWidth != null)) {
+    	edge = (s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)))
+    	m = m.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), composeOf((if ((s.borderColor != null)) s.borderColor!! else (if ((s.color != null)) s.color!! else Color()))), shape)
     }
-    if (paints && s.background != null) {
-        m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
+    if ((paints && (s.background != null))) {
+    	m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
     }
-    top = if (s.paddingTop != null) s.paddingTop else if (s.paddingY != null) s.paddingY else s.padding
-    right = if (s.paddingRight != null) s.paddingRight else if (s.paddingX != null) s.paddingX else s.padding
-    bottom = if (s.paddingBottom != null) s.paddingBottom else if (s.paddingY != null) s.paddingY else s.padding
-    left = if (s.paddingLeft != null) s.paddingLeft else if (s.paddingX != null) s.paddingX else s.padding
-    if (edge != 0.0 || top != null || right != null || bottom != null || left != null) {
-        m = m.padding(Dp((nonNegative(if (left == null) 0.0 else left!!.px + 16.0 * (left!!.em + left!!.rem)) + edge).toFloat()), Dp((nonNegative(if (top == null) 0.0 else top!!.px + 16.0 * (top!!.em + top!!.rem)) + edge).toFloat()), Dp((nonNegative(if (right == null) 0.0 else right!!.px + 16.0 * (right!!.em + right!!.rem)) + edge).toFloat()), Dp((nonNegative(if (bottom == null) 0.0 else bottom!!.px + 16.0 * (bottom!!.em + bottom!!.rem)) + edge).toFloat()))
+    top = (if ((s.paddingTop != null)) s.paddingTop else (if ((s.paddingY != null)) s.paddingY else s.padding))
+    right = (if ((s.paddingRight != null)) s.paddingRight else (if ((s.paddingX != null)) s.paddingX else s.padding))
+    bottom = (if ((s.paddingBottom != null)) s.paddingBottom else (if ((s.paddingY != null)) s.paddingY else s.padding))
+    left = (if ((s.paddingLeft != null)) s.paddingLeft else (if ((s.paddingX != null)) s.paddingX else s.padding))
+    if ((((((edge != 0.0) || (top != null)) || (right != null)) || (bottom != null)) || (left != null))) {
+    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + edge).toFloat()))
     }
     return m
 }
 
-fun nonNegative(v: Double): Double = if (v < 0.0) 0.0 else v
+fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglChooses.kt --
@@ -616,6 +637,26 @@ fun Modifier.snglChooses(onText: (String) -> Unit): Modifier = semantics {
     setText { typed ->
         onText(typed.text)
         true
+    }
+}
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
     }
 }
 -- out/kotlin/android/SnglFlexShare.kt --
@@ -778,4 +819,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:853157016136eec002ce77fdfb2e0c32
+pass sha256:8d7bbad8a797a44ea135c40d8f96796e

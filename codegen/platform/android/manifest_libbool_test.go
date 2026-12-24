@@ -45,7 +45,7 @@ func manifestOf(t *testing.T, components []string, body string) ([]ir.ManifestEl
 		t.Fatalf("check: %s\n%s", firstError(diags), src)
 	}
 	b := ir.BuildOf(pkg, "android", "kotlin")
-	ir.NoteReachedMarks(b)
+	ir.NoteReachedMarks(b, "android", "kotlin")
 	gradle := false
 	return manifestElements(b, Config{Package: "test.sngl.app", Gradle: &gradle}.withDefaults())
 }
@@ -81,7 +81,7 @@ func TestLibraryBoolsAreSaidAsTheirManifestsSay(t *testing.T) {
 		t.Errorf("one library exports x.S and one is silent: exported=%q (%v), want true", got, err)
 	}
 
-	program := "    libB()\n    manifest.service(name=\"x.S\") {\n        manifest.metaData(name=\"m\", value=\"v\")\n    }\n"
+	program := "    libB()\n    manifest.application {\n        manifest.service(name=\"x.S\") {\n            manifest.metaData(name=\"m\", value=\"v\")\n        }\n    }\n"
 	els, err = manifestOf(t, []string{no}, program)
 	if got, ok := exportedOf(els); err != nil || !ok || got != "false" {
 		t.Errorf("a library un-exports x.S and the program adds to it: exported=%q (%v), want false", got, err)

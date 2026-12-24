@@ -488,7 +488,7 @@ func argNamed(n *ir.NodeInst, name string) ir.Expr {
 // member being written. A read of state is refused rather than evaluated,
 // since the value it has before the program runs is not what it will have.
 func buildValue(env *interp.Env, e ir.Expr, at ast.Pos) (any, error) {
-	if a := interp.IRASTOf(e); a != nil {
+	if a := ir.ExprAST(e); a != nil {
 		if p := a.ExprPos(); p != nil && p.IsSet() {
 			at = *p
 		}

@@ -624,7 +624,7 @@ func interleaveComments[T any](b *builder, openLine, closeLine int, items []T, l
 	}
 	out := make([]T, 0, len(items))
 	prev := openLine
-	for _, item := range items {
+	for i, item := range items {
 		at := line(item)
 		if at == 0 {
 			out = append(out, item)
@@ -634,8 +634,10 @@ func interleaveComments[T any](b *builder, openLine, closeLine int, items []T, l
 			out = append(out, wrap(c))
 		}
 		out = append(out, item)
-		if c := b.claimInlineComment(at); c != nil {
-			out = append(out, wrap(c))
+		if i+1 == len(items) || line(items[i+1]) != at {
+			if c := b.claimInlineComment(at); c != nil {
+				out = append(out, wrap(c))
+			}
 		}
 		prev = at + 1
 	}
@@ -744,16 +746,27 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 		return e
 	}
 	it.skip() // lbrace
+	var list []*ast.EnumMember
+	endList := func() {
+		b.shareEnumPayloads(list)
+		list = nil
+	}
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == EnumBodyItem {
 			if item := b.buildEnumBodyItem(it.enter()); item != nil {
 				e.Body = append(e.Body, item)
+				if m, ok := item.(*ast.EnumMember); ok {
+					list = append(list, m)
+				} else {
+					endList()
+				}
 			}
 		} else {
 			if !it.isNonTerminal() {
 				switch tok := it.token(); tok.Type {
 				case SEMICOLON:
 					e.IsMultiline = true
+					endList()
 				case RBRACE:
 					rbraceLine = tok.Line
 				}
@@ -761,6 +774,7 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 			it.skip() // comma or semi or rbrace
 		}
 	}
+	endList()
 	e.Body = interleaveComments(b, lbraceLine, rbraceLine, e.Body,
 		func(i ast.EnumBodyItem) int { return bodyItemLine(i) },
 		func(c *ast.Comment) ast.EnumBodyItem { return c })
@@ -771,6 +785,23 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 		}
 	}
 	return e
+}
+
+func (b *builder) shareEnumPayloads(list []*ast.EnumMember) {
+	if !slices.ContainsFunc(list, func(m *ast.EnumMember) bool { return m.Payload != nil }) {
+		return
+	}
+	var payload ast.TypeExpr
+	for _, m := range slices.Backward(list) {
+		switch {
+		case m.Payload != nil:
+			payload = m.Payload
+		case payload == nil || m.Value != nil:
+			b.errorf(m.Pos, "member %s has no type in a list where others do: write it on its own line or after a `;`", m.Name)
+		default:
+			m.Payload, m.SharesPayload = payload, true
+		}
+	}
 }
 
 func (b *builder) buildEnumBodyItem(it nodeIter) ast.EnumBodyItem {
@@ -827,7 +858,7 @@ func (b *builder) buildEnumMember(it nodeIter) *ast.EnumMember {
 // --- Unit declaration ---
 
 func (b *builder) buildUnitDecl(it nodeIter) *ast.UnitDef {
-	// UnitDecl = kw_unit [ ident ] ( lbrace [ ArgList ] rbrace | assign Type ) .
+	// UnitDecl = kw_unit [ ident ] ( lbrace [ UnitSuffix { (comma | semi) UnitSuffix } [ comma | semi ] ] rbrace | assign Type ) .
 	pos := b.posFromToken(it.shift()) // kw_unit
 	u := &ast.UnitDef{Pos: pos}
 	if !it.done() && !it.isNonTerminal() && it.tokenType() == IDENT {
@@ -845,18 +876,31 @@ func (b *builder) buildUnitDecl(it nodeIter) *ast.UnitDef {
 		lbraceLine = it.token().Line
 	}
 	it.skip() // lbrace
+	var list []*ast.UnitSuffix
+	endList := func() {
+		b.shareUnitTypes(list)
+		list = nil
+	}
 	for !it.done() {
-		if it.isNonTerminal() && it.symbol() == ArgList {
-			for _, s := range b.buildUnitSuffixes(it.enter(), &u.IsMultiline) {
+		if it.isNonTerminal() && it.symbol() == UnitSuffix {
+			if s := b.buildUnitSuffix(it.enter()); s.Name != "" {
+				list = append(list, s)
 				u.Body = append(u.Body, s)
 			}
-		} else {
-			if !it.isNonTerminal() && it.tokenType() == RBRACE {
-				rbraceLine = it.token().Line
-			}
-			it.skip() // rbrace
+			continue
 		}
+		if !it.isNonTerminal() {
+			switch tok := it.token(); tok.Type {
+			case SEMICOLON:
+				u.IsMultiline = true
+				endList()
+			case RBRACE:
+				rbraceLine = tok.Line
+			}
+		}
+		it.skip() // comma or semi or rbrace
 	}
+	endList()
 	u.Body = interleaveComments(b, lbraceLine, rbraceLine, u.Body,
 		func(i ast.UnitBodyItem) int { return bodyItemLine(i) },
 		func(c *ast.Comment) ast.UnitBodyItem { return c })
@@ -869,57 +913,42 @@ func (b *builder) buildUnitDecl(it nodeIter) *ast.UnitDef {
 	return u
 }
 
-func (b *builder) buildUnitSuffixes(it nodeIter, multiline *bool) []*ast.UnitSuffix {
-	var suffixes []*ast.UnitSuffix
-	for !it.done() {
-		if it.isNonTerminal() && it.symbol() == Arg {
-			sub := it.enter()
-			if s := b.buildUnitSuffix(sub); s != nil {
-				suffixes = append(suffixes, s)
-			}
-		} else {
-			if !it.isNonTerminal() && it.tokenType() == SEMICOLON {
-				*multiline = true
-			}
-			it.skip() // comma or semi
+func (b *builder) shareUnitTypes(list []*ast.UnitSuffix) {
+	if !slices.ContainsFunc(list, func(s *ast.UnitSuffix) bool { return s.Type != nil }) {
+		return
+	}
+	var typ ast.TypeExpr
+	for _, s := range slices.Backward(list) {
+		switch {
+		case s.Factor != nil:
+			typ = nil
+		case s.Type != nil:
+			typ = s.Type
+		case typ == nil:
+			b.errorf(s.Pos, "base %s has no type in a list where others do: write `%s float`, or put it on its own line or after a `;`", s.Name, s.Name)
+		default:
+			s.Type, s.SharesType = typ, true
 		}
 	}
-	return suffixes
 }
 
 func (b *builder) buildUnitSuffix(it nodeIter) *ast.UnitSuffix {
-	start := firstToken(it)
-	bad := func() *ast.UnitSuffix {
-		b.errorf(b.posFromToken(start), "a unit's suffix is a name, or a name = its factor")
-		return nil
+	s := &ast.UnitSuffix{}
+	if !it.done() && !it.isNonTerminal() && it.tokenType() == IDENT {
+		nameTok := it.shift()
+		s.Pos = b.posFromToken(nameTok)
+		s.Name = nameTok.Literal
 	}
-	if it.done() || it.isNonTerminal() || it.tokenType() != IDENT {
-		return bad()
+	if !it.done() && it.isNonTerminal() && it.symbol() == Type {
+		s.Type = b.buildType(it.enter())
 	}
-	nameTok := it.shift()
-	s := &ast.UnitSuffix{Pos: b.posFromToken(nameTok), Name: nameTok.Literal}
-	if !it.done() && it.isNonTerminal() && it.symbol() == IdentArgCont {
-		sub := it.enter()
-		if sub.done() || sub.isNonTerminal() || sub.tokenType() != ASSIGN {
-			return bad()
+	if !it.done() && !it.isNonTerminal() && it.tokenType() == ASSIGN {
+		it.skip() // assign
+		if !it.done() && it.isNonTerminal() {
+			s.Factor = b.buildExpr(it.enter())
 		}
-		sub.skip() // assign
-		if !sub.done() && sub.isNonTerminal() {
-			s.Factor = b.buildExpr(sub.enter())
-		}
-	}
-	if !it.done() {
-		return bad()
 	}
 	return s
-}
-
-// firstToken is the first token under it.
-func firstToken(it nodeIter) Token {
-	for it.isNonTerminal() {
-		it = it.enter()
-	}
-	return it.token()
 }
 
 // --- Style declaration ---
@@ -1679,6 +1708,7 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 	var args *ast.ArgList
 	var elemID string
 	for !it.done() && it.isNonTerminal() && it.symbol() == StmtPostfixOp {
+		b.bodyIsLast(lastBlock)
 		var id string
 		base, lastBlock, args, id = b.applyStmtPostfixOp(it.enter(), base, lastBlock, args)
 		if id != "" {
@@ -1700,6 +1730,7 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 
 	// Check for trailing assign or toggle
 	if !it.done() {
+		b.bodyIsLast(lastBlock)
 		if it.isNonTerminal() && it.symbol() == AssignOp {
 			op := b.buildAssignOp(it.enter())
 			var val ast.Expr
@@ -1821,6 +1852,12 @@ func splitTypeArgs(e ast.Expr) (ast.Expr, []ast.Expr) {
 	return e, nil
 }
 
+func (b *builder) bodyIsLast(body *ast.StmtBlock) {
+	if body != nil {
+		b.errorf(body.EndPos, "a node's body ends it: nothing follows on its line")
+	}
+}
+
 func (b *builder) applyStmtPostfixOp(it nodeIter, base ast.Expr, lastBlock *ast.StmtBlock, lastArgs *ast.ArgList) (ast.Expr, *ast.StmtBlock, *ast.ArgList, string) {
 	// StmtPostfixOp = dot ident | hash | lbracket Expr rbracket
 	//               | lparen [ ArgList ] rparen | StmtBlock .
@@ -1880,6 +1917,7 @@ func (b *builder) applyStmtPostfixOp(it nodeIter, base ast.Expr, lastBlock *ast.
 		call := &ast.CallExpr{
 			Pos:  ast.Pos(b.posFromToken(tok)),
 			Func: base,
+			Args: ast.ArgList{Pos: ast.Pos(b.posFromToken(tok))},
 		}
 		if !it.done() && it.isNonTerminal() && it.symbol() == ArgList {
 			call.Args = b.buildArgList(it.enter(), tok.Line)
@@ -2566,7 +2604,7 @@ func (b *builder) buildExprPostfixOp(it nodeIter, base ast.Expr) ast.Expr {
 		return ix
 	case LPAREN:
 		it.skip() // lparen
-		call := &ast.CallExpr{Pos: ast.Pos(b.posFromToken(tok)), Func: base}
+		call := &ast.CallExpr{Pos: ast.Pos(b.posFromToken(tok)), Func: base, Args: ast.ArgList{Pos: ast.Pos(b.posFromToken(tok))}}
 		if !it.done() && it.isNonTerminal() && it.symbol() == ArgList {
 			call.Args = b.buildArgList(it.enter(), tok.Line)
 		}
@@ -2808,21 +2846,18 @@ type anonFieldResult struct {
 func (b *builder) buildAnonStructLit(it nodeIter) ast.Expr {
 	// AnonStructLit = lbrace [ AnonField { (comma | semi) AnonField } ] rbrace .
 	var pos ast.Pos
-	var fields []ast.StructFieldLit
-	var entries []ast.MapEntry
+	var items []anonFieldResult
 	anyNonIdent, multiline := false, false
 	openLine := 0
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == AnonField {
 			r := b.buildAnonField(it.enter())
+			items = append(items, r)
 			if r.IsMap {
 				anyNonIdent = true
-				entries = append(entries, r.MapEntry)
 				if !pos.IsSet() {
 					pos = r.MapEntry.Pos
 				}
-			} else {
-				fields = append(fields, r.StructField)
 			}
 		} else {
 			switch tok := it.token(); tok.Type {
@@ -2843,19 +2878,29 @@ func (b *builder) buildAnonStructLit(it nodeIter) ast.Expr {
 			it.skip() // lbrace, rbrace, comma, semi
 		}
 	}
-	// If ANY key is non-ident, produce a MapLit. Convert any already-collected
-	// ident struct fields (parsed before the first non-ident was seen) into
-	// MapEntry values, then append the non-ident entries.
-	if anyNonIdent {
-		var allEntries []ast.MapEntry
-		for _, f := range fields {
-			allEntries = append(allEntries, ast.MapEntry{Key: &ast.IdentExpr{Name: f.Name}, Value: f.Value})
+	if !anyNonIdent {
+		s := &ast.StructExpr{Pos: pos, Multiline: multiline}
+		for _, r := range items {
+			s.Fields = append(s.Fields, r.StructField)
 		}
-		allEntries = append(allEntries, entries...)
-		return &ast.MapLit{Pos: pos, Entries: allEntries, Multiline: multiline}
+		return s
 	}
-	s := &ast.StructExpr{Pos: pos, Fields: fields, Multiline: multiline}
-	return s
+	m := &ast.MapLit{Pos: pos, Multiline: multiline}
+	for _, r := range items {
+		switch f := r.StructField; {
+		case r.IsMap:
+			m.Entries = append(m.Entries, r.MapEntry)
+		case f.Spread:
+			at := pos
+			if f.Value != nil {
+				at = *f.Value.ExprPos()
+			}
+			b.errorf(at, "spread not supported in map literal")
+		case f.Name != "":
+			m.Entries = append(m.Entries, ast.MapEntry{Pos: f.NamePos, Key: &ast.IdentExpr{Pos: f.NamePos, Name: f.Name}, Value: f.Value})
+		}
+	}
+	return m
 }
 
 func (b *builder) buildAnonField(it nodeIter) anonFieldResult {
@@ -3981,6 +4026,8 @@ func namesStorage(e ast.Expr) bool {
 		return namesStorage(e.Operand)
 	case *ast.UnaryExpr:
 		return namesStorage(e.Operand)
+	case *ast.ParenExpr:
+		return namesStorage(e.Inner)
 	}
 	return false
 }

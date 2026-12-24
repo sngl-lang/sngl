@@ -76,6 +76,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -84,12 +85,22 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import us.x.appl.ui.theme.appBarStyle
 
-internal class MainScreenState {
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+class MainScreenState {
     var opened by mutableStateOf(android.util.Log.i("cogfeed", "state"))
-    var visible by mutableStateOf(true)
+    var visible__inst0 by mutableStateOf(true)
     var __live_self__inst2: ComponentActivity? = null
     val self__inst2: ComponentActivity get() = __live_self__inst2 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun created__inst1(saved: android.os.Bundle?) {
@@ -98,7 +109,7 @@ internal class MainScreenState {
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -138,35 +149,36 @@ class CogFeed : Application() {
     override fun onCreate() {
         super.onCreate()
         SnglProcess.context = applicationContext
-        created(this)
+        created__inst0(this)
         SnglProcess.start(this)
     }
 
     override fun attachBaseContext(p0: android.content.Context) {
         super.attachBaseContext(p0)
-        attached(this, p0)
+        attached__inst0(this, p0)
     }
 
     override fun onTrimMemory(p0: Int) {
         super.onTrimMemory(p0)
-        trimmed(this, p0)
+        trimmed__inst0(this, p0)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -175,24 +187,24 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
                 __activity.finish()
             }
         }
-        Text(text = "opened " + state.opened.toString(), modifier = Modifier.safeDrawingPadding())
+        Text(text = ("opened " + state.opened.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
     }
 }
 
-fun created(self: android.app.Application) {
-    android.util.Log.i("cogfeed", "application " + self.getPackageName())
+fun created__inst0(self__inst1: android.app.Application) {
+    android.util.Log.i("cogfeed", ("application " + self__inst1.getPackageName()))
 }
 
-fun attached(self: android.app.Application, base: android.content.Context) {
+fun attached__inst0(self__inst1: android.app.Application, base: android.content.Context) {
     android.util.Log.i("cogfeed", "attach")
 }
 
-fun trimmed(self: android.app.Application, level: Int) {
-    android.util.Log.i("cogfeed", "trim " + level.toString())
+fun trimmed__inst0(self__inst1: android.app.Application, level: Int) {
+    android.util.Log.i("cogfeed", ("trim " + level.toString()))
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:0e4809d06da266c2b72eab2956087e5b
+pass sha256:843973e4a84919708021d9a38336a9e2

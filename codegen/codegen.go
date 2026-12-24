@@ -537,11 +537,6 @@ type HTTPRoute struct {
 // function where a Go server serves the page).
 type HTTPAction struct {
 	Name string // action identifier (e.g., "action0")
-	// Mutations is the full type-checked handler body, visual/DOM-patch
-	// statements included.
-	//
-	// Deprecated: use LogicalMutations, which excludes those.
-	Mutations []ir.Stmt
 	// LogicalMutations is the handler's state-mutation IR with visual/DOM-patch
 	// statements removed.
 	LogicalMutations []ir.Stmt

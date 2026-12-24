@@ -1,0 +1,126 @@
+# A call's @error handler that waits, in a function something follows: the copy
+# of the function that goes on once it is done held the handler's statements in
+# common with the function itself, and named locals only one of them declared.
+
+sngl test --platform=none f1.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=html f1.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=bubbletea f1.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=fyne f1.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --target cgtk4 f1.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=android f1.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+-- f1.sngl --
+import http "sngl:http"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func answer(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body="ok"}
+}
+
+component page ui.node {
+    var log = ""
+    var errs list[string] = []
+
+    func save(s string) {
+        if s == "bad" {
+            error.raise("no", "bad")
+        }
+    }
+
+    func one(i int) {
+        save("bad", @error(e) {
+            match var m = http.get("http://m/{i}") {
+                failed { errs.push("failed") }
+                ok { errs.push("{m.body}{e.message}") }
+            }
+        })
+    }
+
+    ui.button #b(text="b", @click {
+        one(3)
+        log += "x"
+    })
+}
+
+func testHandler(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.b.click()
+    t.wait(func() => c.log == "x", 2000)
+    t.assert(c.errs == ["okno"])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/f1.sngl/page/1 --
+sha256:ae1a5cd7eaec82d36a9ce48cb2b57083
+{
+  "results": [
+    {
+      "Desc": "Handler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/f1.sngl/page/1 --
+sha256:a45b3b9545ccbb47b1a53a4f75d52a62
+{
+  "results": [
+    {
+      "Desc": "Handler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/f1.sngl/page/1 --
+sha256:3d2ffc4d3df59cd5012ffc6f897f7d35
+{
+  "results": [
+    {
+      "Desc": "Handler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/f1.sngl/page/1 --
+sha256:1255b1dcae538a0e6f37221aec9b1e33
+{
+  "results": [
+    {
+      "Desc": "Handler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/f1.sngl/page/1 --
+sha256:6a340e790bc3b78900b471b1d0de0eab
+{
+  "results": [
+    {
+      "Desc": "Handler",
+      "Passed": true
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# A duration counts milliseconds to 2^53 of them, and Go's time.Duration
+# nanoseconds to 292 years, so a build declines a longer one rather than
+# writing a constant Go refuses.
+
+sngl check app.sngl
+
+! sngl generate --platform=bubbletea --out=gen app.sngl
+stderr '10800000000000ms is longer than Go.s time.Duration holds'
+
+! sngl generate --platform=bubbletea --out=gen negative.sngl
+stderr 'is longer than Go.s time.Duration holds'
+
+sngl generate --platform=android --out=gen app.sngl
+
+-- app.sngl --
+import time "sngl:time"
+import ui "sngl:ui"
+
+component page ui.node {
+    var d time.duration = 3000000h
+
+    ui.text(value="{d}")
+}
+
+ui.app {
+    page
+}
+-- negative.sngl --
+import time "sngl:time"
+import ui "sngl:ui"
+
+component page ui.node {
+    var d time.duration = 0ms - 3000000h
+
+    ui.text(value="{d}")
+}
+
+ui.app {
+    page
+}

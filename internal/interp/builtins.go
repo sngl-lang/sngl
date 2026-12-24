@@ -2,6 +2,7 @@ package interp
 
 import (
 	"duckfam.us/sngl/pkg/go/snglparse"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"math"
 	"strings"
@@ -138,22 +139,7 @@ var intrinsics = map[string]nativeFunc{
 		return out, nil
 	},
 	"string.substring": func(args []any) (any, error) {
-		// Rune (Unicode code point) semantics: indices count code points,
-		// not bytes, so a multi-byte rune is never split into invalid
-		// UTF-8. Matches SNGL's string-is-runes model (bugs.md #16).
-		runes := []rune(fmt.Sprintf("%v", args[0]))
-		start := ToInt(args[1])
-		end := ToInt(args[2])
-		if start < 0 {
-			start = 0
-		}
-		if end > len(runes) {
-			end = len(runes)
-		}
-		if start > end {
-			return "", nil
-		}
-		return string(runes[start:end]), nil
+		return snglstring.Substring(fmt.Sprintf("%v", args[0]), ToInt(args[1]), ToInt(args[2])), nil
 	},
 
 	// --- string/list length (native, replaces size()) ---
@@ -166,14 +152,14 @@ var intrinsics = map[string]nativeFunc{
 	"map.length": func(args []any) (any, error) {
 		m, ok := args[0].(map[string]any)
 		if !ok {
-			return nil, fmt.Errorf("map.length: want a map, got %T", args[0])
+			return nil, fmt.Errorf("map.length: want a map, got %s", ValueTypeName(args[0]))
 		}
 		return len(m), nil
 	},
 	"map.keys": func(args []any) (any, error) {
 		m, ok := args[0].(map[string]any)
 		if !ok {
-			return nil, fmt.Errorf("map.keys: want a map, got %T", args[0])
+			return nil, fmt.Errorf("map.keys: want a map, got %s", ValueTypeName(args[0]))
 		}
 		out := make([]any, 0, len(m))
 		for k := range m {
@@ -184,7 +170,7 @@ var intrinsics = map[string]nativeFunc{
 	"map.values": func(args []any) (any, error) {
 		m, ok := args[0].(map[string]any)
 		if !ok {
-			return nil, fmt.Errorf("map.values: want a map, got %T", args[0])
+			return nil, fmt.Errorf("map.values: want a map, got %s", ValueTypeName(args[0]))
 		}
 		out := make([]any, 0, len(m))
 		for _, v := range m {
@@ -195,7 +181,7 @@ var intrinsics = map[string]nativeFunc{
 	"map.contains": func(args []any) (any, error) {
 		m, ok := args[0].(map[string]any)
 		if !ok || len(args) != 2 {
-			return nil, fmt.Errorf("map.contains: want (map, key), got (%T, %d args)", args[0], len(args))
+			return nil, fmt.Errorf("map.contains: want (map, key), got (%s, %d args)", ValueTypeName(args[0]), len(args))
 		}
 		_, found := m[fmt.Sprintf("%v", args[1])]
 		return found, nil
@@ -203,7 +189,7 @@ var intrinsics = map[string]nativeFunc{
 	"map.get": func(args []any) (any, error) {
 		m, ok := args[0].(map[string]any)
 		if !ok || len(args) != 3 {
-			return nil, fmt.Errorf("map.get: want (map, key, default), got (%T, %d args)", args[0], len(args))
+			return nil, fmt.Errorf("map.get: want (map, key, default), got (%s, %d args)", ValueTypeName(args[0]), len(args))
 		}
 		if v, found := m[fmt.Sprintf("%v", args[1])]; found {
 			return v, nil
@@ -329,7 +315,7 @@ func init() {
 			}
 			lv, ok := args[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("%s requires a closure, got %T", name, args[0])
+				return nil, fmt.Errorf("%s requires a closure, got %s", name, ValueTypeName(args[0]))
 			}
 			return lv.Call(nil)
 		}
@@ -340,11 +326,11 @@ func init() {
 	intrinsics["list.filter"] = func(args []any) (any, error) {
 		list, ok := args[0].([]any)
 		if !ok || len(args) != 2 {
-			return nil, fmt.Errorf("filter: want (list, lambda), got (%T, %d args)", args[0], len(args))
+			return nil, fmt.Errorf("filter: want (list, lambda), got (%s, %d args)", ValueTypeName(args[0]), len(args))
 		}
 		lv, ok := args[1].(*LambdaValue)
 		if !ok {
-			return nil, fmt.Errorf("filter requires a lambda, got %T", args[1])
+			return nil, fmt.Errorf("filter requires a lambda, got %s", ValueTypeName(args[1]))
 		}
 		out := []any{}
 		for _, item := range list {
@@ -361,11 +347,11 @@ func init() {
 	intrinsics["list.map"] = func(args []any) (any, error) {
 		list, ok := args[0].([]any)
 		if !ok || len(args) != 2 {
-			return nil, fmt.Errorf("map: want (list, lambda), got (%T, %d args)", args[0], len(args))
+			return nil, fmt.Errorf("map: want (list, lambda), got (%s, %d args)", ValueTypeName(args[0]), len(args))
 		}
 		lv, ok := args[1].(*LambdaValue)
 		if !ok {
-			return nil, fmt.Errorf("map requires a lambda, got %T", args[1])
+			return nil, fmt.Errorf("map requires a lambda, got %s", ValueTypeName(args[1]))
 		}
 		out := make([]any, len(list))
 		for i, item := range list {

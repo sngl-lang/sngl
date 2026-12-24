@@ -525,11 +525,11 @@ func runConstEvalBatch(dir string, reqs []*nativeRequest) ([]byte, error) {
 		return nil, fmt.Errorf("writing evaluator source: %w", err)
 	}
 
-	runDir, err := os.MkdirTemp("", "sngl-consteval-*")
+	runDir, release, err := codegen.WorkDir("consteval")
 	if err != nil {
 		return nil, fmt.Errorf("creating output dir: %w", err)
 	}
-	defer os.RemoveAll(runDir)
+	defer release()
 	resultPath := filepath.Join(runDir, "results.sngl")
 
 	// A fallback directory is uniquely named, so its binary could never be

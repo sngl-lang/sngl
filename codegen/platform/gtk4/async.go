@@ -17,6 +17,8 @@ func init() {
 		}
 		return "snglPost(" + tr(args[0]) + ")", nil
 	})
+	golang.RegisterRun(platformName, "snglPost")
+	codegen.RegisterShimDialogs(platformName)
 }
 
 // A Go test waiting for what the loop drives runs the loop while it waits,

@@ -450,7 +450,7 @@ func IsComputed(f *ir.Func) bool {
 	// Emitted as a computed, fyne built its body with the getter emitter,
 	// which does not translate the updater the write needs: `__n0.Text = …`,
 	// a field no Go type has.
-	if f.Purity == ir.PurityMutates {
+	if f.Purity == ir.PurityMutates || f.WritesUntracked {
 		return false
 	}
 	// One that waits is a call: no target reads a value that suspends.

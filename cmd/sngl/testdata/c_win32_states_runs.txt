@@ -92,7 +92,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/win32/c/states.sngl/main/1 --
-sha256:71c5e03ba4bc6636b2512e3d79d6f976
+sha256:1bb3a2c4e5d2e167bf38fe6ab35316bd
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:71c5e03ba4bc6636b2512e3d79d6f976
   }
 }
 -- testrun/win32/c/states.sngl/main/2 --
-sha256:6e150bf32d4d2cea12d18068038a6248
+sha256:efa911d7b084b9b9c6276a8f4310d1b9
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:6e150bf32d4d2cea12d18068038a6248
   ]
 }
 -- testrun/win32/go/states.sngl/main/1 --
-sha256:94929b08c360db946506afb4bcf63cc9
+sha256:83e5cd5e8faca13b0b0cf4ee0d83644c
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:94929b08c360db946506afb4bcf63cc9
   ]
 }
 -- testrun/win32/go/states.sngl/main/2 --
-sha256:825fd84a865e840f8c0e0623ddb4b70a
+sha256:06d207caf6c7165e969644c440233fd2
 {
   "results": [
     {

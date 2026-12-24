@@ -124,7 +124,7 @@ ui.app {
     site()
 }
 -- testrun/html/none/app.sngl/site/1 --
-sha256:56db19a3d036fc6c6c06d4ec910f069d
+sha256:866a8ed3e3a68d5bf50fc075052bd491
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:56db19a3d036fc6c6c06d4ec910f069d
   ]
 }
 -- testrun/html/none/last.sngl/site/1 --
-sha256:f51fc13927d1ba799b933143a9844456
+sha256:77ca87c575b77d44ec77196b961d9b02
 {
   "results": [
     {

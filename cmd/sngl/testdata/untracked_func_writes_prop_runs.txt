@@ -1,0 +1,151 @@
+# A function that writes a two-way prop and returns a value is called as often as
+# it is written. The checker took the write for one of a local, so two calls in
+# one statement were made once.
+
+sngl test --platform=none app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component row(v ref[int] = 0) ui.node {
+    var got = 0
+
+    #[macro.untracked]
+    func setAndGet() int {
+        *v += 1
+        return *v
+    }
+
+    ui.button #b(text="{got} {v}", @click { got = setAndGet() + setAndGet() + *v })
+}
+
+struct box {
+    n int
+}
+
+component page ui.node {
+    var v = 1
+    var bs = [box{n=1}, box{n=1}]
+    ui.text(value="{v}")
+    row #r(v=&v)
+    for var &b = bs {
+        row #p(v=&b.n)
+    }
+}
+
+func testBothCallsAreMade(t test.Test, c page) {
+    c.r.b.click()
+    t.assert(c.v == 3)
+    t.assert(c.r.got == 8)
+    c.p[1].b.click()
+    t.assert(c.bs[1].n == 3)
+    t.assert(c.p[1].got == 8)
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:ec09fc7499c50a620c64761f54c81936
+{
+  "results": [
+    {
+      "Desc": "BothCallsAreMade",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:216476ec8b08330a8ae4be32dfd6c9b5
+{
+  "results": [
+    {
+      "Desc": "BothCallsAreMade",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:016ef28862b5bdc3b7f8894b05729bb6
+{
+  "results": [
+    {
+      "Desc": "BothCallsAreMade",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:bf4f13aed7a70a0aef2af9c58f36b066
+{
+  "results": [
+    {
+      "Desc": "BothCallsAreMade",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:e43819bce3cb2d4a0bb9f1a83a7ce216
+{
+  "results": [
+    {
+      "Desc": "BothCallsAreMade",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:979bdde27c9fd0183e60798b265c9365
+{
+  "results": [
+    {
+      "Desc": "BothCallsAreMade",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:f43902aa2b1e5535d77cd034ec58cd27
+{
+  "results": [
+    {
+      "Desc": "BothCallsAreMade",
+      "Passed": true
+    }
+  ]
+}

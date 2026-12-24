@@ -1,0 +1,206 @@
+# A parameter written after a question holds what was written, a function's own
+# and an event's: C's closures read the value it was called with.
+
+sngl test --platform=none app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '2 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '2 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component chooser(pick func(n int) = null) ui.node {
+    ui.button #go(text="go", @click { pick(3) })
+}
+
+component page ui.node {
+    var asked = ""
+    func leaves(k int, name string) {
+        if dialog.Alert.confirm("one") {
+            k += 1
+            name += "y"
+        } else {
+            k += 10
+            name += "n"
+        }
+        if dialog.Alert.confirm("two") {
+            k += 100
+        } else {
+            k += 1000
+        }
+        asked = "{k}{name}"
+    }
+    ui.button #b(text="b", @click { leaves(5, "a") })
+    chooser #c(@pick(n) {
+        if dialog.Alert.confirm("one") {
+            n += 1
+        } else {
+            n += 10
+        }
+        asked = "{n}"
+    })
+    ui.slider #s(value=2.0, @change(v) {
+        if dialog.Alert.confirm("one") {
+            v += 1
+        } else {
+            v += 10
+        }
+        asked = "{v}"
+    })
+    ui.text(value=asked)
+}
+
+func testParams(t test.Test, c page) {
+    t.setContext(dialog.answer, func(q string) => q == "two")
+    c.b.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "115an")
+}
+
+func testComponentEvent(t test.Test, c page) {
+    c.c.go.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "13")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:76421d147c6220f61ce2ac6b000d24e4
+{
+  "results": [
+    {
+      "Desc": "ComponentEvent",
+      "Passed": true
+    },
+    {
+      "Desc": "Params",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:84db7773362f94958afec251b9792389
+{
+  "results": [
+    {
+      "Desc": "ComponentEvent",
+      "Passed": true
+    },
+    {
+      "Desc": "Params",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:9df60c1edfea231177800b510eccc5e0
+{
+  "results": [
+    {
+      "Desc": "Params",
+      "Passed": true
+    },
+    {
+      "Desc": "ComponentEvent",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:01a2ff798fe5208a5b4442e2b53280b4
+{
+  "results": [
+    {
+      "Desc": "ComponentEvent",
+      "Passed": true
+    },
+    {
+      "Desc": "Params",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:411e5ae2c90c400a4f6fb458e47d74b3
+{
+  "results": [
+    {
+      "Desc": "ComponentEvent",
+      "Passed": true
+    },
+    {
+      "Desc": "Params",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:785bbead27e6db0e37b429034e9ccd4d
+{
+  "results": [
+    {
+      "Desc": "Params",
+      "Passed": true
+    },
+    {
+      "Desc": "ComponentEvent",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:4ce1f6fb53e1d99980348f022511ce75
+{
+  "results": [
+    {
+      "Desc": "ComponentEvent",
+      "Passed": true
+    },
+    {
+      "Desc": "Params",
+      "Passed": true
+    }
+  ]
+}

@@ -231,7 +231,7 @@ ui.app {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:a7dd47833fb55ba9e809a4639a4c556c
+sha256:e2c3128702ebc5b3c776e9e0e140278b
 {
   "stdout": "app"
 }

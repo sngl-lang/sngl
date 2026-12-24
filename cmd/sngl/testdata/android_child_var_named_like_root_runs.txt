@@ -55,7 +55,7 @@ func testEachCountIsItsOwn(t test.Test, c page) {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:c3663389df57182b2cf7bac16854e1ee
+sha256:3c02f50caf53af4d77de09ac5ae110d1
 {
   "results": [
     {
@@ -65,7 +65,7 @@ sha256:c3663389df57182b2cf7bac16854e1ee
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:470cf83863b4d0a689f62bba59685f16
+sha256:e5c15bef74a72c881f59d25e3aa72d7b
 {
   "results": [
     {
@@ -75,7 +75,7 @@ sha256:470cf83863b4d0a689f62bba59685f16
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:378b0fd7d0bb7aaec63ed357e704c462
+sha256:6c7279b3d0a716395c032656134b7621
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:378b0fd7d0bb7aaec63ed357e704c462
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:b9590aa52313cf1ab33f0f1042b4a3d5
+sha256:db463e9ed6e96672f8f4df87df60a470
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:b9590aa52313cf1ab33f0f1042b4a3d5
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:64313054a1cc0b35e243c8f37c70de50
+sha256:fcb020d40c620e39dde3666559675156
 {
   "results": [
     {

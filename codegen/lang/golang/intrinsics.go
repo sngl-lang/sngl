@@ -35,7 +35,9 @@ func init() {
 	// rune index — matching the interpreter and const folder.
 	regImp("string.length", []string{"unicode/utf8"}, func(a []string) string { return "utf8.RuneCountInString(" + a[0] + ")" })
 	regImp("string.indexOf", []string{"strings"}, func(a []string) string { return "strings.Index(" + a[0] + ", " + a[1] + ")" })
-	reg("string.substring", func(a []string) string { return "string([]rune(" + a[0] + ")[" + a[1] + ":" + a[2] + "])" })
+	regImp("string.substring", []string{"duckfam.us/sngl/pkg/go/snglstring"}, func(a []string) string {
+		return "snglstring.Substring(" + a[0] + ", " + a[1] + ", " + a[2] + ")"
+	})
 	// An option is a pointer, which snglparse answers; the interpreter reads
 	// the same grammar there. A base left out is 10: an intrinsic with no body
 	// is called as written.
@@ -81,7 +83,9 @@ func init() {
 	// drops the monotonic reading, which this is documented as not needing.
 	regImp("time.now", []string{"time"}, func(a []string) string { return "time.Now().UTC()" })
 	reg("datetime.add", func(a []string) string { return "(" + a[0] + ").Add(" + a[1] + ")" })
-	reg("time.between", func(a []string) string { return "(" + a[1] + ").Sub(" + a[0] + ")" })
+	regImp("time.between", []string{"time"}, func(a []string) string {
+		return "(" + a[1] + ").Sub(" + a[0] + ").Truncate(time.Millisecond)"
+	})
 
 	// --- float math --- (Math{Floor,Ceil,Round} return int)
 	regImp("float.floor", []string{"math"}, func(a []string) string { return "math.Floor(" + a[0] + ")" })
@@ -183,7 +187,9 @@ func init() {
 			"for __i, __v := range __src { __parts[__i] = fmt.Sprint(__v) }; " +
 			"return strings.Join(__parts, " + a[1] + ") }()", []string{"strings", "fmt"}
 	})
-	regImp("list.indexOf", []string{"slices"}, func(a []string) string { return "slices.Index(" + a[0] + ", " + a[1] + ")" })
+	regTyped("list.indexOf", []string{"slices"}, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		return (&goEqualer{pkg: pkg}).indexOf(ts[0].Elems[0], a[0], a[1])
+	})
 	// A Go slice expression aliases its operand and panics out of range; slice
 	// is documented to copy and to clamp both bounds to [0, length].
 	regTyped("list.slice", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
@@ -258,13 +264,10 @@ func init() {
 	// --- color ---
 	regImp("color.hex", []string{"duckfam.us/sngl/pkg/go/snglcolor"}, func(a []string) string { return "snglcolor.Hex(" + a[0] + ")" })
 
-	// --- File ---
+	// --- Alert ---
 	// Alert.* is deliberately absent: GoIRContext.evalAlertCall owns it, so a
-	// platform can replace it (gtk4 writes to os.Stderr) and the default
-	// appends to m.toasts. An emitter here would win over both — the platform
-	// would keep declaring the "os" import for a call that no longer used it.
-	reg("File.pick", func(a []string) string { return `""` })
-	reg("File.pickFolder", func(a []string) string { return `""` })
+	// platform can replace it and the default appends to m.toasts. An emitter
+	// here would win over both.
 
 	// --- intl (locale-aware formatting) ---
 	// Each maps to the same-named entry point in the Go i18n runtime; the

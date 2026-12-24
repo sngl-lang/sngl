@@ -49,7 +49,6 @@ import ui "sngl:ui"
 var asked list[string] = []
 
 func lookup(name string, life async.Lifetime) async.Result[int] {
-    asked.push(name)
     return {ok=name.length()}
 }
 
@@ -62,7 +61,7 @@ component asker(name string) ui.node {
         q.refresh()
     }
 
-    async.query #q(on=name, fetch=lookup, value=&length, pending=&pending, failure=&failure)
+    async.query #q(on=name, fetch=lookup, value=&length, pending=&pending, failure=&failure, @load { asked.push(name) })
     ui.button #retry(text="Again", @click { again() })
 }
 
@@ -96,7 +95,6 @@ import ui "sngl:ui"
 var asked list[string] = []
 
 func lookup(name string, life async.Lifetime) async.Result[int] {
-    asked.push(name)
     return {ok=name.length()}
 }
 
@@ -107,7 +105,7 @@ component asker(name string) ui.node {
         q.refresh()
     }
 
-    async.query #q(on=name, fetch=lookup, value=&length)
+    async.query #q(on=name, fetch=lookup, value=&length, @load { asked.push(name) })
     ui.button #retry(text="Again", @click { again() })
 }
 
@@ -134,7 +132,7 @@ ui.app {
     pair
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --
-sha256:9a696cee63c58b53f07b522c9e08cf52
+sha256:d5e42794e77a851ab0c64429ba5e82c8
 {
   "results": [
     {
@@ -144,7 +142,7 @@ sha256:9a696cee63c58b53f07b522c9e08cf52
   ]
 }
 -- testrun/bubbletea/go/unbound.sngl/pair/1 --
-sha256:2a67592a2b389272b084c98843efeb02
+sha256:3232d88d32d4e8a76a5c6bdc943d8208
 {
   "results": [
     {
@@ -154,7 +152,7 @@ sha256:2a67592a2b389272b084c98843efeb02
   ]
 }
 -- testrun/fyne/go/app.sngl/pair/1 --
-sha256:fdfaa6ae6cbb1e12a99c5042b1510d23
+sha256:4142cb5757c61aea51be72e8e90b0be8
 {
   "results": [
     {
@@ -164,7 +162,7 @@ sha256:fdfaa6ae6cbb1e12a99c5042b1510d23
   ]
 }
 -- testrun/fyne/go/unbound.sngl/pair/1 --
-sha256:6ea16775a637d6c4ae676d7a64b2774a
+sha256:8444fdce25678c9391efc638da9c5a2a
 {
   "results": [
     {
@@ -174,7 +172,7 @@ sha256:6ea16775a637d6c4ae676d7a64b2774a
   ]
 }
 -- testrun/gtk4/go/app.sngl/pair/1 --
-sha256:539d72d00aea467b83236d86caa668f8
+sha256:9d371b5cf4758c4f467314cc83b68bcc
 {
   "results": [
     {
@@ -184,7 +182,7 @@ sha256:539d72d00aea467b83236d86caa668f8
   ]
 }
 -- testrun/gtk4/go/unbound.sngl/pair/1 --
-sha256:f84dfff80ffce87ea31cbd1bc3a41b31
+sha256:15c7da081e88931ce7a5ed4faf22aca8
 {
   "results": [
     {
@@ -194,7 +192,7 @@ sha256:f84dfff80ffce87ea31cbd1bc3a41b31
   ]
 }
 -- testrun/html/none/app.sngl/pair/1 --
-sha256:f78fb997a26c265328ac73691bb32260
+sha256:68e4da6d055a6f207f2e543c4f28f395
 {
   "results": [
     {
@@ -204,7 +202,7 @@ sha256:f78fb997a26c265328ac73691bb32260
   ]
 }
 -- testrun/html/none/unbound.sngl/pair/1 --
-sha256:788ffd834c187c43cf95a1da39ecbf17
+sha256:a6ffd4e55cb254e50f76d33ab24ce744
 {
   "results": [
     {

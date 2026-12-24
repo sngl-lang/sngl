@@ -62,7 +62,7 @@ ui.app {
     main
 }
 -- testrun/html/none/click.sngl/main/1 --
-sha256:f431d26d4785c9ce25066fec5428f4d3
+sha256:9ec619ea111c59fd1c74c30ad6c4ebf9
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:f431d26d4785c9ce25066fec5428f4d3
   ]
 }
 -- testrun/html/none/load.sngl/main/1 --
-sha256:70ec7f07f9d3351ae667a5eafe4eb685
+sha256:5310a7ca8db9d3ad9f859ad6c69618b2
 {
   "results": [
     {

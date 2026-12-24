@@ -65,7 +65,7 @@ func testEachOuterCopyCountsItsOwn(t test.Test, c nest) {
     t.assert(c.peak == 2)
 }
 -- testrun/bubbletea/go/app.sngl/nest/1 --
-sha256:fa6131f19213d7e23cd27d5957653936
+sha256:a5a5b5e26df1d873990f05874ab31432
 {
   "results": [
     {
@@ -75,7 +75,7 @@ sha256:fa6131f19213d7e23cd27d5957653936
   ]
 }
 -- testrun/fyne/go/app.sngl/nest/1 --
-sha256:1becb94b0fca6d010976918880068952
+sha256:8dd2cc68f421c57bc1666ac5e9d0f5a6
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:1becb94b0fca6d010976918880068952
   ]
 }
 -- testrun/html/none/app.sngl/nest/1 --
-sha256:1d4855e5bebe7cc52f83552ed5a72948
+sha256:a46802daebfad6f1873f780fffc31f55
 {
   "results": [
     {

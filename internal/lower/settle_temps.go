@@ -13,14 +13,15 @@ import (
 // evaluate, one that only names another local neither is written again, and one
 // whose only read is the whole of what the next statement stores or passes. A
 // struct of names is read as those names, and a function called in one place is
-// moved there, for SpliceCalledLambdas to write out.
+// moved there, for SpliceCalledLambdas to write out: called is whether pkg
+// holds a statement it may.
 //
 // It runs after the build's second optimize, since a temp loses its last read
 // when the lambda it was handed to is folded away.
-func SettleTemps(pkg *ir.Package) {
-	defer dropReleasedOnly(pkg)
-	if !holdsAny(pkg) {
-		return
+func SettleTemps(pkg *ir.Package) (called bool) {
+	held, called := dropReleasedOnly(pkg)
+	if !held {
+		return called
 	}
 	fixed := fixedLocals(pkg)
 	stored := storedNames(pkg, fixed)
@@ -56,6 +57,8 @@ func SettleTemps(pkg *ir.Package) {
 		}
 		return stmts
 	})
+	_, called = dropReleasedOnly(pkg)
+	return called
 }
 
 // readsFieldwise reports whether lv holds a struct built of names nothing
@@ -244,18 +247,6 @@ func localRead(pkg *ir.Package, e ir.Expr) *ir.Ident {
 		}
 		e = sel.Operand
 	}
-}
-
-func holdsAny(pkg *ir.Package) bool {
-	found := false
-	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if lv, ok := n.(*ir.LocalVar); ok && holdsArgument(lv) {
-			found = true
-			return ir.SkipAll
-		}
-		return nil
-	})
-	return found
 }
 
 func holdsArgument(lv *ir.LocalVar) bool {

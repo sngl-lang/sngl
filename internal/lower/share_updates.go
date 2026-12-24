@@ -46,21 +46,18 @@ func ShareUpdates(pkg *ir.Package, f Features, opts Options) {
 	if len(order) == 0 {
 		return
 	}
-	names := spelledNames(pkg)
-	for _, n := range reservedFor(pkg, f, opts) {
-		names.taken[n] = true
-	}
-	for _, fn := range names.funcs {
-		maps.Copy(names.taken, fn.names)
-	}
+	names := everyName(pkg, f, opts)
 	for _, g := range order {
 		name := g.name()
-		for i := 2; names.taken[name]; i++ {
+		for i := 2; names[name]; i++ {
 			name = g.name() + strconv.Itoa(i)
 		}
-		names.taken[name] = true
+		names[name] = true
 		g.fn = &ir.Func{Name: name, Return: ir.TypVoid, Purity: ir.PurityMutates, Synthesized: true}
 	}
+	owners = slices.DeleteFunc(owners, func(o updateOwner) bool {
+		return !slices.ContainsFunc(order, func(g *updateGroup) bool { return g.owner == o })
+	})
 	st.walk(owners, st.replace)
 	for _, g := range order {
 		if g.owner.comp != nil {

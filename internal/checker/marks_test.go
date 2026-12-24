@@ -110,13 +110,21 @@ struct Tiny {}
 func TestIntrinsicMarkStampsIdAndFlags(t *testing.T) {
 	pkg, errs := checkMarkStub(t, markImports+`
 #[intrinsic("markstub.shout", mutatesReceiver)]
-func shout(s string) => s
+func shout(s string)
 `)
 	wantNoMarkErrs(t, errs)
 	fn := pkg.Funcs[0]
 	if fn.Intrinsic != "markstub.shout" || !fn.MutatesReceiver {
 		t.Errorf("intrinsic = %+v, want the id and the flag", fn)
 	}
+}
+
+func TestIntrinsicMarkRejectsAValueFromOneMutatingItsReceiver(t *testing.T) {
+	_, errs := checkMarkStub(t, markImports+`
+#[intrinsic("markstub.shout", mutatesReceiver)]
+func shout(s string) string
+`)
+	wantMarkErr(t, errs, "says it mutates its receiver, which a func that returns a value may not")
 }
 
 func TestIntrinsicMarkRejectsAnUnknownFlag(t *testing.T) {

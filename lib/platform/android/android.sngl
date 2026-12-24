@@ -6,6 +6,7 @@ import build "sngl:build"
 import shapes "sngl:ui/draw"
 import kt "sngl:language/kotlin"
 import gen "sngl:x/gen"
+import manifest "sngl:platform/android/manifest"
 import ir "sngl:internal/ir"
 
 // A service the app declares in its manifest wherever the marked declaration
@@ -18,18 +19,44 @@ import ir "sngl:internal/ir"
 // two that say different things of one class are an error.
 func service(class string, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
 
+// A feature of the device the app uses wherever the marked declaration is
+// reached, as a `manifest.feature` says where it is rendered:
+// `#[feature("android.hardware.camera", required=false)]` on the native that
+// takes the picture.
+func feature(name string, required bool = true) ir.Macro
+
+// Another app this one looks for wherever the marked declaration is reached, as
+// a `manifest.queries` says where it is rendered: by its `package`, or by the
+// intent it answers, an `action` and what of the data it takes.
+// `#[queries(action="android.intent.action.VIEW", scheme="geo")]`
+func queries(package string = "", action string = "", scheme string = "", host string = "", mimeType string = "") ir.Macro
+
+// A file of the app's `res/` wherever the marked declaration is reached, as a
+// `res.file` (`sngl:platform/android/res`) is where it is rendered:
+// `#[resource("raw", "chime.ogg")]` on the native that plays `res.id("raw/chime")`.
+// `src` is beside the file the mark is written in, or below it.
+func resource(type string, src string, name string = "", qualifiers string = "") ir.Macro
+
+// A file of the app's assets wherever the marked declaration is reached, as an
+// `apk.asset` (`sngl:platform/android/apk`) is where it is rendered.
+func asset(src string, path string = "") ir.Macro
+
+// A native library for the devices of `abi` wherever the marked declaration is
+// reached, as an `apk.nativeLib` is where it is rendered:
+// `#[nativeLib("arm64/libtiles.so", "arm64-v8a")]` on the native calling it.
+func nativeLib(src string, abi string) ir.Macro
+
 // Which Android app component a class component is.
-enum ComponentKind { activity, service, application }
+enum ComponentKind { activity, service, receiver, application }
 
 // Says which Android app component the class a component is (`#[kt.self]`)
-// is, which is how it is built and what the manifest says of it. An
-// `activity`'s body is its content. A `service` draws nothing, so its body
-// holds no node; its manifest entry is written from the other arguments, as
-// `#[service]`'s is, which an activity does not take. An `application` is the
-// app's `Application`: it draws nothing and holds no state but its self, and
-// its funcs run before the process's state is made, so one reads and writes no
-// state and calls none that does (a `#[kt.native]` func and `appContext()` are
-// fine). It takes no arguments but the kind.
+// is, which is how it is built. An `activity`'s body is its content. A
+// `service` draws nothing, so its body holds only nodes that declare, and so
+// does a `receiver`, whose one method is `onReceive`. An
+// `application` is the app's `Application`: it draws nothing and holds no state
+// but its self, and its funcs run before the process's state is made, so one
+// reads and writes no state and calls none that does (a `#[kt.native]` func and
+// `appContext()` are fine).
 //
 //     #[android.component(application)]
 //     component app ui.node {
@@ -42,28 +69,35 @@ enum ComponentKind { activity, service, application }
 //         }
 //     }
 //
-//     #[android.component(service, foregroundServiceType="mediaPlayback",
-//                         action="androidx.media3.session.MediaSessionService")]
+// `name` is the const string prop each render names its class in, `activity`'s
+// and `receiver`'s `name`: a render of another name is another class, with
+// state of its own. One that leaves it out is the class `#[kt.self]` names.
+//
+// What the manifest says of any but an application is a `manifest.self` in
+// it (`sngl:platform/android/manifest`), or in what it shows:
+//
+//     #[android.component(service)]
 //     component playbackService ui.node {
 //         #[kt.self]
 //         var self MediaSessionService
+//
+//         manifest.self(foregroundServiceType="mediaPlayback") {
+//             manifest.intentFilter {
+//                 manifest.action(name="androidx.media3.session.MediaSessionService")
+//             }
+//         }
 //         …
 //     }
 //
-// An activity takes `exported`, `launchMode`, `configChanges` and
-// `supportsPictureInPicture`, its manifest entry's own; a service takes
-// `foregroundServiceType`, `action` and `exported`, and an application none.
 // An activity is exported where it says so, or says nothing and has an intent
-// filter. `android.app`'s launchMode, configChanges and
-// supportsPictureInPicture are the launcher's where its mark leaves one
-// unset.
+// filter, and a service only where it says so.
 //
 // The mark and the `#[kt.self]` var go together: one without the other is an
 // error. A service is in the app where it is rendered, as `library` is: one
 // never rendered has no class and no entry, and one rendered in two places is
 // the process's one instance. A build declines one rendered under an `if` or
 // a `for`, which would be one per showing.
-func component(kind ComponentKind, foregroundServiceType string = "", action string = "", exported bool = false, launchMode string = "", configChanges string = "", supportsPictureInPicture bool = false) ir.Macro
+func component(kind ComponentKind, name string = "") ir.Macro
 
 // Says a component's instances each name a Maven library: its coordinate in
 // the one prop named and the SHA-256 of its file in the other, which is what
@@ -72,28 +106,34 @@ func component(kind ComponentKind, foregroundServiceType string = "", action str
 // the library needs the JVM tools, as `library`'s does.
 func libraryFrom(coord string, sha256 string, jvm string = "") ir.Macro
 
-// An intent filter of the activity or service component it marks: one mark,
-// one `<intent-filter>`, holding an `<action>` for each of `actions` (one or
-// more), a `<category>` for each of `categories`, and a `<data>` for each
-// scheme, host, path, path prefix and MIME type, each holding that one
-// attribute. A deep link opens the activity for a web address:
-//
-//     #[android.component(activity)]
-//     #[android.launcher]
-//     #[android.intentFilter(actions=["android.intent.action.VIEW"],
-//                            categories=["android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"],
-//                            schemes=["https"], hosts=["example.com"])]
-//     component main(surfaces ...component ui.surface) ui.surface { … }
-//
-// An activity with a filter is exported, and one with none is not. A
-// service's filters stand beside the one its `action` says. Two marks that
-// say the same filter are one.
-func intentFilter(actions list[string], categories list[string] = [], schemes list[string] = [], hosts list[string] = [], paths list[string] = [], pathPrefixes list[string] = [], mimeTypes list[string] = []) ir.Macro
+// Says the component it marks makes the activity around it the one the
+// launcher starts: what an `app` holding no activity of the program's own puts
+// in the library's.
+func launches() ir.Macro
 
-// The activity it marks is the one the launcher starts: the MAIN/LAUNCHER
-// intent filter, by name. `activity` carries it, and a program's own
-// activity that is to be launched says so.
-func launcher() ir.Macro
+// Makes the activity around it the one the launcher starts, by the intent
+// filter the launcher asks for:
+//
+//     android.app #phone(package="us.example.player") {
+//         android.activity {
+//             android.launcher()
+//             ui.window(title="Player") { … }
+//         }
+//         settings { ui.window(title="Settings") { … } }
+//     }
+//
+// `ui.app`, and an `android.app` with no activity written in it, hold it
+// already. An app has one, and a build of an app with none has nothing for
+// `sngl run` to start.
+#[launches]
+const component launcher[F any] F {
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.MAIN")
+            manifest.category(name="android.intent.category.LAUNCHER")
+        }
+    }
+}
 
 // A Maven library the app is built with, by its coordinate and the SHA-256
 // of its file:
@@ -149,7 +189,8 @@ const component library[F any](
 // The host tells the activity, which the component overrides to hear
 // (`#[kt.override]`), and the content is written against the value like any
 // other, so what to show in picture-in-picture is the program's to decide.
-// The app says it may be shown so with `supportsPictureInPicture`. It is a
+// The activity says it may be shown so with
+// `manifest.self(supportsPictureInPicture=true)`. It is a
 // node in the window rather than part of `activity`, so a test, which
 // composes the window and not the activity, reaches it.
 component pictureInPicture(content component(pictureInPictureMode bool) ui.node) ui.node {
@@ -172,52 +213,53 @@ component pictureInPicture(content component(pictureInPictureMode bool) ui.node)
 #[gen.name("android", language="kotlin")]
 const component app(
     // Display name for the app.
-    name                     const string,
+    name           const string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
-    icon                     const string,
+    icon           const string,
     // Path of an SVG drawn for the themed icon, relative to the project dir;
     // unset, the icon's own foreground is tinted.
-    iconMonochrome           const string,
+    iconMonochrome const string,
     // Short description of the app.
-    description              const string,
-    // Semantic version string, the manifest's versionName.
-    version                  const string,
+    description    const string,
+    // Semantic version string, the manifest's versionName: "1.0" where unset.
+    version        const string,
+    // The number Android and the store compare versions by, one higher each
+    // release: the manifest's versionCode.
+    versionCode    const int = 1,
     // Emit tests beside the application code.
-    test                     const bool,
+    test           const bool,
     // Kotlin package / Android application ID.
-    package                  const string,
+    package        const string,
     // Theme accent color (hex).
-    color                    const string,
+    color          const string,
     // Build through Gradle (true), without it (false), or choose (null).
-    gradle                   const option[bool] = null,
+    gradle         const option[bool] = null,
     // Build with the JVM compilers (true), the native ones (false), or
     // choose (null).
-    jvm                      const option[bool] = null,
+    jvm            const option[bool] = null,
     // Toolchain combo, "stable" (default) or "next".
-    toolchain                const string,
+    toolchain      const string,
     // Override compileSdk / targetSdk (0 = combo default).
-    sdk                      const int,
+    sdk            const int,
     // Override minSdk (0 = default 26).
-    minSdk                   const int,
+    minSdk         const int,
     // Override the Gradle distribution version.
-    gradleVersion            const string,
-    // Whether the activity may be shown picture-in-picture: the manifest's
-    // android:supportsPictureInPicture.
-    supportsPictureInPicture const bool,
-    // The configuration changes the activity handles itself instead of being
-    // made again, as the manifest joins them:
-    // "orientation|screenSize|smallestScreenSize|screenLayout".
-    configChanges            const string,
-    // How the activity is launched: the manifest's android:launchMode
-    // ("singleTask", "singleTop").
-    launchMode               const string,
+    gradleVersion  const string,
     // Lets the app's Kotlin HTTP stacks (OkHttp, Media3, Coil) load `http://`:
     // the manifest's android:usesCleartextTraffic. Off, as the platform is from
     // API 28; set it in source, or `--opt cleartext=true` for a dev build.
-    cleartext                const bool,
+    cleartext      const bool,
+    // Whether Android backs the app's data up to the user's account.
+    allowBackup    const bool = true,
+    // Asks for a larger heap than an app has: the manifest's
+    // android:largeHeap.
+    largeHeap      const bool,
+    // Permissions the app does not ask for though something it uses does, by
+    // name: a library's, or a component's of another package.
+    without        const list[string] = [],
     // Whether the app is light, dark, or follows the device.
-    theme                    const Theme = Theme.system,
-    surfaces                 ...component ui.surface,
+    theme          const Theme = Theme.system,
+    surfaces       ...component ui.surface,
 ) root {
     gen.run(@run(dir, args) {
         install(dir)
@@ -235,6 +277,7 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
         #[family.crosses]
         application()
         activity {
+            launcher()
             ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
             }
@@ -253,15 +296,42 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
 // a test makes no activity.
 //
 // Every app has one. `ui.app` holds it, and an `android.app` a program
-// writes holds it around its surfaces unless one of them is an activity of
+// writes holds it around its surfaces, each with `launcher`, unless one of them is an activity of
 // the program's own (`#[android.component(activity)]`), which then writes
 // what this one does -- `edgeToEdge`, `startProcess`, `theme` -- as it
 // chooses. Sources only (`--opt main=false`), the class is
 // `abstract class SnglMainActivity`, carrying the overrides, for the host to
 // extend and set its content.
-#[android.component(activity)]
-#[launcher]
-component activity(surfaces ...component ui.surface) ui.surface {
+//
+// An app of more than one names each, and each name is a class with state of
+// its own:
+//
+//     android.app #phone(package="us.example.player") {
+//         android.activity {
+//             android.launcher()
+//             ui.window(title="Library") { … }
+//         }
+//         android.activity #video(name="Video", launchMode="singleTask") {
+//             ui.window(title="Now playing") { … }
+//         }
+//     }
+//
+// `android.intent(video)` starts the second.
+#[android.component(activity, name="name")]
+component activity(
+    // The class, a constant the build reads here: `MainActivity` where unset.
+    name                     const string = "",
+    // How it is launched ("singleTask", "singleTop"), the configuration changes
+    // it handles itself, the way up it is shown ("portrait"), whether it may
+    // shrink to a window over other apps, and whether other apps may start it,
+    // as a `manifest.self` says them.
+    launchMode               const string = "",
+    configChanges            const string = "",
+    screenOrientation        const string = "",
+    supportsPictureInPicture const bool = false,
+    exported                 const bool = false,
+    surfaces                 ...component ui.surface,
+) ui.surface {
     #[kt.self("MainActivity")]
     var self ComponentActivity
 
@@ -271,12 +341,257 @@ component activity(surfaces ...component ui.surface) ui.surface {
         startProcess(self)
     }
 
+    manifest.self(
+        launchMode = launchMode,
+        configChanges = configChanges,
+        screenOrientation = screenOrientation,
+        supportsPictureInPicture = supportsPictureInPicture,
+        exported = exported,
+    )
     host(self) {
         theme {
             surfaces
         }
     }
 }
+
+// A broadcast receiver of the app's manifest, which Android runs `receive` of
+// for each broadcast of `actions`, starting the app's process where it is not
+// running, its windows closed:
+//
+//     android.receiver(
+//         name="OnBoot",
+//         actions=["android.intent.action.BOOT_COMPLETED"],
+//         @receive(i) { schedule() },
+//     )
+//
+// It draws nothing, and is in the app where it is rendered. `name` is its
+// class, and each name is one receiver. `receive` runs on the main thread, and
+// Android may end the process once it returns, so what takes long is handed to
+// a worker or a service. From API 26 Android delivers few of the system's
+// broadcasts to a receiver of the manifest; the others are heard by one
+// registered while the app runs.
+#[android.component(receiver, name="name")]
+component receiver(
+    name     const string,
+    actions  const list[string],
+    // Whether other apps may send it one; the system may either way.
+    exported const bool = false,
+    receive  func(i Intent),
+) ui.node {
+    #[kt.self]
+    var self BroadcastReceiver
+
+    #[kt.override("onReceive", super=never)]
+    func received(ctx Context, i Intent) {
+        receive(i)
+    }
+
+    manifest.self(exported=exported) {
+        manifest.intentFilter {
+            for var action = actions {
+                manifest.action(name=action)
+            }
+        }
+    }
+}
+
+// A broadcast receiver's class, which a `receiver` component extends.
+#[kt.native("android.content.BroadcastReceiver")]
+struct BroadcastReceiver {}
+
+// What an intent asks for: its action.
+#[kt.native("getAction", "", method)]
+func intentAction(i Intent) option[string]
+
+// The address an intent carries, a link's.
+#[kt.native("getDataString", "", method)]
+func intentData(i Intent) option[string]
+
+// The string an intent carries under `name`.
+#[kt.native("getStringExtra", "", method)]
+func intentExtra(i Intent, name string) option[string]
+
+// The type of what an intent carries, "image/png".
+#[kt.native("getType", "", method)]
+func intentType(i Intent) option[string]
+
+// The intent an activity was started with.
+#[kt.native("getIntent", "", method)]
+func startedWith(a ComponentActivity) Intent
+
+// Hears the intents the activity around it is sent: `receive` is run with the
+// one it was started with and with each it is sent while it is up, where the
+// intent's action is `action`. An activity Android makes again, turned on its
+// side or brought back, has heard the first already, and it is not run again.
+//
+//     android.onIntent(action="us.example.OPEN_QUEUE", @receive(i) { show = Tab.queue })
+//
+// It says nothing in the manifest: the app's own notifications and shortcuts
+// name the activity, and need no filter. `onLink` and `onShare` are this with
+// the filter other apps find the activity by. An activity started a second time
+// is a second activity unless its `launchMode` says "singleTop" or
+// "singleTask".
+component onIntent(action string, receive func(i Intent)) ui.node {
+    func hear(i Intent) {
+        if intentAction(i).or("") == action {
+            receive(i)
+        }
+    }
+
+    #[kt.override("onCreate")]
+    func started(saved option[Bundle]) {
+        if saved == null {
+            hear(startedWith(host))
+        }
+    }
+
+    #[kt.override("onNewIntent")]
+    func sent(i Intent) {
+        hear(i)
+    }
+}
+
+// Opens the app's links: `open` is run with each address `<scheme>://<host>`
+// and below it that the activity around it is asked to show.
+//
+//     android.onLink(scheme="https", host="example.com", @open(uri) { go(uri) })
+//
+// The manifest says the activity shows them, so other apps may start it. For
+// "https" to open without asking the user, the site vouches for the app
+// (Android App Links), and the filter says `autoVerify`.
+component onLink(
+    scheme     const string,
+    host       const string,
+    autoVerify const bool = false,
+    open       func(uri string),
+) ui.node {
+    manifest.self {
+        manifest.intentFilter(autoVerify=autoVerify) {
+            manifest.action(name="android.intent.action.VIEW")
+            manifest.category(name="android.intent.category.DEFAULT")
+            manifest.category(name="android.intent.category.BROWSABLE")
+            manifest.data(scheme=scheme, host=host)
+        }
+    }
+    onIntent(action="android.intent.action.VIEW", @receive(i) {
+        var uri = intentData(i).or("")
+        if _under(uri, "{scheme}://{host}") {
+            open(uri)
+        }
+    })
+}
+
+// Whether the address `uri` is `site` or below it: "https://example.com.evil"
+// starts with "https://example.com" and is another's.
+const func _under(uri string, site string) bool {
+    if !uri.startsWith(site) {
+        return false
+    }
+    var rest = uri.substring(site.length, uri.length)
+    return rest == "" || rest.startsWith("/") || rest.startsWith("?") || rest.startsWith("#") || rest.startsWith(":")
+}
+
+// Takes what other apps share: the activity around it is listed where the user
+// shares something of `mimeType` ("text/plain", "image/*"), and `receive` is
+// run with the intent. `sharedText` reads a text or a link of it.
+//
+//     android.onShare(mimeType="text/plain", @receive(i) { draft = android.sharedText(i).or("") })
+component onShare(mimeType const string, receive func(i Intent)) ui.node {
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.SEND")
+            manifest.category(name="android.intent.category.DEFAULT")
+            manifest.data(mimeType=mimeType)
+        }
+    }
+    onIntent(action="android.intent.action.SEND", @receive(i) {
+        var kind = intentType(i).or("")
+        if mimeType == "*/*" || kind == mimeType || mimeType.endsWith("/*") && kind.startsWith(mimeType.replace("*", "")) {
+            receive(i)
+        }
+    })
+}
+
+// The text an app shared: a note, or a page's address.
+func sharedText(i Intent) option[string] {
+    return intentExtra(i, "android.intent.extra.TEXT")
+}
+
+// Hears a broadcast while it is mounted: `receive` is run with each intent of
+// `action` sent, on the main thread, and at once with the last of a sticky one
+// (`android.intent.action.BATTERY_CHANGED`).
+//
+//     android.onBroadcast(action="android.intent.action.HEADSET_PLUG", @receive(i) { pause() })
+//
+// In a window it hears while the window shows it; beside the app, for as long
+// as the process runs. An `application`'s func, which runs before there is any
+// state, calls `listen`. `receiver` is heard with the app closed.
+component onBroadcast[F any](
+    action   string,
+    // Whether other apps may send it one; the system may either way.
+    exported bool = false,
+    receive  func(i Intent),
+) F {
+    var hearing option[BroadcastReceiver] = null
+
+    effect(
+        on = action,
+        @mount(a) {
+            hearing = listen(appContext(), a, exported, receive)
+        },
+        @unmount(a) {
+            var was = hearing
+            hearing = null
+            if was != null {
+                stopListening(was, appContext())
+            }
+        },
+    )
+}
+
+// Registers `receive` for the broadcasts of `action` until `stopListening`.
+#[kt.native("listen", "us.duckfam.sngl.android.listen")]
+#[kt.source("kt/broadcast.kt")]
+func listen(ctx Context, action string, exported bool, receive func(i Intent)) BroadcastReceiver
+
+// Ends what `listen` began.
+#[kt.native("stopListening", "us.duckfam.sngl.android.stopListening")]
+#[kt.source("kt/broadcast.kt")]
+func stopListening(r BroadcastReceiver, ctx Context)
+
+// Shows `granted` once the user grants the permission `name`, which it says
+// in the manifest and asks for where it is first shown without it:
+//
+//     android.withPermission(name="android.permission.CAMERA") {
+//         component granted() { viewfinder() }
+//         component denied() { ui.text(value="Allow the camera in Settings.") }
+//     }
+//
+// Android asks the user at most twice, and after that only the settings grant
+// it; what the user changes there is seen when they come back. `denied` is what
+// is shown meanwhile.
+component withPermission(
+    name    const string,
+    granted option[component() ui.node],
+    denied  option[component() ui.node],
+) ui.node {
+    var held = false
+
+    manifest.root {
+        manifest.permission(name=name)
+    }
+    _permissionWatch(name=name, @change(now) { held = now })
+    if held {
+        granted()
+    } else {
+        denied()
+    }
+}
+
+#[kt.native("PermissionWatch", "us.duckfam.sngl.android.PermissionWatch")]
+#[kt.source("kt/permission.kt")]
+component _permissionWatch(name string, change func(held bool)) ui.node
 
 // The app's Application, `SnglApplication`, which the manifest names where
 // the program renders no application of its own: its `onCreate` gives the

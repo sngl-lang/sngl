@@ -64,10 +64,85 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
+	"image/color"
 	"os"
+	"strings"
 )
+
+func snglOptEqual[T comparable](p, q *T) bool {
+	if p == nil || q == nil {
+		return p == q
+	}
+	return *p == *q
+}
+
+type Measurement struct {
+	Px  float64
+	Em  float64
+	Rem float64
+}
+
+type __anon_id_elem_cdfd47 struct {
+	Id   string
+	Elem int
+}
+
+type Style struct {
+	Padding        *Measurement
+	PaddingTop     *Measurement
+	PaddingRight   *Measurement
+	PaddingBottom  *Measurement
+	PaddingLeft    *Measurement
+	PaddingX       *Measurement
+	PaddingY       *Measurement
+	Margin         *Measurement
+	MarginTop      *Measurement
+	MarginRight    *Measurement
+	MarginBottom   *Measurement
+	MarginLeft     *Measurement
+	MarginX        *Measurement
+	MarginY        *Measurement
+	Gap            *Measurement
+	Width          *Measurement
+	MinWidth       *Measurement
+	Height         *Measurement
+	MaxWidth       *Measurement
+	MaxHeight      *Measurement
+	Flex           *float64
+	FlexDirection  string
+	AlignItems     string
+	JustifyContent string
+	Position       string
+	Top            *Measurement
+	Bottom         *Measurement
+	Left           *Measurement
+	Right          *Measurement
+	ZIndex         *int
+	Color          *color.NRGBA
+	FontSize       *Measurement
+	FontFamily     string
+	FontWeight     string
+	FontStyle      string
+	TextAlign      string
+	MaxLines       *int
+	WhiteSpace     string
+	Background     *color.NRGBA
+	BorderRadius   *Measurement
+	BorderColor    *color.NRGBA
+	BorderWidth    *Measurement
+	Border         string
+	BorderBottom   string
+	BorderLeft     string
+	BorderCollapse string
+	BorderStyle    string
+	Opacity        *float64
+	Cursor         string
+	Display        string
+	ListStyleType  string
+}
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
 // and the key that presses it there, where press says it has one.
@@ -84,10 +159,10 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	xs             []int
-	shown          bool
-	visible        bool
-	started        bool
+	xs__inst0      []int
+	shown__inst0   bool
+	visible__inst0 bool
+	started__inst0 bool
 	started__inst1 bool
 	started__inst2 bool
 	started__inst3 bool
@@ -100,13 +175,13 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.xs = []int{1}
-	m.shown = false
-	m.visible = true
-	m.started = true
+	m.xs__inst0 = []int{1}
+	m.shown__inst0 = false
+	m.visible__inst0 = true
+	m.started__inst0 = true
 	m.started__inst1 = false
-	m.started__inst2 = !m.shown
-	m.started__inst3 = len(m.xs) != 0
+	m.started__inst2 = !m.shown__inst0
+	m.started__inst3 = !(len(__identified0(m.xs__inst0)) == 0)
 	m.__focusID = 0
 	return m
 }
@@ -115,6 +190,395 @@ func New() Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
+}
+
+func __identified0(__xs []int) []__anon_id_elem_cdfd47 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_cdfd47{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(fmt.Sprint(__x), "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_cdfd47{Id: __id, Elem: __x})
+	}
+	return __out
+}
+
+func BoxLook(s Style, words bool) lipgloss.Style {
+	if func(_a1, _b2 Style) bool {
+		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
+	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
+		return lipgloss.NewStyle()
+	}
+	l := lipgloss.NewStyle()
+	if words && (s.Color != nil) {
+		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
+	}
+	if s.Background != nil {
+		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
+	}
+	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
+		l = l.Bold(true)
+	}
+	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
+		l = l.Faint(true)
+	}
+	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
+		l = l.Italic(true)
+	}
+	if (s.TextAlign == "center") || (s.TextAlign == "right") {
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
+	}
+	var __lt2 bool
+	if s.BorderWidth != nil {
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
+	} else {
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+	}
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
+		if s.BorderColor != nil {
+			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
+		}
+	}
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
+	if s.Width != nil {
+		l = l.Width(CellsOf(s.Width))
+	}
+	if s.Height != nil {
+		l = l.Height(RowsOf(s.Height))
+	}
+	if s.MaxWidth != nil {
+		l = l.MaxWidth(CellsOf(s.MaxWidth))
+	}
+	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
+		var __lt21 int
+		if s.MaxLines == nil {
+			__lt21 = 0
+		} else {
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+		}
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
+	}
+	return l
+}
+
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	return __lt0
+}
+
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 8))
+	}
+	return __lt1
+}
+
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
+	if px <= 0.0 {
+		__lt1 = 0
+	} else {
+		__lt1 = max(1, (int(px) / 16))
+	}
+	return __lt1
+}
+
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
+	} else {
+		var __lt0 int
+		if lines == 0 {
+			__lt0 = height__l0
+		} else {
+			__lt0 = min(height__l0, lines)
+		}
+		__lt1 = __lt0
+	}
+	return __lt1
+}
+
+func (m *Model) __focusNext() {
+	if m.__focusID == 0 {
+		m.__focusID = 0
+	}
+}
+
+func (m *Model) __focusPrev() {
+	if m.__focusID == 0 {
+		m.__focusID = 0
+	}
+}
+
+func (m Model) Xs__inst0() []int {
+	return m.xs__inst0
+}
+
+func (m Model) SetXs__inst0(v []int) Model {
+	m.xs__inst0 = v
+	return m
+}
+
+type setXs__inst0Msg struct{ value []int }
+
+func SetXs__inst0Cmd(v []int) tea.Cmd {
+	return func() tea.Msg { return setXs__inst0Msg{value: v} }
+}
+
+func (m Model) Shown__inst0() bool {
+	return m.shown__inst0
+}
+
+func (m Model) SetShown__inst0(v bool) Model {
+	m.shown__inst0 = v
+	return m
+}
+
+type setShown__inst0Msg struct{ value bool }
+
+func SetShown__inst0Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setShown__inst0Msg{value: v} }
+}
+
+func (m Model) Visible__inst0() bool {
+	return m.visible__inst0
+}
+
+func (m Model) SetVisible__inst0(v bool) Model {
+	m.visible__inst0 = v
+	return m
+}
+
+type setVisible__inst0Msg struct{ value bool }
+
+func SetVisible__inst0Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
+}
+
+func (m Model) Started__inst0() bool {
+	return m.started__inst0
+}
+
+func (m Model) SetStarted__inst0(v bool) Model {
+	m.started__inst0 = v
+	return m
+}
+
+type setStarted__inst0Msg struct{ value bool }
+
+func SetStarted__inst0Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setStarted__inst0Msg{value: v} }
+}
+
+func (m Model) Started__inst1() bool {
+	return m.started__inst1
+}
+
+func (m Model) SetStarted__inst1(v bool) Model {
+	m.started__inst1 = v
+	return m
+}
+
+type setStarted__inst1Msg struct{ value bool }
+
+func SetStarted__inst1Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setStarted__inst1Msg{value: v} }
+}
+
+func (m Model) Started__inst2() bool {
+	return m.started__inst2
+}
+
+func (m Model) SetStarted__inst2(v bool) Model {
+	m.started__inst2 = v
+	return m
+}
+
+type setStarted__inst2Msg struct{ value bool }
+
+func SetStarted__inst2Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setStarted__inst2Msg{value: v} }
+}
+
+func (m Model) Started__inst3() bool {
+	return m.started__inst3
+}
+
+func (m Model) SetStarted__inst3(v bool) Model {
+	m.started__inst3 = v
+	return m
+}
+
+type setStarted__inst3Msg struct{ value bool }
+
+func SetStarted__inst3Cmd(v bool) tea.Cmd {
+	return func() tea.Msg { return setStarted__inst3Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -126,6 +590,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
+	case setXs__inst0Msg:
+		m = m.SetXs__inst0(msg.value)
+	case setShown__inst0Msg:
+		m = m.SetShown__inst0(msg.value)
+	case setVisible__inst0Msg:
+		m = m.SetVisible__inst0(msg.value)
+	case setStarted__inst0Msg:
+		m = m.SetStarted__inst0(msg.value)
+	case setStarted__inst1Msg:
+		m = m.SetStarted__inst1(msg.value)
+	case setStarted__inst2Msg:
+		m = m.SetStarted__inst2(msg.value)
+	case setStarted__inst3Msg:
+		m = m.SetStarted__inst3(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -138,10 +616,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			m.visible = false
-			return m, tea.Quit
+			if m.visible__inst0 {
+				m.visible__inst0 = false
+			}
+			if !(m.visible__inst0) {
+				return m, tea.Quit
+			}
+			return m, nil
+		case msg.Code == tea.KeyTab && msg.Mod == 0:
+			m.__focusNext()
+		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
+			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.shown = true
+			m.shown__inst0 = true
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -162,31 +649,31 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible {
+	if m.visible__inst0 {
 		var contentParts []string
 		__lt0 := "empty"
 		var contentPart_1 string
-		contentPart_1Text := __lt0
-		contentPart_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
+		contentPart_1Text := fmt.Sprint(__lt0)
+		contentPart_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var __lt1 string
-		if m.started {
+		if m.started__inst0 {
 			__lt1 = "started empty"
 		} else {
 			__lt1 = "started with content"
 		}
 		var contentPart_4 string
-		contentPart_4Text := __lt1
-		contentPart_4 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
+		contentPart_4Text := fmt.Sprint(__lt1)
+		contentPart_4 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_4Text).Render(contentPart_4Text)
 		contentParts = append(contentParts, contentPart_4)
 		var contentPart_5 string
-		contentPart_5Text := "nothing"
-		contentPart_5 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
+		contentPart_5Text := fmt.Sprint("nothing")
+		contentPart_5 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
 		contentParts = append(contentParts, contentPart_5)
 		__lt2 := "has content"
 		var contentPart_7 string
-		contentPart_7Text := __lt2
-		contentPart_7 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_7Text).Render(contentPart_7Text)
+		contentPart_7Text := fmt.Sprint(__lt2)
+		contentPart_7 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_7Text).Render(contentPart_7Text)
 		contentParts = append(contentParts, contentPart_7)
 		var __lt3 string
 		if m.started__inst1 {
@@ -195,26 +682,26 @@ func (m Model) View() tea.View {
 			__lt3 = "started with content"
 		}
 		var contentPart_10 string
-		contentPart_10Text := __lt3
-		contentPart_10 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_10Text).Render(contentPart_10Text)
+		contentPart_10Text := fmt.Sprint(__lt3)
+		contentPart_10 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_10Text).Render(contentPart_10Text)
 		contentParts = append(contentParts, contentPart_10)
 		var contentPart_11 string
 		var contentPart_11Children []string
 		var contentPart_11_0 string
-		contentPart_11_0Text := "a"
-		contentPart_11_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_11_0Text).Render(contentPart_11_0Text)
+		contentPart_11_0Text := fmt.Sprint("a")
+		contentPart_11_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_11_0Text).Render(contentPart_11_0Text)
 		contentPart_11Children = append(contentPart_11Children, contentPart_11_0)
 		contentPart_11 = lipgloss.JoinVertical(lipgloss.Left, contentPart_11Children...)
 		contentParts = append(contentParts, contentPart_11)
 		var __lt4 string
-		if !m.shown {
+		if !m.shown__inst0 {
 			__lt4 = "empty"
 		} else {
 			__lt4 = "has content"
 		}
 		var contentPart_14 string
-		contentPart_14Text := __lt4
-		contentPart_14 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_14Text).Render(contentPart_14Text)
+		contentPart_14Text := fmt.Sprint(__lt4)
+		contentPart_14 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_14Text).Render(contentPart_14Text)
 		contentParts = append(contentParts, contentPart_14)
 		var __lt5 string
 		if m.started__inst2 {
@@ -223,19 +710,19 @@ func (m Model) View() tea.View {
 			__lt5 = "started with content"
 		}
 		var contentPart_17 string
-		contentPart_17Text := __lt5
-		contentPart_17 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_17Text).Render(contentPart_17Text)
+		contentPart_17Text := fmt.Sprint(__lt5)
+		contentPart_17 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_17Text).Render(contentPart_17Text)
 		contentParts = append(contentParts, contentPart_17)
 		var contentPart_18 string
-		if !m.shown {
-			contentPart_18Text := "nothing"
-			contentPart_18 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_18Text).Render(contentPart_18Text)
+		if !m.shown__inst0 {
+			contentPart_18Text := fmt.Sprint("nothing")
+			contentPart_18 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_18Text).Render(contentPart_18Text)
 		} else {
 			var contentPart_18Children []string
 			var contentPart_18_0 string
-			if m.shown {
-				contentPart_18_0Text := "shown"
-				contentPart_18_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_18_0Text).Render(contentPart_18_0Text)
+			if m.shown__inst0 {
+				contentPart_18_0Text := fmt.Sprint("shown")
+				contentPart_18_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_18_0Text).Render(contentPart_18_0Text)
 			}
 			if contentPart_18_0 != "" {
 				contentPart_18Children = append(contentPart_18Children, contentPart_18_0)
@@ -246,14 +733,14 @@ func (m Model) View() tea.View {
 			contentParts = append(contentParts, contentPart_18)
 		}
 		var __lt6 string
-		if len(m.xs) != 0 {
+		if !(len(__identified0(m.xs__inst0)) == 0) {
 			__lt6 = "empty"
 		} else {
 			__lt6 = "has content"
 		}
 		var contentPart_21 string
-		contentPart_21Text := __lt6
-		contentPart_21 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_21Text).Render(contentPart_21Text)
+		contentPart_21Text := fmt.Sprint(__lt6)
+		contentPart_21 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_21Text).Render(contentPart_21Text)
 		contentParts = append(contentParts, contentPart_21)
 		var __lt7 string
 		if m.started__inst3 {
@@ -262,19 +749,19 @@ func (m Model) View() tea.View {
 			__lt7 = "started with content"
 		}
 		var contentPart_24 string
-		contentPart_24Text := __lt7
-		contentPart_24 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_24Text).Render(contentPart_24Text)
+		contentPart_24Text := fmt.Sprint(__lt7)
+		contentPart_24 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_24Text).Render(contentPart_24Text)
 		contentParts = append(contentParts, contentPart_24)
 		var contentPart_25 string
-		if len(m.xs) != 0 {
-			contentPart_25Text := "nothing"
-			contentPart_25 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_25Text).Render(contentPart_25Text)
+		if !(len(__identified0(m.xs__inst0)) == 0) {
+			contentPart_25Text := fmt.Sprint("nothing")
+			contentPart_25 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_25Text).Render(contentPart_25Text)
 		} else {
 			var contentPart_25Children []string
 			var contentPart_25_0 string
-			if len(m.xs) == 0 {
-				contentPart_25_0Text := "no items"
-				contentPart_25_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), contentPart_25_0Text).Render(contentPart_25_0Text)
+			if len(__identified0(m.xs__inst0)) == 0 {
+				contentPart_25_0Text := fmt.Sprint("no items")
+				contentPart_25_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_25_0Text).Render(contentPart_25_0Text)
 			}
 			if contentPart_25_0 != "" {
 				contentPart_25Children = append(contentPart_25Children, contentPart_25_0)
@@ -285,13 +772,13 @@ func (m Model) View() tea.View {
 			contentParts = append(contentParts, contentPart_25)
 		}
 		var contentPart_26 string
-		contentPart_26Focused := m.__focusID == 0
+		contentPart_26Focused := (m.__focusID == 0)
 		contentPart_26Prefix := " "
 		if contentPart_26Focused {
 			contentPart_26Prefix = ">"
 		}
-		contentPart_26Text := contentPart_26Prefix + " " + "show"
-		contentPart_26 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), contentPart_26Focused), tui.Avail(m.width), contentPart_26Text).Render(contentPart_26Text)
+		contentPart_26Text := contentPart_26Prefix + " " + fmt.Sprint("show")
+		contentPart_26 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), contentPart_26Focused), tui.Avail(m.width), contentPart_26Text).Render(contentPart_26Text)
 		contentPart_26 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, contentPart_26)
 		contentParts = append(contentParts, contentPart_26)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -318,40 +805,53 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
+	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+	"os"
+	"strings"
 )
+
+type __anon_id_elem_cdfd47 struct {
+	Id   string
+	Elem int
+}
 
 // Model holds the state for this SNGL UI.
 type Model struct {
 	xs__inst0      []int
 	shown__inst0   bool
-	visible        bool
-	started        bool
+	visible__inst0 bool
+	started__inst0 bool
 	started__inst1 bool
 	started__inst2 bool
 	started__inst3 bool
 	__slot2        []fyne.CanvasObject
 	__slot2_at     fyne.CanvasObject
-	__inst0_live   []*AppContainerInstance
+	__inst0_live   []*__child0Instance
 	__rendering2   bool
 	__renderAgain2 bool
-	__inst1_live   []*AppContainer2Instance
+	__slot3        []fyne.CanvasObject
+	__slot3_at     fyne.CanvasObject
+	__inst1_live   []*__child1Instance
+	__rendering3   bool
+	__renderAgain3 bool
 
-	app1    *fynelayout.Toplevel
-	text11  *widget.Label
-	text1   *widget.Label
-	text12  *widget.Label
-	text13  *widget.Label
-	text2   *widget.Label
-	vbox3   *fyne.Container
-	text14  *widget.Label
-	text3   *widget.Label
-	text4   *widget.Label
-	text5   *widget.Label
-	text6   *widget.Label
-	button1 *fynelayout.Button
+	__n0    *fynelayout.Toplevel
+	__n15   *widget.Label
+	__n1    *widget.Label
+	__n16   *widget.Label
+	__n17   *widget.Label
+	__n2    *widget.Label
+	__n18   *fyne.Container
+	__n19   *widget.Label
+	__n3    *widget.Label
+	__n4    *widget.Label
+	__n5    *widget.Label
+	__n6    *widget.Label
+	__n20   *fynelayout.Button
 	__built bool
 }
 
@@ -360,18 +860,42 @@ func New() *Model {
 	m := &Model{}
 	m.xs__inst0 = []int{1}
 	m.shown__inst0 = false
-	m.visible = true
-	m.started = true
+	m.visible__inst0 = true
+	m.started__inst0 = true
 	m.started__inst1 = false
 	m.started__inst2 = !m.shown__inst0
-	m.started__inst3 = len(m.xs__inst0) != 0
+	m.started__inst3 = !(len(__identified0(m.xs__inst0)) == 0)
 	m.__slot2 = nil
 	m.__slot2_at = nil
-	m.__inst0_live = []*AppContainerInstance{}
+	m.__inst0_live = []*__child0Instance{}
 	m.__rendering2 = false
 	m.__renderAgain2 = false
-	m.__inst1_live = []*AppContainer2Instance{}
+	m.__slot3 = nil
+	m.__slot3_at = nil
+	m.__inst1_live = []*__child1Instance{}
+	m.__rendering3 = false
+	m.__renderAgain3 = false
 	return m
+}
+
+func __identified0(__xs []int) []__anon_id_elem_cdfd47 {
+	__seen := map[string]int{}
+	__out := []__anon_id_elem_cdfd47{}
+	for _, __x := range __xs {
+		__id := strings.ReplaceAll(fmt.Sprint(__x), "#", "##")
+		var __n int = func() int {
+			if __v, __ok := __seen[__id]; __ok {
+				return __v
+			}
+			return 0
+		}()
+		__seen[__id] = (__n + 1)
+		if __n > 0 {
+			__id = ((__id + "#") + fmt.Sprint(__n))
+		}
+		__out = append(__out, __anon_id_elem_cdfd47{Id: __id, Elem: __x})
+	}
+	return __out
 }
 
 func (m *Model) __renderSlot2(__parent *fyne.Container) {
@@ -386,75 +910,124 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 			}()
 			for m.__renderAgain2 {
 				m.__renderAgain2 = false
-				__placed := m.__slot2
-				m.__slot2 = nil
-				__inst0_next := []*AppContainerInstance{}
-				__inst0_i := 0
-				if !m.shown__inst0 {
-					text9 := widget.NewLabel("")
-					text9.SetText("nothing")
-					m.__slot2 = append(m.__slot2, text9)
-				} else {
-					var node1 *AppContainerInstance
-					if len(m.__inst0_live) > __inst0_i {
-						node1 = m.__inst0_live[__inst0_i]
-						node1.SetShown(m.shown__inst0)
-					} else {
-						node1__made := newAppContainerInstance(m, m.shown__inst0)
-						node1 = node1__made
-					}
-					__inst0_next = append(__inst0_next, node1)
-					__inst0_i = __inst0_i + 1
-					node1__el := node1.Root
-					m.__slot2 = append(m.__slot2, node1__el)
+				for _, __entry := range m.__slot2 {
+					fynelayout.Remove(__parent, __entry)
 				}
-				for __inst0_i_d := range m.__inst0_live {
-					__inst0_i_j := len(m.__inst0_live) - 1 - __inst0_i_d
+				m.__slot2 = nil
+				m.__slot2_at = fynelayout.SlotAnchor(__parent, m.__slot2_at)
+				__inst0_next := []*__child0Instance{}
+				var __inst0_i int = 0
+				if !m.shown__inst0 {
+					__n11 := widget.NewLabel("")
+					__n11.SetText("nothing")
+					fynelayout.InsertBefore(__parent, m.__slot2_at, __n11)
+					m.__slot2 = append(m.__slot2, __n11)
+				} else {
+					var __n12 *__child0Instance
+					if len(m.__inst0_live) > __inst0_i {
+						__n12 = m.__inst0_live[__inst0_i]
+						__n12.Set__p0(m.shown__inst0)
+					} else {
+						if len(m.__inst0_live) > __inst0_i {
+							m.__inst0_live[__inst0_i].Destroy()
+						}
+						__n12__made := new__child0Instance(m, m.shown__inst0)
+						__n12 = __n12__made
+					}
+					__inst0_next = append(__inst0_next, __n12)
+					__inst0_i = (__inst0_i + 1)
+					__n12__el := __n12.Root
+					fynelayout.InsertBefore(__parent, m.__slot2_at, __n12__el)
+					m.__slot2 = append(m.__slot2, __n12__el)
+				}
+				for __inst0_i_d, _ := range m.__inst0_live {
+					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
 					if __inst0_i_j >= __inst0_i {
 						m.__inst0_live[__inst0_i_j].Destroy()
 					}
 				}
 				m.__inst0_live = __inst0_next
-				m.__slot2_at = fynelayout.Place(__parent, m.__slot2_at, __placed, m.__slot2)
 			}
 		}()
 	}
 }
 
 func (m *Model) __renderSlot3(__parent *fyne.Container) {
-	__inst1_next := []*AppContainer2Instance{}
-	if len(m.xs__inst0) != 0 {
-		text10 := widget.NewLabel("")
-		text10.SetText("nothing")
-		__parent.Add(text10)
+	if m.__rendering3 {
+		m.__renderAgain3 = true
 	} else {
-		node2 := newAppContainer2Instance(m, m.xs__inst0)
-		__inst1_next = append(__inst1_next, node2)
-		node2__el := node2.Root
-		__parent.Add(node2__el)
+		m.__rendering3 = true
+		m.__renderAgain3 = true
+		func() {
+			defer func() {
+				m.__rendering3 = false
+			}()
+			for m.__renderAgain3 {
+				m.__renderAgain3 = false
+				for _, __entry := range m.__slot3 {
+					fynelayout.Remove(__parent, __entry)
+				}
+				m.__slot3 = nil
+				m.__slot3_at = fynelayout.SlotAnchor(__parent, m.__slot3_at)
+				__inst1_next := []*__child1Instance{}
+				var __inst1_i int = 0
+				if !(len(__identified0(m.xs__inst0)) == 0) {
+					__n13 := widget.NewLabel("")
+					__n13.SetText("nothing")
+					fynelayout.InsertBefore(__parent, m.__slot3_at, __n13)
+					m.__slot3 = append(m.__slot3, __n13)
+				} else {
+					var __n14 *__child1Instance
+					if len(m.__inst1_live) > __inst1_i {
+						__n14 = m.__inst1_live[__inst1_i]
+						__n14.Set__p0(m.xs__inst0)
+					} else {
+						if len(m.__inst1_live) > __inst1_i {
+							m.__inst1_live[__inst1_i].Destroy()
+						}
+						__n14__made := new__child1Instance(m, m.xs__inst0)
+						__n14 = __n14__made
+					}
+					__inst1_next = append(__inst1_next, __n14)
+					__inst1_i = (__inst1_i + 1)
+					__n14__el := __n14.Root
+					fynelayout.InsertBefore(__parent, m.__slot3_at, __n14__el)
+					m.__slot3 = append(m.__slot3, __n14__el)
+				}
+				for __inst1_i_d, _ := range m.__inst1_live {
+					var __inst1_i_j int = ((len(m.__inst1_live) - 1) - __inst1_i_d)
+					if __inst1_i_j >= __inst1_i {
+						m.__inst1_live[__inst1_i_j].Destroy()
+					}
+				}
+				m.__inst1_live = __inst1_next
+			}
+		}()
 	}
-	m.__inst1_live = __inst1_next
 }
 
 func (m *Model) __snglTeardown() {
-	for __inst1_live_di := range m.__inst1_live {
-		__inst1_live_dj := len(m.__inst1_live) - 1 - __inst1_live_di
+	for __inst1_live_di, _ := range m.__inst1_live {
+		var __inst1_live_dj int = ((len(m.__inst1_live) - 1) - __inst1_live_di)
 		m.__inst1_live[__inst1_live_dj].Destroy()
 	}
-	m.__inst1_live = []*AppContainer2Instance{}
-	for __inst0_live_di := range m.__inst0_live {
-		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
+	m.__inst1_live = []*__child1Instance{}
+	for __inst0_live_di, _ := range m.__inst0_live {
+		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
 		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
-	m.__inst0_live = []*AppContainerInstance{}
+	m.__inst0_live = []*__child0Instance{}
 }
 
-func (m *Model) app1_visible_handler(__visible bool) {
-	m.visible = __visible
-	m.app1.SetVisible(m.visible)
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) button1_click_handler() {
+func (m *Model) __n0_visible_handler(__visible bool) {
+	m.visible__inst0 = __visible
+	m.__n0.SetVisible(m.visible__inst0)
+}
+
+func (m *Model) __n20_click_handler() {
 	m.shown__inst0 = true
 	var __lt6 string
 	if !m.shown__inst0 {
@@ -462,131 +1035,190 @@ func (m *Model) button1_click_handler() {
 	} else {
 		__lt6 = "has content"
 	}
-	m.text3.SetText(__lt6)
-	m.__renderSlot2(m.app1.Container)
+	m.__n3.SetText(__lt6)
+	m.__renderSlot2(m.__n0.Container)
+}
+
+func (m *Model) Xs__inst0() []int {
+	return m.xs__inst0
+}
+
+func (m *Model) SetXs__inst0(v []int) {
+	m.xs__inst0 = v
+}
+
+func (m *Model) Shown__inst0() bool {
+	return m.shown__inst0
+}
+
+func (m *Model) SetShown__inst0(v bool) {
+	m.shown__inst0 = v
+}
+
+func (m *Model) Visible__inst0() bool {
+	return m.visible__inst0
+}
+
+func (m *Model) SetVisible__inst0(v bool) {
+	m.visible__inst0 = v
+}
+
+func (m *Model) Started__inst0() bool {
+	return m.started__inst0
+}
+
+func (m *Model) SetStarted__inst0(v bool) {
+	m.started__inst0 = v
+}
+
+func (m *Model) Started__inst1() bool {
+	return m.started__inst1
+}
+
+func (m *Model) SetStarted__inst1(v bool) {
+	m.started__inst1 = v
+}
+
+func (m *Model) Started__inst2() bool {
+	return m.started__inst2
+}
+
+func (m *Model) SetStarted__inst2(v bool) {
+	m.started__inst2 = v
+}
+
+func (m *Model) Started__inst3() bool {
+	return m.started__inst3
+}
+
+func (m *Model) SetStarted__inst3(v bool) {
+	m.started__inst3 = v
 }
 
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.app1.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.app1 = fynelayout.NewToplevel()
-	m.app1.SetVisible(m.visible)
-	m.app1.OnVisible = m.app1_visible_handler
-	m.text11 = widget.NewLabel("")
-	m.text11.SetText("empty")
-	m.app1.Add(m.text11)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n15 = widget.NewLabel("")
+	m.__n15.SetText("empty")
+	m.__n0.Add(m.__n15)
 	var __lt0 string
-	if m.started {
+	if m.started__inst0 {
 		__lt0 = "started empty"
 	} else {
 		__lt0 = "started with content"
 	}
-	m.text1 = widget.NewLabel("")
-	m.text1.SetText(__lt0)
-	m.app1.Add(m.text1)
-	m.text12 = widget.NewLabel("")
-	m.text12.SetText("nothing")
-	m.app1.Add(m.text12)
-	m.text13 = widget.NewLabel("")
-	m.text13.SetText("has content")
-	m.app1.Add(m.text13)
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(__lt0)
+	m.__n0.Add(m.__n1)
+	m.__n16 = widget.NewLabel("")
+	m.__n16.SetText("nothing")
+	m.__n0.Add(m.__n16)
+	m.__n17 = widget.NewLabel("")
+	m.__n17.SetText("has content")
+	m.__n0.Add(m.__n17)
 	var __lt1 string
 	if m.started__inst1 {
 		__lt1 = "started empty"
 	} else {
 		__lt1 = "started with content"
 	}
-	m.text2 = widget.NewLabel("")
-	m.text2.SetText(__lt1)
-	m.app1.Add(m.text2)
-	m.vbox3 = fynelayout.NewVBox()
-	m.text14 = widget.NewLabel("")
-	m.text14.SetText("a")
-	m.vbox3.Add(m.text14)
-	m.app1.Add(m.vbox3)
+	m.__n2 = widget.NewLabel("")
+	m.__n2.SetText(__lt1)
+	m.__n0.Add(m.__n2)
+	m.__n18 = fynelayout.NewVBox()
+	m.__n19 = widget.NewLabel("")
+	m.__n19.SetText("a")
+	m.__n18.Add(m.__n19)
+	m.__n0.Add(m.__n18)
 	var __lt2 string
 	if !m.shown__inst0 {
 		__lt2 = "empty"
 	} else {
 		__lt2 = "has content"
 	}
-	m.text3 = widget.NewLabel("")
-	m.text3.SetText(__lt2)
-	m.app1.Add(m.text3)
+	m.__n3 = widget.NewLabel("")
+	m.__n3.SetText(__lt2)
+	m.__n0.Add(m.__n3)
 	var __lt3 string
 	if m.started__inst2 {
 		__lt3 = "started empty"
 	} else {
 		__lt3 = "started with content"
 	}
-	m.text4 = widget.NewLabel("")
-	m.text4.SetText(__lt3)
-	m.app1.Add(m.text4)
-	m.__renderSlot2(m.app1.Container)
+	m.__n4 = widget.NewLabel("")
+	m.__n4.SetText(__lt3)
+	m.__n0.Add(m.__n4)
+	m.__renderSlot2(m.__n0.Container)
 	var __lt4 string
-	if len(m.xs__inst0) != 0 {
+	if !(len(__identified0(m.xs__inst0)) == 0) {
 		__lt4 = "empty"
 	} else {
 		__lt4 = "has content"
 	}
-	m.text5 = widget.NewLabel("")
-	m.text5.SetText(__lt4)
-	m.app1.Add(m.text5)
+	m.__n5 = widget.NewLabel("")
+	m.__n5.SetText(__lt4)
+	m.__n0.Add(m.__n5)
 	var __lt5 string
 	if m.started__inst3 {
 		__lt5 = "started empty"
 	} else {
 		__lt5 = "started with content"
 	}
-	m.text6 = widget.NewLabel("")
-	m.text6.SetText(__lt5)
-	m.app1.Add(m.text6)
-	m.__renderSlot3(m.app1.Container)
-	m.button1 = fynelayout.NewButton("", nil)
-	m.button1.SetText("show")
-	m.button1.OnTapped = m.button1_click_handler
-	m.app1.Add(m.button1)
-	fynelayout.AppAttach(m.app1)
-	return m.app1.Container
+	m.__n6 = widget.NewLabel("")
+	m.__n6.SetText(__lt5)
+	m.__n0.Add(m.__n6)
+	m.__renderSlot3(m.__n0.Container)
+	m.__n20 = fynelayout.NewButton("", nil)
+	m.__n20.SetText("show")
+	m.__n20.OnTapped = m.__n20_click_handler
+	m.__n0.Add(m.__n20)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
-// AppContainerInstance is one live instance of the appContainer component.
-type AppContainerInstance struct {
+// __child0Instance is one live instance of the __child0 component.
+type __child0Instance struct {
 	Root           fyne.CanvasObject
 	__model        *Model
-	__prop_shown   bool
+	__prop___p0    bool
+	__root         *fyne.Container
 	__slot0        []fyne.CanvasObject
 	__slot0_at     fyne.CanvasObject
 	__rendering0   bool
 	__renderAgain0 bool
-	vbox1          *fyne.Container
+	__n8           *fyne.Container
 }
 
-func newAppContainerInstance(__model *Model, __a_shown bool) *AppContainerInstance {
-	c := &AppContainerInstance{}
+func new__child0Instance(__model *Model, __a___p0 bool) *__child0Instance {
+	c := &__child0Instance{}
 	c.__model = __model
-	c.__prop_shown = __a_shown
+	c.__prop___p0 = __a___p0
+	c.__root = container.NewVBox()
 	c.__slot0 = nil
 	c.__rendering0 = false
 	c.__renderAgain0 = false
-	c.vbox1 = fynelayout.NewVBox()
-	c.__renderSlot0(c.vbox1)
-	c.Root = c.vbox1
+	c.__n8 = fynelayout.NewVBox()
+	c.__renderSlot0(c.__n8)
+	c.Root = c.__n8
 	return c
 }
 
-func (c *AppContainerInstance) SetShown(__v bool) {
-	if c.__prop_shown == __v {
+func (c *__child0Instance) Set__p0(__v bool) {
+	if c.__prop___p0 == __v {
 		return
 	}
-	c.__prop_shown = __v
-	c.__renderSlot0(c.vbox1)
+	c.__prop___p0 = __v
+	c.__renderSlot0(c.__n8)
 }
 
-func (c *AppContainerInstance) __renderSlot0(__parent *fyne.Container) {
+func (c *__child0Instance) __renderSlot0(__parent *fyne.Container) {
 	if c.__rendering0 {
 		c.__renderAgain0 = true
 	} else {
@@ -598,52 +1230,57 @@ func (c *AppContainerInstance) __renderSlot0(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain0 {
 				c.__renderAgain0 = false
-				__placed := c.__slot0
-				c.__slot0 = nil
-				if c.__prop_shown {
-					text7 := widget.NewLabel("")
-					text7.SetText("shown")
-					c.__slot0 = append(c.__slot0, text7)
+				for _, __entry := range c.__slot0 {
+					fynelayout.Remove(__parent, __entry)
 				}
-				c.__slot0_at = fynelayout.Place(__parent, c.__slot0_at, __placed, c.__slot0)
+				c.__slot0 = nil
+				c.__slot0_at = fynelayout.SlotAnchor(__parent, c.__slot0_at)
+				if c.__prop___p0 {
+					__n7 := widget.NewLabel("")
+					__n7.SetText("shown")
+					fynelayout.InsertBefore(__parent, c.__slot0_at, __n7)
+					c.__slot0 = append(c.__slot0, __n7)
+				}
 			}
 		}()
 	}
 }
 
-func (c *AppContainerInstance) Destroy() {}
+func (c *__child0Instance) Destroy() {}
 
-// AppContainer2Instance is one live instance of the appContainer2 component.
-type AppContainer2Instance struct {
+// __child1Instance is one live instance of the __child1 component.
+type __child1Instance struct {
 	Root           fyne.CanvasObject
 	__model        *Model
-	__prop_xs      []int
+	__prop___p0    []int
+	__root         *fyne.Container
 	__slot1        []fyne.CanvasObject
 	__slot1_at     fyne.CanvasObject
 	__rendering1   bool
 	__renderAgain1 bool
-	vbox2          *fyne.Container
+	__n10          *fyne.Container
 }
 
-func newAppContainer2Instance(__model *Model, __a_xs []int) *AppContainer2Instance {
-	c := &AppContainer2Instance{}
+func new__child1Instance(__model *Model, __a___p0 []int) *__child1Instance {
+	c := &__child1Instance{}
 	c.__model = __model
-	c.__prop_xs = __a_xs
+	c.__prop___p0 = __a___p0
+	c.__root = container.NewVBox()
 	c.__slot1 = nil
 	c.__rendering1 = false
 	c.__renderAgain1 = false
-	c.vbox2 = fynelayout.NewVBox()
-	c.__renderSlot1(c.vbox2)
-	c.Root = c.vbox2
+	c.__n10 = fynelayout.NewVBox()
+	c.__renderSlot1(c.__n10)
+	c.Root = c.__n10
 	return c
 }
 
-func (c *AppContainer2Instance) SetXs(__v []int) {
-	c.__prop_xs = __v
-	c.__renderSlot1(c.vbox2)
+func (c *__child1Instance) Set__p0(__v []int) {
+	c.__prop___p0 = __v
+	c.__renderSlot1(c.__n10)
 }
 
-func (c *AppContainer2Instance) __renderSlot1(__parent *fyne.Container) {
+func (c *__child1Instance) __renderSlot1(__parent *fyne.Container) {
 	if c.__rendering1 {
 		c.__renderAgain1 = true
 	} else {
@@ -655,20 +1292,23 @@ func (c *AppContainer2Instance) __renderSlot1(__parent *fyne.Container) {
 			}()
 			for c.__renderAgain1 {
 				c.__renderAgain1 = false
-				__placed := c.__slot1
-				c.__slot1 = nil
-				if len(c.__prop_xs) == 0 {
-					text8 := widget.NewLabel("")
-					text8.SetText("no items")
-					c.__slot1 = append(c.__slot1, text8)
+				for _, __entry := range c.__slot1 {
+					fynelayout.Remove(__parent, __entry)
 				}
-				c.__slot1_at = fynelayout.Place(__parent, c.__slot1_at, __placed, c.__slot1)
+				c.__slot1 = nil
+				c.__slot1_at = fynelayout.SlotAnchor(__parent, c.__slot1_at)
+				if len(__identified0(c.__prop___p0)) == 0 {
+					__n9 := widget.NewLabel("")
+					__n9.SetText("no items")
+					fynelayout.InsertBefore(__parent, c.__slot1_at, __n9)
+					c.__slot1 = append(c.__slot1, __n9)
+				}
 			}
 		}()
 	}
 }
 
-func (c *AppContainer2Instance) Destroy() {}
+func (c *__child1Instance) Destroy() {}
 
 func main() {
 	a := app.New()
@@ -676,6 +1316,7 @@ func main() {
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
 	m.__snglTeardown()
+	_ = os.Stderr
 }
 -- out/kotlin/android/MainScreen.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
@@ -691,6 +1332,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -700,29 +1342,44 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-internal class MainScreenState {
-    val xs = mutableStateListOf(1)
-    var shown by mutableStateOf(false)
-    var visible by mutableStateOf(true)
-    var started by mutableStateOf(true)
+data class __anon_id_elem_cdfd47(
+    var id: String = "",
+    var elem: Int = 0
+)
+
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+class MainScreenState {
+    val xs__inst0 = mutableStateListOf(1)
+    var shown__inst0 by mutableStateOf(false)
+    var visible__inst0 by mutableStateOf(true)
+    var started__inst0 by mutableStateOf(true)
     var started__inst1 by mutableStateOf(false)
-    var started__inst2 by mutableStateOf(!shown)
-    var started__inst3 by mutableStateOf(xs.size != 0)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created(saved: android.os.Bundle?) {
-        edgeToEdge(self)
-        SnglProcess.start(self)
+    var started__inst2 by mutableStateOf(!shown__inst0)
+    var started__inst3 by mutableStateOf(!(__identified0(xs__inst0).size == 0))
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -742,8 +1399,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
-        state.created(p0)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -754,31 +1411,33 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -788,43 +1447,58 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column {
-            Text(text = "empty", modifier = Modifier.safeDrawingPadding())
-            Text(text = if (state.started) "started empty" else "started with content", modifier = Modifier.safeDrawingPadding())
-            Text(text = "nothing", modifier = Modifier.safeDrawingPadding())
-            Text(text = "has content", modifier = Modifier.safeDrawingPadding())
-            Text(text = if (state.started__inst1) "started empty" else "started with content", modifier = Modifier.safeDrawingPadding())
+            Text(text = "empty", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst0) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "nothing", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "has content", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst1) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-                Text(text = "a")
+                Text(text = "a", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
-            Text(text = if (!state.shown) "empty" else "has content", modifier = Modifier.safeDrawingPadding())
-            Text(text = if (state.started__inst2) "started empty" else "started with content", modifier = Modifier.safeDrawingPadding())
-            if (!state.shown) {
-                Text(text = "nothing", modifier = Modifier.safeDrawingPadding())
+            Text(text = (if (!state.shown__inst0) "empty" else "has content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst2) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            if (!state.shown__inst0) {
+                Text(text = "nothing", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             } else {
                 Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-                    if (state.shown) {
-                        Text(text = "shown")
+                    if (state.shown__inst0) {
+                        Text(text = "shown", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     }
                 }
             }
-            Text(text = if (state.xs.size != 0) "empty" else "has content", modifier = Modifier.safeDrawingPadding())
-            Text(text = if (state.started__inst3) "started empty" else "started with content", modifier = Modifier.safeDrawingPadding())
-            if (state.xs.size != 0) {
-                Text(text = "nothing", modifier = Modifier.safeDrawingPadding())
+            Text(text = (if (!(__identified0(state.xs__inst0).size == 0)) "empty" else "has content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst3) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            if (!(__identified0(state.xs__inst0).size == 0)) {
+                Text(text = "nothing", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             } else {
                 Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-                    if (state.xs.size == 0) {
-                        Text(text = "no items")
+                    if ((__identified0(state.xs__inst0).size == 0)) {
+                        Text(text = "no items", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     }
                 }
             }
             Button(onClick = {
-                state.shown = true
-            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(), shape = CircleShape) {
-                Text(text = "show")
+                state.shown__inst0 = true
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "show", modifier = Modifier)
             }
         }
     }
+}
+
+fun __identified0(__xs: List<Int>): List<__anon_id_elem_cdfd47> {
+    var __seen = mutableMapOf<String, Int>()
+    var __out = mutableListOf<__anon_id_elem_cdfd47>()
+    for (__x in __xs) {
+    	var __id = __x.toString().replace("#", "##")
+    	var __n = __seen.getOrDefault(__id, 0)
+    	__seen[__id] = (__n + 1)
+    	if ((__n > 0)) {
+    		__id = ((__id + "#") + __n.toString())
+    	}
+    	__out.add(__anon_id_elem_cdfd47(id = __id, elem = __x))
+    }
+    return __out
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
@@ -968,18 +1642,24 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <span>empty</span>
-<span data-sngl-id="text1">started empty</span>
+<span id="__n1" data-sngl-id="__n1">
+</span>
 <span>nothing</span>
 <span>has content</span>
-<span data-sngl-id="text2">started with content</span>
+<span id="__n2" data-sngl-id="__n2">
+</span>
 <div style="display:flex;flex-direction:column">
   <span>a</span>
 </div>
-<span data-sngl-id="text3">empty</span>
-<span data-sngl-id="text4"></span>
+<span id="__n3" data-sngl-id="__n3">
+</span>
+<span id="__n4" data-sngl-id="__n4">
+</span>
 <span data-sngl-slot="2" style="display:contents"></span>
-<span data-sngl-id="text5">empty</span>
-<span data-sngl-id="text6"></span>
+<span id="__n5" data-sngl-id="__n5">
+</span>
+<span id="__n6" data-sngl-id="__n6">
+</span>
 <span data-sngl-slot="3" style="display:contents"></span>
 <button id="$5">
   <span>show</span>
@@ -988,39 +1668,56 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = {
-    xs__inst0: [1],
-    shown__inst0: false,
-    started__inst2: null,
-    started__inst3: null
-  };
+  var state = { xs__inst0: [1], shown__inst0: false, visible__inst0: true, started__inst0: true, started__inst1: false, started__inst2: null, started__inst3: null };
   state.started__inst2 = !state.shown__inst0;
-  state.started__inst3 = state.xs__inst0.length !== 0;
-  function __snglTeardown() {
-    for (const __inst1_live_di of __inst1_live.keys()) {
-      let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
-      __inst1_live[__inst1_live_dj].__destroy();
+  state.started__inst3 = !(__identified0(state.xs__inst0).length === 0);
+  function __identified0(__xs) {
+    let __seen = /* @__PURE__ */ new Map([]);
+    let __out = [];
+    for (const __x of __xs) {
+      ;
+      let __id = String(__x).replaceAll("#", "##");
+      let __n = __seen.has(__id) ? __seen.get(__id) : 0;
+      __seen.set(__id, __n + 1);
+      if (__n > 0) {
+        ;
+        __id = __id + "#" + String(__n);
+      }
+      ;
+      __out.push({ id: __id, elem: __x });
     }
-    __inst1_live = [];
-    for (const __inst0_live_di of __inst0_live.keys()) {
-      let __inst0_live_dj = __inst0_live.length - 1 - __inst0_live_di;
-      __inst0_live[__inst0_live_dj].__destroy();
-    }
-    __inst0_live = [];
+    ;
+    return __out;
   }
-  function __cf_appElement(props) {
+  function __snglTeardown() {
+    for (const [__inst5_live_di, _] of __inst5_live.entries()) {
+      ;
+      let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
+      __inst5_live[__inst5_live_dj].__destroy();
+    }
+    ;
+    __inst5_live = [];
+    for (const [__inst3_live_di, _] of __inst3_live.entries()) {
+      ;
+      let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
+      __inst3_live[__inst3_live_dj].__destroy();
+    }
+    ;
+    __inst3_live = [];
+  }
+  function __cf___child0(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let shown = props.shown;
-    let __prop_shown = shown;
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
     let __slot0 = [];
     let __rendering0 = false;
     let __renderAgain0 = false;
-    function __set_shown(__v) {
-      if (__prop_shown === __v) {
+    function __set___p0(__v) {
+      if (__prop___p0 === __v) {
         return;
       }
-      __prop_shown = __v;
+      __prop___p0 = __v;
       __renderSlot0(__slotAnchor_0);
     }
     function __renderSlot0(parent) {
@@ -1032,44 +1729,58 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain0) {
             __renderAgain0 = false;
-            let __placed = __slot0;
+            let __place0_prev = __slot0;
+            let __place0_i = 0;
             __slot0 = [];
-            if (__prop_shown) {
-              let text7 = document.createElement("span");
-              text7.textContent = "shown";
-              __slot0.push(text7);
+            if (__prop___p0) {
+              let __n7 = document.createElement("span");
+              __n7.textContent = "shown";
+              let __place0_i_ref0 = null;
+              if (__place0_i < __place0_prev.length) {
+                __place0_i_ref0 = __place0_prev[__place0_i];
+              }
+              if (__place0_i_ref0 === __n7) {
+                __place0_i = __place0_i + 1;
+              } else {
+                parent.insertBefore(__n7, __place0_i_ref0);
+              }
+              __slot0.push(__n7);
             }
-            __place(parent, __placed, __slot0);
+            for (const __place0_prev_e of __place0_prev) {
+              if (__slot0.indexOf(__place0_prev_e) < 0) {
+                parent.removeChild(__place0_prev_e);
+              }
+            }
           }
         } finally {
           __rendering0 = false;
         }
       }
     }
-    let vbox1 = document.createElement("div");
-    vbox1.setAttribute("style", "display:flex;flex-direction:column");
+    let __n8 = document.createElement("div");
+    __n8.setAttribute("style", "display:flex;flex-direction:column");
     const __slotAnchor_0 = document.createElement("span");
     __slotAnchor_0.style.display = "contents";
-    vbox1.appendChild(__slotAnchor_0);
+    __n8.appendChild(__slotAnchor_0);
     __renderSlot0(__slotAnchor_0);
-    __root.appendChild(vbox1);
+    __root.appendChild(__n8);
     return {
       __root,
       __destroy() {
       },
-      __set_shown
+      __set___p0
     };
   }
-  function __cf_appElement2(props) {
+  function __cf___child1(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let xs = props.xs;
-    let __prop_xs = xs;
+    let __p0 = props.__p0;
+    let __prop___p0 = __p0;
     let __slot1 = [];
     let __rendering1 = false;
     let __renderAgain1 = false;
-    function __set_xs(__v) {
-      __prop_xs = __v;
+    function __set___p0(__v) {
+      __prop___p0 = __v;
       __renderSlot1(__slotAnchor_1);
     }
     function __renderSlot1(parent) {
@@ -1081,58 +1792,56 @@ body { font-family: system-ui, sans-serif; }
         try {
           while (__renderAgain1) {
             __renderAgain1 = false;
-            let __placed = __slot1;
+            let __place1_prev = __slot1;
+            let __place1_i = 0;
             __slot1 = [];
-            if (__prop_xs.length === 0) {
-              let text8 = document.createElement("span");
-              text8.textContent = "no items";
-              __slot1.push(text8);
+            if (__identified0(__prop___p0).length === 0) {
+              let __n9 = document.createElement("span");
+              __n9.textContent = "no items";
+              let __place1_i_ref0 = null;
+              if (__place1_i < __place1_prev.length) {
+                __place1_i_ref0 = __place1_prev[__place1_i];
+              }
+              if (__place1_i_ref0 === __n9) {
+                __place1_i = __place1_i + 1;
+              } else {
+                parent.insertBefore(__n9, __place1_i_ref0);
+              }
+              __slot1.push(__n9);
             }
-            __place(parent, __placed, __slot1);
+            for (const __place1_prev_e of __place1_prev) {
+              if (__slot1.indexOf(__place1_prev_e) < 0) {
+                parent.removeChild(__place1_prev_e);
+              }
+            }
           }
         } finally {
           __rendering1 = false;
         }
       }
     }
-    let vbox2 = document.createElement("div");
-    vbox2.setAttribute("style", "display:flex;flex-direction:column");
+    let __n10 = document.createElement("div");
+    __n10.setAttribute("style", "display:flex;flex-direction:column");
     const __slotAnchor_1 = document.createElement("span");
     __slotAnchor_1.style.display = "contents";
-    vbox2.appendChild(__slotAnchor_1);
+    __n10.appendChild(__slotAnchor_1);
     __renderSlot1(__slotAnchor_1);
-    __root.appendChild(vbox2);
+    __root.appendChild(__n10);
     return {
       __root,
       __destroy() {
       },
-      __set_xs
+      __set___p0
     };
   }
   var __slot2 = [];
-  var __inst0_live = [];
+  var __inst3_live = [];
   var __rendering2 = false;
   var __renderAgain2 = false;
-  var __inst1_live = [];
-  function __place(parent, prev, next) {
-    let i = 0;
-    for (const n of next) {
-      let before = null;
-      if (i < prev.length) {
-        before = prev[i];
-      }
-      if (before === n) {
-        i = i + 1;
-      } else {
-        parent.insertBefore(n, before);
-      }
-    }
-    for (const e of prev) {
-      if (next.indexOf(e) < 0) {
-        parent.removeChild(e);
-      }
-    }
-  }
+  var __slot3 = [];
+  var __inst5_live = [];
+  var __rendering3 = false;
+  var __renderAgain3 = false;
   function __renderSlot2(parent) {
     if (__rendering2) {
       __renderAgain2 = true;
@@ -1142,36 +1851,62 @@ body { font-family: system-ui, sans-serif; }
       try {
         while (__renderAgain2) {
           __renderAgain2 = false;
-          let __placed = __slot2;
+          let __place2_prev = __slot2;
+          let __place2_i = 0;
           __slot2 = [];
-          let __inst0_next = [];
-          let __inst0_i = 0;
+          let __inst3_next = [];
+          let __inst3_i = 0;
           if (!state.shown__inst0) {
-            let text9 = document.createElement("span");
-            text9.textContent = "nothing";
-            __slot2.push(text9);
-          } else {
-            let node1 = null;
-            if (__inst0_live.length > __inst0_i) {
-              node1 = __inst0_live[__inst0_i];
-              node1.__set_shown(state.shown__inst0);
+            let __n11 = document.createElement("span");
+            __n11.textContent = "nothing";
+            let __place2_i_ref0 = null;
+            if (__place2_i < __place2_prev.length) {
+              __place2_i_ref0 = __place2_prev[__place2_i];
+            }
+            if (__place2_i_ref0 === __n11) {
+              __place2_i = __place2_i + 1;
             } else {
-              let node1__made = __cf_appElement({ shown: state.shown__inst0 });
-              node1 = node1__made;
+              parent.insertBefore(__n11, __place2_i_ref0);
             }
-            __inst0_next.push(node1);
-            __inst0_i = __inst0_i + 1;
-            let node1__el = node1.__root;
-            __slot2.push(node1__el);
+            __slot2.push(__n11);
+          } else {
+            let __n12 = null;
+            if (__inst3_live.length > __inst3_i) {
+              __n12 = __inst3_live[__inst3_i];
+              __n12.__set___p0(state.shown__inst0);
+            } else {
+              if (__inst3_live.length > __inst3_i) {
+                __inst3_live[__inst3_i].__destroy();
+              }
+              let __n12__made = __cf___child0({ __p0: state.shown__inst0 });
+              __n12 = __n12__made;
+            }
+            __inst3_next.push(__n12);
+            __inst3_i = __inst3_i + 1;
+            let __n12__el = __n12.__root;
+            let __place2_i_ref1 = null;
+            if (__place2_i < __place2_prev.length) {
+              __place2_i_ref1 = __place2_prev[__place2_i];
+            }
+            if (__place2_i_ref1 === __n12__el) {
+              __place2_i = __place2_i + 1;
+            } else {
+              parent.insertBefore(__n12__el, __place2_i_ref1);
+            }
+            __slot2.push(__n12__el);
           }
-          for (const __inst0_i_d of __inst0_live.keys()) {
-            let __inst0_i_j = __inst0_live.length - 1 - __inst0_i_d;
-            if (__inst0_i_j >= __inst0_i) {
-              __inst0_live[__inst0_i_j].__destroy();
+          for (const [__inst3_i_d, _] of __inst3_live.entries()) {
+            let __inst3_i_j = __inst3_live.length - 1 - __inst3_i_d;
+            if (__inst3_i_j >= __inst3_i) {
+              __inst3_live[__inst3_i_j].__destroy();
             }
           }
-          __inst0_live = __inst0_next;
-          __place(parent, __placed, __slot2);
+          __inst3_live = __inst3_next;
+          for (const __place2_prev_e of __place2_prev) {
+            if (__slot2.indexOf(__place2_prev_e) < 0) {
+              parent.removeChild(__place2_prev_e);
+            }
+          }
         }
       } finally {
         __rendering2 = false;
@@ -1179,35 +1914,102 @@ body { font-family: system-ui, sans-serif; }
     }
   }
   function __renderSlot3(parent) {
-    let __inst1_next = [];
-    if (state.xs__inst0.length !== 0) {
-      let text10 = document.createElement("span");
-      text10.textContent = "nothing";
-      parent.appendChild(text10);
+    if (__rendering3) {
+      __renderAgain3 = true;
     } else {
-      let node2 = __cf_appElement2({ xs: state.xs__inst0 });
-      __inst1_next.push(node2);
-      let node2__el = node2.__root;
-      parent.appendChild(node2__el);
+      __rendering3 = true;
+      __renderAgain3 = true;
+      try {
+        while (__renderAgain3) {
+          __renderAgain3 = false;
+          let __place4_prev = __slot3;
+          let __place4_i = 0;
+          __slot3 = [];
+          let __inst5_next = [];
+          let __inst5_i = 0;
+          if (!(__identified0(state.xs__inst0).length === 0)) {
+            let __n13 = document.createElement("span");
+            __n13.textContent = "nothing";
+            let __place4_i_ref0 = null;
+            if (__place4_i < __place4_prev.length) {
+              __place4_i_ref0 = __place4_prev[__place4_i];
+            }
+            if (__place4_i_ref0 === __n13) {
+              __place4_i = __place4_i + 1;
+            } else {
+              parent.insertBefore(__n13, __place4_i_ref0);
+            }
+            __slot3.push(__n13);
+          } else {
+            let __n14 = null;
+            if (__inst5_live.length > __inst5_i) {
+              __n14 = __inst5_live[__inst5_i];
+              __n14.__set___p0(state.xs__inst0);
+            } else {
+              if (__inst5_live.length > __inst5_i) {
+                __inst5_live[__inst5_i].__destroy();
+              }
+              let __n14__made = __cf___child1({ __p0: state.xs__inst0 });
+              __n14 = __n14__made;
+            }
+            __inst5_next.push(__n14);
+            __inst5_i = __inst5_i + 1;
+            let __n14__el = __n14.__root;
+            let __place4_i_ref1 = null;
+            if (__place4_i < __place4_prev.length) {
+              __place4_i_ref1 = __place4_prev[__place4_i];
+            }
+            if (__place4_i_ref1 === __n14__el) {
+              __place4_i = __place4_i + 1;
+            } else {
+              parent.insertBefore(__n14__el, __place4_i_ref1);
+            }
+            __slot3.push(__n14__el);
+          }
+          for (const [__inst5_i_d, _] of __inst5_live.entries()) {
+            let __inst5_i_j = __inst5_live.length - 1 - __inst5_i_d;
+            if (__inst5_i_j >= __inst5_i) {
+              __inst5_live[__inst5_i_j].__destroy();
+            }
+          }
+          __inst5_live = __inst5_next;
+          for (const __place4_prev_e of __place4_prev) {
+            if (__slot3.indexOf(__place4_prev_e) < 0) {
+              parent.removeChild(__place4_prev_e);
+            }
+          }
+        }
+      } finally {
+        __rendering3 = false;
+      }
     }
-    __inst1_live = __inst1_next;
+  }
+  function String(v) {
+    return "" + v;
   }
   var $5 = document.getElementById("$5");
-  var text3 = document.querySelector('[data-sngl-id="text3"]');
-  var text4 = document.querySelector('[data-sngl-id="text4"]');
-  var text6 = document.querySelector('[data-sngl-id="text6"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
+  var __n2 = document.querySelector('[data-sngl-id="__n2"]');
+  var __n3 = document.querySelector('[data-sngl-id="__n3"]');
+  var __n4 = document.querySelector('[data-sngl-id="__n4"]');
+  var __n5 = document.querySelector('[data-sngl-id="__n5"]');
+  var __n6 = document.querySelector('[data-sngl-id="__n6"]');
   var __slotAnchor_2 = document.querySelector('[data-sngl-slot="2"]');
   __renderSlot2(__slotAnchor_2);
   var __slotAnchor_3 = document.querySelector('[data-sngl-slot="3"]');
   __renderSlot3(__slotAnchor_3);
   $5.addEventListener("click", function() {
     state.shown__inst0 = true;
-    text3.textContent = !state.shown__inst0 ? "empty" : "has content";
+    __n3.textContent = !state.shown__inst0 ? "empty" : "has content";
     __renderSlot2(__slotAnchor_2);
   });
   function __sngl_init() {
-    text4.textContent = state.started__inst2 ? "started empty" : "started with content";
-    text6.textContent = state.started__inst3 ? "started empty" : "started with content";
+    __n1.textContent = state.started__inst0 ? "started empty" : "started with content";
+    __n2.textContent = state.started__inst1 ? "started empty" : "started with content";
+    __n3.textContent = !state.shown__inst0 ? "empty" : "has content";
+    __n4.textContent = state.started__inst2 ? "started empty" : "started with content";
+    __n5.textContent = !(__identified0(state.xs__inst0).length === 0) ? "empty" : "has content";
+    __n6.textContent = state.started__inst3 ? "started empty" : "started with content";
   }
   __sngl_init();
   window.addEventListener("pagehide", __snglTeardown);
@@ -1215,10 +2017,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f24afbbfec703310d568fe27ba666d26
+pass sha256:3671366d9b98706fcfe7e2f178ea62aa
 -- run/go/fyne --
-pass sha256:0c865e295bb3067349672248d9d2e036
+pass sha256:fed163cb5d6a931e8ee7a6b590cdba95
 -- run/kotlin/android --
-pass sha256:451e639fd28fd79fb54762559d2cf076
+pass sha256:b6d7bbb08f6b89f2545f0e8b8e0a2466
 -- run/none/html --
-pass sha256:1e7fba0502be303df5a6f16d6fc4fa26
+pass sha256:1356d6695acda94df180df390835a00f

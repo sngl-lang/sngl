@@ -24,10 +24,12 @@ const maxCallDepth = 100
 type LambdaValue struct {
 	fn  *ir.Func
 	env *Env
-	// ctx is the provided values where the function value was made, which its
-	// body reads wherever it is later called -- the answer passContext gives,
-	// since a call through a value cannot know what to pass.
-	ctx map[*ir.Context]any
+	// ctx is the provided values where the function value was made, whose
+	// providers its body reads wherever it is later called (liveContext) --
+	// the answer passContext gives, since a call through a value cannot know
+	// what to pass.
+	ctx    map[*ir.Context]any
+	ctxGen int
 	// site is the function whose code the body is, for the build host to ask
 	// a host call in it of: the function a lambda was written in, or a named
 	// function taken as a value. Nil is the root's code.
@@ -39,12 +41,14 @@ type LambdaValue struct {
 
 // newLambda is a lambda written where env is running.
 func newLambda(fn *ir.Func, env *Env) *LambdaValue {
-	return &LambdaValue{fn: fn, env: env, ctx: capturedContext(env), site: env.runningFunc()}
+	ctx, gen := env.heldContext()
+	return &LambdaValue{fn: fn, env: env, ctx: ctx, ctxGen: gen, site: env.runningFunc()}
 }
 
 // funcValue is the named function fn taken as a value.
 func funcValue(fn *ir.Func, env *Env) *LambdaValue {
-	return &LambdaValue{fn: fn, env: env, ctx: capturedContext(env), site: fn}
+	ctx, gen := env.heldContext()
+	return &LambdaValue{fn: fn, env: env, ctx: ctx, ctxGen: gen, site: fn}
 }
 
 // call invokes the lambda with the given values.
@@ -89,12 +93,33 @@ func (lv *LambdaValue) Call(args []any) (any, error) {
 		}
 	}
 	defer child.enterFrame(lv.site)()
-	res, err := child.underContext(lv.ctx, func() (any, error) { return child.execBlockForResult(lv.fn.Block) })
+	res, err := child.underContext(liveContext(lv.ctx, lv.ctxGen), func() (any, error) { return child.execBlockForResult(lv.fn.Block) })
 	lv.env.RebindFrom(child)
 	if ended {
 		lv.env.writeBack()
 	}
 	return res, err
+}
+
+func (env *Env) callElsewhere(lv *LambdaValue, args []any) (any, error) {
+	defer env.rereadBound()
+	if env.origin == nil || !env.takenFrom(lv.env) {
+		return lv.Call(args)
+	}
+	env.writeBack()
+	defer env.refreshFrom(lv.env)
+	return lv.Call(args)
+}
+
+func (env *Env) takenFrom(scope *Env) bool {
+	for e := env; e != nil; e = e.parent {
+		for o := e.origin; o != nil; o = o.origin {
+			if o == scope {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // callWithEnv is like call but uses the provided env directly (no snapshot).
@@ -108,7 +133,7 @@ func (lv *LambdaValue) CallWithEnv(env *Env, args []any) (any, error) {
 		}
 	}
 	defer env.enterFrame(lv.site)()
-	return env.underContext(lv.ctx, func() (any, error) { return env.execBlockForResult(lv.fn.Block) })
+	return env.underContext(liveContext(lv.ctx, lv.ctxGen), func() (any, error) { return env.execBlockForResult(lv.fn.Block) })
 }
 
 // nullResult is what calling null gives: the zero of its result type.
@@ -134,7 +159,7 @@ func (lv *LambdaValue) params(args []any) []*ir.Param {
 // every compiled backend emits. A base the value does not carry is absent
 // rather than stored as zero.
 type unitValue struct {
-	Amounts map[string]float64
+	Amounts map[string]any // an ir.UnitAmount each
 	// Suffix is the spelling the value was written with. It says which base a
 	// multi-base value's cast reads and nothing else -- display normalizes to
 	// the bases, since no compiled target carries a spelling to prefer.
@@ -144,12 +169,42 @@ type unitValue struct {
 
 // UnitAmounts reports v's magnitude per base when v is a unit value. The map
 // is the value's own and must not be written.
-func UnitAmounts(v any) (map[string]float64, bool) {
+func UnitAmounts(v any) (map[string]any, bool) {
 	u, ok := v.(unitValue)
 	if !ok {
 		return nil, false
 	}
 	return u.Amounts, true
+}
+
+// UnitAmount is the magnitude v, a unit value, has in base.
+func UnitAmount(v any, base string) (any, bool) {
+	u, ok := v.(unitValue)
+	if !ok {
+		return nil, false
+	}
+	n, err := u.baseAmount(base)
+	return n, err == nil
+}
+
+// UnitOf is the value of n of ud's one base.
+func UnitOf(ud *ir.UnitDef, n any, tables *UnitTables) any {
+	base := ud.Bases()[0].Name
+	return newUnitValue(tables.of(ud), base, map[string]any{base: n})
+}
+
+// UnitNumber is the magnitude of v where v is a value of a single-base unit.
+func UnitNumber(v any) (any, bool) {
+	u, ok := v.(unitValue)
+	if !ok || u.Table == nil || !u.Table.Decl.IsSingleBase() {
+		return nil, false
+	}
+	return UnitAmount(v, u.Table.Decl.Bases()[0].Name)
+}
+
+func isUnitValue(v any) bool {
+	_, ok := v.(unitValue)
+	return ok
 }
 
 // UnitLiteralValue is a unit literal's value, for an evaluator outside the
@@ -159,21 +214,17 @@ func UnitAmounts(v any) (map[string]float64, bool) {
 // interpreter made.
 func UnitLiteralValue(lit *ir.Literal, tables *UnitTables) (any, bool) {
 	ud := ir.UnitDeclOf(nil, lit.Type)
-	mag, base, ok := ir.UnitMagnitude(lit)
+	n, base, ok := ir.UnitAmount(lit)
 	if ud == nil || !ok {
 		return nil, false
 	}
-	amounts := map[string]float64{}
-	if mag != 0 {
-		amounts[base] = mag
-	}
-	return newUnitValue(tables.of(ud), lit.Suffix, amounts), true
+	return newUnitValue(tables.of(ud), lit.Suffix, map[string]any{base.Name: n}), true
 }
 
 // UnitZero is the zero of a multi-base unit, what the literal 0 the checker
 // lets stand for one means.
 func UnitZero(ud *ir.UnitDef, tables *UnitTables) any {
-	return newUnitValue(tables.of(ud), "", map[string]float64{})
+	return newUnitValue(tables.of(ud), "", map[string]any{})
 }
 
 // UnitTables holds the table of each unit declaration a caller has read a
@@ -201,54 +252,62 @@ func UnitBinary(op ast.BinaryOp, a, b any) (val any, ok, isUnit bool) {
 	if !aUnit && !bUnit {
 		return nil, false, false
 	}
-	num := func(v any) (float64, bool) {
-		switch n := v.(type) {
-		case int:
-			return float64(n), true
-		case float64:
-			return n, true
+	scaled := func(u unitValue, by any) (any, bool, bool) {
+		switch by.(type) {
+		case int, uint64, float64:
+			if v, err := u.scale(op, by); err == nil {
+				return v, true, true
+			}
 		}
-		return 0, false
+		return nil, false, true
 	}
 	switch {
 	case aUnit && bUnit && ua.sameUnit(ub):
 		switch op {
 		case ast.BinAdd:
-			return ua.Add(ub), true, true
+			return ua.combine(op, ub), true, true
 		case ast.BinSub:
-			return ua.Sub(ub), true, true
+			return ua.combine(op, ub), true, true
 		case ast.BinEq:
 			return ua.Equal(ub), true, true
 		case ast.BinNeq:
 			return !ua.Equal(ub), true, true
 		}
 	case aUnit && !bUnit:
-		if f, ok := num(b); ok {
-			switch op {
-			case ast.BinMul:
-				return ua.Scale(f), true, true
-			case ast.BinDiv:
-				if f != 0 {
-					return ua.Scale(1 / f), true, true
-				}
-			}
+		switch op {
+		case ast.BinMul, ast.BinDiv, ast.BinMod:
+			return scaled(ua, b)
 		}
 	case bUnit && !aUnit:
-		if f, ok := num(a); ok && op == ast.BinMul {
-			return ub.Scale(f), true, true
+		if op == ast.BinMul {
+			return scaled(ub, a)
 		}
 	}
 	return nil, false, true
 }
 
 // newUnitValue takes ownership of amounts, so every caller passes a map it
-// built.
-func newUnitValue(table *unitTable, suffix string, amounts map[string]float64) unitValue {
+// built, and drops the zeros of it.
+func newUnitValue(table *unitTable, suffix string, amounts map[string]any) unitValue {
+	maps.DeleteFunc(amounts, func(_ string, n any) bool { return isZero(n) })
 	return unitValue{Amounts: amounts, Suffix: suffix, Table: table}
 }
 
+func isZero(n any) bool { return n == 0 || n == uint64(0) || n == 0.0 }
+
 // amountIn is the magnitude this value carries in one base.
-func (u unitValue) amountIn(base string) float64 { return u.Amounts[base] }
+func (u unitValue) amountIn(base string) any {
+	n, ok := u.Amounts[base]
+	switch t := u.Table.countType(base); {
+	case ok:
+		return n
+	case t.Kind == ir.TypeFloat:
+		return 0.0
+	case t.Unsigned && t.Bits == 64:
+		return uint64(0)
+	}
+	return 0
+}
 
 // eachBase calls f for every base in declaration order, so two values of one
 // unit are combined and printed in one order whichever bases each carries. A
@@ -302,43 +361,42 @@ func (u unitValue) Equal(other unitValue) bool {
 	return equal
 }
 
-// combine builds a new value from u and other base by base.
-func (u unitValue) combine(other unitValue, op func(a, b float64) float64) unitValue {
-	amounts := make(map[string]float64, len(u.Amounts))
+// combine is u op other base by base.
+func (u unitValue) combine(op ast.BinaryOp, other unitValue) unitValue {
+	if !u.sameUnit(other) {
+		return u
+	}
+	amounts := make(map[string]any, len(u.Amounts))
 	u.eachBase([]unitValue{other}, func(b string) {
-		if v := op(u.amountIn(b), other.amountIn(b)); v != 0 {
-			amounts[b] = v
-		}
+		amounts[b], _ = opeval.Arith(op, u.amountIn(b), other.amountIn(b), numKindOf(u.Table.countType(b)))
 	})
 	return newUnitValue(u.Table, u.Suffix, amounts)
 }
 
-func (u unitValue) Add(other unitValue) unitValue {
-	if !u.sameUnit(other) {
-		return u
+// scale is u op by, a number, base by base, each at the type the base counts
+// in.
+func (u unitValue) scale(op ast.BinaryOp, by any) (any, error) {
+	amounts := make(map[string]any, len(u.Amounts))
+	if op != ast.BinMul && toFloat(by) == 0 {
+		return opeval.Arith(op, 0, 0, opeval.NumKind{})
 	}
-	return u.combine(other, func(a, b float64) float64 { return a + b })
-}
-
-func (u unitValue) Sub(other unitValue) unitValue {
-	if !u.sameUnit(other) {
-		return u
-	}
-	return u.combine(other, func(a, b float64) float64 { return a - b })
-}
-
-func (u unitValue) Scale(factor float64) unitValue {
-	amounts := make(map[string]float64, len(u.Amounts))
-	for b, v := range u.Amounts {
-		if v*factor != 0 {
-			amounts[b] = v * factor
+	for b, n := range u.Amounts {
+		t := u.Table.countType(b)
+		k := by
+		if t.Kind == ir.TypeFloat {
+			k, _ = opeval.ConvertFloat(by, t.Bits)
 		}
+		v, err := opeval.Arith(op, n, k, numKindOf(t))
+		if err != nil {
+			return nil, err
+		}
+		amounts[b] = v
 	}
-	return newUnitValue(u.Table, u.Suffix, amounts)
+	return newUnitValue(u.Table, u.Suffix, amounts), nil
 }
 
 // baseAmount reads one of the unit's per-base members -- the ones
-// ir.UnitFields registers and the checker types as a float.
+// ir.UnitFields registers, an int where the base counts in one.
 func (u unitValue) baseAmount(base string) (any, error) {
 	if u.Table == nil {
 		return nil, fmt.Errorf("no unit table for %q", base)
@@ -366,7 +424,7 @@ func (u unitValue) countedIn() string {
 // magnitude is the one number a cast reads. A single-base unit has exactly one
 // and that is the whole of its value; a multi-base one is answered in the base
 // its own suffix names, which is all a single number can say about a record.
-func (u unitValue) magnitude() float64 {
+func (u unitValue) magnitude() any {
 	if u.Table != nil && len(u.Table.Bases) == 1 {
 		return u.amountIn(u.Table.Bases[0])
 	}
@@ -381,15 +439,17 @@ func (u unitValue) magnitude() float64 {
 // target holds the record and nothing else, so preferring the spelling here
 // is a memory only the interpreter has -- and this is the one renderer every
 // target has to match.
-func (u unitValue) String() string {
+func (u unitValue) String() string { return u.text("") }
+
+func (u unitValue) text(language string) string {
 	var parts []string
 	u.eachBase(nil, func(b string) {
-		if amt := u.amountIn(b); amt != 0 {
-			parts = append(parts, ir.FormatUnitTerm(amt, b))
+		if amt := u.amountIn(b); !isZero(amt) {
+			parts = append(parts, opeval.UnitText(amt, u.Table.base(b), language))
 		}
 	})
 	if len(parts) == 0 {
-		return ir.FormatUnitTerm(0, u.firstBase())
+		return "0" + u.firstBase()
 	}
 	return strings.Join(parts, ir.UnitTermSep)
 }
@@ -430,6 +490,17 @@ type unitTable struct {
 	Bases []string
 }
 
+func (t *unitTable) base(name string) *ir.UnitSuffix {
+	if t != nil {
+		if b := t.Decl.SuffixByName(name); b != nil {
+			return b
+		}
+	}
+	return &ir.UnitSuffix{Name: name, BaseName: name}
+}
+
+func (t *unitTable) countType(base string) *ir.Type { return t.base(base).CountType() }
+
 // Env holds the mutable state for test execution.
 type Env struct {
 	// Keyed by the declaration rather than by name, so two declarations that
@@ -460,6 +531,7 @@ type Env struct {
 	// maxLoopIterations. A test sets it to something small, since asserting
 	// the bound by reaching the real one would run ten million iterations.
 	maxIterations int
+	language      string
 	Log           []string
 	// Locale is the active BCP-47 locale for i18n calls (default "en").
 	Locale string
@@ -471,6 +543,7 @@ type Env struct {
 	// ContextVals holds runtime overrides for context values keyed by *ir.Context.
 	// Set by t.setContext(); read by Eval(*ir.ContextRead).
 	ContextVals map[*ir.Context]any
+	ctxEntry    *contextEntry
 	// childEnvs caches child component envs so state persists across
 	// ResolveElementRef calls and re-renders.
 	childEnvs map[childKey]*Env
@@ -498,6 +571,7 @@ type Env struct {
 	// platform runs the checked IR without lowering, the same reason the
 	// interpreter honors For.Else itself, so it answers the question here.
 	caught map[*ir.Func]bool
+	viewAt string
 	// inst is the instantiation this component scope was entered through, or
 	// nil at the root and for the children-less call form. It is what an emit
 	// needs: the handlers a call site supplied are written there, and the scope
@@ -710,6 +784,7 @@ func (env *Env) scopeCopy() *Env {
 		depth:         env.depth,
 		RenderDepth:   env.RenderDepth,
 		maxIterations: env.maxIterations,
+		language:      env.language,
 		Locale:        env.Locale,
 		Clock:         env.Clock,
 		ContextVals:   env.ContextVals, // shared reference — overrides visible in child envs
@@ -719,6 +794,7 @@ func (env *Env) scopeCopy() *Env {
 		childEnvs:     childEnvs, // shared reference — cached child envs persist through scope changes
 		callChildEnvs: env.callChildEnvs,
 		parent:        env.parent,
+		viewAt:        env.viewAt,
 		// The instantiation this scope belongs to. A snapshot of a frame is
 		// still that frame, and dropping it broke the one thing that reads it:
 		// an emit finds the nearest enclosing instantiation to know whose
@@ -761,6 +837,17 @@ func (env *Env) writeBack() {
 // If ctx is named "locale" its value is also applied to env.Locale for i18n
 // compat, until the i18n stack reads context throughout.
 func (env *Env) SetContext(ctx *ir.Context, val any) {
+	env.setContext(ctx, val)
+	src := contextSourceOf(env.ContextVals)
+	if src == nil {
+		src = &contextSource{entry: &contextEntry{vals: map[*ir.Context]any{}}}
+		env.ContextVals[contextOrigin] = src
+	}
+	src.entry.vals[ctx] = val
+	src.entry.gen++
+}
+
+func (env *Env) setContext(ctx *ir.Context, val any) {
 	if env.ContextVals == nil {
 		env.ContextVals = make(map[*ir.Context]any)
 	}
@@ -855,7 +942,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._format":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -868,7 +959,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Format(fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Format(fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._numberInt":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -1009,7 +1104,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		key := fmt.Sprintf("%v", keyVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Tr(key, key, argsMap), true, nil
 
 	case "format":
@@ -1025,7 +1123,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		tmpl := fmt.Sprintf("%v", tmplVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Format(tmpl, argsMap), true, nil
 
 	case "numberInt":
@@ -1134,6 +1235,37 @@ func toStringAnyMap(v any) map[string]any {
 	return map[string]any{}
 }
 
+func (env *Env) translationArgs(v any) (map[string]any, error) {
+	args := maps.Clone(toStringAnyMap(v))
+	if s, ok := v.(*Struct); ok && s.Def != nil {
+		for _, f := range s.Def.Fields {
+			if x, ok := args[f.Name].(float64); ok && f.Type.Kind == ir.TypeFloat && f.Type.Bits == 32 {
+				args[f.Name] = float32(x)
+			}
+		}
+	}
+	for name, val := range args {
+		if s, ok := val.(*Struct); ok && s.Def != nil && s.Def.Builtin == ir.BuiltinColor {
+			args[name] = colorHex(s)
+			continue
+		}
+		u, ok := val.(unitValue)
+		if !ok || u.Table == nil || u.Table.Decl == nil || env.Pkg == nil || env.Pkg.Symbols == nil {
+			continue
+		}
+		fn, _, ok := ir.ResolveMethod(nil, env.Pkg.Symbols.Root, u.Table.Decl.SymType(), "format")
+		if !ok || ir.IsDefaultFormat(fn) {
+			continue
+		}
+		text, err := env.callUserFuncArgValues(fn, []ir.CallArg{{}}, []any{val})
+		if err != nil {
+			return nil, err
+		}
+		args[name] = text
+	}
+	return args, nil
+}
+
 // toStringStringMap coerces a runtime value to map[string]string.
 func toStringStringMap(v any) map[string]string {
 	m := map[string]string{}
@@ -1223,7 +1355,7 @@ func (env *Env) Eval(e ir.Expr) (any, error) {
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.Eval(n.Then)
@@ -1333,11 +1465,16 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	if env.hasRecv && readsReceiver(e) {
 		return env.recv, nil
 	}
+	if fn, ok := e.Sym.Raw.(*ir.Func); ok && isFuncType(e.Type) {
+		return funcValue(fn, env), nil
+	}
 	if e.Sym.Raw != nil {
 		return env.lookup(e.Sym.Raw)
 	}
 	return nil, fmt.Errorf("undefined variable %q", e.Name)
 }
+
+func isFuncType(t *ir.Type) bool { return t != nil && t.Kind == ir.TypeFunc }
 
 // readsReceiver reports whether e reads the implicit component receiver: a
 // resolved `this` param, or the bare name for a reference the test harness
@@ -1431,6 +1568,7 @@ func (env *Env) markCaught(h *ir.Func) {
 	for e := env; e != nil; e = e.parent {
 		if _, ok := e.caught[h]; ok {
 			e.caught[h] = true
+			env.Redraws()
 			return
 		}
 	}
@@ -1546,7 +1684,7 @@ func (env *Env) evalSelect(e *ir.Select) (any, error) {
 			return intrinsics["list.length"]([]any{obj})
 		}
 	}
-	return nil, fmt.Errorf("cannot select field %q on %T", e.Field, obj)
+	return nil, fmt.Errorf("cannot select field %q on %s", e.Field, typeNameOf(e.Operand, obj))
 }
 
 // instanceVar is the var named field of the instance a node handle m names,
@@ -1613,6 +1751,10 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	return env.indexOf(e, obj, idx)
+}
+
+func (env *Env) indexOf(e *ir.Index, obj, idx any) (any, error) {
 	if list, ok := obj.([]any); ok {
 		i := ToInt(idx)
 		if i < 0 || i >= len(list) {
@@ -1636,10 +1778,13 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 		if v, ok := m[key]; ok {
 			return v, nil
 		}
-		// Miss → the zero value of the map's element type.
-		return zeroValueFor(e.Type), nil
+		// Nobody acquired an owned type's zero, so nobody owes its release.
+		held := env.handles
+		env.handles = nil
+		defer func() { env.handles = held }()
+		return env.zeroOf(e.Type)
 	}
-	return nil, fmt.Errorf("cannot index %T", obj)
+	return nil, fmt.Errorf("cannot index %s", typeNameOf(e.Operand, obj))
 }
 
 func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
@@ -1659,7 +1804,15 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 	if v == nil && e.Type.Kind == ir.TypeFunc {
 		return &LambdaValue{env: env, null: e.Type}, nil
 	}
+	if u, ok := v.(unitValue); ok && e.Type.IsNumeric() {
+		v = u.magnitude()
+	}
 	switch e.Type.Kind {
+	case ir.TypeUnit:
+		// The checker lets a literal 0 be a unit's zero, and no other number.
+		if ud := ir.UnitDeclOf(nil, e.Type); ud != nil && !isUnitValue(v) {
+			return newUnitValue(env.unitTableFor(ud, ""), "", map[string]any{}), nil
+		}
 	case ir.TypeInt:
 		if r, ok := opeval.ConvertInt(v, e.Type.Bits, e.Type.Unsigned); ok {
 			return r, nil
@@ -1671,7 +1824,10 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 		}
 		return toFloat(v), nil
 	case ir.TypeString:
-		return fmt.Sprintf("%v", v), nil
+		if u, ok := v.(unitValue); ok {
+			return u.text(env.language), nil
+		}
+		return opeval.Text(v, e.Operand.ExprType(), env.language), nil
 	case ir.TypeBool:
 		if b, ok := v.(bool); ok {
 			return b, nil
@@ -1894,30 +2050,26 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 				if !lu.sameFamily(ru) {
 					return nil, fmt.Errorf("cannot add %s and %s units", lu.Suffix, ru.Suffix)
 				}
-				return lu.Add(ru), nil
+				return lu.combine(e.Op, ru), nil
 			}
 		case ast.BinSub:
 			if leftIsUnit && rightIsUnit {
 				if !lu.sameFamily(ru) {
 					return nil, fmt.Errorf("cannot subtract %s and %s units", lu.Suffix, ru.Suffix)
 				}
-				return lu.Sub(ru), nil
+				return lu.combine(e.Op, ru), nil
 			}
 		case ast.BinMul:
 			if leftIsUnit && !rightIsUnit {
-				return lu.Scale(toFloat(right)), nil
+				return lu.scale(e.Op, right)
 			}
 			if !leftIsUnit && rightIsUnit {
-				return ru.Scale(toFloat(left)), nil
+				return ru.scale(e.Op, left)
 			}
 			return nil, fmt.Errorf("cannot multiply two unit values")
 		case ast.BinDiv:
 			if leftIsUnit && !rightIsUnit {
-				r := toFloat(right)
-				if r == 0 {
-					return nil, fmt.Errorf("division by zero")
-				}
-				return lu.Scale(1 / r), nil
+				return lu.scale(e.Op, right)
 			}
 			// unit / unit is the dimensionless ratio the checker types as
 			// float. Only for a single-base unit: a multi-base value is a
@@ -1925,13 +2077,13 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 			// and there is none to pick -- the same premise that refuses
 			// ordering two of them.
 			if lu.sameFamily(ru) && lu.singleBase() && ru.singleBase() {
-				d := ru.magnitude()
-				if d == 0 {
-					return nil, fmt.Errorf("division by zero")
-				}
-				return lu.magnitude() / d, nil
+				return opeval.Arith(e.Op, lu.magnitude(), ru.magnitude(), opeval.NumKind{Float: true})
 			}
 			return nil, fmt.Errorf("cannot divide %s by %s", lu.Suffix, ru.Suffix)
+		case ast.BinMod:
+			if leftIsUnit && !rightIsUnit {
+				return lu.scale(e.Op, right)
+			}
 		}
 	}
 
@@ -1944,14 +2096,14 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("&& requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("&& requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb && rb, nil
 	case ast.BinOr:
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("|| requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("|| requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb || rb, nil
 	case ast.BinLt, ast.BinLte, ast.BinGt, ast.BinGte:
@@ -2001,7 +2153,7 @@ func (env *Env) evalUnary(e *ir.Unary) (any, error) {
 	case ast.UnaryNot:
 		b, ok := v.(bool)
 		if !ok {
-			return nil, fmt.Errorf("! requires bool operand, got %T", v)
+			return nil, fmt.Errorf("! requires bool operand, got %s", ValueTypeName(v))
 		}
 		return !b, nil
 	case ast.UnaryNeg:
@@ -2208,7 +2360,7 @@ func (env *Env) evalCallSite(call *ir.Call) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			return lv.Call(args)
+			return env.callElsewhere(lv, args)
 		}
 		// Calling null does nothing, and gives the result type's zero.
 		if t := call.Callee.ExprType(); v == nil && t != nil && t.Kind == ir.TypeFunc && t.Sig != nil {
@@ -2251,7 +2403,7 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	case "Alert.info", "Alert.warn", "Alert.error":
 		return env.logAlertSingle(method, call.Args)
 	case "Alert.confirm":
-		return env.logAlertConfirm(call.Args)
+		return env.evalAlertConfirm(call)
 	case "File.pick":
 		env.Log = append(env.Log, "[File.pick]")
 		return "/mock/file.txt", nil
@@ -2263,6 +2415,18 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	// The receiver alone first: a test or component receiver evaluates the
 	// rest itself, and evaluating them here too ran each twice.
 	var evalArgs []any
+	if def := ir.LookupIntrinsic(call.Func.Raw.Intrinsic); def != nil && def.MutatesReceiver && len(call.Args) > 0 {
+		place, err := env.settledPlace(call.Args[0].Value)
+		if err != nil {
+			return nil, err
+		}
+		if place != call.Args[0].Value {
+			cp := *call
+			cp.Args = slices.Clone(call.Args)
+			cp.Args[0].Value = place
+			call = &cp
+		}
+	}
 	if len(call.Args) > 0 {
 		recv, err := env.Eval(call.Args[0].Value)
 		if err != nil {
@@ -2500,7 +2664,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("filter requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("filter requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			var out []any
 			for _, item := range list {
@@ -2521,7 +2685,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("map requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("map requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			out := make([]any, len(list))
 			for i, item := range list {
@@ -2572,7 +2736,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("sortBy requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("sortBy requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			sorted := slices.Clone(list)
 			var failed error
@@ -2619,7 +2783,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		}
 		return mapMethodResult(method, m, rest)
 	}
-	return nil, fmt.Errorf("unsupported method %q on %T", method, recv)
+	return nil, fmt.Errorf("unsupported method %q on %s", method, typeNameOf(recvExpr, recv))
 }
 
 // isListMutation is whether method is one of list's in-place mutations, which
@@ -2678,12 +2842,15 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 			// which the effect fixtures caught the moment they stopped spelling
 			// it `xs = xs.push(v)`, an ir.Assign that noted itself.
 			owner.noteAssigned(t.Sym.Raw)
+			if err := env.rereadSiblings(owner, owner.writeBoundList(t.Sym.Raw, newList, kind, index, item)); err != nil {
+				return nil, err
+			}
 		} else {
 			env.Set(t.Sym.Raw, newList)
 			env.noteAssigned(t.Sym.Raw)
 		}
 	case *ir.Select:
-		obj, err := env.Eval(t.Operand)
+		obj, err := env.placeHeld(t.Operand)
 		if err != nil {
 			return nil, err
 		}
@@ -2701,7 +2868,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 	case *ir.Index:
 		// A list held in an element or an entry: `xs[0].push(5)`. The holder
 		// is shared, as a struct is, so writing its slot is the write.
-		obj, err := env.Eval(t.Operand)
+		obj, err := env.placeHeld(t.Operand)
 		if err != nil {
 			return nil, err
 		}
@@ -2719,7 +2886,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 		case map[string]any:
 			o[fmt.Sprintf("%v", idx)] = newList
 		default:
-			return nil, fmt.Errorf("testrunner.writeBackList: cannot index %T", obj)
+			return nil, fmt.Errorf("cannot index %s", typeNameOf(t.Operand, obj))
 		}
 	default:
 		return nil, fmt.Errorf("testrunner.writeBackList: unhandled target ir.Expr %T", target)
@@ -2942,15 +3109,8 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		// Each call has a scope of its own for its parameters and locals,
 		// which a closure it makes keeps after it returns, so a function
 		// value that captured a local reads and writes it for as long as
-		// it lives (testdata/closure_captures_variable.sngl). One returning
-		// nothing writes its caller's bindings in place; one returning a
-		// value writes a snapshot, carried back as it returns.
-		var execEnv *Env
-		if !isPure {
-			execEnv = env.Frame()
-		} else {
-			execEnv = env.Snapshot()
-		}
+		// it lives (testdata/closure_captures_variable.sngl).
+		execEnv := env.Frame()
 
 		// If the function declares a leading `this` receiver but the caller
 		// supplied one-fewer arguments (intra-component method calls compile
@@ -2964,20 +3124,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 			argIdx := i - argOffset
 			if argIdx >= 0 && argIdx < len(args) {
 				execEnv.Set(p, bindArg(args[argIdx], p))
-			}
-		}
-		var localVars []ir.Symbol
-		restoreVoid := func() {
-			if isPure {
-				// A return type does not make a body pure: what it wrote to
-				// state outside its own frame has to reach the caller.
-				for _, p := range params {
-					delete(execEnv.assigned, p)
-				}
-				for _, sym := range localVars {
-					delete(execEnv.assigned, sym)
-				}
-				env.RebindFrom(execEnv)
 			}
 		}
 
@@ -3000,7 +3146,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 				if lv.Init != nil {
 					var err error
 					if v, err = execEnv.Eval(lv.Init); err != nil {
-						restoreVoid()
 						return nil, err
 					}
 				}
@@ -3008,7 +3153,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					v = copyOf(v, lv.Init.ExprType())
 				}
 				execEnv.Set(lv.Sym, v)
-				localVars = append(localVars, lv.Sym)
 				continue
 			}
 			if err := execEnv.Exec(stmt); err != nil {
@@ -3016,24 +3160,20 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					nested, nestedResult = true, ret.value
 					break
 				}
-				restoreVoid()
 				return nil, err
 			}
 		}
 
 		if nested {
-			restoreVoid()
 			return nestedResult, nil
 		}
 
 		if tailExpr == nil {
-			restoreVoid()
 			return nil, nil
 		}
 
 		if isPure {
 			result, newArgs, isTail, err := execEnv.evalTailAware(tailExpr, fn)
-			restoreVoid()
 			if err != nil {
 				return nil, err
 			}
@@ -3045,7 +3185,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		}
 
 		result, err := execEnv.Eval(tailExpr)
-		restoreVoid()
 		return result, err
 	}
 }
@@ -3094,7 +3233,7 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.evalTailAware(n.Then, fn)
@@ -3120,46 +3259,43 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 // added to could not be added to.
 func (env *Env) unitTableOf(lit *ir.Literal) *unitTable {
 	if ud := ir.UnitDeclOf(nil, lit.Type); ud != nil {
-		if t := env.Units[lit.Suffix]; t != nil && t.Decl == ud {
-			return t
-		}
-		for _, t := range env.Units {
-			if t.Decl == ud {
-				return t
-			}
-		}
-		return buildUnitTableFromDef(ud)
+		return env.unitTableFor(ud, lit.Suffix)
 	}
 	return env.Units[lit.Suffix]
 }
 
+func (env *Env) unitTableFor(ud *ir.UnitDef, suffix string) *unitTable {
+	if t := env.Units[suffix]; t != nil && t.Decl == ud {
+		return t
+	}
+	for _, t := range env.Units {
+		if t.Decl == ud {
+			return t
+		}
+	}
+	return buildUnitTableFromDef(ud)
+}
+
 // makeUnitValue converts a unit literal to a unitValue.
 func (env *Env) makeUnitValue(lit *ir.Literal) (unitValue, error) {
-	suffix := lit.Suffix
-	raw := lit.Value
-	if before, ok := strings.CutSuffix(raw, suffix); ok {
-		raw = before
+	table := env.unitTableOf(lit)
+	if n, base, ok := ir.UnitAmount(lit); ok {
+		return newUnitValue(table, lit.Suffix, map[string]any{base.Name: n}), nil
 	}
-	raw = strings.ReplaceAll(raw, "_", "")
-	num, err := strconv.ParseFloat(raw, 64)
+	num, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSuffix(lit.Value, lit.Suffix), "_", ""), 64)
 	if err != nil {
 		return unitValue{}, fmt.Errorf("invalid unit literal %q: %w", lit.Value, err)
 	}
-	table := env.unitTableOf(lit)
-	base, amount := suffix, num
+	base := lit.Suffix
 	if table != nil {
-		if factor, ok := table.Conversions[suffix]; ok {
-			amount = num * factor
+		if factor, ok := table.Conversions[base]; ok {
+			num *= factor
 		}
-		if b, ok := table.BaseOf[suffix]; ok {
+		if b, ok := table.BaseOf[base]; ok {
 			base = b
 		}
 	}
-	amounts := map[string]float64{}
-	if amount != 0 {
-		amounts[base] = amount
-	}
-	return newUnitValue(table, suffix, amounts), nil
+	return newUnitValue(table, lit.Suffix, map[string]any{base: num}), nil
 }
 
 func (env *Env) logAlertToast(args []ir.CallArg) (any, error) {
@@ -3194,16 +3330,26 @@ func (env *Env) logAlertSingle(method string, args []ir.CallArg) (any, error) {
 	return nil, nil
 }
 
-func (env *Env) logAlertConfirm(args []ir.CallArg) (any, error) {
-	if len(args) < 1 {
-		return true, nil
-	}
-	v, err := env.Eval(args[0].Value)
+func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
+	values, err := env.evalCallArgs(call.Args)
 	if err != nil {
 		return nil, err
 	}
-	env.Log = append(env.Log, fmt.Sprintf("[confirm] %v", v))
-	return true, nil
+	args, err := env.boundArgValues(call.Func.Raw, call.Args, values)
+	if err != nil {
+		return nil, err
+	}
+	env.Log = append(env.Log, fmt.Sprintf("[confirm] %v", args[0]))
+	if len(args) < 2 || args[1] == nil {
+		return false, nil
+	}
+	switch fn := args[1].(type) {
+	case *LambdaValue:
+		return fn.Call(args[:1])
+	case *ir.Func:
+		return env.CallUserFuncValues(fn, args[:1])
+	}
+	return nil, fmt.Errorf("Alert.confirm: an answer of %s is no function", ValueTypeName(args[1]))
 }
 
 // --- helpers ---
@@ -3315,7 +3461,7 @@ func toFloat(v any) float64 {
 		}
 		return 0
 	case unitValue:
-		return val.magnitude()
+		return toFloat(val.magnitude())
 	case string:
 		f, _ := strconv.ParseFloat(val, 64)
 		return f
@@ -3334,7 +3480,7 @@ func ToInt(v any) int {
 	case unitValue:
 		// The magnitude in the unit's base, which is what every backend's cast
 		// produces -- without a case here a unit fell through to the zero below.
-		return int(val.magnitude())
+		return ToInt(val.magnitude())
 	case bool:
 		if val {
 			return 1
@@ -3457,14 +3603,22 @@ func zeroValueFor(t *ir.Type) any {
 // without this a provider's value was never evaluated at all and every read
 // beneath one answered the context's default.
 func (env *Env) pushContext(ctx *ir.Context, value ir.Expr) (func(), error) {
-	v, err := env.Eval(value)
+	v, err := env.view(value)
 	if err != nil {
 		return func() {}, err
 	}
 	prev, had := env.ContextVals[ctx]
 	prevLocale := env.Locale
-	env.SetContext(ctx, v)
+	origin, sourced := env.ContextVals[contextOrigin]
+	outer := maps.Clone(env.ContextVals)
+	env.setContext(ctx, v)
+	env.provideContext(ctx, value, outer)
 	return func() {
+		if sourced {
+			env.ContextVals[contextOrigin] = origin
+		} else {
+			delete(env.ContextVals, contextOrigin)
+		}
 		if had {
 			env.ContextVals[ctx] = prev
 		} else {
@@ -3494,7 +3648,7 @@ func (env *Env) underContext(vals map[*ir.Context]any, fn func() (any, error)) (
 	prev, prevLocale := env.ContextVals, env.Locale
 	env.ContextVals = maps.Clone(prev)
 	for ctx, v := range vals {
-		env.SetContext(ctx, v)
+		env.setContext(ctx, v)
 	}
 	defer func() { env.ContextVals, env.Locale = prev, prevLocale }()
 	return fn()

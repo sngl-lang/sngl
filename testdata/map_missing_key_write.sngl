@@ -1,0 +1,36 @@
+// A write into the value under a key the map does not hold makes the entry, from
+// the value type's zero, rather than writing a value nothing keeps.
+
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct Node {
+    x    int
+    kids list[int]
+}
+
+component main ui.node {
+    var nodes map[string, Node] = {}
+    var lists map[string, list[int]] = {}
+    var k = "a"
+    ui.text(value=k)
+}
+
+func testPushNested(t test.Test, c main) {
+    c.nodes[c.k].kids.push(1)
+    t.assert(c.nodes.length() == 1)
+}
+
+func testPush(t test.Test, c main) {
+    c.lists[c.k].push(1)
+    t.assert(c.lists.length() == 1)
+}
+
+func testField(t test.Test, c main) {
+    c.nodes[c.k].x = 1
+    t.assert(c.nodes.length() == 1)
+}
+
+ui.app {
+    main
+}

@@ -290,6 +290,9 @@ or message body — following ICU MessageFormat conventions for plurals and
 selects.
 An `option` value in a field is its value where it holds one and the empty
 string where it is null: `$"Hello {name}!"` with `name` null is `"Hello !"`.
+A unit or a color is the text it is in an interpolated string: `$"takes {d}"`
+with `d` `1100ms` is `"takes 1100ms"`, and `$"in {c}"` with `c` `#fff` is
+`"in #ffffff"`. Neither has a number a format keyword could read.
 
 ### Color literals
 
@@ -340,23 +343,26 @@ A macro attribute begins with `#[` and ends with the matching `]`. It decorates
 what follows it: a declaration, a statement, a function parameter or a
 component prop.
 
-```
+<!-- BEGIN GENERATED: grammar-macro-attributes -->
+
+```ebnf
 MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
+
 ```
+
+<!-- END GENERATED: grammar-macro-attributes -->
 
 A mark's name may be the keyword `component` (`#[android.component(activity)]`),
 which is why a func may be declared with that name; only a macro may, since a
 call could not name one.
 
-`#[android.component(kind, …)]` says which Android app component a component
-with a `#[kt.self]` var is: `activity` (`exported`, `launchMode`,
-`configChanges`, `supportsPictureInPicture`), `service` (`foregroundServiceType`,
-`action`, `exported`) or `application` (no argument but the kind). An activity
-or a service declares its intent filters with `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]`, one mark one `<intent-filter>`, and an activity the launcher
-starts carries `#[android.launcher]`. Their list arguments are literals of
-constant strings.
+`#[android.component(kind)]` says which Android app component a component
+with a `#[kt.self]` var is: `activity`, `service` or `application`. What the
+manifest says of an activity or a service is a `manifest.self` written in it or
+in what it shows, and an activity the launcher starts holds
+`android.launcher()`.
 
-Its arguments are an argument list like a call's, positional or by name —
+A macro attribute's arguments are an argument list like a call's, positional or by name —
 `#[macro.foreign("go:strings", name="ToUpper")]` — and bind to the macro's
 declared parameters the way a call's bind to a function's. A mark is read when
 the program is checked, so each argument is a constant, and a binding, a spread
@@ -407,13 +413,16 @@ attributes and a slashdash prefix, and optionally followed by a semicolon
 <!-- BEGIN GENERATED: grammar-document -->
 
 ```ebnf
-Document = native_value Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
+Document = NATIVE_VALUE Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
 
 StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
 
 ```
 
 <!-- END GENERATED: grammar-document -->
+
+The lexer produces `NATIVE_VALUE` only for a value the compiler encoded itself,
+never from a source file, so a file is always the second form.
 
 The top level admits the same statement forms as a block (see
 [Statements](#statements)); in practice a file consists of imports, type
@@ -432,6 +441,37 @@ user-defined types. A type is written with a type's name: a var's, a const's,
 a function's or a parameter's names a value, and so does `null`, and writing
 one where a type goes is an error.
 
+<!-- BEGIN GENERATED: grammar-types -->
+
+```ebnf
+Type = 
+    IDENT [ "." IDENT [ TypeArgs ] | TypeArgs ]
+    | "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
+
+TypeArgs = "[" TypeList "]"
+
+TypeList = Type { "," Type }
+
+FuncTypeParamList = FuncTypeParam { "," FuncTypeParam }
+
+FuncTypeParam = 
+    IDENT [ "." IDENT [ TypeArgs ] | TypeArgs | Type ]
+    | "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
+
+```
+
+<!-- END GENERATED: grammar-types -->
+
 ### Predeclared types
 
 | Type     | Description                                                                                                                                                          |
@@ -446,7 +486,7 @@ A value whose width is part of what it means takes a sized numeric instead,
 count past 2^31 -- an id, a timestamp in milliseconds -- is an `int64`,
 which Kotlin holds as a `Long`.
 
-`any`, `anyStruct`, `anyFields`, `fieldsOf`, `methodsOf` and `ordered` are predeclared
+`any`, `anyStruct`, `anyFields`, `fieldsOf`, `methodsOf`, `comparable` and `ordered` are predeclared
 beside them and are no type a value may have: they are the constraints a type
 parameter names (see [Generic type parameters](#generic-type-parameters)).
 
@@ -482,6 +522,9 @@ struct literal by the expected type at its position. The key type `K` must be
 *comparable*: primitives, enums, units, and named structs are comparable;
 lists, maps, and functions are not.
 
+Reading a key the map does not hold, `m[k]`, yields the zero value of `V` and
+adds nothing to the map; a compound write of one, `m[k] += v`, starts from it.
+
 An entry is set by assigning to it, `m[k] = v`, and taken out by
 `m.remove(k)`; removing a key the map does not hold leaves it unchanged. Like
 a list's `push` and `remove`, `remove` writes its receiver in place and
@@ -496,9 +539,38 @@ that yields no value. Function types are values: they may be stored, passed,
 and returned. A `null` is assignable to any function type and stands for a
 function that does nothing: calling it yields the result type's zero value. It is
 a function all the same, so comparing a function with `null` is an error; one
-that may be missing is an `option[func(…)]`.
+that may be missing is an `option[func(…)]`, which does compare with `null`.
+Two functions are never compared, nor are two values holding one: an option, a
+list or a struct with a function in it.
 
 ### Struct, enum, and unit types
+
+<!-- BEGIN GENERATED: grammar-type-declarations -->
+
+```ebnf
+StructDecl = "struct" [ IDENT ] [ TypeParamList ] ( "{" { StructBodyItem [ ";" ] } "}" | "=" Type )
+
+StructBodyItem = { MacroAttr } StructBodyDecl
+
+StructBodyDecl = FuncDecl | "const" FuncDecl | StructField
+
+StructField = IdentList Type [ "=" Expr ]
+
+EnumDecl = "enum" [ IDENT ] [ TypeParamList ] ( "{" [ EnumBodyItem { ("," | ";") EnumBodyItem } [ "," | ";" ] ] "}" | "=" Type )
+
+EnumBodyItem = { MacroAttr } EnumBodyDecl
+
+EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
+
+EnumMember = IDENT [ Type ] [ "=" Expr ]
+
+UnitDecl = "unit" [ IDENT ] ( "{" [ UnitSuffix { ("," | ";") UnitSuffix } [ "," | ";" ] ] "}" | "=" Type )
+
+UnitSuffix = IDENT [ Type ] [ "=" Expr ]
+
+```
+
+<!-- END GENERATED: grammar-type-declarations -->
 
 `struct`, `enum`, and `unit` declare named types. Each may also appear
 *anonymously* in a type position — `var p struct { x int; y int }` gives `p`
@@ -563,6 +635,11 @@ enum Result[T any] {
 }
 ```
 
+- Names listed with commas share the type written after them, as a struct's
+  fields do: `a, b int` is `a int, b int`, and `ok T, failed Failure` gives
+  each its own. A comma list is all atoms or all typed, so an atom beside a
+  member with a payload goes on its own line or after a semicolon:
+  `{ none; some int }`. A mark is written on one member and marks that one.
 - A value is built as a struct literal naming one member,
   `Result[int]{ok=2}`, or `{ok=2}` where the type is expected. A member with
   no payload is written as any member is, `Shape.empty`.
@@ -581,32 +658,56 @@ enum Result[T any] {
 
 #### Unit types
 
-A unit type declares a set of suffixes. A suffix written bare is a **base**; a
-suffix written `name = literal` is **reduced**, defined as a multiple of an
-already-declared suffix:
+A unit type declares a set of suffixes. A suffix written `name = literal` is
+**reduced**, defined as a multiple of an already-declared suffix; any other is
+a **base**, which may name the type it counts in:
 
 ```
-unit duration { ms, s = 1000ms, m = 60s, h = 60m }
+unit duration { ms int, s = 1000ms, m = 60s, h = 60m }
 unit measurement { px, em, rem = 16em, vw, vh, pct }
 ```
 
+A base counts in any number type -- `int`, `float`, or a sized one such as
+`int8`, `uint64` or `float32` -- and in `float` where it names none. An `int`'s
+size is the target's, so a literal of an `int` base is held to 2^53 either side
+of zero, which every target holds; one of a sized base is held to its type's
+range.
+Between commas, bases sharing a type write it once, after the last, as a
+struct's fields do (`{ col, row int }`), and either every base of a list has a
+type or none does; one that differs goes on its own line or after a semicolon.
+A suffix reducing to an integer base is a whole number of it.
+
 A value of a unit type is a magnitude per base. `duration` has one base, so a
-value is one number counted in `ms`; `measurement` has five, so
+value is one integer counted in `ms`; `measurement` has five, so
 `3px + 2em` is a single value holding 3 in `px` and 2 in `em`, and `2rem` is
 32 in `em`. Unit literals (`5ms`, `2s`) have the unit type the position
-expects (see [Unit literals](#unit-literals)).
+expects (see [Unit literals](#unit-literals)). A literal of an integer base may
+be written with a decimal where it converts to a whole number of the base:
+`1.5s` is 1500 in `ms`, and `1.5ms` is an error.
 
 - **Arithmetic** is per base: `+` and `-` combine two values of one unit type
-  base by base, `*` and `/` by a number scale every base, and dividing two
+  base by base, `*`, `/` and `%` by a number scale every base, and dividing two
   values of a single-base unit yields a dimensionless `float`.
+  `-x` negates every base, and `x += y` is `x = x + y`, as each compound
+  assignment is of its operator.
+- **At the base's type.** Arithmetic on a base is that of the type it counts in:
+  an integer divides truncating toward zero, so `1s / 7` is `142ms`, a sized one
+  wraps at its width, and a `float32` rounds to one.
+- **Scaling** takes a number of the type the base counts in, as two operands of
+  any operator have one type: a duration is scaled by an `int`, not an `int64`
+  or a `float`, and `d * 1.5` is an error, since nothing says which way to round
+  it. A number literal takes the base's type. A base counting in a float is
+  scaled by any integer also, and one of plain `float` by any number. A unit
+  whose bases count in different integer types is scaled by none.
 - **Equality** compares every base.
 - **Ordering** (`<`, `<=`, `>`, `>=`) is defined only for a single-base unit;
   two values of a multi-base unit may each be the larger on a different base,
   so comparing them is an error.
-- **Members.** A multi-base unit has one `float` member per base — `m.px`,
-  `m.em` — reading that base's magnitude. A single-base unit has no members.
-- **Conversion.** `int(x)` and `float(x)` read the magnitude of a single-base
-  unit, counted in its base; on a multi-base unit they are an error, since
+- **Members.** A multi-base unit has one member per base — `m.px`,
+  `m.em` — reading that base's magnitude, in the type the base counts in. A
+  single-base unit has no members.
+- **Conversion.** `int(x)`, `float(x)` and a sized type's own, `int64(x)`, read
+  the magnitude of a single-base unit, counted in its base; on a multi-base unit they are an error, since
   there is no single number to produce. `string(x)` and interpolation print
   the magnitude per base, joined by plus signs (`3px + 2em`), with an all-zero
   value printed in the first declared base (`0px`).
@@ -850,14 +951,15 @@ component. Every type parameter names a **constraint** after its name: what a
 type bound to it must be. A constraint is one `sngl:builtin` declares, or an
 alias of one, and every file has them without an import:
 
-| Constraint     | A type bound to the parameter must                          |
-|----------------|-------------------------------------------------------------|
-| `any`          | be anything                                                 |
-| `anyStruct`    | be a struct, whatever its fields                            |
-| `anyFields`    | have fields: a struct, or a data component's record         |
-| `fieldsOf[S]`  | have each of S's fields, at an equal type                   |
-| `methodsOf[S]` | have a method fitting each function S declares              |
-| `ordered`      | be ordered by `<`: a number, a single-base unit or a string |
+| Constraint     | A type bound to the parameter must                                 |
+|----------------|--------------------------------------------------------------------|
+| `any`          | be anything                                                        |
+| `anyStruct`    | be a struct, whatever its fields                                   |
+| `anyFields`    | have fields: a struct, or a data component's record                |
+| `fieldsOf[S]`  | have each of S's fields, at an equal type                          |
+| `methodsOf[S]` | have a method fitting each function S declares                     |
+| `comparable`   | be compared by `==`: see [Operator semantics](#operator-semantics) |
+| `ordered`      | be ordered by `<`: a number, a single-base unit or a string        |
 
 S is an anonymous struct, of fields for `fieldsOf` and of functions for
 `methodsOf`. A struct is no constraint by itself: `[T struct { name string }]`
@@ -917,6 +1019,14 @@ func hex[T methodsOf[struct {
 
 var a = hex(255) // "ff": int.format also takes width and pad, which have defaults
 ```
+
+Two values of a `T comparable` compare with `==` and `!=` as two values of the
+type bound to it do: `func same[T comparable](a T, b T) => a == b`. No other
+type parameter's do, but for a `T ordered`'s, since what `<` orders `==`
+compares too: a type parameter is `comparable` only where its own constraint
+is that or `ordered`. A list of one is searched with `contains()` and
+`indexOf()`. A type parameter is not compared with `null`, which it may have
+no way to be; an `option[T]` is, whatever `T` is.
 
 Two values of a `T ordered` compare with `<`, `<=`, `>` and `>=` as two values
 of the type bound to it do: `func larger[T ordered](a T, b T) => a < b ? b : a`. A list of one sorts with `sort()`. A type parameter is `ordered` only
@@ -1266,6 +1376,9 @@ Both forms have a grouped variant — `const ( … )` and `var ( … )` — that
 several specifications inside parentheses. A `var` takes no handler: code that
 runs after a write to one is an [effect](#effects) keyed on it.
 
+A `var` marked `#[macro.untracked]` is ordinary storage and takes no part in
+[reactivity](#untracked-variables).
+
 ### The const prefix
 
 `const` says *this is known at compile time*, and so takes no part in
@@ -1292,6 +1405,25 @@ handler's, or a slot population's parameter, since what supplies those is not a
 call site; on a `ref` parameter; and beside `#[construct]`, which it
 already implies.
 
+A loop variable is not a constant, so it is no argument for a const prop, with
+one exception. Where the component draws nothing and only declares what an app
+is built with (a node of `sngl:platform/android/manifest`, `res` or `apk`, or a
+component whose body holds only those), a variable of a loop over a constant list is constant in
+each iteration, and each iteration declares its own:
+
+```sngl
+import manifest "sngl:platform/android/manifest"
+
+const component links(schemes const list[string]) manifest.componentEntry {
+    manifest.intentFilter {
+        manifest.action(name="android.intent.action.VIEW")
+        for var scheme = schemes {
+            manifest.data(scheme=scheme, host="example.com")
+        }
+    }
+}
+```
+
 ## Functions and methods
 
 <!-- BEGIN GENERATED: grammar-functions -->
@@ -1309,13 +1441,31 @@ FuncBodyTail =
 
 FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
+FuncNameBracket = 
+    "]"
+    | "," IDENT { "," IDENT } "]"
+    | "." IDENT "]"
+    | TypeParamRest
+
+TypeParamRest = Type [ "=" Type ] { "," TypeParam } "]"
+
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
 TypeParam = IDENT Type [ "=" Type ]
 
+TargetIndex = "[" IDENT [ "." IDENT ] "]"
+
 ParamList = Param { "," Param } [ "," ]
 
 Param = { MacroAttr } ( IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+
+KeywordType = 
+    "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
 
 ```
 
@@ -1328,6 +1478,9 @@ A function has one of two bodies, and no third form exists:
   a `return` with a value in one that writes none is an error;
 - an **expression body** — `func name(params) => expr` — whose result type is
   always inferred and which therefore may not carry a return type annotation.
+
+A function that returns a value may not mutate the program's state; see
+[Purity](#purity).
 
 The form `func name(params) -> Type` is not valid syntax, and `->` appears
 nowhere in the grammar: a function type writes its result type directly after
@@ -1393,14 +1546,65 @@ with memory the overflow wrote.
 Every function is classified by its effect on state:
 
 - **pure** — reads neither variables nor state, only its parameters;
-- **read-only** — reads state but assigns to none;
-- **mutating** — assigns to at least one state variable.
+- **read-only** — reads variables but writes no state;
+- **mutating** — writes at least one state variable.
 
-The classification follows from the body and constrains observable behavior: a
-pure or read-only computed yields the same result for the same inputs and may
-be re-evaluated on demand, whereas a mutating function runs exactly once per
-call. It is *inferred*, and promises nothing to a caller: a change to the body
-changes it.
+An [untracked variable](#untracked-variables) is not state, so writing one
+does not make a function mutating; a function that reads or writes one is
+read-only and never pure.
+
+The classification follows from the body and what it calls. It is *inferred*,
+and promises nothing to a caller: a change to the body changes it.
+
+**A function that returns a value may not mutate.** A function, a method or a
+function literal whose result is a value is pure or read-only, and one that
+writes is an *action*, which returns nothing and so is called as a statement.
+The order in which the parts of an expression are evaluated therefore does not
+show in the program's state: `slots[at] = next()` writes one slot whichever of
+`at` and `next()` is evaluated first.
+
+What a function may not write is anything that outlives the call or belongs to
+its caller: a variable of the package or of a component, a two-way prop, a
+prop of a node, what a `ref` parameter points to, the receiver of a method
+written in its type's body, or a variable a function literal captured. It may
+not emit an event, whose handler may write. Nor may it do any of these through
+an action it calls, or through a function value that returns nothing and that
+it runs. The error is at the write, or at the call that reaches it.
+
+What a function declares is its own. It may write its locals, and its
+parameters, which are copies, directly or by calling an action on them:
+
+```sngl
+func sorted(xs list[int]) list[int] {
+    xs.sort()
+    return xs
+}
+```
+
+Making a function literal is not running it, so a function may return an action
+that writes. A function that runs an action it is handed mutates what that
+action does, which is judged where it is handed one: `run(f)` is an error in a
+function that returns a value if `f` writes state, and an event handler may
+make the call. Handed such an action, a call is best a statement of its own:
+beside others in an expression, when its writes land is the target's to say.
+
+An effect of the host is not the program's state. A native, an intrinsic or an
+imported function may return a value and have one -- a dialog answered, a
+request sent, a random number drawn -- and a function that returns a value may
+call it. A call of one is taken to write each `ref` it is handed, and to run
+each function. Which of two host effects in one expression comes first is the
+target's to say.
+
+**A function marked `#[macro.untracked]` is exempt**: it may return a value and
+write state, for a counter that hands out the number it issued or a method a
+host calls and wants an answer from. Its writes are writes like any other and
+update what depends on them; the exemption is from the rule alone. What it
+gives up is the rule's guarantee. A caller is not told that it writes, and
+`slots[at] = next()`, where `next` is marked and writes `at`, writes the slot
+the target's order of evaluation picks. Ordering such a call is the author's
+to do, by making it a statement of its own: `var n = next()`. The mark goes on
+a function or a method, and on no function literal, which is judged by the rule
+wherever it is written.
 
 ### Const functions
 
@@ -1430,6 +1634,23 @@ per computed and cannot distinguish per-argument results; asynchronous calls
 are permitted in event handlers and ordinary function bodies. Constructing a
 function literal is not calling it: a body that only builds a closure over an
 asynchronous call is not itself asynchronous.
+
+A call that both waits for an answer and acts on the user or the world to get
+it, as `Alert.confirm` of `sngl:dialog` does, may not be made while a view is
+drawn: neither a variable's initializer, a property, the head of a view's
+`if`, `match` or `for`, nor the value a context is provided with may make it,
+directly, through a function or through a function value. A parameter that is a
+function counts as each function the program hands it anywhere, so a view may
+not call `apply(plain)` where a handler calls `apply(asks)` and `asks` waits for
+an answer. A function read out of a container counts as each function the
+program puts there, and a view may not call one where any of them waits, whether
+or not it acts on anything. An event handler that calls one is suspended
+until the answer arrives, while the program goes on drawing and handling other
+events, and then runs from the call on. What it calls after a wait, in a
+branch or in a function it calls included, runs on the thread that draws. A
+function that waits has ended when its caller goes on, whether it is called by
+its name, for its value or through a function value, and what it wrote before a
+wait is what it, and everything else, reads after it.
 
 ## Expressions
 
@@ -1497,6 +1718,8 @@ PrimaryExpr =
     | ImportExpr StructLitBody
     | IDENT [ StructLitBody ]
 
+ImportExpr = "import" "(" STRING ")" "." IDENT
+
 ExprPostfixOp = 
     "." IDENT [ StructLitBody ]
     | "[" IndexList "]" [ StructLitBody ]
@@ -1508,6 +1731,15 @@ StmtPostfixOp =
     | "[" IndexList "]"
     | "(" [ ArgList ] ")"
     | [ "(" [ ArgList ] ")" ] StmtBlock
+
+IndexList = IndexElem { "," IndexElem }
+
+IndexElem = 
+    Expr
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | EnumDecl
+    | UnitDecl
 
 ```
 
@@ -1629,7 +1861,9 @@ A primary expression may be followed by postfix operators:
 - `.field` or `.method` — member selection (a named node is addressed the same
   way, `c.id.value`, and an event invoked through a reference, `c.inc.click()`,
   is an ordinary call — neither carries a sigil);
-- `[index]` — indexing into a list, by an `int`, or a map, by its key type;
+- `[index]` — indexing into a list, by an `int`, or a map, by its key type; on
+  a generic declaration the brackets hold its type arguments instead,
+  `Box[int]`, one or more separated by commas;
 - `(args)` — a call.
 
 The exact set of admissible postfix operators depends on context: in expression
@@ -1678,6 +1912,25 @@ ArgExprCont =
     { "||" AndExpr }
     [ "?" Expr ":" Expr ]
 
+NonIdentPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | FuncLit
+
 ```
 
 <!-- END GENERATED: grammar-argument-lists -->
@@ -1688,8 +1941,12 @@ ArgExprCont =
   `bool`. `&&` and `||` evaluate their right operand only when the left does
   not decide the result.
 - Equality `==` / `!=` applies when the operands have the same kind, when both
-  are numeric, or when one is `null` and the other is no function; it yields
-  `bool`.
+  are numeric, or when one is `null`; it yields `bool`. A struct compares field
+  by field, a list item by item, an option by what it holds and an enum by its
+  member and payload. A function, a map and an iterator do not compare, nor
+  does a type parameter not constrained to, nor a value holding one of these:
+  `==` between two of those is an error. An option of any type compares with
+  `null`.
 - The relational operators `<`, `<=`, `>`, `>=` apply to two numbers of one type, to two
   values of one single-base unit type, or to two strings.
 - `+` is addition on numbers, concatenation when either operand is a `string`,
@@ -1732,6 +1989,11 @@ call. The builtin types do:
 | an enum carrying no payload | its member's name                                                                                      | none                                                                                                                           |
 | a unit                      | its magnitude per base                                                                                 | none                                                                                                                           |
 
+How a `float` is written is the target's own, `1e+06` on one and `1000000` on
+another, and on any one target it is the same for a constant as for a var.
+A `float32` is written in the fewest digits that read back as the same
+`float32`: `{float32(0.1)}` is `0.1` on every target.
+
 An enum's and a unit's format is one the compiler declares, and one the
 type declares is the one called instead. `null` has no type to format, so
 `{null}` is an error. A parameterless computed in an interpolation is called
@@ -1770,11 +2032,71 @@ I18nTriple = I18N_TRIPLE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder
 
 I18nPlaceholder = Expr [ "," IDENT [ "," I18nThirdArg ] ]
 
+I18nThirdArg = IDENT [ MsgBodyTail ] | "=" INT MsgBody { MsgCase }
+
+MsgBodyTail = MsgBody { MsgCase }
+
+MsgCase = Selector MsgBody
+
+Selector = IDENT | "=" INT
+
+MsgBody = 
+    I18N_CASE_FULL
+    | I18N_CASE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder } I18N_CASE_END
+
 ```
 
 <!-- END GENERATED: grammar-string-interpolation -->
 
 ### Condition expressions
+
+<!-- BEGIN GENERATED: grammar-condition-expressions -->
+
+```ebnf
+CondExpr = CondOrExpr [ "?" Expr ":" CondExpr ]
+
+CondOrExpr = CondAndExpr  { "||"  CondAndExpr  }
+
+CondAndExpr = CondEqExpr   { "&&" CondEqExpr   }
+
+CondEqExpr = CondCmpExpr  { EqOp  CondCmpExpr  }
+
+CondCmpExpr = CondAddExpr  { CmpOp CondAddExpr  }
+
+CondAddExpr = CondMulExpr  { AddOp CondMulExpr  }
+
+CondMulExpr = CondUnaryExpr { MulOp CondUnaryExpr }
+
+CondUnaryExpr = CondPostfixExpr | "!" CondUnaryExpr | "-" CondUnaryExpr | "&" CondUnaryExpr | "*" CondUnaryExpr | "const" CondUnaryExpr
+
+CondPostfixExpr = CondPrimary { CondPostfixOp }
+
+CondPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | IDENT
+
+CondPostfixOp = 
+    "." IDENT
+    | "[" IndexList "]"
+    | "(" [ ArgList ] ")"
+
+```
+
+<!-- END GENERATED: grammar-condition-expressions -->
 
 In the condition of an `if`, the iterator of a `for` and the subject of a
 `match`, a `{` begins the statement block that follows, so the expression
@@ -1811,6 +2133,26 @@ Stmt =
     | VisualOrStmt
 
 VisualOrStmt = StatementPrimary { StmtPostfixOp } [ AssignOp Expr | "!!" | IncDecOp ]
+
+StatementPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | IDENT
+    | "*" StatementPrimary
 
 IfNode = "if" CondExpr StmtBlock [ "else" ( IfNode | StmtBlock ) ]
 
@@ -2159,6 +2501,8 @@ ComponentDecl =
     "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
     | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
 
+NameBracket = "[" IDENT ( [ "." IDENT ] "]" | TypeParamRest [ TargetIndex ] )
+
 ```
 
 <!-- END GENERATED: grammar-components -->
@@ -2231,7 +2575,8 @@ A component parameter is one of four kinds:
 - a **two-way parameter** — `name ref[Type] = default` — a
   [reference](#references) the caller binds to a place, `name = &target`, or
   hands on, `name = r` with `r` a reference of its own. A write the component
-  makes to `*name` lands there, so parent and child stay in sync. Given a plain
+  makes to `*name`, or inside it (`name.push(x)`, `(*name)[0] = x`), lands
+  there, so parent and child stay in sync. Given a plain
   value, or left to its default, which is written as a `Type`, it is a cell of
   the instance that starts there and follows nothing after. With no default it
   is required, as any parameter is. Unlike a regular parameter it may also be
@@ -2411,6 +2756,8 @@ statements form its children, which fill the component's rest slot, and a
 `component` declaration directly in the block populates a named slot. Every
 child must belong to the family the slot it lands in accepts. A node may be
 labeled with an element reference, `Name #id(args)`, naming it for later use.
+The block ends the statement: a second block, or anything else after it on its
+line, is an error.
 `Name` that names a value, such as an `int` const, a `string` var or a node
 already made through its `#id`, is an error: a value is no component, and
 nothing renders it. Nor does a node's own `#id` name what it renders.
@@ -2480,6 +2827,41 @@ keeps current. Use `var` for state and `func` for anything derived from it.
 A handler runs when its event fires. What a handler reads does not subscribe
 it to anything; only node properties, conditions, loop heads and computed
 functions are re-evaluated because of what they read.
+
+### Untracked variables
+
+`#[macro.untracked]` on a `var` of the package, of a component or of a view's
+block makes it storage and not state:
+
+```sngl
+#[macro.untracked]
+var issued = 0
+
+func next() int {
+    issued += 1
+    return issued
+}
+```
+
+A read is the value it holds when it is read. A write updates nothing: it
+redraws no node, makes no derived value answer again and fires no effect. Any
+function may write one, a function that returns a value included, directly,
+through a `ref` or by a mutating method.
+
+A view may read one, directly or through a function, and shows the value it
+held when that part of the view was last drawn. Which writes draw it again is
+the target's to say, beyond that a write of a reactive variable the same
+expression reads always does, and that a write of the untracked one never does.
+A target that draws its whole view after every event cannot keep to that, and
+refuses such a view: `bubbletea` does. So does a compiled target asked, through
+an `#id`, for a node's property that shows one, since the node shows what the
+variable held and the target has no way to read it back.
+
+What would have to follow the variable's writes is an error: an effect's `on`
+that reads one, a two-way property bound to one, and a `for var &x` in a view
+over one. So is the mark on anything else: a constant, a component's
+parameter, a field, a type, a component, or a variable of a function's body,
+which is no state to begin with.
 
 ### References in loops
 
@@ -2607,6 +2989,11 @@ compile-time context has no run-time value, so `t.setContext` cannot set one.
 
 A context may not be assigned, and may not be captured into a `var`, which
 would freeze the value and miss later changes; read it where it is used.
+
+A function kept as a value reads a context from the providers over the place it
+was made, wherever it is called, and reads what they provide at the call. One
+made inside a function that was called may read the value that call was given
+instead, so make one where it is kept if a later change matters to it.
 
 ### Timers
 
@@ -3442,9 +3829,14 @@ The complete grammar, assembled from `internal/parser/sngl.ebnf`:
 <!-- BEGIN GENERATED: grammar-full -->
 
 ```ebnf
-Document = native_value Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
+Document = NATIVE_VALUE Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
 
 StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
+
+```
+
+```ebnf
+MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
 
 ```
 
@@ -3468,6 +3860,26 @@ Stmt =
 
 VisualOrStmt = StatementPrimary { StmtPostfixOp } [ AssignOp Expr | "!!" | IncDecOp ]
 
+StatementPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | IDENT
+    | "*" StatementPrimary
+
 IfNode = "if" CondExpr StmtBlock [ "else" ( IfNode | StmtBlock ) ]
 
 ForNode = "for" ( "var" [ "&" ] IDENT [ "," [ "&" ] IDENT ] "=" CondExpr | [ CondExpr ] ) StmtBlock [ "else" StmtBlock ]
@@ -3490,11 +3902,23 @@ ImportDecl = "import" [ IDENT | "." ] STRING [ "=>" STRING ]
 ```ebnf
 StructDecl = "struct" [ IDENT ] [ TypeParamList ] ( "{" { StructBodyItem [ ";" ] } "}" | "=" Type )
 
+StructBodyItem = { MacroAttr } StructBodyDecl
+
+StructBodyDecl = FuncDecl | "const" FuncDecl | StructField
+
 StructField = IdentList Type [ "=" Expr ]
 
 EnumDecl = "enum" [ IDENT ] [ TypeParamList ] ( "{" [ EnumBodyItem { ("," | ";") EnumBodyItem } [ "," | ";" ] ] "}" | "=" Type )
 
-UnitDecl = "unit" [ IDENT ] ( "{" [ ArgList ] "}" | "=" Type )
+EnumBodyItem = { MacroAttr } EnumBodyDecl
+
+EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
+
+EnumMember = IDENT [ Type ] [ "=" Expr ]
+
+UnitDecl = "unit" [ IDENT ] ( "{" [ UnitSuffix { ("," | ";") UnitSuffix } [ "," | ";" ] ] "}" | "=" Type )
+
+UnitSuffix = IDENT [ Type ] [ "=" Expr ]
 
 ```
 
@@ -3532,13 +3956,31 @@ FuncBodyTail =
 
 FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
+FuncNameBracket = 
+    "]"
+    | "," IDENT { "," IDENT } "]"
+    | "." IDENT "]"
+    | TypeParamRest
+
+TypeParamRest = Type [ "=" Type ] { "," TypeParam } "]"
+
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
 TypeParam = IDENT Type [ "=" Type ]
 
+TargetIndex = "[" IDENT [ "." IDENT ] "]"
+
 ParamList = Param { "," Param } [ "," ]
 
 Param = { MacroAttr } ( IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+
+KeywordType = 
+    "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
 
 ```
 
@@ -3546,6 +3988,8 @@ Param = { MacroAttr } ( IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ]
 ComponentDecl = 
     "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
     | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
+
+NameBracket = "[" IDENT ( [ "." IDENT ] "]" | TypeParamRest [ TargetIndex ] )
 
 ```
 
@@ -3607,6 +4051,8 @@ PrimaryExpr =
     | ImportExpr StructLitBody
     | IDENT [ StructLitBody ]
 
+ImportExpr = "import" "(" STRING ")" "." IDENT
+
 ExprPostfixOp = 
     "." IDENT [ StructLitBody ]
     | "[" IndexList "]" [ StructLitBody ]
@@ -3618,6 +4064,59 @@ StmtPostfixOp =
     | "[" IndexList "]"
     | "(" [ ArgList ] ")"
     | [ "(" [ ArgList ] ")" ] StmtBlock
+
+IndexList = IndexElem { "," IndexElem }
+
+IndexElem = 
+    Expr
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | EnumDecl
+    | UnitDecl
+
+```
+
+```ebnf
+CondExpr = CondOrExpr [ "?" Expr ":" CondExpr ]
+
+CondOrExpr = CondAndExpr  { "||"  CondAndExpr  }
+
+CondAndExpr = CondEqExpr   { "&&" CondEqExpr   }
+
+CondEqExpr = CondCmpExpr  { EqOp  CondCmpExpr  }
+
+CondCmpExpr = CondAddExpr  { CmpOp CondAddExpr  }
+
+CondAddExpr = CondMulExpr  { AddOp CondMulExpr  }
+
+CondMulExpr = CondUnaryExpr { MulOp CondUnaryExpr }
+
+CondUnaryExpr = CondPostfixExpr | "!" CondUnaryExpr | "-" CondUnaryExpr | "&" CondUnaryExpr | "*" CondUnaryExpr | "const" CondUnaryExpr
+
+CondPostfixExpr = CondPrimary { CondPostfixOp }
+
+CondPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | IDENT
+
+CondPostfixOp = 
+    "." IDENT
+    | "[" IndexList "]"
+    | "(" [ ArgList ] ")"
 
 ```
 
@@ -3651,6 +4150,25 @@ ArgExprCont =
     { "||" AndExpr }
     [ "?" Expr ":" Expr ]
 
+NonIdentPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | FuncLit
+
 ```
 
 ```ebnf
@@ -3683,6 +4201,18 @@ I18nTriple = I18N_TRIPLE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder
 
 I18nPlaceholder = Expr [ "," IDENT [ "," I18nThirdArg ] ]
 
+I18nThirdArg = IDENT [ MsgBodyTail ] | "=" INT MsgBody { MsgCase }
+
+MsgBodyTail = MsgBody { MsgCase }
+
+MsgCase = Selector MsgBody
+
+Selector = IDENT | "=" INT
+
+MsgBody = 
+    I18N_CASE_FULL
+    | I18N_CASE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder } I18N_CASE_END
+
 ```
 
 ```ebnf
@@ -3694,6 +4224,8 @@ Type =
     | StructDecl
     | EnumDecl
     | UnitDecl
+
+TypeArgs = "[" TypeList "]"
 
 TypeList = Type { "," Type }
 

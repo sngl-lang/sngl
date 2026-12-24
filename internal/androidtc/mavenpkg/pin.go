@@ -97,6 +97,19 @@ func (p *pinned) add(s ast.Stmt) error {
 	if err != nil {
 		return err
 	}
+	if target == "manifest.root" || target == "manifest.application" {
+		// A portal says where what it holds goes, which each tag says too: a
+		// package written before there were any has the same pin.
+		if len(args) > 0 {
+			return fmt.Errorf("mavenpkg: a package's %s says nothing of its own", target)
+		}
+		for _, s := range body {
+			if err := p.add(s); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	if target == "android.library" {
 		if len(body) > 0 {
 			return fmt.Errorf("mavenpkg: an android.library holds nothing")

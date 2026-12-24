@@ -80,7 +80,7 @@ func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first 
 		if sym == nil {
 			continue
 		}
-		v, err := caller.Eval(arg.Read())
+		v, err := caller.view(arg.Read())
 		if err == nil {
 			child.Set(sym, v)
 		}
@@ -111,7 +111,7 @@ func (env *Env) componentEnv(comp *ir.Component, inst *ir.NodeInst, at string) *
 		// And the contexts, for the same reason: they are inputs too, and the
 		// provider this instance is mounted under may be answering with a
 		// different value than it did last time.
-		cached.ContextVals = capturedContext(env)
+		cached.mountUnder(env)
 		// And the scope it answers to. Snapshot() shares the child cache, so a
 		// cached child still points at the env it was first mounted from --
 		// which for a subtest is the enclosing test's. An emit runs its handler
@@ -133,7 +133,7 @@ func (env *Env) componentEnv(comp *ir.Component, inst *ir.NodeInst, at string) *
 	child.Comp = comp
 	child.parent = env
 	child.inst = inst
-	child.ContextVals = capturedContext(env)
+	child.mountUnder(env)
 	child.types = componentTypes(env, inst)
 
 	bindProps(env, child, comp, inst, true)
@@ -207,7 +207,7 @@ func (env *Env) renderCallStmtProps(cs *ir.CallStmt, elemName string) map[string
 		if arg.Name == "" {
 			continue
 		}
-		if v, err := env.Eval(arg.Value); err == nil {
+		if v, err := env.view(arg.Value); err == nil {
 			m[arg.Name] = v
 		}
 	}
@@ -238,7 +238,7 @@ func (env *Env) componentEnvFromCall(comp *ir.Component, call *ir.Call) *Env {
 	child.Units = env.Units
 	child.Comp = comp
 	child.parent = env
-	child.ContextVals = capturedContext(env)
+	child.mountUnder(env)
 
 	// Override with named positional args from the call.
 	if call != nil {
@@ -246,7 +246,7 @@ func (env *Env) componentEnvFromCall(comp *ir.Component, call *ir.Call) *Env {
 			if a.Name == "" {
 				continue
 			}
-			if v, err := env.Eval(a.Value); err == nil {
+			if v, err := env.view(a.Value); err == nil {
 				child.Set(propSym(comp, a.Name), v)
 			}
 		}
@@ -271,7 +271,7 @@ func (env *Env) renderNodeProps(node *ir.NodeInst) map[string]any {
 		if p.Name == "" {
 			continue
 		}
-		if v, err := env.Eval(p.Read()); err == nil {
+		if v, err := env.view(p.Read()); err == nil {
 			m[p.Name] = v
 		}
 	}

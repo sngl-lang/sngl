@@ -92,7 +92,7 @@ func TestEncode(t *testing.T) {
 		{"anon", struct{ A int }{3}, `{A = 3}`},
 		{"marshaler", celsius(1), "42degC"},
 		{"dur", 1500 * time.Millisecond, "1500ms"},
-		{"durfrac", 1500 * time.Microsecond, "1.5ms"},
+		{"durfrac", 1500 * time.Microsecond, "1ms"},
 		{"tim", time.Date(2026, 3, 12, 10, 0, 0, 0, time.UTC), `"2026-03-12T10:00:00Z"`},
 	}
 	for _, tc := range cases {

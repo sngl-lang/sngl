@@ -1,0 +1,288 @@
+# A null handed to a function value is the null of the type it takes. C wrote
+# the bare word, which did not compile.
+
+sngl test --platform=none app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '4 tests, 0 failures'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct entry {
+    label string
+    tell  func(o option[string])
+}
+
+// A function value taking an option, a list or a function is handed null as the
+// type it takes.
+component page ui.node {
+    var said = ""
+
+    func say(o option[string]) {
+        said += o == null ? "nothing," : "{o},"
+    }
+
+    func through(f func(o option[string])) {
+        f(null)
+        f("a")
+    }
+
+    func count(f func(n option[int]) int) => f(null) + f(2)
+
+    var entries list[entry] = [{label="say", tell=say}]
+
+    ui.button #param(text="b", @click { through(say) })
+    ui.button #literal(text="b", @click {
+        through(func(o option[string]) {
+            said += o == null ? "none," : "some,"
+        })
+    })
+    ui.button #field(text="b", @click { entries[0].tell(null) })
+    ui.button #answered(text="b", @click {
+        said = "{count(func(n option[int]) => n == null ? 10 : n)}"
+    })
+    ui.text(value=said)
+}
+
+func testAParameter(t test.Test, c page) {
+    c.param.click()
+    t.assert(c.said == "nothing,a,")
+}
+
+func testALiteral(t test.Test, c page) {
+    c.literal.click()
+    t.assert(c.said == "none,some,")
+}
+
+func testAField(t test.Test, c page) {
+    c.field.click()
+    t.assert(c.said == "nothing,")
+}
+
+func testAnAnswer(t test.Test, c page) {
+    c.answered.click()
+    t.assert(c.said == "12")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:2e71b1db8c9256fb0af94e686451c328
+{
+  "results": [
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:e641bf09fab7b41fdf751b44f286c62c
+{
+  "results": [
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:048d4ecbc818f6fac58780155bde2def
+{
+  "results": [
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:282de95b77a3a8b358ee60a8315de912
+{
+  "results": [
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:1286259a2fb1e0c0ddfe8897ea1e6c1f
+{
+  "results": [
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:88e265275051ce67d176f9f0e2780420
+{
+  "results": [
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:cb8b538fc7d16f9f64414e7a1438b885
+{
+  "results": [
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:4774e99a2afcd2feb5e11adf775221c1
+{
+  "results": [
+    {
+      "Desc": "AField",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AParameter",
+      "Passed": true
+    },
+    {
+      "Desc": "AnAnswer",
+      "Passed": true
+    }
+  ]
+}

@@ -156,10 +156,8 @@ holds (`testdata/record_handler_prop.txtar`,
 A lambda whose types name a type parameter is not lifted: in a generic
 component's body its state would hold the parameter itself, so it is left
 for the inliner to splice at each binding and the target lifts it then
-(`namesTypeParam`, the Pokédex's `cached`). A context a lifted lambda reads
-is bound into its state where the closure is made (`closureUnder`), as
-`funcValueUnder` binds a function taken as a value, since its thunk hands
-it only the lambda's own arguments.
+(`namesTypeParam`, the Pokédex's `cached`). Nor is one that reads a context
+(`readsContext`, `design/language.md`).
 
 On C the handler is a function `passLambda` lifted, which reads what it
 captured through its state, so the update there is a package function taking

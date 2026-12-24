@@ -18,6 +18,7 @@ import (
 	"github.com/sngl-lang/sqlc/pkg/analyze"
 
 	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/parser"
 )
 
@@ -84,11 +85,11 @@ func Generate(files map[string]string, config, name, from string) (*Package, err
 	if e := declared[0].Engine; !slices.Contains(engines, e) {
 		return nil, fmt.Errorf("sql:%s is written for %s, and sngl:sql reaches %s", from, e, strings.Join(engines, ", "))
 	}
-	dir, err := os.MkdirTemp("", "sngl-sql-")
+	dir, release, err := codegen.WorkDir("sql")
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(dir)
+	defer release()
 	for rel, text := range files {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
 		if !strings.HasPrefix(p, dir+string(filepath.Separator)) {

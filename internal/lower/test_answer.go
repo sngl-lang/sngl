@@ -6,17 +6,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// passTestAnswer starts each test of a program that makes requests with
-// sngl:http's answer set to its `closed`, as if the test's first statement
-// were `t.setContext(http.answer, http.closed)`: no test reaches the network
-// unless it says so, `t.setContext(http.answer, http.network)`, which a later
-// statement of its own does. Both are found by their marks (ir.BuiltinHTTPAnswer,
-// ir.BuiltinHTTPClosed), and the context through the reads passCallDefaults
-// wrote at each request, so a program that makes none is left alone.
-//
-// After passCallDefaults, which writes the reads, and before
-// passUnprovidedContext, which would fold a context only a test sets to its
-// default, and passContext, which lowers the setting.
+// passTestAnswer starts each test with every context of ir.TestAnswers set as
+// its library says, so none reaches the network or waits for a user.
 var passTestAnswer = pass{
 	name:    "TestAnswer",
 	enabled: func(Features) bool { return true },
@@ -24,26 +15,32 @@ var passTestAnswer = pass{
 		if pkg == nil || !opts.Tests {
 			return nil
 		}
-		answer := markedContext(pkg, ir.BuiltinHTTPAnswer)
-		if answer == nil || answer.Pkg == nil {
-			return nil
-		}
-		closed := markedFunc(answer.Pkg, ir.BuiltinHTTPClosed)
-		if closed == nil {
-			return nil
-		}
-		for _, fn := range pkg.Funcs {
-			if fn == nil || !fn.IsTest || len(fn.Params) == 0 {
-				continue
-			}
-			set := setContextOf(pkg, fn.Params[0])
-			if set == nil {
-				continue
-			}
-			fn.Block = append([]ir.Stmt{setContextCall(set, fn.Params[0], answer, closed)}, fn.Block...)
+		for _, a := range ir.TestAnswers {
+			startTestsAnswering(pkg, a)
 		}
 		return nil
 	},
+}
+
+func startTestsAnswering(pkg *ir.Package, a ir.TestAnswer) {
+	answer := markedContext(pkg, a.Context)
+	if answer == nil || answer.Pkg == nil {
+		return
+	}
+	start := markedFunc(answer.Pkg, a.Start)
+	if start == nil {
+		return
+	}
+	for _, fn := range pkg.Funcs {
+		if fn == nil || !fn.IsTest || len(fn.Params) == 0 {
+			continue
+		}
+		set := setContextOf(pkg, fn.Params[0])
+		if set == nil {
+			continue
+		}
+		fn.Block = append([]ir.Stmt{setContextCall(set, fn.Params[0], answer, start)}, fn.Block...)
+	}
 }
 
 // markedContext is the context marked kind that something in pkg reads, or

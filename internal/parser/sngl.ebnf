@@ -285,18 +285,26 @@ StructBodyDecl = FuncDecl | kw_const FuncDecl | StructField .
 
 StructField = IdentList Type [ assign Expr ] .
 
-# Enum body accepts members and nested funcs, separated by comma or semi.
+# Enum body accepts members and nested funcs, separated by comma or semi. The
+# two differ: members between commas are one list, in which names sharing a
+# type write it once, after the last, as a StructField's do. The builder reads
+# it, since where a list ends shows only once it has.
 EnumDecl = kw_enum [ ident ] [ TypeParamList ] ( lbrace [ EnumBodyItem { (comma | semi) EnumBodyItem } [ comma | semi ] ] rbrace | assign Type ) .
 
 EnumBodyItem = { MacroAttr } EnumBodyDecl .
 
 EnumBodyDecl = FuncDecl | kw_const FuncDecl | EnumMember .
 
-# A member may carry a type, its payload; one that does takes no value.
+# A member may carry a type, its payload; one that does takes no value. In one
+# comma list every member has a type or none does.
 EnumMember = ident [ Type ] [ assign Expr ] .
 
-# Unit suffixes use the same brace list: unit Length{px, em, rem=16}
-UnitDecl = kw_unit [ ident ] ( lbrace [ ArgList ] rbrace | assign Type ) .
+# A suffix is a base, which may name the type it counts in, or a factor of one
+# declared before it. In a comma list the bases sharing a type write it once,
+# after the last, as a StructField's names do.
+UnitDecl = kw_unit [ ident ] ( lbrace [ UnitSuffix { (comma | semi) UnitSuffix } [ comma | semi ] ] rbrace | assign Type ) .
+
+UnitSuffix = ident [ Type ] [ assign Expr ] .
 
 # ── Style ─────────────────────────────────────────────────────────────────────
 

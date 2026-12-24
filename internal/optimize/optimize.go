@@ -39,6 +39,9 @@ func schemeRunnableAtRuntime(scheme, lang string) bool {
 	return false
 }
 
+// callsC reports whether a program in lang can hand C a value to hold.
+func callsC(lang string) bool { return lang == "go" || lang == "c" }
+
 // Config holds compile-time constants for the optimization pass.
 type Config struct {
 	Platform string // "html", "bubbletea"
@@ -285,6 +288,8 @@ type optimizerRun struct {
 	// rootFuncs is the root's function list, and refolded each of them this
 	// run has folded.
 	rootFuncs, refolded map[*ir.Func]bool
+	// wraps memoizes wrapsNatives by the body asked of.
+	wraps map[ir.Expr]bool
 	// made is Config.runs when a run kept for the folds lowering asks for
 	// was made.
 	made int
@@ -320,7 +325,7 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	if cfg.runs == 0 {
 		cfg.reach = reach
 		// Before a fold or an inlining removes the node that names one.
-		ir.NoteReachedMarks(pkg)
+		ir.NoteReachedMarks(pkg, cfg.Platform, cfg.Language)
 	}
 	// A data family's slot is read as the list its call site's population
 	// renders, built before anything folds: the prop is otherwise unwritten,
@@ -391,8 +396,7 @@ func Shake(pkg *ir.Package, cfg *Config) error {
 // the build does not have.
 //
 // html is the exception for both: its handlers are JavaScript whatever the
-// language, and it bridges go: to wasm. android bridges go: to golib, and
-// refuses what the bridge cannot carry itself.
+// language, and it bridges go: to wasm. android bridges go: imports to golib.
 func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	scheme := map[*ir.Func]string{}
 	varScheme := map[*ir.Var]string{}
@@ -416,18 +420,16 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	// in. C's is passCMarshal's (Features.CCalls).
 	// html writes the page's script whatever the language, and a Go server's
 	// code beside it in an `html.server`, where which a call lands in is html's
-	// own to say (declineGoModules); under any other language it is all the
+	// own to say (declineGoNatives); under any other language it is all the
 	// page's, and a third language's -- Kotlin's -- is neither side's.
-	// android's handlers are Compose's Kotlin.
 	handlers := cfg.Language
 	if cfg.Platform == "html" && cfg.Language != "go" {
 		handlers = "js"
 	}
-	marked := func(fn *ir.Func) (string, bool) {
-		f := fn.Foreign
+	marked := func(f *ir.Foreign) (string, bool) {
 		// Marked is a #[foreign] correspondence, still the program's own
 		// declaration, which the backend emits.
-		if f.Scheme == "" || f.Scheme == "c" || f.Marked || cfg.Platform == "html" && handlers != "js" && (f.Scheme == "go" || f.Scheme == "js") || cfg.Platform == "android" || f.In(handlers) != nil {
+		if f.Scheme == "" || f.Scheme == "c" || f.Marked || cfg.Platform == "html" && handlers != "js" && (f.Scheme == "go" || f.Scheme == "js") || f.In(handlers) != nil {
 			return "", false
 		}
 		return f.Scheme, true
@@ -438,7 +440,7 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	decline := func(fn *ir.Func, at ast.Pos) {
 		path, ok := scheme[fn]
 		if !ok {
-			path, ok = marked(fn)
+			path, ok = marked(&fn.Foreign)
 		}
 		if !ok || declined != nil {
 			return
@@ -467,10 +469,16 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 			// `lib.limit`: a const a module declares is read where the program
 			// runs, which is no more this build's than a call is.
 			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && declined == nil {
-				if path, ok := varScheme[v]; ok {
+				path, ok := varScheme[v]
+				if !ok {
+					path, ok = marked(&v.Foreign)
+				}
+				if ok {
 					pos := ""
 					if x.SelAST != nil {
 						pos = x.SelAST.Pos.String() + ": "
+					} else if x.AST != nil && x.AST.Pos.IsValid() {
+						pos = x.AST.Pos.String() + ": "
 					}
 					declined = ir.Decline(cfg.Platform, "%s%s is %s's, and a %q build cannot read it at run time", pos, v.Name, path, cfg.Language)
 				}
@@ -499,13 +507,41 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	}
 	// A call only a component the build renders nowhere makes is no call
 	// of this build's: the lowering drops the component. So the decline
-	// stands only where it is outside every such component.
-	if skip = ir.UnrenderedNodes(pkg, cfg.Language); len(skip) == 0 {
+	// stands only where it is outside every such component, and outside the
+	// default of a context nothing reads, dropped with it.
+	skip = ir.UnrenderedNodes(pkg, cfg.Language)
+	if skip == nil {
+		skip = map[ir.Node]bool{}
+	}
+	unreadDefaults(pkg, skip)
+	if len(skip) == 0 {
 		return declined
 	}
 	declined = nil
 	_ = ir.Walk(pkg, scan)
 	return declined
+}
+
+func unreadDefaults(pkg *ir.Package, out map[ir.Node]bool) {
+	read := map[*ir.Context]bool{}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if r, ok := n.(*ir.ContextRead); ok {
+			read[r.Ref.In(pkg)] = true
+		}
+		return nil
+	})
+	for _, ctx := range pkg.Contexts {
+		if read[ctx] || ctx.Default == nil {
+			continue
+		}
+		_ = ir.Walk(ctx.Default, func(n ir.Node) error {
+			switch n.(type) {
+			case *ir.Call, *ir.Ident:
+				out[n] = true
+			}
+			return nil
+		})
+	}
 }
 
 // evalNativeRounds discovers and evaluates every pure native call reachable
@@ -607,7 +643,7 @@ func optimizeIR(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reac
 	// there.
 	if native == nil {
 		start := time.Now()
-		if cfg.runs > 1 {
+		if cfg.runs > 1 && callsC(cfg.Language) {
 			// Read once the bodies are folded, when a value handed over is
 			// more often a literal.
 			for _, fn := range settleUnheld(pkg, codegen.PlatformRendersViewStatically(cfg.Platform, cfg.Language)) {
@@ -870,7 +906,7 @@ func (r *optimizerRun) foldFunc(f *ir.Func, ctx *evalCtx) {
 		}
 		if _, ok := r.cfg.pristine[f]; !ok {
 			var body []ir.Stmt
-			if reducible(f.Block) {
+			if reducible(f.Block) && (len(f.Block) == 1 || bodyUsesNativeCall(ctx.pkg, f)) {
 				body = cloneStmts(f.Block)
 			}
 			r.cfg.pristine[f] = body
@@ -941,6 +977,7 @@ func newRun(pkg *ir.Package, cfg *Config, native *nativeEval, reach *ir.Reached)
 		reach:      reach,
 		rootFuncs:  map[*ir.Func]bool{},
 		refolded:   map[*ir.Func]bool{},
+		wraps:      map[ir.Expr]bool{},
 		writes:     newWritesAnalysis(pkg, cfg.Platform, cfg.Language),
 	}
 	if cfg.Dir != "" {

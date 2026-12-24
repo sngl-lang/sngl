@@ -146,10 +146,6 @@ func TestCollectActionsLogicalMutations(t *testing.T) {
 	if len(actions) != 1 {
 		t.Fatalf("expected 1 action, got %d", len(actions))
 	}
-	// Mutations (legacy) keeps the full block including the DOM patch.
-	if len(actions[0].Mutations) != 2 {
-		t.Fatalf("Mutations want full 2-stmt block, got %d", len(actions[0].Mutations))
-	}
 	// LogicalMutations drops the DOM-patch statement.
 	logical := actions[0].LogicalMutations
 	if len(logical) != 1 {

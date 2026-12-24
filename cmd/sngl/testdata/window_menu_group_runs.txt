@@ -77,7 +77,7 @@ func testAnEntryBesideAGroupStillRuns(t test.Test, c app) {
     t.assert(c.saved == 1)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:78452911ff8a24859ce3dee2c2fe98c5
+sha256:751262ef20feb1684025c601b379aecf
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:78452911ff8a24859ce3dee2c2fe98c5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:6d6cdd526178edfd03de2452cc2c9134
+sha256:0f1f7f9d13e3dda0eb4d822fd95c24ec
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:6d6cdd526178edfd03de2452cc2c9134
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:389b8c7f5cb2f5f938825713750c3f55
+sha256:61d47303def3821856b7f2a299f58fd9
 {
   "results": [
     {
@@ -131,7 +131,7 @@ sha256:389b8c7f5cb2f5f938825713750c3f55
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:cb658ac981d9ca24bcd16ff44fb55185
+sha256:867b1898e381beafe37dc0cbb42abf24
 {
   "results": [
     {
@@ -149,7 +149,7 @@ sha256:cb658ac981d9ca24bcd16ff44fb55185
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:a700fd9fea2157ff55d0f511035a7f32
+sha256:b02cd6fd8f532f2ac2e114db8e6b6d01
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:a700fd9fea2157ff55d0f511035a7f32
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:577418a1f20ac66fb4191a6975360a34
+sha256:8036bfbf4f91d8df6f66639b05d68e57
 {
   "results": [
     {

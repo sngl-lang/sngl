@@ -1,7 +1,7 @@
 package kotlin
 
 // A unit value in Kotlin is its magnitudes, matching Go and JS. `duration`
-// has one base (ms) so it is a Long of milliseconds; `measurement` has five
+// has one base (ms int) so it is a Long of milliseconds; `measurement` has five
 // so it is a generated data class of Doubles, and a binary op distributes
 // over its fields.
 //
@@ -25,14 +25,34 @@ func UnitKtType(u *ir.UnitDef) string {
 	if !u.IsSingleBase() {
 		return exportName(u.Name)
 	}
-	if u.Builtin == ir.BuiltinDuration {
-		return "Long" // milliseconds -- duration's own base
+	return baseKtType(u.Bases()[0])
+}
+
+// ktCount is the type b's magnitude is held in: a Long for an int, though an int
+// is an Int, since a unit counts to 2^53, and java.time and delay() take a Long.
+func ktCount(b *ir.UnitSuffix) *ir.Type {
+	if t := b.CountType(); t.Kind != ir.TypeInt || t.Bits != 0 {
+		return t
+	}
+	return ir.TypInt64
+}
+
+func baseKtType(b *ir.UnitSuffix) string {
+	switch t := ktCount(b); {
+	case t.Kind == ir.TypeInt:
+		return ktIntType(t)
+	case t.Bits == 32:
+		return "Float"
 	}
 	return "Double"
 }
 
-// EmitUnitDataClasses renders a `data class` per multi-base unit, one Double
-// field per base. Single-base units need none: they are a plain number.
+func zeroKt(b *ir.UnitSuffix) string {
+	return ktLiteral(nil, &ir.Literal{Type: ktCount(b), Value: "0"})
+}
+
+// EmitUnitDataClasses renders a `data class` per multi-base unit, one field
+// per base. Single-base units need none: they are a plain number.
 func EmitUnitDataClasses(units []*ir.UnitDef) string {
 	var b strings.Builder
 	for _, u := range units {
@@ -46,7 +66,7 @@ func EmitUnitDataClasses(units []*ir.UnitDef) string {
 			if i == len(bases)-1 {
 				comma = ""
 			}
-			fmt.Fprintf(&b, "    val %s: Double = 0.0%s\n", base.Name, comma)
+			fmt.Fprintf(&b, "    val %s: %s = %s%s\n", base.Name, baseKtType(base), zeroKt(base), comma)
 		}
 		b.WriteString(")\n\n")
 	}
@@ -56,21 +76,19 @@ func EmitUnitDataClasses(units []*ir.UnitDef) string {
 // UnitLiteralKt renders a unit literal as its magnitude(s). Reports false
 // when n carries no resolvable unit.
 func UnitLiteralKt(pkg *ir.Package, n *ir.Literal) (string, bool) {
-	mag, base, ok := ir.UnitMagnitude(n)
+	count, base, ok := ir.UnitCountLiteral(n)
 	if !ok {
 		return "", false
 	}
 	ud := ir.UnitDeclOf(pkg, n.Type)
+	count.Type = ktCount(base)
 	if ud.IsSingleBase() {
-		if UnitKtType(ud) == "Long" {
-			return fmt.Sprintf("%sL", ir.FormatUnitMagnitude(mag)), true
-		}
-		return ktDouble(mag), true
+		return ktLiteral(pkg, count), true
 	}
 	// Only the base actually written is named; the data class defaults the
-	// rest to 0.0, so a literal stays one argument wide however many bases
+	// rest to zero, so a literal stays one argument wide however many bases
 	// the unit declares.
-	return fmt.Sprintf("%s(%s = %s)", exportName(ud.Name), base, ktDouble(mag)), true
+	return fmt.Sprintf("%s(%s = %s)", exportName(ud.Name), base.Name, ktLiteral(pkg, count)), true
 }
 
 // UnitToStringKt renders a unit-typed operand the way every target displays
@@ -91,24 +109,28 @@ func UnitToStringKt(pkg *ir.Package, n *ir.Conversion, operand string) (string, 
 	}
 	bases := ud.Bases()
 	if ud.IsSingleBase() {
-		// duration is a Long of milliseconds and every other single-base unit
-		// a Double; only the second needs the float spelling.
-		if UnitKtType(ud) == "Long" {
+		// Only a Double needs the float spelling.
+		if bases[0].Integer() {
 			return fmt.Sprintf("((%s).toString() + %q)", operand, bases[0].Name), true
 		}
 		return fmt.Sprintf("(%s((%s)) + %q)", FloatStringFn, operand, bases[0].Name), true
 	}
 	terms := make([]string, 0, len(bases))
 	for _, b := range bases {
-		terms = append(terms, fmt.Sprintf("Pair(__u.%s, %q)", b.Name, b.Name))
+		text := FloatStringFn + "(__u." + b.Name + ")"
+		if b.Integer() {
+			text = "__u." + b.Name + ".toString()"
+		}
+		terms = append(terms, fmt.Sprintf("if (__u.%s != %s) %s + %q else null", b.Name, zeroKt(b), text, b.Name))
 	}
-	return fmt.Sprintf("((%s).let { __u -> listOf(%s).filter { it.first != 0.0 }.joinToString(%q) { %s(it.first) + it.second }.ifEmpty { %q } })",
-		operand, strings.Join(terms, ", "), ir.UnitTermSep, FloatStringFn, ir.FormatUnitZero(ud)), true
+	return fmt.Sprintf("((%s).let { __u -> listOfNotNull(%s).joinToString(%q).ifEmpty { %q } })",
+		operand, strings.Join(terms, ", "), ir.UnitTermSep, ir.FormatUnitZero(ud)), true
 }
 
-// multiBaseUnitBinaryKt distributes a binary op over the fields of a
+// multiBaseUnitBinary distributes a binary op over the fields of a
 // multi-base unit operand. Returns ("", false) when neither side is one.
-func multiBaseUnitBinaryKt(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
+func (kc *KtIRContext) multiBaseUnitBinary(n *ir.Binary, left, right string) (string, bool) {
+	pkg := kc.Ctx.Pkg
 	ud := ir.UnitDeclOf(pkg, n.Left.ExprType())
 	if ud == nil || ud.IsSingleBase() {
 		ud = ir.UnitDeclOf(pkg, n.Right.ExprType())
@@ -130,26 +152,38 @@ func multiBaseUnitBinaryKt(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		lhs, rhs := left, right
 		if leftIsRec {
 			lhs = fmt.Sprintf("(%s).%s", left, b.Name)
+		} else {
+			lhs = scalarKt(b, n.Left, left)
 		}
 		if rightIsRec {
 			rhs = fmt.Sprintf("(%s).%s", right, b.Name)
+		} else {
+			rhs = scalarKt(b, n.Right, right)
 		}
-		parts = append(parts, fmt.Sprintf("%s = %s %s %s", b.Name, lhs, op, rhs))
+		v := lhs + " " + op + " " + rhs
+		if b.CountType().IsSized() {
+			v = kc.Binary(b.Counted(n), lhs, rhs)
+		}
+		parts = append(parts, b.Name+" = "+v)
 	}
 	return fmt.Sprintf("%s(%s)", exportName(ud.Name), strings.Join(parts, ", ")), true
+}
+
+// scalarKt is v, a number b is scaled by, in b's type where that is a float and
+// v an integer: Kotlin multiplies a Double by no unsigned.
+func scalarKt(b *ir.UnitSuffix, e ir.Expr, v string) string {
+	t := e.ExprType()
+	if lit := b.Scalar(e); lit != nil {
+		lit.Type = ktCount(b)
+		return ktLiteral(nil, lit)
+	}
+	if _, lit := e.(*ir.Literal); lit || b.Integer() || t == nil || t.Kind != ir.TypeInt || t.Bits == 0 {
+		return v
+	}
+	return "(" + v + ")." + ktNumberConvMethod(b.CountType())
 }
 
 func isMultiBaseUnitKt(pkg *ir.Package, t *ir.Type) bool {
 	ud := ir.UnitDeclOf(pkg, t)
 	return ud != nil && !ud.IsSingleBase()
-}
-
-// ktDouble renders a magnitude as a Kotlin Double literal. A bare `7` is an
-// Int there, and Int does not assign to a Double field.
-func ktDouble(v float64) string {
-	s := ir.FormatUnitMagnitude(v)
-	if !strings.ContainsAny(s, ".eE") {
-		s += ".0"
-	}
-	return s
 }

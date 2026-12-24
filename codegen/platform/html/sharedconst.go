@@ -53,7 +53,7 @@ func (g *htmlGen) sharedConst(c *ir.Var) *sharedConstAsset {
 		s.constAssets = map[*ir.Var]*sharedConstAsset{}
 	}
 	before := maps.Clone(g.ctx.Helpers)
-	lit := g.literalToJS(c.Init)
+	lit := g.exprToJS(c.Init)
 	if !maps.Equal(before, g.ctx.Helpers) {
 		clear(g.ctx.Helpers)
 		maps.Copy(g.ctx.Helpers, before)

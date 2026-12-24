@@ -292,7 +292,7 @@ func (sc *stableCheck) check(f *ir.Func) stableResult {
 		case *ir.ContextRead, *ir.Toggle:
 			r.stable = false
 		case *ir.Assign:
-			if v, ok := rootIdentVar(sc.pkg, x.Target); !ok || sc.state[v] {
+			if v := ir.RootVar(sc.pkg, x.Target); v == nil || sc.state[v] {
 				r.stable = false
 			}
 		case *ir.Closure:
@@ -352,8 +352,8 @@ func (sc *stableCheck) call(c *ir.Call, reads map[*ir.Var]bool) bool {
 			if len(c.Args) == 0 {
 				return false
 			}
-			v, ok := rootIdentVar(sc.pkg, c.Args[0].Value)
-			return ok && !sc.state[v]
+			v := ir.RootVar(sc.pkg, c.Args[0].Value)
+			return v != nil && !sc.state[v]
 		}
 		return true
 	}
@@ -372,21 +372,4 @@ func (sc *stableCheck) callee(f *ir.Func, reads map[*ir.Var]bool) bool {
 		reads[v] = true
 	}
 	return r.stable
-}
-
-// rootIdentVar is the var a place is rooted at: `xs` of `xs[i].name`.
-func rootIdentVar(pkg *ir.Package, e ir.Expr) (*ir.Var, bool) {
-	for {
-		switch x := e.(type) {
-		case *ir.Select:
-			e = x.Operand
-		case *ir.Index:
-			e = x.Operand
-		case *ir.Ident:
-			v, ok := x.Sym.In(pkg).(*ir.Var)
-			return v, ok
-		default:
-			return nil, false
-		}
-	}
 }

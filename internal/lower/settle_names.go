@@ -92,6 +92,18 @@ func SettleNames(pkg *ir.Package, f Features, opts Options) {
 	settleNodeIDs(pkg, names)
 }
 
+// everyName is each name the build spells anywhere or reserves.
+func everyName(pkg *ir.Package, f Features, opts Options) map[string]bool {
+	names := spelledNames(pkg)
+	for _, n := range reservedFor(pkg, f, opts) {
+		names.taken[n] = true
+	}
+	for _, fn := range names.funcs {
+		maps.Copy(names.taken, fn.names)
+	}
+	return names.taken
+}
+
 // genericCopies counts what the build holds of each generic func: its copies,
 // and itself.
 func genericCopies(pkg *ir.Package) map[*ir.Func]int {
@@ -125,12 +137,17 @@ func settleNodeIDs(pkg *ir.Package, names *spelled) {
 		return
 	}
 	used := map[string]bool{}
-	renameNodes(pkg, func(s string) string {
-		if m := loweredName.FindStringSubmatch(s); m != nil {
-			used["__n"+m[2]] = true
+	var spelled []*string
+	var keyed []map[string]bool
+	nodeNames(pkg, func(s *string) {
+		if !strings.HasPrefix(*s, "__") {
+			return
 		}
-		return s
-	})
+		if m := loweredName.FindStringSubmatch(*s); m != nil {
+			used["__n"+m[2]] = true
+			spelled = append(spelled, s)
+		}
+	}, func(refs map[string]bool) { keyed = append(keyed, refs) })
 	// A name made from an id is told from a program's by its head
 	// (ir.Package.LoweredID).
 	taken := map[string]bool{}
@@ -187,47 +204,58 @@ func settleNodeIDs(pkg *ir.Package, names *spelled) {
 		}
 		return name + m[3]
 	}
-	renameNodes(pkg, rename)
-}
-
-func renameNodes(pkg *ir.Package, rename func(string) string) {
-	refs := func(m map[string]bool) {
-		for old, v := range maps.Clone(m) {
+	for _, s := range spelled {
+		*s = rename(*s)
+	}
+	for _, refs := range keyed {
+		for old, v := range maps.Clone(refs) {
 			if n := rename(old); n != old {
-				delete(m, old)
-				m[n] = v
+				delete(refs, old)
+				refs[n] = v
 			}
 		}
 	}
+	for _, caps := range pkg.LiftedCaptures {
+		for s, name := range caps {
+			caps[s] = rename(name)
+		}
+	}
+}
+
+// nodeNames hands name each place outside a map that pkg holds a name in, and
+// refs each set of them.
+func nodeNames(pkg *ir.Package, name func(*string), refs func(map[string]bool)) {
 	params := func(ps []*ir.Param) {
 		for _, p := range ps {
-			p.Name = rename(p.Name)
+			name(&p.Name)
 		}
 	}
 	function := func(f *ir.Func) {
 		if f == nil || hostOwned(f) {
 			return
 		}
-		f.Name = rename(f.Name)
-		f.Lowered.Node = rename(f.Lowered.Node)
+		name(&f.Name)
+		name(&f.Lowered.Node)
 		refs(f.Lowered.LocalRefs)
 		params(f.Params)
 	}
 	variable := func(v *ir.Var) {
 		if v != nil {
-			v.Name = rename(v.Name)
+			name(&v.Name)
 		}
 	}
 	node := func(n *ir.NodeInst) {
 		if n != nil {
-			n.ID = rename(n.ID)
+			name(&n.ID)
 			variable(n.Handle)
 		}
 	}
 	// A closure's func need not be one of the package's own.
 	followed := map[*ir.Func]bool{}
+	var held orphans
 	var visit func(n ir.Node) (ir.Node, error)
 	visit = func(n ir.Node) (ir.Node, error) {
+		held.note(n)
 		switch x := n.(type) {
 		case *ir.Closure:
 			if f := x.Func.In(pkg); f != nil && !followed[f] && !hostOwned(f) {
@@ -236,15 +264,15 @@ func renameNodes(pkg *ir.Package, rename func(string) string) {
 				return n, ir.Rewrite(f, visit)
 			}
 		case *ir.Ident:
-			x.Name = rename(x.Name)
+			name(&x.Name)
 		case *ir.Select:
-			x.Field = rename(x.Field)
+			name(&x.Field)
 		case *ir.StructLit:
 			for i := range x.Fields {
-				x.Fields[i].Name = rename(x.Fields[i].Name)
+				name(&x.Fields[i].Name)
 			}
 		case *ir.LocalVar:
-			x.Name = rename(x.Name)
+			name(&x.Name)
 			variable(x.Sym)
 			node(x.CanvasNode)
 		case *ir.CanvasRedrawStmt:
@@ -268,10 +296,10 @@ func renameNodes(pkg *ir.Package, rename func(string) string) {
 		return n, nil
 	}
 	_ = ir.Rewrite(pkg, visit)
-	for _, h := range orphanHandlers(pkg) {
+	held.each(func(h *ir.Func) {
 		function(h)
 		_ = ir.Rewrite(h, visit)
-	}
+	})
 	for _, v := range pkg.Vars {
 		variable(v)
 	}
@@ -280,9 +308,7 @@ func renameNodes(pkg *ir.Package, rename func(string) string) {
 	}
 	for _, sd := range pkg.Structs {
 		for _, f := range sd.Fields {
-			if n := rename(f.Name); n != f.Name {
-				f.Name = n
-			}
+			name(&f.Name)
 		}
 	}
 	for inst := range pkg.RuntimeInstances {
@@ -298,8 +324,8 @@ func renameNodes(pkg *ir.Package, rename func(string) string) {
 		}
 	}
 	for _, caps := range pkg.LiftedCaptures {
-		for s, name := range caps {
-			caps[s] = rename(name)
+		for _, s := range caps {
+			name(&s)
 		}
 	}
 }

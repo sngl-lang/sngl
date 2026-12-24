@@ -535,10 +535,6 @@ func buildNativeFuncMap(pkg *ir.Package, langID string) map[*ir.Func]bool {
 // backend (per handlerPlacement: a transitive non-js: import). Each such
 // handler becomes a server-state form action.
 //
-// Mutations carries the full handler block unchanged; LogicalMutations carries
-// the same body with visual/DOM-patch statements removed, which is what the
-// golang consumer reads.
-//
 // It also returns an index map keyed by each backend handler to its
 // position in the returned slice. This is the SINGLE source of truth for action
 // indexing: the slice index is both the action's identity and the POST switch
@@ -562,7 +558,6 @@ func collectActions(pkg *ir.Package, win *codegen.ViewCtx, targets map[*ir.Func]
 		idx[h] = len(actions)
 		actions = append(actions, codegen.HTTPAction{
 			Name:             fmt.Sprintf("action%d", len(actions)),
-			Mutations:        h.Block,
 			LogicalMutations: codegen.LogicalMutations(h.Block),
 		})
 	}

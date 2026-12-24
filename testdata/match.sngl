@@ -5,6 +5,7 @@
 // and `else` is the arm that runs when no other did. Every match is
 // exhaustive.
 
+import macro "sngl:macro"
 import . "sngl:test"
 import . "sngl:ui"
 
@@ -45,6 +46,7 @@ component panel node {
     var picked = ""
     var calls = 0
 
+    #[macro.untracked]
     func count() Status {
         calls = calls + 1
         return status
@@ -77,6 +79,7 @@ const func next(s Status) => match s {
 
 var bumps = 0
 
+#[macro.untracked]
 func bump(s Status) Status {
     bumps = bumps + 1
     return s

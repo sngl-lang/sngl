@@ -6,6 +6,7 @@ map and the key into its test and its read, so a call there ran twice.
 targets bubbletea html fyne
 
 -- app.sngl --
+import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -13,16 +14,19 @@ component main ui.node {
     var calls = 0
     var said = ""
 
+    #[macro.untracked]
     func numbers() list[int] {
         calls = calls + 1
         return [1, 2]
     }
 
+    #[macro.untracked]
     func ages() map[string, int] {
         calls = calls + 1
         return {"ann"=3}
     }
 
+    #[macro.untracked]
     func who() string {
         calls = calls + 1
         return "ann"
@@ -241,7 +245,7 @@ func TestOnce(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.said == "4 ann 3 3 in 5")) { t.Errorf("assert failed: %s", "(c.said == \"4 ann 3 3 in 5\")") }
+	if !((c.said == "4 ann 3 3 in 5")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "4 ann 3 3 in 5", c.said) }
 }
 
 
@@ -374,7 +378,7 @@ func TestOnce(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.said == "4 ann 3 3 in 5")) { t.Errorf("assert failed: %s", "(c.said == \"4 ann 3 3 in 5\")") }
+	if !((c.said == "4 ann 3 3 in 5")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "4 ann 3 3 in 5", c.said) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -472,8 +476,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2159bdb3acdcde4d136d7b0e29b500ab
+pass sha256:09141587178af75b738e2b6926df93e9
 -- run/go/fyne --
-pass sha256:93f8fd92ae195dcafb270a0735c43cd5
+pass sha256:db3fc01c78b98f8da96f493c0970ddbd
 -- run/none/html --
 pass sha256:ff23951d09a3768f78830182ceb8ce88

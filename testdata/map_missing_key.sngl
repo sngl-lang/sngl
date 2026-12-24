@@ -1,0 +1,110 @@
+// A key a map does not hold reads as the zero of what the map holds, whatever
+// that is, and a write through one starts there.
+
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+enum Mood {
+    calm
+    busy
+}
+
+enum Shape {
+    dot
+    disc int
+}
+
+struct Point {
+    x    int
+    name string = "origin"
+}
+
+component main ui.node {
+    var words map[string, string] = {a="x"}
+    var counts map[string, int] = {a=1}
+    var sizes map[string, float] = {a=1.5}
+    var flags map[string, bool] = {a=true}
+    var moods map[string, Mood] = {a=Mood.busy}
+    var shapes map[string, Shape] = {a=Shape{disc=2}}
+    var points map[string, Point] = {a=Point{x=1, name="one"}}
+    var lists map[string, list[int]] = {a=[1]}
+    var named map[string, Point] = {}
+    var maps map[string, map[string, int]] = {a={b=1}}
+    var maybes map[string, option[int]] = {a=null}
+    var waits map[string, time.duration] = {a=1s}
+    var small map[string, uint8] = {a=uint8(1)}
+    var single map[string, float32] = {a=float32(1)}
+    var paints map[string, color] = {a=#ff0000}
+    var black color = #000000
+    var still time.duration = 0s
+    var key = "none"
+
+    ui.text(value="{words[key]}|{counts[key]}")
+    ui.button #write(text="Write", @click {
+        named[key].x = 6
+    })
+}
+
+func testAString(t test.Test, c main) {
+    t.assert(c.words[c.key] == "")
+    t.assert(c.words["a"] == "x")
+}
+
+func testNumbers(t test.Test, c main) {
+    t.assert(c.counts[c.key] == 0)
+    t.assert(c.sizes[c.key] == 0.0)
+    t.assert(c.small[c.key] == uint8(0))
+    t.assert(c.single[c.key] == float32(0))
+    t.assert(c.waits[c.key] == c.still)
+}
+
+func testABool(t test.Test, c main) {
+    t.assert(c.flags[c.key] == false)
+}
+
+func testAnEnum(t test.Test, c main) {
+    t.assert(c.moods[c.key] == Mood.calm)
+}
+
+func testAPayloadEnum(t test.Test, c main) {
+    t.assert(c.shapes[c.key] == Shape.dot)
+}
+
+func testAStruct(t test.Test, c main) {
+    t.assert(c.points[c.key].x == 0)
+}
+
+func testAStructsDefault(t test.Test, c main) {
+    t.assert(c.points[c.key].name == "origin")
+}
+
+func testAColor(t test.Test, c main) {
+    t.assert(c.paints[c.key] == c.black)
+    t.assert(c.paints[c.key].hex() == "#000000")
+}
+
+func testAListAndAMap(t test.Test, c main) {
+    t.assert(c.lists[c.key].length() == 0)
+    t.assert(c.maps[c.key].length() == 0)
+}
+
+func testAnOption(t test.Test, c main) {
+    t.assert(c.maybes[c.key] == null)
+}
+
+func testACompoundWrite(t test.Test, c main) {
+    c.counts[c.key] += 2
+    t.assert(c.counts[c.key] == 2)
+    c.words[c.key] += "y"
+    t.assert(c.words[c.key] == "y")
+}
+
+func testAWriteThroughOneMakesTheEntry(t test.Test, c main) {
+    c.write.click()
+    t.assert(c.named[c.key].x == 6)
+}
+
+ui.app {
+    main
+}

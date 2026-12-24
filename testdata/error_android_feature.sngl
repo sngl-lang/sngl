@@ -1,0 +1,42 @@
+// `#[android.feature]` and `#[android.queries]` say, on a function or a
+// component, what the app's manifest holds wherever it is reached: a feature by
+// its name, and another app by its package or by an intent it answers.
+
+import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+#[android.feature("")] // ERROR(check) "#[android.feature] requires a non-empty name"
+func none() {}
+
+#[android.feature("x")] // ERROR(check) "#[android.feature] cannot mark a struct; only a function or a component is reached"
+struct S {
+    a int
+}
+
+#[android.queries] // ERROR(check) "#[android.queries] names a package or an action, and one of them"
+func nothing() {}
+
+#[android.queries(package="x.y", action="x.VIEW")] // ERROR(check) "#[android.queries] names a package or an action, and one of them"
+func both() {}
+
+#[android.queries(package="x.y", scheme="geo")] // ERROR(check) "#[android.queries]: scheme is an intent's, and it names a package"
+func schemed() {}
+
+#[android.feature("x", required=false)]
+#[android.queries(action="x.VIEW", scheme="geo")]
+func fine() {}
+
+component placed ui.node {
+    manifest.root {
+        manifest.package(name="x.y") // ERROR(check) "expected rootEntry component in root, got package"
+        manifest.queries {
+            manifest.package(name="x.y")
+            manifest.permission(name="x.P") // ERROR(check) "expected queriesEntry component in queries, got permission"
+        }
+    }
+}
+
+ui.app {
+    placed()
+}

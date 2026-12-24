@@ -1,37 +1,47 @@
 package codegen
 
 import (
+	"slices"
+
 	"duckfam.us/sngl/ir"
 )
 
-// declineKotlinTypes declines a build emitting no Kotlin whose program
-// reaches a `#[kt.native]` struct with no spelling in its language: a
-// reached func taking or returning one, or a var holding one. The struct is
-// a Kotlin class, which only a Kotlin build can name, and a Go generator
-// spelling it `*android.os.Bundle` was a compiler fault rather than an
-// answer. The build is shaken by now, so what is left is what the program
-// reaches: a #[kt.override] func nothing calls is gone, and one something
-// calls is an ordinary func.
-func declineKotlinTypes(req *Request) error {
-	lang := req.Lang.LanguageIdentifier()
-	if lang == "kotlin" || req.Pkg == nil {
+var foreignType = map[string]string{
+	"kotlin": "the Kotlin class %s (#[kt.native])",
+	"go":     "the Go type %s (#[go.native])",
+	"js":     "the JavaScript type %s (#[js.native])",
+	"c":      "the C type %s (#[c.native])",
+}
+
+// Run once the build is shaken, so only what the program reaches is refused.
+func declineForeignTypes(plat PlatformGenerator, req *Request) error {
+	if req.Pkg == nil {
 		return nil
 	}
+	lang := req.Lang.LanguageIdentifier()
 	pkg := req.Pkg
-	kotlinOnly := func(t *ir.Type) *ir.StructDef {
+	writes := []string{lang}
+	switch {
+	case plat.PlatformIdentifier() == "html":
+		writes = append(writes, "js")
+	case lang == "go":
+		writes = append(writes, "c")
+	}
+	foreign := func(t *ir.Type) *ir.StructDef {
 		var found *ir.StructDef
 		t.Any(func(e *ir.Type) bool {
 			sd, ok := e.Decl.In(pkg).(*ir.StructDef)
-			if ok && sd.Foreign.In("kotlin") != nil && sd.Foreign.In(lang) == nil {
-				found = sd
-				return true
+			if !ok || foreignType[sd.Foreign.Scheme] == "" || sd.Foreign.Marked ||
+				slices.ContainsFunc(writes, func(l string) bool { return sd.Foreign.In(l) != nil }) {
+				return false
 			}
-			return false
+			found = sd
+			return true
 		})
 		return found
 	}
 	decline := func(what string, sd *ir.StructDef) error {
-		return ir.Decline(lang, "%s names %s, the Kotlin class %s (#[kt.native]), and this build emits %s, which has no name for it", what, sd.Name, sd.Foreign.In("kotlin").Name, lang)
+		return ir.Decline(lang, "%s names %s, "+foreignType[sd.Foreign.Scheme]+", and this build emits %s, which has no name for it", what, sd.Name, sd.Foreign.Name, lang)
 	}
 	// A spliced func is renamed per instance and keeps its AST, which
 	// names it as the program wrote it, and where.
@@ -47,11 +57,11 @@ func declineKotlinTypes(req *Request) error {
 				continue
 			}
 			for _, p := range fn.Params {
-				if sd := kotlinOnly(p.Type); sd != nil {
+				if sd := foreign(p.Type); sd != nil {
 					return decline(funcName(fn), sd)
 				}
 			}
-			if sd := kotlinOnly(fn.Return); sd != nil {
+			if sd := foreign(fn.Return); sd != nil {
 				return decline(funcName(fn), sd)
 			}
 		}
@@ -59,7 +69,7 @@ func declineKotlinTypes(req *Request) error {
 			if v == nil {
 				continue
 			}
-			if sd := kotlinOnly(v.Type); sd != nil {
+			if sd := foreign(v.Type); sd != nil {
 				return decline("var "+v.Name, sd)
 			}
 		}

@@ -9,6 +9,8 @@
 // `#[construct]` says a prop is read only while its instance is being built.
 // `#[owned]` says a struct's values must be given back and how, and
 // `#[retains]` and `#[moves]` what a native does with one it is handed.
+// `#[untracked]` says a var is storage and not state, or that a function may
+// write state and return a value.
 //
 // The per-target packages under it -- `sngl:platform/html`, `sngl:language/go`
 // -- are separate packages, and hold no marks.

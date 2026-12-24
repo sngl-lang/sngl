@@ -302,8 +302,11 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 			}
 			return r.rewriteExpr(x.Operand)
 		case ast.UnaryDeref:
-			// *p becomes p.value.
 			inner := r.rewriteExpr(x.Operand)
+			// A test reads an `&` loop's element through one.
+			if t := x.Operand.ExprType(); t != nil && t.Kind != ir.TypeRef && t.Equal(x.Type) {
+				return inner
+			}
 			return &ir.Select{
 				Operand: inner,
 				Field:   "value",
@@ -769,10 +772,8 @@ func canonicalTypeName(pkg *ir.Package, t *ir.Type) string {
 		return "none"
 	}
 	switch t.Kind {
-	case ir.TypeInt:
-		return "int"
-	case ir.TypeFloat:
-		return "float"
+	case ir.TypeInt, ir.TypeFloat:
+		return t.String()
 	case ir.TypeString:
 		return "string"
 	case ir.TypeBool:
@@ -826,7 +827,7 @@ func canonicalTypeName(pkg *ir.Package, t *ir.Type) string {
 		if len(t.Elems) == 2 {
 			return "map_" + canonicalTypeName(pkg, t.Elems[0]) + "_" + canonicalTypeName(pkg, t.Elems[1])
 		}
-	case ir.TypeEnum:
+	case ir.TypeEnum, ir.TypeUnit:
 		if t.Decl.In(pkg) != nil {
 			return t.Decl.In(pkg).SymName()
 		}

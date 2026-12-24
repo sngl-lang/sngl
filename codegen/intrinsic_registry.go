@@ -329,18 +329,25 @@ func RequireIntrinsicFallback(pkg *ir.Package, lang string, c *ir.Call) {
 	if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic == "" || len(c.Func.In(pkg).Block) > 0 {
 		return
 	}
-	panic(unemitted{UnemittedIntrinsic(pkg, lang, c)})
+	Refuse(UnemittedIntrinsic(pkg, lang, c))
 }
 
 // UnemittedIntrinsic declines c, a call of an intrinsic with no body that lang
-// has no implementation of.
+// has no implementation of, or has one of for calls of another shape.
 func UnemittedIntrinsic(pkg *ir.Package, lang string, c *ir.Call) *ir.TargetDeclined {
 	at := ""
 	if c.AST != nil && c.AST.Pos.IsValid() {
 		at = c.AST.Pos.String() + ": "
 	}
+	if id := c.Func.In(pkg).Intrinsic; LangImplements(lang, id) {
+		return ir.Decline(lang, "%s%s cannot write intrinsic %s where this call is", at, lang, id)
+	}
 	return ir.Decline(lang, "%sintrinsic %s has no %s implementation", at, c.Func.In(pkg).Intrinsic, lang)
 }
+
+// Refuse declines the build from inside an expression, where a translator has
+// no error to return; Generate recovers it.
+func Refuse(err *ir.TargetDeclined) { panic(unemitted{err}) }
 
 type unemitted struct{ err *ir.TargetDeclined }
 

@@ -120,7 +120,7 @@ func at[T any](xs list[T]) T {
     return xs[i]
 }
 
-func count[T any](xs list[T], want T) int {
+func count[T comparable](xs list[T], want T) int {
     var c = 0
     for var x = xs {
         if x == want {
@@ -130,7 +130,7 @@ func count[T any](xs list[T], want T) int {
     return c
 }
 
-func both[T any](xs list[T], want T) int {
+func both[T comparable](xs list[T], want T) int {
     var c = count(xs, want)
     return c + count([at(xs)], want)
 }
@@ -242,22 +242,22 @@ c.main #cgtk4 {
     }
 }
 -- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
-sha256:8ee30e3e05b01f11a58239385fc04a95
+sha256:f6e58883e3a2d2be17ab72c7d05d9660
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/generic.sngl/1 --
-sha256:bfe826853ac24e7eaafda17bb3e72a93
+sha256:b62c2114dceaab987999b0c915e23d7e
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/pages.sngl/1 --
-sha256:6ba5165866f77a17c74f6b8fc6a6cf38
+sha256:e989d445df0df26b0df9cd3b12dd062f
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/shared.sngl/1 --
-sha256:71e6e1c5d70b149636d52527082f9bba
+sha256:985003c467b4cf78b86aaac38ebd5976
 {
   "stdout": "cgtk4"
 }

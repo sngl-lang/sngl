@@ -51,7 +51,7 @@ func testALiteralInATestLiftsItsBranches(t test.Test, c compass) {
     t.assert(c.headings.map(func(h string) => short(h)).format("") == "NS?")
 }
 -- testrun/android/kotlin/app.sngl/compass/1 --
-sha256:b682cb991222a7c8bb54060584e19165
+sha256:97c7908ebcb3cd4d3e342d75de85e29c
 {
   "results": [
     {
@@ -65,7 +65,7 @@ sha256:b682cb991222a7c8bb54060584e19165
   ]
 }
 -- testrun/bubbletea/go/app.sngl/compass/1 --
-sha256:bc803f83239e1a25495af4abeb53843b
+sha256:1284d432319e93da08b5f49f59ffaf9e
 {
   "results": [
     {
@@ -79,7 +79,7 @@ sha256:bc803f83239e1a25495af4abeb53843b
   ]
 }
 -- testrun/fyne/go/app.sngl/compass/1 --
-sha256:0686ddab8e87d7a9e9c6cf325776da89
+sha256:77ca539ee1685207c8d1675d78cfbb80
 {
   "results": [
     {
@@ -93,7 +93,7 @@ sha256:0686ddab8e87d7a9e9c6cf325776da89
   ]
 }
 -- testrun/gtk4/go/app.sngl/compass/1 --
-sha256:5abf330dffbe1310315db4260d4b3df9
+sha256:c7f674f16f22cb14e36d5f7e0a4fd362
 {
   "results": [
     {
@@ -107,7 +107,7 @@ sha256:5abf330dffbe1310315db4260d4b3df9
   ]
 }
 -- testrun/html/none/app.sngl/compass/1 --
-sha256:6bcdee9d1a7b61d89cd94e3453c0d11b
+sha256:d6fb35fe2fe64aed463a6b02020f77a9
 {
   "results": [
     {

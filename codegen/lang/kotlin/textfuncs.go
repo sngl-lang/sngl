@@ -14,8 +14,10 @@ const (
 var helpers = []struct{ name, decl string }{
 	// Double.toString always writes a fraction; Go's fmt.Sprint and
 	// JavaScript's String both drop it for a whole number.
-	{FloatStringFn, `fun ` + FloatStringFn + `(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+	{FloatStringFn, `fun ` + FloatStringFn + `(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 `},
 	// Kotlin's split answers a leading and a trailing empty string for an
 	// empty separator. The walk is by UTF-16 unit, as JavaScript's is; Go

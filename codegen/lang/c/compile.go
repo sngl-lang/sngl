@@ -63,7 +63,7 @@ func OptimizeFlag(member string) (string, error) {
 func Flags(std string) []string {
 	return []string{
 		"-std=" + std, "-pedantic", "-Wall", "-Wextra", "-Werror",
-		"-Wno-unused-parameter", "-Wno-unused-function", "-Wno-unused-variable", "-Wno-unused-but-set-variable",
+		"-Wno-unused-parameter", "-Wno-unused-function", "-Wno-unused-variable", "-Wno-unused-but-set-variable", "-Wno-tautological-compare",
 		"-fwrapv", "-fstack-clash-protection",
 	}
 }

@@ -251,6 +251,9 @@ func emitIRView(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, g
 
 	emitFloatsDraw(b, info)
 	emitScrollViewEnd(b, info)
+	if ctx.Pkg.UsesConfirm {
+		fmt.Fprintf(b, "\tcontent = %s.Draw(content, m.width, m.height)\n", questionsVar)
+	}
 	b.WriteString("\tv := tea.NewView(content)\n")
 	b.WriteString("\tv.AltScreen = true\n")
 	if info.hasFocus {

@@ -61,7 +61,7 @@ func testComesBack(t test.Test, c main) {
     t.assert(c.c != null && c.c.shown() == "picked b")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:26057aace615e7ea240d544439a6ce0d
+sha256:8dd142bb5ece6319093c60fa2fe67cee
 {
   "results": [
     {
@@ -71,7 +71,7 @@ sha256:26057aace615e7ea240d544439a6ce0d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:32d785da55a2149b9a0ec3c64a9e0b2a
+sha256:e0d1fccb69ef78800bb64cdd7a823272
 {
   "results": [
     {
@@ -81,7 +81,7 @@ sha256:32d785da55a2149b9a0ec3c64a9e0b2a
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:34923783487525eaad86e4786a89cfe6
+sha256:f61cd6468c96cb4715da87ffbaf6e212
 {
   "results": [
     {
@@ -91,7 +91,7 @@ sha256:34923783487525eaad86e4786a89cfe6
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:6376a8975d00a4ee82f0e7d944c07555
+sha256:df5925a82895a744e0ab0a71af9f85ff
 {
   "results": [
     {
@@ -101,7 +101,7 @@ sha256:6376a8975d00a4ee82f0e7d944c07555
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:27a86067a15d767f2966177787d438d8
+sha256:ce0abb0e33078450227a28fb20494b15
 {
   "results": [
     {

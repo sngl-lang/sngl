@@ -8,6 +8,7 @@ deny * `__anon_|Anon` -- an anonymous struct is named after its fields
 deny * `[Bb]ox__|pick__|wrap__` -- a generic's copy is spelled in one word
 deny * `__result|\b[Oo]ut\d` -- a result's fields are the parameters'
 -- app.sngl --
+import macro "sngl:macro"
 import ui "sngl:ui"
 
 struct Box[T any] {
@@ -35,6 +36,7 @@ func pick[T any](a T, b T) T {
     return b
 }
 
+#[macro.untracked]
 func split(total int, half ref[int], rest ref[int]) bool {
     *half = total / 2
     *rest = total - *half

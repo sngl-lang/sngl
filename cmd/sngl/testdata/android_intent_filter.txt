@@ -1,8 +1,7 @@
-# An activity or a service component declares its intent filters with
-# #[android.intentFilter], one mark one <intent-filter>, and an activity is
-# the launcher with #[android.launcher], the MAIN/LAUNCHER filter by name. An
-# activity with a filter is exported; one with none is not, and is no
-# launcher. A service's filters stand beside the one its `action` says.
+# An activity or a service component holds its intent filters in a
+# manifest.self, and an activity is the launcher with android.launcher(), the
+# MAIN/LAUNCHER filter by name. An activity with a filter is exported; one with
+# none is not, and is no launcher; a service is exported only where it says so.
 # Filters stand in the order of their content, however the app is built.
 
 sngl generate --target phone --opt=main=true --opt=gradle=true --out=g app.sngl
@@ -17,7 +16,7 @@ grep -count=1 'override fun onBind\(p0: android.content.Intent\): android.os.IBi
 sngl build --target phone app.sngl
 [toolchain] exists phone
 
-# A program's activity with no filter mark has no launcher, and is not
+# A program's activity with no filter has no launcher, and is not
 # exported.
 sngl generate --target phone --opt=main=true --opt=gradle=true --out=q quiet.sngl
 cmp q/app/src/main/AndroidManifest.xml want_quiet.xml
@@ -29,26 +28,65 @@ cmp q/app/src/main/AndroidManifest.xml want_quiet.xml
 [toolchain] ! sngl run --target phone quiet.sngl
 [toolchain] stderr 'the app has no launcher'
 
--- app.sngl --
+# The launcher starts an activity: a service has none to start.
+! sngl generate --target phone --opt=main=true --out=s served.sngl
+stderr 'the launcher starts an activity, and Playback is a service'
+
+-- served.sngl --
 import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self android.Service
+
+    android.launcher()
+}
+
+android.app #phone(package="us.x.served") {
+    ui.window(title="x") { playback(); ui.text(value="x") }
+}
+-- app.sngl --
+import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
 #[android.component(activity)]
-#[android.launcher]
-#[android.intentFilter(actions=["android.intent.action.VIEW"], categories=["android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"], schemes=["https"], hosts=["example.com"], mimeTypes=["audio/*"])]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    android.launcher()
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.VIEW")
+            manifest.category(name="android.intent.category.DEFAULT")
+            manifest.category(name="android.intent.category.BROWSABLE")
+            manifest.data(scheme="https")
+            manifest.data(host="example.com")
+            manifest.data(mimeType="audio/*")
+        }
+    }
     android.host(self) { android.theme { surfaces } }
 }
 
-#[android.component(service, action="x.Play")]
-#[android.intentFilter(actions=["x.Stop", "x.Pause"])]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self android.Service
+
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="x.Play")
+        }
+        manifest.intentFilter {
+            manifest.action(name="x.Stop")
+            manifest.action(name="x.Pause")
+        }
+    }
 }
 
 android.app #phone(package="us.x.filters") {
@@ -56,6 +94,7 @@ android.app #phone(package="us.x.filters") {
 }
 -- quiet.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
@@ -67,11 +106,20 @@ component main(surfaces ...component ui.surface) ui.surface {
     android.host(self) { android.theme { surfaces } }
 }
 
-#[android.component(service, action="x.Play")]
-#[android.intentFilter(actions=["x.Stop", "x.Pause"])]
+#[android.component(service)]
 component playback ui.node {
     #[kt.self]
     var self android.Service
+
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="x.Play")
+        }
+        manifest.intentFilter {
+            manifest.action(name="x.Stop")
+            manifest.action(name="x.Pause")
+        }
+    }
 }
 
 android.app #phone(package="us.x.filters") {
@@ -221,7 +269,7 @@ android.app #phone(package="us.x.filters") {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/phone/app.sngl/1 --
-sha256:dc76e66a2272a40da3ff159bc9fba370
+sha256:3b67cc7cf888ce22c0ca0e5d49120566
 {
   "stdout": "phone"
 }

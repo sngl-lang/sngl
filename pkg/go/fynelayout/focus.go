@@ -1,6 +1,8 @@
 package fynelayout
 
 import (
+	"net/url"
+
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/widget"
 )
@@ -156,6 +158,15 @@ func NewHyperlink(text string) *Hyperlink {
 	h.Text = text
 	h.ExtendBaseWidget(h)
 	return h
+}
+
+// SetHref is where the link leads. One no URL can be read from leads nowhere.
+func (h *Hyperlink) SetHref(href string) {
+	u, err := url.Parse(href)
+	if err != nil {
+		u = nil
+	}
+	h.SetURL(u)
 }
 
 // Disabled is what the focus manager asks.

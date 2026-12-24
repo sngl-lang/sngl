@@ -1,0 +1,11 @@
+import manifest "sngl:platform/android/manifest"
+
+// The file `src` in the app's assets at `path`, or at `src` where it has none:
+// what `context.assets.open(path)` reads.
+#[manifest.element("apk:asset")]
+const component asset[F any](src const string, path const string = "") F {}
+
+// The shared library `src`, a `lib….so`, for the devices of `abi`: "arm64-v8a",
+// "armeabi-v7a", "x86_64" or "x86".
+#[manifest.element("apk:nativeLib")]
+const component nativeLib[F any](src const string, abi const string) F {}

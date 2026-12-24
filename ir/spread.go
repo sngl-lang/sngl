@@ -73,6 +73,25 @@ type spreadGroupAcc struct {
 type spreadCollector struct {
 	byID   map[int]int
 	groups []spreadGroupAcc
+	// walked is each spread's operand already walked, and whether any walk of
+	// it was conditional, which is what makes a site so: the checker writes one node as the operand of
+	// each field's read, and walking it for each again found nothing, fifty
+	// times over for a Style and fifty times that for one spread within it.
+	walked map[Expr]bool
+}
+
+// again reports whether e, a spread's operand, was walked before in a way
+// that a walk of it now would add nothing to.
+func (c *spreadCollector) again(e Expr, cond bool) bool {
+	was, ok := c.walked[e]
+	if ok && (was || !cond) {
+		return true
+	}
+	if c.walked == nil {
+		c.walked = map[Expr]bool{}
+	}
+	c.walked[e] = cond
+	return false
 }
 
 func (c *spreadCollector) walk(e Expr, cond bool) {
@@ -105,7 +124,9 @@ func (c *spreadCollector) walk(e Expr, cond bool) {
 			return SkipDir
 		case *Select:
 			if x.Spread != 0 {
-				c.walk(x.Operand, cond)
+				if !c.again(x.Operand, cond) {
+					c.walk(x.Operand, cond)
+				}
 				c.add(x, cond)
 				return SkipDir
 			}

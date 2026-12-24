@@ -152,7 +152,7 @@ func spreadWrites(e ir.Expr) (writes []ir.FieldInit, ok bool) {
 		return nil, false
 	}
 	ok = true
-	lit.EachField(func(f ir.FieldInit) {
+	lit.LookFields(func(f ir.FieldInit) {
 		if f.Spread {
 			ok = false
 			return

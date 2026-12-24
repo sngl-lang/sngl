@@ -131,8 +131,7 @@ func handsAsync(pkg *ir.Package, e ir.Expr) bool {
 			return true
 		}
 	}
-	t := e.ExprType()
-	return t != nil && t.Sig != nil && t.Sig.Color == ir.ColorAsync
+	return ir.WaitedFor(e.ExprType())
 }
 
 // waitsWhenCalled reports whether a function literal's body waits: its flag,

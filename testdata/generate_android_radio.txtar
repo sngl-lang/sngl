@@ -62,6 +62,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/win32/cgo"
+	"image/color"
 	"runtime"
 	"slices"
 )
@@ -70,35 +71,80 @@ func snglSome[T any](v T) *T {
 	return &v
 }
 
-type ChoiceRecord struct {
+func snglOptEq[T comparable](p *T, v T) bool {
+	return p != nil && *p == v
+}
+
+type Measurement struct {
+	Px  float64
+	Em  float64
+	Rem float64
+}
+
+type Choice__record__string struct {
 	Label string
 	Value string
 }
 
-type GetClientRectResult struct {
+type _pictureSize__result struct {
 	Result int
-	LpRect cgo.RECT
+	Out1   cgo.SIZE
 }
 
-type AppButtonInst struct {
-	__prop_opt   ChoiceRecord
-	__prop_value string
-	Button       cgo.HWND
-	__root       cgo.HWND
+type _sendSize__result struct {
+	Result int
+	Out3   cgo.SIZE
 }
 
-type AppButton2Inst struct {
-	__prop_opt   ChoiceRecord
-	__prop_value string
-	Button__1    cgo.HWND
-	__root       cgo.HWND
+type GetClientRect__result struct {
+	Result int
+	Out1   cgo.RECT
 }
 
-type AppButton3Inst struct {
-	__prop_opt   ChoiceRecord
-	__prop_value string
-	Button__2    cgo.HWND
-	__root       cgo.HWND
+type _sendTabItem__result struct {
+	Result int
+	Out3   cgo.TabItem
+}
+
+type _sendRect__result struct {
+	Result int
+	Out3   cgo.RECT
+}
+
+type _setScrollInfo__result struct {
+	Result int
+	Out2   cgo.ScrollInfo
+}
+
+type _getScrollInfo__result struct {
+	Result int
+	Out2   cgo.ScrollInfo
+}
+
+type GetWindowRect__result struct {
+	Result int
+	Out1   cgo.RECT
+}
+
+type __child0__inst struct {
+	__prop___p0 Choice__record__string
+	__prop___p1 string
+	__root      cgo.HWND
+	Button      cgo.HWND
+}
+
+type __child1__inst struct {
+	__prop___p0 Choice__record__string
+	__prop___p1 string
+	__root      cgo.HWND
+	Button__1   cgo.HWND
+}
+
+type __child2__inst struct {
+	__prop___p0 Choice__record__string
+	__prop___p1 string
+	__root      cgo.HWND
+	Button__2   cgo.HWND
 }
 
 type _Kid struct {
@@ -106,6 +152,60 @@ type _Kid struct {
 	Cx   int
 	Cy   int
 	Flex float64
+}
+
+type Style struct {
+	Padding        *Measurement
+	PaddingTop     *Measurement
+	PaddingRight   *Measurement
+	PaddingBottom  *Measurement
+	PaddingLeft    *Measurement
+	PaddingX       *Measurement
+	PaddingY       *Measurement
+	Margin         *Measurement
+	MarginTop      *Measurement
+	MarginRight    *Measurement
+	MarginBottom   *Measurement
+	MarginLeft     *Measurement
+	MarginX        *Measurement
+	MarginY        *Measurement
+	Gap            *Measurement
+	Width          *Measurement
+	MinWidth       *Measurement
+	Height         *Measurement
+	MaxWidth       *Measurement
+	MaxHeight      *Measurement
+	Flex           *float64
+	FlexDirection  string
+	AlignItems     string
+	JustifyContent string
+	Position       string
+	Top            *Measurement
+	Bottom         *Measurement
+	Left           *Measurement
+	Right          *Measurement
+	ZIndex         *int
+	Color          *color.NRGBA
+	FontSize       *Measurement
+	FontFamily     string
+	FontWeight     string
+	FontStyle      string
+	TextAlign      string
+	MaxLines       *int
+	WhiteSpace     string
+	Background     *color.NRGBA
+	BorderRadius   *Measurement
+	BorderColor    *color.NRGBA
+	BorderWidth    *Measurement
+	Border         string
+	BorderBottom   string
+	BorderLeft     string
+	BorderCollapse string
+	BorderStyle    string
+	Opacity        *float64
+	Cursor         string
+	Display        string
+	ListStyleType  string
 }
 
 type _Size struct {
@@ -194,6 +294,11 @@ type _Rect struct {
 	B int
 }
 
+type _Flowed struct {
+	At []_Rect
+	H  int
+}
+
 type _On struct {
 	Click     func()
 	Clicks    bool
@@ -210,53 +315,70 @@ type _On struct {
 }
 
 type snglState struct {
-	pick         string
-	chosen       string
-	more         []string
-	visible      bool
-	value        string
-	value__inst1 string
-	value__inst2 string
-	_ctls        map[cgo.HWND]_Ctl
-	_on          map[cgo.HWND]_On
-	__inst0_live []*AppButtonInst
-	__inst1_live []*AppButton2Inst
-	__inst2_live []*AppButton3Inst
-	app1         cgo.HWND
-	vbox1        cgo.HWND
-	radio1       cgo.HWND
-	radio2       cgo.HWND
-	radio3       cgo.HWND
+	pick__inst0    string
+	chosen__inst0  string
+	more__inst0    []string
+	visible__inst0 bool
+	value__inst0   string
+	value__inst1   string
+	value__inst2   string
+	_ctls          map[cgo.HWND]_Ctl
+	_firing        bool
+	_on            map[cgo.HWND]_On
+	_entryIds      map[int]bool
+	__slot0        []cgo.HWND
+	__anchor0      cgo.HWND
+	__inst1_live   []*__child0__inst
+	__rendering0   bool
+	__renderAgain0 bool
+	__slot1        []cgo.HWND
+	__anchor1      cgo.HWND
+	__inst3_live   []*__child1__inst
+	__rendering1   bool
+	__renderAgain1 bool
+	__slot2        []cgo.HWND
+	__anchor2      cgo.HWND
+	__inst5_live   []*__child2__inst
+	__rendering2   bool
+	__renderAgain2 bool
+	__n0           cgo.HWND
+	__n7           cgo.HWND
+	__n4           cgo.HWND
+	__n5           cgo.HWND
+	__n6           cgo.HWND
 }
 
 var m = &snglState{}
 
-func pickValue(v string) {
-	if v != m.value {
-		m.value = v
-		for _, __inst0_live_uv := range m.__inst0_live {
-			appButton__set_value(__inst0_live_uv, m.value)
+func PickValue__inst0(v string) {
+	if v != m.value__inst0 {
+		m.value__inst0 = v
+		for __inst1_live_ui, _ := range m.__inst1_live {
+			__child0__set___p1(m.__inst1_live[__inst1_live_ui], m.value__inst0)
 		}
-		m.chosen = v
+		m.chosen__inst0 = v
 	}
+	__after_sngl_platform_win32_pickValue__inst0()
 }
 
-func pickValue__inst1(v string) {
+func PickValue__inst1(v string) {
 	if v != m.value__inst1 {
 		m.value__inst1 = v
-		for _, __inst1_live_uv := range m.__inst1_live {
-			appButton2__set_value(__inst1_live_uv, m.value__inst1)
+		for __inst3_live_ui, _ := range m.__inst3_live {
+			__child1__set___p1(m.__inst3_live[__inst3_live_ui], m.value__inst1)
 		}
 	}
+	__after_sngl_platform_win32_pickValue__inst1()
 }
 
-func pickValue__inst2(v string) {
+func PickValue__inst2(v string) {
 	if v != m.value__inst2 {
 		m.value__inst2 = v
-		for _, __inst2_live_uv := range m.__inst2_live {
-			appButton3__set_value(__inst2_live_uv, m.value__inst2)
+		for __inst5_live_ui, _ := range m.__inst5_live {
+			__child2__set___p1(m.__inst5_live[__inst5_live_ui], m.value__inst2)
 		}
 	}
+	__after_sngl_platform_win32_pickValue__inst2()
 }
 
 func _rtToplevel() cgo.HWND {
@@ -269,18 +391,20 @@ func _rtBox(vertical bool) cgo.HWND {
 	b := cgo.SnglWin32Box()
 	w := b
 	_made(w, 1)
-	if _, ok := m._ctls[w]; ok {
+	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		__entryKey0 := w
 		__entry1 := m._ctls[__entryKey0]
-		__entry1.Vertical = true
+		__entry1.Vertical = vertical
 		m._ctls[__entryKey0] = __entry1
 	}
+	__after_sngl_platform_win32__rtBox()
 	return b
 }
 
 func _look(n cgo.HWND, look cgo.Look) {
 	w := n
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__look()
 		return
 	}
 	__entryKey2 := w
@@ -326,12 +450,13 @@ func _look(n cgo.HWND, look cgo.Look) {
 	if m._ctls[w].OffLook != (look.Hidden != 0) {
 		__entryKey0 := w
 		__entry1 := m._ctls[__entryKey0]
-		__entry1.OffLook = look.Hidden != 0
+		__entry1.OffLook = (look.Hidden != 0)
 		m._ctls[__entryKey0] = __entry1
 		_show(w)
 	}
 	_paintLook(n, look)
 	_relayout(w)
+	__after_sngl_platform_win32__look()
 }
 
 func _rtRadio() cgo.HWND {
@@ -341,12 +466,41 @@ func _rtRadio() cgo.HWND {
 }
 
 func _rtSetEnabled(w cgo.HWND, enabled bool) {
-	cgo.EnableWindow(w, true)
+	cgo.EnableWindow(w, enabled)
 	_invalidate(w)
 }
 
+func _slotAnchor(parent cgo.HWND, anchor cgo.HWND) cgo.HWND {
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
+	host := __lt0
+	if !func() bool { _, __ok := m._ctls[host]; return __ok }() || ((m._ctls[host].Kind != 1) && (m._ctls[host].Kind != 0)) {
+		__after_sngl_platform_win32__slotAnchor()
+		return cgo.SnglWin32Nothing()
+	}
+	if slices.Index(m._ctls[host].Kids, anchor) >= 0 {
+		__after_sngl_platform_win32__slotAnchor()
+		return anchor
+	}
+	w := _rtSpacer()
+	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__entryKey0 := w
+		__entry1 := m._ctls[__entryKey0]
+		__entry1.OffProp = true
+		m._ctls[__entryKey0] = __entry1
+		cgo.ShowWindow(w, 0)
+	}
+	_adopt(host, w, len(m._ctls[host].Kids))
+	__after_sngl_platform_win32__slotAnchor()
+	return w
+}
+
 func _attachNode(node cgo.HWND) {
-	if _, ok := m._ctls[node]; !ok {
+	if !func() bool { _, __ok := m._ctls[node]; return __ok }() {
 		return
 	}
 	top := node
@@ -372,24 +526,43 @@ func _attachNode(node cgo.HWND) {
 	_layOutTop(top)
 }
 
+func BoxLookOf(s Style, otherwise int) cgo.Look {
+	look := LookOf(s)
+	if s.Gap == nil {
+		look.Gap = otherwise
+	}
+	return look
+}
+
 func _made(w cgo.HWND, kind int) {
-	m._ctls[w] = _Ctl{Kind: kind, Vertical: kind == 0, Dpi: cgo.SnglWin32DpiOf(w), Kids: []cgo.HWND{}, Color: -1, Background: -1, Row: -1, Hi: 1.0}
+	m._ctls[w] = _Ctl{Kind: kind, Vertical: ((kind == 0) || (kind == 14)), Dpi: cgo.SnglWin32DpiOf(w), OffProp: ((kind == 15) || (kind == 16)), Kids: []cgo.HWND{}, Color: -1, Background: -1, Row: -1, Hi: 1.0}
+	__after_sngl_platform_win32__made()
 }
 
 func _appendTo(parent cgo.HWND, child cgo.HWND) {
-	__lt0 := parent
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
 	host := __lt0
-	if _, ok := m._ctls[host]; ok {
+	if func() bool { _, __ok := m._ctls[host]; return __ok }() {
 		_adopt(host, child, len(m._ctls[host].Kids))
 	}
 }
 
 func _removeFrom(parent cgo.HWND, child cgo.HWND) {
-	__lt0 := parent
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
 	host := __lt0
 	had := func() bool { _, __ok := m._ctls[host]; return __ok }()
 	if had {
-		at := slices.Index(m._ctls[host].Kids, child)
+		var at int = slices.Index(m._ctls[host].Kids, child)
 		if at >= 0 {
 			__entryKey0 := host
 			__entry1 := m._ctls[__entryKey0]
@@ -398,22 +571,45 @@ func _removeFrom(parent cgo.HWND, child cgo.HWND) {
 			}
 			m._ctls[__entryKey0] = __entry1
 		}
+		_tipChild(host, child, false)
 	}
 	entries := _holdsEntries(child)
 	cgo.DestroyWindow(child)
 	if entries {
 		_menuSync(host)
 	}
+	if had && (m._ctls[host].Kind == 13) {
+		var n int = len(m._ctls[host].Kids)
+		if m._ctls[host].Selected >= n {
+			__entryKey2 := host
+			__entry3 := m._ctls[__entryKey2]
+			var __lt1 int
+			if n > 0 {
+				__lt1 = (n - 1)
+			} else {
+				__lt1 = 0
+			}
+			__entry3.Selected = __lt1
+			m._ctls[__entryKey2] = __entry3
+		}
+		_tabsSync(host)
+	}
 	if had {
 		_relayout(host)
 	}
+	__after_sngl_platform_win32__removeFrom()
 }
 
 func _insertTo(parent cgo.HWND, child cgo.HWND, before cgo.HWND) {
-	__lt0 := parent
+	var __lt0 cgo.HWND
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 15) {
+		__lt0 = _dialogOf(parent)
+	} else {
+		__lt0 = parent
+	}
 	host := __lt0
-	if _, ok := m._ctls[host]; ok {
-		at := slices.Index(m._ctls[host].Kids, before)
+	if func() bool { _, __ok := m._ctls[host]; return __ok }() {
+		var at int = slices.Index(m._ctls[host].Kids, before)
 		var __lt1 int
 		if at < 0 {
 			__lt1 = len(m._ctls[host].Kids)
@@ -425,11 +621,11 @@ func _insertTo(parent cgo.HWND, child cgo.HWND, before cgo.HWND) {
 }
 
 func _onVisible(w cgo.HWND, visible func(bool)) {
-	var h _On
-	if _, ok := m._on[w]; ok {
-		h = m._on[w]
+	var __lt0 _On
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		__lt0 = m._on[w]
 	} else {
-		h = _On{Click: func() {
+		__lt0 = _On{Click: func() {
 		}, Change: func() {
 		}, Activate: func() {
 		}, Leave: func() {
@@ -441,23 +637,26 @@ func _onVisible(w cgo.HWND, visible func(bool)) {
 		}, Slide: func(value float64) {
 		}}
 	}
+	h := __lt0
 	h.Visible = visible
 	m._on[w] = h
+	__after_sngl_platform_win32__onVisible()
 }
 
 func _show(w cgo.HWND) {
 	k := m._ctls[w]
-	if cgo.SnglWin32Show(w, !k.OffLook) != 0 {
+	if cgo.SnglWin32Show(w, (!k.OffProp && !k.OffLook)) != 0 {
 		parent := cgo.ParentOf(w)
 		if parent != nil {
-			_relayout(cgo.HWND(*parent))
+			_relayout(cgo.HWND((*(parent))))
 		}
 	}
 }
 
 func _paintLook(n cgo.HWND, look cgo.Look) {
 	w := n
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__paintLook()
 		return
 	}
 	__entryKey2 := w
@@ -466,7 +665,7 @@ func _paintLook(n cgo.HWND, look cgo.Look) {
 	m._ctls[__entryKey2] = __entry3
 	old := m._ctls[w].Brush
 	if old != nil {
-		cgo.SnglWin32DropBrush(*old)
+		cgo.SnglWin32DropBrush((*(old)))
 	}
 	__entryKey4 := w
 	__entry5 := m._ctls[__entryKey4]
@@ -482,14 +681,18 @@ func _paintLook(n cgo.HWND, look cgo.Look) {
 		__entry1.Brush = cgo.SnglWin32Brush(look.Background)
 		m._ctls[__entryKey0] = __entry1
 	}
+	if m._ctls[w].Kind == 3 {
+		cgo.SnglWin32OwnerDraw(w, (m._ctls[w].Brush != nil))
+	}
 	cgo.SnglWin32SetPaint(w, look.Color, look.FontPx)
+	__after_sngl_platform_win32__paintLook()
 }
 
 func _relayout(w cgo.HWND) {
 	p := w
 	going := true
 	for going {
-		if _, ok := m._ctls[p]; !ok {
+		if !func() bool { _, __ok := m._ctls[p]; return __ok }() {
 			going = false
 		} else {
 			__entryKey0 := p
@@ -501,7 +704,7 @@ func _relayout(w cgo.HWND) {
 			} else {
 				up := cgo.ParentOf(p)
 				if up != nil {
-					p = cgo.HWND(*up)
+					p = cgo.HWND((*(up)))
 				} else {
 					going = false
 				}
@@ -509,7 +712,8 @@ func _relayout(w cgo.HWND) {
 		}
 	}
 	top := cgo.GetAncestor(w, 2)
-	if _, ok := m._ctls[top]; !ok || m._ctls[top].Kind != 0 || m._ctls[top].Laying {
+	if (!func() bool { _, __ok := m._ctls[top]; return __ok }() || (m._ctls[top].Kind != 0)) || m._ctls[top].Laying {
+		__after_sngl_platform_win32__relayout()
 		return
 	}
 	__entryKey2 := top
@@ -517,24 +721,29 @@ func _relayout(w cgo.HWND) {
 	__entry3.Laying = true
 	m._ctls[__entryKey2] = __entry3
 	cgo.PostMessageW(top, 32769, 0, 0)
+	__after_sngl_platform_win32__relayout()
 }
 
 func _setVertical(w cgo.HWND, vertical bool) {
-	if _, ok := m._ctls[w]; ok && m._ctls[w].Vertical != vertical {
+	if func() bool { _, __ok := m._ctls[w]; return __ok }() && (m._ctls[w].Vertical != vertical) {
 		__entryKey0 := w
 		__entry1 := m._ctls[__entryKey0]
 		__entry1.Vertical = vertical
 		m._ctls[__entryKey0] = __entry1
+		if m._ctls[w].Kind == 10 {
+			cgo.SnglWin32DividerStyle(w, vertical)
+		}
 		_relayout(w)
 	}
+	__after_sngl_platform_win32__setVertical()
 }
 
 func _onClick(w cgo.HWND, click func()) {
-	var h _On
-	if _, ok := m._on[w]; ok {
-		h = m._on[w]
+	var __lt0 _On
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		__lt0 = m._on[w]
 	} else {
-		h = _On{Click: func() {
+		__lt0 = _On{Click: func() {
 		}, Change: func() {
 		}, Activate: func() {
 		}, Leave: func() {
@@ -546,15 +755,19 @@ func _onClick(w cgo.HWND, click func()) {
 		}, Slide: func(value float64) {
 		}}
 	}
+	h := __lt0
 	h.Click = click
 	h.Clicks = true
 	m._on[w] = h
+	__after_sngl_platform_win32__onClick()
 }
 
 func _setCheck(w cgo.HWND, checked bool) {
 	var __lt0 int
 	if checked {
 		__lt0 = 1
+	} else {
+		__lt0 = 0
 	}
 	cgo.SendMessageW(w, 241, __lt0, 0)
 }
@@ -565,7 +778,8 @@ func _invalidate(w cgo.HWND) {
 
 func _setText(w cgo.HWND, text string) {
 	has := func() bool { _, __ok := m._ctls[w]; return __ok }()
-	if has && m._ctls[w].Texted && m._ctls[w].Text == text {
+	if (has && m._ctls[w].Texted) && (m._ctls[w].Text == text) {
+		__after_sngl_platform_win32__setText()
 		return
 	}
 	if has {
@@ -577,18 +791,56 @@ func _setText(w cgo.HWND, text string) {
 		__entry3 := m._ctls[__entryKey2]
 		__entry3.Texted = true
 		m._ctls[__entryKey2] = __entry3
+		if m._ctls[w].Kind == 15 {
+			cgo.SetWindowTextW(_dialogOf(w), snglSome(text))
+			__after_sngl_platform_win32__setText()
+			return
+		}
 	}
 	cgo.SetWindowTextW(w, snglSome(text))
-	cgo.GetParent(w)
+	if has && (m._ctls[w].Kind == 16) {
+		_menuSync(w)
+		__after_sngl_platform_win32__setText()
+		return
+	}
+	parent := cgo.GetParent(w)
+	if func() bool { _, __ok := m._ctls[parent]; return __ok }() && (m._ctls[parent].Kind == 13) {
+		_tabsSync(parent)
+	}
 	_relayout(w)
+	__after_sngl_platform_win32__setText()
+}
+
+func _dialogOf(m__l0 cgo.HWND) cgo.HWND {
+	var __lt0 *cgo.Found
+	if func() bool { _, __ok := m._ctls[m__l0]; return __ok }() {
+		__lt0 = m._ctls[m__l0].Dialog
+	} else {
+		__lt0 = nil
+	}
+	d := __lt0
+	var __lt1 cgo.HWND
+	if d != nil {
+		__lt1 = cgo.HWND((*(d)))
+	} else {
+		__lt1 = m__l0
+	}
+	return __lt1
+}
+
+func _rtSpacer() cgo.HWND {
+	n := cgo.SnglWin32Spacer()
+	_made(n, 6)
+	return n
 }
 
 func _adopt(parent cgo.HWND, child cgo.HWND, at int) {
-	if _, ok := m._ctls[parent]; !ok {
+	if !func() bool { _, __ok := m._ctls[parent]; return __ok }() {
+		__after_sngl_platform_win32__adopt()
 		return
 	}
 	cgo.SetParent(child, parent)
-	if _, ok := m._ctls[child]; ok {
+	if func() bool { _, __ok := m._ctls[child]; return __ok }() {
 		__entryKey0 := child
 		__entry1 := m._ctls[__entryKey0]
 		__entry1.PlacedL = 0
@@ -612,34 +864,187 @@ func _adopt(parent cgo.HWND, child cgo.HWND, at int) {
 		__entry9.Kids = slices.Insert(__entry9.Kids, __i, child)
 	}
 	m._ctls[__entryKey8] = __entry9
+	if m._ctls[parent].Kind == 13 {
+		_tabsSync(parent)
+	}
+	_tipChild(parent, child, true)
 	if _holdsEntries(child) {
 		_menuSync(parent)
 	}
 	_relayout(parent)
+	__after_sngl_platform_win32__adopt()
 }
 
 func _measure(w cgo.HWND) _Size {
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__measure()
 		return _Size{}
 	}
 	k := m._ctls[w]
 	if k.Measured {
+		__after_sngl_platform_win32__measure()
 		return _Size{Cx: k.SizeW, Cy: k.SizeH}
 	}
 	s := _Size{}
-	if k.Kind == 0 || k.Kind == 1 {
+	if (k.Kind == 0) || (k.Kind == 1) {
 		s = _boxMeasure(k)
-	} else if k.Kind == 12 {
-		s = _textSize(w)
-		s.Cx += cgo.SnglWin32CheckWidth(k.Dpi) + _px(8, k.Dpi)
-		s.Cy += _px(4, k.Dpi)
 	} else {
-		n := cgo.SIZE{}
-		n = cgo.SnglWin32Natural(w, n)
-		s = _Size{Cx: int(n.Cx), Cy: int(n.Cy)}
+		if k.Kind == 10 {
+			if k.Vertical {
+				s.Cx = 2
+			} else {
+				s.Cy = 2
+			}
+		} else {
+			if k.Kind == 13 {
+				var mostX int = 0
+				var mostY int = 0
+				for _, page := range k.Kids {
+					p := _measure(page)
+					var __lt0 int
+					if p.Cx > mostX {
+						__lt0 = p.Cx
+					} else {
+						__lt0 = mostX
+					}
+					mostX = __lt0
+					var __lt1 int
+					if p.Cy > mostY {
+						__lt1 = p.Cy
+					} else {
+						__lt1 = mostY
+					}
+					mostY = __lt1
+				}
+				s = _tabsSize(w, k, mostX, mostY)
+			} else {
+				if k.Kind == 14 {
+					s = _boxMeasure(k)
+					var most int = _px(200, k.Dpi)
+					if k.ScrollV {
+						var __lt2 int
+						if k.ExactH > 0 {
+							__lt2 = 0
+						} else {
+							__lt2 = most
+						}
+						var cap__l0 int = __lt2
+						var __lt3 int
+						if s.Cy < cap__l0 {
+							__lt3 = s.Cy
+						} else {
+							__lt3 = cap__l0
+						}
+						s.Cy = __lt3
+						s.Cx += cgo.GetSystemMetrics(2)
+					}
+					if k.ScrollH {
+						var __lt4 int
+						if (k.MinW > 0) || (k.ExactW > 0) {
+							__lt4 = 0
+						} else {
+							__lt4 = most
+						}
+						var cap__l1 int = __lt4
+						var __lt5 int
+						if s.Cx < cap__l1 {
+							__lt5 = s.Cx
+						} else {
+							__lt5 = cap__l1
+						}
+						s.Cx = __lt5
+						s.Cy += cgo.GetSystemMetrics(3)
+					}
+				} else {
+					if k.Kind == 20 {
+						for _, child := range k.Kids {
+							p := cgo.SIZE{}
+							__ref0 := _pictureSize__result(cgo.SnglWin32PictureSize(child, p))
+							p = __ref0.Out1
+							if __ref0.Result != 0 {
+								s = _Size{Cx: _px(int(p.Cx), k.Dpi), Cy: _px(int(p.Cy), k.Dpi)}
+							}
+						}
+					} else {
+						if k.Kind == 23 {
+							n := cgo.SIZE{}
+							n = cgo.SnglWin32Natural(w, n)
+							var __lt6 int
+							if k.FlowH > 0 {
+								__lt6 = k.FlowH
+							} else {
+								__lt6 = int(n.Cy)
+							}
+							s = _Size{Cx: int(n.Cx), Cy: __lt6}
+						} else {
+							if (k.Kind == 2) || (k.Kind == 11) {
+								s = _textSize(w)
+							} else {
+								if k.Kind == 3 {
+									s = _textSize(w)
+									s.Cx += _px(20, k.Dpi)
+									s.Cy += _px(10, k.Dpi)
+									if s.Cx < _px(75, k.Dpi) {
+										s.Cx = _px(75, k.Dpi)
+									}
+								} else {
+									if (k.Kind == 5) || (k.Kind == 12) {
+										s = _textSize(w)
+										s.Cx += (cgo.SnglWin32CheckWidth(k.Dpi) + _px(8, k.Dpi))
+										s.Cy += _px(4, k.Dpi)
+									} else {
+										if k.Kind == 4 {
+											s = _textSize(w)
+											s.Cx = _px(150, k.Dpi)
+											s.Cy += _px(8, k.Dpi)
+										} else {
+											if k.Kind == 8 {
+												s.Cx = _px(200, k.Dpi)
+												var __lt7 int
+												if k.Rows > 0 {
+													__lt7 = k.Rows
+												} else {
+													__lt7 = 3
+												}
+												s.Cy = ((cgo.SnglWin32LineHeight(w) * __lt7) + _px(8, k.Dpi))
+											} else {
+												if k.Kind == 19 {
+													ideal := cgo.SIZE{}
+													__ref1 := _sendSize__result(cgo.SendSize(w, 4111, 0, ideal))
+													ideal = __ref1.Out3
+													if (__ref1.Result != 0) && (int(ideal.Cx) > 0) {
+														s = _Size{Cx: int(ideal.Cx), Cy: int(ideal.Cy)}
+													} else {
+														s = _textSize(w)
+														s.Cx = _px(130, k.Dpi)
+													}
+													if s.Cy < (cgo.SnglWin32LineHeight(w) + _px(8, k.Dpi)) {
+														s.Cy = (cgo.SnglWin32LineHeight(w) + _px(8, k.Dpi))
+													}
+												} else {
+													if k.Kind == 17 {
+														s = _tableSize(w, k)
+													} else {
+														if ((((k.Kind != 24) && (k.Kind != 21)) && (k.Kind != 15)) && (k.Kind != 16)) && (k.Kind != 6) {
+															n := cgo.SIZE{}
+															n = cgo.SnglWin32Natural(w, n)
+															s = _Size{Cx: int(n.Cx), Cy: int(n.Cy)}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
 	}
-	s.Cx += _px(k.PadRight+k.PadLeft, k.Dpi)
-	s.Cy += _px(k.PadTop+k.PadBottom, k.Dpi)
+	s.Cx += _px((k.PadRight + k.PadLeft), k.Dpi)
+	s.Cy += _px((k.PadTop + k.PadBottom), k.Dpi)
 	if s.Cx < _px(k.MinW, k.Dpi) {
 		s.Cx = _px(k.MinW, k.Dpi)
 	}
@@ -649,7 +1054,7 @@ func _measure(w cgo.HWND) _Size {
 	if k.ExactH > 0 {
 		s.Cy = _px(k.ExactH, k.Dpi)
 	}
-	if _, ok := m._ctls[w]; ok {
+	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		__entryKey0 := w
 		__entry1 := m._ctls[__entryKey0]
 		__entry1.SizeW = s.Cx
@@ -663,21 +1068,143 @@ func _measure(w cgo.HWND) _Size {
 		__entry5.Measured = true
 		m._ctls[__entryKey4] = __entry5
 	}
+	__after_sngl_platform_win32__measure()
 	return s
 }
 
 func _layOutTop(top cgo.HWND) {
 	r := cgo.RECT{}
-	__ref0 := GetClientRectResult(cgo.GetClientRect(top, r))
-	r = __ref0.LpRect
-	_layOut(top, r.Right-r.Left, r.Bottom-r.Top)
+	__ref0 := GetClientRect__result(cgo.GetClientRect(top, r))
+	r = __ref0.Out1
+	_layOut(top, (r.Right - r.Left), (r.Bottom - r.Top))
+}
+
+func LookOf(s Style) cgo.Look {
+	var __lt0 float64
+	if s.Flex == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = (*(s.Flex))
+	}
+	var __lt1 int
+	if s.Gap == nil {
+		__lt1 = 0
+	} else {
+		__lt1 = int(max(((*(s.Gap)).Px + (16.0 * ((*(s.Gap)).Em + (*(s.Gap)).Rem))), 0.0))
+	}
+	var __lt3 *Measurement
+	if s.PaddingTop != nil {
+		__lt3 = s.PaddingTop
+	} else {
+		var __lt2 *Measurement
+		if s.PaddingY != nil {
+			__lt2 = s.PaddingY
+		} else {
+			__lt2 = s.Padding
+		}
+		__lt3 = __lt2
+	}
+	var __lt5 *Measurement
+	if s.PaddingRight != nil {
+		__lt5 = s.PaddingRight
+	} else {
+		var __lt4 *Measurement
+		if s.PaddingX != nil {
+			__lt4 = s.PaddingX
+		} else {
+			__lt4 = s.Padding
+		}
+		__lt5 = __lt4
+	}
+	var __lt7 *Measurement
+	if s.PaddingBottom != nil {
+		__lt7 = s.PaddingBottom
+	} else {
+		var __lt6 *Measurement
+		if s.PaddingY != nil {
+			__lt6 = s.PaddingY
+		} else {
+			__lt6 = s.Padding
+		}
+		__lt7 = __lt6
+	}
+	var __lt9 *Measurement
+	if s.PaddingLeft != nil {
+		__lt9 = s.PaddingLeft
+	} else {
+		var __lt8 *Measurement
+		if s.PaddingX != nil {
+			__lt8 = s.PaddingX
+		} else {
+			__lt8 = s.Padding
+		}
+		__lt9 = __lt8
+	}
+	var __lt10 int
+	if s.MinWidth == nil {
+		__lt10 = 0
+	} else {
+		__lt10 = int(max(((*(s.MinWidth)).Px + (16.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0))
+	}
+	var __lt11 int
+	if s.Width == nil {
+		__lt11 = 0
+	} else {
+		__lt11 = int(max(((*(s.Width)).Px + (16.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0))
+	}
+	var __lt12 int
+	if s.Height == nil {
+		__lt12 = 0
+	} else {
+		__lt12 = int(max(((*(s.Height)).Px + (16.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0))
+	}
+	var __lt13 int
+	switch s.AlignItems {
+	case "start", "baseline":
+		__lt13 = 1
+	case "center":
+		__lt13 = 2
+	case "end":
+		__lt13 = 3
+	default:
+		__lt13 = 0
+	}
+	var __lt14 int
+	if s.FontSize == nil {
+		__lt14 = 0
+	} else {
+		__lt14 = int(max(((*(s.FontSize)).Px + (16.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0))
+	}
+	var __lt15 int
+	if s.Display == "none" {
+		__lt15 = 1
+	} else {
+		__lt15 = 0
+	}
+	look := cgo.Look{Flex: __lt0, Gap: __lt1, PadTop: Inset(__lt3), PadRight: Inset(__lt5), PadBottom: Inset(__lt7), PadLeft: Inset(__lt9), MinWidth: __lt10, Width: __lt11, Height: __lt12, Align: __lt13, Color: Rgb(s.Color), Background: Rgb(s.Background), FontPx: __lt14, Hidden: __lt15}
+	return look
+}
+
+func _tipChild(box cgo.HWND, child cgo.HWND, on bool) {
+	if func() bool { _, __ok := m._ctls[box]; return __ok }() && m._ctls[box].Tipped {
+		var __lt0 string
+		if on {
+			__lt0 = m._ctls[box].Tip
+		} else {
+			__lt0 = ""
+		}
+		cgo.SnglWin32TipTool(box, child, __lt0)
+	}
 }
 
 func _holdsEntries(w cgo.HWND) bool {
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		return false
 	}
 	k := m._ctls[w]
+	if k.Kind == 16 {
+		return true
+	}
 	for _, child := range k.Kids {
 		if _holdsEntries(child) {
 			return true
@@ -688,17 +1215,18 @@ func _holdsEntries(w cgo.HWND) bool {
 
 func _menuSync(w cgo.HWND) {
 	top := cgo.GetAncestor(w, 2)
-	if _, ok := m._ctls[top]; !ok || m._ctls[top].Kind != 0 {
+	if !func() bool { _, __ok := m._ctls[top]; return __ok }() || (m._ctls[top].Kind != 0) {
+		__after_sngl_platform_win32__menuSync()
 		return
 	}
 	made := cgo.CreateMenu()
 	var bar *cgo.Menu
 	if made != nil {
-		_fillMenu(*made, top, true)
-		if cgo.GetMenuItemCount(*made) > 0 {
+		_fillMenu((*(made)), top, true)
+		if cgo.GetMenuItemCount((*(made))) > 0 {
 			bar = made
 		} else {
-			cgo.DestroyMenu(*made)
+			cgo.DestroyMenu((*(made)))
 		}
 	}
 	old := m._ctls[top].Menu
@@ -706,60 +1234,191 @@ func _menuSync(w cgo.HWND) {
 	__entry1 := m._ctls[__entryKey0]
 	__entry1.Menu = bar
 	m._ctls[__entryKey0] = __entry1
-	if bar != nil || old != nil {
+	if (bar != nil) || (old != nil) {
 		cgo.SetMenu(top, bar)
 		cgo.DrawMenuBar(top)
 	}
 	if old != nil {
-		cgo.DestroyMenu(*old)
+		cgo.DestroyMenu((*(old)))
 	}
+	__after_sngl_platform_win32__menuSync()
+}
+
+func _tabsSync(tabs cgo.HWND) {
+	if !func() bool { _, __ok := m._ctls[tabs]; return __ok }() {
+		return
+	}
+	k := m._ctls[tabs]
+	cgo.SendMessageW(tabs, 4873, 0, 0)
+	for i, page := range k.Kids {
+		var __lt0 string
+		if func() bool { _, __ok := m._ctls[page]; return __ok }() {
+			__lt0 = m._ctls[page].Text
+		} else {
+			__lt0 = ""
+		}
+		item := cgo.TabItem{Mask: 1, PszText: __lt0}
+		__ref0 := _sendTabItem__result(cgo.SendTabItem(tabs, 4926, i, item))
+		item = __ref0.Out3
+	}
+	cgo.SendMessageW(tabs, 4876, k.Selected, 0)
+	_relayout(tabs)
 }
 
 func _boxMeasure(k _Ctl) _Size {
-	gap := _px(k.Gap, k.Dpi)
+	var gap int = _px(k.Gap, k.Dpi)
 	ks := _laidKids(k)
-	mostX := 0
-	mostY := 0
+	var n int = len(ks)
+	var mostX int = 0
+	var mostY int = 0
 	for _, it := range ks {
+		var __lt0 int
 		if it.Cx > mostX {
-			mostX = it.Cx
-		}
-		if it.Cy > mostY {
-			mostY = it.Cy
-		}
-	}
-	sx := 0
-	sy := 0
-	for i, it := range ks {
-		if k.Vertical {
-			var __lt8 int
-			if i > 0 {
-				__lt8 = gap
-			}
-			sy += it.Cy + __lt8
+			__lt0 = it.Cx
 		} else {
-			var __lt9 int
-			if i > 0 {
-				__lt9 = gap
+			__lt0 = mostX
+		}
+		mostX = __lt0
+		var __lt1 int
+		if it.Cy > mostY {
+			__lt1 = it.Cy
+		} else {
+			__lt1 = mostY
+		}
+		mostY = __lt1
+	}
+	var sx int = 0
+	var sy int = 0
+	if k.Mode == 1 {
+		var __lt2 int
+		if k.Columns > 0 {
+			__lt2 = k.Columns
+		} else {
+			__lt2 = 1
+		}
+		var cols int = __lt2
+		var rows int = (((n + cols) - 1) / cols)
+		sx = ((cols * mostX) + ((cols - 1) * gap))
+		var r int = 0
+		for r < rows {
+			var h int = 0
+			var i int = (r * cols)
+			for (i < n) && (i < ((r + 1) * cols)) {
+				var __lt3 int
+				if ks[i].Cy > h {
+					__lt3 = ks[i].Cy
+				} else {
+					__lt3 = h
+				}
+				h = __lt3
+				i += 1
 			}
-			sx += it.Cx + __lt9
+			var __lt4 int
+			if r > 0 {
+				__lt4 = gap
+			} else {
+				__lt4 = 0
+			}
+			sy += (h + __lt4)
+			r += 1
+		}
+	} else {
+		if k.Mode == 3 {
+			sx = mostX
+			sy = mostY
+		} else {
+			if k.Mode == 2 {
+				sx = mostX
+				var __lt5 int
+				if k.FlowH > mostY {
+					__lt5 = k.FlowH
+				} else {
+					__lt5 = mostY
+				}
+				sy = __lt5
+			} else {
+				if k.Mode == 4 {
+					if k.Vertical {
+						sx = mostX
+						var __lt6 int
+						if n > 0 {
+							__lt6 = ((n - 1) * gap)
+						} else {
+							__lt6 = 0
+						}
+						sy = ((n * mostY) + __lt6)
+					} else {
+						var __lt7 int
+						if n > 0 {
+							__lt7 = ((n - 1) * gap)
+						} else {
+							__lt7 = 0
+						}
+						sx = ((n * mostX) + __lt7)
+						sy = mostY
+					}
+				} else {
+					for i, it := range ks {
+						if k.Vertical {
+							var __lt8 int
+							if i > 0 {
+								__lt8 = gap
+							} else {
+								__lt8 = 0
+							}
+							sy += (it.Cy + __lt8)
+						} else {
+							var __lt9 int
+							if i > 0 {
+								__lt9 = gap
+							} else {
+								__lt9 = 0
+							}
+							sx += (it.Cx + __lt9)
+						}
+					}
+					if k.Vertical {
+						sx = mostX
+					} else {
+						sy = mostY
+					}
+				}
+			}
 		}
 	}
-	if k.Vertical {
-		sx = mostX
+	var __lt10 int
+	if k.Framed {
+		__lt10 = _px(2, k.Dpi)
 	} else {
-		sy = mostY
+		__lt10 = 0
 	}
-	__lt10 := 0
-	e := __lt10
-	return _Size{Cx: sx + 2*e, Cy: sy + 2*e}
+	var e int = __lt10
+	return _Size{Cx: (sx + (2 * e)), Cy: (sy + (2 * e))}
+}
+
+func _tabsSize(w cgo.HWND, k _Ctl, cx int, cy int) _Size {
+	r := cgo.RECT{Right: cx, Bottom: cy}
+	__ref0 := _sendRect__result(cgo.SendRect(w, 4904, 1, r))
+	r = __ref0.Out3
+	s := _Size{Cx: (r.Right - r.Left), Cy: (r.Bottom - r.Top)}
+	var n int = int(cgo.SendMessageW(w, 4868, 0, 0))
+	if n > 0 {
+		last := cgo.RECT{}
+		__ref1 := _sendRect__result(cgo.SendRect(w, 4874, (n - 1), last))
+		last = __ref1.Out3
+		var got int = __ref1.Result
+		if (got != 0) && ((last.Right + _px(4, k.Dpi)) > s.Cx) {
+			s.Cx = (last.Right + _px(4, k.Dpi))
+		}
+	}
+	return s
 }
 
 func _px(n int, dpi int) int {
 	if n >= 0 {
-		return (n*dpi + 48) / 96
+		return (((n * dpi) + 48) / 96)
 	}
-	return 0 - ((0-n)*dpi+48)/96
+	return (0 - ((((0 - n) * dpi) + 48) / 96))
 }
 
 func _textSize(w cgo.HWND) _Size {
@@ -768,14 +1427,51 @@ func _textSize(w cgo.HWND) _Size {
 	return _Size{Cx: int(s.Cx), Cy: int(s.Cy)}
 }
 
+func _tableSize(w cgo.HWND, k _Ctl) _Size {
+	header := cgo.SnglWin32WindowOf(cgo.SendMessageW(w, 4127, 0, 0))
+	var cols int = int(cgo.SendMessageW(header, 4608, 0, 0))
+	var cx int = 0
+	var i int = 0
+	for i < cols {
+		cx += int(cgo.SendMessageW(w, 4125, i, 0))
+		i += 1
+	}
+	hr := cgo.RECT{}
+	if cols > 0 {
+		__ref0 := _sendRect__result(cgo.SendRect(header, 4615, 0, hr))
+		hr = __ref0.Out3
+	}
+	var __lt0 int
+	if (hr.Bottom - hr.Top) > 0 {
+		__lt0 = (hr.Bottom - hr.Top)
+	} else {
+		__lt0 = (cgo.SnglWin32LineHeight(w) + _px(8, k.Dpi))
+	}
+	var head int = __lt0
+	var rows int = int(cgo.SendMessageW(w, 4100, 0, 0))
+	var row int = (cgo.SnglWin32LineHeight(w) + _px(4, k.Dpi))
+	if rows > 0 {
+		ir := cgo.RECT{}
+		__ref1 := _sendRect__result(cgo.SendRect(w, 4110, 0, ir))
+		ir = __ref1.Out3
+		var got int = __ref1.Result
+		if (got != 0) && (ir.Bottom > ir.Top) {
+			row = (ir.Bottom - ir.Top)
+		}
+	}
+	cx += ((2 * cgo.GetSystemMetrics(45)) + cgo.GetSystemMetrics(2))
+	return _Size{Cx: cx, Cy: (((head + (rows * row)) + (2 * cgo.GetSystemMetrics(46))) + _px(2, k.Dpi))}
+}
+
 func _layOut(box cgo.HWND, width int, height int) {
-	if _, ok := m._ctls[box]; !ok {
+	if !func() bool { _, __ok := m._ctls[box]; return __ok }() {
+		__after_sngl_platform_win32__layOut()
 		return
 	}
 	k := m._ctls[box]
-	w := width
-	h := height
-	moved := w != k.LaidW || h != k.LaidH
+	var w int = width
+	var h int = height
+	moved := ((w != k.LaidW) || (h != k.LaidH))
 	__entryKey22 := box
 	__entry23 := m._ctls[__entryKey22]
 	__entry23.LaidW = w
@@ -788,24 +1484,161 @@ func _layOut(box cgo.HWND, width int, height int) {
 		if moved {
 			_invalidate(box)
 		}
+		__after_sngl_platform_win32__layOut()
 		return
 	}
-	gap := _px(k.Gap, k.Dpi)
-	__lt0 := 0
-	e := __lt0
-	padTop := _px(k.PadTop, k.Dpi) + e
-	padRight := _px(k.PadRight, k.Dpi) + e
-	padBottom := _px(k.PadBottom, k.Dpi) + e
-	padLeft := _px(k.PadLeft, k.Dpi) + e
-	x0 := padLeft
-	y0 := padTop
-	iw := w - padRight - padLeft
-	ih := h - padTop - padBottom
+	var gap int = _px(k.Gap, k.Dpi)
+	var __lt0 int
+	if k.Framed {
+		__lt0 = _px(2, k.Dpi)
+	} else {
+		__lt0 = 0
+	}
+	var e int = __lt0
+	var padTop int = (_px(k.PadTop, k.Dpi) + e)
+	var padRight int = (_px(k.PadRight, k.Dpi) + e)
+	var padBottom int = (_px(k.PadBottom, k.Dpi) + e)
+	var padLeft int = (_px(k.PadLeft, k.Dpi) + e)
+	if k.Kind == 14 {
+		var __lt1 int
+		if k.ScrollV {
+			__lt1 = cgo.GetSystemMetrics(2)
+		} else {
+			__lt1 = 0
+		}
+		w -= __lt1
+		var __lt2 int
+		if k.ScrollH {
+			__lt2 = cgo.GetSystemMetrics(3)
+		} else {
+			__lt2 = 0
+		}
+		h -= __lt2
+	}
+	var x0 int = padLeft
+	var y0 int = padTop
+	var iw int = ((w - padRight) - padLeft)
+	var ih int = ((h - padTop) - padBottom)
+	if k.Kind == 14 {
+		content := _boxMeasure(k)
+		var pw int = iw
+		var ph int = ih
+		if k.ScrollH && (content.Cx > iw) {
+			iw = content.Cx
+		}
+		if k.ScrollV && (content.Cy > ih) {
+			ih = content.Cy
+		}
+		var __lt3 int
+		if (iw - pw) > 0 {
+			__lt3 = (iw - pw)
+		} else {
+			__lt3 = 0
+		}
+		var maxX int = __lt3
+		var __lt4 int
+		if (ih - ph) > 0 {
+			__lt4 = (ih - ph)
+		} else {
+			__lt4 = 0
+		}
+		var maxY int = __lt4
+		var __lt6 int
+		if k.PosX > maxX {
+			__lt6 = maxX
+		} else {
+			var __lt5 int
+			if k.PosX < 0 {
+				__lt5 = 0
+			} else {
+				__lt5 = k.PosX
+			}
+			__lt6 = __lt5
+		}
+		var posX int = __lt6
+		var __lt8 int
+		if k.PosY > maxY {
+			__lt8 = maxY
+		} else {
+			var __lt7 int
+			if k.PosY < 0 {
+				__lt7 = 0
+			} else {
+				__lt7 = k.PosY
+			}
+			__lt8 = __lt7
+		}
+		var posY int = __lt8
+		si := cgo.ScrollInfo{CbSize: 28, FMask: 31}
+		if k.ScrollV {
+			si.NMax = ((ih + (h - ph)) - 1)
+			si.NPage = h
+			si.NPos = posY
+			__ref0 := _setScrollInfo__result(cgo.SetScrollInfo(box, 1, si, true))
+			si = __ref0.Out2
+		}
+		if k.ScrollH {
+			si.NMax = ((iw + (w - pw)) - 1)
+			si.NPage = w
+			si.NPos = posX
+			__ref1 := _setScrollInfo__result(cgo.SetScrollInfo(box, 0, si, true))
+			si = __ref1.Out2
+		}
+		x0 -= posX
+		y0 -= posY
+		__entryKey0 := box
+		__entry1 := m._ctls[__entryKey0]
+		__entry1.PosX = posX
+		m._ctls[__entryKey0] = __entry1
+		__entryKey2 := box
+		__entry3 := m._ctls[__entryKey2]
+		__entry3.PosY = posY
+		m._ctls[__entryKey2] = __entry3
+		__entryKey4 := box
+		__entry5 := m._ctls[__entryKey4]
+		__entry5.MaxX = maxX
+		m._ctls[__entryKey4] = __entry5
+		__entryKey6 := box
+		__entry7 := m._ctls[__entryKey6]
+		__entry7.MaxY = maxY
+		m._ctls[__entryKey6] = __entry7
+		__entryKey8 := box
+		__entry9 := m._ctls[__entryKey8]
+		__entry9.PageX = pw
+		m._ctls[__entryKey8] = __entry9
+		__entryKey10 := box
+		__entry11 := m._ctls[__entryKey10]
+		__entry11.PageY = ph
+		m._ctls[__entryKey10] = __entry11
+		_reach(box)
+	}
 	ks := _laidKids(k)
-	n := len(ks)
+	var n int = len(ks)
 	at := []_Rect{}
 	if n > 0 {
-		at = _line(k, ks, x0, y0, iw, ih, gap)
+		if k.Mode == 1 {
+			at = _grid(k, ks, x0, y0, iw, gap)
+		} else {
+			if k.Mode == 2 {
+				f := _flow(ks, x0, y0, iw, gap)
+				at = f.At
+				if f.H != m._ctls[box].FlowH {
+					__entryKey12 := box
+					__entry13 := m._ctls[__entryKey12]
+					__entry13.FlowH = f.H
+					m._ctls[__entryKey12] = __entry13
+					_relayout(box)
+				}
+			} else {
+				if k.Mode == 3 {
+					for range ks {
+						at = append(at, _Rect{L: x0, T: y0, R: (x0 + iw), B: (y0 + ih)})
+					}
+				} else {
+					at = _line(k, ks, x0, y0, iw, ih, gap)
+				}
+			}
+		}
 	}
 	var __lt9 int
 	if n > 0 {
@@ -816,11 +1649,14 @@ func _layOut(box cgo.HWND, width int, height int) {
 	batch := cgo.BeginDeferWindowPos(__lt9)
 	for i, it := range ks {
 		r := at[i]
-		ch := r.B - r.T
+		var ch int = (r.B - r.T)
 		kc := m._ctls[it.W]
-		to := _Rect{L: r.L, T: r.T, R: r.R, B: r.T + ch}
+		if kc.Kind == 9 {
+			ch += _px(200, kc.Dpi)
+		}
+		to := _Rect{L: r.L, T: r.T, R: r.R, B: (r.T + ch)}
 		held := batch
-		if held != nil && (kc.PlacedL != to.L || kc.PlacedT != to.T || kc.PlacedR != to.R || kc.PlacedB != to.B) {
+		if (held != nil) && ((((kc.PlacedL != to.L) || (kc.PlacedT != to.T)) || (kc.PlacedR != to.R)) || (kc.PlacedB != to.B)) {
 			__entryKey14 := it.W
 			__entry15 := m._ctls[__entryKey14]
 			__entry15.PlacedL = to.L
@@ -838,28 +1674,82 @@ func _layOut(box cgo.HWND, width int, height int) {
 			__entry21.PlacedB = to.B
 			m._ctls[__entryKey20] = __entry21
 			moved = true
-			batch = cgo.DeferWindowPos(*held, it.W, nil, r.L, r.T, r.R-r.L, ch, 20)
+			batch = cgo.DeferWindowPos((*(held)), it.W, nil, r.L, r.T, (r.R - r.L), ch, 20)
 		}
 	}
 	done := batch
 	if done != nil {
-		cgo.EndDeferWindowPos(*done)
+		cgo.EndDeferWindowPos((*(done)))
+	}
+	if k.Mode == 3 {
+		var i int = (n - 1)
+		for i >= 0 {
+			if i == (n - 1) {
+				cgo.SetWindowPos(ks[i].W, nil, 0, 0, 0, 0, 19)
+			} else {
+				cgo.SetWindowPos(ks[i].W, snglSome(cgo.Found(ks[(i+1)].W)), 0, 0, 0, 0, 19)
+			}
+			i -= 1
+		}
 	}
 	for i, it := range ks {
-		_place(it.W, at[i].R-at[i].L, at[i].B-at[i].T)
+		_place(it.W, (at[i].R - at[i].L), (at[i].B - at[i].T))
 	}
 	if moved {
 		_invalidate(box)
 	}
+	__after_sngl_platform_win32__layOut()
+}
+
+func Inset(m__l0 *Measurement) int {
+	var __lt0 int
+	if m__l0 == nil {
+		__lt0 = 0
+	} else {
+		__lt0 = int(max(((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0))
+	}
+	return __lt0
+}
+
+func Rgb(c *color.NRGBA) int {
+	if (c != nil) && ((*(c)).A != 0) {
+		return (((int((*(c)).R) * 65536) + (int((*(c)).G) * 256)) + int((*(c)).B))
+	}
+	return -1
 }
 
 func _fillMenu(m__l0 cgo.Menu, w cgo.HWND, top bool) {
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		return
 	}
+	afterGroup := false
 	for _, child := range m._ctls[w].Kids {
-		if _, ok := m._ctls[child]; ok {
-			_fillMenu(m__l0, child, true)
+		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
+			if (m._ctls[child].Kind == 16) && m._ctls[child].Group {
+				if top {
+					_fillMenu(m__l0, child, true)
+				} else {
+					if _groupEntries(child) > 0 {
+						if cgo.GetMenuItemCount(m__l0) > 0 {
+							cgo.AppendMenuW(m__l0, 2048, 0, "")
+						}
+						_fillGroup(m__l0, child)
+						afterGroup = true
+					}
+				}
+			} else {
+				if m._ctls[child].Kind == 16 {
+					if afterGroup {
+						cgo.AppendMenuW(m__l0, 2048, 0, "")
+						afterGroup = false
+					}
+					_addEntry(m__l0, child)
+				} else {
+					if top {
+						_fillMenu(m__l0, child, true)
+					}
+				}
+			}
 		}
 	}
 }
@@ -867,7 +1757,7 @@ func _fillMenu(m__l0 cgo.Menu, w cgo.HWND, top bool) {
 func _laidKids(k _Ctl) []_Kid {
 	out := []_Kid{}
 	for _, child := range k.Kids {
-		if _, ok := m._ctls[child]; ok && !m._ctls[child].OffLook {
+		if (func() bool { _, __ok := m._ctls[child]; return __ok }() && !m._ctls[child].OffProp) && !m._ctls[child].OffLook {
 			s := _measure(child)
 			out = append(out, _Kid{W: child, Cx: s.Cx, Cy: s.Cy, Flex: _flexOf(child)})
 		}
@@ -875,97 +1765,213 @@ func _laidKids(k _Ctl) []_Kid {
 	return out
 }
 
+func _reach(box cgo.HWND) {
+	k := m._ctls[box]
+	var __lt0 bool
+	if k.ScrollV {
+		__lt0 = (k.PosY >= (k.MaxY - (k.PageY / 2)))
+	} else {
+		__lt0 = (k.PosX >= (k.MaxX - (k.PageX / 2)))
+	}
+	ending := __lt0
+	if ending && !k.AtEnd {
+		__entryKey0 := box
+		__entry1 := m._ctls[__entryKey0]
+		__entry1.AtEnd = true
+		m._ctls[__entryKey0] = __entry1
+		cgo.PostMessageW(box, 32771, 0, 0)
+	} else {
+		if !ending {
+			__entryKey2 := box
+			__entry3 := m._ctls[__entryKey2]
+			__entry3.AtEnd = false
+			m._ctls[__entryKey2] = __entry3
+		}
+	}
+	__after_sngl_platform_win32__reach()
+}
+
+func _grid(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, gap int) []_Rect {
+	var __lt0 int
+	if k.Columns > 0 {
+		__lt0 = k.Columns
+	} else {
+		__lt0 = 1
+	}
+	var cols int = __lt0
+	var cw int = ((iw - (gap * (cols - 1))) / cols)
+	var y int = y0
+	var n int = len(ks)
+	at := []_Rect{}
+	var r int = 0
+	for (r * cols) < n {
+		var h int = 0
+		var i int = (r * cols)
+		for (i < n) && (i < ((r + 1) * cols)) {
+			var __lt1 int
+			if ks[i].Cy > h {
+				__lt1 = ks[i].Cy
+			} else {
+				__lt1 = h
+			}
+			h = __lt1
+			i += 1
+		}
+		i = (r * cols)
+		for (i < n) && (i < ((r + 1) * cols)) {
+			var x int = (x0 + ((i - (r * cols)) * (cw + gap)))
+			at = append(at, _Rect{L: x, T: y, R: (x + cw), B: (y + h)})
+			i += 1
+		}
+		y += (h + gap)
+		r += 1
+	}
+	return at
+}
+
+func _flow(ks []_Kid, x0 int, y0 int, iw int, gap int) _Flowed {
+	var x int = x0
+	var y int = y0
+	var h int = 0
+	at := []_Rect{}
+	for _, it := range ks {
+		if (x > x0) && ((x + it.Cx) > (x0 + iw)) {
+			x = x0
+			y += (h + gap)
+			h = 0
+		}
+		at = append(at, _Rect{L: x, T: y, R: (x + it.Cx), B: (y + it.Cy)})
+		x += (it.Cx + gap)
+		var __lt0 int
+		if it.Cy > h {
+			__lt0 = it.Cy
+		} else {
+			__lt0 = h
+		}
+		h = __lt0
+	}
+	var __lt1 int
+	if len(ks) > 0 {
+		__lt1 = ((y + h) - y0)
+	} else {
+		__lt1 = 0
+	}
+	return _Flowed{At: at, H: __lt1}
+}
+
 func _line(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, ih int, gap int) []_Rect {
-	n := len(ks)
+	var n int = len(ks)
 	var __lt0 int
 	if k.Vertical {
 		__lt0 = ih
 	} else {
 		__lt0 = iw
 	}
-	avail := __lt0 - gap*(n-1)
+	var avail int = (__lt0 - (gap * (n - 1)))
 	size := []int{}
-	total := 0
+	var total int = 0
 	var flex float64 = 0.0
 	for _, it := range ks {
-		var along int
+		var __lt1 int
 		if k.Vertical {
-			along = it.Cy
+			__lt1 = it.Cy
 		} else {
-			along = it.Cx
+			__lt1 = it.Cx
 		}
+		var along int = __lt1
 		size = append(size, along)
 		total += along
 		flex += it.Flex
 	}
-	spare := avail - total
-	if spare > 0 && flex > 0.0 {
-		given := 0
-		last := -1
-		for i, it := range ks {
-			if it.Flex > 0.0 {
-				more := int(float64(spare) * (it.Flex / flex))
-				size[i] += more
-				given += more
-				last = i
-			}
+	var spare int = (avail - total)
+	if k.Mode == 4 {
+		for i, _ := range ks {
+			size[i] = (avail / n)
 		}
-		size[last] += spare - given
-	}
-	var pos int
-	if k.Vertical {
-		pos = y0
+		size[(n - 1)] += (avail - ((avail / n) * n))
 	} else {
-		pos = x0
+		if (spare > 0) && (flex > 0.0) {
+			var given int = 0
+			var last int = -1
+			for i, it := range ks {
+				if it.Flex > 0.0 {
+					var more int = int((float64(spare) * (it.Flex / flex)))
+					size[i] += more
+					given += more
+					last = i
+				}
+			}
+			size[last] += (spare - given)
+		}
 	}
-	var room int
+	var __lt2 int
 	if k.Vertical {
-		room = iw
+		__lt2 = y0
 	} else {
-		room = ih
+		__lt2 = x0
 	}
+	var pos int = __lt2
+	var __lt3 int
+	if k.Vertical {
+		__lt3 = iw
+	} else {
+		__lt3 = ih
+	}
+	var room int = __lt3
 	at := []_Rect{}
 	for i, it := range ks {
-		var sized bool
+		var __lt4 bool
 		if k.Vertical {
-			sized = m._ctls[it.W].ExactW > 0
+			__lt4 = (m._ctls[it.W].ExactW > 0)
 		} else {
-			sized = m._ctls[it.W].ExactH > 0
+			__lt4 = (m._ctls[it.W].ExactH > 0)
 		}
-		across := room
-		off := 0
-		if k.Align != 0 || sized {
-			var want int
+		sized := __lt4
+		var across int = room
+		var off int = 0
+		if (k.Align != 0) || sized {
+			var __lt5 int
 			if k.Vertical {
-				want = it.Cx
+				__lt5 = it.Cx
 			} else {
-				want = it.Cy
+				__lt5 = it.Cy
 			}
+			var want int = __lt5
+			var __lt6 int
 			if want < room {
-				across = want
+				__lt6 = want
 			} else {
-				across = room
+				__lt6 = room
 			}
+			across = __lt6
+			var __lt8 int
 			if k.Align == 2 {
-				off = (room - across) / 2
-			} else if k.Align == 3 {
-				off = room - across
+				__lt8 = ((room - across) / 2)
 			} else {
-				off = 0
+				var __lt7 int
+				if k.Align == 3 {
+					__lt7 = (room - across)
+				} else {
+					__lt7 = 0
+				}
+				__lt8 = __lt7
 			}
+			off = __lt8
 		}
-		var x int
+		var __lt9 int
 		if k.Vertical {
-			x = x0 + off
+			__lt9 = (x0 + off)
 		} else {
-			x = pos
+			__lt9 = pos
 		}
-		var y int
+		var x int = __lt9
+		var __lt10 int
 		if k.Vertical {
-			y = pos
+			__lt10 = pos
 		} else {
-			y = y0 + off
+			__lt10 = (y0 + off)
 		}
+		var y int = __lt10
 		var __lt11 int
 		if k.Vertical {
 			__lt11 = across
@@ -978,25 +1984,168 @@ func _line(k _Ctl, ks []_Kid, x0 int, y0 int, iw int, ih int, gap int) []_Rect {
 		} else {
 			__lt12 = across
 		}
-		at = append(at, _Rect{L: x, T: y, R: x + __lt11, B: y + __lt12})
-		pos += size[i] + gap
+		at = append(at, _Rect{L: x, T: y, R: (x + __lt11), B: (y + __lt12)})
+		pos += (size[i] + gap)
 	}
 	return at
 }
 
 func _place(w cgo.HWND, cw int, ch int) {
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__place()
 		return
 	}
 	k := m._ctls[w]
-	if k.Kind == 1 {
+	if (k.Kind == 1) || (k.Kind == 14) {
 		_layOut(w, cw, ch)
+	} else {
+		if k.Kind == 13 {
+			_layOutTabs(w, cw, ch)
+		} else {
+			if k.Kind == 23 {
+				var fh int = cgo.SnglWin32FlowHeight(w, (cw - _px((k.PadRight+k.PadLeft), k.Dpi)))
+				if fh != k.FlowH {
+					__entryKey0 := w
+					__entry1 := m._ctls[__entryKey0]
+					__entry1.FlowH = fh
+					m._ctls[__entryKey0] = __entry1
+					_relayout(w)
+				}
+				_invalidate(w)
+			} else {
+				if k.Kind == 20 {
+					for _, child := range k.Kids {
+						if func() bool { _, __ok := m._ctls[child]; return __ok }() {
+							kc := m._ctls[child]
+							if (((kc.PlacedL != 0) || (kc.PlacedT != 0)) || (kc.PlacedR != cw)) || (kc.PlacedB != ch) {
+								__entryKey2 := child
+								__entry3 := m._ctls[__entryKey2]
+								__entry3.PlacedL = 0
+								m._ctls[__entryKey2] = __entry3
+								__entryKey4 := child
+								__entry5 := m._ctls[__entryKey4]
+								__entry5.PlacedT = 0
+								m._ctls[__entryKey4] = __entry5
+								__entryKey6 := child
+								__entry7 := m._ctls[__entryKey6]
+								__entry7.PlacedR = cw
+								m._ctls[__entryKey6] = __entry7
+								__entryKey8 := child
+								__entry9 := m._ctls[__entryKey8]
+								__entry9.PlacedB = ch
+								m._ctls[__entryKey8] = __entry9
+								cgo.SetWindowPos(child, nil, 0, 0, cw, ch, 20)
+								cgo.InvalidateRect(child, nil, false)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	__after_sngl_platform_win32__place()
+}
+
+func _groupEntries(g cgo.HWND) int {
+	var n int = 0
+	for _, child := range m._ctls[g].Kids {
+		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
+			var __lt0 int
+			if m._ctls[child].Group {
+				__lt0 = _groupEntries(child)
+			} else {
+				__lt0 = 1
+			}
+			n += __lt0
+		}
+	}
+	return n
+}
+
+func _fillGroup(m__l0 cgo.Menu, g cgo.HWND) {
+	for _, child := range m._ctls[g].Kids {
+		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
+			if m._ctls[child].Group {
+				_fillGroup(m__l0, child)
+			} else {
+				_addEntry(m__l0, child)
+			}
+		}
+	}
+}
+
+func _addEntry(m__l0 cgo.Menu, e cgo.HWND) {
+	k := m._ctls[e]
+	if _groupEntries(e) > 0 {
+		sub := cgo.CreatePopupMenu()
+		if sub != nil {
+			_fillMenu((*(sub)), e, false)
+			var __lt0 int
+			if k.Disabled {
+				__lt0 = 1
+			} else {
+				__lt0 = 0
+			}
+			var __lt1 int
+			if k.Checked {
+				__lt1 = 8
+			} else {
+				__lt1 = 0
+			}
+			cgo.SnglWin32AppendPopup(m__l0, (16 + (__lt0 + __lt1)), (*(sub)), k.Text)
+		}
+	} else {
+		var __lt2 int
+		if k.Disabled {
+			__lt2 = 1
+		} else {
+			__lt2 = 0
+		}
+		var __lt3 int
+		if k.Checked {
+			__lt3 = 8
+		} else {
+			__lt3 = 0
+		}
+		cgo.AppendMenuW(m__l0, (__lt2 + __lt3), k.Id, k.Text)
 	}
 }
 
 func _flexOf(w cgo.HWND) float64 {
 	k := m._ctls[w]
-	return k.Flex
+	if !k.Contents {
+		return k.Flex
+	}
+	var most float64 = 0.0
+	for _, child := range k.Kids {
+		if (func() bool { _, __ok := m._ctls[child]; return __ok }() && !m._ctls[child].OffProp) && !m._ctls[child].OffLook {
+			var f float64 = _flexOf(child)
+			var __lt0 float64
+			if f > most {
+				__lt0 = f
+			} else {
+				__lt0 = most
+			}
+			most = __lt0
+		}
+	}
+	return most
+}
+
+func _layOutTabs(tabs cgo.HWND, w int, h int) {
+	k := m._ctls[tabs]
+	r := cgo.RECT{Right: w, Bottom: h}
+	__ref0 := _sendRect__result(cgo.SendRect(tabs, 4904, 0, r))
+	r = __ref0.Out3
+	for i, page := range k.Kids {
+		if i == k.Selected {
+			cgo.SetWindowPos(page, nil, r.Left, r.Top, (r.Right - r.Left), (r.Bottom - r.Top), 80)
+			_place(page, (r.Right - r.Left), (r.Bottom - r.Top))
+		} else {
+			cgo.ShowWindow(page, 0)
+		}
+	}
+	_invalidate(tabs)
 }
 
 func _hooked() map[cgo.HWND]_Ctl {
@@ -1006,46 +2155,88 @@ func _hooked() map[cgo.HWND]_Ctl {
 
 func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 	has := func() bool { _, __ok := m._ctls[w]; return __ok }()
-	var kind int
+	var __lt0 int
 	if has {
-		kind = m._ctls[w].Kind
+		__lt0 = m._ctls[w].Kind
 	} else {
-		kind = -1
+		__lt0 = -1
 	}
+	var kind int = __lt0
 	if msg == 273 {
 		return _command(w, msg, wp, lp, kind)
 	}
-	if msg == 312 || msg == 309 || msg == 307 {
+	if ((msg == 312) || (msg == 309)) || (msg == 307) {
 		return _colored(w, msg, wp, lp)
 	}
-	if msg == 20 && has {
+	if (msg == 20) && has {
+		if (kind == 22) || (kind == 21) {
+			return 1
+		}
 		b := _inherited(w)
 		if b != nil {
 			r := cgo.RECT{}
-			__ref0 := GetClientRectResult(cgo.GetClientRect(w, r))
-			r = __ref0.LpRect
+			__ref0 := GetClientRect__result(cgo.GetClientRect(w, r))
+			r = __ref0.Out1
 			cgo.SnglWin32Fill(w, cgo.SnglWin32DcOf(wp), r, b)
 			return 1
 		}
 	}
 	if msg == 43 {
 		di := cgo.DrawOf(lp)
-		cgo.DRAWITEMSTRUCTHwndItem(di)
+		item := cgo.DRAWITEMSTRUCTHwndItem(di)
+		if func() bool { _, __ok := m._ctls[item]; return __ok }() && (m._ctls[item].Kind == 3) {
+			_paintButton(di, item)
+			return 1
+		}
+	}
+	if (msg == 132) && (kind == 21) {
+		return -1
 	}
 	if msg == 32773 {
+		if kind == 21 {
+			_pictureLoaded(w)
+		}
 		return 0
 	}
 	if msg == 32774 {
 		cgo.SnglWin32Fetched(w, wp, lp)
 		return 0
 	}
+	if ((msg == 15) || (msg == 792)) && has {
+		k := m._ctls[w]
+		if (((k.Kind == 23) || (k.Kind == 22)) || (k.Kind == 21)) || k.Framed {
+			var fit int = 0
+			up := cgo.ParentOf(w)
+			if (up != nil) && func() bool { _, __ok := m._ctls[cgo.HWND((*(up)))]; return __ok }() {
+				fit = m._ctls[cgo.HWND((*(up)))].Fit
+			}
+			var __lt1 *cgo.Brush
+			if k.Kind == 21 {
+				__lt1 = _inherited(w)
+			} else {
+				__lt1 = nil
+			}
+			backdrop := __lt1
+			return cgo.SnglWin32Paint(w, msg, wp, k.Brush, backdrop, fit, k.PadTop, k.PadRight, k.PadLeft)
+		}
+	}
 	if msg == 514 {
-		if has && kind != 0 {
+		if kind == 23 {
+			span := cgo.SnglWin32LinkUnder(w, _signed16(_loword(lp)), _signed16(_loword(((lp - _loword(lp)) / 65536))))
+			if span != nil {
+				s := cgo.HWND((*(span)))
+				if func() bool { _, __ok := m._ctls[s]; return __ok }() && (m._ctls[s].Href != "") {
+					_open(m._ctls[s].Href)
+				}
+			}
+			return 0
+		}
+		if has && (kind != 0) {
 			_press(w)
 			return 0
 		}
 	}
-	if msg == 32 && has && func() bool { _, __ok := m._on[w]; return __ok }() && m._on[w].Clicks && _loword(lp) == 1 {
+	if ((((msg == 32) && has) && func() bool { _, __ok := m._on[w]; return __ok }()) && m._on[w].Clicks) && (_loword(lp) == 1) {
 		cgo.SnglWin32Hand()
 		return 1
 	}
@@ -1058,7 +2249,21 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 	if msg == 78 {
 		return _notified(w, msg, wp, lp)
 	}
-	if (msg == 277 || msg == 276) && lp != 0 && _slid(cgo.HWND(cgo.LpPtr(lp)), _loword(wp)) {
+	if (((msg == 277) || (msg == 276)) && (lp != 0)) && _slid(cgo.HWND(cgo.LpPtr(lp)), _loword(wp)) {
+		return 0
+	}
+	if ((msg == 277) || (msg == 276)) && (kind == 14) {
+		var __lt2 int
+		if msg == 277 {
+			__lt2 = 1
+		} else {
+			__lt2 = 0
+		}
+		_scrolled(w, __lt2, _loword(wp))
+		return 0
+	}
+	if (msg == 522) && (kind == 14) {
+		_wheeled(w, _signed16(_loword(((wp - _loword(wp)) / 65536))))
 		return 0
 	}
 	if msg == 32771 {
@@ -1066,13 +2271,16 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 		return 0
 	}
 	if msg == 32772 {
+		if kind == 15 {
+			_showModal(w)
+		}
 		return 0
 	}
 	if msg == 32770 {
 		cgo.SnglWin32Posted(lp)
 		return 0
 	}
-	if msg == 275 && cgo.SnglWin32Timer(w, wp) != 0 {
+	if (msg == 275) && (cgo.SnglWin32Timer(w, wp) != 0) {
 		return 0
 	}
 	if msg == 32769 {
@@ -1082,29 +2290,67 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 		return 0
 	}
 	if msg == 32775 {
-		if _, ok := m._on[w]; ok {
+		if func() bool { _, __ok := m._on[w]; return __ok }() {
 			visible := m._on[w].Visible
-			visible(wp != 0)
+			visible((wp != 0))
 		}
 		return 0
 	}
-	if msg == 736 && kind == 0 {
+	if (msg == 736) && (kind == 0) {
 		r := cgo.RectOf(lp)
-		_refresh(w, _loword((wp-_loword(wp))/65536))
-		cgo.SetWindowPos(w, nil, cgo.RECTLeft(r), cgo.RECTTop(r), cgo.RECTRight(r)-cgo.RECTLeft(r), cgo.RECTBottom(r)-cgo.RECTTop(r), 20)
+		_refresh(w, _loword(((wp - _loword(wp)) / 65536)))
+		cgo.SetWindowPos(w, nil, cgo.RECTLeft(r), cgo.RECTTop(r), (cgo.RECTRight(r) - cgo.RECTLeft(r)), (cgo.RECTBottom(r) - cgo.RECTTop(r)), 20)
 		_layOutTop(w)
 		return 0
 	}
-	if msg == 16 && _close(w) {
+	if (msg == 16) && _close(w) {
 		return 0
 	}
 	if msg == 130 {
-		_gone(w, has && kind == 0 && m._ctls[w].ModalOf == nil && cgo.IsWindowVisible(w) != 0)
+		_gone(w, (((has && (kind == 0)) && (m._ctls[w].ModalOf == nil)) && (cgo.IsWindowVisible(w) != 0)))
 	}
 	return cgo.DefWindowProcW(w, msg, wp, lp)
 }
 
 func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
+	var __lt0 int
+	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__lt0 = m._ctls[w].Kind
+	} else {
+		__lt0 = -1
+	}
+	var kind int = __lt0
+	activates := (((kind == 4) && func() bool { _, __ok := m._on[w]; return __ok }()) && m._on[w].Activates)
+	if ((msg == 135) && activates) && (lp != 0) {
+		m__l0 := cgo.MsgOf(lp)
+		var what int = int(cgo.MSGMessage(m__l0))
+		if ((what == 256) || (what == 258)) && (int(cgo.MSGWParam(m__l0)) == 13) {
+			var r int = cgo.DefSubclassProc(w, msg, wp, lp)
+			var __lt1 int
+			if ((r / 4) % 2) == 1 {
+				__lt1 = r
+			} else {
+				__lt1 = (r + 4)
+			}
+			return __lt1
+		}
+	}
+	if ((msg == 256) && (wp == 13)) && activates {
+		_activated(w)
+		return 0
+	}
+	if ((msg == 258) && (wp == 13)) && (kind == 4) {
+		return 0
+	}
+	if msg == 32 {
+		if (kind == 11) || ((kind == 23) && (cgo.SnglWin32OverLink(w) != 0)) {
+			cgo.SnglWin32Hand()
+			return 1
+		}
+	}
+	if ((msg == 15) || (msg == 792)) && (kind == 7) {
+		return cgo.SnglWin32PaintBar(w, msg, wp, lp)
+	}
 	if msg == 130 {
 		cgo.SnglWin32Unsubclass(w)
 		_gone(w, false)
@@ -1113,10 +2359,13 @@ func _controlProc(w cgo.HWND, msg int, wp int, lp int, id int, data int) int {
 }
 
 func _kidCount(w cgo.HWND) int {
-	if _, ok := m._ctls[w]; ok {
-		return len(m._ctls[w].Kids)
+	var __lt0 int
+	if func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__lt0 = len(m._ctls[w].Kids)
+	} else {
+		__lt0 = 0
 	}
-	return 0
+	return __lt0
 }
 
 func _kidAt(w cgo.HWND, at int) cgo.HWND {
@@ -1124,17 +2373,25 @@ func _kidAt(w cgo.HWND, at int) cgo.HWND {
 }
 
 func _command(w cgo.HWND, msg int, wp int, lp int, kind int) int {
-	code := _loword((wp - _loword(wp)) / 65536)
-	if lp == 0 && code == 0 && kind == 0 {
+	var code int = _loword(((wp - _loword(wp)) / 65536))
+	if ((lp == 0) && (code == 0)) && (kind == 0) {
 		_menuCommand(w, _loword(wp))
 		return 0
 	}
 	src := cgo.SnglWin32WindowOf(lp)
-	if _, ok := m._ctls[src]; !ok {
+	if !func() bool { _, __ok := m._ctls[src]; return __ok }() {
 		return cgo.DefWindowProcW(w, msg, wp, lp)
 	}
+	k := m._ctls[src]
 	if code == 0 {
-		_clicked(src)
+		if ((k.Kind == 11) && (k.Href != "")) && !m._firing {
+			_open(k.Href)
+		}
+		if (k.Kind == 2) && !m._firing {
+			_press(src)
+		} else {
+			_clicked(src)
+		}
 		return 0
 	}
 	if code == 768 {
@@ -1143,19 +2400,31 @@ func _command(w cgo.HWND, msg int, wp int, lp int, kind int) int {
 		}
 		return 0
 	}
+	if (code == 512) && (k.Kind == 8) {
+		_activated(src)
+		return 0
+	}
+	if (code == 512) && (k.Kind == 4) {
+		_left(src)
+		return 0
+	}
+	if (code == 1) && (k.Kind == 9) {
+		_changed(src)
+		return 0
+	}
 	return cgo.DefWindowProcW(w, msg, wp, lp)
 }
 
 func _colored(w cgo.HWND, msg int, wp int, lp int) int {
-	otherwise := cgo.DefWindowProcW(w, msg, wp, lp)
+	var otherwise int = cgo.DefWindowProcW(w, msg, wp, lp)
 	src := cgo.SnglWin32WindowOf(lp)
 	dc := cgo.SnglWin32DcOf(wp)
-	if _, ok := m._ctls[src]; ok && m._ctls[src].Brush == nil && msg != 307 {
+	if (func() bool { _, __ok := m._ctls[src]; return __ok }() && (m._ctls[src].Brush == nil)) && (msg != 307) {
 		under := _inherited(src)
 		if under != nil {
 			cgo.SetBkMode(dc, 1)
 			_color(src, dc, 0)
-			return cgo.SnglWin32BrushAnswer(*under)
+			return cgo.SnglWin32BrushAnswer((*(under)))
 		}
 	}
 	return _color(src, dc, otherwise)
@@ -1166,52 +2435,121 @@ func _inherited(w cgo.HWND) *cgo.Brush {
 	going := true
 	var found *cgo.Brush
 	for going {
-		if _, ok := m._ctls[p]; !ok {
-			going = false
-		} else if m._ctls[p].Brush != nil {
-			found = m._ctls[p].Brush
-			going = false
-		} else if m._ctls[p].Kind == 0 {
+		if !func() bool { _, __ok := m._ctls[p]; return __ok }() {
 			going = false
 		} else {
-			up := cgo.ParentOf(p)
-			if up != nil {
-				p = cgo.HWND(*up)
-			} else {
+			if m._ctls[p].Brush != nil {
+				found = m._ctls[p].Brush
 				going = false
+			} else {
+				if m._ctls[p].Kind == 0 {
+					going = false
+				} else {
+					up := cgo.ParentOf(p)
+					if up != nil {
+						p = cgo.HWND((*(up)))
+					} else {
+						going = false
+					}
+				}
 			}
 		}
 	}
 	return found
 }
 
-func _signed16(n int) int {
-	if n >= 32768 {
-		return n - 65536
+func _paintButton(di cgo.DrawPtr, w cgo.HWND) {
+	k := m._ctls[w]
+	dc := cgo.DRAWITEMSTRUCTHDC(di)
+	r := cgo.DRAWITEMSTRUCTRcItem(di)
+	var state int = int(cgo.DRAWITEMSTRUCTItemState(di))
+	filled := false
+	if ((state / 1) % 2) == 1 {
+		fill := cgo.SnglWin32Brush(_shade(k.Background, 48))
+		if fill != nil {
+			cgo.SnglWin32Fill(w, dc, r, fill)
+			cgo.SnglWin32DropBrush((*(fill)))
+			filled = true
+		}
 	}
-	return n
+	if !filled {
+		cgo.SnglWin32Fill(w, dc, r, k.Brush)
+	}
+	cgo.SetBkMode(dc, 1)
+	if ((state / 4) % 2) == 1 {
+		cgo.SetTextColor(dc, cgo.GetSysColor(17))
+	} else {
+		if k.Color >= 0 {
+			cgo.SetTextColor(dc, ((((k.Color / 65536) % 256) + (((k.Color / 256) % 256) * 256)) + ((k.Color % 256) * 65536)))
+		} else {
+			cgo.SetTextColor(dc, cgo.GetSysColor(18))
+		}
+	}
+	cgo.SnglWin32DrawLabel(w, dc, k.Text, r, 2085)
+	if (((state / 16) % 2) == 1) && !(((state / 512) % 2) == 1) {
+		var d int = _px(3, k.Dpi)
+		cgo.SnglWin32FocusRect(dc, cgo.RECT{Left: (r.Left + d), Top: (r.Top + d), Right: (r.Right - d), Bottom: (r.Bottom - d)})
+	}
+}
+
+func _pictureLoaded(w cgo.HWND) {
+	up := cgo.ParentOf(w)
+	if up != nil {
+		frame := cgo.HWND((*(up)))
+		if func() bool { _, __ok := m._ctls[frame]; return __ok }() && (m._ctls[frame].Kind == 20) {
+			var got int = cgo.SnglWin32Loaded(w, frame)
+			if (got != 0) && func() bool { _, __ok := m._on[frame]; return __ok }() {
+				h := m._on[frame]
+				if got == 1 {
+					load := h.Load
+					load()
+				} else {
+					failed := h.Failed
+					failed()
+				}
+			}
+			_relayout(w)
+		}
+	}
+}
+
+func _signed16(n int) int {
+	var __lt0 int
+	if n >= 32768 {
+		__lt0 = (n - 65536)
+	} else {
+		__lt0 = n
+	}
+	return __lt0
 }
 
 func _loword(n int) int {
-	lo := n % 65536
+	var lo int = (n % 65536)
+	var __lt0 int
 	if lo < 0 {
-		return lo + 65536
+		__lt0 = (lo + 65536)
+	} else {
+		__lt0 = lo
 	}
-	return lo
+	return __lt0
+}
+
+func _open(href string) {
+	cgo.ShellExecuteW(nil, "open", href, nil, nil, 1)
 }
 
 func _press(w cgo.HWND) {
 	chain := []cgo.HWND{}
 	p := w
 	going := true
-	for going && len(chain) < 64 {
-		if _, ok := m._ctls[p]; !ok || m._ctls[p].Kind == 0 {
+	for going && (len(chain) < 64) {
+		if !func() bool { _, __ok := m._ctls[p]; return __ok }() || (m._ctls[p].Kind == 0) {
 			going = false
 		} else {
 			chain = append(chain, p)
 			up := cgo.ParentOf(p)
 			if up != nil {
-				p = cgo.HWND(*up)
+				p = cgo.HWND((*(up)))
 			} else {
 				going = false
 			}
@@ -1227,26 +2565,348 @@ func _press(w cgo.HWND) {
 func _notified(w cgo.HWND, msg int, wp int, lp int) int {
 	nm := cgo.NmOf(lp)
 	src := cgo.NMHDRHwndFrom(nm)
-	if _, ok := m._ctls[src]; !ok {
+	if !func() bool { _, __ok := m._ctls[src]; return __ok }() {
+		__after_sngl_platform_win32__notified()
 		return cgo.DefWindowProcW(w, msg, wp, lp)
 	}
-	_signed32(int(cgo.NMHDRCode(nm)))
+	k := m._ctls[src]
+	var code int = _signed32(int(cgo.NMHDRCode(nm)))
+	if (k.Kind == 13) && (code == -551) {
+		_tabChosen(src)
+		__after_sngl_platform_win32__notified()
+		return 0
+	}
+	if k.Kind == 17 {
+		lv := cgo.LvOf(lp)
+		stated := (((int(cgo.NMLISTVIEWUChanged(lv)) / 8) % 2) == 1)
+		selected := (((int(cgo.NMLISTVIEWUNewState(lv)) / 2) % 2) == 1)
+		if ((((code == -100) && stated) && selected) && !k.Selectable) && (cgo.SnglWin32Quiet(src) == 0) {
+			__after_sngl_platform_win32__notified()
+			return 1
+		}
+		if ((((code == -101) && stated) && selected) && !(((int(cgo.NMLISTVIEWUOldState(lv)) / 2) % 2) == 1)) && (cgo.SnglWin32Quiet(src) == 0) {
+			__entryKey0 := src
+			__entry1 := m._ctls[__entryKey0]
+			__entry1.Row = cgo.NMLISTVIEWIItem(lv)
+			m._ctls[__entryKey0] = __entry1
+			_changed(src)
+			__after_sngl_platform_win32__notified()
+			return 0
+		}
+		if (code == -108) && k.Sortable {
+			__entryKey2 := src
+			__entry3 := m._ctls[__entryKey2]
+			__entry3.SortCol = cgo.NMLISTVIEWISubItem(lv)
+			m._ctls[__entryKey2] = __entry3
+			_clicked(src)
+			__after_sngl_platform_win32__notified()
+			return 0
+		}
+	}
+	if ((k.Kind == 18) && (code == -451)) && (cgo.SnglWin32Quiet(src) == 0) {
+		_changed(src)
+		__after_sngl_platform_win32__notified()
+		return 0
+	}
+	if ((k.Kind == 18) && (code == -455)) && (cgo.SnglWin32Quiet(src) == 0) {
+		_activated(src)
+		_relayout(src)
+		__after_sngl_platform_win32__notified()
+		return 0
+	}
+	if ((k.Kind == 19) && (code == -759)) && (cgo.SnglWin32Quiet(src) == 0) {
+		_changed(src)
+		__after_sngl_platform_win32__notified()
+		return 0
+	}
+	__after_sngl_platform_win32__notified()
 	return cgo.DefWindowProcW(w, msg, wp, lp)
 }
 
 func _slid(w cgo.HWND, code int) bool {
-	return false
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() || (m._ctls[w].Kind != 25) {
+		__after_sngl_platform_win32__slid()
+		return false
+	}
+	k := m._ctls[w]
+	if code == 8 {
+		told := k.Pending
+		k.Dragging = false
+		k.Pending = false
+		m._ctls[w] = k
+		if told && func() bool { _, __ok := m._on[w]; return __ok }() {
+			f := m._on[w].Slide
+			f(_sliderValue(k))
+		}
+		__after_sngl_platform_win32__slid()
+		return true
+	}
+	if code == 5 {
+		k.Dragging = true
+	}
+	var n int = _sliderSteps(k)
+	var pos int = int(cgo.SendMessageW(w, 1024, 0, 0))
+	var __lt0 float64
+	if k.Hi > k.Lo {
+		__lt0 = (((k.Hi - k.Lo) * float64(pos)) / float64(n))
+	} else {
+		__lt0 = 0.0
+	}
+	k.At = (k.Lo + __lt0)
+	k.Pending = true
+	m._ctls[w] = k
+	__after_sngl_platform_win32__slid()
+	return true
+}
+
+func _scrolled(w cgo.HWND, bar int, request int) {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__scrolled()
+		return
+	}
+	k := m._ctls[w]
+	si := cgo.ScrollInfo{CbSize: 28, FMask: 23}
+	__ref0 := _getScrollInfo__result(cgo.GetScrollInfo(w, bar, si))
+	si = __ref0.Out2
+	var pos int = si.NPos
+	var line int = _px(20, k.Dpi)
+	if request == 0 {
+		pos -= line
+	} else {
+		if request == 1 {
+			pos += line
+		} else {
+			if request == 2 {
+				pos -= int(si.NPage)
+			} else {
+				if request == 3 {
+					pos += int(si.NPage)
+				} else {
+					if (request == 4) || (request == 5) {
+						pos = si.NTrackPos
+					} else {
+						if request == 6 {
+							pos = 0
+						} else {
+							if request == 7 {
+								pos = si.NMax
+							} else {
+								__after_sngl_platform_win32__scrolled()
+								return
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	var __lt0 int
+	if bar == 1 {
+		__lt0 = k.MaxY
+	} else {
+		__lt0 = k.MaxX
+	}
+	var most int = __lt0
+	var __lt2 int
+	if pos > most {
+		__lt2 = most
+	} else {
+		var __lt1 int
+		if pos < 0 {
+			__lt1 = 0
+		} else {
+			__lt1 = pos
+		}
+		__lt2 = __lt1
+	}
+	pos = __lt2
+	var __lt3 int
+	if bar == 1 {
+		__lt3 = k.PosY
+	} else {
+		__lt3 = k.PosX
+	}
+	var was int = __lt3
+	if pos == was {
+		__after_sngl_platform_win32__scrolled()
+		return
+	}
+	var by int = (was - pos)
+	if bar == 1 {
+		__entryKey0 := w
+		__entry1 := m._ctls[__entryKey0]
+		__entry1.PosY = pos
+		m._ctls[__entryKey0] = __entry1
+	} else {
+		__entryKey2 := w
+		__entry3 := m._ctls[__entryKey2]
+		__entry3.PosX = pos
+		m._ctls[__entryKey2] = __entry3
+	}
+	cgo.SetScrollPos(w, bar, pos, true)
+	var __lt4 int
+	if bar == 0 {
+		__lt4 = by
+	} else {
+		__lt4 = 0
+	}
+	var dx int = __lt4
+	var __lt5 int
+	if bar == 1 {
+		__lt5 = by
+	} else {
+		__lt5 = 0
+	}
+	var dy int = __lt5
+	for _, child := range k.Kids {
+		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
+			__entryKey4 := child
+			__entry5 := m._ctls[__entryKey4]
+			__entry5.PlacedL += dx
+			m._ctls[__entryKey4] = __entry5
+			__entryKey6 := child
+			__entry7 := m._ctls[__entryKey6]
+			__entry7.PlacedR += dx
+			m._ctls[__entryKey6] = __entry7
+			__entryKey8 := child
+			__entry9 := m._ctls[__entryKey8]
+			__entry9.PlacedT += dy
+			m._ctls[__entryKey8] = __entry9
+			__entryKey10 := child
+			__entry11 := m._ctls[__entryKey10]
+			__entry11.PlacedB += dy
+			m._ctls[__entryKey10] = __entry11
+		}
+	}
+	cgo.ScrollWindowEx(w, dx, dy, nil, nil, nil, nil, 7)
+	_reach(w)
+	__after_sngl_platform_win32__scrolled()
+}
+
+func _wheeled(w cgo.HWND, delta int) {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__wheeled()
+		return
+	}
+	var turned int = (m._ctls[w].Wheel + delta)
+	var lines int = (turned / 120)
+	__entryKey0 := w
+	__entry1 := m._ctls[__entryKey0]
+	__entry1.Wheel = (turned - (lines * 120))
+	m._ctls[__entryKey0] = __entry1
+	var __lt0 int
+	if m._ctls[w].ScrollV {
+		__lt0 = 1
+	} else {
+		__lt0 = 0
+	}
+	var bar int = __lt0
+	var i int = 0
+	var __lt1 int
+	if lines < 0 {
+		__lt1 = (0 - lines)
+	} else {
+		__lt1 = lines
+	}
+	var count int = __lt1
+	for i < count {
+		var __lt2 int
+		if lines < 0 {
+			__lt2 = 1
+		} else {
+			__lt2 = 0
+		}
+		_scrolled(w, bar, __lt2)
+		i += 1
+	}
+	__after_sngl_platform_win32__wheeled()
 }
 
 func _reached(w cgo.HWND) {
-	if _, ok := m._on[w]; ok {
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
 		f := m._on[w].Reach
 		f()
 	}
 }
 
+func _showModal(m__l0 cgo.HWND) {
+	k := m._ctls[m__l0]
+	dialog := k.Dialog
+	if dialog == nil {
+		return
+	}
+	d := cgo.HWND((*(dialog)))
+	root := cgo.GetAncestor(m__l0, 2)
+	var __lt0 *cgo.Found
+	if func() bool { _, __ok := m._ctls[root]; return __ok }() {
+		__lt0 = snglSome(cgo.Found(root))
+	} else {
+		__lt0 = nil
+	}
+	owner := __lt0
+	was := cgo.GetWindow(d, 4)
+	if k.Open {
+		if cgo.IsWindowVisible(d) != 0 {
+			return
+		}
+		cgo.SnglWin32SetOwner(d, owner)
+		var __lt1 int
+		if owner != nil {
+			__lt1 = cgo.SnglWin32DpiOf(cgo.HWND((*(owner))))
+		} else {
+			__lt1 = cgo.SnglWin32DpiOf(cgo.SnglWin32Nothing())
+		}
+		_refresh(d, __lt1)
+		s := _measure(d)
+		var dpi int = m._ctls[d].Dpi
+		var __lt2 int
+		if s.Cx < _px(240, dpi) {
+			__lt2 = _px(240, dpi)
+		} else {
+			__lt2 = s.Cx
+		}
+		var cw int = __lt2
+		var __lt3 int
+		if s.Cy < _px(80, dpi) {
+			__lt3 = _px(80, dpi)
+		} else {
+			__lt3 = s.Cy
+		}
+		var ch int = __lt3
+		frame := cgo.SIZE{}
+		frame = cgo.SnglWin32FrameSize(d, cw, ch, frame)
+		var ww int = int(frame.Cx)
+		var wh int = int(frame.Cy)
+		var x int = 0
+		var y int = 0
+		if owner != nil {
+			o := cgo.RECT{}
+			__ref0 := GetWindowRect__result(cgo.GetWindowRect(cgo.HWND((*(owner))), o))
+			o = __ref0.Out1
+			if __ref0.Result != 0 {
+				x = (o.Left + (((o.Right - o.Left) - ww) / 2))
+				y = (o.Top + (((o.Bottom - o.Top) - wh) / 2))
+			}
+		}
+		cgo.SetWindowPos(d, nil, x, y, ww, wh, 16)
+		cgo.ShowWindow(d, 5)
+		_layOutTop(d)
+		if owner != nil {
+			cgo.EnableWindow(cgo.HWND((*(owner))), false)
+		}
+	} else {
+		if cgo.IsWindowVisible(d) != 0 {
+			if was != nil {
+				cgo.EnableWindow(cgo.HWND((*(was))), true)
+			}
+			cgo.ShowWindow(d, 0)
+		}
+	}
+}
+
 func _layoutMessage(top cgo.HWND) {
-	if _, ok := m._ctls[top]; !ok {
+	if !func() bool { _, __ok := m._ctls[top]; return __ok }() {
+		__after_sngl_platform_win32__layoutMessage()
 		return
 	}
 	__entryKey0 := top
@@ -1256,10 +2916,12 @@ func _layoutMessage(top cgo.HWND) {
 	_refresh(top, cgo.SnglWin32DpiOf(top))
 	_fit(top)
 	_layOutTop(top)
+	__after_sngl_platform_win32__layoutMessage()
 }
 
 func _refresh(w cgo.HWND, dpi int) {
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__refresh()
 		return
 	}
 	k := m._ctls[w]
@@ -1277,26 +2939,32 @@ func _refresh(w cgo.HWND, dpi int) {
 	for _, child := range k.Kids {
 		_refresh(child, dpi)
 	}
+	__after_sngl_platform_win32__refresh()
 }
 
 func _close(w cgo.HWND) bool {
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		return false
 	}
 	k := m._ctls[w]
 	of := k.ModalOf
 	if of != nil {
+		m__l0 := cgo.HWND((*(of)))
+		if (func() bool { _, __ok := m._ctls[m__l0]; return __ok }() && m._ctls[m__l0].Closable) && func() bool { _, __ok := m._on[m__l0]; return __ok }() {
+			closed := m._on[m__l0].Closed
+			closed()
+		}
 		return true
 	}
 	if k.Kind != 0 {
 		return false
 	}
 	cgo.SnglWin32SetVisible(w, false)
-	var h _On
-	if _, ok := m._on[w]; ok {
-		h = m._on[w]
+	var __lt0 _On
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		__lt0 = m._on[w]
 	} else {
-		h = _On{Click: func() {
+		__lt0 = _On{Click: func() {
 		}, Change: func() {
 		}, Activate: func() {
 		}, Leave: func() {
@@ -1308,6 +2976,7 @@ func _close(w cgo.HWND) bool {
 		}, Slide: func(value float64) {
 		}}
 	}
+	h := __lt0
 	visible := h.Visible
 	closed := h.Closed
 	visible(false)
@@ -1320,56 +2989,130 @@ func _gone(w cgo.HWND, counted bool) {
 	_forget(w)
 }
 
+func _activated(w cgo.HWND) {
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		f := m._on[w].Activate
+		f()
+	}
+}
+
 func _menuCommand(top cgo.HWND, id int) {
 	e := _findEntry(top, id)
 	if e != nil {
-		_clicked(cgo.HWND(*e))
+		_clicked(cgo.HWND((*(e))))
 	}
 }
 
 func _clicked(w cgo.HWND) {
-	if _, ok := m._on[w]; ok {
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
 		f := m._on[w].Click
 		f()
 	}
 }
 
 func _changed(w cgo.HWND) {
-	if _, ok := m._on[w]; ok {
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
 		f := m._on[w].Change
 		f()
 	}
 }
 
+func _left(w cgo.HWND) {
+	if func() bool { _, __ok := m._on[w]; return __ok }() {
+		f := m._on[w].Leave
+		f()
+	}
+}
+
 func _color(src cgo.HWND, dc cgo.HDC, otherwise int) int {
-	if _, ok := m._ctls[src]; !ok {
+	if !func() bool { _, __ok := m._ctls[src]; return __ok }() {
 		return otherwise
 	}
 	k := m._ctls[src]
 	if k.Color >= 0 {
-		cgo.SetTextColor(dc, k.Color/65536%256+k.Color/256%256*256+k.Color%256*65536)
+		cgo.SetTextColor(dc, ((((k.Color / 65536) % 256) + (((k.Color / 256) % 256) * 256)) + ((k.Color % 256) * 65536)))
+	} else {
+		if k.Kind == 11 {
+			var __lt0 int
+			if cgo.IsWindowEnabled(src) != 0 {
+				__lt0 = cgo.GetSysColor(26)
+			} else {
+				__lt0 = cgo.GetSysColor(17)
+			}
+			cgo.SetTextColor(dc, __lt0)
+		}
 	}
 	b := k.Brush
 	if b != nil {
-		cgo.SetBkColor(dc, k.Background/65536%256+k.Background/256%256*256+k.Background%256*65536)
-		return cgo.SnglWin32BrushAnswer(*b)
+		cgo.SetBkColor(dc, ((((k.Background / 65536) % 256) + (((k.Background / 256) % 256) * 256)) + ((k.Background % 256) * 65536)))
+		return cgo.SnglWin32BrushAnswer((*(b)))
 	}
 	return otherwise
 }
 
+func _shade(rgb int, by int) int {
+	var r int = ((((rgb / 65536) % 256) * (256 - by)) / 256)
+	var g int = ((((rgb / 256) % 256) * (256 - by)) / 256)
+	var b int = (((rgb % 256) * (256 - by)) / 256)
+	return (((r * 65536) + (g * 256)) + b)
+}
+
 func _signed32(n int) int {
-	__cse0 := _loword(n)
-	return _signed16(_loword((n-__cse0)/65536))*65536 + __cse0
+	var __cse0 int = _loword(n)
+	return ((_signed16(_loword(((n - __cse0) / 65536))) * 65536) + __cse0)
+}
+
+func _tabChosen(tabs cgo.HWND) {
+	if !func() bool { _, __ok := m._ctls[tabs]; return __ok }() {
+		__after_sngl_platform_win32__tabChosen()
+		return
+	}
+	k := m._ctls[tabs]
+	var at int = int(cgo.SendMessageW(tabs, 4875, 0, 0))
+	if ((at < 0) || (at >= len(k.Kids))) || (cgo.IsWindowEnabled(k.Kids[at]) == 0) {
+		cgo.SendMessageW(tabs, 4876, k.Selected, 0)
+		__after_sngl_platform_win32__tabChosen()
+		return
+	}
+	__entryKey0 := tabs
+	__entry1 := m._ctls[__entryKey0]
+	__entry1.Selected = at
+	m._ctls[__entryKey0] = __entry1
+	_layOutNow(tabs)
+	_clicked(k.Kids[at])
+	__after_sngl_platform_win32__tabChosen()
+}
+
+func _sliderValue(k _Ctl) float64 {
+	if k.Step > 0.0 {
+		var n float64 = ((k.At - k.Lo) / k.Step)
+		return (k.Lo + (float64(int((n + 0.5))) * k.Step))
+	}
+	return k.At
+}
+
+func _sliderSteps(k _Ctl) int {
+	if (k.Step > 0.0) && (k.Hi > k.Lo) {
+		var n float64 = ((k.Hi - k.Lo) / k.Step)
+		var __lt0 int
+		if n < 1.0 {
+			__lt0 = 1
+		} else {
+			__lt0 = int((n + 0.5))
+		}
+		return __lt0
+	}
+	return 10000
 }
 
 func _fit(top cgo.HWND) {
 	s := _measure(top)
 	r := cgo.RECT{}
-	__ref0 := GetClientRectResult(cgo.GetClientRect(top, r))
-	r = __ref0.LpRect
-	w := int(r.Right - r.Left)
-	h := int(r.Bottom - r.Top)
-	if s.Cx <= w && s.Cy <= h {
+	__ref0 := GetClientRect__result(cgo.GetClientRect(top, r))
+	r = __ref0.Out1
+	var w int = int((r.Right - r.Left))
+	var h int = int((r.Bottom - r.Top))
+	if (s.Cx <= w) && (s.Cy <= h) {
 		return
 	}
 	var __lt0 int
@@ -1389,33 +3132,44 @@ func _fit(top cgo.HWND) {
 
 func _forget(w cgo.HWND) {
 	delete(m._on, w)
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
+		__after_sngl_platform_win32__forget()
 		return
 	}
 	k := m._ctls[w]
 	delete(m._ctls, w)
+	if (k.Kind == 16) && (k.Id >= 1000) {
+		delete(m._entryIds, k.Id)
+	}
 	m__l0 := k.Menu
 	if m__l0 != nil {
 		cgo.SetMenu(w, nil)
-		cgo.DestroyMenu(*m__l0)
+		cgo.DestroyMenu((*(m__l0)))
 	}
 	b := k.Brush
 	if b != nil {
-		cgo.SnglWin32DropBrush(*b)
+		cgo.SnglWin32DropBrush((*(b)))
 	}
 	dialog := k.Dialog
 	if dialog != nil {
-		d := cgo.HWND(*dialog)
-		cgo.GetWindow(d, 4)
+		d := cgo.HWND((*(dialog)))
+		owner := cgo.GetWindow(d, 4)
+		if k.Open && (owner != nil) {
+			cgo.EnableWindow(cgo.HWND((*(owner))), true)
+		}
 		cgo.DestroyWindow(d)
 	}
+	__after_sngl_platform_win32__forget()
 }
 
 func _findEntry(w cgo.HWND, id int) *cgo.Found {
-	if _, ok := m._ctls[w]; !ok {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		return nil
 	}
 	k := m._ctls[w]
+	if (k.Kind == 16) && (k.Id == id) {
+		return snglSome(cgo.Found(w))
+	}
 	for _, child := range k.Kids {
 		found := _findEntry(child, id)
 		if found != nil {
@@ -1425,211 +3179,544 @@ func _findEntry(w cgo.HWND, id int) *cgo.Found {
 	return nil
 }
 
-func __placeInBox(parent cgo.HWND, prev []cgo.HWND, next []cgo.HWND, anchor cgo.HWND) {
-	i := 0
-	for _, n := range next {
-		before := anchor
-		if i < len(prev) {
-			before = prev[i]
-		}
-		if before == n {
-			i = i + 1
-		} else {
-			_insertTo(parent, n, before)
-		}
-	}
-	for _, e := range prev {
-		if slices.Index(next, e) < 0 {
-			_removeFrom(parent, e)
-		}
-	}
+func _layOutNow(w cgo.HWND) {
+	r := cgo.RECT{}
+	__ref0 := GetWindowRect__result(cgo.GetWindowRect(w, r))
+	r = __ref0.Out1
+	_place(w, (r.Right - r.Left), (r.Bottom - r.Top))
+}
+
+func __after_sngl_platform_win32_pickValue__inst0() {
+	return
+}
+
+func __after_sngl_platform_win32_pickValue__inst1() {
+	return
+}
+
+func __after_sngl_platform_win32_pickValue__inst2() {
+	return
+}
+
+func __after_sngl_platform_win32__rtBox() {
+	return
+}
+
+func __after_sngl_platform_win32__look() {
+	return
+}
+
+func __after_sngl_platform_win32__rtSetShown() {
+	return
+}
+
+func __after_sngl_platform_win32__rtContents() {
+	return
+}
+
+func __after_sngl_platform_win32__slotAnchor() {
+	return
+}
+
+func __after_sngl_platform_win32__made() {
+	return
+}
+
+func __after_sngl_platform_win32__removeFrom() {
+	return
+}
+
+func __after_sngl_platform_win32__onClosed() {
+	return
+}
+
+func __after_sngl_platform_win32__onVisible() {
+	return
+}
+
+func __after_sngl_platform_win32__setColumns() {
+	return
+}
+
+func __after_sngl_platform_win32__setFramed() {
+	return
+}
+
+func __after_sngl_platform_win32__paintLook() {
+	return
+}
+
+func __after_sngl_platform_win32__relayout() {
+	return
+}
+
+func __after_sngl_platform_win32__setMode() {
+	return
+}
+
+func __after_sngl_platform_win32__setTip() {
+	return
+}
+
+func __after_sngl_platform_win32__setVertical() {
+	return
+}
+
+func __after_sngl_platform_win32__onClick() {
+	return
+}
+
+func __after_sngl_platform_win32__fireClick() {
+	return
+}
+
+func __after_sngl_platform_win32__setText() {
+	return
+}
+
+func __after_sngl_platform_win32__adopt() {
+	return
+}
+
+func __after_sngl_platform_win32__measure() {
+	return
+}
+
+func __after_sngl_platform_win32__menuSync() {
+	return
+}
+
+func __after_sngl_platform_win32__layOut() {
+	return
+}
+
+func __after_sngl_platform_win32__reach() {
+	return
+}
+
+func __after_sngl_platform_win32__place() {
+	return
+}
+
+func __after_sngl_platform_win32__notified() {
+	return
+}
+
+func __after_sngl_platform_win32__slid() {
+	return
+}
+
+func __after_sngl_platform_win32__scrolled() {
+	return
+}
+
+func __after_sngl_platform_win32__wheeled() {
+	return
+}
+
+func __after_sngl_platform_win32__layoutMessage() {
+	return
+}
+
+func __after_sngl_platform_win32__refresh() {
+	return
+}
+
+func __after_sngl_platform_win32__tabChosen() {
+	return
+}
+
+func __after_sngl_platform_win32__forget() {
+	return
 }
 
 func __renderSlot0(parent cgo.HWND) {
-	__inst0_next := []*AppButtonInst{}
-	for _, opt := range []ChoiceRecord{{Label: "small", Value: "small"}, {Label: "medium", Value: "medium"}, {Label: "large", Value: "large"}} {
-		node1 := appButton__new(opt, m.value)
-		__inst0_next = append(__inst0_next, node1)
-		node1__el := node1.__root
-		_appendTo(parent, node1__el)
+	if m.__rendering0 {
+		m.__renderAgain0 = true
+	} else {
+		m.__rendering0 = true
+		m.__renderAgain0 = true
+		func() {
+			defer func() {
+				m.__rendering0 = false
+			}()
+			for m.__renderAgain0 {
+				m.__renderAgain0 = false
+				m.__anchor0 = cgo.HWND(_slotAnchor(parent, m.__anchor0))
+				__place0_prev := m.__slot0
+				var __place0_i int = 0
+				m.__slot0 = []cgo.HWND{}
+				__inst1_next := []*__child0__inst{}
+				var __inst1_i int = 0
+				for _, opt := range []Choice__record__string{Choice__record__string{Label: "small", Value: "small"}, Choice__record__string{Label: "medium", Value: "medium"}, Choice__record__string{Label: "large", Value: "large"}} {
+					var __n1 *__child0__inst
+					if len(m.__inst1_live) > __inst1_i {
+						__n1 = m.__inst1_live[__inst1_i]
+						__child0__set___p0(__n1, opt)
+						__child0__set___p1(__n1, m.value__inst0)
+					} else {
+						if len(m.__inst1_live) > __inst1_i {
+							__child0__destroy(m.__inst1_live[__inst1_i])
+						}
+						__n1__made := __child0__new(opt, m.value__inst0)
+						__n1 = __n1__made
+					}
+					__inst1_next = append(__inst1_next, __n1)
+					__inst1_i = (__inst1_i + 1)
+					__n1__el := __n1.__root
+					__place0_i_ref0 := snglSome(m.__anchor0)
+					if __place0_i < len(__place0_prev) {
+						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
+					}
+					if snglOptEq(__place0_i_ref0, __n1__el) {
+						__place0_i = (__place0_i + 1)
+					} else {
+						if __place0_i_ref0 == nil {
+							_appendTo(parent, __n1__el)
+						} else {
+							_insertTo(parent, __n1__el, (*(__place0_i_ref0)))
+						}
+					}
+					m.__slot0 = append(m.__slot0, __n1__el)
+				}
+				for __inst1_i_d, _ := range m.__inst1_live {
+					var __inst1_i_j int = ((len(m.__inst1_live) - 1) - __inst1_i_d)
+					if __inst1_i_j >= __inst1_i {
+						__child0__destroy(m.__inst1_live[__inst1_i_j])
+					}
+				}
+				m.__inst1_live = __inst1_next
+				for _, __place0_prev_e := range __place0_prev {
+					if slices.Index(m.__slot0, __place0_prev_e) < 0 {
+						_removeFrom(parent, __place0_prev_e)
+					}
+				}
+			}
+		}()
 	}
-	m.__inst0_live = __inst0_next
 }
 
 func __renderSlot1(parent cgo.HWND) {
-	__inst1_next := []*AppButton2Inst{}
-	for _, opt := range []ChoiceRecord{{Label: "one", Value: "one"}, {Label: "two", Value: "two"}} {
-		node2 := appButton2__new(opt, m.value__inst1)
-		__inst1_next = append(__inst1_next, node2)
-		node2__el := node2.__root
-		_appendTo(parent, node2__el)
+	if m.__rendering1 {
+		m.__renderAgain1 = true
+	} else {
+		m.__rendering1 = true
+		m.__renderAgain1 = true
+		func() {
+			defer func() {
+				m.__rendering1 = false
+			}()
+			for m.__renderAgain1 {
+				m.__renderAgain1 = false
+				m.__anchor1 = cgo.HWND(_slotAnchor(parent, m.__anchor1))
+				__place2_prev := m.__slot1
+				var __place2_i int = 0
+				m.__slot1 = []cgo.HWND{}
+				__inst3_next := []*__child1__inst{}
+				var __inst3_i int = 0
+				for _, opt := range []Choice__record__string{Choice__record__string{Label: "one", Value: "one"}, Choice__record__string{Label: "two", Value: "two"}} {
+					var __n2 *__child1__inst
+					if len(m.__inst3_live) > __inst3_i {
+						__n2 = m.__inst3_live[__inst3_i]
+						__child1__set___p0(__n2, opt)
+						__child1__set___p1(__n2, m.value__inst1)
+					} else {
+						if len(m.__inst3_live) > __inst3_i {
+							__child1__destroy(m.__inst3_live[__inst3_i])
+						}
+						__n2__made := __child1__new(opt, m.value__inst1)
+						__n2 = __n2__made
+					}
+					__inst3_next = append(__inst3_next, __n2)
+					__inst3_i = (__inst3_i + 1)
+					__n2__el := __n2.__root
+					__place2_i_ref0 := snglSome(m.__anchor1)
+					if __place2_i < len(__place2_prev) {
+						__place2_i_ref0 = snglSome(__place2_prev[__place2_i])
+					}
+					if snglOptEq(__place2_i_ref0, __n2__el) {
+						__place2_i = (__place2_i + 1)
+					} else {
+						if __place2_i_ref0 == nil {
+							_appendTo(parent, __n2__el)
+						} else {
+							_insertTo(parent, __n2__el, (*(__place2_i_ref0)))
+						}
+					}
+					m.__slot1 = append(m.__slot1, __n2__el)
+				}
+				for __inst3_i_d, _ := range m.__inst3_live {
+					var __inst3_i_j int = ((len(m.__inst3_live) - 1) - __inst3_i_d)
+					if __inst3_i_j >= __inst3_i {
+						__child1__destroy(m.__inst3_live[__inst3_i_j])
+					}
+				}
+				m.__inst3_live = __inst3_next
+				for _, __place2_prev_e := range __place2_prev {
+					if slices.Index(m.__slot1, __place2_prev_e) < 0 {
+						_removeFrom(parent, __place2_prev_e)
+					}
+				}
+			}
+		}()
 	}
-	m.__inst1_live = __inst1_next
 }
 
 func __renderSlot2(parent cgo.HWND) {
-	__inst2_next := []*AppButton3Inst{}
-	for _, opt := range slices.Concat(func() []ChoiceRecord {
-		__src := m.more
-		__out := make([]ChoiceRecord, len(__src))
-		for __i, m__l0 := range __src {
-			__out[__i] = ChoiceRecord{Label: m__l0, Value: m__l0}
-		}
-		return __out
-	}()) {
-		node3 := appButton3__new(opt, m.value__inst2)
-		__inst2_next = append(__inst2_next, node3)
-		node3__el := node3.__root
-		_appendTo(parent, node3__el)
+	if m.__rendering2 {
+		m.__renderAgain2 = true
+	} else {
+		m.__rendering2 = true
+		m.__renderAgain2 = true
+		func() {
+			defer func() {
+				m.__rendering2 = false
+			}()
+			for m.__renderAgain2 {
+				m.__renderAgain2 = false
+				m.__anchor2 = cgo.HWND(_slotAnchor(parent, m.__anchor2))
+				__place4_prev := m.__slot2
+				var __place4_i int = 0
+				m.__slot2 = []cgo.HWND{}
+				__inst5_next := []*__child2__inst{}
+				var __inst5_i int = 0
+				for _, opt := range slices.Concat(func() []Choice__record__string {
+					__out := make([]Choice__record__string, len(m.more__inst0))
+					for __i, __item := range m.more__inst0 {
+						__out[__i] = func(m__l0 string) Choice__record__string { return Choice__record__string{Label: m__l0, Value: m__l0} }(__item)
+					}
+					return __out
+				}()) {
+					var __n3 *__child2__inst
+					if len(m.__inst5_live) > __inst5_i {
+						__n3 = m.__inst5_live[__inst5_i]
+						__child2__set___p0(__n3, opt)
+						__child2__set___p1(__n3, m.value__inst2)
+					} else {
+						if len(m.__inst5_live) > __inst5_i {
+							__child2__destroy(m.__inst5_live[__inst5_i])
+						}
+						__n3__made := __child2__new(opt, m.value__inst2)
+						__n3 = __n3__made
+					}
+					__inst5_next = append(__inst5_next, __n3)
+					__inst5_i = (__inst5_i + 1)
+					__n3__el := __n3.__root
+					__place4_i_ref0 := snglSome(m.__anchor2)
+					if __place4_i < len(__place4_prev) {
+						__place4_i_ref0 = snglSome(__place4_prev[__place4_i])
+					}
+					if snglOptEq(__place4_i_ref0, __n3__el) {
+						__place4_i = (__place4_i + 1)
+					} else {
+						if __place4_i_ref0 == nil {
+							_appendTo(parent, __n3__el)
+						} else {
+							_insertTo(parent, __n3__el, (*(__place4_i_ref0)))
+						}
+					}
+					m.__slot2 = append(m.__slot2, __n3__el)
+				}
+				for __inst5_i_d, _ := range m.__inst5_live {
+					var __inst5_i_j int = ((len(m.__inst5_live) - 1) - __inst5_i_d)
+					if __inst5_i_j >= __inst5_i {
+						__child2__destroy(m.__inst5_live[__inst5_i_j])
+					}
+				}
+				m.__inst5_live = __inst5_next
+				for _, __place4_prev_e := range __place4_prev {
+					if slices.Index(m.__slot2, __place4_prev_e) < 0 {
+						_removeFrom(parent, __place4_prev_e)
+					}
+				}
+			}
+		}()
 	}
-	m.__inst2_live = __inst2_next
 }
 
 func __snglTeardown() {
-	for __inst2_live_di := range m.__inst2_live {
-		__inst2_live_dj := len(m.__inst2_live) - 1 - __inst2_live_di
-		appButton3__destroy(m.__inst2_live[__inst2_live_dj])
+	for __inst5_live_di, _ := range m.__inst5_live {
+		var __inst5_live_dj int = ((len(m.__inst5_live) - 1) - __inst5_live_di)
+		__child2__destroy(m.__inst5_live[__inst5_live_dj])
 	}
-	m.__inst2_live = []*AppButton3Inst{}
-	for __inst1_live_di := range m.__inst1_live {
-		__inst1_live_dj := len(m.__inst1_live) - 1 - __inst1_live_di
-		appButton2__destroy(m.__inst1_live[__inst1_live_dj])
+	m.__inst5_live = []*__child2__inst{}
+	for __inst3_live_di, _ := range m.__inst3_live {
+		var __inst3_live_dj int = ((len(m.__inst3_live) - 1) - __inst3_live_di)
+		__child1__destroy(m.__inst3_live[__inst3_live_dj])
 	}
-	m.__inst1_live = []*AppButton2Inst{}
-	for __inst0_live_di := range m.__inst0_live {
-		__inst0_live_dj := len(m.__inst0_live) - 1 - __inst0_live_di
-		appButton__destroy(m.__inst0_live[__inst0_live_dj])
+	m.__inst3_live = []*__child1__inst{}
+	for __inst1_live_di, _ := range m.__inst1_live {
+		var __inst1_live_dj int = ((len(m.__inst1_live) - 1) - __inst1_live_di)
+		__child0__destroy(m.__inst1_live[__inst1_live_dj])
 	}
-	m.__inst0_live = []*AppButtonInst{}
+	m.__inst1_live = []*__child0__inst{}
 }
 
-func app1_visible_handler(__visible bool) {
-	m.visible = __visible
-	cgo.SnglWin32SetVisible(m.app1, m.visible)
+func __n0_visible_handler(__visible bool) {
+	m.visible__inst0 = __visible
+	cgo.SnglWin32SetVisible(m.__n0, m.visible__inst0)
 }
 
-func appButton__new(opt ChoiceRecord, value string) *AppButtonInst {
-	__self := &AppButtonInst{__prop_opt: opt, __prop_value: value}
+func __child0__new(__p0 Choice__record__string, __p1 string) *__child0__inst {
+	__self := &__child0__inst{__prop___p0: __p0, __prop___p1: __p1}
 	__self.Button = _rtRadio()
-	_setText(__self.Button, __self.__prop_opt.Label)
-	_setCheck(__self.Button, __self.__prop_opt.Value == __self.__prop_value)
+	_setText(__self.Button, __self.__prop___p0.Label)
+	_setCheck(__self.Button, (__self.__prop___p0.Value == __self.__prop___p1))
 	_rtSetEnabled(__self.Button, true)
 	_onClick(__self.Button, func() {
 		if cgo.SendMessageW(__self.Button, 240, 0, 0) == 1 {
-			pickValue(__self.__prop_opt.Value)
+			PickValue__inst0(__self.__prop___p0.Value)
 		}
 	})
 	__self.__root = __self.Button
 	return __self
 }
 
-func appButton__set_value(__self *AppButtonInst, __v string) {
-	if __self.__prop_value == __v {
+func __child0__set___p0(__self *__child0__inst, __v Choice__record__string) {
+	if __self.__prop___p0 == __v {
 		return
 	}
-	__self.__prop_value = __v
-	_setCheck(__self.Button, __self.__prop_opt.Value == __self.__prop_value)
+	__self.__prop___p0 = __v
+	_setText(__self.Button, __self.__prop___p0.Label)
+	_setCheck(__self.Button, (__self.__prop___p0.Value == __self.__prop___p1))
 }
 
-func appButton__destroy(__self *AppButtonInst) {
+func __child0__set___p1(__self *__child0__inst, __v string) {
+	if __self.__prop___p1 == __v {
+		return
+	}
+	__self.__prop___p1 = __v
+	_setCheck(__self.Button, (__self.__prop___p0.Value == __self.__prop___p1))
+}
+
+func __child0__destroy(__self *__child0__inst) {
 	return
 }
 
-func appButton2__new(opt ChoiceRecord, value string) *AppButton2Inst {
-	__self := &AppButton2Inst{__prop_opt: opt, __prop_value: value}
+func __child1__new(__p0 Choice__record__string, __p1 string) *__child1__inst {
+	__self := &__child1__inst{__prop___p0: __p0, __prop___p1: __p1}
 	__self.Button__1 = _rtRadio()
-	_setText(__self.Button__1, __self.__prop_opt.Label)
-	_setCheck(__self.Button__1, __self.__prop_opt.Value == __self.__prop_value)
+	_setText(__self.Button__1, __self.__prop___p0.Label)
+	_setCheck(__self.Button__1, (__self.__prop___p0.Value == __self.__prop___p1))
 	_rtSetEnabled(__self.Button__1, true)
 	_onClick(__self.Button__1, func() {
 		if cgo.SendMessageW(__self.Button__1, 240, 0, 0) == 1 {
-			pickValue__inst1(__self.__prop_opt.Value)
+			PickValue__inst1(__self.__prop___p0.Value)
 		}
 	})
 	__self.__root = __self.Button__1
 	return __self
 }
 
-func appButton2__set_value(__self *AppButton2Inst, __v string) {
-	if __self.__prop_value == __v {
+func __child1__set___p0(__self *__child1__inst, __v Choice__record__string) {
+	if __self.__prop___p0 == __v {
 		return
 	}
-	__self.__prop_value = __v
-	_setCheck(__self.Button__1, __self.__prop_opt.Value == __self.__prop_value)
+	__self.__prop___p0 = __v
+	_setText(__self.Button__1, __self.__prop___p0.Label)
+	_setCheck(__self.Button__1, (__self.__prop___p0.Value == __self.__prop___p1))
 }
 
-func appButton2__destroy(__self *AppButton2Inst) {
+func __child1__set___p1(__self *__child1__inst, __v string) {
+	if __self.__prop___p1 == __v {
+		return
+	}
+	__self.__prop___p1 = __v
+	_setCheck(__self.Button__1, (__self.__prop___p0.Value == __self.__prop___p1))
+}
+
+func __child1__destroy(__self *__child1__inst) {
 	return
 }
 
-func appButton3__new(opt ChoiceRecord, value string) *AppButton3Inst {
-	__self := &AppButton3Inst{__prop_opt: opt, __prop_value: value}
+func __child2__new(__p0 Choice__record__string, __p1 string) *__child2__inst {
+	__self := &__child2__inst{__prop___p0: __p0, __prop___p1: __p1}
 	__self.Button__2 = _rtRadio()
-	_setText(__self.Button__2, __self.__prop_opt.Label)
-	_setCheck(__self.Button__2, __self.__prop_opt.Value == __self.__prop_value)
+	_setText(__self.Button__2, __self.__prop___p0.Label)
+	_setCheck(__self.Button__2, (__self.__prop___p0.Value == __self.__prop___p1))
 	_rtSetEnabled(__self.Button__2, true)
 	_onClick(__self.Button__2, func() {
 		if cgo.SendMessageW(__self.Button__2, 240, 0, 0) == 1 {
-			pickValue__inst2(__self.__prop_opt.Value)
+			PickValue__inst2(__self.__prop___p0.Value)
 		}
 	})
 	__self.__root = __self.Button__2
 	return __self
 }
 
-func appButton3__set_value(__self *AppButton3Inst, __v string) {
-	if __self.__prop_value == __v {
+func __child2__set___p0(__self *__child2__inst, __v Choice__record__string) {
+	if __self.__prop___p0 == __v {
 		return
 	}
-	__self.__prop_value = __v
-	_setCheck(__self.Button__2, __self.__prop_opt.Value == __self.__prop_value)
+	__self.__prop___p0 = __v
+	_setText(__self.Button__2, __self.__prop___p0.Label)
+	_setCheck(__self.Button__2, (__self.__prop___p0.Value == __self.__prop___p1))
 }
 
-func appButton3__destroy(__self *AppButton3Inst) {
+func __child2__set___p1(__self *__child2__inst, __v string) {
+	if __self.__prop___p1 == __v {
+		return
+	}
+	__self.__prop___p1 = __v
+	_setCheck(__self.Button__2, (__self.__prop___p0.Value == __self.__prop___p1))
+}
+
+func __child2__destroy(__self *__child2__inst) {
 	return
 }
 
 func snglInit() {
 	m = &snglState{}
-	m.pick = "medium"
-	m.chosen = ""
-	m.more = []string{"a", "b"}
-	m.visible = true
-	m.value = m.pick
-	m.value__inst1 = m.pick
-	m.value__inst2 = m.pick
+	m.pick__inst0 = "medium"
+	m.chosen__inst0 = ""
+	m.more__inst0 = []string{"a", "b"}
+	m.visible__inst0 = true
+	m.value__inst0 = m.pick__inst0
+	m.value__inst1 = m.pick__inst0
+	m.value__inst2 = m.pick__inst0
 	m._ctls = _hooked()
+	m._firing = false
 	m._on = map[cgo.HWND]_On{}
-	m.__inst0_live = []*AppButtonInst{}
-	m.__inst1_live = []*AppButton2Inst{}
-	m.__inst2_live = []*AppButton3Inst{}
+	m._entryIds = map[int]bool{}
+	m.__slot0 = []cgo.HWND{}
+	m.__inst1_live = []*__child0__inst{}
+	m.__rendering0 = false
+	m.__renderAgain0 = false
+	m.__slot1 = []cgo.HWND{}
+	m.__inst3_live = []*__child1__inst{}
+	m.__rendering1 = false
+	m.__renderAgain1 = false
+	m.__slot2 = []cgo.HWND{}
+	m.__inst5_live = []*__child2__inst{}
+	m.__rendering2 = false
+	m.__renderAgain2 = false
 }
 
 func snglBuild() {
-	m.app1 = _rtToplevel()
-	cgo.SetWindowTextW(m.app1, snglSome(""))
-	cgo.SnglWin32SetVisible(m.app1, m.visible)
-	_onVisible(m.app1, app1_visible_handler)
-	m.vbox1 = _rtBox(true)
-	_setVertical(m.vbox1, true)
-	_look(m.vbox1, cgo.Look{Gap: 6, Color: -1, Background: -1})
-	m.radio1 = _rtBox(true)
-	_setVertical(m.radio1, false)
-	_look(m.radio1, cgo.Look{Gap: 6, PadTop: 4, PadRight: 4, PadBottom: 4, PadLeft: 4, Color: -1, Background: -1})
-	__renderSlot0(m.radio1)
-	_appendTo(m.vbox1, m.radio1)
-	m.radio2 = _rtBox(true)
-	_setVertical(m.radio2, true)
-	_look(m.radio2, cgo.Look{Gap: 6, PadTop: 5, PadRight: 5, PadBottom: 5, PadLeft: 5, Color: -1, Background: -1})
-	__renderSlot1(m.radio2)
-	_appendTo(m.vbox1, m.radio2)
-	m.radio3 = _rtBox(true)
-	_setVertical(m.radio3, true)
-	_look(m.radio3, cgo.Look{Gap: 6, Color: -1, Background: -1})
-	__renderSlot2(m.radio3)
-	_appendTo(m.vbox1, m.radio3)
-	_appendTo(m.app1, m.vbox1)
-	_attachNode(m.app1)
+	m.__n0 = _rtToplevel()
+	cgo.SetWindowTextW(m.__n0, snglSome(""))
+	cgo.SnglWin32SetVisible(m.__n0, m.visible__inst0)
+	_onVisible(m.__n0, __n0_visible_handler)
+	m.__n7 = _rtBox(true)
+	_setVertical(m.__n7, true)
+	_look(m.__n7, BoxLookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	m.__n4 = _rtBox(true)
+	_setVertical(m.__n4, false)
+	_look(m.__n4, BoxLookOf(Style{Padding: snglSome(Measurement{Px: 4}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	__renderSlot0(m.__n4)
+	_appendTo(m.__n7, m.__n4)
+	m.__n5 = _rtBox(true)
+	_setVertical(m.__n5, true)
+	_look(m.__n5, BoxLookOf(Style{Padding: snglSome(Measurement{Px: 5}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	__renderSlot1(m.__n5)
+	_appendTo(m.__n7, m.__n5)
+	m.__n6 = _rtBox(true)
+	_setVertical(m.__n6, true)
+	_look(m.__n6, BoxLookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	__renderSlot2(m.__n6)
+	_appendTo(m.__n7, m.__n6)
+	_appendTo(m.__n0, m.__n7)
+	_attachNode(m.__n0)
 }
 
 func snglTeardown() {
@@ -1673,6 +3760,7 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -1682,52 +3770,265 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.zIndex
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 
-data class ChoiceRecord(
+data class Measurement(
+    val px: Double = 0.0,
+    val em: Double = 0.0,
+    val rem: Double = 0.0
+)
+
+data class Choice__record__string(
     var label: String = "",
     var value: String = ""
 )
 
-internal class MainScreenState {
-    var pick by mutableStateOf("medium")
-    var chosen by mutableStateOf("")
-    val more = mutableStateListOf("a", "b")
-    var visible by mutableStateOf(true)
-    var value by mutableStateOf(pick)
-    var value__inst1 by mutableStateOf(pick)
-    var value__inst2 by mutableStateOf(pick)
-    var __live_self: ComponentActivity? = null
-    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created(saved: android.os.Bundle?) {
-        edgeToEdge(self)
-        SnglProcess.start(self)
+data class Style(
+    var padding: Measurement? = null,
+    var paddingTop: Measurement? = null,
+    var paddingRight: Measurement? = null,
+    var paddingBottom: Measurement? = null,
+    var paddingLeft: Measurement? = null,
+    var paddingX: Measurement? = null,
+    var paddingY: Measurement? = null,
+    var margin: Measurement? = null,
+    var marginTop: Measurement? = null,
+    var marginRight: Measurement? = null,
+    var marginBottom: Measurement? = null,
+    var marginLeft: Measurement? = null,
+    var marginX: Measurement? = null,
+    var marginY: Measurement? = null,
+    var gap: Measurement? = null,
+    var width: Measurement? = null,
+    var minWidth: Measurement? = null,
+    var height: Measurement? = null,
+    var maxWidth: Measurement? = null,
+    var maxHeight: Measurement? = null,
+    var flex: Double? = null,
+    var flexDirection: SnglFlexDirection = SnglFlexDirection.UNSET,
+    var alignItems: SnglAlignment = SnglAlignment.UNSET,
+    var justifyContent: SnglJustification = SnglJustification.UNSET,
+    var position: SnglPosition = SnglPosition.UNSET,
+    var top: Measurement? = null,
+    var bottom: Measurement? = null,
+    var left: Measurement? = null,
+    var right: Measurement? = null,
+    var zIndex: Int? = null,
+    var color: Color? = null,
+    var fontSize: Measurement? = null,
+    var fontFamily: String = "",
+    var fontWeight: SnglFontWeight = SnglFontWeight.UNSET,
+    var fontStyle: SnglFontStyle = SnglFontStyle.UNSET,
+    var textAlign: SnglTextAlign = SnglTextAlign.UNSET,
+    var maxLines: Int? = null,
+    var whiteSpace: SnglWhiteSpace = SnglWhiteSpace.UNSET,
+    var background: Color? = null,
+    var borderRadius: Measurement? = null,
+    var borderColor: Color? = null,
+    var borderWidth: Measurement? = null,
+    var border: String = "",
+    var borderBottom: String = "",
+    var borderLeft: String = "",
+    var borderCollapse: String = "",
+    var borderStyle: SnglBorderStyle = SnglBorderStyle.UNSET,
+    var opacity: Double? = null,
+    var cursor: String = "",
+    var display: SnglDisplay = SnglDisplay.UNSET,
+    var listStyleType: SnglListStyle = SnglListStyle.UNSET
+)
+
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
+
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+enum class SnglFlexDirection(private val sngl: String) {
+    UNSET("unset"),
+    ROW("row"),
+    COLUMN("column"),
+    ROWREVERSE("rowReverse"),
+    COLUMNREVERSE("columnReverse");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglAlignment(private val sngl: String) {
+    UNSET("unset"),
+    START("start"),
+    CENTER("center"),
+    END("end"),
+    STRETCH("stretch"),
+    BASELINE("baseline");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglJustification(private val sngl: String) {
+    UNSET("unset"),
+    START("start"),
+    CENTER("center"),
+    END("end"),
+    SPACEBETWEEN("spaceBetween"),
+    SPACEAROUND("spaceAround"),
+    SPACEEVENLY("spaceEvenly");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglPosition(private val sngl: String) {
+    UNSET("unset"),
+    STATIC("static"),
+    RELATIVE("relative"),
+    ABSOLUTE("absolute"),
+    FIXED("fixed"),
+    STICKY("sticky");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglFontWeight(private val sngl: String) {
+    UNSET("unset"),
+    NORMAL("normal"),
+    BOLD("bold"),
+    LIGHTER("lighter"),
+    BOLDER("bolder");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglFontStyle(private val sngl: String) {
+    UNSET("unset"),
+    NORMAL("normal"),
+    ITALIC("italic"),
+    OBLIQUE("oblique");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglTextAlign(private val sngl: String) {
+    UNSET("unset"),
+    LEFT("left"),
+    CENTER("center"),
+    RIGHT("right"),
+    JUSTIFY("justify");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglWhiteSpace(private val sngl: String) {
+    UNSET("unset"),
+    NORMAL("normal"),
+    PRE("pre"),
+    PREWRAP("preWrap"),
+    PRELINE("preLine"),
+    NOWRAP("nowrap");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglBorderStyle(private val sngl: String) {
+    UNSET("unset"),
+    NONE("none"),
+    SOLID("solid"),
+    DASHED("dashed"),
+    DOTTED("dotted"),
+    DOUBLE("double");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglDisplay(private val sngl: String) {
+    UNSET("unset"),
+    FLEX("flex"),
+    BLOCK("block"),
+    INLINE("inline"),
+    INLINEBLOCK("inlineBlock"),
+    INLINEFLEX("inlineFlex"),
+    NONE("none"),
+    GRID("grid");
+
+    override fun toString(): String = sngl
+}
+
+enum class SnglListStyle(private val sngl: String) {
+    UNSET("unset"),
+    NONE("none"),
+    DISC("disc"),
+    CIRCLE("circle"),
+    SQUARE("square"),
+    DECIMAL("decimal");
+
+    override fun toString(): String = sngl
+}
+
+class MainScreenState {
+    var pick__inst0 by mutableStateOf("medium")
+    var chosen__inst0 by mutableStateOf("")
+    val more__inst0 = mutableStateListOf("a", "b")
+    var visible__inst0 by mutableStateOf(true)
+    var value__inst0 by mutableStateOf(pick__inst0)
+    var value__inst1 by mutableStateOf(pick__inst0)
+    var value__inst2 by mutableStateOf(pick__inst0)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
-    fun pickValue(v: String) {
-        if (v != value) {
-            value = v
-            chosen = v
+    fun pickValue__inst0(v: String) {
+        if ((v != value__inst0)) {
+        	value__inst0 = v
+        	chosen__inst0 = v
         }
+        __after_sngl_platform_android_pickValue__inst0()
     }
     fun pickValue__inst1(v: String) {
-        if (v != value__inst1) {
-            value__inst1 = v
+        if ((v != value__inst1)) {
+        	value__inst1 = v
         }
+        __after_sngl_platform_android_pickValue__inst1()
     }
     fun pickValue__inst2(v: String) {
-        if (v != value__inst2) {
-            value__inst2 = v
+        if ((v != value__inst2)) {
+        	value__inst2 = v
         }
+        __after_sngl_platform_android_pickValue__inst2()
+    }
+    fun __after_sngl_platform_android_pickValue__inst0() {
+        return
+    }
+    fun __after_sngl_platform_android_pickValue__inst1() {
+        return
+    }
+    fun __after_sngl_platform_android_pickValue__inst2() {
+        return
     }
 }
 
-internal object SnglProcess {
+object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -1747,8 +4048,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self = this
-        state.created(p0)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -1759,31 +4060,33 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self === this) state.__live_self = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!state.visible) {
-            state.visible = true
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible) {
-        if (!state.visible) {
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
-    if (state.visible) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -1793,33 +4096,33 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            Row(modifier = Modifier.padding(Dp(4.0f), Dp(4.0f), Dp(4.0f), Dp(4.0f))) {
-                for (opt in listOf(ChoiceRecord(label = "small", value = "small"), ChoiceRecord(label = "medium", value = "medium"), ChoiceRecord(label = "large", value = "large"))) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = state.value == opt.value, onClick = {
-                            state.pickValue(opt.value)
+            Row(modifier = flexed(styleModifier(Style(padding = Measurement(px = 4.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })) {
+                for (opt in listOf(Choice__record__string(label = "small", value = "small"), Choice__record__string(label = "medium", value = "medium"), Choice__record__string(label = "large", value = "large"))) {
+                    Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = (state.value__inst0 == opt.value), onClick = {
+                            state.pickValue__inst0(opt.value)
                         })
-                        Text(text = opt.label)
+                        Text(text = opt.label, modifier = Modifier)
                     }
                 }
             }
-            Column(modifier = Modifier.padding(Dp(5.0f), Dp(5.0f), Dp(5.0f), Dp(5.0f))) {
-                for (opt in listOf(ChoiceRecord(label = "one", value = "one"), ChoiceRecord(label = "two", value = "two"))) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = state.value__inst1 == opt.value, onClick = {
+            Column(modifier = flexed(styleModifier(Style(padding = Measurement(px = 5.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })) {
+                for (opt in listOf(Choice__record__string(label = "one", value = "one"), Choice__record__string(label = "two", value = "two"))) {
+                    Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = (state.value__inst1 == opt.value), onClick = {
                             state.pickValue__inst1(opt.value)
                         })
-                        Text(text = opt.label)
+                        Text(text = opt.label, modifier = Modifier)
                     }
                 }
             }
-            Column() {
-                for (opt in listOf(*state.more.map({ m: String -> ChoiceRecord(label = m, value = m) }).toTypedArray())) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = state.value__inst2 == opt.value, onClick = {
+            Column(modifier = Modifier) {
+                for (opt in listOf(*state.more__inst0.map({ m: String -> Choice__record__string(label = m, value = m) }).toTypedArray())) {
+                    Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = (state.value__inst2 == opt.value), onClick = {
                             state.pickValue__inst2(opt.value)
                         })
-                        Text(text = opt.label)
+                        Text(text = opt.label, modifier = Modifier)
                     }
                 }
             }
@@ -1829,6 +4132,81 @@ internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContex
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
+}
+
+fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = (if (((flex == null) || (flex!! <= 0.0))) m else m.then(share(flex!!.toFloat())))
+
+fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
+    var m: androidx.compose.ui.Modifier = Modifier
+    var top: Measurement? = (if ((s.marginTop != null)) s.marginTop else (if ((s.marginY != null)) s.marginY else s.margin))
+    var right: Measurement? = (if ((s.marginRight != null)) s.marginRight else (if ((s.marginX != null)) s.marginX else s.margin))
+    var bottom: Measurement? = (if ((s.marginBottom != null)) s.marginBottom else (if ((s.marginY != null)) s.marginY else s.margin))
+    var left: Measurement? = (if ((s.marginLeft != null)) s.marginLeft else (if ((s.marginX != null)) s.marginX else s.margin))
+    if (((((top != null) || (right != null)) || (bottom != null)) || (left != null))) {
+    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + 0.0).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + 0.0).toFloat()))
+    }
+    if ((s.zIndex != null)) {
+    	m = m.zIndex(s.zIndex!!.toFloat())
+    }
+    if (((s.minWidth != null) || (s.maxWidth != null))) {
+    	m = m.widthIn((if ((s.minWidth != null)) Dp((s.minWidth!!.px + (16.0 * (s.minWidth!!.em + s.minWidth!!.rem))).toFloat()) else Dp.Unspecified), (if ((s.maxWidth != null)) Dp((s.maxWidth!!.px + (16.0 * (s.maxWidth!!.em + s.maxWidth!!.rem))).toFloat()) else Dp.Unspecified))
+    }
+    if ((s.maxHeight != null)) {
+    	m = m.heightIn(Dp.Unspecified, Dp((s.maxHeight!!.px + (16.0 * (s.maxHeight!!.em + s.maxHeight!!.rem))).toFloat()))
+    }
+    if ((s.width != null)) {
+    	m = m.width(Dp((s.width!!.px + (16.0 * (s.width!!.em + s.width!!.rem))).toFloat()))
+    }
+    if ((s.height != null)) {
+    	m = m.height(Dp((s.height!!.px + (16.0 * (s.height!!.em + s.height!!.rem))).toFloat()))
+    }
+    if ((s.opacity != null)) {
+    	m = m.alpha(s.opacity!!.toFloat())
+    }
+    var shape: androidx.compose.ui.graphics.Shape = (if ((s.borderRadius == null)) RectangleShape else RoundedCornerShape(Dp((s.borderRadius!!.px + (16.0 * (s.borderRadius!!.em + s.borderRadius!!.rem))).toFloat())))
+    if ((s.borderRadius != null)) {
+    	m = m.clip(shape)
+    }
+    var edge = 0.0
+    if ((s.borderWidth != null)) {
+    	edge = (s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem)))
+    	m = m.border(Dp((s.borderWidth!!.px + (16.0 * (s.borderWidth!!.em + s.borderWidth!!.rem))).toFloat()), composeOf((if ((s.borderColor != null)) s.borderColor!! else (if ((s.color != null)) s.color!! else Color()))), shape)
+    }
+    if ((paints && (s.background != null))) {
+    	m = m.background(androidx.compose.ui.graphics.Color(red = s.background!!.r.toInt(), green = s.background!!.g.toInt(), blue = s.background!!.b.toInt(), alpha = s.background!!.a.toInt()), shape)
+    }
+    top = (if ((s.paddingTop != null)) s.paddingTop else (if ((s.paddingY != null)) s.paddingY else s.padding))
+    right = (if ((s.paddingRight != null)) s.paddingRight else (if ((s.paddingX != null)) s.paddingX else s.padding))
+    bottom = (if ((s.paddingBottom != null)) s.paddingBottom else (if ((s.paddingY != null)) s.paddingY else s.padding))
+    left = (if ((s.paddingLeft != null)) s.paddingLeft else (if ((s.paddingX != null)) s.paddingX else s.padding))
+    if ((((((edge != 0.0) || (top != null)) || (right != null)) || (bottom != null)) || (left != null))) {
+    	m = m.padding(Dp((nonNegative((if ((left == null)) 0.0 else (left!!.px + (16.0 * (left!!.em + left!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((top == null)) 0.0 else (top!!.px + (16.0 * (top!!.em + top!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((right == null)) 0.0 else (right!!.px + (16.0 * (right!!.em + right!!.rem))))) + edge).toFloat()), Dp((nonNegative((if ((bottom == null)) 0.0 else (bottom!!.px + (16.0 * (bottom!!.em + bottom!!.rem))))) + edge).toFloat()))
+    }
+    return m
+}
+
+fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
+    }
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -1955,6 +4333,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/win32 --
-pass sha256:59381b78356966c7ec984731356dbc67
+pass sha256:2ee1efc03f403e639fedf795ead860d1
 -- run/kotlin/android --
-pass sha256:e53449fd4b21a279ce5049ed30816233
+pass sha256:e0819cc1ca6d2fa07fae398fbdb3c2c8

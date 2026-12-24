@@ -64,7 +64,7 @@ func testTheOtherInstanceReadsTheWrite(t test.Test, c main) {
     t.assert(c.s != null && c.s.shown.value == "picked b")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:291bc5d0ea6ccaa5267b782bb79436f4
+sha256:600660391cf120ce77934acd344927f1
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:291bc5d0ea6ccaa5267b782bb79436f4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:a4c31694a2e4cf0679cd89ae79e26dc1
+sha256:b1389510843494dc0b1078b717514b87
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:a4c31694a2e4cf0679cd89ae79e26dc1
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:bbd8980727e8b0cbc97ff6ff26f9c2c3
+sha256:791eff5b8f4504d69885bca4a0b81b37
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:bbd8980727e8b0cbc97ff6ff26f9c2c3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:83685f4a12af55c1d1366d7e1b522996
+sha256:4b8028a2215c31aee202ba02a64febfe
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:83685f4a12af55c1d1366d7e1b522996
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:06f75e4586490817c0f28bed6077efab
+sha256:1c5c5019b46207616f632da6816a58eb
 {
   "results": [
     {

@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/androidtc"
 	"duckfam.us/sngl/internal/androidtc/mavenpkg"
 	"duckfam.us/sngl/internal/androidtc/mavenresolve"
@@ -286,11 +287,11 @@ func answerMaven(u mavenURI) (mavenResult, error) {
 		return run()
 	}
 	// What a record is of: the import, and the toolchain it resolved under.
-	dir, err := os.MkdirTemp("", "sngl-maven-")
+	dir, release, err := codegen.WorkDir("maven")
 	if err != nil {
 		return mavenResult{}, err
 	}
-	defer os.RemoveAll(dir)
+	defer release()
 	if err := os.WriteFile(filepath.Join(dir, "import"), []byte(u.unpinned()+"\n"), 0o644); err != nil {
 		return mavenResult{}, err
 	}

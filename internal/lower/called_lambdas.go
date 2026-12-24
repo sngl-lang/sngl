@@ -2,6 +2,7 @@ package lower
 
 import (
 	"slices"
+	"sync"
 
 	"duckfam.us/sngl/ir"
 )
@@ -11,6 +12,24 @@ import (
 // nothing is no statement. Inlining a component leaves these where it hands
 // one of its callbacks a function literal.
 func SpliceCalledLambdas(pkg *ir.Package) {
+	params := sync.OnceValue(func() map[string]bool { return paramNames(pkg) })
+	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
+		for i := 0; i < len(stmts); i++ {
+			body, ok := CalledBody(stmts[i])
+			if !ok || declaresNamed(body, func(name string) bool {
+				return params()[name] || namedIn(stmts[:i], name) || namedIn(stmts[i+1:], name)
+			}) {
+				continue
+			}
+			stmts = slices.Concat(stmts[:i], body, stmts[i+1:])
+			i--
+		}
+		return stmts
+	})
+}
+
+// paramNames is the name of every parameter a function of pkg takes.
+func paramNames(pkg *ir.Package) map[string]bool {
 	params := map[string]bool{}
 	eachFuncList(pkg, func(fns *[]*ir.Func) {
 		for _, f := range *fns {
@@ -27,19 +46,16 @@ func SpliceCalledLambdas(pkg *ir.Package) {
 		}
 		return nil
 	})
-	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
-		for i := 0; i < len(stmts); i++ {
-			body, ok := CalledBody(stmts[i])
-			if !ok || declaresNamed(body, func(name string) bool {
-				return params[name] || namedIn(stmts[:i], name) || namedIn(stmts[i+1:], name)
-			}) {
-				continue
-			}
-			stmts = slices.Concat(stmts[:i], body, stmts[i+1:])
-			i--
-		}
-		return stmts
-	})
+	return params
+}
+
+func callsLambda(s ir.Stmt) bool {
+	cs, ok := s.(*ir.CallStmt)
+	if !ok || cs.Call == nil {
+		return false
+	}
+	_, ok = cs.Call.Callee.(*ir.Lambda)
+	return ok
 }
 
 // CalledBody is what s runs, where s calls a lambda that takes nothing and
@@ -69,7 +85,7 @@ func WithoutReturns(stmts []ir.Stmt) ([]ir.Stmt, bool) {
 			continue
 		}
 		guard, ok := s.(*ir.If)
-		if !ok || guard.Catch != nil || guard.Finally != nil || len(guard.Else) > 0 || len(guard.Body) != 1 {
+		if !ok || guard.Guarded() || len(guard.Else) > 0 || len(guard.Body) != 1 {
 			return nil, false
 		}
 		if r, ok := guard.Body[0].(*ir.Return); !ok || r.Value != nil {

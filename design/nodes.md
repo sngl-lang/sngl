@@ -697,7 +697,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   Now a build emitting no Kotlin keeps the clone and clears its
   `KtOverride`, so the shaker roots it no longer: one nothing calls is shaken
   like any func, one the program calls is generated, and one whose signature
-  names a `#[kt.native]` struct is declined by `codegen.declineKotlinTypes`,
+  names a `#[kt.native]` struct is declined by `codegen.declineForeignTypes`,
   where before the Go generator wrote `*android.os.Bundle` and gofmt faulted
   (`TestKtOverrideOffKotlin`). The interpreter (`run`, `test`) never splices,
   so it holds the func as the component's and runs what calls it.
@@ -734,15 +734,15 @@ declaration itself. Two things about the name that are easy to get wrong:
 - **A component is a host class by two marks, paired once its body is read.**
   `#[kt.self("Name")]` on a component's var says the component subclasses the
   var's type, a `#[kt.native]` struct, with the var its `this`;
-  `#[android.component(kind, …)]` on the component says which Android app
+  `#[android.component(kind)]` on the component says which Android app
   component the class is (`activity` or `service`, a service's manifest
   arguments as `#[android.service]`'s). The two sit on two declarations, so
   neither handler sees both: each records what it said in the checker
   (`selfMarks`, `componentMarks`) once its target is right, and
   `checkHostClass`, at the end of `checkComponentBody`, pairs them, checks the
-  base is a host type and that a service's body holds no node, and sets
+  base is a host type, and sets
   `Component.HostClass` (the name defaults to the component's with its first
-  letter raised; a service's `Class` is `"." + Name`). The host type is checked
+  letter raised). The host type is checked
   there rather than in the mark because a struct's `#[kt.native]` may be
   queued after the var's mark. Recording a mark whatever else is wrong with it
   keeps one mistake from being reported again as an unpaired mark. A target's
@@ -751,7 +751,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   is a keyword, so the grammar admits it as a mark's name and as a func's,
   and `registerFunc` refuses it for any func but a macro
   (`testdata/error_kt_self.sngl`, `error_func_named_component.sngl`).
-  An `application` is the third kind: it takes only the kind, its body is
+  An `application` is the third kind: its body is
   empty and it holds no var but its self (`checkHostClass`), and
   `checkApplicationFuncs`, after the purity fixed point, refuses a func that
   writes state, reads a var but the self or calls a func that is neither pure
@@ -881,6 +881,46 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`TestActivityRootsAreRecorded`, `TestOverridesJoinTheirActivity`,
   `TestOneActivityRecordsItsRoots`, `TestContentBesideAnActivityJoinsNone`,
   `codegen/platform/android/activities_test.go`).
+- **A class component whose mark names a prop is a class per name.**
+  `#[android.component(kind, name="name")]` (`HostClass.NameProp`) says which
+  const string prop a render names its class in, and
+  `android.activity(name="Video")` is then a class Video of its own. The render
+  is pointed at a copy of the component per name (`classNames`,
+  `ir/namedclass.go`) in the walk `NoteReachedMarks` already makes, before
+  anything reads a class, so everything after sees two components and needed
+  no rule for two classes of one; what the program says through the node's
+  `#id` -- its type, which `android.intent` reads, and the methods called
+  through it -- is moved to the copy after the walk. A copy shares the source of
+  its funcs, so a method is matched to its class by `Func.KtOverrideClass` too.
+  A name handed down by a wrapper's prop is declined (`Reached.UnreadClass`):
+  the wrapper is one body, whose one node cannot be two classes. Two components
+  of one class name are declined, which kotlinc said of a file no program wrote
+  (`cmd/sngl/testdata/android_class_per_render.txt`).
+- **A receiver is a class component of one method.** Android makes a
+  BroadcastReceiver for a broadcast and is done with it when `onReceive`
+  returns, so `writeReceiverClassKt` holds its self for that call only and
+  starts the process from the context it is handed, the receiver being none.
+  `onReceive` is abstract and must say `super=never`, as `Service.onBind` must.
+  Its entry is `Reached.Receivers`', merged with its `manifest.self`, and
+  `exported` is always written, which Android asks of an entry with a filter.
+  `android.receiver` is one written in SNGL.
+- **What an app hears is SNGL over an override, a filter and a native.**
+  `android.onIntent` is two `#[kt.override]` funcs, `onCreate` and
+  `onNewIntent`, of whichever activity shows it; the first runs only where there
+  is no saved state, or an activity turned on its side would hear its intent
+  again. `onLink` and `onShare` are it with the `manifest.self` filter other
+  apps find the activity by, and test the intent themselves, since one activity
+  has every filter of what it shows. A link is under a site by its next
+  character too (`_under`), or `example.com.evil` was `example.com`.
+  `onBroadcast` is an `effect` around `listen`, and generic in its family so it
+  stands beside the app, where an effect lasts as long as the process, as well
+  as in a window. An application's funcs run before there is state and its body
+  draws nothing, so it calls `listen` itself. `withPermission` declares the
+  permission and shows `granted` or `denied` by what `PermissionWatch` says,
+  which looks again at every resume, since the user may have been to the
+  settings. Both natives' Kotlin is `lib/platform/android/kt`, shipped where
+  reached as a program's `#[kt.source]` is
+  (`cmd/sngl/testdata/android_intents.txt`).
 - **One activity starts another by the `#id` of the node that renders it.**
   `android.intent(p)` is the `Intent` for the activity `player #p { … }`
   renders (`android.content.Intent(SnglProcess.context, Player::class.java)`),
@@ -903,30 +943,33 @@ declaration itself. Two things about the name that are easy to get wrong:
   that crosses activities (each activity's `NavHost` is its own), and a test
   of an activity that is not the launcher, since a test composes
   `MainScreen`, the launcher's window.
-- **An activity or a service component declares its intent filters with
-  marks, the launcher among them.**
-  `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]` is one `<intent-filter>`: an
-  `<action>` per action (one or more), a `<category>` per category, and a
-  `<data>` per value of the data columns holding that one attribute, which the
-  platform joins into one set per attribute as it would one `<data>` of
-  several. Its arguments are `list[string]`, a mark argument form of their
-  own (`argStrings`: a list literal of constant strings, by name or
-  position); a repeated mark is a filter each, and a child node would have
-  had to be written in the activity's body, which is its content.
-  `#[android.launcher]` is the MAIN/LAUNCHER filter by name, and the lib's
-  `activity` carries it. Each mark appends its filter, at the mark, to the
-  checker's `filterMarks`; `checkHostClass` moves them onto
-  `HostClass.Filters` and refuses them on a component that is no activity or
-  service. A service's are put beside its `Service` in
-  `Reached.Filters` (`ir.ClassFilter`, by class) where `NoteReachedMarks`
-  adds it, and `manifestElements` adds them to its `<service>` after its
-  `action`'s. An activity's are its `ManifestActivity.Filters`
-  (`manifestActivity`: merged and sorted as any filter is, so two marks
-  saying one filter are one and filters stand in the order of their
-  content), which `writeManifestXML` writes in the `<activity>`. An activity
-  with a filter is `exported="true"`, one with none `false` and no launcher;
-  `android.app`'s `supportsPictureInPicture`, `configChanges` and
-  `launchMode` are the launcher's (`isLauncher`). Go still writes two
+- **What the manifest says of an activity or a service component is written in
+  it, the launcher among it.** The mark says only which class the component is.
+  Its exported, launchMode, foregroundServiceType and filters are a
+  `manifest.self` in its body or in what it shows, and
+  `android.launcher` is a const component holding one, the MAIN/LAUNCHER
+  filter. They were arguments and marks of the class component
+  (`#[android.launcher]`, `#[android.intentFilter(…)]`) and options of
+  `android.app`, three ways to say one entry with a rule for which won; a
+  component that needs a filter, as one hearing a link does, could not say so
+  of the activity it was shown in. `Reached.Selves` holds them all
+  (`ir.ClassEntry`), `activitySelves` keys an activity's by class and
+  `manifestActivity` merges and sorts them, so two saying one filter are one
+  and filters stand in the order of their content, which
+  `writeManifestXML` writes in the `<activity>`; `manifestElements` does the
+  same for a `<service>`. `android.launcher` in a service is declined there.
+  The launcher's window is found by its selves too (`activityViews`'
+  `launches`), ahead of the classes. The library's launcher is found by the
+  mark `#[android.launches]` (`Component.Launches`), never by name, where the
+  checker adds it (`design/windows.md`). It is written in `ui.app`'s override,
+  which lowering swaps in after the marks are read, so `NoteReachedMarks` reads
+  a bodyless component's override for the target (`manifestReach.body`), for
+  what it declares and nothing else: a permission a branch of an override needs
+  is read once it is lowered, or every app showing rich text asked for INTERNET
+  by an image it had not (`testdata/markup_inline.txtar`); and
+  its body is empty once its node is dropped, which `lowerInlinePure` tells
+  from an unmarked primitive by `Bodyless`. An activity
+  with a filter is `exported="true"`, one with none `false` and no launcher. Go still writes two
   launchers of its own, each `goLauncher`, the filter written through
   `writeManifestElement` byte for byte as the old constant was: a device
   test's `MainActivity` where it reaches no activity (`agentLauncher`), and
@@ -934,12 +977,29 @@ declaration itself. Two things about the name that are easy to get wrong:
   names `goLauncher("MainActivity")`
   (`cmd/sngl/testdata/android_intent_filter.txt`, `error_kt_self.sngl`,
   `TestActivityFiltersAreWritten`).
+- **`manifest.self` speaks of the nearest class component's entry.** Its tag,
+  `self` (`ir.ManifestSelf`), is no XML element and no row of the manifest
+  table, whose every row a library's manifest may hold: the reach walk
+  records it apart (`Reached.Selves`, `ir.ClassEntry`) with the class around
+  it, and the build makes it an `<activity>` or a `<service>` of that class's
+  name (`selfEntry`), so it merges with what the mark says as any two
+  declarations of one entry do, a clash naming both sides. The class is a
+  class component's own in its body, and in a slot the class the slot is
+  inserted in (`manifestReach.slotClasses`, which crosses a component that
+  renders the activity around its own slot), so a service rendered in an
+  activity's window keeps its filters to itself. A `self` in no class is the
+  one activity's there is and declined where there are several, the rule a `#[kt.override]` func is held to (`activitySelves`). A prop only
+  one kind has is declined on the other (`selfProps`)
+  (`cmd/sngl/testdata/android_manifest_self.txt`).
 - **A service is a class component that draws nothing, reached like a
   library, and spliced once however often it is rendered.** A component
-  marked `#[android.component(service, …)]` holds state and funcs and no
-  node. Where the program renders it, `ir.NoteReachedMarks` adds its
-  `HostClass.Service` to `Reached.Services`, so the manifest's `<service>`
-  comes from the marker through the path `#[android.service]` takes, and an
+  marked `#[android.component(service)]` holds state and funcs, and no
+  node but what declares (`ir.DeclaresOnly`: a manifest node, a library, a
+  component of those), which `checkDrawsNothing` asks once every body is
+  checked. Where the program renders it, `ir.NoteReachedMarks` adds its
+  class to `Reached.Services`, so the manifest's `<service>`
+  comes from the render through the path `#[android.service]` takes, with what
+  its `manifest.self` says, and an
   unrendered one has neither entry nor class. `passNoInlineComponents`
   splices a class component where it is first rendered and drops every other
   unconditional render (`classSpliced`): the process holds one instance, so
@@ -1087,6 +1147,14 @@ declaration itself. Two things about the name that are easy to get wrong:
   on a class component, a service's node is dropped by the lowering, and
   the walk alone lost its permissions
   (`cmd/sngl/testdata/android_class_component_permissions.txt`).
+  `#[android.feature]` and `#[android.queries]` are the func-side form of a
+  `manifest.feature` and a `manifest.queries`: each puts the entry itself on
+  the declaration (`DeclInfo.Manifest`), noted into `Reached.Manifest` and
+  walked for again at emit (`markedEntries`), and merged as a node's is
+  (`testdata/error_android_feature.sngl`). A library's `<uses-feature>` and
+  `<queries>` are still left out of its `maven:` package and noted, since
+  reading them would move the pin of every import that has one; a
+  `<provider>` of a `<queries>` cannot be written.
 - **A Maven library is a node, written with the hash of its file, and a build
   resolves nothing.** `android.library(coord=…, sha256=…)` renders nothing:
   its component is marked `#[android.libraryFrom("coord", "sha256", jvm="jvm")]`, the
@@ -1161,13 +1229,31 @@ declaration itself. Two things about the name that are easy to get wrong:
   `sngl:platform/android/manifest`, for the reason a library is one: what a
   library brings is then a component, rendered by whoever uses it, and a
   program that never renders it declares nothing. Each is a
-  `const component … F {}` marked `#[manifest.element("tag")]`
+  `const component … {}` marked `#[manifest.element("tag")]`
   (`markManifestElement`, `Component.ManifestTag`), whose every prop is a
-  const string, bool or int; `ir.NoteReachedMarks` reads them off each
+  const string, bool, int or map of strings; `ir.NoteReachedMarks` reads them off each
   instance as it reads a library's (`ManifestElement`, a declaration written
-  in another being its child and not an entry of its own), a prop handed down
-  sets `UnreadManifest` and a child that is no declaration
+  in another being its child and not an entry of its own), a prop no const
+  reader reads sets `UnreadManifest` and a child that is no declaration
   `UnheldManifestChild`, each for the build to decline saying which, and passInlinePure drops the node.
+  **An entry is written in a portal**, `manifest.root` for the `<manifest>`'s
+  and `manifest.application` for the `<application>`'s, which stands anywhere
+  and lifts what it holds to that level (`manifestReach.declare`,
+  `ManifestElement.In`), out of another declaration too. Each level is a family
+  -- `rootEntry`, `applicationEntry`, `componentEntry`, `filterEntry` -- so an
+  entry in another's place is an error at the check, where it was a decline
+  naming the shape (`testdata/error_android_manifest_place.sngl`). A
+  `<meta-data>` has two places and a family has one parent, so it is generic in
+  the family it stands in, as `xml.element` is, and the build holds both to
+  their place (`checkManifestPortal`). `xml.element(tag, attrs)` of
+  `sngl:platform/android/xml` is any element: `manifestTyped` spells what the
+  table has a row for as its node would, by prop, ahead of the merge, so one
+  entry written either way is one, and keeps the XML's name for the rest,
+  which the writer puts after the row's own. An element the table does not know
+  is held to nothing, named by its `android:name` or, with none, by all it
+  says. `manifest.application`'s `attrs` stand over the attributes the build
+  writes by the same name (`applicationElement`), bar the class, which is a
+  component's to say (`raw.sngl`).
   A child that is a *wrapper* -- a component of no tag whose body is one node
   or more, each of a declaration or of another wrapper (`manifestWrapper`) --
   stands in the declaration as what it holds: its declarations are the
@@ -1177,36 +1263,54 @@ declaration itself. Two things about the name that are easy to get wrong:
   prop to that value, through every wrapper between; a bool prop the
   wrapper's node did not write is unset, as one a declaration does not write
   is (no filter child nor `<meta-data>` has a bool column, so nothing reaches
-  that case yet). The wrapper's node is `nested`, and the walk does not go
-  into its component there (nor mark it seen), so the same wrapper rendered
-  outside any declaration is still walked where it is, its props unbound:
-  binding per instance is only possible where the walk descends from the
-  node, which inside a declaration it does (M11). The nodes of a wrapper's
-  body are never `nested`: the body is every instance's, and marking them
-  from one inside a declaration dropped the entries of one outside, or not,
-  by which was written first (`key_held_first.sngl`, `key_loose_first.sngl`,
-  `boot_held_first.sngl`, `boot_loose_first.sngl`). An intent filter a
-  wrapper walked there holds is declined as one written outside any
+  that case yet). The declarations are read
+  in a walk of their own (`manifestReach.visit`), made only where one is
+  reached, which goes into a component once per *instance*, under the props
+  its node binds, and stops at a declaration, whose children are its own. So
+  a component handing a prop to a declaration declares an entry for each of
+  its nodes (`handed.sngl`), and what a caller writes in its slot is read
+  under the caller's props. A `for` over a constant list is read once an
+  iteration, inside a declaration and outside one, its variables bound in a
+  scope of their own that falls through to what is around the loop
+  (`manifestScope.iterations`, `looped.sngl`). One over a list the build cannot
+  read is declined inside a declaration, whose children it leaves uncounted,
+  and is read once outside one, as an `if` is. `reaches` skips a component holding no
+  declaration, so the walk costs what declares and no more; it remembers a
+  component as holding none only from a walk that found none, since one cut
+  short in a cycle has not seen all of it (`mutual.sngl`). It was one walk
+  of each component, once, with its props unbound: a prop handed down was
+  declined, and which of a wrapper's two renders was walked hung on
+  bookkeeping of the nodes inside declarations. An intent filter a
+  wrapper holds outside any is declined as one written outside any
   declaration: `manifestElements` checks the shape of what was reached ahead
   of `UnreadManifest`, so the decline names where the filter stands rather
-  than the props it leaves unbound. A component of no body
-  (`ui.text`) or an empty one is no wrapper, and nor is one that holds
+  than the props it leaves unbound. An empty component is no wrapper, and nor
+  is one that holds
   itself, through other wrappers (`manifestWrapper`'s path) or through a
   declaration (`manifestScope.expanding`): recursive components check, and
   either cycle overflowed the stack; each is now `UnheldManifestChild`
   (`android_manifest_nodes.txt`'s `wrapped.sngl`, `unheld.sngl`,
-  `empty.sngl`, `shown.sngl`, `cycle.sngl`, `cycle_in_filter.sngl`). The package is its own and not
+  `cycle.sngl`, `cycle_in_element.sngl`). The package is its own and not
   `sngl:platform/android` because `service` and `permission` are macros
   there already and a package declares a name once; a package below a
   platform's own is that platform's. The note appends what it finds and the
   build merges (`mergeManifest`): the same tag and `name` is one entry -- two
   libraries each adding a `<meta-data>` to androidx.startup's provider is the
-  case -- whose children are the union, an attribute unset on one side (`""`,
-  a `maxSdk` of 0) takes the other's value, and of two set values that differ,
-  two bools among them, the program's stands over a library's (one with a
+  case -- whose children are the union, an attribute unset on one side (`""`)
+  takes the other's value, and of two set values that differ,
+  two bools among them, the program's stands over that of a SNGL package it
+  imports (`ManifestElement.Imported`), and that over a library's (one with a
   `from`), as an app's manifest stands over the manifests Gradle merges into
   it: that is what lets a program name its own `appComponentFactory` where
-  androidx.core names one. Two of the program's, and two libraries' the
+  androidx.core names one. Two of one rank are the wider where the attribute
+  says how much is asked for (`widest`): a permission's `maxSdk`, none being
+  always, and a feature's `required`, so each declaration has what it needs.
+  None is there read as the most and not as unset (`manifestSays`): a package
+  that asks for a permission always was narrowed by another asking up to 28.
+  `#[android.permission]`'s entry ranks with an imported package's, so a node
+  of the program's narrows it
+  (`cmd/sngl/testdata/android_manifest_merge.txt`). Any other two of the
+  program's, and two packages' or libraries' the
   program says nothing of, are declined naming both sides -- a position, a
   library's coordinate, or the mark for a service a mark declared, which is
   written at no node -- and a clash between libraries is held until every
@@ -1228,8 +1332,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`TestLibraryBoolsAreSaidAsTheirManifestsSay`). What no
   manifest holds -- an intent filter of nothing or of no `<action>`, an
   `<action>`, `<category>` or `<data>` outside a filter, a filter holding
-  anything else, a child of a leaf, a tag the table does not know -- is
-  declined too (`checkManifestShape`, `TestManifestShapeDeclines`). **An
+  anything else, a child of a leaf, which only an `xml.element` can still
+  write -- is declined too (`checkManifestShape`, `TestManifestShapeDeclines`). **An
   intent filter is its children, as the XML is:** `manifest.intentFilter`
   has no props and holds `manifest.action(name)` (one or more),
   `manifest.category(name)` and `manifest.data(scheme, host, path, pathPrefix, mimeType)`, each a row of the table; a filter of `VIEW` with
@@ -1270,6 +1374,44 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`cmd/sngl/testdata/android_manifest_nodes.txt`, `TestMergeManifest`,
   `TestMergeManifestDeclines`, `TestManifestFollowsSelection`,
   `TestWriteManifestElementEscapes`, `testdata/error_android_library.sngl`).
+- **What an app says of itself as a whole is an option of `android.app`.**
+  `version`, `versionCode`, `allowBackup`, `largeHeap` and `without` are the
+  artifact's props and not nodes, since an app has one of each and no component
+  of it may say another. The writer wrote `1.0`, `1` and `true` whatever
+  `version` said. `without` drops a permission from what is reached before the
+  merge (`withoutPermissions`), so it stands over a mark, an imported package and
+  a library alike, and the program's own node for one it refuses is declined. A
+  Gradle build's libraries are merged by Gradle, so there it is written as
+  `tools:node="remove"` (`cmd/sngl/testdata/android_app_options.txt`).
+- **A resource, an asset and a native library are nodes too, read by the walk
+  the manifest's are.** `sngl:platform/android/res` and
+  `sngl:platform/android/apk` declare components marked
+  `#[manifest.element("res:…")]` and `"apk:…"`, tags no XML element has, so
+  wrappers, loops over constant lists and handed-down props work as they do in
+  a manifest. `ManifestElement.File` tells them apart: the walk lifts one out of
+  whatever it stands in, as it does a portal, and keeps it on `Reached.Files`.
+  `#[android.resource]`, `#[android.asset]` and `#[android.nativeLib]` are the
+  func-side form, on `DeclInfo.Manifest` with the others.
+  **A `src` is beside whoever wrote the string**, not beside the component that
+  hands it on: `manifestScope.resolve` returns the scope the literal was found
+  in, `source` the package of that scope, and `Package.ReadBeside`, which the
+  checker sets, reads it. A mark's file is read at the check, and a directory
+  package holding one is not kept between checks (`readBesideFile`), a kept one
+  being told unchanged by its SNGL alone.
+  A library component is spelling for whoever renders it, so what `res.color`
+  or `android.launcher` holds has the position and the package of the node
+  rendering it (`manifestScope.writer`); before that a clash of two
+  `res.color`s named one line of the library twice.
+  `reachedFiles` merges by type, name and qualifiers, or by path: the program's
+  own over an imported package's, that over what the build writes
+  (`buildEntries`: `Theme.App` and the colors of the `color` option), and any
+  other two that differ are declined. Values share the file of their kind.
+  `res.id("raw/chime")` is `R.raw.chime`, and declined where the app holds no
+  such resource (`checkResIDs`), except in a sources-only build, whose
+  resources are the host's. `res.value(type=…)` is one component for five types
+  because a package that declares `string` or `bool` hides the type from its
+  own props. All of it is pinned by `cmd/sngl/testdata/android_resources.txt`,
+  which builds the APK.
 - **What a library's manifest says is read whole or not at all.**
   `mavenpkg.Read` turns an AAR's `AndroidManifest.xml` into the declarations
   above, each `From` the library, and `Package.Source` writes them as a const
@@ -1320,6 +1462,20 @@ declaration itself. Two things about the name that are easy to get wrong:
   emits its declaration, so `func ToUpper[bubbletea.platform]` over
   `go:strings` is refused where it is written rather than checked and never
   run.
+- **A native handed on as a value is a lambda calling it**
+  (`lower.passNativeValues`), since its declaration is emitted nowhere: `held = upper` and `xs.map(upper)` wrote the SNGL name, which nothing declared
+  (`cmd/sngl/testdata/native_func_value_runs.txt`).
+- **A mark of another language is declined where the program uses it**, on
+  every target: a call, the function handed on or a const read by
+  `optimize.declineUnrunnableNative`, a type by `codegen.declineForeignTypes`,
+  a C function by `passCMarshal`. android was exempt from the first for the
+  sake of `go:` imports, which it bridges, and a mark has no bridge there. An
+  html build under Go cannot be asked until both of its sides are written, so
+  `declineGoNatives` asks what the page's script recorded. A context's default
+  is not a use while nothing reads the context
+  (`cmd/sngl/testdata/foreign_mark_declined.txt`). It is declined when a target
+  is built rather than when the program is checked, since the same declaration
+  is right in another target's override.
 - **`method` says the identifier is invoked *on* its first argument** rather
   than handed it: `c.Circle(1, 2)` where the default is
   `gfx.Context.Circle(c, 1, 2)`. Both are valid Go for the same method, and

@@ -1,6 +1,7 @@
 package javascript
 
 import (
+	"encoding/json"
 	"regexp"
 	"strconv"
 	"strings"
@@ -88,7 +89,13 @@ func init() {
 	reg("option.or", func(a []string) string { return "(" + a[0] + " ?? " + a[1] + ")" })
 	reg("string.length", func(a []string) string { return a[0] + ".length" })
 	reg("string.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
-	reg("string.substring", func(a []string) string { return a[0] + ".substring(" + a[1] + ", " + a[2] + ")" })
+	// JavaScript's substring swaps bounds that are out of order.
+	reg("string.substring", func(a []string) string {
+		if a[1] == "0" {
+			return a[0] + ".substring(0, " + a[2] + ")"
+		}
+		return "((s, a, b) => a < b ? s.substring(a, b) : \"\")(" + a[0] + ", " + a[1] + ", " + a[2] + ")"
+	})
 	// String.fromCodePoint throws past U+10FFFF and answers a lone surrogate
 	// half as it is: both are U+FFFD.
 	reg("string.fromCodePoint", func(a []string) string {
@@ -97,7 +104,15 @@ func init() {
 	reg("string.upper", func(a []string) string { return a[0] + ".toUpperCase()" })
 	reg("string.lower", func(a []string) string { return a[0] + ".toLowerCase()" })
 	reg("string.trim", func(a []string) string { return a[0] + ".trim()" })
-	reg("string.replace", func(a []string) string { return a[0] + ".replaceAll(" + a[1] + ", " + a[2] + ")" })
+	// `$&` is a pattern in a replacement string, not in what a function returns.
+	reg("string.replace", func(a []string) string {
+		with := a[2]
+		var lit string
+		if json.Unmarshal([]byte(with), &lit) != nil || strings.Contains(lit, "$") {
+			with = "((r) => () => r)(" + with + ")"
+		}
+		return a[0] + ".replaceAll(" + a[1] + ", " + with + ")"
+	})
 	reg("string.split", func(a []string) string { return a[0] + ".split(" + a[1] + ")" })
 
 	// --- sngl:time ---
@@ -134,7 +149,9 @@ func init() {
 	// --- list and map ---
 	// A SNGL map is a JS Map, so these are its methods rather than object keys.
 	reg("list.length", func(a []string) string { return a[0] + ".length" })
-	reg("list.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
+	codegen.RegisterIntrinsic(langJS, "list.indexOf", func(pkg *ir.Package, args []ir.Expr, translate func(ir.Expr) string) (string, []string) {
+		return indexOfJS(pkg, args[0].ExprType().Elems[0], translate(args[0]), translate(args[1])), nil
+	})
 	reg("list.join", func(a []string) string { return a[0] + ".join(" + a[1] + ")" })
 	reg("list.reverse", func(a []string) string { return "[..." + a[0] + "].reverse()" })
 	// Array.prototype.slice reads a negative bound as an offset from the end;
@@ -214,18 +231,19 @@ func init() {
 			`.map(v => v.toString(16).padStart(2, "0")).join(""))(` + a[0] + ")"
 	})
 
-	// --- Alert and File ---
+	// --- Alert ---
 	reg("Alert.toast", func(a []string) string {
 		return `(function(){var __d=document.createElement("div");__d.textContent=` + a[0] + `;__d.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:8px;color:#fff;z-index:9999;background:#333";document.body.appendChild(__d);setTimeout(function(){__d.remove()},3000)})()`
 	})
 	reg("Alert.info", func(a []string) string { return "alert(" + a[0] + ")" })
 	reg("Alert.warn", func(a []string) string { return `alert("Warning: " + ` + a[0] + ")" })
 	reg("Alert.error", func(a []string) string { return `alert("Error: " + ` + a[0] + ")" })
-	reg("Alert.confirm", func(a []string) string { return "confirm(" + a[0] + ")" })
-	// A file dialog has no synchronous form in a browser; answer as the Go
-	// backend does rather than emit something that cannot return a path.
-	reg("File.pick", func(a []string) string { return `""` })
-	reg("File.pickFolder", func(a []string) string { return `""` })
+	reg(ir.AlertConfirmID, func(a []string) string {
+		if a[1] == "null" {
+			return "confirm(" + a[0] + ")"
+		}
+		return "((__h, __m) => __h != null ? __h(__m) : confirm(__m))(" + a[1] + ", " + a[0] + ")"
+	})
 
 	reg("list.push", func(a []string) string { return a[0] + ".push(" + a[1] + ")" })
 	// splice reads a negative index as an offset from the end; an out-of-range

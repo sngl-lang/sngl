@@ -1,9 +1,10 @@
 // A match evaluates its subject once only where a statement can hold it: a
 // local bound ahead of the statement, in an imperative block. Anywhere else it
-// tests its subject once per arm, so a subject that writes state would write
+// tests its subject once per arm, so a subject with an effect would have
 // it once per arm; it is refused rather than silently repeated, as a view
 // for-else's head is.
 
+import dialog "sngl:dialog"
 import . "sngl:ui"
 
 enum Status { active, inactive }
@@ -13,8 +14,7 @@ component main node {
     var seen = 0
 
     func read() Status {
-        seen = seen + 1
-        return status
+        return dialog.Alert.confirm("On?") ? status : Status.inactive
     }
 
     // A view body has nowhere to put the local.

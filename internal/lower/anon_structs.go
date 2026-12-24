@@ -52,7 +52,9 @@ func lowerAnonStructs(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg.Symbols != nil {
 		packs.scope = pkg.Symbols.Root
 	}
-	packs.packTypes()
+	packs.packs = map[*ir.Type]*ir.Type{}
+	types := typesOf(pkg)
+	types.rewrite(packs.packType)
 	a := &anonStructs{pkg: pkg, names: map[string]bool{}, merged: map[*ir.StructDef]*ir.StructDef{}}
 	for _, sd := range pkg.Structs {
 		if !sd.Anon {
@@ -69,10 +71,13 @@ func lowerAnonStructs(pkg *ir.Package, _ Features, _ Options) error {
 	if len(a.merged) > 0 {
 		pkg.Structs = slices.DeleteFunc(pkg.Structs, func(sd *ir.StructDef) bool { return a.merged[sd] != nil })
 	}
-	ir.RewriteTypes(pkg, a.rewrite)
+	types.rewrite(a.rewrite)
 	// A literal names its declaration as well as its type.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		lit, ok := n.(*ir.StructLit)
+		if ok {
+			packs.nameLit(lit)
+		}
 		if !ok || lit.Def.In(pkg) == nil || lit.Type == nil || !(ir.IsUninternedAnon(lit.Def.In(pkg)) || a.merged[lit.Def.In(pkg)] != nil) {
 			return nil
 		}

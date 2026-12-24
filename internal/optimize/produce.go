@@ -33,7 +33,7 @@ func reachesHost(fn *ir.Func, memo map[*ir.Func]bool) bool { return ir.ReachesBu
 func (ctx *evalCtx) produce(fn *ir.Func, args []any) (any, bool) {
 	h := ctx.host
 	ow := h.OwnerFor(fn)
-	req, storable := producerRequest(ctx.pkg, h.Key(ow), ow, fn, args)
+	req, storable := producerRequest(ctx.pkg, ctx.textLanguage(), h.Key(ow), ow, fn, args)
 	memoKey := ""
 	if storable {
 		memoKey = "produce\x00" + req.Identity + "\x00" + strings.Join(req.Params, "\x00")
@@ -114,8 +114,8 @@ func (ctx *evalCtx) fail(err error) {
 // came from and the root it ran under),
 // the function, and its arguments, behind the closure digest of the
 // package's code. An argument with no stored form leaves the fold unstored.
-func producerRequest(pkg *ir.Package, key []string, ow *buildhost.Owner, fn *ir.Func, args []any) (gencache.Request, bool) {
-	params := append(slices.Clone(key), fn.Name)
+func producerRequest(pkg *ir.Package, language string, key []string, ow *buildhost.Owner, fn *ir.Func, args []any) (gencache.Request, bool) {
+	params := append(slices.Clone(key), fn.Name, language)
 	for i, a := range args {
 		var t *ir.Type
 		if i < len(fn.Params) {

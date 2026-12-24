@@ -36,10 +36,12 @@ type componentInstance struct {
 // parameter unbound -- a node in a body still generic -- keeps the original.
 //
 // A target emitting one generic component copies one all the same where a
-// codec call reaches a type parameter, since the codec reads the type.
+// codec call reaches a type parameter, since the codec reads the type, and
+// where it compares two values of one it binds to a type the target's own
+// equality does not compare (ir.ComparesParam).
 func (st *inlineCompState) instantiateRuntime(n *ir.NodeInst) error {
 	c := n.Component.In(st.pkg)
-	if c == nil || len(c.TypeParams) == 0 || st.genericComponents && len(st.codecs.GenericCodecs(c)) == 0 {
+	if c == nil || len(c.TypeParams) == 0 || st.genericComponents && len(st.codecs.GenericCodecs(c)) == 0 && !st.comparesBound(n, c) {
 		return nil
 	}
 	inst, err := st.componentInstance(n)
@@ -53,6 +55,15 @@ func (st *inlineCompState) instantiateRuntime(n *ir.NodeInst) error {
 	n.Name = inst.Name
 	n.TypeArgs, n.WrittenTypeArgs = nil, nil
 	return nil
+}
+
+func (st *inlineCompState) comparesBound(n *ir.NodeInst, c *ir.Component) bool {
+	for _, t := range ir.ComponentBindings(n) {
+		if t != nil && !t.HasTypeParam() && !ir.ComparesErased(st.pkg, t) {
+			return st.compares.Reaches(c)
+		}
+	}
+	return false
 }
 
 func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, error) {

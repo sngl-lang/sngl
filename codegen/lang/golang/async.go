@@ -1,6 +1,8 @@
 package golang
 
 import (
+	"strings"
+
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
@@ -13,9 +15,24 @@ import (
 // async.do.
 func init() {
 	codegen.RegisterIntrinsic(langGo, lower.AsyncStartIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
-		if len(args) != 1 {
+		if len(args) == 0 {
 			return "", nil
+		}
+		if len(args) > 1 {
+			spelled := make([]string, len(args))
+			for i, a := range args {
+				spelled[i] = tr(a)
+			}
+			return "snglasync.Go(" + strings.Join(spelled, ", ") + ")", []string{asyncRuntime}
 		}
 		return "go " + tr(args[0]) + "()", nil
 	})
 }
+
+func RegisterRun(platform, post string) {
+	codegen.RegisterPlatformLangIntrinsic(platform, langGo, lower.AsyncRunIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return runPosted(post, tr(args[0])), []string{asyncRuntime}
+	})
+}
+
+func runPosted(post, f string) string { return "snglasync.Run(" + post + ", " + f + ")" }
