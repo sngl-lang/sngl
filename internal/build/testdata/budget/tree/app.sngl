@@ -1,0 +1,29 @@
+import ui "sngl:ui"
+
+struct Node {
+    value int = 0
+    left  option[Node] = null
+    right option[Node] = null
+}
+
+// A component that calls itself twice over data the build does not know: the
+// optimizer has to find that out without writing out every level of it.
+component TreeView(node option[Node] = null) ui.node {
+    if node != null {
+        ui.vbox(style=ui.Style{gap=4px}) {
+            ui.text(value=string(node.value), style=ui.Style{fontWeight=bold, fontSize=12px})
+            if node.left != null {
+                TreeView(node=node.left)
+            }
+            if node.right != null {
+                TreeView(node=node.right)
+            }
+        }
+    }
+}
+
+ui.app(title="Tree") {
+    var tree = Node{value=5, left=Node{value=3}, right=Node{value=8}}
+
+    TreeView(node=tree)
+}

@@ -65,6 +65,7 @@ const (
 // because they sit after the assignment, with no rule of their own.
 var passAsyncOffload = pass{
 	name:    "NoAsyncCalls",
+	seeks:   holdsWait | holdsScheduler,
 	enabled: func(c Features) bool { return !c.AsyncCalls },
 	apply:   applyAsyncOffload,
 }

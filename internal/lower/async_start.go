@@ -48,6 +48,8 @@ func applyStartedValues(pkg *ir.Package, _ Features, _ Options) error {
 // without awaiting.
 var passAsyncStart = pass{
 	name:    "AsyncStart",
+	seeks:   holdsStart,
+	keeps:   true,
 	enabled: func(Features) bool { return true },
 	apply:   applyAsyncStart,
 }

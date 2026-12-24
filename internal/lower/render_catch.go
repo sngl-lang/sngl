@@ -27,6 +27,7 @@ import (
 // Always on: a raise is a raise on every target.
 var passRenderCatch = pass{
 	name:    "RenderCatch",
+	seeks:   holdsRenderCall,
 	enabled: func(Features) bool { return true },
 	apply:   lowerRenderCatch,
 }

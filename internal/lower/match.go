@@ -42,6 +42,8 @@ var passMatch = pass{
 
 var passMatchLate = pass{
 	name:    "MatchLate",
+	seeks:   holdsMatch,
+	keeps:   true,
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, f Features, _ Options) error {
 		return lowerMatches(pkg, f, true)

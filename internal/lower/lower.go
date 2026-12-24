@@ -24,6 +24,14 @@ type pass struct {
 	name    string
 	enabled func(Features) bool
 	apply   func(*ir.Package, Features, Options) error
+	// seeks is what the pass has nothing to do without: it is skipped where
+	// the package holds none of it (census). Zero for a pass that always
+	// runs.
+	seeks construct
+	// keeps says the pass, having run, adds no construct but those in adds,
+	// so that a census taken before it still stands.
+	keeps bool
+	adds  construct
 }
 
 // passes is the fixed execution order. Earlier passes may not depend on
@@ -425,8 +433,15 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	pkg.Consts = slices.DeleteFunc(pkg.Consts, ir.IsHostValue)
 	pkg.Vars = slices.DeleteFunc(pkg.Vars, ir.IsHostValue)
 
+	var held census
 	for _, p := range passes {
 		if !p.enabled(feats) {
+			continue
+		}
+		if p.seeks != 0 && !held.has(pkg, p.seeks) {
+			if p.name == opts.StopAfter {
+				break
+			}
 			continue
 		}
 		// Between passes no declaration the program lists is unread: a pass
@@ -439,6 +454,9 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 				d.Target = opts.Platform
 			}
 			return fmt.Errorf("lower: pass %s: %w", p.name, err)
+		}
+		if err := held.after(pkg, p); err != nil {
+			return err
 		}
 		if opts.StopAfter != "" && p.name == opts.StopAfter {
 			break

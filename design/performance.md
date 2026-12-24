@@ -296,6 +296,19 @@ targets in parallel) is not a saving.
   it was. The profile did not say so by itself: it named style folding, which
   was cheap and done 255 times. Counting the folds by the component they were
   under did.
+- **A pass with nothing to do is not run.** A pass that acts on one construct
+  walked the whole package to find there was none: ten times over in
+  `NoAsyncCalls`, for a program that waits for nothing. It says what it
+  `seeks`, and `lower.Lower` skips it where the package holds none, which one
+  walk counts for all of them (`internal/lower/census.go`). The count is as
+  hard to keep true as any other kept answer, so a pass that runs throws it
+  away unless it says it `keeps` it and what it `adds`, and
+  `TestCensusHoldsAcrossPasses` counts again after each that says so. A
+  category has to be what the pass acts on and no wider: counting any loop
+  with two variables, or any `async.start`, skipped nothing on gtk4, whose own
+  library has both. A gtk4 `hello` visits 12% fewer nodes. Nothing is gained
+  by seeking where the count would be taken for that pass alone, since it
+  costs the walk it saves.
 - **`slotsAskedEmpty` reads a body once.** The checker asked each
   expression of a component's body whether it asks `.empty` of a slot by
   walking that expression's own subtree, from inside a walk that already

@@ -30,6 +30,7 @@ import (
 // After passAsyncOffload, which makes the goroutines.
 var passOffLoopWrites = pass{
 	name:    "OffLoopWrites",
+	seeks:   holdsWait,
 	enabled: func(c Features) bool { return !c.AsyncCalls && !c.WorkOnLoop },
 	apply:   lowerOffLoopWrites,
 }
