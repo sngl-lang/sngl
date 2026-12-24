@@ -14,6 +14,11 @@
 //	    asked = true    // set before the answer arrives
 //	}
 //
+// `compute` is a wait for the program's own work: a computation long enough to
+// be seen runs beside the drawing rather than in its way.
+//
+//	total = async.compute(func() => primes(limit))
+//
 // **`query` is a request bracketed by the tree**, one asked when its node
 // mounts and again whenever its key changes, abandoned when the node leaves:
 //

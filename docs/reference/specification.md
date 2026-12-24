@@ -1227,7 +1227,7 @@ under `lib/` is one package, `lib/<path>` being `sngl:<path>`:
 | `sngl:seq`            | `count`, `range`, `step`: the `iter[int]` sequences a counting loop walks                                    |
 | `sngl:family`         | the `crosses` and `eventless` marks, and the `one[T]` slot count                                             |
 | `sngl:math`           | `pi`, `tau`                                                                                                  |
-| `sngl:async`          | `start`, `query`, and `Lifetime`: what a request belongs to, ended to stop it                                |
+| `sngl:async`          | `start`, `compute`, `query`, and `Lifetime`: what a request belongs to, ended to stop it                     |
 | `sngl:dialog`         | `Alert`, `File`                                                                                              |
 | `sngl:store/settings` | `kept`, `load`, `save` and the `store` context: values an app keeps from one run to the next                 |
 | `sngl:store/secret`   | `save`, `load`, `forget`, `available` and the `store` context: a named secret in the platform's secure store |
@@ -1657,7 +1657,20 @@ statement after it runs once `f` has ended or has reached its first wait,
 whichever comes first. A function that waits for nothing has therefore ended
 when `start` returns. `start` makes no thread, and what `f` does to the
 program's state, before a wait or after one, it does on the thread that draws,
-as an event handler does.
+as an event handler does. A computation in it holds up the screen as one in a
+handler does.
+
+`async.compute(f)` is a wait for what `f` works out, off the thread that draws:
+the program goes on drawing and handling events however long `f` takes. `f` is
+a function literal or a [const function](#const-functions). A literal may read
+any variable, whose value is copied where `compute` is called, so nothing
+written later shows in the answer; it may call only a const function, and may
+read no context, no node and no variable holding a function. Neither may the
+answer hold a function.
+
+```sngl
+total = async.compute(func() => primes(limit))
+```
 
 ## Expressions
 

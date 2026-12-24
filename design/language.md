@@ -1067,6 +1067,11 @@ The general things it needed, each of its own:
   (`colorAsyncSlots`): C's lifted literal split itself and Kotlin's opened a
   coroutine of its own, so neither was waited for
   (`cmd/sngl/testdata/dialog_confirm_func_value_runs.txt`).
+- **A pure statement after a wait stays where the wait was** (`staysOff`) where
+  it reads only what was made there, on the way to another wait or where it
+  calls a function with a body. It went back to the drawing thread to compute,
+  and to a second goroutine for the next request
+  (`testdata/async_pure_stays_off.txtar`).
 - **What a request reads may be gone by the time it reads it** (`snglasync.Go`).
   Its first reads are posted, so a page opened and closed again before the
   drawing thread is idle left them reading through a guard, `about != null`,

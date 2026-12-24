@@ -112,6 +112,9 @@ class SnglCodec<T>(val kind: Int) {
         // before it reads what they wrote.
         val active = java.util.concurrent.atomic.AtomicInteger()
 
+        // What f works out, off the thread the target draws on.
+        suspend fun <T> compute(f: () -> T): T = withContext(Dispatchers.Default) { f() }
+
         // Starts a body that waits -- a handler, an effect's mount -- on the
         // thread the target draws on, which a wait leaves and comes back to.
         // What it does before its first wait is done when start returns: a

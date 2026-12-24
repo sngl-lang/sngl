@@ -77,6 +77,8 @@ var alwaysOn = []string{
 	"CSE",
 	// Every emitted function takes every parameter it declares.
 	"CallDefaults",
+	// What another thread runs reads nothing around it on any target.
+	"ClosedComputes",
 	// An owned value a statement may not make is a statement of its own on
 	// every target, since ReleaseTemps releases what a statement borrows.
 	"ConditionalTemps",

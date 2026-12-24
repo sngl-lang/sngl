@@ -1,0 +1,41 @@
+import async "sngl:async"
+import seq "sngl:seq"
+import ui "sngl:ui"
+
+const func squares(n int) int {
+    var t = 0
+    for var i = seq.count(n) {
+        t = t + i * i
+    }
+    return t
+}
+
+const func sum(xs list[int]) int {
+    var t = 0
+    for var x = xs {
+        t = t + x
+    }
+    return t
+}
+
+func reads() int {
+    return total
+}
+
+var (
+    total = 0
+    n = 10
+    xs = [1, 2, 3]
+)
+
+component page {
+    ui.button(text="squares", @click {
+        total = async.compute(func() => squares(n))
+    })
+    ui.button(text="list", @click {
+        total = async.compute(func() => sum(xs) + n)
+    })
+    ui.button(text="impure", @click {
+        total = async.compute(func() => reads()) // ERROR(check) "async.compute calls reads, which is not const"
+    })
+}

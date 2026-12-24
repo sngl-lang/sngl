@@ -750,6 +750,8 @@ func (c *Context) Call(n *ir.Call) string {
 			c.file.works = true
 		}
 		return post + "((void (*)(void *))" + fn + ", " + ctx + ", sngl_release)"
+	case lower.AsyncComputeIntrinsic:
+		return c.compute(n)
 	case "async.begin":
 		return "sngl_async_begin()"
 	case "async.end", "async.ended":

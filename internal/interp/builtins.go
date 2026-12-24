@@ -312,6 +312,17 @@ func init() {
 		return lv.Call(nil)
 	}
 
+	intrinsics["async.compute"] = func(args []any) (any, error) {
+		if len(args) != 1 {
+			return nil, fmt.Errorf("compute: want one closure, got %d args", len(args))
+		}
+		lv, ok := args[0].(*LambdaValue)
+		if !ok {
+			return nil, fmt.Errorf("compute requires a closure, got %s", ValueTypeName(args[0]))
+		}
+		return lv.Call(nil)
+	}
+
 	intrinsics["list.filter"] = func(args []any) (any, error) {
 		list, ok := args[0].([]any)
 		if !ok || len(args) != 2 {

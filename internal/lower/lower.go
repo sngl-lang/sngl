@@ -88,6 +88,7 @@ var passes = []pass{
 	passUnit,
 	// Before anything reads what a literal calls.
 	passStartedValues,
+	passClosedComputes,
 	passAsyncReactive,
 	passOwnedState,
 	passComputed,

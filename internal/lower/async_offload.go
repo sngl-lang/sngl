@@ -30,8 +30,12 @@ import (
 // or platform package reaches the drawing thread by hand.
 const (
 	AsyncStartIntrinsic = "async.start"
-	AsyncSpawnIntrinsic = "async.spawn"
-	AsyncDoIntrinsic    = "async.do"
+	// AsyncComputeIntrinsic is sngl:async's `compute`. passClosedComputes
+	// leaves its first argument a literal reading only its parameters, and
+	// the arguments after it what those are.
+	AsyncComputeIntrinsic = ir.AsyncComputeIntrinsic
+	AsyncSpawnIntrinsic   = "async.spawn"
+	AsyncDoIntrinsic      = "async.do"
 )
 
 // passAsyncOffload moves a blocking call off the thread the target draws on.
@@ -916,10 +920,19 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	// A call after one whose answer is written may read it.
 	var bg, post []ir.Stmt
 	end := i
-	for end < len(block) && len(post) == 0 && st.flat(block[end]) && (end == i || !st.startsFromState(block[end])) {
-		b, p, err := st.split(block[end])
+	made := map[ir.Symbol]bool{}
+	for end < len(block) && len(post) == 0 {
+		s := block[end]
+		waits := st.flat(s) && (end == i || !st.startsFromState(s))
+		if !waits && !st.staysOff(block[end:], made) {
+			break
+		}
+		b, p, err := st.split(s)
 		if err != nil {
 			return nil, err
+		}
+		if lv, ok := s.(*ir.LocalVar); ok && lv.Sym != nil {
+			made[lv.Sym] = true
 		}
 		bg, post = append(bg, b...), append(post, p...)
 		end++
@@ -1345,7 +1358,8 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 			c.Callee = &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
 		}
 		for i, a := range c.Args {
-			if a.Value == nil || st.exprWaits(a.Value) || isConstLeaf(a.Value) {
+			// What a compute runs is closed, and reads nothing to bind.
+			if a.Value == nil || st.exprWaits(a.Value) || isConstLeaf(a.Value) || i == 0 && isCompute(st.pkg, c) {
 				continue
 			}
 			t := a.Value.ExprType()

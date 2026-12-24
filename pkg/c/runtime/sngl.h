@@ -176,8 +176,8 @@ typedef struct sngl_catch {
 	sngl_string message;
 	sngl_string kind;
 } sngl_catch;
-extern sngl_catch *sngl_catching;
-extern struct sngl_raised {
+extern _Thread_local sngl_catch *sngl_catching;
+extern _Thread_local struct sngl_raised {
 	sngl_string message;
 	sngl_string kind;
 } sngl_raised;
@@ -278,6 +278,24 @@ void sngl_work_wake(void *work);
  * the loop, and gives the loop back until they have answered: whether answer,
  * its sngl_ask_answer, says they confirmed. */
 bool sngl_work_ask(void (*ask)(const char *message, void (*answered)(void *ctx), void *ctx, void (*release)(void *ctx)), int (*answer)(void), sngl_string message);
+
+/* sngl_compute runs fn with ctx on a thread of its own and waits for it as a
+ * request is waited for: the loop goes on, whether on a work's stack or not.
+ * sngl_thread_leave is that thread ending, leaving what it made for
+ * sngl_thread_join to give the turn that waited. sngl_loop_wait handles what
+ * the loop has, waiting for something where it has nothing; the platform's
+ * runtime defines it. */
+typedef struct sngl_thread_left {
+	void *arena;
+	void **dropped;
+	size_t ndropped;
+	void *kept;
+	size_t nkept;
+} sngl_thread_left;
+void sngl_compute(void (*fn)(void *ctx), void *ctx);
+void sngl_thread_leave(sngl_thread_left *left);
+void sngl_thread_join(sngl_thread_left *left);
+bool sngl_loop_wait(void);
 
 /* A work runs with an arena and catch points of its own: sngl_stack_swap
  * exchanges the running ones for *arena and *catching, and sngl_arena_free

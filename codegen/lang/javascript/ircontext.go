@@ -788,6 +788,9 @@ func nativeEnumMemberJS(pkg *ir.Package, t *ir.Type, member string) (string, boo
 }
 
 func (jc *JsIRContext) evalCall(n *ir.Call) string {
+	if out, ok := jc.computeCall(n); ok {
+		return out
+	}
 	// Intrinsic dispatch by ID — never by method name — and uniformly whether
 	// the call reached codegen as a type-method call or was inlined to a direct
 	// intrinsic call. Must precede every other branch so e.g. an inlined

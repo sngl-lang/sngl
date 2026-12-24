@@ -27,6 +27,14 @@ func init() {
 		}
 		return "go " + tr(args[0]) + "()", nil
 	})
+	// The goroutine the call waits on is already off the drawing thread.
+	codegen.RegisterIntrinsic(langGo, lower.AsyncComputeIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		spelled := make([]string, len(args)-1)
+		for i, a := range args[1:] {
+			spelled[i] = tr(a)
+		}
+		return tr(args[0]) + "(" + strings.Join(spelled, ", ") + ")", nil
+	})
 }
 
 func RegisterRun(platform, post string) {
