@@ -69,7 +69,8 @@ func lowerEffects(pkg *ir.Package, feats Features, _ Options) error {
 }
 
 type effectState struct {
-	pkg *ir.Package
+	bodies bodyRefs
+	pkg    *ir.Package
 	// native is a platform that brackets a lifetime itself: only the reports
 	// are lowered, and the node keeps @mount and @unmount.
 	native   bool
@@ -1527,7 +1528,8 @@ func (st *effectState) reactiveVarsIn(e ir.Expr) []*ir.Var {
 			}
 		case *ir.Call:
 			reads := map[*ir.Var]bool{}
-			gatherFuncReads(st.pkg, n.Func.In(st.pkg), st.reactive, reads, nil)
+			st.bodies.pkg = st.pkg
+			gatherFuncReads(&st.bodies, n.Func.In(st.pkg), st.reactive, reads, nil)
 			for v := range reads {
 				take(v)
 			}
@@ -1863,7 +1865,7 @@ func (st *effectState) groupFor(comp *ir.Component) *effectGroup {
 func (st *effectState) injectSettles() {
 	none := len(st.byVar) == 0 && len(st.dirtyBy) == 0 && len(st.cellBy) == 0
 	blocks := allBlocks(st.pkg)
-	owners := newDeclCounter(st.pkg).owner
+	owners := declOwners(st.pkg)
 	hooks := map[*ir.Func]int{}
 	// A nested `if`/`for` body inside an *imperative* block is not one of
 	// these: allBlocks descends control flow in a view body and adds each

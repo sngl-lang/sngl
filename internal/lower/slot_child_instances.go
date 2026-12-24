@@ -49,6 +49,8 @@ var passSlotChildInstances = pass{
 // slotChildSynth counts the components this pass has minted, so each has its
 // own name and its events do not collide with another's.
 type slotChildSynth struct {
+	// bodies is what each function names and calls.
+	bodies   bodyRefs
 	pkg      *ir.Package
 	reactive map[*ir.Var]bool
 	// cells is what a view body re-renders from beyond the package's and the
@@ -658,7 +660,8 @@ func (st *slotChildSynth) readsReactiveState(c *ir.Call) bool {
 		return false
 	}
 	reads := map[*ir.Var]bool{}
-	gatherFuncReads(st.pkg, c.Func.In(st.pkg), st.reactive, reads, map[*ir.Func]bool{})
+	st.bodies.pkg = st.pkg
+	gatherFuncReads(&st.bodies, c.Func.In(st.pkg), st.reactive, reads, map[*ir.Func]bool{})
 	return len(reads) > 0 || st.readsCellProps(c.Func.In(st.pkg), map[*ir.Func]bool{})
 }
 
@@ -670,20 +673,9 @@ func (st *slotChildSynth) readsCellProps(fn *ir.Func, visited map[*ir.Func]bool)
 		return false
 	}
 	visited[fn] = true
-	found := false
-	_ = ir.Walk(fn.Block, func(n ir.Node) error {
-		switch x := n.(type) {
-		case *ir.Ident:
-			found = x.Sym.In(st.pkg) != nil && st.cells[x.Sym.In(st.pkg)]
-		case *ir.Call:
-			found = st.readsCellProps(x.Func.In(st.pkg), visited)
-		}
-		if found {
-			return ir.SkipAll
-		}
-		return nil
-	})
-	return found
+	refs := st.bodies.of(fn)
+	return slices.ContainsFunc(refs.syms, func(s ir.Symbol) bool { return st.cells[s] }) ||
+		slices.ContainsFunc(refs.calls, func(f *ir.Func) bool { return st.readsCellProps(f, visited) })
 }
 
 // liftableSym reports whether a symbol read inside a node is one declared

@@ -14,7 +14,8 @@ import (
 // program, since its declaration is every check's. It runs on each side of the
 // struct pass, so a payload naming a generic struct and a struct field naming
 // a generic enum each find the other's copy.
-func monomorphizeEnums(pkg *ir.Package, names map[string]bool) {
+func monomorphizeEnums(types *typeSet, names map[string]bool) {
+	pkg := types.pkg
 	for _, ed := range pkg.Enums {
 		names[ed.Name] = true
 	}
@@ -24,7 +25,7 @@ func monomorphizeEnums(pkg *ir.Package, names map[string]bool) {
 			me.copies[ed.InstanceOf] = append(me.copies[ed.InstanceOf], enumInstance{ed.InstanceArgs, ed})
 		}
 	}
-	ir.RewriteTypes(pkg, me.rewrite)
+	types.rewrite(me.rewrite)
 }
 
 type enumInstance struct {
@@ -108,7 +109,7 @@ var passMonomorphizeEnums = pass{
 		for _, sd := range pkg.Structs {
 			names[sd.Name] = true
 		}
-		monomorphizeEnums(pkg, names)
+		monomorphizeEnums(typesOf(pkg), names)
 		return nil
 	},
 }

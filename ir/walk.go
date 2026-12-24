@@ -3,7 +3,17 @@ package ir
 import (
 	"fmt"
 	"reflect"
+	"sync/atomic"
 )
+
+// nodeVisits counts the nodes every walk has visited (NodeVisits), added to
+// once a walk.
+var nodeVisits atomic.Int64
+
+// NodeVisits is how many nodes Walk, Rewrite and their kin have visited since
+// the process began: what a build's walks cost, in a number that is the same
+// on a busy machine and an idle one (TestAllocBudget).
+func NodeVisits() int64 { return nodeVisits.Load() }
 
 // Walk visits every node reachable from root in pre-order, read-only: the
 // callback cannot replace nodes. It reaches exactly what Rewrite reaches, in
@@ -17,22 +27,19 @@ import (
 // read-after-visit rule for Children, Props and an If's Body.
 func Walk(root any, visit func(Node) error) error {
 	w := walker{visit: visit}
-	w.root(root)
-	return w.err
+	return w.run(root)
 }
 
 // WalkStmts is a read-only walk whose callback fires only on statements.
 func WalkStmts(root any, fn func(Stmt) error) error {
 	w := walker{visitStmt: fn}
-	w.root(root)
-	return w.err
+	return w.run(root)
 }
 
 // WalkExprs is a read-only walk whose callback fires only on expressions.
 func WalkExprs(root any, fn func(Expr) error) error {
 	w := walker{visitExpr: fn}
-	w.root(root)
-	return w.err
+	return w.run(root)
 }
 
 // WalkScoped is Walk handing the callback the DynScope each node stands
@@ -42,8 +49,7 @@ func WalkExprs(root any, fn func(Expr) error) error {
 // copies.
 func WalkScoped(root any, s DynScope, visit func(Node, DynScope) error) error {
 	w := walker{visitScoped: visit, scoped: true, scope: s}
-	w.root(root)
-	return w.err
+	return w.run(root)
 }
 
 // walker is rewriter without the write-back. Exactly one of the visit funcs is
@@ -59,6 +65,13 @@ type walker struct {
 	scope  DynScope
 	done   bool
 	err    error
+	n      int64 // nodes visited (NodeVisits)
+}
+
+func (w *walker) run(root any) error {
+	w.root(root)
+	nodeVisits.Add(w.n)
+	return w.err
 }
 
 func (w *walker) control(err error) (descend bool) {
@@ -81,6 +94,7 @@ func (w *walker) expr(e Expr) {
 	if w.done || e == nil {
 		return
 	}
+	w.n++
 	switch {
 	case w.visit != nil:
 		if !w.control(w.visit(e)) {
@@ -165,6 +179,7 @@ func (w *walker) stmt(s Stmt) {
 	if w.done || s == nil {
 		return
 	}
+	w.n++
 	// The slot binder answers for the component the walk found here, before
 	// the visit: the table is of the program as the root scope saw it.
 	var callee *Component
@@ -443,7 +458,7 @@ func ownEntered(decl any, pkg *Package) {
 		return
 	}
 	v := reflect.ValueOf(decl)
-	if _, mine := b.canon[v.Pointer()]; mine {
+	if _, mine := b.canon(v.Pointer()); mine {
 		b.own(v)
 	}
 }

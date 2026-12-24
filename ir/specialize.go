@@ -84,7 +84,9 @@ func reown(decl any, pkg *Package) {
 		return
 	}
 	v := reflect.ValueOf(decl)
-	delete(b.owned, v.Pointer())
+	rec := b.mine[v.Pointer()]
+	rec.owned = false
+	b.mine[v.Pointer()] = rec
 	b.own(v)
 }
 
