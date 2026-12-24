@@ -439,7 +439,7 @@ void sngl_keep_int(int_cb f, void *data) { kept = f; kept_data = data; }
 void sngl_fire(void) { if (kept) kept(5, kept_data); }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:bc41f0e2f3b756da6c49ec6a09fc6f41
+sha256:69e1ea7e559fbab734da2ef7fd55165d
 {
   "results": [
     {
@@ -449,7 +449,7 @@ sha256:bc41f0e2f3b756da6c49ec6a09fc6f41
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:d2fb9c54380de38a7aea835d686f8045
+sha256:06444cc16aa08e3897a3def84aaa5ab9
 {
   "results": [
     {
@@ -459,7 +459,7 @@ sha256:d2fb9c54380de38a7aea835d686f8045
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:b5a2f582fcf6e9eb961a245c7e4e8acb
+sha256:09b1c3eae3d6a86965eca054c6863dab
 {
   "results": [
     {
@@ -481,7 +481,7 @@ sha256:b5a2f582fcf6e9eb961a245c7e4e8acb
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:fc8b39ef0a72267e25e77da6a41374b5
+sha256:ffb2bf8bf7fe0eafc9ad582398dbae8b
 {
   "results": [
     {
@@ -499,7 +499,7 @@ sha256:fc8b39ef0a72267e25e77da6a41374b5
   ]
 }
 -- testrun/win32/c/async.sngl/main/1 --
-sha256:97efafb52083e6b546ec0ad4c9d5937f
+sha256:6ed28e879da2c3229118702373eb57cb
 {
   "results": [
     {
@@ -509,7 +509,7 @@ sha256:97efafb52083e6b546ec0ad4c9d5937f
   ]
 }
 -- testrun/win32/c/callback.sngl/_/1 --
-sha256:8aa51268b7fdbe55e25bd4d5771670d1
+sha256:2cc96c9d14cc944308767c3c65b8d3d6
 {
   "results": [
     {
@@ -519,7 +519,7 @@ sha256:8aa51268b7fdbe55e25bd4d5771670d1
   ]
 }
 -- testrun/win32/c/empty.sngl/main/1 --
-sha256:4e0ce2a76512196b6846c8daae762ae7
+sha256:1ad5cfe738e1519ecb0405ca3f9ea970
 {
   "results": [
     {
@@ -529,7 +529,7 @@ sha256:4e0ce2a76512196b6846c8daae762ae7
   ]
 }
 -- testrun/win32/c/rect.sngl/main/1 --
-sha256:4ffc42550b34812e25926bd6e83436ad
+sha256:8e01fa1d0feb37d25ae4aa4facc7268f
 {
   "results": [
     {
@@ -539,7 +539,7 @@ sha256:4ffc42550b34812e25926bd6e83436ad
   ]
 }
 -- testrun/win32/c/retained.sngl/_/1 --
-sha256:cd13979dd8b55816a73137e3f8c7cac5
+sha256:28eeddd04cd2bf36cde57905f34c0f63
 {
   "results": [
     {
@@ -549,7 +549,7 @@ sha256:cd13979dd8b55816a73137e3f8c7cac5
   ]
 }
 -- testrun/win32/c/store.sngl/_/1 --
-sha256:fc3fe8c15916187d9c293778edec4fde
+sha256:aab866e4c16169aca261966c4df8f38b
 {
   "results": [
     {

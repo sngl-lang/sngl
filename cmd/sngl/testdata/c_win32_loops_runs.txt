@@ -331,7 +331,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:63f2b47194740f816ab7984b38e0884b
+sha256:40fef2a46cd64b8197007158d8ce299b
 {
   "results": [
     {
@@ -348,7 +348,7 @@ sha256:63f2b47194740f816ab7984b38e0884b
   }
 }
 -- testrun/win32/c/methods.sngl/main/1 --
-sha256:0365d61baa21ac1328551fe26b19f738
+sha256:7e550248137e14f5428cfb3fb18b5b49
 {
   "results": [
     {
@@ -358,7 +358,7 @@ sha256:0365d61baa21ac1328551fe26b19f738
   ]
 }
 -- testrun/win32/c/nested.sngl/main/1 --
-sha256:8c7a70bc3247b7ceda5df4dc36e394aa
+sha256:a257576e505cd51c93f616b516a9bcff
 {
   "results": [
     {
@@ -376,7 +376,7 @@ sha256:8c7a70bc3247b7ceda5df4dc36e394aa
   ]
 }
 -- testrun/win32/c/rows.sngl/main/1 --
-sha256:9006cb5eddaf83be12f228419c98105f
+sha256:36b01765af7fa67279b2fa728359e020
 {
   "results": [
     {
@@ -390,7 +390,7 @@ sha256:9006cb5eddaf83be12f228419c98105f
   ]
 }
 -- testrun/win32/c/seq.sngl/main/1 --
-sha256:3b08096d5c353b304cb0d867a4478885
+sha256:117067de2130be1432b69c5cb96d82d9
 {
   "results": [
     {
@@ -400,7 +400,7 @@ sha256:3b08096d5c353b304cb0d867a4478885
   ]
 }
 -- testrun/win32/c/top.sngl/main/1 --
-sha256:bfd89f7a9437bff4b5303973dcaf1858
+sha256:5e280332ec3c32074ddf572fe3cf30cc
 {
   "results": [
     {

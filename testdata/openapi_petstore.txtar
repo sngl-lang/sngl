@@ -6309,6 +6309,9 @@ class SnglCodec<T>(val kind: Int) {
         // before it reads what they wrote.
         val active = java.util.concurrent.atomic.AtomicInteger()
 
+        // What f works out, off the thread the target draws on.
+        suspend fun <T> compute(f: () -> T): T = withContext(Dispatchers.Default) { f() }
+
         // Starts a body that waits -- a handler, an effect's mount -- on the
         // thread the target draws on, which a wait leaves and comes back to.
         // What it does before its first wait is done when start returns: a
@@ -7842,6 +7845,6 @@ pass sha256:76d10d1b53589eb6fd8d2f17a74e3585
 -- run/go/gtk4 --
 pass sha256:9399514650a1d527f72098f151dab5ef
 -- run/kotlin/android --
-pass sha256:f3785171ec8f8968610371a9355e8982
+pass sha256:a64c173157c99679859fa47efbd0acb4
 -- run/none/html --
 pass sha256:c2929c0019f6678cf6d9e7d522ae8864

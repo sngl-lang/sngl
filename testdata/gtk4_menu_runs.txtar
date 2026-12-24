@@ -9442,6 +9442,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:6e39810398d2d1e1d2d008e3541981a6
+pass sha256:eecfaed8d1a149168cea429f2a2aa41e
 -- run/go/gtk4 --
 pass sha256:22c24f051185a22f1f8cfdd69bc1cbf7

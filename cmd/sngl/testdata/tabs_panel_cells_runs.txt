@@ -81,7 +81,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:5978ebce1ec329a5c7ad09017ff3c59b
+sha256:33e5776a2e3df726fc01306ded770b8e
 {
   "results": [
     {
@@ -111,7 +111,7 @@ sha256:e1feff2e4bef32e8412372be543d3dea
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:64f984b634c6783e40eae1ce4e077e7c
+sha256:172c25a19ac473e39726fd32b4734eaf
 {
   "results": [
     {

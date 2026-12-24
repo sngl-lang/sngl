@@ -1669,7 +1669,26 @@ read no context, no node and no variable holding a function. Neither may the
 answer hold a function.
 
 ```sngl
-total = async.compute(func() => primes(limit))
+import async "sngl:async"
+import seq "sngl:seq"
+import ui "sngl:ui"
+
+const func squares(n int) int {
+    var t = 0
+    for var i = seq.count(n) {
+        t = t + i * i
+    }
+    return t
+}
+
+component main {
+    var total = 0
+
+    ui.button(text="Add up", @click {
+        total = async.compute(func() => squares(100000))
+    })
+    ui.text("Total: {total}")
+}
 ```
 
 ## Expressions

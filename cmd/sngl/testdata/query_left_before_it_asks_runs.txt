@@ -279,7 +279,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:7865ceb209bb058edd551dc7fce157e6
+sha256:59c8244c8644f31a79508b27a2d2190c
 {
   "results": [
     {
@@ -417,7 +417,7 @@ sha256:0bf374669bf61c4788445b1cd096b200
   ]
 }
 -- testrun/gtk4/c/bare.sngl/main/1 --
-sha256:5d853faa54c7c1fc2597eeb41eb772c3
+sha256:eaf1ef65fe14cbeefa1973c910ec9a0b
 {
   "results": [
     {
@@ -555,7 +555,7 @@ sha256:b25d6181062e7fb4972850bae88f03e2
   ]
 }
 -- testrun/win32/c/bare.sngl/main/1 --
-sha256:e68a492c72a190b90d9e43d1abd3fed3
+sha256:feffef4aefa9f44f08884ef6ad050937
 {
   "results": [
     {

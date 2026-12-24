@@ -307,7 +307,7 @@ static inline void press(int ok) {
 sha256:2735fbf2618eb903953394d340dddc03
 {}
 -- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
-sha256:be61a770bf67f2bde65df5f108f55f3c
+sha256:64752dca870fbad57a0114a26bc69975
 {
   "stdout": "first 1\nsecond 1 ticked\n"
 }
@@ -317,7 +317,7 @@ sha256:8c716101cc60a332a12bb9647caa6aad
   "stdout": "first 1\nsecond 1 ticked\n"
 }
 -- testrun/run/win32/c/cwin32/win32.sngl/1 --
-sha256:c5df4232ed576b0f4573cdb974884654
+sha256:ebd6ef021dd3256b686d7c727f9df731
 {
   "stdout": "first 1\r\nsecond 1 ticked\r\n"
 }

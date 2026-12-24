@@ -153,7 +153,7 @@ sha256:a754cbe78d24c9ba8dbe78e536a94083
   ]
 }
 -- testrun/gtk4/c/app.sngl/greeting/1 --
-sha256:976c68d40a0d0e7fcb13517368810919
+sha256:d2beb8215b206bdab07b10ea06687d9f
 {
   "results": [
     {
@@ -163,7 +163,7 @@ sha256:976c68d40a0d0e7fcb13517368810919
   ]
 }
 -- testrun/gtk4/c/app.sngl/plain/1 --
-sha256:8d55d5923fd39e0148acc7ca5c2fe1a4
+sha256:bd549d2d93c5e8de2d626b80f9755310
 {
   "results": [
     {
@@ -213,7 +213,7 @@ sha256:9a1e5ea058fbb104a322434e30ccf692
   ]
 }
 -- testrun/win32/c/app.sngl/greeting/1 --
-sha256:c6b40ae833cf23911914863f855f0ee4
+sha256:4b1e8b6d82f161f2bc0c9f274fb6b00d
 {
   "results": [
     {
@@ -223,7 +223,7 @@ sha256:c6b40ae833cf23911914863f855f0ee4
   ]
 }
 -- testrun/win32/c/app.sngl/plain/1 --
-sha256:90b4cc6d79314d45d5affa44823a527a
+sha256:934c2e58e47ff17254e7a6593d6991a2
 {
   "results": [
     {

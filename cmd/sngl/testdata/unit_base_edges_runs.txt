@@ -175,7 +175,7 @@ sha256:a5611f24037cbf317bf81ce01810ab18
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:32482387a5e04a334d913f1833fb11f3
+sha256:51f0ebea4a181e5e6c60beacbfd7d6fd
 {
   "results": [
     {
