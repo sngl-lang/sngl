@@ -38,7 +38,13 @@ type Field struct {
 
 // NewStruct returns an empty struct value of the given declaration and type.
 func NewStruct(def *ir.StructDef, typ *ir.Type) *Struct {
-	return &Struct{Def: def, Type: typ}
+	s := &Struct{Def: def, Type: typ}
+	if def != nil && len(def.Fields) > 0 {
+		// Room for every field, which a value comes to hold: a Style's fifty
+		// grown one at a time allocated twice what they take.
+		s.Fields = make([]Field, 0, len(def.Fields))
+	}
+	return s
 }
 
 // CopyValue copies a struct, as deep as its fields hold structs, and returns
