@@ -213,33 +213,7 @@ int peek_day(HWND any) {
 	return st.wDay;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:04613b0b4546a6b43e7fd8504a25e8cb
-{
-  "results": [
-    {
-      "Desc": "ADropDownIsOfferedAndPicked",
-      "Passed": true
-    },
-    {
-      "Desc": "ACheckBoxIsPressed",
-      "Passed": true
-    },
-    {
-      "Desc": "ATabIsChosen",
-      "Passed": true
-    },
-    {
-      "Desc": "ANodeIsPicked",
-      "Passed": true
-    },
-    {
-      "Desc": "ADateIsPicked",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/main/2 --
-sha256:e669d2bf517c8669e0a35236357b6ab0
+sha256:3e2777509e3ce5af1021b9b0d5b124a1
 {
   "results": [
     {

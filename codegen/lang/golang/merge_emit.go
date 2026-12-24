@@ -24,7 +24,7 @@ func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet
 	}
 	for _, sd := range structs {
 		name := ExportName(sd.Name)
-		fmt.Fprintf(&b, "func __merge_%s(base, ov %s) %s {\n", name, name, name)
+		fmt.Fprintf(&b, "func __merge_%s(base, ov %s) %s {\n", sd.Name, name, name)
 		for _, f := range sd.Fields {
 			fn := ExportName(f.Name)
 			fmt.Fprintf(&b, "\tif %s { base.%s = ov.%s }\n", mergeWrites(pkg, f.Type, "ov."+fn), fn, fn)

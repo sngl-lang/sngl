@@ -299,11 +299,13 @@ Units declare named suffixes with optional conversion factors. The standard libr
 <!-- SNGL-nocheck -->
 
 ```sngl
-unit duration { ms, s = 1000ms, m = 60s, h = 60m }
+unit duration { ms int, s = 1000ms, m = 60s, h = 60m }
 unit measurement { px, em, rem = 16em, vw, vh, pct }
 ```
 
 Same-base additions normalize automatically (`1s + 500ms` becomes `1500ms`). Different-base additions produce compound values (`16px + 2em`). Scalar multiplication and division work as expected (`3px * 2` is `6px`).
+
+A base may name the type it counts in, and is a `float` where it names none. `duration` counts whole milliseconds, so `1.5s` is `1500ms`, `1.5ms` is an error, a quotient truncates (`1s / 7` is `142ms`), and it is scaled by an `int` only. Name a sized type where the width matters: `unit bytes { b uint64, kb = 1024b }` counts past 2^53 on every target, which an `int` does not. For a fraction of one, multiply before dividing: `d * 3 / 2` rather than `d * 1.5`.
 
 ### Type inference
 

@@ -135,49 +135,7 @@ sha256:84db7773362f94958afec251b9792389
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:2bbc7c8bf0b85ab470acbe25f8df9018
-{
-  "results": [
-    {
-      "Desc": "Params",
-      "Passed": true
-    },
-    {
-      "Desc": "ComponentEvent",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/page/1 --
-sha256:01a2ff798fe5208a5b4442e2b53280b4
-{
-  "results": [
-    {
-      "Desc": "ComponentEvent",
-      "Passed": true
-    },
-    {
-      "Desc": "Params",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/page/1 --
-sha256:411e5ae2c90c400a4f6fb458e47d74b3
-{
-  "results": [
-    {
-      "Desc": "ComponentEvent",
-      "Passed": true
-    },
-    {
-      "Desc": "Params",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/page/1 --
-sha256:55ec6236567553a837e9d2ec7887ede2
+sha256:785bbead27e6db0e37b429034e9ccd4d
 {
   "results": [
     {

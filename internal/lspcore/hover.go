@@ -370,6 +370,9 @@ func formatUnitHover(u *ast.UnitDef, doc *ast.Document) string {
 	for _, sfx := range u.Suffixes() {
 		sb.WriteString("    ")
 		sb.WriteString(sfx.Name)
+		if sfx.Type != nil {
+			sb.WriteString(" " + typeExprString(sfx.Type))
+		}
 		if sfx.Factor != nil {
 			if lit, ok := sfx.Factor.(*ast.LiteralExpr); ok {
 				sb.WriteString(" = ")

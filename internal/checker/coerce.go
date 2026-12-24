@@ -19,7 +19,9 @@ func isLiteralIntZero(expr ir.Expr) bool {
 	return lit.Value == "0"
 }
 
-// adaptLiteralZero wraps a literal `0` in an ir.Conversion to a unit target.
+// adaptLiteralZero makes a literal `0` a unit target's zero, a literal of its
+// first base: a target holds one as what the base counts in, which its own
+// spelling of the int 0 need not be.
 // Returns (newExpr, true) on match, (expr, false) otherwise. This is the only
 // remaining int→unit path; non-zero integers must be multiplied by a unit
 // literal (e.g. `5 * 1s`) to acquire a unit type.
@@ -30,7 +32,12 @@ func adaptLiteralZero(expr ir.Expr, target *ir.Type) (ir.Expr, bool) {
 	if !isLiteralIntZero(expr) {
 		return expr, false
 	}
-	return &ir.Conversion{Type: target, Operand: expr}, true
+	lit := *expr.(*ir.Literal)
+	lit.Type = target
+	if ud := ir.UnitDeclOf(nil, target); ud != nil && len(ud.Bases()) > 0 {
+		lit.Suffix = ud.Bases()[0].Name
+	}
+	return &lit, true
 }
 
 // wrapIfNeeded wraps expr in an ir.Conversion when its resolved type differs

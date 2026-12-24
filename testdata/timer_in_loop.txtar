@@ -72,7 +72,7 @@ import (
 )
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type ErrorEvent struct {
@@ -523,7 +523,7 @@ func snglOptEq[T comparable](p *T, v T) bool {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type ErrorEvent struct {
@@ -4258,8 +4258,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:6d95a433bd56066f357c899d1241292a
+pass sha256:4345b71e7ac149fb0b4e53f325d1e9d9
 -- run/go/gtk4 --
-pass sha256:3856b766ca2430b07378db36aa5fb39e
+pass sha256:5bc15f4439ae3d40ecf59bf1a2f9a2bb
 -- run/none/html --
 pass sha256:0deacc4ed2867a75ce0c67f9fadf3ef8

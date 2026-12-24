@@ -5494,6 +5494,7 @@ type declTables struct {
 	// is the names already taken in each, since two signatures can spell one.
 	anonStructs map[*ir.Package]map[string]*ir.StructDef
 	anonNames   map[*ir.Package]map[string]bool
+	anonUnits   map[*ast.UnitDef]*ir.UnitDef
 	// nested is the funcs written inside another function body and hoisted
 	// out of it (checkNestedFunc). A func at the root of a window body is
 	// hoisted too and is not one: it is the window's own. Which is which is

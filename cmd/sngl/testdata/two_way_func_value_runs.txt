@@ -502,25 +502,7 @@ sha256:5f98e11f3fd080d74dbd95fb6c57b638
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:b92b97797866ab78a3f0ad15e3d2443a
-{
-  "results": [
-    {
-      "Desc": "Named",
-      "Passed": true
-    },
-    {
-      "Desc": "Held",
-      "Passed": true
-    },
-    {
-      "Desc": "Field",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/inits.sngl/page/1 --
-sha256:a573b66080d56f339400f7eb4b1443ce
+sha256:be77adedc552efc26dc014242b3b3853
 {
   "results": [
     {

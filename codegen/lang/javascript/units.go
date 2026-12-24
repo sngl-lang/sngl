@@ -22,12 +22,12 @@ import (
 // when n is not a unit literal or its suffix does not resolve, leaving the
 // caller's own fallback in charge.
 func unitLiteralJS(pkg *ir.Package, n *ir.Literal) (string, bool) {
-	mag, base, ok := ir.UnitMagnitude(n)
+	count, base, ok := ir.UnitCountLiteral(n)
 	if !ok {
 		return "", false
 	}
 	ud := ir.UnitDeclOf(pkg, n.Type)
-	val := ir.FormatUnitMagnitude(mag)
+	val, _ := NumericLiteral(count)
 	if ud.IsSingleBase() {
 		return val, true
 	}
@@ -36,8 +36,8 @@ func unitLiteralJS(pkg *ir.Package, n *ir.Literal) (string, bool) {
 	// happened to be written with.
 	parts := make([]string, 0, len(ud.Bases()))
 	for _, b := range ud.Bases() {
-		v := "0"
-		if b.Name == base {
+		v, _ := NumericLiteral(&ir.Literal{Type: b.CountType(), Value: "0"})
+		if b.Name == base.Name {
 			v = val
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s", b.Name, v))
@@ -61,16 +61,26 @@ func UnitToString(pkg *ir.Package, n *ir.Conversion, operand string) (string, bo
 		return "", false
 	}
 	bases := ud.Bases()
+	text := func(b *ir.UnitSuffix, v string) string {
+		if isFloat32(b.CountType()) {
+			return float32Text(v)
+		}
+		return "String(" + v + ")"
+	}
 	if ud.IsSingleBase() {
 		// A single-base value is the number itself, so there is nothing to
 		// read a key off and nothing to join.
-		return fmt.Sprintf("(String(%s) + %q)", operand, bases[0].Name), true
+		return fmt.Sprintf("(%s + %q)", text(bases[0], operand), bases[0].Name), true
 	}
 	terms := make([]string, 0, len(bases))
 	for _, b := range bases {
-		terms = append(terms, fmt.Sprintf("[__u.%s, %q]", b.Name, b.Name))
+		v := "__u." + b.Name
+		if isFloat32(b.CountType()) {
+			v = "+" + text(b, v)
+		}
+		terms = append(terms, fmt.Sprintf("[%s, %q]", v, b.Name))
 	}
-	return fmt.Sprintf("((__u) => [%s].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(%q) || %q)(%s)",
+	return fmt.Sprintf("((__u) => [%s].filter((t) => t[0] != 0).map((t) => String(t[0]) + t[1]).join(%q) || %q)(%s)",
 		strings.Join(terms, ", "), ir.UnitTermSep, ir.FormatUnitZero(ud), operand), true
 }
 
@@ -80,10 +90,11 @@ func isMultiBaseUnitJS(pkg *ir.Package, t *ir.Type) bool {
 	return ud != nil && !ud.IsSingleBase()
 }
 
-// multiBaseUnitBinaryJS distributes a binary op over the base keys of a
+// multiBaseUnitBinary distributes a binary op over the base keys of a
 // multi-base unit operand, projecting a unit operand's key and using a scalar
 // operand (unit * 2) whole. Returns ("", false) when neither side is one.
-func multiBaseUnitBinaryJS(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
+func (jc *JsIRContext) multiBaseUnitBinary(n *ir.Binary, left, right string) (string, bool) {
+	pkg := jc.Ctx.Pkg
 	ud := ir.UnitDeclOf(pkg, n.Left.ExprType())
 	if ud == nil || ud.IsSingleBase() {
 		ud = ir.UnitDeclOf(pkg, n.Right.ExprType())
@@ -91,7 +102,6 @@ func multiBaseUnitBinaryJS(pkg *ir.Package, n *ir.Binary, left, right string) (s
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
-	op := binaryOpStr(n.Op)
 	leftIsRec := isMultiBaseUnitJS(pkg, n.Left.ExprType())
 	rightIsRec := isMultiBaseUnitJS(pkg, n.Right.ExprType())
 
@@ -114,13 +124,63 @@ func multiBaseUnitBinaryJS(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		lhs, rhs := left, right
 		if leftIsRec {
 			lhs = fmt.Sprintf("(%s).%s", left, b.Name)
+		} else {
+			lhs = scalarJS(b, n.Left, left)
 		}
 		if rightIsRec {
 			rhs = fmt.Sprintf("(%s).%s", right, b.Name)
+		} else {
+			rhs = scalarJS(b, n.Right, right)
 		}
-		parts = append(parts, fmt.Sprintf("%s: %s %s %s", b.Name, lhs, op, rhs))
+		v := lhs + " " + binaryOpStr(n.Op) + " " + rhs
+		if b.CountType().IsSized() {
+			v = jc.Binary(b.Counted(n), lhs, rhs)
+		} else if !leftIsRec || !rightIsRec {
+			v = scaleBaseJS(b, n.Op, lhs, rhs)
+		}
+		parts = append(parts, b.Name+": "+v)
 	}
 	return "{ " + strings.Join(parts, ", ") + " }", true
+}
+
+// scaleBaseJS is a base's magnitude scaled by a number, truncated where the
+// base counts in int, as an int's division is.
+func scaleBaseJS(b *ir.UnitSuffix, op ast.BinaryOp, left, right string) string {
+	v := left + " " + binaryOpStr(op) + " " + right
+	if b.Integer() && op == ast.BinDiv {
+		return "Math.trunc(" + v + ")"
+	}
+	return "(" + v + ")"
+}
+
+// scalarJS is v, a number b is scaled by, in what b is held in: JavaScript
+// multiplies no Number by the BigInt an int64 is.
+func scalarJS(b *ir.UnitSuffix, e ir.Expr, v string) string {
+	if lit := b.Scalar(e); lit != nil {
+		v, _ := NumericLiteral(lit)
+		return v
+	}
+	if jsIsBigInt(e.ExprType()) && !jsIsBigInt(b.CountType()) {
+		return "Number(" + v + ")"
+	}
+	return v
+}
+
+// scaledSingleBaseJS is the single-base unit one operand of n is where the
+// other is the number scaling it, that number, and whether the unit is on the
+// left.
+func scaledSingleBaseJS(pkg *ir.Package, n *ir.Binary) (ud *ir.UnitDef, scalar ir.Expr, unitLeft bool) {
+	if n.Op != ast.BinMul && n.Op != ast.BinDiv && n.Op != ast.BinMod {
+		return nil, nil, false
+	}
+	l, r := ir.UnitDeclOf(pkg, n.Left.ExprType()), ir.UnitDeclOf(pkg, n.Right.ExprType())
+	switch {
+	case l != nil && r == nil && l.IsSingleBase():
+		return l, n.Right, true
+	case r != nil && l == nil && r.IsSingleBase():
+		return r, n.Left, false
+	}
+	return nil, nil, false
 }
 
 // multiBaseUnitEqualJS renders == or != over every base of a multi-base unit.

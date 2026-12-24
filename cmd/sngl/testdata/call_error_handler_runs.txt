@@ -238,27 +238,7 @@ sha256:a7f29ce780b6fb4cdd5172f896f189c4
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:611827db85e37f041fe731b9ca93296a
-{
-  "results": [
-    {
-      "Desc": "EachCallCatchesItsOwnRaise",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/boundary.sngl/main/1 --
-sha256:4dd23dc57ca2ca54b794ddef873db5ce
-{
-  "results": [
-    {
-      "Desc": "BoundaryAndLambdaCatch",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/return.sngl/main/1 --
-sha256:0ccac37c381d9a685546bdd287f6c89d
+sha256:43d8b1b9bbb1a757a8f5a5a994db979b
 {
   "results": [
     {

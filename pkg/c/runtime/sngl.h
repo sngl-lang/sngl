@@ -223,6 +223,7 @@ int64_t sngl_string_find(sngl_string s, sngl_string sub, int64_t from);
 
 /* A value's format, as `{x}` writes it and every target writes it. */
 sngl_string sngl_int_format(int64_t v);
+sngl_string sngl_uint_format(uint64_t v);
 sngl_string sngl_float_format(double v);
 sngl_string sngl_float32_format(float v);
 
@@ -289,6 +290,8 @@ void sngl_arena_free(void *arena);
  * handler or boundary catches it. */
 int64_t sngl_div(int64_t a, int64_t b);
 int64_t sngl_mod(int64_t a, int64_t b);
+uint64_t sngl_udiv(uint64_t a, uint64_t b);
+uint64_t sngl_umod(uint64_t a, uint64_t b);
 
 /* sngl_codec.c: what sngl:json, sngl:http's query and sngl:settings need,
  * read and written as Go's sngljson and snglsettings do, in the same words.

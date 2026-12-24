@@ -147,61 +147,7 @@ sha256:ea471efdeeabd1d785b05f8619193e0d
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:76bbddec80f37a92f7f3841d3cdd3cea
-{
-  "results": [
-    {
-      "Desc": "ARequestIsClosedInATest",
-      "Passed": true
-    },
-    {
-      "Desc": "AnAnswerAnswersIt",
-      "Passed": true
-    },
-    {
-      "Desc": "TheNetworkIsReachedWhenTheTestSaysSo",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/page/1 --
-sha256:258659398f5e05aa90e87596d57067c3
-{
-  "results": [
-    {
-      "Desc": "ARequestIsClosedInATest",
-      "Passed": true
-    },
-    {
-      "Desc": "AnAnswerAnswersIt",
-      "Passed": true
-    },
-    {
-      "Desc": "TheNetworkIsReachedWhenTheTestSaysSo",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/page/1 --
-sha256:3b5c43694c5e3021c2db05fd48869785
-{
-  "results": [
-    {
-      "Desc": "ARequestIsClosedInATest",
-      "Passed": true
-    },
-    {
-      "Desc": "AnAnswerAnswersIt",
-      "Passed": true
-    },
-    {
-      "Desc": "TheNetworkIsReachedWhenTheTestSaysSo",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/page/1 --
-sha256:b6fdcdac26b997c6f2b06d1b552143e4
+sha256:cf2b3ec51463c0440843852234acca20
 {
   "results": [
     {

@@ -253,27 +253,7 @@ sha256:2a3860fa9699bbe66fb6b766393bfb69
   }
 }
 -- testrun/gtk4/c/app.sngl/grows/1 --
-sha256:076680361de1846fb1855a53e9e587d3
-{
-  "results": [
-    {
-      "Desc": "ATabAnIfAddsComesAndGoes",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/app.sngl/pills/1 --
-sha256:86993652c348386d8f15df9cafa4467e
-{
-  "results": [
-    {
-      "Desc": "Pills",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/app.sngl/strip/1 --
-sha256:36ec6e33735b710a41fb2a60ede54f39
+sha256:599dd63c651c584e28a0267b5801c8db
 {
   "results": [
     {

@@ -23,13 +23,15 @@ func Text(v any, t *ir.Type, language string) string {
 	return floatText(f, bits, language)
 }
 
-// UnitText is mag of base as Text writes it. The interpreter and C write a
-// whole magnitude out in full, and the others as they do any float.
-func UnitText(mag float64, base, language string) string {
-	if language == "" || language == "c" {
-		return ir.FormatUnitTerm(mag, base)
+// UnitText is n, an amount of base, as Text writes it. The interpreter and C
+// write a whole float magnitude out in full, and the others as they do any
+// float.
+func UnitText(n any, base *ir.UnitSuffix, language string) string {
+	t := base.CountType()
+	if _, ok := n.(float64); !ok || language == "" || language == "c" && t.Bits != 32 {
+		return ir.FormatUnitTerm(n, base)
 	}
-	return floatText(mag, 64, language) + base
+	return Text(n, t, language) + base.Name
 }
 
 func floatText(f float64, bits int, language string) string {

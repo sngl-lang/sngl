@@ -1,0 +1,48 @@
+import ui "sngl:ui"
+
+unit tiny { a int8, da = 10a }
+
+unit octet { o uint8 }
+
+unit wide { w uint64 }
+
+unit narrow { f float32 }
+
+unit mixed {
+    l int8
+    r float32
+}
+
+unit pair {
+    s int8
+    t int16
+}
+
+// A literal is held to the range of the type its base counts in.
+const (
+    least tiny = -128a
+    under tiny = -129a   // ERROR(check) "-129a is less a than int8 holds"
+    over tiny = 13da     // ERROR(check) "13da is more a than int8 holds"
+    negative octet = -1o // ERROR(check) "-1o is less o than uint8 holds"
+    most wide = 18446744073709551615w
+    more wide = 18446744073709551616w                      // ERROR(check) "18446744073709551616w is more w than uint64 holds"
+    part tiny = 1.5a                                       // ERROR(check) "1.5a is not a whole number of a, which counts in int8"
+    huge narrow = 400000000000000000000000000000000000000f // ERROR(check) "400000000000000000000000000000000000000f is more f than float32 holds"
+)
+
+// The number a unit is scaled by has the type each base counts in, and a
+// literal takes it.
+func scaled(a tiny, n narrow, m mixed, p pair, i int, small int8, f float, single float32) {
+    var ok = a * small / 2
+    var b = a * i   // ERROR(check) "operator * not defined for tiny and int: a counts in int8, so convert the int"
+    var c = a * 1.5 // ERROR(check) "operator * not defined for tiny and float: a counts in int8, so convert the float"
+    var d = a * 200 // ERROR(check) "200"
+    var fine = n * single * i * 1.5
+    var e = n * f      // ERROR(check) "operator * not defined for narrow and float: f counts in float32, so convert the float"
+    var g = m * single // ERROR(check) "operator * not defined for mixed and float32: l counts in int8, so convert the float32"
+    var h = m * small
+    var j = p * 2 // ERROR(check) "operator * not defined for pair and int: s counts in int8 and t in int16, so no one number scales both"
+}
+
+ui.app {
+}

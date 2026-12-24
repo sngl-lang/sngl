@@ -9139,7 +9139,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:2ed8cdbcbfc752580364c028f37d1a94
+pass sha256:8ec409f722c981d0f0ae2febfa00686f
 -- run/go/gtk4 --
 pass sha256:78c830ca9901aaddadec5d4639c7cf69
 -- run/none/html --

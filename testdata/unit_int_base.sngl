@@ -1,0 +1,70 @@
+import . "sngl:test"
+import "sngl:time"
+import ui "sngl:ui"
+
+// A base names the type it counts in. duration's is `ms int`; one naming none
+// is a float.
+unit cell { col, row int, em float, wide = 3col }
+
+unit storage {
+    b int
+    kb = 1024b
+}
+
+unit loose { mm, cm = 10mm }
+
+const func half(d time.duration) => d / 2
+
+const (
+    seventh time.duration = 1s / 7
+    halved time.duration = half(5ms)
+)
+
+func testDecimalLiteralConverts(t Test) {
+    var a time.duration = 1.5s
+    var b time.duration = 0.57s
+    t.assert(a == 1500ms)
+    t.assert(b == 570ms)
+    t.assert("{a}" == "1500ms")
+}
+
+func testDivisionTruncates(t Test) {
+    var d time.duration = 1s
+    var back time.duration = 0ms - 1s
+    var n = 7
+    t.assert(d / 7 == 142ms)
+    t.assert(d / n == 142ms)
+    t.assert(back / n == 0ms - 142ms)
+    t.assert(d % n == 6ms)
+    t.assert(seventh == 142ms)
+    t.assert(halved == 2ms)
+}
+
+func testRatioIsAFloat(t Test) {
+    var d time.duration = 250ms
+    t.assert(d / 1s == 0.25)
+}
+
+func testAnyUnitCountsInInt(t Test) {
+    var s storage = 1.5kb
+    t.assert(s == 1536b)
+    t.assert("{s / 7}" == "219b")
+    t.assert(int(s) == 1536)
+}
+
+func testEachBaseCountsInItsOwn(t Test) {
+    var c cell = 1wide + 5row + 1.5em
+    var n int = c.col / 2
+    t.assert(n == 1)
+    t.assert("{c / 2}" == "1col + 2row + 0.75em")
+    t.assert("{c * 3}" == "9col + 15row + 4.5em")
+}
+
+func testUntypedBaseIsAFloat(t Test) {
+    var l loose = 5mm
+    t.assert("{l / 2}" == "2.5mm")
+    t.assert(l * 1.5 == 7.5mm)
+}
+
+ui.app {
+}

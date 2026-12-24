@@ -56,17 +56,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:cae2cda3e4e55b9e245e1af65d1b73e3
-{
-  "results": [
-    {
-      "Desc": "OptionOfEnum",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/panel/1 --
-sha256:674a5a9b37c25f292efb4fd6752e5675
+sha256:1304f7c2af8e88ba6922179e563d6dd9
 {
   "results": [
     {

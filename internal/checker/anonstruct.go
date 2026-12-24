@@ -40,7 +40,13 @@ func anonKey(canon []*ir.StructField) string {
 // a local `Style` and an imported one spell one signature -- so a taken name
 // gets a counter rather than a second `type` of that name in the output.
 func (t *declTables) anonStructName(pkg *ir.Package, canon []*ir.StructField) string {
-	base := ir.AnonStructBaseName(canon)
+	return t.anonName(pkg, ir.AnonStructBaseName(canon))
+}
+
+func (t *declTables) anonName(pkg *ir.Package, base string) string {
+	if t.anonNames == nil {
+		t.anonNames = map[*ir.Package]map[string]bool{}
+	}
 	if t.anonNames[pkg] == nil {
 		t.anonNames[pkg] = map[string]bool{}
 	}
@@ -66,7 +72,6 @@ func (c *checker) internAnonStruct(fields []*ir.StructField) *ir.StructDef {
 	t := c.tables()
 	if t.anonStructs == nil {
 		t.anonStructs = map[*ir.Package]map[string]*ir.StructDef{}
-		t.anonNames = map[*ir.Package]map[string]bool{}
 	}
 	if t.anonStructs[pkg] == nil {
 		t.anonStructs[pkg] = map[string]*ir.StructDef{}

@@ -269,17 +269,7 @@ static inline void hideOwner(const char *title) {
 #endif
 #endif
 -- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
-sha256:f8749438b193ef59d7140fdeb7a22164
-{
-  "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
-}
--- testrun/run/gtk4/go/gogtk4/gtk4.sngl/1 --
-sha256:348c1e1460eeb859b7bb1b63fa8b7f35
-{
-  "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
-}
--- testrun/run/win32/c/cwin32/win32.sngl/1 --
-sha256:9f26f9e349883b87b7dde98ef01e660e
+sha256:44694060b612d848d8094acd89305e9f
 {
   "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
 }

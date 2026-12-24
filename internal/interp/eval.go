@@ -159,7 +159,7 @@ func (lv *LambdaValue) params(args []any) []*ir.Param {
 // every compiled backend emits. A base the value does not carry is absent
 // rather than stored as zero.
 type unitValue struct {
-	Amounts map[string]float64
+	Amounts map[string]any // an ir.UnitAmount each
 	// Suffix is the spelling the value was written with. It says which base a
 	// multi-base value's cast reads and nothing else -- display normalizes to
 	// the bases, since no compiled target carries a spelling to prefer.
@@ -169,12 +169,42 @@ type unitValue struct {
 
 // UnitAmounts reports v's magnitude per base when v is a unit value. The map
 // is the value's own and must not be written.
-func UnitAmounts(v any) (map[string]float64, bool) {
+func UnitAmounts(v any) (map[string]any, bool) {
 	u, ok := v.(unitValue)
 	if !ok {
 		return nil, false
 	}
 	return u.Amounts, true
+}
+
+// UnitAmount is the magnitude v, a unit value, has in base.
+func UnitAmount(v any, base string) (any, bool) {
+	u, ok := v.(unitValue)
+	if !ok {
+		return nil, false
+	}
+	n, err := u.baseAmount(base)
+	return n, err == nil
+}
+
+// UnitOf is the value of n of ud's one base.
+func UnitOf(ud *ir.UnitDef, n any, tables *UnitTables) any {
+	base := ud.Bases()[0].Name
+	return newUnitValue(tables.of(ud), base, map[string]any{base: n})
+}
+
+// UnitNumber is the magnitude of v where v is a value of a single-base unit.
+func UnitNumber(v any) (any, bool) {
+	u, ok := v.(unitValue)
+	if !ok || u.Table == nil || !u.Table.Decl.IsSingleBase() {
+		return nil, false
+	}
+	return UnitAmount(v, u.Table.Decl.Bases()[0].Name)
+}
+
+func isUnitValue(v any) bool {
+	_, ok := v.(unitValue)
+	return ok
 }
 
 // UnitLiteralValue is a unit literal's value, for an evaluator outside the
@@ -184,21 +214,17 @@ func UnitAmounts(v any) (map[string]float64, bool) {
 // interpreter made.
 func UnitLiteralValue(lit *ir.Literal, tables *UnitTables) (any, bool) {
 	ud := ir.UnitDeclOf(nil, lit.Type)
-	mag, base, ok := ir.UnitMagnitude(lit)
+	n, base, ok := ir.UnitAmount(lit)
 	if ud == nil || !ok {
 		return nil, false
 	}
-	amounts := map[string]float64{}
-	if mag != 0 {
-		amounts[base] = mag
-	}
-	return newUnitValue(tables.of(ud), lit.Suffix, amounts), true
+	return newUnitValue(tables.of(ud), lit.Suffix, map[string]any{base.Name: n}), true
 }
 
 // UnitZero is the zero of a multi-base unit, what the literal 0 the checker
 // lets stand for one means.
 func UnitZero(ud *ir.UnitDef, tables *UnitTables) any {
-	return newUnitValue(tables.of(ud), "", map[string]float64{})
+	return newUnitValue(tables.of(ud), "", map[string]any{})
 }
 
 // UnitTables holds the table of each unit declaration a caller has read a
@@ -226,54 +252,62 @@ func UnitBinary(op ast.BinaryOp, a, b any) (val any, ok, isUnit bool) {
 	if !aUnit && !bUnit {
 		return nil, false, false
 	}
-	num := func(v any) (float64, bool) {
-		switch n := v.(type) {
-		case int:
-			return float64(n), true
-		case float64:
-			return n, true
+	scaled := func(u unitValue, by any) (any, bool, bool) {
+		switch by.(type) {
+		case int, uint64, float64:
+			if v, err := u.scale(op, by); err == nil {
+				return v, true, true
+			}
 		}
-		return 0, false
+		return nil, false, true
 	}
 	switch {
 	case aUnit && bUnit && ua.sameUnit(ub):
 		switch op {
 		case ast.BinAdd:
-			return ua.Add(ub), true, true
+			return ua.combine(op, ub), true, true
 		case ast.BinSub:
-			return ua.Sub(ub), true, true
+			return ua.combine(op, ub), true, true
 		case ast.BinEq:
 			return ua.Equal(ub), true, true
 		case ast.BinNeq:
 			return !ua.Equal(ub), true, true
 		}
 	case aUnit && !bUnit:
-		if f, ok := num(b); ok {
-			switch op {
-			case ast.BinMul:
-				return ua.Scale(f), true, true
-			case ast.BinDiv:
-				if f != 0 {
-					return ua.Scale(1 / f), true, true
-				}
-			}
+		switch op {
+		case ast.BinMul, ast.BinDiv, ast.BinMod:
+			return scaled(ua, b)
 		}
 	case bUnit && !aUnit:
-		if f, ok := num(a); ok && op == ast.BinMul {
-			return ub.Scale(f), true, true
+		if op == ast.BinMul {
+			return scaled(ub, a)
 		}
 	}
 	return nil, false, true
 }
 
 // newUnitValue takes ownership of amounts, so every caller passes a map it
-// built.
-func newUnitValue(table *unitTable, suffix string, amounts map[string]float64) unitValue {
+// built, and drops the zeros of it.
+func newUnitValue(table *unitTable, suffix string, amounts map[string]any) unitValue {
+	maps.DeleteFunc(amounts, func(_ string, n any) bool { return isZero(n) })
 	return unitValue{Amounts: amounts, Suffix: suffix, Table: table}
 }
 
+func isZero(n any) bool { return n == 0 || n == uint64(0) || n == 0.0 }
+
 // amountIn is the magnitude this value carries in one base.
-func (u unitValue) amountIn(base string) float64 { return u.Amounts[base] }
+func (u unitValue) amountIn(base string) any {
+	n, ok := u.Amounts[base]
+	switch t := u.Table.countType(base); {
+	case ok:
+		return n
+	case t.Kind == ir.TypeFloat:
+		return 0.0
+	case t.Unsigned && t.Bits == 64:
+		return uint64(0)
+	}
+	return 0
+}
 
 // eachBase calls f for every base in declaration order, so two values of one
 // unit are combined and printed in one order whichever bases each carries. A
@@ -327,43 +361,42 @@ func (u unitValue) Equal(other unitValue) bool {
 	return equal
 }
 
-// combine builds a new value from u and other base by base.
-func (u unitValue) combine(other unitValue, op func(a, b float64) float64) unitValue {
-	amounts := make(map[string]float64, len(u.Amounts))
+// combine is u op other base by base.
+func (u unitValue) combine(op ast.BinaryOp, other unitValue) unitValue {
+	if !u.sameUnit(other) {
+		return u
+	}
+	amounts := make(map[string]any, len(u.Amounts))
 	u.eachBase([]unitValue{other}, func(b string) {
-		if v := op(u.amountIn(b), other.amountIn(b)); v != 0 {
-			amounts[b] = v
-		}
+		amounts[b], _ = opeval.Arith(op, u.amountIn(b), other.amountIn(b), numKindOf(u.Table.countType(b)))
 	})
 	return newUnitValue(u.Table, u.Suffix, amounts)
 }
 
-func (u unitValue) Add(other unitValue) unitValue {
-	if !u.sameUnit(other) {
-		return u
+// scale is u op by, a number, base by base, each at the type the base counts
+// in.
+func (u unitValue) scale(op ast.BinaryOp, by any) (any, error) {
+	amounts := make(map[string]any, len(u.Amounts))
+	if op != ast.BinMul && toFloat(by) == 0 {
+		return opeval.Arith(op, 0, 0, opeval.NumKind{})
 	}
-	return u.combine(other, func(a, b float64) float64 { return a + b })
-}
-
-func (u unitValue) Sub(other unitValue) unitValue {
-	if !u.sameUnit(other) {
-		return u
-	}
-	return u.combine(other, func(a, b float64) float64 { return a - b })
-}
-
-func (u unitValue) Scale(factor float64) unitValue {
-	amounts := make(map[string]float64, len(u.Amounts))
-	for b, v := range u.Amounts {
-		if v*factor != 0 {
-			amounts[b] = v * factor
+	for b, n := range u.Amounts {
+		t := u.Table.countType(b)
+		k := by
+		if t.Kind == ir.TypeFloat {
+			k, _ = opeval.ConvertFloat(by, t.Bits)
 		}
+		v, err := opeval.Arith(op, n, k, numKindOf(t))
+		if err != nil {
+			return nil, err
+		}
+		amounts[b] = v
 	}
-	return newUnitValue(u.Table, u.Suffix, amounts)
+	return newUnitValue(u.Table, u.Suffix, amounts), nil
 }
 
 // baseAmount reads one of the unit's per-base members -- the ones
-// ir.UnitFields registers and the checker types as a float.
+// ir.UnitFields registers, an int where the base counts in one.
 func (u unitValue) baseAmount(base string) (any, error) {
 	if u.Table == nil {
 		return nil, fmt.Errorf("no unit table for %q", base)
@@ -391,7 +424,7 @@ func (u unitValue) countedIn() string {
 // magnitude is the one number a cast reads. A single-base unit has exactly one
 // and that is the whole of its value; a multi-base one is answered in the base
 // its own suffix names, which is all a single number can say about a record.
-func (u unitValue) magnitude() float64 {
+func (u unitValue) magnitude() any {
 	if u.Table != nil && len(u.Table.Bases) == 1 {
 		return u.amountIn(u.Table.Bases[0])
 	}
@@ -411,12 +444,12 @@ func (u unitValue) String() string { return u.text("") }
 func (u unitValue) text(language string) string {
 	var parts []string
 	u.eachBase(nil, func(b string) {
-		if amt := u.amountIn(b); amt != 0 {
-			parts = append(parts, opeval.UnitText(amt, b, language))
+		if amt := u.amountIn(b); !isZero(amt) {
+			parts = append(parts, opeval.UnitText(amt, u.Table.base(b), language))
 		}
 	})
 	if len(parts) == 0 {
-		return ir.FormatUnitTerm(0, u.firstBase())
+		return "0" + u.firstBase()
 	}
 	return strings.Join(parts, ir.UnitTermSep)
 }
@@ -456,6 +489,17 @@ type unitTable struct {
 	// are, and the order two values are combined and printed in.
 	Bases []string
 }
+
+func (t *unitTable) base(name string) *ir.UnitSuffix {
+	if t != nil {
+		if b := t.Decl.SuffixByName(name); b != nil {
+			return b
+		}
+	}
+	return &ir.UnitSuffix{Name: name, BaseName: name}
+}
+
+func (t *unitTable) countType(base string) *ir.Type { return t.base(base).CountType() }
 
 // Env holds the mutable state for test execution.
 type Env struct {
@@ -1760,7 +1804,15 @@ func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
 	if v == nil && e.Type.Kind == ir.TypeFunc {
 		return &LambdaValue{env: env, null: e.Type}, nil
 	}
+	if u, ok := v.(unitValue); ok && e.Type.IsNumeric() {
+		v = u.magnitude()
+	}
 	switch e.Type.Kind {
+	case ir.TypeUnit:
+		// The checker lets a literal 0 be a unit's zero, and no other number.
+		if ud := ir.UnitDeclOf(nil, e.Type); ud != nil && !isUnitValue(v) {
+			return newUnitValue(env.unitTableFor(ud, ""), "", map[string]any{}), nil
+		}
 	case ir.TypeInt:
 		if r, ok := opeval.ConvertInt(v, e.Type.Bits, e.Type.Unsigned); ok {
 			return r, nil
@@ -1998,30 +2050,26 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 				if !lu.sameFamily(ru) {
 					return nil, fmt.Errorf("cannot add %s and %s units", lu.Suffix, ru.Suffix)
 				}
-				return lu.Add(ru), nil
+				return lu.combine(e.Op, ru), nil
 			}
 		case ast.BinSub:
 			if leftIsUnit && rightIsUnit {
 				if !lu.sameFamily(ru) {
 					return nil, fmt.Errorf("cannot subtract %s and %s units", lu.Suffix, ru.Suffix)
 				}
-				return lu.Sub(ru), nil
+				return lu.combine(e.Op, ru), nil
 			}
 		case ast.BinMul:
 			if leftIsUnit && !rightIsUnit {
-				return lu.Scale(toFloat(right)), nil
+				return lu.scale(e.Op, right)
 			}
 			if !leftIsUnit && rightIsUnit {
-				return ru.Scale(toFloat(left)), nil
+				return ru.scale(e.Op, left)
 			}
 			return nil, fmt.Errorf("cannot multiply two unit values")
 		case ast.BinDiv:
 			if leftIsUnit && !rightIsUnit {
-				r := toFloat(right)
-				if r == 0 {
-					return nil, fmt.Errorf("division by zero")
-				}
-				return lu.Scale(1 / r), nil
+				return lu.scale(e.Op, right)
 			}
 			// unit / unit is the dimensionless ratio the checker types as
 			// float. Only for a single-base unit: a multi-base value is a
@@ -2029,13 +2077,13 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 			// and there is none to pick -- the same premise that refuses
 			// ordering two of them.
 			if lu.sameFamily(ru) && lu.singleBase() && ru.singleBase() {
-				d := ru.magnitude()
-				if d == 0 {
-					return nil, fmt.Errorf("division by zero")
-				}
-				return lu.magnitude() / d, nil
+				return opeval.Arith(e.Op, lu.magnitude(), ru.magnitude(), opeval.NumKind{Float: true})
 			}
 			return nil, fmt.Errorf("cannot divide %s by %s", lu.Suffix, ru.Suffix)
+		case ast.BinMod:
+			if leftIsUnit && !rightIsUnit {
+				return lu.scale(e.Op, right)
+			}
 		}
 	}
 
@@ -3208,46 +3256,43 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 // added to could not be added to.
 func (env *Env) unitTableOf(lit *ir.Literal) *unitTable {
 	if ud := ir.UnitDeclOf(nil, lit.Type); ud != nil {
-		if t := env.Units[lit.Suffix]; t != nil && t.Decl == ud {
-			return t
-		}
-		for _, t := range env.Units {
-			if t.Decl == ud {
-				return t
-			}
-		}
-		return buildUnitTableFromDef(ud)
+		return env.unitTableFor(ud, lit.Suffix)
 	}
 	return env.Units[lit.Suffix]
 }
 
+func (env *Env) unitTableFor(ud *ir.UnitDef, suffix string) *unitTable {
+	if t := env.Units[suffix]; t != nil && t.Decl == ud {
+		return t
+	}
+	for _, t := range env.Units {
+		if t.Decl == ud {
+			return t
+		}
+	}
+	return buildUnitTableFromDef(ud)
+}
+
 // makeUnitValue converts a unit literal to a unitValue.
 func (env *Env) makeUnitValue(lit *ir.Literal) (unitValue, error) {
-	suffix := lit.Suffix
-	raw := lit.Value
-	if before, ok := strings.CutSuffix(raw, suffix); ok {
-		raw = before
+	table := env.unitTableOf(lit)
+	if n, base, ok := ir.UnitAmount(lit); ok {
+		return newUnitValue(table, lit.Suffix, map[string]any{base.Name: n}), nil
 	}
-	raw = strings.ReplaceAll(raw, "_", "")
-	num, err := strconv.ParseFloat(raw, 64)
+	num, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSuffix(lit.Value, lit.Suffix), "_", ""), 64)
 	if err != nil {
 		return unitValue{}, fmt.Errorf("invalid unit literal %q: %w", lit.Value, err)
 	}
-	table := env.unitTableOf(lit)
-	base, amount := suffix, num
+	base := lit.Suffix
 	if table != nil {
-		if factor, ok := table.Conversions[suffix]; ok {
-			amount = num * factor
+		if factor, ok := table.Conversions[base]; ok {
+			num *= factor
 		}
-		if b, ok := table.BaseOf[suffix]; ok {
+		if b, ok := table.BaseOf[base]; ok {
 			base = b
 		}
 	}
-	amounts := map[string]float64{}
-	if amount != 0 {
-		amounts[base] = amount
-	}
-	return newUnitValue(table, suffix, amounts), nil
+	return newUnitValue(table, lit.Suffix, map[string]any{base: num}), nil
 }
 
 func (env *Env) logAlertToast(args []ir.CallArg) (any, error) {
@@ -3413,7 +3458,7 @@ func toFloat(v any) float64 {
 		}
 		return 0
 	case unitValue:
-		return val.magnitude()
+		return toFloat(val.magnitude())
 	case string:
 		f, _ := strconv.ParseFloat(val, 64)
 		return f
@@ -3432,7 +3477,7 @@ func ToInt(v any) int {
 	case unitValue:
 		// The magnitude in the unit's base, which is what every backend's cast
 		// produces -- without a case here a unit fell through to the zero below.
-		return int(val.magnitude())
+		return ToInt(val.magnitude())
 	case bool:
 		if val {
 			return 1

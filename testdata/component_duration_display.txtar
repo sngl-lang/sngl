@@ -55,7 +55,7 @@ func snglOptEqual[T comparable](p, q *T) bool {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type Measurement struct {
@@ -533,7 +533,7 @@ import (
 )
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type Test struct {
@@ -658,7 +658,7 @@ import (
 )
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type Test struct {
@@ -3869,11 +3869,11 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:15cef7b2f78d22cb1a230b38449f05c9
+pass sha256:08daa779cf2e974f279b973e42463ce0
 -- run/go/fyne --
-pass sha256:72a5efe0ea3424a385fca7581da10cc4
+pass sha256:76269a83ec5a01dc47ed3edb2bbd26e7
 -- run/go/gtk4 --
-pass sha256:cb040d2b8cbf5c336c459c3944d1c924
+pass sha256:ce0a57b6612fa04240d67dd8e9ea97d2
 -- run/kotlin/android --
 pass sha256:2ca62b451d0074779b297cfd113f148c
 -- run/none/html --

@@ -137,61 +137,7 @@ sha256:b630a64be9cad1df2e2d458dc8567e33
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:b201a13c11bb9aef91fe01dcf293f74d
-{
-  "results": [
-    {
-      "Desc": "OpenAndCloseADialog",
-      "Passed": true
-    },
-    {
-      "Desc": "TheDocumentWindowKeepsItsCell",
-      "Passed": true
-    },
-    {
-      "Desc": "ADialogUnderAnIfComesAndGoes",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/app/1 --
-sha256:58508bac848e8d4f70c1d503bea9b441
-{
-  "results": [
-    {
-      "Desc": "ADialogUnderAnIfComesAndGoes",
-      "Passed": true
-    },
-    {
-      "Desc": "OpenAndCloseADialog",
-      "Passed": true
-    },
-    {
-      "Desc": "TheDocumentWindowKeepsItsCell",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/app/1 --
-sha256:beefeffa195f3cee2ceed86ad863a844
-{
-  "results": [
-    {
-      "Desc": "ADialogUnderAnIfComesAndGoes",
-      "Passed": true
-    },
-    {
-      "Desc": "OpenAndCloseADialog",
-      "Passed": true
-    },
-    {
-      "Desc": "TheDocumentWindowKeepsItsCell",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/app/1 --
-sha256:bc2178bc073b813da345ce2f101d01ef
+sha256:347235eda61068ec74ceba856b4405d6
 {
   "results": [
     {

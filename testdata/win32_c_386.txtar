@@ -5098,4 +5098,4 @@ const sngl_win32_asset sngl_win32_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/win32 --
-pass sha256:94420356add7022e9c35df3d3c2e2ee6
+pass sha256:01828831b7e873908c01e5894ac07e96

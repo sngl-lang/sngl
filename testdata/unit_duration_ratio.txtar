@@ -82,7 +82,7 @@ func snglOptEqual[T comparable](p, q *T) bool {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type Measurement struct {
@@ -183,7 +183,7 @@ func (m Model) fraction__inst0() float64 {
 }
 
 func (m Model) half__inst0() time.Duration {
-	return (m.span__inst0 / 2)
+	return (m.span__inst0 / 2).Truncate(time.Millisecond)
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -686,7 +686,7 @@ body { font-family: system-ui, sans-serif; }
     return state.period__inst0 / state.span__inst0;
   }
   function half__inst0() {
-    return state.span__inst0 / 2;
+    return Math.trunc(state.span__inst0 / 2);
   }
   function String(v) {
     return "" + v;
@@ -700,8 +700,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:3154f9640f7799e990c83fbeb6952294
+pass sha256:275702ad264f0f7c5458c937fc613d6e
 -- run/kotlin/android --
 pass sha256:9c66fb83d61b0d9cdd363581c4b8857c
 -- run/none/html --
-pass sha256:0ecf9a92f03f9d11fcb87bb9fcd70b32
+pass sha256:20e4cdc3e00ba2f3c471e3ed5c8c4ba0

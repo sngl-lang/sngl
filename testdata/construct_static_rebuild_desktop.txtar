@@ -15265,9 +15265,9 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:012df438b43c9b9fe7663d359a6a9294
+pass sha256:b0196cb15931aa2f6e0784808493f819
 -- run/c/win32 --
-pass sha256:2da9532f362c7665c14801593d9d9b1a
+pass sha256:6406e0fb5d6532afeb9c91225210696c
 -- run/go/gtk4 --
 pass sha256:2647bd8115a4ed17dbce097b8b14d4db
 -- run/go/win32 --

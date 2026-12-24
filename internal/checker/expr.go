@@ -115,7 +115,7 @@ func (c *checker) inferExpr(e ast.Expr) ir.Expr {
 	case *ast.LiteralExpr:
 		return c.inferLiteral(x)
 	case *ast.UnitLiteral:
-		return c.inferUnitLiteral(x)
+		return c.inferUnitLiteral(x, "")
 	case *ast.IdentExpr:
 		return c.inferIdent(x)
 	case *ast.BinaryExpr:
@@ -313,13 +313,13 @@ func parseHexChannels(raw string) (r, g, b, a int, ok bool) {
 // position with no expected type has no answer. `ms` is `duration`'s only
 // because `duration` declares it; two units may each declare `m`, and under a
 // registry keyed by suffix alone one of them silently won.
-func (c *checker) inferUnitLiteral(x *ast.UnitLiteral) ir.Expr {
+func (c *checker) inferUnitLiteral(x *ast.UnitLiteral, sign string) ir.Expr {
 	// Value is the number and Suffix is the unit, the same split ir.Literal
 	// makes for every other kind: Raw is the spelling, Value is what it stands
 	// for. Carrying the spelling here instead left the suffix in both halves,
 	// so every consumer that wanted the magnitude trimmed it back off and
 	// every one that wanted the spelling risked writing it twice.
-	num := strings.TrimSuffix(x.Raw, x.Suffix)
+	num := sign + strings.TrimSuffix(x.Raw, x.Suffix)
 	bad := func(format string, args ...any) ir.Expr {
 		c.error(x.Pos, format, args...)
 		return &ir.Literal{AST: &x.LiteralExpr, Type: TypInvalid, Value: num, Suffix: x.Suffix}
@@ -335,7 +335,8 @@ func (c *checker) inferUnitLiteral(x *ast.UnitLiteral) ir.Expr {
 	if ud == nil {
 		return bad("%s needs a unit type here: a suffix belongs to the unit that declares it, and nothing in this position says which", x.Raw)
 	}
-	if ud.SuffixByName(x.Suffix) == nil {
+	suffix := ud.SuffixByName(x.Suffix)
+	if suffix == nil {
 		// Naming the unit that *does* declare it is what makes a shadowed
 		// library unit legible: two declarations called `duration` are two
 		// types, and the suffix is the thing that says which one was meant.
@@ -345,7 +346,68 @@ func (c *checker) inferUnitLiteral(x *ast.UnitLiteral) ir.Expr {
 		}
 		return bad("unit %s has no suffix %q", ud.Name, x.Suffix)
 	}
+	t := suffix.CountType()
+	switch _, err := ir.UnitCount(num, suffix.Factor, t); err {
+	case ir.ErrUnitNotWhole:
+		return bad("%s is not a whole number of %s, which counts in %s", num+x.Suffix, suffix.BaseName, t)
+	case ir.ErrUnitTooLarge:
+		if strings.HasPrefix(num, "-") {
+			return bad("%s is less %s than %s", num+x.Suffix, suffix.BaseName, countLimit(t))
+		}
+		return bad("%s is more %s than %s", num+x.Suffix, suffix.BaseName, countLimit(t))
+	}
 	return &ir.Literal{AST: &x.LiteralExpr, Type: expected, Value: num, Suffix: x.Suffix}
+}
+
+// scaledUnit is x, a unit scaled by a number, on its two operands. The number
+// has the type each base counts in, as two operands of one operator have, and a
+// literal takes it; a base counting in a float also takes any integer, and one
+// of plain float any number.
+func (c *checker) scaledUnit(x *ast.BinaryExpr, left, right ir.Expr) (ir.Expr, ir.Expr, *ir.Type) {
+	unit, scalar := exprType(left), &right
+	if unit.Kind != ir.TypeUnit {
+		unit, scalar = exprType(right), &left
+	}
+	fail := func(why string, args ...any) (ir.Expr, ir.Expr, *ir.Type) {
+		c.error(x.Pos, "operator %s not defined for %s and %s: "+why, append([]any{x.Op, exprType(left), exprType(right)}, args...)...)
+		return left, right, unit
+	}
+	bases := ir.UnitDeclOf(c.pkg, unit).Bases()
+	var strict *ir.UnitSuffix
+	differ := false
+	for _, b := range bases {
+		switch t := b.CountType(); {
+		case t.Kind != ir.TypeInt:
+			differ = differ || !t.Equal(bases[0].CountType())
+			if strict == nil && t.IsSized() {
+				strict = b
+			}
+		case strict != nil && strict.Integer() && !t.Equal(strict.CountType()):
+			return fail("%s counts in %s and %s in %s, so no one number scales both", strict.Name, strict.CountType(), b.Name, t)
+		default:
+			strict = b
+		}
+	}
+	if strict == nil {
+		return left, right, unit
+	}
+	if isUntypedNumericConst(*scalar) {
+		if !strict.Integer() && differ {
+			return left, right, unit
+		}
+		if !strict.Integer() || exprType(*scalar).Kind == ir.TypeInt {
+			*scalar = c.adaptNumericOperand(*scalar, strict.CountType(), x.Pos)
+		}
+	}
+	by := exprType(*scalar)
+	for _, b := range bases {
+		t := b.CountType()
+		if t.Kind == ir.TypeFloat && (by.Kind == ir.TypeInt || !t.IsSized()) || by.Equal(t) {
+			continue
+		}
+		return fail("%s counts in %s, so convert the %s", b.Name, t, by)
+	}
+	return left, right, unit
 }
 
 // unitDeclaring finds a unit other than want that declares suffix, for a
@@ -1068,9 +1130,9 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			case left.IsNumeric() && right.IsNumeric():
 				typ = c.unifyNumeric(left, right, x.Pos, x.Op)
 			case left.Kind == ir.TypeUnit && right.IsNumeric():
-				typ = left // unit * scalar
+				leftExpr, rightExpr, typ = c.scaledUnit(x, leftExpr, rightExpr)
 			case left.IsNumeric() && right.Kind == ir.TypeUnit:
-				typ = right // scalar * unit
+				leftExpr, rightExpr, typ = c.scaledUnit(x, leftExpr, rightExpr)
 			default:
 				c.error(x.Pos, "operator * not defined for %s and %s", left, right)
 				typ = TypInvalid
@@ -1087,7 +1149,7 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			case left.IsNumeric() && right.IsNumeric():
 				typ = c.unifyNumeric(left, right, x.Pos, x.Op)
 			case left.Kind == ir.TypeUnit && right.IsNumeric():
-				typ = left // unit / scalar
+				leftExpr, rightExpr, typ = c.scaledUnit(x, leftExpr, rightExpr)
 			case left.SameUnitType(right):
 				typ = TypFloat // unit / unit → dimensionless ratio
 			default:
@@ -1106,7 +1168,7 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			case left.IsNumeric() && right.IsNumeric():
 				typ = c.unifyNumeric(left, right, x.Pos, x.Op)
 			case left.Kind == ir.TypeUnit && right.IsNumeric():
-				typ = left // unit % scalar
+				leftExpr, rightExpr, typ = c.scaledUnit(x, leftExpr, rightExpr)
 			default:
 				c.error(x.Pos, "operator %% not defined for %s and %s", left, right)
 				typ = TypInvalid
@@ -1165,6 +1227,9 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 			}
 		}
 	}
+	if lit, ok := x.Operand.(*ast.UnitLiteral); ok && x.Op == ast.UnaryNeg {
+		return c.inferUnitLiteral(lit, "-")
+	}
 	// `&x` names storage, not a value, so the unwrap a narrowing would wrap
 	// the read in has nothing to be the address of.
 	if x.Op == ast.UnaryAddr {
@@ -1188,6 +1253,9 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 		}
 		typ = TypBool
 	case ast.UnaryNeg:
+		if operand.Kind == ir.TypeUnit {
+			return negatedUnit(ir.UnitDeclOf(c.pkg, operand), operandExpr)
+		}
 		if !skip && !operand.IsNumeric() {
 			c.error(x.Pos, "operator - not defined for %s%s", operand, derefHint(x.Operand, operand))
 			skip = operand.Kind == ir.TypeRef
@@ -1214,6 +1282,14 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 		panic(fmt.Sprintf("sngl: no type rule for unary operator %v", x.Op))
 	}
 	return &ir.Unary{AST: x, Type: typ, Op: x.Op, Operand: operandExpr}
+}
+
+// negatedUnit is -e, a value of ud, as the difference every target already
+// writes base by base.
+func negatedUnit(ud *ir.UnitDef, e ir.Expr) ir.Expr {
+	t := exprType(e)
+	zero := &ir.Literal{Type: t, Value: "0", Suffix: ud.Bases()[0].Name}
+	return &ir.Binary{Op: ast.BinSub, Type: t, Left: zero, Right: e}
 }
 
 // isAddressable reports whether e is an lvalue suitable as the operand of `&`.
@@ -4257,7 +4333,8 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		}
 		c.refuseNodePropAssign(targetExpr, x.Pos, "assign to")
 		c.refuseReadonlyWrite(targetExpr, x.Pos, "assign to")
-		if x.Op == ast.AssignSet {
+		op := x.Op
+		if op == ast.AssignSet {
 			valueExpr = c.coerce(x.Value, valueExpr, targetType, slot{pos: x.Pos, mismatch: func(want, got string) string {
 				return "cannot assign " + got + " to " + want + derefHint(x.Target, targetType)
 			}})
@@ -4265,7 +4342,15 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 			// Compound assignment: both sides must be numeric (or string for +=).
 			// The value type must be assignable to the target type so that any
 			// implicit numeric widening is materialized as ir.Conversion.
-			if targetType.Kind != ir.TypeInvalid && valueType.Kind != ir.TypeInvalid {
+			if targetType.Kind == ir.TypeUnit {
+				// The binary it stands for, which is where a unit's arithmetic
+				// is written base by base.
+				value := c.finishBinary(&ast.BinaryExpr{Pos: x.Pos, Op: x.Op.Binary(), Left: x.Target, Right: x.Value}, targetExpr, valueExpr)
+				if t := exprType(value); t.Kind != ir.TypeInvalid && !t.Equal(targetType) {
+					c.error(x.Pos, "cannot assign %s to %s", t, targetType)
+				}
+				op, valueExpr = ast.AssignSet, value
+			} else if targetType.Kind != ir.TypeInvalid && valueType.Kind != ir.TypeInvalid {
 				if x.Op == ast.AssignAdd && targetType.Kind == ir.TypeString {
 					// string += string is fine.
 				} else if !targetType.IsNumeric() || !valueType.IsNumeric() {
@@ -4280,7 +4365,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		if c.rejectStmtInViewBody(x.Pos, targetDescription("an assignment", "to", x.Target)) {
 			return nil
 		}
-		return &ir.Assign{AST: x, Target: targetExpr, Op: x.Op, Value: valueExpr}
+		return &ir.Assign{AST: x, Target: targetExpr, Op: op, Value: valueExpr}
 	case *ast.ToggleStmt:
 		restoreLvalue := c.suspendNarrowing()
 		targetExpr := c.checkExpr(x.Target)

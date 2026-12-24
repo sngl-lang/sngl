@@ -116,49 +116,7 @@ sha256:735d7ca4f31c41430bbbfd55d36ab954
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:7dc63eaef7b70ecefec08fe447bd8896
-{
-  "results": [
-    {
-      "Desc": "ADerivedListFollowsEachWrite",
-      "Passed": true
-    },
-    {
-      "Desc": "ADerivedListFollowsTheLocale",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:c0ade9009854ef080999646b4f54c79c
-{
-  "results": [
-    {
-      "Desc": "ADerivedListFollowsEachWrite",
-      "Passed": true
-    },
-    {
-      "Desc": "ADerivedListFollowsTheLocale",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/shelf/1 --
-sha256:6a024feee25ad02ecd53cd7b0587440b
-{
-  "results": [
-    {
-      "Desc": "ADerivedListFollowsEachWrite",
-      "Passed": true
-    },
-    {
-      "Desc": "ADerivedListFollowsTheLocale",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/shelf/1 --
-sha256:4c0aeb9cd5f65be77100798f372cf176
+sha256:a15a39f042f98a38aa9507f097ec8b16
 {
   "results": [
     {

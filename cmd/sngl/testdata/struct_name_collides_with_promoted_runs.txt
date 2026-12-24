@@ -114,37 +114,7 @@ sha256:558e1ef02439e640fa7480dca4ab6cc7
   ]
 }
 -- testrun/gtk4/c/clash.sngl/main/1 --
-sha256:186f3b876b0866e18ff3e0b5346b2389
-{
-  "results": [
-    {
-      "Desc": "Clash",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/clash.sngl/main/1 --
-sha256:bd6cc42c97ddacec2b4be31c714eb0ab
-{
-  "results": [
-    {
-      "Desc": "Clash",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/clash.sngl/main/1 --
-sha256:3bf4800aa147181ccb9271611ec2e2fe
-{
-  "results": [
-    {
-      "Desc": "Clash",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/clash.sngl/main/1 --
-sha256:7bc9096df259a95c730a9c28a334b884
+sha256:ea7c840fb4ea4ec6993f47dd1b1feb1e
 {
   "results": [
     {

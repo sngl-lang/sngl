@@ -179,7 +179,7 @@ func (c *Context) i18nArg(t *ir.Type, v, to, tab string) string {
 	case t.Kind == ir.TypeString:
 		return fmt.Sprintf("%s%s.text = %s;\n%s%s.i = sngl_int_of(%s);\n", tab, to, v, tab, to, v)
 	case t.Kind == ir.TypeInt:
-		return fmt.Sprintf("%s%s.text = sngl_int_format((int64_t)(%s));\n%s%s.kind = SNGL_I18N_INT;\n%s%s.i = (int64_t)(%s);\n", tab, to, v, tab, to, tab, to, v)
+		return fmt.Sprintf("%s%s.text = %s;\n%s%s.kind = SNGL_I18N_INT;\n%s%s.i = (int64_t)(%s);\n", tab, to, intText(t, v), tab, to, tab, to, v)
 	case t.Kind == ir.TypeFloat:
 		return fmt.Sprintf("%s%s.text = sngl_float_format((double)(%s));\n%s%s.kind = SNGL_I18N_FLOAT;\n%s%s.f = (double)(%s);\n%s%s.i = sngl_float_int((double)(%s));\n", tab, to, v, tab, to, tab, to, v, tab, to, v)
 	case t.Kind == ir.TypeBool:

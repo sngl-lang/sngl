@@ -1,0 +1,31 @@
+import "sngl:time"
+import ui "sngl:ui"
+
+unit cell { col, row int, em float }
+
+// A decimal of a suffix is a value where it converts to a whole number of an
+// int base, and an error where it does not.
+const (
+    whole time.duration = 1.5s
+    exact time.duration = 0.57s
+    part time.duration = 1.5ms           // ERROR(check) "1.5ms is not a whole number of ms, which counts in int"
+    small time.duration = 0.0001s        // ERROR(check) "0.0001s is not a whole number of ms, which counts in int"
+    large time.duration = 9999999999999h // ERROR(check) "9999999999999h is more ms than an int holds on every target"
+    column cell = 1.5col                 // ERROR(check) "1.5col is not a whole number of col, which counts in int"
+    em cell = 1.5em
+)
+
+// Nothing says which way to round a count scaled by a float, a decimal
+// literal's included.
+func scaled(d time.duration, c cell, f float, n int) {
+    var a = d * 1.5 // ERROR(check) "operator * not defined for duration and float: ms counts in int, so convert the float"
+    var b = 1.5 * d // ERROR(check) "operator * not defined for float and duration: ms counts in int, so convert the float"
+    var e = d / f   // ERROR(check) "operator / not defined for duration and float: ms counts in int, so convert the float"
+    var g = d % f   // ERROR(check) "operator % not defined for duration and float: ms counts in int, so convert the float"
+    var h = c * f   // ERROR(check) "operator * not defined for cell and float: col counts in int, so convert the float"
+    var ok = d * n / n + 2 * d
+    var ratio float = d / 2s
+}
+
+ui.app {
+}

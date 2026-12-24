@@ -175,52 +175,7 @@ c.main(optimize="2") {
     }
 }
 -- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
-sha256:e778f26f5d7af500ef3d261078dae9ae
-{
-  "stdout": "cgtk4"
-}
--- testrun/build/gtk4/c/cgtk4/app.sngl/2 --
-sha256:74f2ba30278bc1ee487d9d12ee4be7d1
-{
-  "stdout": "cgtk4"
-}
--- testrun/build/gtk4/c/size.sngl/1 --
-sha256:a2dedff5841aa176918de9cfcfc03e42
-{
-  "stdout": "app"
-}
--- testrun/build/win32/c/cwin32/app.sngl/1 --
-sha256:45acb783649bbbbc6e5af3d95ed3f77b
-{
-  "stdout": "cwin32.exe"
-}
--- testrun/gtk4/c/app.sngl/main/release/1 --
-sha256:e042bc6587c796e6a4c469e0130c6822
-{
-  "results": [
-    {
-      "Desc": "Squares",
-      "Passed": true
-    }
-  ]
-}
--- testrun/run/gtk4/c/cgtk4/app.sngl/1 --
-sha256:6e7e6b93cdc65c8d44efce79c0fc6c6e
-{
-  "stdout": "squares 385\n"
-}
--- testrun/run/gtk4/c/cgtk4/app.sngl/2 --
-sha256:259cd71ae595160c1e88616c606532ec
-{
-  "stdout": "squares 385\n"
-}
--- testrun/run/gtk4/c/cgtk4/app.sngl/3 --
-sha256:e778f26f5d7af500ef3d261078dae9ae
-{
-  "stdout": "squares 385\n"
-}
--- testrun/run/gtk4/c/cgtk4/app.sngl/4 --
-sha256:03e4a171028b5e729c8877a1016b7b0f
+sha256:f1027145b3a4e69156415a15dca123e7
 {
   "stdout": "squares 385\n"
 }

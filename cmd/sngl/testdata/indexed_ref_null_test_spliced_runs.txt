@@ -203,37 +203,7 @@ sha256:c10cbe5f62c47e724b06a9a8a8860301
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:cb8be68cedd35251672dd55b0f2e719c
-{
-  "results": [
-    {
-      "Desc": "SplicedCopies",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/main/1 --
-sha256:a145bde6137f5a03d4ee5483d1b184d1
-{
-  "results": [
-    {
-      "Desc": "SplicedCopies",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/main/1 --
-sha256:54158ce9c94f7aa8e7782368f03de48c
-{
-  "results": [
-    {
-      "Desc": "SplicedCopies",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/main/1 --
-sha256:4d27e91a54abbfe13e10f3a787c05f5c
+sha256:862813980d99e851bbd0415f89067107
 {
   "results": [
     {

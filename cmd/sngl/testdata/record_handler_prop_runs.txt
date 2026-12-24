@@ -132,49 +132,7 @@ sha256:9255efe30e30ab9bf4cba0a5439dc8a9
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:ea948e46fd3ba7a00f2df8f0d5fe3a03
-{
-  "results": [
-    {
-      "Desc": "PickingAnEntryUpdatesTheSummary",
-      "Passed": true
-    },
-    {
-      "Desc": "AnEntryOfTheUpdatedListUpdatesItAgain",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/app/1 --
-sha256:89afae4461c3b40eb263882097bd3e70
-{
-  "results": [
-    {
-      "Desc": "AnEntryOfTheUpdatedListUpdatesItAgain",
-      "Passed": true
-    },
-    {
-      "Desc": "PickingAnEntryUpdatesTheSummary",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/app/1 --
-sha256:3bbbce2af5a2b4f7e7f7973dcd38cc0e
-{
-  "results": [
-    {
-      "Desc": "AnEntryOfTheUpdatedListUpdatesItAgain",
-      "Passed": true
-    },
-    {
-      "Desc": "PickingAnEntryUpdatesTheSummary",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/app/1 --
-sha256:2b0c960b11de1d59877c491098c083a0
+sha256:873af21e107f34c6a1741e0e9a27d7a6
 {
   "results": [
     {

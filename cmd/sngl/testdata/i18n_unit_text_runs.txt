@@ -90,7 +90,7 @@ func testUnitsPrintAsTheyDisplay(t test.Test, m main) {
     t.assert(m.said == "in 61000ms")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:6b28b616994a33139c4a9f0c3109443f
+sha256:6dcfee0697d9f3e46d1d5b159992fa28
 {
   "results": [
     {
@@ -100,7 +100,7 @@ sha256:6b28b616994a33139c4a9f0c3109443f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:16a860c44cef8e7a9bfdc80088f8346a
+sha256:b8c5957d2b2310a14cdd5c33345f0ed7
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:16a860c44cef8e7a9bfdc80088f8346a
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:218a6af09f5f31d9ead0c8286b880765
+sha256:5c2c9f54f128fbb8880eea79b863017c
 {
   "results": [
     {
@@ -120,37 +120,7 @@ sha256:218a6af09f5f31d9ead0c8286b880765
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:2b2c6fb50043078669958a6278b16558
-{
-  "results": [
-    {
-      "Desc": "UnitsPrintAsTheyDisplay",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/main/1 --
-sha256:3435ae84c115c8a2e720a67a7a6e12af
-{
-  "results": [
-    {
-      "Desc": "UnitsPrintAsTheyDisplay",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/app.sngl/main/1 --
-sha256:7ab57d4ac9da35d48bc461f1534da20f
-{
-  "results": [
-    {
-      "Desc": "UnitsPrintAsTheyDisplay",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/main/1 --
-sha256:6439b42e34fc5575277ab46d808e8e0b
+sha256:3176062d70fcb1efa4a2e2de71ec037c
 {
   "results": [
     {

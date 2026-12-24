@@ -43,7 +43,7 @@ func snglOptEqual[T comparable](p, q *T) bool {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type Measurement struct {
@@ -445,7 +445,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case setVisible__inst0Msg:
 		m = m.SetVisible__inst0(msg.value)
 	case timerTickMsg0:
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			if p.Id == msg.key && m.__timer0[msg.key] == msg.gen && true {
 				var __cell1_ticks__inst0 int = func() int {
 					if __v, __ok := m.ticks__inst0[p.Id]; __ok {
@@ -485,7 +485,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m *Model) __timer0Sync() []tea.Cmd {
 	var cmds []tea.Cmd
 	seen := map[string]bool{}
-	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+	for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 		key := p.Id
 		if true {
 			seen[key] = true
@@ -509,7 +509,7 @@ func (m Model) View() tea.View {
 	var content string
 	if m.visible__inst0 {
 		var contentItems []string
-		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+		for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 			_ = p
 			var contentItem string
 			contentItemText := fmt.Sprint(((snglStrDuration(p.Elem) + ": ") + fmt.Sprint(func() int {
@@ -554,7 +554,7 @@ import (
 )
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type ErrorEvent struct {
@@ -623,7 +623,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				__inst0_next := map[string]*TickerInstance{}
 				__inst0_seen := map[string]int{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					var __n2 *TickerInstance
 					__key1 := fmt.Sprint(p.Id)
 					var __key1_n int = func() int {
@@ -959,7 +959,7 @@ func snglOptEq[T comparable](p *T, v T) bool {
 }
 
 func snglStrDuration(v time.Duration) string {
-	return fmt.Sprint(float64(v)/float64(time.Millisecond)) + "ms"
+	return fmt.Sprint(int64(v/time.Millisecond)) + "ms"
 }
 
 type ErrorEvent struct {
@@ -4111,7 +4111,7 @@ func __renderSlot0(parent cgo.Widget) {
 				m.__slot0 = []cgo.Widget{}
 				__inst1_next := map[string]*Ticker__inst{}
 				__inst1_seen := map[string]int{}
-				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250", Elem: (time.Duration(250) * time.Millisecond)}} {
+				for _, p := range []__anon_id_elem_0cec9d{__anon_id_elem_0cec9d{Id: "100ms", Elem: (time.Duration(100) * time.Millisecond)}, __anon_id_elem_0cec9d{Id: "250ms", Elem: (time.Duration(250) * time.Millisecond)}} {
 					var __n2 *Ticker__inst
 					__key2 := fmt.Sprint(p.Id)
 					var __key2_n int = func() int {
@@ -4565,7 +4565,7 @@ body { font-family: system-ui, sans-serif; }
           __slot0 = [];
           let __inst1_next = /* @__PURE__ */ new Map([]);
           let __inst1_seen = /* @__PURE__ */ new Map([]);
-          for (const p of [{ id: "100", elem: 100 }, { id: "250", elem: 250 }]) {
+          for (const p of [{ id: "100ms", elem: 100 }, { id: "250ms", elem: 250 }]) {
             let __n2 = null;
             let __key2 = String(p.id);
             let __key2_n = __inst1_seen.has(__key2) ? __inst1_seen.get(__key2) : 0;
@@ -4624,10 +4624,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cb9aea753fcd96cabe78820c7559c832
+pass sha256:286f7197d3662e9188d4fa64f579deeb
 -- run/go/fyne --
-pass sha256:cb82d9999fa9623471fcb2188ff1c473
--- run/go/gtk4 --
-pass sha256:5734f61d8b16752a1158c49b0d5edd9d
--- run/none/html --
-pass sha256:58d6980d0a089054087be6d35f6c0746
+pass sha256:f08cf6d2872bf3e92535efc943c858a7

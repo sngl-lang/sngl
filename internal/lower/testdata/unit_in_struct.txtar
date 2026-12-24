@@ -20,7 +20,7 @@ struct Box {
 }
 unit length {
     px
-    em = 16
+    em = 16px
 }
 component main node {
     var b Box = Box{

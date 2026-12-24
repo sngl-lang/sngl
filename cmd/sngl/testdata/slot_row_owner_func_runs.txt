@@ -75,27 +75,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:03fb9ed24d58326eb815579cafbb1f6b
-{
-  "results": [
-    {
-      "Desc": "ARowCallsItsOwnersFunc",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/app/1 --
-sha256:a91bbf0a337aefed25e49c9c4a40d491
-{
-  "results": [
-    {
-      "Desc": "ARowCallsItsOwnersFunc",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/app/1 --
-sha256:1ae78a0e24f685754fa9782ec8569067
+sha256:da078fa79cc62056e1e0dab87ab717cb
 {
   "results": [
     {

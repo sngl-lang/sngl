@@ -866,8 +866,8 @@ func (c *Context) hash(t *ir.Type, v string) string {
 	case ir.TypeFloat:
 		return "sngl_mapidx_float(" + v + ")"
 	case ir.TypeUnit:
-		if !multiBase(c.Ctx.Pkg, t) {
-			return "sngl_mapidx_float(" + v + ")"
+		if n := ir.NumberType(c.Ctx.Pkg, t); n != t {
+			return c.hash(n, v)
 		}
 	case ir.TypeInt, ir.TypeBool:
 		return "sngl_mapidx_mix((uint64_t)(" + v + "))"

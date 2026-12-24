@@ -262,9 +262,9 @@ func (h HelperSet) EmitUnitStringFuncs() string {
 		case UnitDuration:
 			// A time.Duration counts nanoseconds and the declared base is ms,
 			// the same divide the cast makes.
-			fmt.Fprintf(&b, "\treturn fmt.Sprint(float64(v)/float64(time.Millisecond)) + %q\n", ud.Bases()[0].Name)
+			fmt.Fprintf(&b, "\treturn fmt.Sprint(int64(v/time.Millisecond)) + %q\n", ud.Bases()[0].Name)
 		case UnitScalar:
-			fmt.Fprintf(&b, "\treturn fmt.Sprint(float64(v)) + %q\n", ud.Bases()[0].Name)
+			fmt.Fprintf(&b, "\treturn fmt.Sprint(%s(v)) + %q\n", baseGoType(ud.Bases()[0]), ud.Bases()[0].Name)
 		case UnitMultiBase:
 			b.WriteString("\ts := \"\"\n")
 			for i, base := range ud.Bases() {

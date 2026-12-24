@@ -70,25 +70,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:ef6e2b7bfbd6076a8ede320b7dc4b064
-{
-  "results": [
-    {
-      "Desc": "AHandlerReadsTheDefault",
-      "Passed": true
-    },
-    {
-      "Desc": "AHandlerReadsWhatTheTestSet",
-      "Passed": true
-    },
-    {
-      "Desc": "TheBuildReadsWhatTheTestSet",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/page/1 --
-sha256:92f9eab8a5998c008d0cd1707969572c
+sha256:cc2d304a0e51aa6e5fff89d33666c478
 {
   "results": [
     {

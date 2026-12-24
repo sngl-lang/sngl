@@ -81,51 +81,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/counter/1 --
-sha256:535468675d26aa8873244925dcf58a62
-{
-  "results": [
-    {
-      "Desc": "AHelperPasses",
-      "Passed": true
-    },
-    {
-      "Desc": "AHelperFails",
-      "Error": "assert failed: wanted 0 (got) \u003e= 1 (want)",
-      "Failures": [
-        {
-          "Message": "assert failed: wanted 0 (got) \u003e= 1 (want)"
-        }
-      ],
-      "Log": [
-        "assert failed: wanted 0 (got) \u003e= 1 (want)"
-      ]
-    }
-  ]
-}
--- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:f22ff739b00194ef068fc508d8f2bbec
-{
-  "results": [
-    {
-      "Desc": "AHelperFails",
-      "Error": "assert failed: wanted 0 (got) \u003e= 1 (want)",
-      "Failures": [
-        {
-          "Message": "assert failed: wanted 0 (got) \u003e= 1 (want)"
-        }
-      ],
-      "Log": [
-        "assert failed: wanted 0 (got) \u003e= 1 (want)"
-      ]
-    },
-    {
-      "Desc": "AHelperPasses",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/app.sngl/counter/1 --
-sha256:1ffeea4675cec5ffbd16e7fe8d18e7e5
+sha256:ddb25c51f72c0da75b8c071bfd70fb6b
 {
   "results": [
     {

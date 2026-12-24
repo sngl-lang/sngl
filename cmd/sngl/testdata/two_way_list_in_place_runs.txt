@@ -1066,49 +1066,7 @@ sha256:933b81566d83508b7d7e141d458d8615
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:6695c7c9e75f34846a8835a448ea71ec
-{
-  "results": [
-    {
-      "Desc": "PushAndRemove",
-      "Passed": true
-    },
-    {
-      "Desc": "InsertSetAndClear",
-      "Passed": true
-    },
-    {
-      "Desc": "ReplacedThenPushed",
-      "Passed": true
-    },
-    {
-      "Desc": "AnElementsField",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/deep.sngl/page/1 --
-sha256:1c526ea956e925c991209031486ac3a5
-{
-  "results": [
-    {
-      "Desc": "Deep",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/deepmap.sngl/page/1 --
-sha256:58c9c279a26076d52a0b354fcdda9eb8
-{
-  "results": [
-    {
-      "Desc": "Deep",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/order.sngl/page/1 --
-sha256:632eba1a9174a8d3bb6165041113a6ef
+sha256:986383feb73987c1907fb25362e92f66
 {
   "results": [
     {
