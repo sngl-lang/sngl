@@ -431,12 +431,108 @@ type tinfo struct {
 	ir, copyable bool
 	// node, decl, declInfo and pkg say which kind of struct it is.
 	node, decl, declInfo, pkg bool
-	// frozen is the index of its Frozen mark, or nil.
-	frozen []int
-	// plan is the cloner's plan of its fields, and holds whether each can
-	// hold IR.
-	plan  []fieldKind
-	holds []bool
+	// typ says it is Type, which is not a struct a build copies but one it
+	// has its own of (typeOf).
+	typ bool
+	t   reflect.Type
+	// frozen is the index of its Frozen mark, or nil, and frozenAt and
+	// declAt the offsets of that mark and of its DeclInfo.
+	frozen           []int
+	frozenAt, declAt uintptr
+	// steps is what a copy does with its fields, in order (fixAt).
+	steps []fixStep
+}
+
+// fixStep is what the copy does with one field that needs anything done, by
+// the field's offset: the copy steps through memory, as RewriteTypes does,
+// and reflect says once per type what is there.
+type fixStep struct {
+	off  uintptr
+	kind fixKind
+	// t is the field's type, and elem what a pointer, a list's pointers or a
+	// list's structs are of. The table is every build's, so elem is found
+	// when first asked for (elemInfo): a type can lead back to itself.
+	t    reflect.Type
+	elem atomic.Pointer[tinfo]
+	// plan is the cloner's kind, for a target's overrides.
+	plan fieldKind
+}
+
+type fixKind uint8
+
+const (
+	fixDeclPkg   fixKind = iota // a declaration's package
+	fixOverrides                // a map of a declaration's per-target overrides
+	fixList                     // a list holding no IR, which a fresh copy has its own of
+	fixPointer                  // *T
+	fixIface                    // an interface
+	fixStructIn                 // T, an IR struct held by value
+	fixPointers                 // []*T
+	fixIfaces                   // []an interface
+	fixStructs                  // []T
+	fixOther                    // a map, or a list of lists: through reflect
+)
+
+func fixStepsOf(t reflect.Type) []fixStep {
+	plan := planOf(t)
+	out := make([]fixStep, 0, len(plan))
+	add := func(f reflect.StructField, k fixKind, p fieldKind) {
+		out = append(out, fixStep{off: f.Offset, kind: k, t: f.Type, plan: p})
+	}
+	for i, p := range plan {
+		f := t.Field(i)
+		switch {
+		case !f.IsExported(), p == fieldSkip, p == fieldShare:
+		case p == fieldDeclPkg:
+			add(f, fixDeclPkg, p)
+		case p == fieldPlatformOverrides, p == fieldLanguageOverrides:
+			add(f, fixOverrides, p)
+		case !holdsIR(f.Type):
+			if f.Type.Kind() == reflect.Slice {
+				add(f, fixList, p)
+			}
+		default:
+			add(f, fixKindOf(f.Type), p)
+		}
+	}
+	return out
+}
+
+func fixKindOf(t reflect.Type) fixKind {
+	switch t.Kind() {
+	case reflect.Pointer:
+		return fixPointer
+	case reflect.Interface:
+		return fixIface
+	case reflect.Struct:
+		return fixStructIn
+	case reflect.Slice:
+		switch t.Elem().Kind() {
+		case reflect.Pointer:
+			return fixPointers
+		case reflect.Interface:
+			return fixIfaces
+		case reflect.Struct:
+			return fixStructs
+		}
+	}
+	return fixOther
+}
+
+func (b *Build) elemInfo(s *fixStep) *tinfo {
+	if ti := s.elem.Load(); ti != nil {
+		return ti
+	}
+	t := s.t
+	if s.kind != fixStructIn {
+		t = t.Elem()
+		if s.kind == fixPointers {
+			t = t.Elem()
+		}
+	}
+	ti := b.info(t)
+	s.elem.Store(ti)
+	return ti
 }
 
 func (b *Build) info(t reflect.Type) *tinfo {
@@ -444,7 +540,7 @@ func (b *Build) info(t reflect.Type) *tinfo {
 	if ti, ok := (*tinfos.Load())[id]; ok {
 		return ti
 	}
-	ti := &tinfo{ir: isIRType(t)}
+	ti := &tinfo{ir: isIRType(t), t: t, typ: t == typePtrType.Elem()}
 	if t.Kind() == reflect.Struct && ti.ir {
 		ti.copyable = !sharedTypes[t]
 		ti.pkg = t == packageType
@@ -452,11 +548,14 @@ func (b *Build) info(t reflect.Type) *tinfo {
 		ti.decl = isDeclType(t)
 		ti.declInfo = isDeclInfoType(t)
 		ti.frozen = frozenIndex(t)
-		ti.plan = planOf(t)
-		ti.holds = make([]bool, t.NumField())
-		for i := range t.NumField() {
-			ti.holds[i] = holdsIR(t.Field(i).Type)
+		if ti.frozen != nil {
+			ti.frozenAt = uintptr(offsetOf(t, ti.frozen))
 		}
+		if ti.declInfo {
+			f, _ := t.FieldByName("DeclInfo")
+			ti.declAt = uintptr(offsetOf(t, f.Index))
+		}
+		ti.steps = fixStepsOf(t)
 	}
 	// The table is read without a lock by every build and replaced whole
 	// when a type is added, which happens a few hundred times in a process.
@@ -476,7 +575,10 @@ var (
 	tinfoMu sync.Mutex
 )
 
-func init() { tinfos.Store(&map[uintptr]*tinfo{}) }
+func init() {
+	tinfos.Store(&map[uintptr]*tinfo{})
+	heldInfos.Store(&map[unsafe.Pointer]*tinfo{})
+}
 
 // holds is holdsIR, remembered by the build.
 func (b *Build) holds(t reflect.Type) bool {
@@ -493,15 +595,20 @@ func (b *Build) holds(t reflect.Type) bool {
 
 // frozenOf is the package's frozenOf through the build's type table.
 func (b *Build) frozenOf(v reflect.Value) (has, frozen bool) {
-	ti := b.info(v.Type().Elem())
+	return b.info(v.Type().Elem()).frozenOf(v.UnsafePointer())
+}
+
+// frozenOf reports whether the struct of ti's type at p carries a mark that
+// it is shared, and whether it is.
+func (ti *tinfo) frozenOf(p unsafe.Pointer) (has, frozen bool) {
 	switch {
 	case ti.pkg:
-		p := v.Interface().(*Package)
-		return true, p.Swept && p.Build == nil
+		q := (*Package)(p)
+		return true, q.Swept && q.Build == nil
 	case ti.declInfo:
-		return true, v.Interface().(interface{ Shared() bool }).Shared()
+		return true, (*DeclInfo)(unsafe.Add(p, ti.declAt)).Shared()
 	case ti.frozen != nil:
-		return true, v.Elem().FieldByIndex(ti.frozen).Bool()
+		return true, *(*bool)(unsafe.Add(p, ti.frozenAt))
 	}
 	return false, false
 }
@@ -770,75 +877,91 @@ func (b *Build) fix(slot reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 // fixPtr is fix for the non-nil pointer p, wherever it is held: the pointer
 // the holder is to hold in its place, p itself where that is unchanged.
 func (b *Build) fixPtr(p reflect.Value, fresh, deep bool, own map[uintptr]bool) reflect.Value {
-	t := p.Type().Elem()
-	if p.Type() == typePtrType {
+	at := p.UnsafePointer()
+	ti := b.info(p.Type().Elem())
+	if out := b.fixTo(at, ti, fresh, deep, own); out != at {
+		return reflect.NewAt(ti.t, out)
+	}
+	return p
+}
+
+// fixTo is fixPtr of the non-nil p, a pointer to a value of ti's type.
+func (b *Build) fixTo(p unsafe.Pointer, ti *tinfo, fresh, deep bool, own map[uintptr]bool) unsafe.Pointer {
+	if ti.typ {
 		if deep {
-			return reflect.ValueOf(b.typeOf(p.Interface().(*Type)))
+			return unsafe.Pointer(b.typeOf((*Type)(p)))
 		}
 		return p
 	}
-	ti := b.info(t)
 	if !ti.copyable {
 		return p
 	}
-	if t == packageType {
-		return reflect.ValueOf(b.pkgShell(p.Interface().(*Package)))
+	if ti.pkg {
+		return unsafe.Pointer(b.pkgShell((*Package)(p)))
 	}
 	switch {
 	case ti.node:
 		if !deep {
 			return p
 		}
-		if _, frozen := b.frozenOf(p); frozen {
-			nv := reflect.New(t)
-			nv.Elem().Set(p.Elem())
-			nv.Elem().FieldByIndex(ti.frozen).SetBool(false)
-			b.fixStruct(nv.Elem(), true, true, own)
-			return nv
+		if _, frozen := ti.frozenOf(p); frozen {
+			nv := reflect.New(ti.t)
+			nv.Elem().Set(reflect.NewAt(ti.t, p).Elem())
+			np := nv.UnsafePointer()
+			*(*bool)(unsafe.Add(np, ti.frozenAt)) = false
+			b.fixAt(np, ti, true, true, own)
+			return np
 		}
-		b.fixStruct(p.Elem(), false, true, own)
+		b.fixAt(p, ti, false, true, own)
 		return p
 	case ti.decl:
+		sh, ok := b.shells[uintptr(p)]
 		if !deep {
-			return b.of(p)
+			if !ok {
+				sh = b.of(reflect.NewAt(ti.t, p))
+			}
+			return sh.UnsafePointer()
 		}
 		// A reference in a body the build owns names the build's shell,
 		// so a reader follows it without asking. What the body itself
 		// declares -- a local, a lambda -- is owned with it.
-		at := p.Pointer()
+		at := uintptr(p)
 		if c, ok := b.canon(at); ok {
 			at = uintptr(c)
 		}
-		sh := b.of(p)
+		if !ok {
+			sh = b.of(reflect.NewAt(ti.t, p))
+		}
 		if own[at] {
 			b.ownWith(sh, own)
 		}
-		return sh
+		return sh.UnsafePointer()
 	default:
-		if sh, ok := b.shells[p.Pointer()]; ok {
-			return sh
+		if sh, ok := b.shells[uintptr(p)]; ok {
+			return sh.UnsafePointer()
 		}
 		// What is neither a declaration nor a node -- a prop, a match
 		// arm, a slot's content -- is copied with the struct that holds
 		// it. One carrying a mark says for itself whether it is shared;
 		// one without is shared exactly where its holder was just copied.
-		has, frozen := b.frozenOf(p)
-		if _, mine := b.canon(p.Pointer()); mine || (has && !frozen) {
-			b.fixStruct(p.Elem(), false, deep, own)
+		has, frozen := ti.frozenOf(p)
+		if _, mine := b.canon(uintptr(p)); mine || (has && !frozen) {
+			b.fixAt(p, ti, false, deep, own)
 			return p
 		}
 		if !has && !fresh {
 			return p
 		}
-		nv := reflect.New(t)
-		nv.Elem().Set(p.Elem())
-		if has {
-			nv.Elem().FieldByIndex(ti.frozen).SetBool(false)
+		nv := reflect.New(ti.t)
+		nv.Elem().Set(reflect.NewAt(ti.t, p).Elem())
+		np := nv.UnsafePointer()
+		if ti.frozen != nil {
+			*(*bool)(unsafe.Add(np, ti.frozenAt)) = false
 		}
-		b.shells[p.Pointer()] = nv
-		b.mine[nv.Pointer()] = ownCopy{of: p.UnsafePointer()}
-		b.fixStruct(nv.Elem(), true, deep, own)
-		return nv
+		b.shells[uintptr(p)] = nv
+		b.mine[uintptr(np)] = ownCopy{of: p}
+		b.fixAt(np, ti, true, deep, own)
+		return np
 	}
 }
 
@@ -881,51 +1004,139 @@ func holdsIR(t reflect.Type) bool {
 }
 
 func (b *Build) fixStruct(sv reflect.Value, fresh, deep bool, own map[uintptr]bool) {
-	t := sv.Type()
-	ti := b.info(t)
-	for i, kind := range ti.plan {
-		f := sv.Field(i)
-		if !f.CanSet() {
-			continue
-		}
-		switch kind {
-		case fieldSkip, fieldShare:
-			continue
-		case fieldDeclPkg:
-			if !f.IsNil() {
-				f.Set(reflect.ValueOf(b.pkgShell(f.Interface().(*Package))))
+	b.fixAt(sv.Addr().UnsafePointer(), b.info(sv.Type()), fresh, deep, own)
+}
+
+// fixAt is fixStruct of the struct of ti's type at p.
+func (b *Build) fixAt(p unsafe.Pointer, ti *tinfo, fresh, deep bool, own map[uintptr]bool) {
+	for i := range ti.steps {
+		s := &ti.steps[i]
+		at := unsafe.Add(p, s.off)
+		switch s.kind {
+		case fixDeclPkg:
+			if q := (**Package)(at); *q != nil {
+				*q = b.pkgShell(*q)
 			}
-			continue
-		case fieldPlatformOverrides, fieldLanguageOverrides:
+		case fixOverrides:
+			f := reflect.NewAt(s.t, at).Elem()
 			if fresh && !f.IsNil() {
-				key := b.only.platform
-				if kind == fieldLanguageOverrides {
-					key = b.only.language
+				b.fixOverrides(f, s.plan, deep, own)
+			} else {
+				b.fix(f, fresh, deep, own)
+			}
+		case fixList:
+			if fresh {
+				ownList(s.t, at)
+			}
+		case fixPointer:
+			if q := (*unsafe.Pointer)(at); *q != nil {
+				if out := b.fixTo(*q, b.elemInfo(s), fresh, deep, own); out != *q {
+					*q = out
 				}
-				out := reflect.MakeMapWithSize(f.Type(), f.Len())
-				iter := f.MapRange()
-				for iter.Next() {
-					if key != "" && iter.Key().String() == key {
-						val := reflect.New(f.Type().Elem()).Elem()
-						val.Set(iter.Value())
-						b.fix(val, true, deep, own)
-						out.SetMapIndex(iter.Key(), val)
-					} else {
-						out.SetMapIndex(iter.Key(), reflect.Zero(f.Type().Elem()))
+			}
+		case fixIface:
+			b.fixHeld((*ifaceWords)(at), s.t, fresh, deep, own)
+		case fixStructIn:
+			b.fixAt(at, b.elemInfo(s), fresh, deep, own)
+		case fixPointers:
+			if fresh {
+				ownList(s.t, at)
+			}
+			list := *(*[]unsafe.Pointer)(at)
+			for j, q := range list {
+				if q != nil {
+					if out := b.fixTo(q, b.elemInfo(s), fresh, deep, own); out != q {
+						list[j] = out
 					}
 				}
-				f.Set(out)
-				continue
 			}
-		}
-		if !ti.holds[i] {
-			if fresh && f.Kind() == reflect.Slice && !f.IsNil() {
-				f.Set(cloneSlice(f))
+		case fixIfaces:
+			if fresh {
+				ownList(s.t, at)
 			}
-			continue
+			list := *(*[]ifaceWords)(at)
+			for j := range list {
+				b.fixHeld(&list[j], s.t.Elem(), fresh, deep, own)
+			}
+		case fixStructs:
+			if fresh {
+				ownList(s.t, at)
+			}
+			// The header is the same whatever a list holds; its length counts
+			// elements of the size its own type has.
+			list := *(*[]struct{})(at)
+			base, elem := unsafe.Pointer(unsafe.SliceData(list)), b.elemInfo(s)
+			for j := range len(list) {
+				b.fixAt(unsafe.Add(base, uintptr(j)*elem.t.Size()), elem, fresh, deep, own)
+			}
+		case fixOther:
+			b.fix(reflect.NewAt(s.t, at).Elem(), fresh, deep, own)
 		}
-		b.fix(f, fresh, deep, own)
 	}
+}
+
+// ownList gives the slot at, of the slice type t, a list of its own.
+func ownList(t reflect.Type, at unsafe.Pointer) {
+	if l := reflect.NewAt(t, at).Elem(); !l.IsNil() {
+		l.Set(cloneSlice(l))
+	}
+}
+
+// fixOverrides has f, a fresh copy's map of per-target overrides, hold the
+// build's own of its target's and nothing of another's.
+func (b *Build) fixOverrides(f reflect.Value, kind fieldKind, deep bool, own map[uintptr]bool) {
+	key := b.only.platform
+	if kind == fieldLanguageOverrides {
+		key = b.only.language
+	}
+	out := reflect.MakeMapWithSize(f.Type(), f.Len())
+	iter := f.MapRange()
+	for iter.Next() {
+		if key != "" && iter.Key().String() == key {
+			val := reflect.New(f.Type().Elem()).Elem()
+			val.Set(iter.Value())
+			b.fix(val, true, deep, own)
+			out.SetMapIndex(iter.Key(), val)
+		} else {
+			out.SetMapIndex(iter.Key(), reflect.Zero(f.Type().Elem()))
+		}
+	}
+	f.Set(out)
+}
+
+// fixHeld is fix of the interface at x, of type t.
+func (b *Build) fixHeld(x *ifaceWords, t reflect.Type, fresh, deep bool, own map[uintptr]bool) {
+	if x.typ == nil {
+		return
+	}
+	ti, ok := (*heldInfos.Load())[x.typ]
+	if !ok {
+		ti = b.noteHeld(x.typ, reflect.NewAt(t, unsafe.Pointer(x)).Elem().Elem().Type())
+	}
+	if ti == nil || x.data == nil {
+		return
+	}
+	if out := b.fixTo(x.data, ti, fresh, deep, own); out != x.data {
+		x.data = out
+	}
+}
+
+// heldInfos is what an interface holding a pointer points at, by the
+// interface's first word (typeRewriter.held), and nil for one holding
+// anything else. Read and replaced as tinfos is.
+var heldInfos atomic.Pointer[map[unsafe.Pointer]*tinfo]
+
+func (b *Build) noteHeld(word unsafe.Pointer, t reflect.Type) *tinfo {
+	var ti *tinfo
+	if t.Kind() == reflect.Pointer {
+		ti = b.info(t.Elem())
+	}
+	tinfoMu.Lock()
+	defer tinfoMu.Unlock()
+	next := maps.Clone(*heldInfos.Load())
+	next[word] = ti
+	heldInfos.Store(&next)
+	return ti
 }
 
 // pkgShell is the build's copy of the package q: its struct and its lists.
