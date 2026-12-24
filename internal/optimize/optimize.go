@@ -192,7 +192,11 @@ type evalCtx struct {
 	// survives child(), which copies the struct: the outermost call of a
 	// recursive component is the one that has to see it, and it is set by a
 	// child several levels down.
-	inlineCapped  *bool
+	inlineCapped *bool
+	// unrolling says an outer call of a recursive component is waiting to
+	// see inlineCapped, and discards what is being folded once it is set
+	// (abandoned).
+	unrolling     bool
 	inliningFuncs map[*ir.Func]bool // recursion guard for function inlining (detects mutual recursion)
 	interpDepth   int               // recursion guard for interpretFunc dispatch
 	// err holds the first fatal evaluation error (e.g. a native import that

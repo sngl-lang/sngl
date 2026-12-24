@@ -284,6 +284,18 @@ targets in parallel) is not a saving.
   which is wrong where two functions name one symbol
   (`TestUnreadLocalNamedInAnotherFunc`), and only the pokedex example built for
   gtk4 said so.
+- **A recursion the optimizer will not unroll is left at the first path to say
+  so.** `inlineComponentCall` splices a recursive component until it folds to
+  its base case, and where it does not -- a tree the program holds as state --
+  throws the expansion away at `maxInlineDepth`. It built the whole of it
+  first: 255 copies of a body calling itself twice, every node's style folded
+  in each. One `TreeView` was three fifths of compiling the showcase for
+  android and bubbletea, and `testdata/budget/tree` for android allocated
+  75 MB where it allocates 6. Reaching the cap once now says the rest is not
+  worth folding (`evalCtx.abandoned`), and what is left of each block stays as
+  it was. The profile did not say so by itself: it named style folding, which
+  was cheap and done 255 times. Counting the folds by the component they were
+  under did.
 - **`slotsAskedEmpty` reads a body once.** The checker asked each
   expression of a component's body whether it asks `.empty` of a slot by
   walking that expression's own subtree, from inside a walk that already
