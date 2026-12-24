@@ -309,6 +309,16 @@ targets in parallel) is not a saving.
   library has both. A gtk4 `hello` visits 12% fewer nodes. Nothing is gained
   by seeking where the count would be taken for that pass alone, since it
   costs the walk it saves.
+- **A type set is handed to the next pass, and to no other.**
+  `MonomorphizeEnums` runs right before `AnonStructs`, and each listed the
+  package's types. The first leaves its set (`heldTypes`) and `Lower` drops it
+  once one more pass has run, so a pass put between the two costs the second
+  walk and breaks nothing.
+- **The Go formatter is 5% of a build, and stays.** `format.Source` parses
+  what was emitted and prints it: 5% of the CPU of building `showcase` and
+  `todo` for a mix of targets, four fifths of it the printer, which writing a
+  `go/ast` directly would still run. The buffers it reads are 1.3% of what a
+  build allocates.
 - **`slotsAskedEmpty` reads a body once.** The checker asked each
   expression of a component's body whether it asks `.empty` of a slot by
   walking that expression's own subtree, from inside a walk that already
@@ -342,7 +352,9 @@ targets in parallel) is not a saving.
   whatever it compiles, the library its target reaches being copied, folded
   and lowered; `todo` adds a program's own state, loop, component, derived
   function and folded call. Each is built for html, android and gtk4, the last
-  being the target whose library is the largest.
+  being the target whose library is the largest. `tree` is a component calling
+  itself twice, built for the two targets the optimizer once wrote it out for,
+  255 copies.
   Three things are counted: bytes and allocations, the runtime's own
   `TotalAlloc` and `Mallocs` around a compile, on one thread, the least of
   five; and the nodes the build's walks visited (`ir.NodeVisits`), which

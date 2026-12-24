@@ -148,6 +148,26 @@ configuration and not counted. What still differs:
   call of it was inlined (`int.format`). A library lowered once gives each
   up or leaves it to a step that runs per program.
 
+What it would save, measured by withholding from lowering the library
+functions a second build could take from a first, as the CPU of one compile:
+
+| program       | now    | functions as they are | settle hooks apart |
+|---------------|--------|-----------------------|--------------------|
+| gtk4 hello    | 90 ms  | 71 ms                 | 24 ms              |
+| gtk4 todo     | 111 ms | 92 ms                 | 37 ms              |
+| gtk4 showcase | 357 ms | 321 ms                | 243 ms             |
+| win32 hello   | 79 ms  | 71 ms                 | 22 ms              |
+| win32 todo    | 92 ms  | 84 ms                 | 32 ms              |
+
+These are bounds: they count no cost of keeping or checking what is reused.
+android and bubbletea gain nothing, and neither does one `sngl generate`,
+which builds a library once whatever is kept. What stands between the last two
+columns is that a library function writing state calls the program's own
+`__after_…` hook, so its body is the program's; it would have to call
+something the program fills in. And a suite taking its library from an earlier
+build tests a path no user's build runs, so what is reused needs a check that
+it is what the build would have made.
+
 Smaller, from the same work:
 
 - `ir.ClonePackage` has one caller left, the optimizer's probe fold
