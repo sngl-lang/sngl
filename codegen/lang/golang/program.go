@@ -227,6 +227,9 @@ func WriteTests(fe codegen.FileEmitter, pkg *ir.Package, reset string) error {
 		for _, p := range fn.Params {
 			body = body.WithLocal(p.Name)
 		}
+		for _, name := range codegen.BodyLocals(block) {
+			body = body.WithLocal(name)
+		}
 		for _, s := range block {
 			for _, l := range lowerTestStmt(s, body) {
 				b.WriteString("\t" + l + "\n")

@@ -344,12 +344,15 @@ func BodyLocals(block []ir.Stmt) []string {
 	return out
 }
 
-// Renamed is what a local renders as where a scope renamed it. A local
-// declared again without a rename inside that scope keeps the rename.
+// Renamed is what a local renders as where the scope that binds it renamed
+// it. One declared again inside that scope is a local of its own name.
 func (ctx *ExprCtx) Renamed(name string) (string, bool) {
 	for s := ctx.locals; s != nil; s = s.parent {
-		if s.renamed && s.name == name {
-			return s.as, true
+		if s.batch == nil && s.name == name {
+			return s.as, s.renamed
+		}
+		if s.batch[name] {
+			return "", false
 		}
 	}
 	return "", false

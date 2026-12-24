@@ -272,10 +272,13 @@ func redundantKtParens(toks []ktToken, opening, closing int) bool {
 	if !ok {
 		return false
 	}
-	// A `when` arm's test; bare parentheses there may be a lambda's
-	// destructured parameter.
+	// A `when` arm's test, which begins its line or its place on one, where a
+	// function type's parameters -- `(List<Int>) -> Unit` -- do not; bare parentheses there may
+	// be a lambda's destructured parameter.
 	if next, _ := neighbour(toks, closing, 1); next >= 0 && toks[next].text == "->" {
-		return inner != precPostfix
+		prev, begins := neighbour(toks, opening, -1)
+		begins = begins || prev >= 0 && (toks[prev].text == "{" || toks[prev].text == ";")
+		return begins && inner != precPostfix
 	}
 	before, startsLine := precBefore(toks, opening, inLines)
 	if startsLine && inner != precPostfix {

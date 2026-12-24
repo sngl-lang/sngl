@@ -216,7 +216,7 @@ func (h *HelperSet) RecordMapGet(e ir.Expr) {
 			return
 		}
 	case *ir.StructLit:
-		if len(d.Fields) == 0 && !ir.IsBuilder(d.Type) {
+		if len(d.Fields) == 0 && !ir.IsBuilder(d.Type) && !ir.IsColorStruct(d.Type) {
 			return
 		}
 	}

@@ -34,6 +34,8 @@ func TestFormat(t *testing.T) {
 		{"compared arguments", "f((a < b), (c > (d + e)))\n", "f((a < b), c > d + e)\n"},
 		{"cast then less", "x = (a as B) < c\n", "x = (a as B) < c\n"},
 		{"function type", "val f: ((A) -> B)? = null\n", "val f: ((A) -> B)? = null\n"},
+		{"function type of a generic", "val f: ((List<A>) -> B)? = null\n", "val f: ((List<A>) -> B)? = null\n"},
+		{"when on a line", "x = when { (a is B) -> 1; (a > c) -> 2; else -> 3 }\n", "x = when { a is B -> 1; a > c -> 2; else -> 3 }\n"},
 		{"lambda parameters", "f { (a, b) -> a }\n", "f { (a, b) -> a }\n"},
 		{"labelled return", "return@f (a)\n", "return@f (a)\n"},
 		{"infix operand", "x = a shl (b + c)\n", "x = a shl (b + c)\n"},
