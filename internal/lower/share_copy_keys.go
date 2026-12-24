@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 
 	"duckfam.us/sngl/ast"
@@ -34,9 +35,7 @@ func shareCopyKeys(pkg *ir.Package, stmts []ir.Stmt, around map[ir.Symbol]bool, 
 			return nil
 		}
 		bound := map[ir.Symbol]bool{}
-		for v, records := range around {
-			bound[v] = records
-		}
+		maps.Copy(bound, around)
 		own := map[ir.Symbol]bool{}
 		for _, v := range []*ir.LoopVar{loop.KeySym, loop.ValueSym} {
 			if v != nil {

@@ -2,6 +2,7 @@ package optimize
 
 import (
 	"maps"
+	"slices"
 	"strconv"
 
 	"duckfam.us/sngl/ast"
@@ -242,12 +243,7 @@ func (b *bodyFacts) writes(root any) []ir.Symbol {
 
 // stmts reads a block, and reports whether control never passes its end.
 func (b *bodyFacts) stmts(stmts []ir.Stmt) (ends bool) {
-	for _, s := range stmts {
-		if b.stmt(s) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(stmts, b.stmt)
 }
 
 func (b *bodyFacts) stmt(s ir.Stmt) (ends bool) {

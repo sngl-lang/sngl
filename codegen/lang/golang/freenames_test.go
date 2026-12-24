@@ -56,12 +56,12 @@ func TestEmitterNamesHoldsWhatTheGeneratorsWrite(t *testing.T) {
 					note(goAliasFor(s))
 				}
 				for _, m := range emittedDecl.FindAllStringSubmatch(s, -1) {
-					for _, name := range strings.Split(m[1]+m[2], ", ") {
+					for name := range strings.SplitSeq(m[1]+m[2], ", ") {
 						note(name)
 					}
 				}
 				for _, m := range emittedParams.FindAllStringSubmatch(s, -1) {
-					for _, p := range strings.Split(m[1], ", ") {
+					for p := range strings.SplitSeq(m[1], ", ") {
 						if m := emittedParam.FindStringSubmatch(p); m != nil {
 							note(m[1])
 						}

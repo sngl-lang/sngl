@@ -892,7 +892,7 @@ func focusNavBlock(slots []focusSlot, bodies [][]ir.Stmt, focusIDIdent func() *i
 		return []ir.Stmt{&ir.If{Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: focusIDIdent(), Right: arms[0].Patterns[0]}, Body: arms[0].Body, Else: rest}}
 	}
 	arms = append(arms, &ir.MatchArm{Else: true, Body: rest})
-	return []ir.Stmt{&ir.Match{MatchArms: ir.MatchArms{Subject: focusIDIdent(), Arms: arms}}}
+	return []ir.Stmt{&ir.Match{Subject: focusIDIdent(), Arms: arms}}
 }
 
 // stmtsMoveTo returns statements that set __focusID to slotIdx.

@@ -52,8 +52,8 @@ func LogicalMutations(block []ir.Stmt) []ir.Stmt {
 // initializer does something besides reading or a statement still sets it,
 // reads it into the blank: a host may refuse a local declared and not used.
 func withoutUnreadLocals(block []ir.Stmt) []ir.Stmt {
-	for i := len(block) - 1; i >= 0; i-- {
-		v, ok := block[i].(*ir.LocalVar)
+	for i, b := range slices.Backward(block) {
+		v, ok := b.(*ir.LocalVar)
 		if !ok || v.Sym == nil {
 			continue
 		}

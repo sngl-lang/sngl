@@ -1,6 +1,9 @@
 package kotlin
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // ktDecl is a name a file declares: fixed where nothing can change what it
 // holds, so that a test of it goes on holding.
@@ -246,8 +249,8 @@ func resolveKt(toks []ktToken) map[int]*ktDecl {
 			if prev, _ := neighbour(toks, i, -1); prev >= 0 && (toks[prev].text == "." || toks[prev].text == "?.") {
 				break
 			}
-			for s := len(scopes) - 1; s >= 0; s-- {
-				if d := scopes[s].names[t.text]; d != nil {
+			for _, scope := range slices.Backward(scopes) {
+				if d := scope.names[t.text]; d != nil {
 					out[i] = d
 					break
 				}

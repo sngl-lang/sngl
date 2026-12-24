@@ -376,12 +376,13 @@ func (g *updateGroup) name() string {
 	if len(seen) == 0 || len(seen) > 2 {
 		return "updateView"
 	}
-	name := "update"
+	var name strings.Builder
+	name.WriteString("update")
 	for _, n := range seen {
 		for word := range strings.FieldsFuncSeq(strings.TrimPrefix(n, "prop_"), func(r rune) bool { return r == '_' }) {
 			first, size := utf8.DecodeRuneInString(word)
-			name += string(unicode.ToUpper(first)) + word[size:]
+			name.WriteString(string(unicode.ToUpper(first)) + word[size:])
 		}
 	}
-	return name
+	return name.String()
 }

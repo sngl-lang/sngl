@@ -110,10 +110,9 @@ func (o OwnedVar) Init() ir.Expr {
 	return ir.ZeroExpr(o.Type())
 }
 
-// IsConst and Synthesized are facts about a declaration, so a parameter is
-// neither: it is written in source, and it is written to.
-func (o OwnedVar) IsConst() bool     { v := o.Var(); return v != nil && v.IsConst }
-func (o OwnedVar) Synthesized() bool { v := o.Var(); return v != nil && v.Synthesized }
+// IsConst is a fact about a declaration, so a parameter is not one: it is
+// written to.
+func (o OwnedVar) IsConst() bool { v := o.Var(); return v != nil && v.IsConst }
 
 // ModelState returns every var a single-Model target puts in its Model, in
 // emission order: the package's vars, then the harness root's. A const of the
