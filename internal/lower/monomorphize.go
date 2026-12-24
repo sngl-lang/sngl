@@ -93,9 +93,7 @@ var passMonomorphizeCodecs = pass{
 		}
 		if !c.GenericFuncs && pkg != nil {
 			names := declNames(pkg)
-			monomorphizeEnums(pkg, names)
-			monomorphizeStructs(pkg, names)
-			monomorphizeEnums(pkg, names)
+			monomorphizeTypes(pkg, names)
 		}
 		return nil
 	},
@@ -120,6 +118,16 @@ func declNames(pkg *ir.Package) map[string]bool {
 		names[sd.Name] = true
 	}
 	return names
+}
+
+// monomorphizeTypes copies each generic enum and struct per instantiation:
+// the enums on each side of the structs, since a payload may name a generic
+// struct and a struct's field a generic enum.
+func monomorphizeTypes(pkg *ir.Package, names map[string]bool) {
+	types := typesOf(pkg)
+	monomorphizeEnums(types, names)
+	types = monomorphizeStructs(types, names)
+	monomorphizeEnums(types, names)
 }
 
 func lowerMonomorphize(pkg *ir.Package, _ Features, _ Options) error {
@@ -175,9 +183,7 @@ func copyFuncs(pkg *ir.Package, copy func(*ir.Func) bool, keep func([]*ir.Type) 
 		m.lib = &pkg.Funcs
 	}
 	if types {
-		defer monomorphizeEnums(pkg, m.names)
-		defer monomorphizeStructs(pkg, m.names)
-		defer monomorphizeEnums(pkg, m.names)
+		defer monomorphizeTypes(pkg, m.names)
 	}
 	if len(m.slot) == 0 && m.lib == nil {
 		return

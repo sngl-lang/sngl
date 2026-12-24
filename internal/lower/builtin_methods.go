@@ -249,14 +249,21 @@ func (b *builtinMethods) packTypes() {
 	b.packs = map[*ir.Type]*ir.Type{}
 	ir.RewriteTypes(b.pkg, b.packType)
 	_ = ir.Walk(b.pkg, func(n ir.Node) error {
-		// A literal names its declaration as well as its type.
-		if lit, ok := n.(*ir.StructLit); ok && (lit.Def.In(b.pkg) == nil || lit.Def.In(b.pkg).Builtin == ir.BuiltinFormatArgs) {
-			if sd := ir.AnonStructDef(b.pkg, lit.Type); sd != nil {
-				lit.Def = ir.RefTo(sd)
-			}
+		if lit, ok := n.(*ir.StructLit); ok {
+			b.nameLit(lit)
 		}
 		return nil
 	})
+}
+
+// nameLit has lit, a literal of a type packType made, name the type's
+// declaration: a literal names its declaration as well as its type.
+func (b *builtinMethods) nameLit(lit *ir.StructLit) {
+	if def := lit.Def.In(b.pkg); def == nil || def.Builtin == ir.BuiltinFormatArgs {
+		if sd := ir.AnonStructDef(b.pkg, lit.Type); sd != nil {
+			lit.Def = ir.RefTo(sd)
+		}
+	}
 }
 
 func (b *builtinMethods) packType(t *ir.Type) *ir.Type {

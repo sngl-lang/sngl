@@ -16,7 +16,11 @@ import (
 // compile. A struct whose instantiation still names a type parameter -- in a
 // generic function kept whole -- keeps the original, which is then still
 // declared.
-func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
+//
+// Where it copies one it leaves the types it was handed out of date, by the
+// receivers it moves to a copy, and answers a set made afresh.
+func monomorphizeStructs(types *typeSet, names map[string]bool) *typeSet {
+	pkg := types.pkg
 	generic := map[*ir.StructDef]bool{}
 	for _, sd := range pkg.Structs {
 		if len(sd.TypeParams) > 0 && sd.Builtin == ir.BuiltinNone && sd.Foreign.Name == "" && !sd.Frozen {
@@ -24,7 +28,7 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 		}
 	}
 	if len(generic) == 0 {
-		return
+		return types
 	}
 	ms := &monoStructs{pkg: pkg, generic: generic, names: names, copies: map[*ir.StructDef][]structInstance{}, copyOf: map[*ir.StructDef]*ir.StructDef{}}
 	// A copying before this one -- ahead of the splice -- made what it made.
@@ -34,9 +38,9 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 			ms.copyOf[sd] = sd.InstanceOf
 		}
 	}
-	ir.RewriteTypes(pkg, ms.rewrite)
+	types.rewrite(ms.rewrite)
 	if len(ms.copies) == 0 {
-		return
+		return types
 	}
 	// A literal names its declaration as well as its type.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
@@ -84,13 +88,14 @@ func monomorphizeStructs(pkg *ir.Package, names map[string]bool) {
 	}
 	// An original nothing names any more is declared by nobody.
 	still := map[*ir.StructDef]bool{}
-	ir.RewriteTypes(pkg, func(t *ir.Type) *ir.Type {
+	types = typesOf(pkg)
+	for _, t := range types.types {
 		markStructs(pkg, t, generic, still)
-		return nil
-	})
+	}
 	pkg.Structs = slices.DeleteFunc(pkg.Structs, func(sd *ir.StructDef) bool {
 		return generic[sd] && len(ms.copies[sd]) > 0 && !still[sd]
 	})
+	return types
 }
 
 type structInstance struct {
