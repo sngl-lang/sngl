@@ -46,9 +46,9 @@ func (gc *GoIRContext) sqlCall(n *ir.Call) (string, bool) {
 		}
 	}
 	ctx := "context.Background()"
-	if life := n.ArgFor("life"); life != nil {
+	if life := codegen.HandleID(n.ArgFor("life")); life != nil {
 		gc.RequireImport(asyncRuntime)
-		ctx = "snglasync.Context(" + gc.EvalExpr(&ir.Select{Operand: life, Field: "_id", Type: ir.TypInt}) + ")"
+		ctx = "snglasync.Context(" + gc.EvalExpr(life) + ")"
 	} else {
 		gc.RequireImport("context")
 	}

@@ -120,7 +120,8 @@ func effectsOf(pkg *ir.Package, e ir.Expr) ([]ir.Stmt, bool) {
 
 // silent reports whether evaluating e does nothing beside answering. A function
 // calling a native nothing describes is read-only as far as the program's state
-// goes, and may still do anything to the host.
+// goes, and may still do anything to the host; one that waits holds up what
+// follows it, whatever it answers.
 func silent(pkg *ir.Package, e ir.Expr) bool {
 	switch e.(type) {
 	case *ir.Literal, *ir.Ident:
@@ -139,6 +140,8 @@ func callsAreSilent(pkg *ir.Package, root any, seen map[*ir.Func]bool) bool {
 		fn := c.Func.In(pkg)
 		switch {
 		case fn == nil:
+		case fn.IsAsync:
+			ok = false
 		case fn.Purity == ir.PurityPure || fn.Intrinsic != "" || fn.ReturnCAlias.IsCHeld() || seen[fn]:
 		case len(fn.Block) == 0:
 			ok = fn.Purity == ir.PurityReadonly
