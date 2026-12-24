@@ -141,6 +141,7 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set___p0(p);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf___child0({ __p0: p });
@@ -191,4 +192,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:a76cc475725b4bf7858e3ee7ae9f1f00
+pass sha256:214ce5dda29f1f46775b4deafcf02965

@@ -7128,6 +7128,7 @@ window.__sngl_boot = () => {
                 __n5.__set___p1(__prop___p2);
               } else {
                 if (__inst3_live.has(__key4)) {
+                  ;
                   (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
                 }
                 let __n5__made = __cf___child1({ __p0: col, __p1: __prop___p2 });
@@ -7532,9 +7533,9 @@ pass sha256:39b968b83af3aaf62579a74004cf1347
 -- run/kotlin/android --
 pass sha256:7573872620b64413926dce2aa8d6904f
 -- run/none/html --
-pass sha256:91fb99b614340df75546215324909dbe
+pass sha256:16db2e195822d2e6ccf1c75fcf49c5e3
 -- testrun/html/none/component_table.sngl/main/1 --
-sha256:999a60253e975eda2ad5a3f3e2474761
+sha256:2d9ebca2a8e6697c71ad0e7cb7e4eb2c
 {
   "results": [
     {

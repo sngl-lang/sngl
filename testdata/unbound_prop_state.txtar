@@ -5030,6 +5030,7 @@ body { font-family: system-ui, sans-serif; }
               __n6.__set_label(it.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n6__made = __cf___checkbox_state2({ label: it.elem });
@@ -5101,4 +5102,4 @@ pass sha256:10977cef5293266464bc730f7f9546d0
 -- run/kotlin/android --
 pass sha256:2a2f12a95f6e4352756a3eac2f2b128e
 -- run/none/html --
-pass sha256:bdaac9a5fbc7aea063c8b1290375e51a
+pass sha256:737ef83c168ca7149a084111675fdc34

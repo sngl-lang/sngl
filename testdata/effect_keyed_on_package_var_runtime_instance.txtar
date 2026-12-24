@@ -5719,6 +5719,7 @@ window.__sngl_boot = () => {
               row.__set___on_level(state.level);
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let row__made = __cf_gauge({ __copy: String(__copy0), __on_level: state.level });
@@ -5791,4 +5792,4 @@ pass sha256:39622241a1a7a14cd1e9c57d2b8f0160
 -- run/kotlin/android --
 pass sha256:d16a378acebb13c2f967c6bcf1b9134b
 -- run/none/html --
-pass sha256:c72af47cd69d5e47cf9c262699337ce8
+pass sha256:c9835b903224c1cbbbd9a320d05000ce

@@ -6301,7 +6301,9 @@ package test.sngl.app
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -6395,9 +6397,13 @@ class SnglCodec<T>(val kind: Int) {
 
         // Starts a body that waits -- a handler, an effect's mount -- on the
         // thread the target draws on, which a wait leaves and comes back to.
+        // What it does before its first wait is done when start returns: a
+        // coroutine launched as any other is queued, and the code after the
+        // start ran first.
+        @OptIn(ExperimentalCoroutinesApi::class)
         fun start(block: suspend () -> Unit) {
             active.incrementAndGet()
-            scope.launch {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
                     block()
                 } finally {
@@ -7170,10 +7176,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:66a4dfe7d242044fa701cdcb0440f10e
+pass sha256:62f3b6409b15785e32666a1c942ecad4
 -- run/go/fyne --
 pass sha256:e913be134db37099eca1dbeead33a84a
 -- run/kotlin/android --
-pass sha256:e42fe5c9b5f8f11fd31b751de92edbf6
+pass sha256:f5cded0eaafd06085b698cb0846a8514
 -- run/none/html --
 pass sha256:5443832f2dc536cc71db8f24eae04616

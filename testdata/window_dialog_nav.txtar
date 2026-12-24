@@ -144,6 +144,7 @@ dialog { margin: auto; padding: 1em; }
                   ;
                   state.tabs__current = state.tabs__history[state.tabs__history.length - 1].page;
                   __renderSlot0(__slotAnchor_0);
+                  ;
                   ((__l, __i) => {
                     if (__i >= 0 && __i < __l.length) __l.splice(__i, 1);
                   })(state.tabs__history, state.tabs__history.length - 1);
@@ -205,4 +206,4 @@ dialog { margin: auto; padding: 1em; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:e5b77354efc36de9617dcd76604b3c50
+pass sha256:1207556886704450b290f6acb31c9f0c

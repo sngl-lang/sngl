@@ -3931,6 +3931,7 @@ window.__sngl_boot = () => {
               __n1.__set___p0(x);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n1__made = __cf___canvas0({ __p0: x, __on0: () => {
@@ -4030,4 +4031,4 @@ pass sha256:c1a4e17c480222e6f1bc2ee69c81cbbc
 -- run/go/gtk4 --
 pass sha256:fcb0c85d36650a73b3f962cbfb5a8f46
 -- run/none/html --
-pass sha256:0131fb39723a9584b8f7c1c6f99a9600
+pass sha256:35ae4a494c0fc10c2d8c3bb50593709a

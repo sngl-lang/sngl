@@ -385,7 +385,7 @@ sha256:43df236d414ffbd6f64cd94fb9af5333
   ]
 }
 -- testrun/html/none/panel.sngl/panel/1 --
-sha256:5ab673bc4e8b605480e518e7ac1c59f9
+sha256:812578f0c1f86741ae57d3e632bbf69f
 {
   "results": [
     {
@@ -395,7 +395,7 @@ sha256:5ab673bc4e8b605480e518e7ac1c59f9
   ]
 }
 -- testrun/html/none/rows.sngl/rows/1 --
-sha256:42a02821531ad83989ddf36c04d46a04
+sha256:7150d0d881af91dc39f6e3d42a7f0950
 {
   "results": [
     {

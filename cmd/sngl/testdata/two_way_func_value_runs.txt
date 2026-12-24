@@ -502,7 +502,7 @@ sha256:5f98e11f3fd080d74dbd95fb6c57b638
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:0e7a4d74245438759dfa064c0bc4b90a
+sha256:b92b97797866ab78a3f0ad15e3d2443a
 {
   "results": [
     {
@@ -520,7 +520,7 @@ sha256:0e7a4d74245438759dfa064c0bc4b90a
   ]
 }
 -- testrun/gtk4/c/inits.sngl/page/1 --
-sha256:601a65c62dfd8515105b665b3b4032c7
+sha256:a573b66080d56f339400f7eb4b1443ce
 {
   "results": [
     {
@@ -680,7 +680,7 @@ sha256:144305d9ba1e75ecdca3ce4e9d07a2df
   ]
 }
 -- testrun/html/none/inits.sngl/page/1 --
-sha256:0984d102d9322e10fada41d7e58dd8fd
+sha256:fe19ea53be88215e06a6d4b61f930a26
 {
   "results": [
     {

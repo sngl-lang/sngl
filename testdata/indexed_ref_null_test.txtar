@@ -5570,6 +5570,7 @@ window.__sngl_boot = () => {
                 __n4.__set___copy(String(__copy0));
               } else {
                 if (__inst1_live.has(__key2)) {
+                  ;
                   (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
                 }
                 let __n4__made = __cf___checkbox_state0({ label: it.elem, __copy: String(__copy0), change: (on) => {
@@ -5638,4 +5639,4 @@ pass sha256:9747ede5fb4319dbcf5bef5471a5f36e
 -- run/kotlin/android --
 pass sha256:2278df85de77ca1b164edde71a0817ca
 -- run/none/html --
-pass sha256:1ac015ecf2025a6a4d736b5cebf7ae3c
+pass sha256:fbf3beb22563b7f797b3e4a85f68a8b4

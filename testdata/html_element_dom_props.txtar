@@ -150,6 +150,7 @@ body { font-family: system-ui, sans-serif; }
               __n4.__set___p1(state.shown);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n4__made = __cf___child0({ __p0: r, __p1: state.shown });
@@ -202,4 +203,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:dcc4a800377c4bcdaff1018bed425090
+pass sha256:5ef8ea3c5a2958a3fec947a4aeb3428f

@@ -515,7 +515,7 @@ sha256:0e2125f10f65740f64d7c012ca847c38
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:5e9cfbb94eef0358a7e76fce5083f198
+sha256:fec3a5f67807fd797bca2a4676350e93
 {
   "results": [
     {
@@ -525,7 +525,7 @@ sha256:5e9cfbb94eef0358a7e76fce5083f198
   ]
 }
 -- testrun/html/none/list.sngl/main/1 --
-sha256:4fe7fe31a0c7960ee26afcbfadab95d3
+sha256:5bbcfa473de8fae2679def2f4993a72d
 {
   "results": [
     {

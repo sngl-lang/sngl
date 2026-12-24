@@ -279,7 +279,7 @@ sha256:92afb80ce55fece07867ecd87e3da50d
   ]
 }
 -- testrun/gtk4/c/app.sngl/reader/1 --
-sha256:bba7a46e4a12d3f7d78ee573c531719b
+sha256:1ce381b2f242660846402edff4fcac5c
 {
   "results": [
     {
@@ -289,7 +289,7 @@ sha256:bba7a46e4a12d3f7d78ee573c531719b
   ]
 }
 -- testrun/gtk4/c/bound.sngl/form/1 --
-sha256:7ae2b8d594053995cad6a1acb3c1f732
+sha256:c1011c2847a7cd80306062a1267c1883
 {
   "results": [
     {
@@ -359,7 +359,7 @@ sha256:8f74c3d957b43437388184584feca0ab
   ]
 }
 -- testrun/win32/c/app.sngl/reader/1 --
-sha256:4e65bfc986e5d06c7e70066f82945604
+sha256:01c2b059026195a90780ad26362b83d8
 {
   "results": [
     {
@@ -369,7 +369,7 @@ sha256:4e65bfc986e5d06c7e70066f82945604
   ]
 }
 -- testrun/win32/c/bound.sngl/form/1 --
-sha256:cc3499074ba9530bf1a2c0e157a26b0a
+sha256:509c00a0b5c3d6470228534d2d3b1fa2
 {
   "results": [
     {

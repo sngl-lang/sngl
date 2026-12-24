@@ -4881,6 +4881,7 @@ window.__sngl_boot = () => {
               __n1.__set_n(i.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n1__made = __cf_Card({ n: i.elem, report: (k) => {
@@ -4937,4 +4938,4 @@ pass sha256:0d617e4851e104a0d654652db82db64d
 -- run/kotlin/android --
 pass sha256:650e5fdc6369249cdeb33af6c263c177
 -- run/none/html --
-pass sha256:6325a7aa72e6e8d309b0663fc4837082
+pass sha256:6ee43a8630c4fd83cd3a9ebdcac3ddca

@@ -3210,12 +3210,14 @@ body { font-family: system-ui, sans-serif; }
   var $3 = document.getElementById("$3");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $2.addEventListener("click", function() {
+    ;
     (() => {
       state.picked__inst0 = "one";
       __n1.textContent = state.picked__inst0;
     })();
   });
   $3.addEventListener("click", function() {
+    ;
     (() => {
       state.picked__inst0 = "two";
       __n1.textContent = state.picked__inst0;
@@ -3233,4 +3235,4 @@ pass sha256:16124c324936e633c3a866336e7bdec0
 -- run/go/gtk4 --
 pass sha256:14f3c1790570a0d23d29b9f928275227
 -- run/none/html --
-pass sha256:01483a03a0f47cd1bcfba782f2220d84
+pass sha256:a30f770a1f85f6a2fb84c850573f38b9

@@ -815,6 +815,7 @@ window.__sngl_boot = () => {
               __n8.__set___p2(state.sel);
             } else {
               if (__inst5_live.has(__key6)) {
+                ;
                 (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
               }
               let __n8__made = __cf___child2({ __p0: t, __p1: k, __p2: state.sel, __on0: () => {
@@ -891,6 +892,7 @@ window.__sngl_boot = () => {
               __n9.__set___p2(t);
             } else {
               if (__inst7_live.has(__key8)) {
+                ;
                 (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
               }
               let __n9__made = __cf___child3({ __p0: k, __p1: state.sel, __p2: t });
@@ -1110,9 +1112,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:5df80d7a4d9d36188131c6959fe27204
+pass sha256:382030d628aa31a37cd140c95213d898
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
-sha256:2b4dce578174f4de0d08a36571eded81
+sha256:40f7482e49ce51f4047bfbd6399be16d
 {
   "results": [
     {

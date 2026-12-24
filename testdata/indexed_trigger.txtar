@@ -6944,6 +6944,7 @@ window.__sngl_boot = () => {
               __n4.__set___p1(it);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n4__made = __cf___child0({ __p0: __copy0, __p1: it, __on0: () => {
@@ -6981,6 +6982,7 @@ window.__sngl_boot = () => {
               __n5.__set___copy(String(__copy0));
             } else {
               if (__inst2_live.has(__key3)) {
+                ;
                 (__inst2_live.has(__key3) ? __inst2_live.get(__key3) : null).__destroy();
               }
               let __n5__made = __cf___checkbox_state0({ label: it.elem, __copy: String(__copy0), change: (on) => {
@@ -7018,6 +7020,7 @@ window.__sngl_boot = () => {
               __n6.__set___copy(String(__copy0));
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n6__made = __cf___input_state1({ __start_value: it.elem, __copy: String(__copy0), change: (v) => {
@@ -7108,4 +7111,4 @@ pass sha256:8e43a57fb154f409412eb36eeb3254e5
 -- run/kotlin/android --
 pass sha256:0a584903515a5d165707698fb391cb2a
 -- run/none/html --
-pass sha256:079811a31c2fbbe79568738f509cf017
+pass sha256:b6180b6b84d1350e9501855db77ac5a6

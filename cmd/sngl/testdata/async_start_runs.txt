@@ -158,3 +158,211 @@ c.main #cwin32 {
         }
     }
 }
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:c4c2c82bb42627776bd6f4b56e33934f
+{
+  "results": [
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:a8101a2662daeb034bddcf24f3aed9ab
+{
+  "results": [
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:f8480ecc1e073c7e2e371697c332f7c1
+{
+  "results": [
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:0b81efa9d34630fee121e5fa1eb6346d
+{
+  "results": [
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:212ef310a754c20e9743de148a1bc54c
+{
+  "results": [
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:b1d0d9637476fc02d2744db632e6e2a2
+{
+  "results": [
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:9a340ec891d3ff9de295560db0da9467
+{
+  "results": [
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:c7647c37e125f6b0c6871b65b643abc9
+{
+  "results": [
+    {
+      "Desc": "AFunctionByName",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHeldInState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteral",
+      "Passed": true
+    },
+    {
+      "Desc": "ATickThatWaits",
+      "Passed": true
+    },
+    {
+      "Desc": "WhatWaitsForNothingHasRun",
+      "Passed": true
+    }
+  ]
+}

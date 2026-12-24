@@ -7127,6 +7127,7 @@ window.__sngl_boot = () => {
                 b__state0.__set___copy(String(i));
               } else {
                 if (__inst1_live.has(__key2)) {
+                  ;
                   (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
                 }
                 let b__state0__made = __cf___block_state0({ i, item: item.elem, picked: state.picked, __copy: String(i), __on_picked: (__picked) => {
@@ -7251,9 +7252,9 @@ pass sha256:2ea20efcc275ac8ca932485c9b53cfcf
 -- run/kotlin/android --
 pass sha256:909df9687571f2d458078fd153148103
 -- run/none/html --
-pass sha256:c1a910441bcf389e0cd416525ada3d02
+pass sha256:8f7d54f812e733002694d8a1bba39497
 -- testrun/html/none/component_list.sngl/main/1 --
-sha256:f7aff06deb3a2f9ba3a3ffe285f4c618
+sha256:52cc1c95cb1137cceb733663b249aac0
 {
   "results": [
     {

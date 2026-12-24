@@ -9074,6 +9074,7 @@ body { font-family: system-ui, sans-serif; }
               __n3.__set___p4(state.seen__inst0);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n3__made = __cf___child0({ __p0: n, __p1: state.tags__inst0, __p2: state.picked__inst0, __p3: state.chain__inst0, __p4: state.seen__inst0, __on0: () => {
@@ -9138,8 +9139,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:87872751e6ecfdb03d7cbb2a32652891
+pass sha256:2ed8cdbcbfc752580364c028f37d1a94
 -- run/go/gtk4 --
 pass sha256:78c830ca9901aaddadec5d4639c7cf69
 -- run/none/html --
-pass sha256:0da2198f6bcf3a43924bae1affe2f6e6
+pass sha256:9424525c79dea1a48a1bba457d7e9f73

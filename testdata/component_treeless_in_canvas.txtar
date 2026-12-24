@@ -18009,9 +18009,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:eb8e1174d5142493e9714ef24e4002ca
+pass sha256:4be5bac9929d4baae7a079ef3580ddec
 -- run/c/win32 --
-pass sha256:5a7e5f3cd5f73a00acbb16a36b5de15e
+pass sha256:0bc0a4e13c4bead48ef1762e384be88a
 -- run/go/bubbletea --
 pass sha256:390846a768fdaa3c3a395772333a53d6
 -- run/go/fyne --

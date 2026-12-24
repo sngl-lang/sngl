@@ -5349,6 +5349,7 @@ window.__sngl_boot = () => {
               __n2.__set___p0(i);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_Card__slot0({ start: i.elem * 5, __p0: i, report: (s) => {
@@ -5412,4 +5413,4 @@ pass sha256:80d396bf34692b1fca729d6e22c7220b
 -- run/kotlin/android --
 pass sha256:46ef8bcac1472dfc77d0bc2006816aa6
 -- run/none/html --
-pass sha256:ea61389edcb612f3c6387ca3a924350f
+pass sha256:3de4078ffe2fe9a4e0c199387d692e9f

@@ -4949,6 +4949,7 @@ window.__sngl_boot = () => {
               __n1.__set___p0(i);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n1__made = __cf___child0({ __p0: i });
@@ -5057,4 +5058,4 @@ pass sha256:3b2fd97ea42dced0ba3170ecdf7957a6
 -- run/kotlin/android --
 pass sha256:a2a999f5e654a34195e601cb7f3f820d
 -- run/none/html --
-pass sha256:deb3d4c5d744dd1a97bed61f96d57612
+pass sha256:69d557e262e81680edfedb2fbac76f0f

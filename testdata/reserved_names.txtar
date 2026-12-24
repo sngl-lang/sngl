@@ -5211,6 +5211,7 @@ body { font-family: system-ui, sans-serif; }
               __n3.__set_label("w" + String(r.elem));
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n3__made = __cf_modifier({ label: "w" + String(r.elem) });
@@ -5288,4 +5289,4 @@ pass sha256:33363a240f980847bf45f4e67dbb2006
 -- run/kotlin/android --
 pass sha256:8e4ba05baa009300c22c32418a6206dd
 -- run/none/html --
-pass sha256:df312f48e60da7e60c0367077b61aa65
+pass sha256:6e003ca1b9f00bfbe423ce7c35ce36b0

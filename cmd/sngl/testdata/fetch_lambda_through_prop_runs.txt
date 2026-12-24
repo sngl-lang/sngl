@@ -64,7 +64,7 @@ ui.app {
     many()
 }
 -- testrun/android/kotlin/app.sngl/many/1 --
-sha256:caf918c28d40d636368ceb4a4b08e6c7
+sha256:93432873ac382e2f1b9fba26414bd325
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:caf918c28d40d636368ceb4a4b08e6c7
   ]
 }
 -- testrun/bubbletea/go/app.sngl/many/1 --
-sha256:df1715852db9df12c868dd55beabf74b
+sha256:ecccc82336a810d0181d31e8d49d7220
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:2c8f92e75684f0135d79d28e344f7e0b
   ]
 }
 -- testrun/html/none/app.sngl/many/1 --
-sha256:be4f940ebbc61b3ce18f4b954194ef58
+sha256:47e1365880329978db174d80525c33f6
 {
   "results": [
     {

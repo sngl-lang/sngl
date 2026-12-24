@@ -243,6 +243,7 @@ body { font-family: system-ui, sans-serif; }
               });
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
@@ -303,4 +304,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:4a5b9e80ba7b0b9edc071df60ca94f46
+pass sha256:391da9d8aa2516c86bcdbd74decc3547

@@ -4237,6 +4237,7 @@ window.__sngl_boot = () => {
               __n0.__set___p1(state.grow);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n0__made = __cf___canvas0({ __p0: r, __p1: state.grow, __on0: () => {
@@ -4306,6 +4307,7 @@ window.__sngl_boot = () => {
               __n1.__set___p0(r);
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n1__made = __cf___canvas1({ __p0: r });
@@ -4404,4 +4406,4 @@ pass sha256:8e40450df0f33e291abf1050dbec4c06
 -- run/go/gtk4 --
 pass sha256:f852161cb77d0920546641ec459c4da8
 -- run/none/html --
-pass sha256:b54614866a2ca6128a9d623f40e0dc7b
+pass sha256:a9aa3bfeea8549752006b64f90d1a302

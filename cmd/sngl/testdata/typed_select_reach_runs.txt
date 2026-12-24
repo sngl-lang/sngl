@@ -215,7 +215,7 @@ sha256:d9933687a6d3a06f9ed4c9aa28343ff8
   ]
 }
 -- testrun/html/none/loop.sngl/main/1 --
-sha256:1a9a08f85f32330a48ac80b84c0281d3
+sha256:11863db90b24e9528bf127f97092d4ee
 {
   "results": [
     {

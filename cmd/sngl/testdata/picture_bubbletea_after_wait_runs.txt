@@ -32,7 +32,7 @@ ui.app {
     picture
 }
 -- testrun/bubbletea/go/app.sngl/picture/1 --
-sha256:b2a1004e30d722681b740cfb40bd52c8
+sha256:11a592b7621168c27f6bc4c71405b298
 {
   "results": [
     {

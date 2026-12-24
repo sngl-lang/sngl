@@ -92,7 +92,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/win32/c/states.sngl/main/1 --
-sha256:d6fa547824a44784ba9c1c55b80e7ef6
+sha256:d74bc4b733391dc2076375aa635b8edd
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:d6fa547824a44784ba9c1c55b80e7ef6
   }
 }
 -- testrun/win32/c/states.sngl/main/2 --
-sha256:03fa740bdc9ac42990bb1c7a265ae046
+sha256:c8c02f1e97545af06466ac0cd2d57626
 {
   "results": [
     {

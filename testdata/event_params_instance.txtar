@@ -4565,6 +4565,7 @@ body { font-family: system-ui, sans-serif; }
               __n3.__set_label(n.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n3__made = __cf_card({ label: n.elem, pick: (i, l) => {
@@ -4626,4 +4627,4 @@ pass sha256:b4368ad464f5e2f23a174f2052e60555
 -- run/go/gtk4 --
 pass sha256:83dd37a2581567aa9b48825fa608bedf
 -- run/none/html --
-pass sha256:e3b7ebc2d0f6a373a10ef26028caa4cf
+pass sha256:53e4e62913c37d4820378a7e44fac0e3

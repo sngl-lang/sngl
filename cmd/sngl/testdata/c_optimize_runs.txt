@@ -175,27 +175,27 @@ c.main(optimize="2") {
     }
 }
 -- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
-sha256:be584e329820eae94893de378436387c
+sha256:e778f26f5d7af500ef3d261078dae9ae
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/app.sngl/2 --
-sha256:bc8fb26f271837fa7cd95dc316f8010f
+sha256:74f2ba30278bc1ee487d9d12ee4be7d1
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/size.sngl/1 --
-sha256:663856caa64480eaec675b6f79df7735
+sha256:a2dedff5841aa176918de9cfcfc03e42
 {
   "stdout": "app"
 }
 -- testrun/build/win32/c/cwin32/app.sngl/1 --
-sha256:22d225f0adbb601141cd6104b8635d11
+sha256:45acb783649bbbbc6e5af3d95ed3f77b
 {
   "stdout": "cwin32.exe"
 }
 -- testrun/gtk4/c/app.sngl/main/release/1 --
-sha256:d5b348e00fe2f6b1b0d81843bffc4851
+sha256:e042bc6587c796e6a4c469e0130c6822
 {
   "results": [
     {
@@ -205,22 +205,22 @@ sha256:d5b348e00fe2f6b1b0d81843bffc4851
   ]
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/1 --
-sha256:3a13e7fe3943e770211f82f2697012b5
+sha256:6e7e6b93cdc65c8d44efce79c0fc6c6e
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/2 --
-sha256:78c52ef04914aad798d29dbad8a6b4ca
+sha256:259cd71ae595160c1e88616c606532ec
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/3 --
-sha256:be584e329820eae94893de378436387c
+sha256:e778f26f5d7af500ef3d261078dae9ae
 {
   "stdout": "squares 385\n"
 }
 -- testrun/run/gtk4/c/cgtk4/app.sngl/4 --
-sha256:29341c8d4f6ba2c3cd05f42ebed2fb34
+sha256:03e4a171028b5e729c8877a1016b7b0f
 {
   "stdout": "squares 385\n"
 }

@@ -537,6 +537,7 @@ window.__sngl_boot = () => {
               __n6.__set___p1(decorate__inst0());
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n6__made = __cf___child0({ __p0: it, __p1: decorate__inst0() });
@@ -603,6 +604,7 @@ window.__sngl_boot = () => {
               __n7.__set_label(item.elem);
             } else {
               if (__inst5_live.has(__key6)) {
+                ;
                 (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
               }
               let __n7__made = __cf_pick({ label: item.elem, onpick: (s) => {
@@ -682,9 +684,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:1e3d1dc335dda80c9052c53b3b9fecc2
+pass sha256:ad5550e72432b51084be401d4890a29a
 -- testrun/html/none/component_browser_instances.sngl/decorated/1 --
-sha256:267002fd672c429e57be18d5d8b1dc56
+sha256:aac5ec5e9373b89d85a46707841b5436
 {
   "results": [
     {
@@ -704,7 +706,7 @@ sha256:0cc5ca321b616598fa0a3b406c000440
   ]
 }
 -- testrun/html/none/component_browser_instances.sngl/funcProp/1 --
-sha256:d5b3770955cf23529a5bd61e75634ae3
+sha256:a7e49eb52fbe0e8d6472db9760bd5058
 {
   "results": [
     {

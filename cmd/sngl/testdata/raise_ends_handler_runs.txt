@@ -106,7 +106,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/gtk4/c/app.sngl/form/1 --
-sha256:67db3b6e64a9b4c01ccfceead9a6c4fa
+sha256:5308c0b336ad298df33f92f0837fb7bd
 {
   "results": [
     {

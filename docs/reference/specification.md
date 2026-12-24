@@ -1201,7 +1201,7 @@ under `lib/` is one package, `lib/<path>` being `sngl:<path>`:
 | `sngl:seq`            | `count`, `range`, `step`: the `iter[int]` sequences a counting loop walks                                    |
 | `sngl:family`         | the `crosses` and `eventless` marks, and the `one[T]` slot count                                             |
 | `sngl:math`           | `pi`, `tau`                                                                                                  |
-| `sngl:async`          | `start`, `do`, `query`, and `Lifetime`: what a request belongs to, ended to stop it                          |
+| `sngl:async`          | `start`, `query`, and `Lifetime`: what a request belongs to, ended to stop it                                |
 | `sngl:dialog`         | `Alert`, `File`                                                                                              |
 | `sngl:store/settings` | `kept`, `load`, `save` and the `store` context: values an app keeps from one run to the next                 |
 | `sngl:store/secret`   | `save`, `load`, `forget`, `available` and the `store` context: a named secret in the platform's secure store |
@@ -1625,6 +1625,13 @@ branch or in a function it calls included, runs on the thread that draws. A
 function that waits has ended when its caller goes on, whether it is called by
 its name, for its value or through a function value, and what it wrote before a
 wait is what it, and everything else, reads after it.
+
+`async.start(f)` calls `f` without waiting for it, and that is all it does: the
+statement after it runs once `f` has ended or has reached its first wait,
+whichever comes first. A function that waits for nothing has therefore ended
+when `start` returns. `start` makes no thread, and what `f` does to the
+program's state, before a wait or after one, it does on the thread that draws,
+as an event handler does.
 
 ## Expressions
 

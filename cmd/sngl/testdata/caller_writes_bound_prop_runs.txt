@@ -113,7 +113,7 @@ sha256:b436fb3347a7285d8c068c92db1a8b52
   ]
 }
 -- testrun/gtk4/c/f3.sngl/page/1 --
-sha256:d277032cc786c1713ebdb51e67df0530
+sha256:28afc6e92d1e2f53558c76b701093934
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:d277032cc786c1713ebdb51e67df0530
   ]
 }
 -- testrun/html/none/f3.sngl/page/1 --
-sha256:58fe5ab373f33b0f7605fa77a53dfa1e
+sha256:400a365122e374be57a0d546fcc37694
 {
   "results": [
     {
