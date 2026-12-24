@@ -929,18 +929,19 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
 -- out/kotlin/android/SnglAutofocus.kt --
 package test.sngl.app
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 
-@Composable
-fun Modifier.snglAutofocus(): Modifier {
+// Composed rather than @Composable, which a function of the program choosing
+// whether to take it could not call.
+fun Modifier.snglAutofocus(): Modifier = composed {
     val r = remember { FocusRequester() }
     LaunchedEffect(Unit) { r.requestFocus() }
-    return focusRequester(r)
+    focusRequester(r)
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -1165,4 +1166,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
 -- run/go/gtk4 --
 pass sha256:d9636da494c9854430d627266de19088
 -- run/kotlin/android --
-pass sha256:217ce012e7a43f5b2bf6840ce69f9e23
+pass sha256:64f19e4609962ea966851950f5cf03d8
