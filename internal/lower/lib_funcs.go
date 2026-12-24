@@ -139,13 +139,37 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 	}
 	// A var an earlier run promoted is the program's now: ReleaseTemps runs
 	// this pass again, which declared a library's var a second time in C.
+	push(pkg)
+	fresh := []any{pkg}
+	var promotedVars []*ir.Var
+	var inits []*ir.Return
 	for {
-		push(pkg)
+		funcs := len(pkg.Funcs)
 		promoteFuncs(pkg, &roots, push, prepare, wanted, have, promoted, &added)
 		pkg.Funcs = append(pkg.Funcs, added...)
 		added = nil
-		if !promoteVars(pkg) {
+		// The package is read once whole: after that, what a promoted var's
+		// initializer names, and what the functions it calls name.
+		if fresh[0] != any(pkg) {
+			for _, fn := range pkg.Funcs[funcs:] {
+				fresh = append(fresh, fn)
+			}
+		}
+		vars := promoteVars(pkg, fresh)
+		// A walk of a statement leaves in it what the initializer became.
+		for i, v := range promotedVars {
+			v.Init = inits[i].Value
+		}
+		if len(vars) == 0 {
 			break
+		}
+		promotedVars, inits, fresh = vars, nil, nil
+		for _, v := range vars {
+			// A walk starts at a statement, and not at a var.
+			ret := &ir.Return{Value: v.Init}
+			inits = append(inits, ret)
+			push(ret)
+			fresh = append(fresh, ret)
 		}
 	}
 	if lowerErr != nil {
@@ -443,43 +467,59 @@ func inlineLibConsts(pkg *ir.Package) {
 // run of LibFuncs meets is promoted already. Each names the one declaration
 // here, a copy of the frozen one where the build made none, since the passes
 // after this one rename and fold what the program declares.
-func promoteVars(pkg *ir.Package) bool {
+//
+// It reads roots alone, and answers the vars it made the package's.
+func promoteVars(pkg *ir.Package, roots []any) []*ir.Var {
 	decl := map[string]*ir.Var{}
 	for _, v := range pkg.Vars {
 		if packageVarOf(v, pkg) {
 			decl[libVarKey(v)] = v
 		}
 	}
-	_ = ir.WalkExprs(pkg, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok {
-			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
-				k := libVarKey(v)
-				if d := decl[k]; d == nil || d.Frozen && !v.Frozen && !slices.Contains(pkg.Vars, d) {
-					decl[k] = v
+	// read is each var named, and whether some naming of it is qualified.
+	read := map[*ir.Var]bool{}
+	for _, root := range roots {
+		_ = ir.WalkExprs(root, func(e ir.Expr) error {
+			if id, ok := e.(*ir.Ident); ok {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
+					read[v] = read[v] || id.Qualifier != nil
+					k := libVarKey(v)
+					if d := decl[k]; d == nil || d.Frozen && !v.Frozen && !slices.Contains(pkg.Vars, d) {
+						decl[k] = v
+					}
 				}
 			}
-		}
-		return nil
-	})
+			return nil
+		})
+	}
 	for k, v := range decl {
 		if v.Frozen {
 			decl[k] = thawVar(v)
 		}
 	}
-	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
-		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
-				id.Sym = ir.SymRef(decl[libVarKey(v)])
-				id.Qualifier = nil
-			}
+	stale := false
+	for v, qualified := range read {
+		stale = stale || qualified || decl[libVarKey(v)] != v
+	}
+	for _, root := range roots {
+		if !stale {
+			break
 		}
-		return n, nil
-	})
-	added := false
+		_ = ir.Rewrite(root, func(n ir.Node) (ir.Node, error) {
+			if id, ok := n.(*ir.Ident); ok {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
+					id.Sym = ir.SymRef(decl[libVarKey(v)])
+					id.Qualifier = nil
+				}
+			}
+			return n, nil
+		})
+	}
+	var added []*ir.Var
 	for _, k := range slices.Sorted(maps.Keys(decl)) {
 		if v := decl[k]; !slices.Contains(pkg.Vars, v) {
 			pkg.Vars = append(pkg.Vars, v)
-			added = true
+			added = append(added, v)
 		}
 	}
 	return added

@@ -51,12 +51,15 @@ const (
 // lowered -- which is most of a test suite's cost, since most of what a suite
 // builds is that small. `todo` adds a program's own: state, a loop with an
 // else, a component with an event, a derived function, a folded const call.
+// `tree` is a component calling itself twice, which the optimizer once wrote
+// out to its depth limit, 255 copies, before leaving the call alone.
 var allocBudgetPrograms = []struct {
 	dir       string
 	platforms []string
 }{
 	{"hello", []string{"html", "android", "gtk4"}},
 	{"todo", []string{"html", "android", "gtk4"}},
+	{"tree", []string{"android", "bubbletea"}},
 }
 
 // cost is what a compile is held to: the bytes and the allocations the

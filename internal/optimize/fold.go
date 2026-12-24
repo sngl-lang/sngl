@@ -312,11 +312,19 @@ func foldBody(f *ir.Func, ctx *evalCtx) {
 // structure instead of runtime conditionals.
 func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 	var out []ir.Stmt
-	for _, s := range stmts {
+	for i, s := range stmts {
+		// The rest stay as they are rather than going unwritten: a block
+		// here may be one the discarded copy shares with its call site.
+		if ctx.abandoned() {
+			return append(out, stmts[i:]...)
+		}
 		if ni, ok := s.(*ir.NodeInst); ok && ni.Component.In(ctx.pkg) != nil {
 			if inlined := inlineComponentCall(ni, ctx); inlined != nil {
 				out = append(out, inlined...)
 				continue
+			}
+			if ctx.abandoned() {
+				return append(out, stmts[i:]...)
 			}
 		}
 		if callsNull(ctx.pkg, s) {

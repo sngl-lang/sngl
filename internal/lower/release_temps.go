@@ -18,6 +18,8 @@ import (
 // design/ownership.md's.
 var passReleaseTemps = pass{
 	name:    "ReleaseTemps",
+	keeps:   true,
+	adds:    ^(holdsHeld | holdsWrote),
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, feats Features, opts Options) error {
 		st := newReleaseTemps(pkg)

@@ -17,6 +17,7 @@ import (
 // Always on: a raise is a raise on every target.
 var passErrorCatch = pass{
 	name:    "ErrorCatch",
+	seeks:   holdsCaught,
 	enabled: func(Features) bool { return true },
 	apply:   lowerErrorCatch,
 }

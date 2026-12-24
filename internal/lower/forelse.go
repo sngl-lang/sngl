@@ -41,6 +41,8 @@ import (
 // the only way either pass reaches a handler on android.
 var passForElse = pass{
 	name:    "ForElse",
+	seeks:   holdsForElse,
+	keeps:   true,
 	enabled: func(Features) bool { return true },
 	apply:   lowerForElse,
 }

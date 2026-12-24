@@ -35,6 +35,7 @@ var passCanvasPaint = pass{
 
 var passCanvasRedraw = pass{
 	name:    "CanvasRedraw",
+	seeks:   holdsRedraw,
 	enabled: func(c Features) bool { return c.ReactiveCanvas },
 	apply:   lowerCanvasRedraw,
 }

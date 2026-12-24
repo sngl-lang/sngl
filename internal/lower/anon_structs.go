@@ -40,7 +40,7 @@ type anonStructs struct {
 	merged map[*ir.StructDef]*ir.StructDef
 }
 
-func lowerAnonStructs(pkg *ir.Package, _ Features, _ Options) error {
+func lowerAnonStructs(pkg *ir.Package, _ Features, opts Options) error {
 	if pkg == nil {
 		return nil
 	}
@@ -53,7 +53,7 @@ func lowerAnonStructs(pkg *ir.Package, _ Features, _ Options) error {
 		packs.scope = pkg.Symbols.Root
 	}
 	packs.packs = map[*ir.Type]*ir.Type{}
-	types := typesOf(pkg)
+	types := opts.types.of(pkg)
 	types.rewrite(packs.packType)
 	a := &anonStructs{pkg: pkg, names: map[string]bool{}, merged: map[*ir.StructDef]*ir.StructDef{}}
 	for _, sd := range pkg.Structs {
