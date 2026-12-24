@@ -69,7 +69,8 @@ func lowerEffects(pkg *ir.Package, feats Features, _ Options) error {
 }
 
 type effectState struct {
-	pkg *ir.Package
+	bodies bodyRefs
+	pkg    *ir.Package
 	// native is a platform that brackets a lifetime itself: only the reports
 	// are lowered, and the node keeps @mount and @unmount.
 	native   bool
@@ -1527,7 +1528,8 @@ func (st *effectState) reactiveVarsIn(e ir.Expr) []*ir.Var {
 			}
 		case *ir.Call:
 			reads := map[*ir.Var]bool{}
-			gatherFuncReads(st.pkg, n.Func.In(st.pkg), st.reactive, reads, nil)
+			st.bodies.pkg = st.pkg
+			gatherFuncReads(&st.bodies, n.Func.In(st.pkg), st.reactive, reads, nil)
 			for v := range reads {
 				take(v)
 			}

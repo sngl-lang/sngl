@@ -159,6 +159,7 @@ func outsideKeyName(c *ir.Component, v *ir.Var) string {
 // outsideCalls is the copies of the funcs a key calls that take each package
 // var they read, directly or through what they call, as a parameter.
 type outsideCalls struct {
+	bodies bodyRefs
 	pkg    *ir.Package
 	global map[*ir.Var]bool
 	// copies holds nil for a func with no copy: one reading no such var, or
@@ -170,7 +171,8 @@ type outsideCalls struct {
 // the package declares them.
 func (oc *outsideCalls) reads(fn *ir.Func) []*ir.Var {
 	got := map[*ir.Var]bool{}
-	gatherFuncReads(oc.pkg, fn, oc.global, got, nil)
+	oc.bodies.pkg = oc.pkg
+	gatherFuncReads(&oc.bodies, fn, oc.global, got, nil)
 	var out []*ir.Var
 	for _, v := range oc.pkg.Vars {
 		if got[v] {
