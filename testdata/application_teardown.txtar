@@ -654,6 +654,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -758,14 +759,21 @@ func (m *Model) __effect0_mount() {
 		for {
 			select {
 			case <-ticker.C:
-				__snglDo(func() {
+				__async_got0 := false
+				snglasync.Run(__snglDo, func() {
 					if m.gen__inst0 != mine {
+						__async_got0 = true
 						return
 					}
-					m.report(m.__rel_508ca093)
-					m.log = append(m.log, ("held " + fmt.Sprint(m.held.Id)))
-					m.__n1.SetText(strings.Join(m.log, ","))
+					func() {
+						m.report(m.__rel_508ca093)
+						m.log = append(m.log, ("held " + fmt.Sprint(m.held.Id)))
+						m.__n1.SetText(strings.Join(m.log, ","))
+					}()
 				})
+				if __async_got0 {
+					return
+				}
 			case <-stopped:
 				return
 			}
@@ -4465,7 +4473,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:a4e9d0f4f41cad6f1d39802c422a338d
 -- run/go/fyne --
-pass sha256:81c563d973df4849fbb186d8dfd84664
+pass sha256:3873ccccb12ce04656ba2b1bf6b0cdae
 -- run/go/gtk4 --
 pass sha256:f5c7bddcc4e0b33a06fad6dcd67b8e7d
 -- run/kotlin/android --

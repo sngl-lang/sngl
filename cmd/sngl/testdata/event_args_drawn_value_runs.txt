@@ -873,7 +873,7 @@ sha256:5ffeb02574278730161cf34b013948c0
   ]
 }
 -- testrun/html/none/rows.sngl/page/1 --
-sha256:f87a6a7edd34ada7f2b4957fe0eb62e1
+sha256:09911b4abf40ea32f87224bf86d70ca7
 {
   "results": [
     {

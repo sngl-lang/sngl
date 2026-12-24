@@ -170,7 +170,7 @@ sha256:828a3616a2d631f909d67b0c59844f7b
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:4040486e2ad9654e290af91855618ed2
+sha256:4355f7d457f931d3ad3b5f790ac365e3
 {
   "results": [
     {

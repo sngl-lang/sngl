@@ -493,6 +493,7 @@ window.__sngl_boot = () => {
               });
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n5__made = __cf_timer({ interval: p.elem, enabled: true, tick: () => {
@@ -569,7 +570,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:608a250371d4a071eb04b3f61eca08df
+pass sha256:ddb3dc35017d66799e57103e514d6a40
 -- testrun/html/none/component_timer_schedules.sngl/gated/1 --
 sha256:1363d00a6415ec3a195069bf8ccfbf89
 {
@@ -591,7 +592,7 @@ sha256:d86f9eea3fa10d604f57e4fe6a04c1da
   ]
 }
 -- testrun/html/none/component_timer_schedules.sngl/row/1 --
-sha256:9f6c587fcbeb0305269382fc4cd2a787
+sha256:265885965b959bbd775d22b63f5c6a59
 {
   "results": [
     {

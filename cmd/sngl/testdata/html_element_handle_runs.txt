@@ -159,7 +159,7 @@ ui.app {
     main()
 }
 -- testrun/html/none/instances.sngl/main/1 --
-sha256:71c27815c983772b14b1ab44a50c25c4
+sha256:816539c378d700ff5795e38026887102
 {
   "results": [
     {

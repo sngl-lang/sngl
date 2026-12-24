@@ -1,11 +1,10 @@
-Work a click hands to async.start runs off bubbletea's event loop, which owns
-the Model's state, so the literal closes over a snapshot of the Model taken
-where it is made: `m := m.snapshot()` ahead of the literal, and a snapshot
-method copying each list, map and struct holding one deeply. What the work
-writes of the program's state is posted back to the Model it was made from
-(passOffLoopWrites), since a write of the snapshot reaches nothing shown. A
-closure kept in state and called inside a later Update stays on the shared
-state. codegen/platform/bubbletea/async_run_test.go runs it under -race.
+A wait a click makes runs off bubbletea's event loop, which owns the Model's
+state, so the goroutine closes over a snapshot of the Model taken where it is
+made: `m := m.snapshot()` ahead of the literal, and a snapshot method copying
+each list, map and struct holding one deeply. What follows the wait runs in an
+Update, against the state the program shows. A closure kept in state and called
+inside a later Update stays on the shared state.
+codegen/platform/bubbletea/async_run_test.go runs it under -race.
 
 deny out/go/bubbletea/model.go `go func\(\) \{\s+if` -- the work closes over a snapshot, not the state the loop owns
 
@@ -13,7 +12,12 @@ targets bubbletea
 
 -- app.sngl --
 import async "sngl:async"
+import go "sngl:language/go"
 import ui "sngl:ui"
+
+#[go.native("strings", "strings.Repeat")]
+#[go.async]
+func fetch(s string, n int) string
 
 struct Row {
     name string
@@ -30,6 +34,7 @@ var (
 ui.app(title="Async") {
     ui.button(text="read", @click {
         async.start(func() {
+            fetch(rows[0].name, rows[0].tags.length())
             if n + rows[0].tags.length() + counts.length() < 0 {
                 n = 0
             }
@@ -59,6 +64,7 @@ import (
 	"maps"
 	"os"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -534,7 +540,7 @@ func SetVisible__inst0Cmd(v bool) tea.Cmd {
 }
 
 // __snglPosts holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
+// it, each carrying the Model it writes.
 var __snglPosts = make(chan func(), 64)
 
 // __snglPost hands f to the event loop.
@@ -664,23 +670,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			var __async_read0 int = m.n
-			_ = __async_read0
-			go func() func() {
-				__live := m
-				m := m.snapshot()
-				_ = m
-				return func() {
-					if ((__async_read0 + len(m.rows[0].Tags)) + len(m.counts)) < 0 {
-						var __offw0 int = 0
+			func() {
+				__async_arg0 := m.rows[0].Name
+				_ = __async_arg0
+				var __async_arg1 int = len(m.rows[0].Tags)
+				_ = __async_arg1
+				go func() func() {
+					__live := m
+					m := m.snapshot()
+					_ = m
+					return func() {
+						strings.Repeat(__async_arg0, __async_arg1)
 						__snglPost(func() {
 							m := __live
 							_ = m
-							m.n = __offw0
+							if ((m.n + len(m.rows[0].Tags)) + len(m.counts)) < 0 {
+								m.n = 0
+							}
 						})
 					}
-				}
-			}()()
+				}()()
+			}()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			m.later = func() {
 				m.n = (m.n + 1)
@@ -780,4 +790,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:f45b4f537e1985425484fec16c20cfec
+pass sha256:f98b2f33892518daf4947ffab614a982

@@ -1,7 +1,7 @@
-html handlers run on the page's one thread and have no way to hand a closure
-back to it from elsewhere, so `async.do` is declined at the call.
+async.start of a literal that waits for nothing is a plain call on a page
+whose handlers are JavaScript, whatever language serves it.
 
-declines: main.sngl:9:17: async.do runs a closure back on the
+targets html
 
 -- main.sngl --
 import go "sngl:language/go"
@@ -12,7 +12,7 @@ import ui "sngl:ui"
 component App() ui.node {
     var n = 0
     ui.button(text="go", @click {
-        async.do(func() { n = n + 1 })
+        async.start(func() { n = n + 1 })
     })
     ui.text(value="{n}")
 }

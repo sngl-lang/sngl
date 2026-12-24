@@ -4217,6 +4217,7 @@ body { font-family: system-ui, sans-serif; }
               __n4.__set___p0(it);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n4__made = __cf_Row__slot0({ label: it.elem, __p0: it });
@@ -4272,4 +4273,4 @@ pass sha256:8f5e4319178cae89223a6e22fc0af936
 -- run/go/gtk4 --
 pass sha256:18d3c7e897e495f9ac69a53713a806e8
 -- run/none/html --
-pass sha256:911c76a2b508d0be195cfaca1a4947c0
+pass sha256:43c402ab4bfa3da90a25c7ac0a2eb8ae

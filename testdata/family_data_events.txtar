@@ -4543,6 +4543,7 @@ body { font-family: system-ui, sans-serif; }
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   var __n3 = document.querySelector('[data-sngl-id="__n3"]');
   $0.addEventListener("click", function() {
+    ;
     (() => {
       for (const a of [{ label: "inc", run: () => {
         state.count__inst0 = state.count__inst0 + 1;
@@ -4563,7 +4564,9 @@ body { font-family: system-ui, sans-serif; }
     })();
   });
   $1.addEventListener("click", function() {
+    ;
     (() => {
+      ;
       (() => {
         try {
           ;
@@ -4579,6 +4582,7 @@ body { font-family: system-ui, sans-serif; }
         }
         ;
       })();
+      ;
       /* @__PURE__ */ ((__unbound0) => {
       })(4);
     })();
@@ -4601,4 +4605,4 @@ pass sha256:2799aff212c9dbf84b1252864d8b5807
 -- run/kotlin/android --
 pass sha256:d43d3ee685f58dd6b7426b45a6a7d769
 -- run/none/html --
-pass sha256:37be6b2f07366eb29feb3b22acd130fc
+pass sha256:72a00ca58e516269fecf750fbfc63a3d

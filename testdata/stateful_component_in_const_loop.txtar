@@ -4464,6 +4464,7 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set_label(l.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_counter({ label: l.elem });
@@ -4517,4 +4518,4 @@ pass sha256:c7bd71c525cddd74d220a87723145557
 -- run/kotlin/android --
 pass sha256:be2b56dbf687aea9dfccfb9b2c54c6d2
 -- run/none/html --
-pass sha256:64a406b28cd02603d44a81f3e2e1ac8f
+pass sha256:cc75b8838111dc1203f0a052b716cdbc

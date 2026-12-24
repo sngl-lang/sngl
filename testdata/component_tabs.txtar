@@ -4757,6 +4757,7 @@ window.__sngl_boot = () => {
               __n2.__set___p2(state.idx);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf___child0({ __p0: t, __p1: k, __p2: state.idx, __on0: () => {
@@ -4835,6 +4836,7 @@ window.__sngl_boot = () => {
               __n3.__set___p2(t);
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n3__made = __cf___child1({ __p0: k, __p1: state.idx, __p2: t });
@@ -4962,9 +4964,9 @@ pass sha256:ea7be24c4d284141920f850885edf2e1
 -- run/kotlin/android --
 pass sha256:a4a453351db34d6868a6db161db9f70a
 -- run/none/html --
-pass sha256:71e2a6275fae81d4c45cceaf9dacd3c9
+pass sha256:7a43f34c1098b3062a835dd521ab9f27
 -- testrun/html/none/component_tabs.sngl/main/1 --
-sha256:470f4e629d1e939c80af317912fe94ec
+sha256:f5e06fd81516bacdf804f0018008c785
 {
   "results": [
     {

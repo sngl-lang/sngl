@@ -3180,6 +3180,7 @@ window.__sngl_boot = () => {
                   __n15.__set___p1(i);
                 } else {
                   if (__inst11_live.has(__key12)) {
+                    ;
                     (__inst11_live.has(__key12) ? __inst11_live.get(__key12) : null).__destroy();
                   }
                   let __n15__made = __cf___child3({ __p0: __prop_n, __p1: i });
@@ -3598,6 +3599,7 @@ window.__sngl_boot = () => {
               __n9.__set___p0(n);
             } else {
               if (__inst6_live.has(__key7)) {
+                ;
                 (__inst6_live.has(__key7) ? __inst6_live.get(__key7) : null).__destroy();
               }
               let __n9__made = __cf___child5({ __p0: n });
@@ -3637,6 +3639,7 @@ window.__sngl_boot = () => {
               __n10.__set___p1(state.skip);
             } else {
               if (__inst7_live.has(__key8)) {
+                ;
                 (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
               }
               let __n10__made = __cf___child1({ __p0: n, __p1: state.skip, __on0: (__skip) => {
@@ -3741,4 +3744,4 @@ pass sha256:8c1b4126b3535a015e8c345c687af51b
 -- run/kotlin/android --
 pass sha256:d6e7b02e2d90acb07fe1b77806aeea78
 -- run/none/html --
-pass sha256:7f876d18de043a2f99b707f9e33f24f0
+pass sha256:f96690cfdfb0823f733f77a79bc592c9

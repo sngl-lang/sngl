@@ -27,6 +27,11 @@ var CodecSource []byte
 //go:embed runtime/sngl_work.c
 var WorkSource []byte
 
+// ComputeSource is sngl_compute.c: the thread async.compute works on.
+//
+//go:embed runtime/sngl_compute.c
+var ComputeSource []byte
+
 // I18nHeader and I18nSource are sngl:i18n's runtime over ICU, written
 // beside a program that translates.
 //
@@ -51,6 +56,7 @@ const (
 	SourceFile     = "sngl.c"
 	CodecFile      = "sngl_codec.c"
 	WorkFile       = "sngl_work.c"
+	ComputeFile    = "sngl_compute.c"
 	I18nHeaderFile = "sngl_i18n.h"
 	I18nSourceFile = "sngl_i18n.c"
 	TestHeaderFile = "sngl_test.h"

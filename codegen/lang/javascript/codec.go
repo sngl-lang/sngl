@@ -112,11 +112,6 @@ func (jc *JsIRContext) codecCall(n *ir.Call) (string, bool) {
 		call = fmt.Sprintf("(await (async (__u) => { const __h = %s; if (__h != null) { if (_snglEnded(%s)) return %s; const __a = __h(%s); return __a == null ? %s : %s; } return %s; })(%s))",
 			jc.EvalExpr(hook), life, cancelled, jc.EvalExpr(req), jc.EvalExpr(codegen.ResultFailed(jc.Ctx.Pkg, n.Type, "transport", none)), jc.EvalExpr(codegen.ResultOK(n.Type, got)), call, url)
 	}
-	if n.Detached {
-		// Started rather than awaited: the request runs, and nothing waits
-		// for what it answers.
-		return "(async () => " + call + ")()", true
-	}
 	return call, true
 }
 

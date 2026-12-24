@@ -78,7 +78,7 @@ func TestZeroFeaturesRunsEveryCapabilityGatedPass(t *testing.T) {
 	// than a request is -- passSlotChildInstances wants InsertBefore beside a
 	// withdrawn Reactivity.
 	granted := withInsertBefore("reactivity")
-	granted.AsyncPost, granted.AsyncSpawn = true, true
+	granted.AsyncPost = true
 	grantGated := EnabledPasses(granted)
 	all := EnabledPasses(Features{})
 	for _, p := range passes {

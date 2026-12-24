@@ -1043,7 +1043,7 @@ func SetLife__inst0Cmd(v Lifetime) tea.Cmd {
 }
 
 // __snglPosts holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
+// it, each carrying the Model it writes.
 var __snglPosts = make(chan func(), 64)
 
 // __snglPost hands f to the event loop.
@@ -1327,4 +1327,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:15fe0dcff97651c9fb7077ab7ac42722
+pass sha256:386579c8821dc86eb4afe18f2b53ec92

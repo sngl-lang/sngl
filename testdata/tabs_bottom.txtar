@@ -4651,6 +4651,7 @@ window.__sngl_boot = () => {
               __n2.__set___p2(state.idx);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf___child0({ __p0: t, __p1: k, __p2: state.idx, __on0: () => {
@@ -4727,6 +4728,7 @@ window.__sngl_boot = () => {
               __n3.__set___p2(t);
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n3__made = __cf___child1({ __p0: k, __p1: state.idx, __p2: t });
@@ -4853,4 +4855,4 @@ pass sha256:996c67a6770f423cc270916ecc67713f
 -- run/kotlin/android --
 pass sha256:0297c4f4809c4dd263f0efae3a81b96b
 -- run/none/html --
-pass sha256:3d7dd8d45ba1f78632f50829da7da549
+pass sha256:a84f6df0535d369283b822d61923d7a0

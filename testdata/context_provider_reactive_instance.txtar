@@ -4578,6 +4578,7 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set___ctx_label(state.txt);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_show({ n: x.elem, __ctx_label: state.txt });
@@ -4640,4 +4641,4 @@ pass sha256:b156ebecc66845533f77754d9ce6f04d
 -- run/kotlin/android --
 pass sha256:b2d755c1528e77b9dd8e6e71a9097f97
 -- run/none/html --
-pass sha256:146a3a5ae8709c051f3f258df2882238
+pass sha256:0540c28dc15238cde03e0e6bebc5a1fd

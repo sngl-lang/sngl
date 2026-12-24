@@ -294,7 +294,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:2b83fed98bbb86cbacfd0d7325c4b735
+sha256:6b4f42f67e754e6654078b133eb3ec47
 {
   "results": [
     {
@@ -328,7 +328,7 @@ sha256:2b83fed98bbb86cbacfd0d7325c4b735
   ]
 }
 -- testrun/android/kotlin/app.sngl/adapter/1 --
-sha256:ba721ea515b1b3da18afb1a101a1fbbf
+sha256:d16c40d36bab9c65f799133dcca06182
 {
   "results": [
     {
@@ -338,7 +338,7 @@ sha256:ba721ea515b1b3da18afb1a101a1fbbf
   ]
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:37d9d28f277e24060f814fd2e55f0618
+sha256:6a0a0afd2fd4fd9f86bf833a72115de6
 {
   "results": [
     {
@@ -352,7 +352,7 @@ sha256:37d9d28f277e24060f814fd2e55f0618
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:c2a5234b09a08a15f55036690db732ce
+sha256:1457fb0b00431c1a5de35d98162f5dc2
 {
   "results": [
     {
@@ -386,7 +386,7 @@ sha256:c2a5234b09a08a15f55036690db732ce
   ]
 }
 -- testrun/bubbletea/go/app.sngl/adapter/1 --
-sha256:932a949d708d6016a3d1d891b4751348
+sha256:1f49d5b87441ca9603c6a8af2c8fc4c6
 {
   "results": [
     {
@@ -396,7 +396,7 @@ sha256:932a949d708d6016a3d1d891b4751348
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:8faa1e4694c1b58c177f75ed954695d6
+sha256:169b94be6d8003a730a3f91c528cbd50
 {
   "results": [
     {
@@ -468,7 +468,7 @@ sha256:194a264206d0dc0a4a4aa1f38f6b7131
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:bcbaae82c23f4e0f1ef170ef932ef860
+sha256:c429ca325ec3d68567fa70e54856e8f3
 {
   "results": [
     {
@@ -502,7 +502,7 @@ sha256:bcbaae82c23f4e0f1ef170ef932ef860
   ]
 }
 -- testrun/gtk4/c/app.sngl/adapter/1 --
-sha256:8beb055a62b7b423da62ba0e036fbac9
+sha256:f3982fc37c2462226f3bc8aabcd51c66
 {
   "results": [
     {
@@ -512,7 +512,7 @@ sha256:8beb055a62b7b423da62ba0e036fbac9
   ]
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:d3996cf3a0c85ae6eb557c055a99bcef
+sha256:436540722be7d489fc52b4f6c3670e34
 {
   "results": [
     {
@@ -584,7 +584,7 @@ sha256:7249c1cd2db28e8ce6289b431f061971
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:6cc569cc8dc3e3600953e13191c469ff
+sha256:d74d2129d219c770634db2b3c39776a8
 {
   "results": [
     {
@@ -618,7 +618,7 @@ sha256:6cc569cc8dc3e3600953e13191c469ff
   ]
 }
 -- testrun/html/none/app.sngl/adapter/1 --
-sha256:c798a6f319ea269ed65525f81868e52e
+sha256:8aa873901722d7202c262a55e2ca2b39
 {
   "results": [
     {
@@ -628,7 +628,7 @@ sha256:c798a6f319ea269ed65525f81868e52e
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:aa21408290cc78284e3144652c5242ac
+sha256:5c9c7a03aeaf00743edf74131dfe6bf6
 {
   "results": [
     {
@@ -642,7 +642,7 @@ sha256:aa21408290cc78284e3144652c5242ac
   ]
 }
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:65139f37fc5d90b23a51bffbaa954795
+sha256:3c67b03045f368e9f56998b38cfe43e7
 {
   "results": [
     {
@@ -676,7 +676,7 @@ sha256:65139f37fc5d90b23a51bffbaa954795
   ]
 }
 -- testrun/win32/c/app.sngl/adapter/1 --
-sha256:694c5ee89538ea2bd7ac93e00c36472c
+sha256:10507b5510696b7a1c1642098a3c329f
 {
   "results": [
     {
@@ -686,7 +686,7 @@ sha256:694c5ee89538ea2bd7ac93e00c36472c
   ]
 }
 -- testrun/win32/c/app.sngl/panel/1 --
-sha256:b72d2b2c986037e1167d19223e5f1d50
+sha256:07784eb462cd0cc077242db89aa6c3c0
 {
   "results": [
     {

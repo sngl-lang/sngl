@@ -837,7 +837,7 @@ func SetVisible__inst0Cmd(v bool) tea.Cmd {
 }
 
 // __snglPosts holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
+// it, each carrying the Model it writes.
 var __snglPosts = make(chan func(), 64)
 
 // __snglPost hands f to the event loop.
@@ -1047,4 +1047,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:32b456b8400a24dcdf6dd1d6d63fff0f
+pass sha256:974272b4e9dc9aa4f7f5ed73528b2f98

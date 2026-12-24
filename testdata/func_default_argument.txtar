@@ -5101,6 +5101,7 @@ body { font-family: system-ui, sans-serif; }
               __n5.__set_inc(r.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n5__made = __cf_counter({ inc: r.elem });
@@ -5176,4 +5177,4 @@ pass sha256:2609824089721648d2dca2ba2c22a379
 -- run/kotlin/android --
 pass sha256:a64b0ba88a77a448b19260a05d91f835
 -- run/none/html --
-pass sha256:35b0a581ec80e3a23e6cb29eb71dfdff
+pass sha256:8678a56290ff78d73958fed909dc36dd

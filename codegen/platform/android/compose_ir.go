@@ -150,7 +150,13 @@ func (cc *irComposeContext) renderSchedule(t codegen.ScheduledTimer) {
 	cc.tickSeq++
 	handler := fmt.Sprintf("__tick%d", cc.tickSeq)
 	cc.line("val %s = %s({", handler, cc.kc.Name(ktRememberUpdated))
-	for _, l := range irwalk.EvalBlock(kc, tick.Block) {
+	// A tick that waits is started, as any handler that does is, and the next
+	// comes without waiting for it.
+	lines := irwalk.EvalBlock(kc, tick.Block)
+	if ir.BlockHasAsyncCall(tick.Block) {
+		lines = kc.Coroutine(tick.Block)
+	}
+	for _, l := range lines {
 		cc.line("    %s", l)
 	}
 	cc.line("})")

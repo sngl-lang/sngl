@@ -607,7 +607,7 @@ order where there is one, then `.json`: `/api/v2/pokemon/ivysaur/` is
 `api/v2/pokemon/ivysaur.json`, and the list of Pokédexes,
 `/api/v2/pokedex/?limit=50&offset=0`, is `api/v2/pokedex@limit=50&offset=0.json`.
 
-These tests are why a fyne test build queues `async.do`'s closure for
+These tests are why a fyne test build queues what follows a wait for
 `t.wait` to run (`design/nodes.md`): fyne's test driver runs `fyne.Do` on the
 goroutine that calls it, so a request's answer rebuilt a page's widgets
 while a test clicked others, and fyne crashed laying them out. And why it

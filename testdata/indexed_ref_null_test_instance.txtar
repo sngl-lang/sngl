@@ -5196,6 +5196,7 @@ window.__sngl_boot = () => {
                   b.__set_label(n.elem);
                 } else {
                   if (__inst3_live.has(__key4)) {
+                    ;
                     (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
                   }
                   let b__made = __cf_badge({ label: n.elem });
@@ -5351,4 +5352,4 @@ pass sha256:4e3d9cba7ca25e9a5f6a6eda6e06f806
 -- run/kotlin/android --
 pass sha256:90d1a87042eee83a286612760e386927
 -- run/none/html --
-pass sha256:b9cdfe5e334da16b9627ad13371c7398
+pass sha256:ab68c2961c92609ff10eb66bd095e534

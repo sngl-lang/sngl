@@ -6071,6 +6071,7 @@ window.__sngl_boot = () => {
   function touch(k) {
     (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).seen = true;
     (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).hits += 2;
+    ;
     (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).kids.push(k * 10);
     (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).marks.set("a", 1);
     (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).marks.set("a", ((state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).marks.get("a") ?? 0) + 1);
@@ -6094,6 +6095,7 @@ window.__sngl_boot = () => {
   $0.addEventListener("click", function() {
     touch(1);
     touch(2);
+    ;
     (state.held.get("a") ?? state.held.set("a", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("a")).kids.push(3);
     (state.held.get("b") ?? state.held.set("b", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("b")).hits = 4;
     state.said = String((state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).seen) + " " + String((state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).hits) + " " + (state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).kids.map((x) => String(x)).join(", ") + " " + String((state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).marks.get("a") ?? 0) + " " + String(state.nodes.size) + " " + (state.nodes.get(2) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).kids.map((x) => String(x)).join(", ") + "|" + local() + "|" + (state.held.get("a") ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).kids.map((x) => String(x)).join(", ") + " " + String((state.held.get("b") ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).hits) + " " + String(state.held.size);
@@ -6108,10 +6110,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:b299fc57e40a6a0d57f5d033f45b31b0
+pass sha256:2af9ac101ec9400280a0379209c1bc60
 -- run/go/bubbletea --
 pass sha256:6f7d428ef673ecaf89ce39036c1cc2fb
 -- run/kotlin/android --
 pass sha256:7f418e390c4d9390660ffc23871ac901
 -- run/none/html --
-pass sha256:3991500b040783b0249288c842470512
+pass sha256:b5e4243a14a87f32209b084ca76841a3

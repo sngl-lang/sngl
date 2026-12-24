@@ -76,7 +76,7 @@ sha256:57f8b27fb13c6c101569a692ee4d3937
   ]
 }
 -- testrun/gtk4/c/f8.sngl/page/1 --
-sha256:80b6a4d3724c76e8dad3ae63ea048657
+sha256:45d1e96bae306b037715b2ac8af58875
 {
   "results": [
     {

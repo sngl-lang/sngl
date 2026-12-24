@@ -20,7 +20,7 @@ import (
 // consts and what it declares itself, and calls nothing that reads anything
 // else (a readonly intrinsic reads the host -- the clock, a file). Nor is it
 // kept where a var's initializer calls it, which a later initializer would
-// change behind it, or where work async.start begins does, which in Go runs
+// change behind it, or where work async.spawn begins does, which in Go runs
 // on a goroutine and would write the cell beside the drawing thread.
 type memoState struct {
 	epoch *ir.Var
@@ -66,7 +66,7 @@ func (st *reactivityState) planMemo() {
 		}
 	}
 	_ = ir.Walk(st.pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func.In(st.pkg) != nil && c.Func.In(st.pkg).Intrinsic == AsyncStartIntrinsic {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(st.pkg) != nil && c.Func.In(st.pkg).Intrinsic == AsyncSpawnIntrinsic {
 			for _, a := range c.Args {
 				calledIn(st.pkg, a.Value, reach)
 			}

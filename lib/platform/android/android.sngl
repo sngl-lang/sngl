@@ -703,9 +703,9 @@ component theme(surfaces ...component ui.surface) ui.surface
 // Compose state directly, so a recomposition already redraws. `navigation`
 // because sngl:ui/nav is a NavHost here (nav.go): each page a destination with
 // a typed route, the back stack Compose's. Its handlers are Kotlin, so
-// neither Go's goroutine nor its cgo is theirs to use.
+// Go's cgo is not theirs to use.
 #[gen.can(effects, instanceState, navigation, viewMatches, valueTriggers)]
-#[gen.cannot(inlineComponents, structSpread, asyncSpawn, cCalls)]
+#[gen.cannot(inlineComponents, structSpread, cCalls)]
 #[gen.wants(structComponents, stdlibContextParam, canvas)]
 #[gen.name("android")]
 #[gen.native("android")]

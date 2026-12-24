@@ -7,7 +7,7 @@ import (
 )
 
 // passOffLoopWrites posts back each write of an owner's state that work run
-// off the drawing thread makes: `async.start`'s, among them the goroutine
+// off the drawing thread makes: `async.spawn`'s, among them the goroutine
 // passAsyncOffload gives a call that waits. The `mon = "b"` of
 // `@click { var r = get(k); mon = "b" }` was written from the goroutine -- a
 // race on fyne and gtk4, and on bubbletea a write of the snapshot the
@@ -43,7 +43,7 @@ func lowerOffLoopWrites(pkg *ir.Package, caps Features, _ Options) error {
 	w := &offLoopWrites{pkg: pkg, state: programVars(pkg)}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) == 0 {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncSpawnIntrinsic || len(c.Args) == 0 {
 			return nil
 		}
 		if fn := callbackFunc(pkg, c.Args[0].Value); fn != nil {

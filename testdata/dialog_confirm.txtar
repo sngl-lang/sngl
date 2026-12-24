@@ -8618,7 +8618,7 @@ func SetVisible__inst0Cmd(v bool) tea.Cmd {
 }
 
 // __snglPosts holds the closures work off the event loop posted back to
-// it (async.do), each carrying the Model it writes.
+// it, each carrying the Model it writes.
 var __snglPosts = make(chan func(), 64)
 
 var __snglQuestions tui.Questions
@@ -15017,7 +15017,9 @@ package test.sngl.app
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -15109,11 +15111,18 @@ class SnglCodec<T>(val kind: Int) {
         // before it reads what they wrote.
         val active = java.util.concurrent.atomic.AtomicInteger()
 
+        // What f works out, off the thread the target draws on.
+        suspend fun <T> compute(f: () -> T): T = withContext(Dispatchers.Default) { f() }
+
         // Starts a body that waits -- a handler, an effect's mount -- on the
         // thread the target draws on, which a wait leaves and comes back to.
+        // What it does before its first wait is done when start returns: a
+        // coroutine launched as any other is queued, and the code after the
+        // start ran first.
+        @OptIn(ExperimentalCoroutinesApi::class)
         fun start(block: suspend () -> Unit) {
             active.incrementAndGet()
-            scope.launch {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
                     block()
                 } finally {
@@ -15528,11 +15537,11 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:0aecc15c69d16e950753fbb742a7755d
+pass sha256:2141ccd4acae69a2dd3061caf5bb9a42
 -- run/c/win32 --
-pass sha256:eab9f128741aa8a90a8e73005b7faa0e
+pass sha256:7ef0c67442f919cd93a1782a98dd5df0
 -- run/go/bubbletea --
-pass sha256:b73a0b87be69a6fe05b2d0e79e9a73b6
+pass sha256:2d47a1eae1c03eeffd4f843553276af4
 -- run/go/fyne --
 pass sha256:57cee1a4d5179cd9a871d268f86a6d6f
 -- run/go/gtk4 --
@@ -15540,6 +15549,6 @@ pass sha256:de3468bba559da00d41a05f3c24df84e
 -- run/go/win32 --
 pass sha256:f6d9e3830c541109ca4b832b67b59960
 -- run/kotlin/android --
-pass sha256:6333230e36817887c20422d42d45dfac
+pass sha256:50f074aac8185e23f13fc6e2b0268e4b
 -- run/none/html --
 pass sha256:3d6654240f7b81f177dc0fa48a7b5906

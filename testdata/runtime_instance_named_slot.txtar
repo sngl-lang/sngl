@@ -6239,6 +6239,7 @@ window.__sngl_boot = () => {
                 __n1 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               } else {
                 if (__inst1_live.has(__key2)) {
+                  ;
                   (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
                 }
                 let __n1__made = __cf___child1({});
@@ -6432,6 +6433,7 @@ window.__sngl_boot = () => {
                 __n3.__set___p1(r);
               } else {
                 if (__inst3_live.has(__key4)) {
+                  ;
                   (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
                 }
                 let __n3__made = __cf___child0({ __p0: __prop___p0, __p1: r });
@@ -6587,6 +6589,7 @@ window.__sngl_boot = () => {
               __n5.__set___p0(i);
             } else {
               if (__inst5_live.has(__key6)) {
+                ;
                 (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
               }
               let __n5__made = __cf_Card__slot0({ start: i.elem, __p0: i, __on0: (k) => {
@@ -6651,6 +6654,7 @@ window.__sngl_boot = () => {
               __n6.__set_start(i.elem);
             } else {
               if (__inst7_live.has(__key8)) {
+                ;
                 (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
               }
               let __n6__made = __cf_Card({ start: i.elem });
@@ -6713,4 +6717,4 @@ pass sha256:1acc8818cdfc802ffcf4c0ed158fefb6
 -- run/kotlin/android --
 pass sha256:9b0340495ed8376161d1edefc472f98d
 -- run/none/html --
-pass sha256:7a380c28dd68c4d8631798706645e73f
+pass sha256:d421f2fda24fdbb24e8ee30731afa58d

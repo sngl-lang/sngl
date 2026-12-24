@@ -2,12 +2,17 @@ package bubbletea
 
 import "testing"
 
-// settleRunSrc ticks fast and posts back to its loop (async.do), so the test
-// build's settle machinery is emitted beside the Model.
+// settleRunSrc ticks fast and has a handler that waits, whose rest is posted
+// back to the loop, so the test build's settle machinery is emitted beside the
+// Model.
 const settleRunSrc = `
-import async "sngl:async"
+import go "sngl:language/go"
 import time "sngl:time"
 import ui "sngl:ui"
+
+#[go.native("time", "time.Sleep")]
+#[go.async]
+func sleep(ns int)
 
 var ticks = 0
 var posted = 0
@@ -17,9 +22,8 @@ ui.app(title="Settle") {
         ticks += 1
     })
     ui.button(text="post", @click {
-        async.do(func() {
-            posted += 1
-        })
+        sleep(1)
+        posted += 1
     })
 }
 `

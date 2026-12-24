@@ -3986,6 +3986,7 @@ body { font-family: system-ui, sans-serif; }
               __n5.__set_n(i.elem);
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n5__made = __cf_flip({ n: i.elem });
@@ -4040,4 +4041,4 @@ pass sha256:c6057287c0a68f1d68bfc28304c49039
 -- run/go/gtk4 --
 pass sha256:b35ead7ff6c9c0e45c22e92b97f29888
 -- run/none/html --
-pass sha256:77e90db56d2fac7d03adb3ee9c8d2ac2
+pass sha256:67136440a539739de5da041436690c22

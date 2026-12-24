@@ -2243,7 +2243,7 @@ func _rtStep()
 func _rtCarryFile(name string, data string, len int)
 
 // Runs `fn` on the message loop once it has handled what it already holds:
-// how `async.do` hands work a goroutine finished back in Go. C posts through
+// how what follows a wait on a goroutine is handed back in Go. C posts through
 // sngl_post itself.
 #[c.native("sngl_post")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglPost")]

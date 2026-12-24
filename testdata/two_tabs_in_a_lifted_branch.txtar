@@ -6197,6 +6197,7 @@ window.__sngl_boot = () => {
                 __n6.__set___p2(__prop___p0);
               } else {
                 if (__inst4_live.has(__key5)) {
+                  ;
                   (__inst4_live.has(__key5) ? __inst4_live.get(__key5) : null).__destroy();
                 }
                 let __n6__made = __cf___child2({ __p0: t, __p1: k, __p2: __prop___p0, __on0: () => {
@@ -6263,6 +6264,7 @@ window.__sngl_boot = () => {
                 __n7.__set___p2(t);
               } else {
                 if (__inst6_live.has(__key7)) {
+                  ;
                   (__inst6_live.has(__key7) ? __inst6_live.get(__key7) : null).__destroy();
                 }
                 let __n7__made = __cf___child3({ __p0: k, __p1: __prop___p0, __p2: t });
@@ -6408,6 +6410,7 @@ window.__sngl_boot = () => {
                 __n10.__set___p2(__prop___p0);
               } else {
                 if (__inst8_live.has(__key9)) {
+                  ;
                   (__inst8_live.has(__key9) ? __inst8_live.get(__key9) : null).__destroy();
                 }
                 let __n10__made = __cf___child4({ __p0: t, __p1: k, __p2: __prop___p0, __on0: () => {
@@ -6474,6 +6477,7 @@ window.__sngl_boot = () => {
                 __n11.__set___p2(t);
               } else {
                 if (__inst10_live.has(__key11)) {
+                  ;
                   (__inst10_live.has(__key11) ? __inst10_live.get(__key11) : null).__destroy();
                 }
                 let __n11__made = __cf___child5({ __p0: k, __p1: __prop___p0, __p2: t });
@@ -7081,4 +7085,4 @@ pass sha256:2e2c7a3ccd6e4321344ebe6b70de649b
 -- run/kotlin/android --
 pass sha256:4b4d01996e279ed6d23cd8b132bc89d5
 -- run/none/html --
-pass sha256:8a02b52447e4a6e51c1a06402d5fe2a6
+pass sha256:61477462b5ad56de8a5f265a3466d510

@@ -145,8 +145,7 @@ enum Cgo {
 // Go has no ternary and cannot suspend a function, so a blocking call runs on
 // the goroutine that made it -- which on a UI target is the one drawing the
 // screen. Nor can it hold a typed lambda behind an interface surface. What it
-// does have is the goroutine passAsyncOffload moves that call onto, which is
-// what makes `async.start` sayable here and nowhere else.
+// does have is the goroutine passAsyncOffload moves that call onto.
 #[gen.can(
     toggle,
     lambda,
@@ -160,7 +159,6 @@ enum Cgo {
     implicitRecv,
     structSpread,
     viewStatements,
-    asyncSpawn,
     matches,
     matchValues,
     stringBuilders,
@@ -326,6 +324,9 @@ enum NativeFlag {
     // A blocking call inside one is work that has to leave the drawing
     // thread, and without the flag it stays there -- silently, which is the
     // failure testdata/timer_tick_async_offload.txtar exists to deny.
+    //
+    // A scheduler a program declares may call back from a goroutine of its own,
+    // as `time.AfterFunc` does: its callback is handed to the drawing thread.
     schedules
     // The function takes a leading `context.Context` that the SNGL signature
     // does not: it is stripped from the parameters and the call site supplies
@@ -623,5 +624,9 @@ func recv[T any](c chan[T], body func(T)) Case
 // The arms are written at the call, as a list literal: each is taken apart to
 // write a case. A list bound to a var is refused by the build and not by
 // `sngl check`, which knows nothing of what a target's intrinsics accept.
-#[marks.intrinsic("go.select")]
+//
+// A select waits, as a request does: the code calling it goes on once an arm
+// has run, off the drawing thread, and what an arm does with the program's
+// state is done on it.
+#[marks.intrinsic("go.select", async)]
 func select(cases list[Case])

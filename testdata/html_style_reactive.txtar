@@ -177,6 +177,7 @@ body { font-family: system-ui, sans-serif; }
               __n4.__set_label(it.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n4__made = __cf_row({ label: it.elem });
@@ -246,4 +247,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:0ae40826942f2964287d37f71f19b8bc
+pass sha256:7590228bbcecee04057e7b9d648b633f

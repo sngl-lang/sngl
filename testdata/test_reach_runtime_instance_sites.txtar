@@ -7290,6 +7290,7 @@ window.__sngl_boot = () => {
               r.__set___copy(String(__copy0));
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let r__made = __cf_badge__site1({ label: n.elem, __copy: String(__copy0) });
@@ -7460,4 +7461,4 @@ pass sha256:e7402ad6883aa12dcd32875138aed246
 -- run/kotlin/android --
 pass sha256:651de0db07f2413318ab7421706c80d8
 -- run/none/html --
-pass sha256:965b4987b584a26e599f4c538f709791
+pass sha256:6a936a4d29b41731790900ae47400e94

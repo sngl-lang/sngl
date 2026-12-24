@@ -5046,6 +5046,7 @@ window.__sngl_boot = () => {
               __n1.__set_tag(i.elem + state.tag);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n1__made = __cf_Watch({ tag: i.elem + state.tag, seen: (s) => {
@@ -5107,4 +5108,4 @@ pass sha256:61087eb0a792dc8dd4bdb8f31e5594d2
 -- run/kotlin/android --
 pass sha256:076c0e510d95df6bffefcc86353e72f8
 -- run/none/html --
-pass sha256:7d429f28c71c16f5a3d4b6abb53be621
+pass sha256:f31ec034bd4143b697f4811452729cf3

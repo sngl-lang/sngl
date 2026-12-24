@@ -120,8 +120,16 @@ func patterns(m *ir.Match) int {
 
 func (st *offloadState) settleCall(l *waitLifter, c *ir.Call) []ir.Stmt {
 	slots := []*ir.Expr{&c.Receiver, &c.Callee}
-	for i := range c.Args {
-		slots = append(slots, &c.Args[i].Value)
+	if arms := st.selectArms(c); arms != nil {
+		// The arms stay where they are written, which is where the target
+		// reads them.
+		for _, arm := range arms {
+			slots = append(slots, &arm.Args[0].Value)
+		}
+	} else {
+		for i := range c.Args {
+			slots = append(slots, &c.Args[i].Value)
+		}
 	}
 	if slices.ContainsFunc(slots, func(e *ir.Expr) bool { return *e != nil && st.exprWaits(*e) }) {
 		return l.within(func(l *waitLifter) { l.call(c) })
@@ -182,6 +190,12 @@ func (st *offloadState) onLoopWithin(s ir.Stmt) ir.Stmt {
 
 func (st *offloadState) onLoopInCall(c *ir.Call) {
 	st.onLoopHeard(c)
+	for _, arm := range st.selectArms(c) {
+		if l, ok := arm.Args[1].Value.(*ir.Lambda); ok {
+			st.runWhole(l.Func.Block)
+			st.runOnLoop(l.Func)
+		}
+	}
 	if l, ok := c.Callee.(*ir.Lambda); ok {
 		st.runOnLoop(l.Func)
 	}
@@ -365,4 +379,26 @@ func (x *exits) leave(how string, s ir.Stmt) []ir.Stmt {
 		x.after = append(x.after, &ir.If{Cond: flag, Body: []ir.Stmt{s}})
 	}
 	return []ir.Stmt{&ir.Assign{Target: flag, Value: &ir.Literal{Type: ir.TypBool, Value: "true"}}, &ir.Return{}}
+}
+
+// GoSelectIntrinsic is sngl:language/go's `select`, whose arms run where the
+// select does, on the goroutine waiting there.
+const GoSelectIntrinsic = "go.select"
+
+// selectArms is the arms of a select written at the call, or nil.
+func (st *offloadState) selectArms(c *ir.Call) []*ir.Call {
+	if fn := c.Func.In(st.pkg); fn == nil || fn.Intrinsic != GoSelectIntrinsic || len(c.Args) != 1 {
+		return nil
+	}
+	list, ok := c.Args[0].Value.(*ir.ListLit)
+	if !ok {
+		return nil
+	}
+	var arms []*ir.Call
+	for _, e := range list.Elems {
+		if arm, ok := e.(*ir.Call); ok && len(arm.Args) == 2 {
+			arms = append(arms, arm)
+		}
+	}
+	return arms
 }

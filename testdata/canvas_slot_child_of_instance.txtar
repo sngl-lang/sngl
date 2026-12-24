@@ -3871,6 +3871,7 @@ window.__sngl_boot = () => {
               __n1.__set___p0(r);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n1__made = __cf_frame__slot0({ __p0: r });
@@ -3961,4 +3962,4 @@ pass sha256:52a1daae80501b9214d5820f09556d04
 -- run/go/gtk4 --
 pass sha256:f8addff1cf3bae21920b1b0ddf454ae4
 -- run/none/html --
-pass sha256:0324633fe092f91f02202ce855de609d
+pass sha256:e0e85712bb0c97b9f164e6caccfa8f21

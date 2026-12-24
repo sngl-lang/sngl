@@ -4869,6 +4869,7 @@ body { font-family: system-ui, sans-serif; }
                     __n5.__set___p0(state.hits);
                   } else {
                     if (__inst1_live.has(__key2)) {
+                      ;
                       (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
                     }
                     let __n5__made = __cf___child0({ __p0: state.hits });
@@ -4935,4 +4936,4 @@ pass sha256:4cf546b1ef53f09973bb7b3805c0f2dc
 -- run/kotlin/android --
 pass sha256:17fedf755442d46fc4390268688e9648
 -- run/none/html --
-pass sha256:3251b97b896a52e9a4fef9537982637e
+pass sha256:ae989d0d7d1a3440cb8f42dbb3b4a94c

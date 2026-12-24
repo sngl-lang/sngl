@@ -23,7 +23,7 @@ func (st *offloadState) answersToSplit(bodies []*ir.Func) map[*ir.Func]bool {
 
 func (st *offloadState) isAnswer(e ir.Expr) bool {
 	c, ok := e.(*ir.Call)
-	return ok && !c.Detached && st.answers[c.Func.In(st.pkg)] && !raises(c)
+	return ok && st.answers[c.Func.In(st.pkg)] && !raises(c)
 }
 
 func answerOf(s ir.Stmt) *ir.Expr {

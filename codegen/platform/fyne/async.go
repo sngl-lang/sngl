@@ -99,8 +99,8 @@ func init() {
 	})
 }
 
-// usesPosts reports whether anything posts back to the driver: a program's
-// async.do, or the tail passAsyncOffload moved after a blocking call.
+// usesPosts reports whether anything posts back to the driver: the
+// tail passAsyncOffload moved after a blocking call, or what a goroutine writes.
 func usesPosts(pkg *ir.Package) bool {
 	if pkg == nil {
 		return false
@@ -120,7 +120,7 @@ func usesPosts(pkg *ir.Package) bool {
 }
 
 // emitPostDecls declares what work off the driver posts back to it through
-// (async.do). A test build queues it for t.wait to run on the test's
+// (lower.AsyncDoIntrinsic). A test build queues it for t.wait to run on the test's
 // goroutine instead: fyne's test driver runs fyne.Do on the goroutine that
 // calls it, so a request's answer rebuilt widgets while the test was
 // clicking others.

@@ -6215,7 +6215,9 @@ package test.sngl.app
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -6307,11 +6309,18 @@ class SnglCodec<T>(val kind: Int) {
         // before it reads what they wrote.
         val active = java.util.concurrent.atomic.AtomicInteger()
 
+        // What f works out, off the thread the target draws on.
+        suspend fun <T> compute(f: () -> T): T = withContext(Dispatchers.Default) { f() }
+
         // Starts a body that waits -- a handler, an effect's mount -- on the
         // thread the target draws on, which a wait leaves and comes back to.
+        // What it does before its first wait is done when start returns: a
+        // coroutine launched as any other is queued, and the code after the
+        // start ran first.
+        @OptIn(ExperimentalCoroutinesApi::class)
         fun start(block: suspend () -> Unit) {
             active.incrementAndGet()
-            scope.launch {
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 try {
                     block()
                 } finally {
@@ -7044,11 +7053,15 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
-        __effect0_mount();
+        (async () => {
+          await __effect0_mount();
+        })();
       } else {
         if (__effect0_live[__effect0_i].key.limit === null && __effect0_k.key.limit !== null || __effect0_live[__effect0_i].key.limit !== null && (__effect0_k.key.limit === null || __effect0_live[__effect0_i].key.limit !== __effect0_k.key.limit) || (__effect0_live[__effect0_i].key.offset === null && __effect0_k.key.offset !== null || __effect0_live[__effect0_i].key.offset !== null && (__effect0_k.key.offset === null || __effect0_live[__effect0_i].key.offset !== __effect0_k.key.offset)) || __effect0_live[__effect0_i].n !== __effect0_k.n) {
           __effect0_key = __effect0_k;
-          __effect0_mount();
+          (async () => {
+            await __effect0_mount();
+          })();
         }
       }
     }
@@ -7081,11 +7094,15 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
       if (__effect1_i >= __effect1_live.length) {
         __effect1_key = __effect1_k;
-        __effect1_mount();
+        (async () => {
+          await __effect1_mount();
+        })();
       } else {
         if (__effect1_live[__effect1_i].key !== __effect1_k.key || __effect1_live[__effect1_i].n !== __effect1_k.n) {
           __effect1_key = __effect1_k;
-          __effect1_mount();
+          (async () => {
+            await __effect1_mount();
+          })();
         }
       }
     }
@@ -7828,6 +7845,6 @@ pass sha256:76d10d1b53589eb6fd8d2f17a74e3585
 -- run/go/gtk4 --
 pass sha256:9399514650a1d527f72098f151dab5ef
 -- run/kotlin/android --
-pass sha256:b7d244bb1d6831a248a92d54c628529a
+pass sha256:a64c173157c99679859fa47efbd0acb4
 -- run/none/html --
-pass sha256:0073b9cf5ec70d72f9be7400d22d9010
+pass sha256:c2929c0019f6678cf6d9e7d522ae8864

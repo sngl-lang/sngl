@@ -5361,6 +5361,7 @@ body { font-family: system-ui, sans-serif; }
               __n7.__set___ctx_label(state.txt);
             } else {
               if (__inst4_live.has(__key5)) {
+                ;
                 (__inst4_live.has(__key5) ? __inst4_live.get(__key5) : null).__destroy();
               }
               let __n7__made = __cf_page({ __ctx_label: state.txt });
@@ -5421,4 +5422,4 @@ pass sha256:120f23f0845ae20985645c696d13548d
 -- run/go/gtk4 --
 pass sha256:cd1f55200fcfaef81c9c5992cfac694e
 -- run/none/html --
-pass sha256:bab5f93c54aa33d519053ce7a1b67b2d
+pass sha256:83d637c572c475c82c0eeb3360e0b809

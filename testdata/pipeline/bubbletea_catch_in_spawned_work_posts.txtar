@@ -1,5 +1,5 @@
 A `fails` native called from work passAsyncOffload spawns raises in a catch
-block whose handler is posted back through `async.do`. Only If.Catch reaches
+block whose handler is posted back to the loop. Only If.Catch reaches
 that handler, so bubbletea's usesPosts missed the post and never declared
 __snglPost, and the generated Go did not compile.
 

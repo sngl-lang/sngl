@@ -128,7 +128,7 @@ sha256:97a0d6e4be68c322d7859f9c89478f15
   ]
 }
 -- testrun/fyne/go/live.sngl/main/1 --
-sha256:a01838025a1abaf1058e42fc44caf241
+sha256:0b24f0ca505e54533820a4963edd270a
 {
   "results": [
     {

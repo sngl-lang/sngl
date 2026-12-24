@@ -1,0 +1,136 @@
+# A computation long enough to be seen holds up nothing: a timer goes on
+# ticking while async.compute works. Called plainly, it ticks no more.
+#
+# Not android: a click in a test there ends once the work it began has
+# (SnglCodec.active), and the test's clock runs no timer meanwhile.
+
+[toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
+
+sngl test --platform=html app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import async "sngl:async"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import seq "sngl:seq"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+const func spin(n int) int {
+    var t = 0
+    for var i = seq.count(n) {
+        t = (t + i * 7) % 1000003
+    }
+    return t
+}
+
+component page ui.node {
+    var ticks = 0
+    var during = -1
+    var on = false
+    var n = 200000000
+
+    ui.button #begin(text="b", @click {
+        on = true
+    })
+    ui.button #go(text="b", @click {
+        var r = async.compute(func() => spin(n))
+        during = ticks + r - r
+    })
+    time.timer(interval=10ms, enabled=on, @tick {
+        ticks += 1
+    })
+    ui.text(value="{ticks} {during}")
+}
+
+func testTicksGoOn(t test.Test, c page) {
+    c.begin.click()
+    c.go.click()
+    t.wait(func() => c.during >= 0, 30000)
+    t.assert(c.during > 2)
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:96dc728c634095335d23b26c140d823e
+{
+  "results": [
+    {
+      "Desc": "TicksGoOn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:29437fa7f9d6638c4eec1464b372a646
+{
+  "results": [
+    {
+      "Desc": "TicksGoOn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:84a1c051390637e409208dce777b66dd
+{
+  "results": [
+    {
+      "Desc": "TicksGoOn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:215746590ae68bfad6199b8f52d54040
+{
+  "results": [
+    {
+      "Desc": "TicksGoOn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:4066084ba8a26c96700195047845341b
+{
+  "results": [
+    {
+      "Desc": "TicksGoOn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:d82b0b9a6653c29149bc6d9b858c8768
+{
+  "results": [
+    {
+      "Desc": "TicksGoOn",
+      "Passed": true
+    }
+  ]
+}

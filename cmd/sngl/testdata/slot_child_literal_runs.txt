@@ -83,7 +83,7 @@ sha256:58a5158b628392bf0581ffc9321cc203
   ]
 }
 -- testrun/html/none/app.sngl/shelf/1 --
-sha256:5f7a27893b877f7d13fc0c1306c77308
+sha256:3c262ae292347e4dcbf137e518d11fc8
 {
   "results": [
     {

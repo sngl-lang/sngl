@@ -139,6 +139,7 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set_fetch(fetchHello);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_loader({ fetch: fetchHello });
@@ -184,4 +185,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:4b03960a6faa48e8fc9849c62b5fb975
+pass sha256:ff62565bff96f0a5f0d5fa0d8cd7e685

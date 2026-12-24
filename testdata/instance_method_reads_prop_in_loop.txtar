@@ -885,6 +885,7 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set_label(it.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_row({ label: it.elem });
@@ -932,4 +933,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:d497fd9c3979b718dbb9f5ed69a8fa7f
 -- run/none/html --
-pass sha256:7426c29c100163f46a2deb223f05c4c6
+pass sha256:f21ab0b30bdff100096512128363e95f

@@ -460,7 +460,7 @@ sha256:53dc5e8d49c66d7611c540b112f7ddd3
   ]
 }
 -- testrun/html/none/app.sngl/slotted/1 --
-sha256:7d14cef27b78df6245305770e27cd326
+sha256:335725b8d6382cfdc14bcdd535197e5f
 {
   "results": [
     {

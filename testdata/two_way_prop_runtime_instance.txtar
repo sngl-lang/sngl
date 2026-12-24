@@ -3751,6 +3751,7 @@ body { font-family: system-ui, sans-serif; }
               __n3.__set_label(it.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n3__made = __cf_Counter({ n: state.total, label: it.elem, __on_n: (__n) => {
@@ -3818,4 +3819,4 @@ pass sha256:ae852dc739dca53e50245941e0cd9f14
 -- run/go/gtk4 --
 pass sha256:a3373980879a3cabf84a873178656dbc
 -- run/none/html --
-pass sha256:9c9c8f28eb5058b6f339db5f5d194b32
+pass sha256:0ff2931652ccf4de77f4f50b08e84bf8

@@ -5004,6 +5004,7 @@ body { font-family: system-ui, sans-serif; }
               __n4.__set___p1(state.uptime__inst0);
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n4__made = __cf___child1({ __p0: it, __p1: state.uptime__inst0 });
@@ -5078,4 +5079,4 @@ pass sha256:f7ae8ab8c5d15f0006f755d4968720e6
 -- run/kotlin/android --
 pass sha256:3e38513c6c8e8316e1effae5c60fa698
 -- run/none/html --
-pass sha256:efa2fd338850f424ae16760cbefa5159
+pass sha256:b126068d4e16eed99b456a969733671b

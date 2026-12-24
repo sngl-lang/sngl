@@ -4205,6 +4205,7 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 	}
 
 	c.checkConstFuncs(allFuncs)
+	c.checkComputed(pkg)
 	c.checkValueFuncWrites(pkg, c.declaredFuncs(pkg))
 	c.checkApplicationFuncs(pkg)
 	c.checkDrawsNothing(pkg)

@@ -6660,6 +6660,7 @@ window.__sngl_boot = () => {
               r.__set___copy(String(i));
             } else {
               if (__inst6_live.has(__key7)) {
+                ;
                 (__inst6_live.has(__key7) ? __inst6_live.get(__key7) : null).__destroy();
               }
               let r__made = __cf_tile({ label: String(i) + n.elem, __copy: String(i), tapped: (k) => {
@@ -6725,4 +6726,4 @@ pass sha256:3ed2ec5182e8c1b960d858909f1c1cc2
 -- run/kotlin/android --
 pass sha256:f14b69e15eab536640ce8cba1a4ba041
 -- run/none/html --
-pass sha256:9824df55ff1d1cbe1fb32bb68007ac8c
+pass sha256:1b7906cd513c7e6bdcf1f58a387c9b42

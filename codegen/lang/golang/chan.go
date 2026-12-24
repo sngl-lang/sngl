@@ -2,6 +2,7 @@ package golang
 
 import (
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
 )
 
@@ -9,7 +10,7 @@ const (
 	chanMakeIntrinsic   = "go.makechan"
 	chanCloseIntrinsic  = "go.close"
 	chanRecvIntrinsic   = "go.recv"
-	chanSelectIntrinsic = "go.select"
+	chanSelectIntrinsic = lower.GoSelectIntrinsic
 )
 
 // The channel vocabulary sngl:language/go declares. `make` and `close` are Go

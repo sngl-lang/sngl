@@ -136,7 +136,7 @@ func (cc *irComposeContext) emitEffectBody(h *ir.Func) {
 		cc.line("val %s = %s", h.Params[0].Name, effectKeyLocal)
 	}
 	// A mount that waits is started, as html starts it without waiting
-	// (ir.Call.Detached): Compose runs the bracket on the thread it draws on,
+	// (lower.AsyncStartIntrinsic): Compose runs the bracket on the thread it draws on,
 	// with nowhere to wait. One that returns leaves its own body.
 	var lines []string
 	switch {

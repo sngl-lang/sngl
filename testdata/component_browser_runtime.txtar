@@ -1260,6 +1260,7 @@ window.__sngl_boot = () => {
               b.__set___copy(String(__copy0));
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let b__made = __cf_badge__site0({ label: n.elem, __copy: String(__copy0) });
@@ -1324,6 +1325,7 @@ window.__sngl_boot = () => {
               b__1.__set___copy(String(__copy0));
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let b__1__made = __cf_badge__site1({ label: n.elem + state.tag__inst0, __copy: String(__copy0) });
@@ -1388,6 +1390,7 @@ window.__sngl_boot = () => {
               b__2.__set___copy(String(__copy0));
             } else {
               if (__inst5_live.has(__key6)) {
+                ;
                 (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
               }
               let b__2__made = __cf_badge__site2({ label: n.elem, __copy: String(__copy0) });
@@ -1452,6 +1455,7 @@ window.__sngl_boot = () => {
               b__3.__set___copy(String(__copy0));
             } else {
               if (__inst7_live.has(__key8)) {
+                ;
                 (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
               }
               let b__3__made = __cf_badge__site3({ label: n.elem, __copy: String(__copy0) });
@@ -1516,6 +1520,7 @@ window.__sngl_boot = () => {
               b__4.__set___copy(String(__copy0));
             } else {
               if (__inst9_live.has(__key10)) {
+                ;
                 (__inst9_live.has(__key10) ? __inst9_live.get(__key10) : null).__destroy();
               }
               let b__4__made = __cf_badge__site4({ label: n.elem, __copy: String(__copy0) });
@@ -1643,6 +1648,7 @@ window.__sngl_boot = () => {
               r.__set___copy(String(__copy0));
             } else {
               if (__inst13_live.has(__key14)) {
+                ;
                 (__inst13_live.has(__key14) ? __inst13_live.get(__key14) : null).__destroy();
               }
               let r__made = __cf_row({ label: item.elem, __copy: String(__copy0), pick: (_) => {
@@ -1714,6 +1720,7 @@ window.__sngl_boot = () => {
               ch.__set___copy(String(__copy0));
             } else {
               if (__inst15_live.has(__key16)) {
+                ;
                 (__inst15_live.has(__key16) ? __inst15_live.get(__key16) : null).__destroy();
               }
               let ch__made = __cf_choice({ label: item.elem, onpick: (s) => {
@@ -1782,6 +1789,7 @@ window.__sngl_boot = () => {
               b__5.__set___copy(String(__copy0));
             } else {
               if (__inst17_live.has(__key18)) {
+                ;
                 (__inst17_live.has(__key18) ? __inst17_live.get(__key18) : null).__destroy();
               }
               let b__5__made = __cf_seededBadge({ start: state.base__inst0, label: nm.elem + state.tag__inst1, __copy: String(__copy0) });
@@ -1848,6 +1856,7 @@ window.__sngl_boot = () => {
               g.__set___copy(String(__copy0));
             } else {
               if (__inst19_live.has(__key20)) {
+                ;
                 (__inst19_live.has(__key20) ? __inst19_live.get(__key20) : null).__destroy();
               }
               let g__made = __cf_gauge({ level: l.elem, __copy: String(__copy0) });
@@ -2000,7 +2009,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:000fe6dbfc3bf1a05b0d0b9cd739d83e
+pass sha256:92cfd3291e136a271b55c3137d41c445
 -- testrun/html/none/component_browser_runtime.sngl/branch/1 --
 sha256:485d3d81e674aa9b6293f012ec714217
 {
@@ -2012,7 +2021,7 @@ sha256:485d3d81e674aa9b6293f012ec714217
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/callback/1 --
-sha256:121cc121a3884d5bb30f2f953f9e1500
+sha256:985c9a64640476c81b81d09e963174fb
 {
   "results": [
     {
@@ -2022,7 +2031,7 @@ sha256:121cc121a3884d5bb30f2f953f9e1500
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/duplicates/1 --
-sha256:74ad4964cd1be2042512e50d32afa2f7
+sha256:9f37c13525e4fcbe7ffe381e177e562e
 {
   "results": [
     {
@@ -2032,7 +2041,7 @@ sha256:74ad4964cd1be2042512e50d32afa2f7
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/events/1 --
-sha256:d8d30448be8f03ebd1b455204cdefa64
+sha256:95f44f478ae69cc3896fe19cc6bf2598
 {
   "results": [
     {
@@ -2046,7 +2055,7 @@ sha256:d8d30448be8f03ebd1b455204cdefa64
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/gauges/1 --
-sha256:a0f10fa2520de362e086def4e057b103
+sha256:abc5ddf82ffe98b6375bd3e608cfc8c3
 {
   "results": [
     {
@@ -2056,7 +2065,7 @@ sha256:a0f10fa2520de362e086def4e057b103
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/growing/1 --
-sha256:b5fc5381a348ee95970f5ce5eef8b19b
+sha256:e9c443f8e192dfd9f5ba358dce1eb756
 {
   "results": [
     {
@@ -2066,7 +2075,7 @@ sha256:b5fc5381a348ee95970f5ce5eef8b19b
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/keyed/1 --
-sha256:9076dd8089cd3f3888b5a6ebeea4f963
+sha256:76236c9e41b20b5acff5fee0fbda31d2
 {
   "results": [
     {
@@ -2076,7 +2085,7 @@ sha256:9076dd8089cd3f3888b5a6ebeea4f963
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/perElement/1 --
-sha256:3c04a1ac335c28ae87b0cd9a6a9d040d
+sha256:5573354611a6b02c513aa390867118ef
 {
   "results": [
     {
@@ -2086,7 +2095,7 @@ sha256:3c04a1ac335c28ae87b0cd9a6a9d040d
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/rebased/1 --
-sha256:0203e3ea1118454b74ffeb54b45ed3ae
+sha256:4da70cc3e14ae606dda406a94a749a9b
 {
   "results": [
     {
@@ -2100,7 +2109,7 @@ sha256:0203e3ea1118454b74ffeb54b45ed3ae
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/renamed/1 --
-sha256:e0358f224e45758365cc9731728796bd
+sha256:f411a5f48ee154ace5936dcd87a608f8
 {
   "results": [
     {

@@ -399,6 +399,7 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set_n(i.elem);
             } else {
               if (__inst1_live.has(__key2)) {
+                ;
                 (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
               }
               let __n2__made = __cf_row({ n: i.elem });
@@ -446,4 +447,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:be1b4f8997d01e150323b95e68915edd
 -- run/none/html --
-pass sha256:9f894f8e5b437e8ffde17ae401302995
+pass sha256:51e610ff9d5d467e1309459883c75363

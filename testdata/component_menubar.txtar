@@ -681,24 +681,29 @@ body { font-family: system-ui, sans-serif; }
   var $6 = document.getElementById("$6");
   var $8 = document.getElementById("$8");
   $2.addEventListener("click", function() {
+    ;
     /* @__PURE__ */ (() => {
     })();
   });
   $4.addEventListener("click", function() {
+    ;
     (() => {
       state.last__inst0 = "open";
     })();
   });
   $6.addEventListener("click", function() {
+    ;
     (() => {
       state.last__inst0 = "edit";
     })();
   });
   $8.addEventListener("click", function() {
+    ;
     /* @__PURE__ */ (() => {
     })();
   });
   $10.addEventListener("click", function() {
+    ;
     /* @__PURE__ */ (() => {
     })();
   });
@@ -712,4 +717,4 @@ pass sha256:90891e6eb1c4a22a5f4f758933065f0e
 -- run/kotlin/android --
 pass sha256:5e5a89cbeb04f003048eeffb448bb73b
 -- run/none/html --
-pass sha256:e62aa62ccbe7c01fe624e5e6cad90e2e
+pass sha256:e6b5200ec5a568ccf8e1b76ef9a1db28

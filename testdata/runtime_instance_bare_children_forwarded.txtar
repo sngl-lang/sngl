@@ -4531,6 +4531,7 @@ body { font-family: system-ui, sans-serif; }
                 __n4 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               } else {
                 if (__inst1_live.has(__key2)) {
+                  ;
                   (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
                 }
                 let __n4__made = __cf_Card__slot3({});
@@ -4632,6 +4633,7 @@ body { font-family: system-ui, sans-serif; }
                 __n6.__set___p0(__prop___p0);
               } else {
                 if (__inst3_live.has(__key4)) {
+                  ;
                   (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
                 }
                 let __n6__made = __cf_Card__slot2({ __p0: __prop___p0 });
@@ -4723,6 +4725,7 @@ body { font-family: system-ui, sans-serif; }
               __n8.__set___p0(it);
             } else {
               if (__inst5_live.has(__key6)) {
+                ;
                 (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
               }
               let __n8__made = __cf_Row__slot0({ __p0: it });
@@ -4784,6 +4787,7 @@ body { font-family: system-ui, sans-serif; }
               __n9 = __inst7_live.has(__key8) ? __inst7_live.get(__key8) : null;
             } else {
               if (__inst7_live.has(__key8)) {
+                ;
                 (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
               }
               let __n9__made = __cf_Row__slot1({});
@@ -4835,4 +4839,4 @@ pass sha256:9ab76569daeadaec8b461531301387cf
 -- run/go/gtk4 --
 pass sha256:ccb1c9bb519d9fafe85edeb77f7b8c5e
 -- run/none/html --
-pass sha256:732103103c4d724e5241ff6a8eb865bd
+pass sha256:8532fd452111d12865966c93e71ee365

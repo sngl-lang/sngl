@@ -1198,6 +1198,7 @@ body { font-family: system-ui, sans-serif; }
   }
   function Stack_pop(this__l0) {
     let this__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(this__l0);
+    ;
     ((__l, __i) => {
       if (__i >= 0 && __i < __l.length) __l.splice(__i, 1);
     })(this__own.items, this__own.items.length - 1);
@@ -1312,4 +1313,4 @@ pass sha256:f2a27e661b3a406f13386aa390492f9b
 -- run/kotlin/android --
 pass sha256:c848896261d54e1d0290471cdad7d071
 -- run/none/html --
-pass sha256:4a6f7b16a7dc1fd62a9cb73a00220d7a
+pass sha256:d43ebb26f91e386484a30fbd1c252b1b

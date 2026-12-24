@@ -4613,6 +4613,7 @@ window.__sngl_boot = () => {
                   __n2.__set___depth(__prop___depth + 1);
                 } else {
                   if (__inst1_live.has(__key2)) {
+                    ;
                     (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
                   }
                   let __n2__made = __cf_nest({ tag: k.elem, depth: __prop_depth - 1, note: __prop_note, __depth: __prop___depth + 1 });
@@ -4705,6 +4706,7 @@ window.__sngl_boot = () => {
               __n3.__set___depth(0);
             } else {
               if (__inst3_live.has(__key4)) {
+                ;
                 (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
               }
               let __n3__made = __cf_nest({ tag: r.elem, depth: 1, note: (s) => {
@@ -4770,9 +4772,9 @@ pass sha256:882f96a22f8e67dc573e2b145e575a4b
 -- run/kotlin/android --
 pass sha256:107535fd89e9863ef4c0a636f0ee1bc2
 -- run/none/html --
-pass sha256:751fe481347347021a6c3f51c4ff9a82
+pass sha256:0fcee90f88be4c1d851ff3933e724931
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --
-sha256:83978d0bc3754fe1e5a84e627ef6b096
+sha256:9149fbd5fbf05224c4142cb22e97fccc
 {
   "results": [
     {

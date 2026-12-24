@@ -177,7 +177,7 @@ sha256:18fd6ba18a81856c5a2cc3907b843598
   ]
 }
 -- testrun/html/none/hash.sngl/page/1 --
-sha256:0e09855e4dd32a53ad7707fbadc3e54e
+sha256:aedd74b222ae0c12df40b7cf8aaa49af
 {
   "results": [
     {
@@ -187,7 +187,7 @@ sha256:0e09855e4dd32a53ad7707fbadc3e54e
   ]
 }
 -- testrun/html/none/tilde.sngl/page/1 --
-sha256:932cac24ee57ac8bcb0150b4a75704aa
+sha256:f5153d722b23dcfea205e9a18d5b6630
 {
   "results": [
     {

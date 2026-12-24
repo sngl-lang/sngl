@@ -276,7 +276,7 @@ static inline void shut(void) { gtk_window_close(GTK_WINDOW(top_titled(""))); }
 #endif
 #endif
 -- testrun/gtk4/c/c_gtk4.sngl/_/1 --
-sha256:d403a401fc77cde3554c141317b1546c
+sha256:2462761803d30be19eece0365fe9a650
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:55ecc9053d7a558da7f2eea9bc3708ad
   ]
 }
 -- testrun/run/gtk4/c/cgtk4/c_gtk4.sngl/1 --
-sha256:afdfd1e69807d870516a4f65be44cefa
+sha256:621abcb01226e746f6cb9125430b5650
 {
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
@@ -306,7 +306,7 @@ sha256:57f92a209c2684a1aca3016ed9e222e9
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/run/win32/c/cwin32/c_win32.sngl/1 --
-sha256:8d16e1a90afd62d3d7811a45628e1dd4
+sha256:7a9e851c38ba5712a9885b8a3f43da44
 {
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
@@ -316,7 +316,7 @@ sha256:746423ff66267f57403d70793b6f67f2
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/win32/c/c_win32.sngl/_/1 --
-sha256:c64b0ce3e65c0c8407269b543b613128
+sha256:51b93cc49a8140829c3e32b97ca1d3be
 {
   "results": [
     {
