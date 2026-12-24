@@ -132,7 +132,7 @@ ui.app {
     pair
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --
-sha256:06b847d6ba93d5f6a41e42dea5f24bd7
+sha256:5118ea70ba61339ebc3606f48bce6b14
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:06b847d6ba93d5f6a41e42dea5f24bd7
   ]
 }
 -- testrun/bubbletea/go/unbound.sngl/pair/1 --
-sha256:4f3a08d0cc27b17a62c9eaa685e5e076
+sha256:9266d6c9dfb05080f5951428179d6338
 {
   "results": [
     {

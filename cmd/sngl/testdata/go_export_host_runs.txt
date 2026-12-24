@@ -24,6 +24,7 @@ stdout '^took "after"$'
 import bubbletea "sngl:platform/bubbletea"
 import fyne "sngl:platform/fyne"
 import go "sngl:language/go"
+import macro "sngl:macro"
 import ui "sngl:ui"
 
 go.library #term(package="ui") {
@@ -46,6 +47,7 @@ go.library #desk(package="ui") {
 var draft = ""
 
 #[go.export("TakeDraft")]
+#[macro.untracked]
 func takeDraft() string {
     var was = draft
     draft = ""
@@ -121,12 +123,12 @@ func show(root fyne.CanvasObject) {
 	fmt.Printf("shown %s, %s\n", entry, label)
 }
 -- testrun/gorun/desk/1 --
-sha256:7bc6806f47d7353ca3785431357e168e
+sha256:659ba2004ebc217b9c7002e7f1e89c69
 {
   "stdout": "state \"before\"\nshown before, draft before\nshown after, draft after\ntook \"after\"\n"
 }
 -- testrun/gorun/term/1 --
-sha256:8389603a5b55037fc5e98559eca2420e
+sha256:c3b9f7169f88ea798946cbec26cac8a8
 {
   "stdout": "state \"before\"\nshown true\ntook \"typed\"\nleft \"\"\n"
 }

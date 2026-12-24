@@ -107,7 +107,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:67c195cb63dcc6dd5c31f53dbd8270c7
+sha256:b9f4905d88cd7e348dac6352b0a40e7c
 {
   "results": [
     {

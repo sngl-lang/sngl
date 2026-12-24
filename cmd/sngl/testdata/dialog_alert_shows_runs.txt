@@ -276,7 +276,7 @@ static inline void shut(void) { gtk_window_close(GTK_WINDOW(top_titled(""))); }
 #endif
 #endif
 -- testrun/gtk4/c/c_gtk4.sngl/_/1 --
-sha256:2462761803d30be19eece0365fe9a650
+sha256:415f6090a3f5d5dac8b3f1a9f991b163
 {
   "results": [
     {
@@ -286,7 +286,7 @@ sha256:2462761803d30be19eece0365fe9a650
   ]
 }
 -- testrun/gtk4/go/go_gtk4.sngl/_/1 --
-sha256:55ecc9053d7a558da7f2eea9bc3708ad
+sha256:96e13c6d1d6ad56b9215ec0a258f3ad1
 {
   "results": [
     {
@@ -296,27 +296,27 @@ sha256:55ecc9053d7a558da7f2eea9bc3708ad
   ]
 }
 -- testrun/run/gtk4/c/cgtk4/c_gtk4.sngl/1 --
-sha256:621abcb01226e746f6cb9125430b5650
+sha256:bfe7593b5735472d22c170e70c770a15
 {
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/run/gtk4/go/go_gtk4.sngl/1 --
-sha256:57f92a209c2684a1aca3016ed9e222e9
+sha256:f8edea068f64776044a909815d3af7c6
 {
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/run/win32/c/cwin32/c_win32.sngl/1 --
-sha256:7a9e851c38ba5712a9885b8a3f43da44
+sha256:b3fa9cd95383ab5cde09829821ef592c
 {
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/run/win32/go/go_win32.sngl/1 --
-sha256:746423ff66267f57403d70793b6f67f2
+sha256:40fc8c6db5dc2da02890da3d12304691
 {
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/win32/c/c_win32.sngl/_/1 --
-sha256:51b93cc49a8140829c3e32b97ca1d3be
+sha256:544c51e747872bdb4206047f6bd7b7b4
 {
   "results": [
     {
@@ -326,7 +326,7 @@ sha256:51b93cc49a8140829c3e32b97ca1d3be
   ]
 }
 -- testrun/win32/go/go_win32.sngl/_/1 --
-sha256:a9e655d6656af83f2acd07fd9d72e423
+sha256:5d21ee0a7bf24fbeff65b7fba81e98c4
 {
   "results": [
     {

@@ -87,8 +87,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -2314,7 +2312,7 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:2de29d4f729d59e72be8fe86b7de479b
+pass sha256:c936dd2262474ccdf82051a644d2eb7b
 -- run/go/fyne --
 pass sha256:e1170115a37e68eeb01c44e74844048e
 -- run/go/gtk4 --

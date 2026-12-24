@@ -322,9 +322,6 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -336,7 +333,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		}
 	}
-	return m, tea.Batch(cmds...)
+	return m, nil
 }
 
 func (m Model) View() tea.View {
@@ -3125,7 +3122,7 @@ val snglFlexShare: (Float) -> Modifier = { w ->
     Modifier.composed { LocalFlexShare.current?.invoke(w) ?: Modifier.fillMaxSize() }
 }
 -- run/go/bubbletea --
-pass sha256:4f8ccf28d1363b08e8a86db96ca1bd2d
+pass sha256:54b2129aba1efbc6d295d13df5440d81
 -- run/go/fyne --
 pass sha256:aae1929b9347a934876e264ef1813362
 -- run/go/gtk4 --

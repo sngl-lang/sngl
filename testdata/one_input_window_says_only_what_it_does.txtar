@@ -88,8 +88,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -251,6 +251,6 @@ func main() {
 	fynelayout.RunWindows(a, true)
 }
 -- run/go/bubbletea --
-pass sha256:a150c9ba4593ca31096289cfe9ff5d84
+pass sha256:9fd71ad5f0a2aac406737784538f189d
 -- run/go/fyne --
 pass sha256:ec8b3cc3b42ddd65ba6c187d4301881e

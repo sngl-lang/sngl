@@ -197,8 +197,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -253,12 +251,11 @@ func (m *Model) prevClick() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // playClick activates the #play widget the way a keypress does; for tests.
@@ -266,12 +263,11 @@ func (m *Model) playClick() {
 	prev := m.__focusID
 	m.__focusID = 1
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // nextClick activates the #next widget the way a keypress does; for tests.
@@ -279,12 +275,11 @@ func (m *Model) nextClick() {
 	prev := m.__focusID
 	m.__focusID = 2
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -1745,7 +1740,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9af73da03176cc8fe7b669fa2ec4aad4
+pass sha256:8dc4746116618d366173e592cc985a27
 -- run/go/fyne --
 pass sha256:f95d467cca80448d8ed4074b00ee69d5
 -- run/go/gtk4 --

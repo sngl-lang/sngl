@@ -229,8 +229,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -1327,7 +1327,7 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:a2dfc97db678c369117fb7e9c54fb506
+pass sha256:15d24ed88471ae9f0f0eddafc57db866
 -- run/go/fyne --
 pass sha256:269aff8987efb3baec7b66444e29be4e
 -- run/go/gtk4 --

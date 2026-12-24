@@ -279,8 +279,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -326,33 +324,30 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) moreClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // fClick activates the #f widget the way a keypress does; for tests.
 func (m *Model) fClick() {
 	prev := m.__focusID
 	m.__focusID = 1
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // sClick activates the #s widget the way a keypress does; for tests.
 func (m *Model) sClick() {
 	prev := m.__focusID
 	m.__focusID = 2
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -773,7 +768,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:478742a72b22037d56300f0638bdf8ca
+pass sha256:fb9a00e0963a8208b6d3e03e43b94832
 -- run/kotlin/android --
 pass sha256:ded613d935b9f7fa1ff7099348c26591
 -- run/none/html --

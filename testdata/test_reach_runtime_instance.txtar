@@ -429,8 +429,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -496,12 +494,11 @@ func (m *Model) hitClick() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // tapClick activates the last copy of #tap the way a keypress does; for tests.
@@ -534,12 +531,11 @@ func (m *Model) tapClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // tapClickAt activates the copy of #tap with the key the way a keypress does; for tests.
@@ -574,12 +570,11 @@ func (m *Model) tapClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // toggleClick activates the #toggle widget the way a keypress does; for tests.
@@ -587,12 +582,11 @@ func (m *Model) toggleClick() {
 	prev := m.__focusID
 	m.__focusID = 2
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m *Model) donePresent() bool {
@@ -4305,7 +4299,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:c5431e0ad555b760428523ba275a55d2
+pass sha256:eff131830e1a89f88a6935880414973f
 -- run/go/fyne --
 pass sha256:adbf2017241c3fcd82dc0bc14fa26347
 -- run/go/gtk4 --

@@ -106,8 +106,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -146,11 +144,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) addClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -2833,7 +2830,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:78f2e3f8a3004af4bbb4b1df7f76fc79
+pass sha256:2b704aafd9bc3ded32bf5d8b45e0c750
 -- run/go/fyne --
 pass sha256:162569bc48b5e7553ebd136d7f439f48
 -- run/go/gtk4 --

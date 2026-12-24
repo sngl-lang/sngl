@@ -143,8 +143,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -188,22 +186,20 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) aClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // bClick activates the #b widget the way a keypress does; for tests.
 func (m *Model) bClick() {
 	prev := m.__focusID
 	m.__focusID = 1
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -2075,7 +2071,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:83186359b95d17a7653fa11b77817ec2
+pass sha256:b2797fc9333191bb6405bf0faea31183
 -- run/go/fyne --
 pass sha256:04de3cd8a9a269bc5a29f9682565a738
 -- run/go/gtk4 --

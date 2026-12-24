@@ -355,7 +355,7 @@ func testUntracked(t test.Test, c page) {
     t.assert(c.own.value == "1 1")
 }
 -- testrun/android/kotlin/drawn.sngl/page/1 --
-sha256:81df982cdb8d0f9c03d521a274cb4553
+sha256:7f0e924b942aa28675dd62d058abf652
 {
   "results": [
     {
@@ -365,7 +365,7 @@ sha256:81df982cdb8d0f9c03d521a274cb4553
   ]
 }
 -- testrun/android/kotlin/marked.sngl/page/1 --
-sha256:10cc302fe3b65ecd485c3f629ef02ec2
+sha256:8cb7b30e4a633b199b10549c5dfc1554
 {
   "results": [
     {
@@ -375,7 +375,7 @@ sha256:10cc302fe3b65ecd485c3f629ef02ec2
   ]
 }
 -- testrun/android/kotlin/store.sngl/page/1 --
-sha256:855e1e298c25cf55caea579a837baabc
+sha256:4785c8a7faf4e0155ef7700b6f394dc3
 {
   "results": [
     {
@@ -385,7 +385,7 @@ sha256:855e1e298c25cf55caea579a837baabc
   ]
 }
 -- testrun/android/kotlin/twice.sngl/page/1 --
-sha256:1088faf5d482b412d34aa0b47cc6d0cd
+sha256:4d28444f7f00f193ee6f7d48865e82ca
 {
   "results": [
     {
@@ -395,7 +395,7 @@ sha256:1088faf5d482b412d34aa0b47cc6d0cd
   ]
 }
 -- testrun/bubbletea/go/marked.sngl/page/1 --
-sha256:e4fb2ab0213cc03f814876bdd3f563cf
+sha256:69f6d58a6d6c9592f33ef16de13bd99e
 {
   "results": [
     {
@@ -405,7 +405,7 @@ sha256:e4fb2ab0213cc03f814876bdd3f563cf
   ]
 }
 -- testrun/bubbletea/go/store.sngl/page/1 --
-sha256:a773a2a623b9f73cbcf2c8b21b5f9762
+sha256:2c1753f942b132a30510b53afc21c92c
 {
   "results": [
     {
@@ -415,7 +415,7 @@ sha256:a773a2a623b9f73cbcf2c8b21b5f9762
   ]
 }
 -- testrun/bubbletea/go/twice.sngl/page/1 --
-sha256:178239fc5527a933b7d878d2cd20e5b1
+sha256:f9ed83ff1657bd0eb9d726d75d6e49b0
 {
   "results": [
     {
@@ -425,7 +425,7 @@ sha256:178239fc5527a933b7d878d2cd20e5b1
   ]
 }
 -- testrun/fyne/go/drawn.sngl/page/1 --
-sha256:c38cf6857cb71db1fbef6f02a67b463c
+sha256:767c2648112050e897eef17e245f056b
 {
   "results": [
     {
@@ -435,7 +435,7 @@ sha256:c38cf6857cb71db1fbef6f02a67b463c
   ]
 }
 -- testrun/fyne/go/marked.sngl/page/1 --
-sha256:516624ecdba3668d999de0202824f0bc
+sha256:a996d9b1bd4da6aabcc5ee10d8a3998e
 {
   "results": [
     {
@@ -445,7 +445,7 @@ sha256:516624ecdba3668d999de0202824f0bc
   ]
 }
 -- testrun/fyne/go/store.sngl/page/1 --
-sha256:9a4da84ac26ef231d850dae262dacab7
+sha256:b2fb9f9800ecb97f95dde3b7e3fb2cdf
 {
   "results": [
     {
@@ -455,7 +455,7 @@ sha256:9a4da84ac26ef231d850dae262dacab7
   ]
 }
 -- testrun/fyne/go/twice.sngl/page/1 --
-sha256:2582447ff9a58e6c2ff5f994f6cd07ae
+sha256:7756b734f24c15204688d541ba133d4f
 {
   "results": [
     {
@@ -465,7 +465,7 @@ sha256:2582447ff9a58e6c2ff5f994f6cd07ae
   ]
 }
 -- testrun/gtk4/go/drawn.sngl/page/1 --
-sha256:a02a4a64027b55961adfe2c4a9bb5c0d
+sha256:2fd305e533c9100d9e3b04fb9bb7c556
 {
   "results": [
     {
@@ -475,7 +475,7 @@ sha256:a02a4a64027b55961adfe2c4a9bb5c0d
   ]
 }
 -- testrun/gtk4/go/marked.sngl/page/1 --
-sha256:22763f8e169b5d70a2b59a40c2973ac7
+sha256:55d85f1d80a2cd008673ea98c644f225
 {
   "results": [
     {
@@ -485,7 +485,7 @@ sha256:22763f8e169b5d70a2b59a40c2973ac7
   ]
 }
 -- testrun/gtk4/go/store.sngl/page/1 --
-sha256:4e9493b2fe0bb8273362c7098a7ed241
+sha256:b98580648d5b0499039074da687abcd8
 {
   "results": [
     {
@@ -495,7 +495,7 @@ sha256:4e9493b2fe0bb8273362c7098a7ed241
   ]
 }
 -- testrun/gtk4/go/twice.sngl/page/1 --
-sha256:765fe77a9332e6bb597f5745da034065
+sha256:3e1f2817c470da7b2bc8334dd5632c00
 {
   "results": [
     {
@@ -505,7 +505,7 @@ sha256:765fe77a9332e6bb597f5745da034065
   ]
 }
 -- testrun/html/none/drawn.sngl/page/1 --
-sha256:63f454ee5a0048a161ec1887416bed44
+sha256:baafa5fd267003206d60fe62c1b1b12d
 {
   "results": [
     {
@@ -515,7 +515,7 @@ sha256:63f454ee5a0048a161ec1887416bed44
   ]
 }
 -- testrun/html/none/marked.sngl/page/1 --
-sha256:f808c0518fed83e39b113051c438281e
+sha256:4b81f785ac27604ee62332072c9de336
 {
   "results": [
     {
@@ -525,7 +525,7 @@ sha256:f808c0518fed83e39b113051c438281e
   ]
 }
 -- testrun/html/none/store.sngl/page/1 --
-sha256:3d81167a51cfa5bff75ad3c09dabfeb9
+sha256:caf9037277486cc1b0eae02209be114f
 {
   "results": [
     {
@@ -535,7 +535,7 @@ sha256:3d81167a51cfa5bff75ad3c09dabfeb9
   ]
 }
 -- testrun/html/none/twice.sngl/page/1 --
-sha256:ea476bb002595d5a1d1e2e3151ef0a26
+sha256:ac4bbcf50088f0c69daac994e0e54b98
 {
   "results": [
     {
@@ -545,7 +545,7 @@ sha256:ea476bb002595d5a1d1e2e3151ef0a26
   ]
 }
 -- testrun/win32/go/drawn.sngl/page/1 --
-sha256:40bf8acfbfc71d1d710080910024c103
+sha256:ccb58cbb3edb877260eb969a64306d98
 {
   "results": [
     {
@@ -555,7 +555,7 @@ sha256:40bf8acfbfc71d1d710080910024c103
   ]
 }
 -- testrun/win32/go/marked.sngl/page/1 --
-sha256:c3b018a1c214673bf991bdaef086f00f
+sha256:39eaef4b90a3b7c11802285a26130316
 {
   "results": [
     {
@@ -565,7 +565,7 @@ sha256:c3b018a1c214673bf991bdaef086f00f
   ]
 }
 -- testrun/win32/go/store.sngl/page/1 --
-sha256:9bfddbdaa8c4b5fcd4ba608d86a00bd0
+sha256:7f0ccedd0219a42e6a5c63c0a353ef2d
 {
   "results": [
     {
@@ -575,7 +575,7 @@ sha256:9bfddbdaa8c4b5fcd4ba608d86a00bd0
   ]
 }
 -- testrun/win32/go/twice.sngl/page/1 --
-sha256:47c57807d240ccfaeeadd6c205b255aa
+sha256:39d3010ebcd317e0c35e411f824ac2e8
 {
   "results": [
     {

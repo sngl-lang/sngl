@@ -44,7 +44,7 @@ func testAdd(t test.Test, c Counter) {
     t.assert(c.count == 1)
 }
 -- testrun/bubbletea/go/app.sngl/Counter/1 --
-sha256:c0f63890dcf30a2ee077ded759f0afdc
+sha256:e51338fe3bd8a691fc9a9801218524bf
 {
   "results": [
     {
@@ -54,7 +54,7 @@ sha256:c0f63890dcf30a2ee077ded759f0afdc
   ]
 }
 -- testrun/build/bubbletea/go/main/app.sngl/1 --
-sha256:72895ad19e3ec10f08c7ac591bb1fec0
+sha256:06cc44e33ccdc5e21994c1dc82a96209
 {
   "stdout": "counter"
 }

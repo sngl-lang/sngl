@@ -409,8 +409,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -1168,6 +1166,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:7fb9b5c0c137946701eecbe2967f7c72
+pass sha256:a5b36046e66f1ae9b77483bb5f1e5f9d
 -- run/kotlin/android --
 pass sha256:96bc6c18f3ef1bb94eae7d953fbf1d24

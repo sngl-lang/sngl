@@ -191,8 +191,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -249,33 +247,30 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) toFirstClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // toSecondClick activates the #toSecond widget the way a keypress does; for tests.
 func (m *Model) toSecondClick() {
 	prev := m.__focusID
 	m.__focusID = 1
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // backClick activates the #back widget the way a keypress does; for tests.
 func (m *Model) backClick() {
 	prev := m.__focusID
 	m.__focusID = 2
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -2046,7 +2041,7 @@ class MainScreenTest {
 
 }
 -- run/go/bubbletea --
-pass sha256:c6bffa99c51b0edb7b45af7df4a56216
+pass sha256:85ca04892090eec4d2ff7740823f3052
 -- run/go/fyne --
 pass sha256:8071ab2882d59c4e6e11283e03c19c65
 -- run/go/gtk4 --

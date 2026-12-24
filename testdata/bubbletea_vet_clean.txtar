@@ -369,8 +369,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	if __kp, ok := msg.(tea.KeyPressMsg); ok && !m.__unheard {
 		if __k := tui.KeyName(__kp); __k != "" && m.__windowKey(KeyPress{
 			Key:     __k,
@@ -701,4 +701,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:0bb90290570c1d03467effde61c77c0f
+pass sha256:d023b86230bc1c6096faf9471df4ec32

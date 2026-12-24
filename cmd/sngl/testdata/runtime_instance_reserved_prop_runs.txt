@@ -48,7 +48,7 @@ func testEachCopyStartsFromItsDefault(t test.Test, c app) {
     t.assert(log.format(",") == "a=none,b=none")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:e6d3b112f0272f9a48a65b1066977351
+sha256:60676e34c3012292d3a69fbacac71307
 {
   "results": [
     {
@@ -58,7 +58,7 @@ sha256:e6d3b112f0272f9a48a65b1066977351
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:5e3c53f19095047e13a2f649ab3d38e3
+sha256:e57a39990626e525c63fb91e790b269d
 {
   "results": [
     {
@@ -68,7 +68,7 @@ sha256:5e3c53f19095047e13a2f649ab3d38e3
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:f904f3519763958bb1bc6723599d0055
+sha256:b76edb0d01048f6ceadf9fca472bfbd4
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:f904f3519763958bb1bc6723599d0055
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:95962ddbfad1a6b308dc902d58ebe2f1
+sha256:039aa6bc41f495d2d6315f7ad26e0072
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:95962ddbfad1a6b308dc902d58ebe2f1
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:a37439802e5139416df83b6a05e7553d
+sha256:96eac5188bfac29cd8d440b073849f93
 {
   "results": [
     {

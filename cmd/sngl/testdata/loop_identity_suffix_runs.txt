@@ -117,7 +117,7 @@ sha256:2cebd899bcfc08674516ebd9f32678db
   ]
 }
 -- testrun/bubbletea/go/hash.sngl/page/1 --
-sha256:0889846b208cd2180482d53b9c9baa05
+sha256:54c248fc02509643c239a73f1e49099c
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:0889846b208cd2180482d53b9c9baa05
   ]
 }
 -- testrun/bubbletea/go/tilde.sngl/page/1 --
-sha256:e43a6de0740a4ad28cde8a085c52e99d
+sha256:551f08e49d13f7d08c9f8be83bec1772
 {
   "results": [
     {

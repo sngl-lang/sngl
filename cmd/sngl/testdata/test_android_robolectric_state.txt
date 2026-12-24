@@ -26,7 +26,7 @@ func testIncrement(t Test, c counter) {
 app {
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --
-sha256:b0f3106c02cbed08b1163a2cd704f984
+sha256:bb2474dfab24be588d4cddbefbb18f35
 {
   "results": [
     {

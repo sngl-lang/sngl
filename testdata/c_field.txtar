@@ -186,8 +186,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -236,11 +234,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) readClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -318,4 +315,4 @@ static inline void snglF_split(thing * a0, int a1, int * a2, int * a3) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:e8de181ecfd239a61e86d0be7c573847
+pass sha256:1e1c3368fccf1e2785c8d3868c605d4d

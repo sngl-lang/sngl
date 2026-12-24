@@ -199,8 +199,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -306,12 +304,11 @@ func (m *Model) tabs__changeClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // tabs__changeClickAt activates the copy of #tabs__change with the key the way a keypress does; for tests.
@@ -354,12 +351,11 @@ func (m *Model) tabs__changeClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -2625,7 +2621,7 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:52a8598d4d50e4a59d18bd85789eea80
+pass sha256:4cac73008a72a18cf4fdfbe0e0b2f1bb
 -- run/go/fyne --
 pass sha256:df65d358f0d49df3ae0fa676ffb0c690
 -- run/go/gtk4 --

@@ -2261,9 +2261,6 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -2275,7 +2272,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		}
 	}
-	return m, tea.Batch(cmds...)
+	return m, nil
 }
 
 func (m Model) View() tea.View {
@@ -2326,4 +2323,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 -- run/c/win32 --
 pass sha256:30eeec22ab5efa0f53b3e2d7f149e265
 -- run/go/bubbletea --
-pass sha256:b42fced0c78eb25387e641082a8e5dbb
+pass sha256:05c020aacdd17294994becc2ae658e34

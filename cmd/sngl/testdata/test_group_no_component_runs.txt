@@ -86,7 +86,7 @@ func testNoComponent(t test.Test) {
     t.assert(double(2) == 4)
 }
 -- testrun/android/kotlin/built.sngl/_/1 --
-sha256:cea20d2716d5308c911da8af9db9861d
+sha256:b3cfcb28437d4a54c107814e22ef8d95
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:cea20d2716d5308c911da8af9db9861d
   ]
 }
 -- testrun/android/kotlin/focus.sngl/_/1 --
-sha256:cea20d2716d5308c911da8af9db9861d
+sha256:b3cfcb28437d4a54c107814e22ef8d95
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:cea20d2716d5308c911da8af9db9861d
   ]
 }
 -- testrun/android/kotlin/focus.sngl/panel/1 --
-sha256:b21d26c3890b1bf3427e693e18d76674
+sha256:ac86bbbb9c29776341c2209ff25ac012
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:b21d26c3890b1bf3427e693e18d76674
   ]
 }
 -- testrun/bubbletea/go/built.sngl/_/1 --
-sha256:07a600db0341c9f69d8bb015468b99af
+sha256:aa96b07022a5f4f87c16edad11390c9b
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:07a600db0341c9f69d8bb015468b99af
   ]
 }
 -- testrun/bubbletea/go/focus.sngl/_/1 --
-sha256:07a600db0341c9f69d8bb015468b99af
+sha256:aa96b07022a5f4f87c16edad11390c9b
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:07a600db0341c9f69d8bb015468b99af
   ]
 }
 -- testrun/bubbletea/go/focus.sngl/panel/1 --
-sha256:69c8c19a728cd9bf5a5f5f93dd6c6428
+sha256:838003593ba55ff89af3d6be84e741e8
 {
   "results": [
     {
@@ -166,7 +166,7 @@ sha256:bbb158f67f4628d95b9b84ada7d2f9dd
   ]
 }
 -- testrun/fyne/go/focus.sngl/panel/1 --
-sha256:fede5b9e3b9d6ca3e1dd13c0b451c54a
+sha256:dfc10b2c6bb4601dea82a30e4c439985
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:fede5b9e3b9d6ca3e1dd13c0b451c54a
   ]
 }
 -- testrun/gtk4/go/built.sngl/_/1 --
-sha256:68aa409b86d68687dc6fbe0c1d5d4d0b
+sha256:19c5d9ae60d7e42fc4bc13dbd616f6d2
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:68aa409b86d68687dc6fbe0c1d5d4d0b
   ]
 }
 -- testrun/gtk4/go/focus.sngl/_/1 --
-sha256:68aa409b86d68687dc6fbe0c1d5d4d0b
+sha256:19c5d9ae60d7e42fc4bc13dbd616f6d2
 {
   "results": [
     {
@@ -196,7 +196,7 @@ sha256:68aa409b86d68687dc6fbe0c1d5d4d0b
   ]
 }
 -- testrun/gtk4/go/focus.sngl/panel/1 --
-sha256:f215ca4c3f81e75fcfa6c5ed9c674ab5
+sha256:6f6293469448acd44ab23ae9ed13fd0e
 {
   "results": [
     {
@@ -226,7 +226,7 @@ sha256:f94c455f775ca7f6354d8d2a98b83b8a
   ]
 }
 -- testrun/html/none/focus.sngl/panel/1 --
-sha256:30d2ecf0ae7ec74c156a0afd22d8faca
+sha256:f6908d6d00039b78972b5927631710d1
 {
   "results": [
     {

@@ -467,8 +467,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -566,12 +564,11 @@ func (m *Model) turnClick() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // backClick activates the #back widget the way a keypress does; for tests.
@@ -579,12 +576,11 @@ func (m *Model) backClick() {
 	prev := m.__focusID
 	m.__focusID = 1
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // pickClick activates the last copy of #pick the way a keypress does; for tests.
@@ -621,12 +617,11 @@ func (m *Model) pickClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop2_cursor
 	m.__focusID, m.__focusLoop2_cursor = 2, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop2_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // pickClickAt activates the copy of #pick with the key the way a keypress does; for tests.
@@ -665,12 +660,11 @@ func (m *Model) pickClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop2_cursor
 	m.__focusID, m.__focusLoop2_cursor = 2, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop2_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // spinClick activates the #spin widget the way a keypress does; for tests.
@@ -678,12 +672,11 @@ func (m *Model) spinClick() {
 	prev := m.__focusID
 	m.__focusID = 3
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m *Model) backPresent() bool {
@@ -3230,7 +3223,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:246b0ced7dd58075297f21a054a56c55
+pass sha256:63764787bd921f0f0a558f588d428a2d
 -- run/go/fyne --
 pass sha256:6428c631c9834353d38120d264e18f0f
 -- run/go/gtk4 --

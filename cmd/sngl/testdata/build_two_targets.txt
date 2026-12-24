@@ -33,7 +33,7 @@ go.main #tui {
     }
 }
 -- testrun/build/bubbletea/go/tui/app.sngl/1 --
-sha256:04673a166c58ae7e69083eb91829fee8
+sha256:42285eed52297f951ea950439185d5ff
 {
   "stdout": "tui"
 }

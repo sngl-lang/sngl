@@ -220,8 +220,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -302,33 +302,30 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) boxChange(_ bool) {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // swChange activates the #sw widget the way a keypress does; for tests.
 func (m *Model) swChange(_ bool) {
 	prev := m.__focusID
 	m.__focusID = 1
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // pressClick activates the #press widget the way a keypress does; for tests.
 func (m *Model) pressClick() {
 	prev := m.__focusID
 	m.__focusID = 4
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // fieldChange puts v in the #field widget; for tests.
@@ -2439,7 +2436,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:39cba2b605d2f78f8eb129d67dd00382
+pass sha256:e393ea8c6a5801c094706ec6efde7633
 -- run/go/fyne --
 pass sha256:b5f263b2b5e1c62d754237ef27ad08c2
 -- run/go/gtk4 --

@@ -148,8 +148,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -212,11 +210,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) go__r0Click() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -278,10 +275,10 @@ package main
 #include "calls.h"
 #include <stdint.h>
 
-extern void snglCallback_bool__void_32e88a2156a5(int, void *);
-extern int snglCallback_char_p__int_32e88a2156a5(char *, void *);
-extern void snglCallback_int__void_32e88a2156a5(int, void *);
-extern void snglRelease_32e88a2156a5(void *);
+extern void snglCallback_bool__void_e270019fc739(int, void *);
+extern int snglCallback_char_p__int_e270019fc739(char *, void *);
+extern void snglCallback_int__void_e270019fc739(int, void *);
+extern void snglRelease_e270019fc739(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -315,25 +312,25 @@ func snglClosure(ctx unsafe.Pointer) any {
 // A value C holds is registered as a closure is, and let go the same way.
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-//export snglRelease_32e88a2156a5
-func snglRelease_32e88a2156a5(ctx unsafe.Pointer) { snglRelease(ctx) }
+//export snglRelease_e270019fc739
+func snglRelease_e270019fc739(ctx unsafe.Pointer) { snglRelease(ctx) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_32e88a2156a5) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_e270019fc739) }
 
-//export snglCallback_bool__void_32e88a2156a5
-func snglCallback_bool__void_32e88a2156a5(a0 C.int, ctx unsafe.Pointer) {
+//export snglCallback_bool__void_e270019fc739
+func snglCallback_bool__void_e270019fc739(a0 C.int, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(bool))
 	if ok {
 		fn(a0 != 0)
 	}
 }
 
-// snglCallback_bool__voidPtr is snglCallback_bool__void_32e88a2156a5 as the function pointer C calls.
-func snglCallback_bool__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_bool__void_32e88a2156a5) }
+// snglCallback_bool__voidPtr is snglCallback_bool__void_e270019fc739 as the function pointer C calls.
+func snglCallback_bool__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_bool__void_e270019fc739) }
 
-//export snglCallback_char_p__int_32e88a2156a5
-func snglCallback_char_p__int_32e88a2156a5(a0 *C.char, ctx unsafe.Pointer) C.int {
+//export snglCallback_char_p__int_e270019fc739
+func snglCallback_char_p__int_e270019fc739(a0 *C.char, ctx unsafe.Pointer) C.int {
 	fn, ok := snglClosure(ctx).(func(*C.char) int)
 	var r C.int
 	if ok {
@@ -342,18 +339,18 @@ func snglCallback_char_p__int_32e88a2156a5(a0 *C.char, ctx unsafe.Pointer) C.int
 	return r
 }
 
-// snglCallback_char_p__intPtr is snglCallback_char_p__int_32e88a2156a5 as the function pointer C calls.
-func snglCallback_char_p__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_char_p__int_32e88a2156a5) }
+// snglCallback_char_p__intPtr is snglCallback_char_p__int_e270019fc739 as the function pointer C calls.
+func snglCallback_char_p__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_char_p__int_e270019fc739) }
 
-//export snglCallback_int__void_32e88a2156a5
-func snglCallback_int__void_32e88a2156a5(a0 C.int, ctx unsafe.Pointer) {
+//export snglCallback_int__void_e270019fc739
+func snglCallback_int__void_e270019fc739(a0 C.int, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(int))
 	if ok {
 		fn(int(a0))
 	}
 }
 
-// snglCallback_int__voidPtr is snglCallback_int__void_32e88a2156a5 as the function pointer C calls.
-func snglCallback_int__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__void_32e88a2156a5) }
+// snglCallback_int__voidPtr is snglCallback_int__void_e270019fc739 as the function pointer C calls.
+func snglCallback_int__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__void_e270019fc739) }
 -- run/go/bubbletea --
-pass sha256:d2f1b61b398de1b70d33ec0b7ef46ab6
+pass sha256:32952d0311f097d2b1e8e297d1422205

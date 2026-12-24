@@ -83,8 +83,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -150,4 +148,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:1fff43f644c2ec832cb37db7da6d4fa6
+pass sha256:053996a55bb1646a434ca56502d8edbf

@@ -111,8 +111,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -379,7 +377,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9aeb5102f9675f96ea737f4e0510df39
+pass sha256:8382bbf27a114e84928e4ccf214106a7
 -- run/kotlin/android --
 pass sha256:aaea574d13e66d922b581ed5921eb791
 -- run/none/html --

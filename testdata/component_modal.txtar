@@ -81,9 +81,6 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	overlayOpen := m.open
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
@@ -102,7 +99,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	if !overlayOpen {
 	}
-	return m, tea.Batch(cmds...)
+	return m, nil
 }
 
 func (m Model) View() tea.View {
@@ -456,7 +453,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:96e8f741db0df29e4911beeb9155b6d6
+pass sha256:151d04f0db003d507a69f7d56097edde
 -- run/go/fyne --
 pass sha256:330b914c5a929b9950e91f643b66552a
 -- run/kotlin/android --

@@ -215,8 +215,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -303,12 +301,11 @@ func (m *Model) hit__reach0Click() {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // hit__reach0ClickAt activates the copy of #hit__reach0 with the key the way a keypress does; for tests.
@@ -343,12 +340,11 @@ func (m *Model) hit__reach0ClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // cClick activates the #c widget the way a keypress does; for tests.
@@ -356,12 +352,11 @@ func (m *Model) cClick() {
 	prev := m.__focusID
 	m.__focusID = 1
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -2091,7 +2086,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:bca1e0b0a7403048cc1e692b66681d12
+pass sha256:cbadfe6718043322eaa3975f53fb3e2e
 -- run/go/fyne --
 pass sha256:8f9055ce2979c5ab16d5c23f7d195b49
 -- run/go/gtk4 --

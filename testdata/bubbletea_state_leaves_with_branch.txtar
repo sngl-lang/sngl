@@ -877,8 +877,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -943,12 +941,11 @@ func (m *Model) b__reach0Click() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // b__reach1Click activates the #b__reach1 widget the way a keypress does; for tests.
@@ -956,12 +953,11 @@ func (m *Model) b__reach1Click() {
 	prev := m.__focusID
 	m.__focusID = 1
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // b__reach2Click activates the last copy of #b__reach2 the way a keypress does; for tests.
@@ -994,12 +990,11 @@ func (m *Model) b__reach2Click() {
 	prev, prevAt := m.__focusID, m.__focusLoop2_cursor
 	m.__focusID, m.__focusLoop2_cursor = 2, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop2_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // b__reach2ClickAt activates the copy of #b__reach2 with the key the way a keypress does; for tests.
@@ -1034,12 +1029,11 @@ func (m *Model) b__reach2ClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop2_cursor
 	m.__focusID, m.__focusLoop2_cursor = 2, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop2_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -1180,4 +1174,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:ff5bebb62d84b4e18aecd9125f997dc0
+pass sha256:b75160fecb2ede0c1d5c806518e16d4f

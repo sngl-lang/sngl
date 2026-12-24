@@ -145,8 +145,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case snglWakeMsg:
 		if m.__scrolls.Due("0") {
@@ -3544,7 +3542,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:29c633f5a27700dfaa71b143152dcddc
+pass sha256:9652f4aadd74dc1e9228fc59cbbd537f
 -- run/go/fyne --
 pass sha256:5f7c6d05fe2e3c115fef833c91a8649a
 -- run/go/gtk4 --

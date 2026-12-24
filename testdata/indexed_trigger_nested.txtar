@@ -508,8 +508,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -661,12 +659,11 @@ func (m *Model) swapClick() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // cellClick activates the last copy of #cell the way a keypress does; for tests.
@@ -702,12 +699,11 @@ func (m *Model) cellClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // cellClickAt activates the copy of #cell with the key the way a keypress does; for tests.
@@ -745,12 +741,11 @@ func (m *Model) cellClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // markChange activates the last copy of #mark the way a keypress does; for tests.
@@ -786,12 +781,11 @@ func (m *Model) markChange(_ bool) {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // markChangeAt activates the copy of #mark with the key the way a keypress does; for tests.
@@ -829,12 +823,11 @@ func (m *Model) markChangeAt(key string, _ bool) {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeySpace})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // pinClick activates the last copy of #pin the way a keypress does; for tests.
@@ -869,12 +862,11 @@ func (m *Model) pinClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop2_cursor
 	m.__focusID, m.__focusLoop2_cursor = 2, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop2_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // pinClickAt activates the copy of #pin with the key the way a keypress does; for tests.
@@ -911,12 +903,11 @@ func (m *Model) pinClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop2_cursor
 	m.__focusID, m.__focusLoop2_cursor = 2, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop2_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // tickClick activates the last copy of #tick the way a keypress does; for tests.
@@ -951,12 +942,11 @@ func (m *Model) tickClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop3_cursor
 	m.__focusID, m.__focusLoop3_cursor = 3, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop3_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // tickClickAt activates the copy of #tick with the key the way a keypress does; for tests.
@@ -993,12 +983,11 @@ func (m *Model) tickClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop3_cursor
 	m.__focusID, m.__focusLoop3_cursor = 3, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop3_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // evenClick activates the last copy of #even the way a keypress does; for tests.
@@ -1033,12 +1022,11 @@ func (m *Model) evenClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop4_cursor
 	m.__focusID, m.__focusLoop4_cursor = 4, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop4_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // evenClickAt activates the copy of #even with the key the way a keypress does; for tests.
@@ -1075,12 +1063,11 @@ func (m *Model) evenClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop4_cursor
 	m.__focusID, m.__focusLoop4_cursor = 4, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop4_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // dotClick activates the last copy of #dot the way a keypress does; for tests.
@@ -1115,12 +1102,11 @@ func (m *Model) dotClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop5_cursor
 	m.__focusID, m.__focusLoop5_cursor = 5, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop5_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // dotClickAt activates the copy of #dot with the key the way a keypress does; for tests.
@@ -1157,12 +1143,11 @@ func (m *Model) dotClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop5_cursor
 	m.__focusID, m.__focusLoop5_cursor = 5, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop5_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -4209,7 +4194,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:50cac8ecc4a17e3facaceaad0560a565
+pass sha256:fcb2322b2406083705e0f8dfea213311
 -- run/go/fyne --
 pass sha256:667d6f39e2f74f15a2b41de1c89e0cb4
 -- run/go/gtk4 --

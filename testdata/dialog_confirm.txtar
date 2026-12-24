@@ -4179,8 +4179,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	if __snglQuestions.Hear(msg) {
 		return m, nil
 	}
@@ -7032,7 +7030,7 @@ pass sha256:f096a23f36bd9803e2e3bcd40090fe13
 -- run/c/win32 --
 pass sha256:6aa9c867076244b583f471e90ff7375e
 -- run/go/bubbletea --
-pass sha256:1d4f147865957292b4d7c01cd553963d
+pass sha256:634a0f71c93d39f6a3494d923d4d702d
 -- run/go/fyne --
 pass sha256:7eba20914630c8203d8bd1060b3db470
 -- run/go/gtk4 --

@@ -76,7 +76,7 @@ func testChangeFiresOnCommit(t Test, c editor) {
 app {
 }
 -- testrun/bubbletea/go/app.sngl/editor/1 --
-sha256:8d5b726885b6800587aaed6fd6479278
+sha256:92f8e03498760343e5c2d4fe6e91ffb0
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:8d5b726885b6800587aaed6fd6479278
   ]
 }
 -- testrun/fyne/go/app.sngl/editor/1 --
-sha256:19cb7d068b93a1d075148e8782a12918
+sha256:2f8530ff058921e0a13c32cf151bb26d
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:19cb7d068b93a1d075148e8782a12918
   ]
 }
 -- testrun/gtk4/go/app.sngl/editor/1 --
-sha256:b62f14a488bd35bbfa0a7ed205c56cba
+sha256:8c67c4e2156e496ea9aea77bf6f6cc35
 {
   "results": [
     {
@@ -118,7 +118,7 @@ sha256:b62f14a488bd35bbfa0a7ed205c56cba
   ]
 }
 -- testrun/html/none/app.sngl/editor/1 --
-sha256:9b3ac152841b8aaca52f57b89bb48eab
+sha256:4fcb19779170a08b0c09458a4880b522
 {
   "results": [
     {

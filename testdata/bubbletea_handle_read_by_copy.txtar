@@ -329,8 +329,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -437,12 +435,11 @@ func (m *Model) moreClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // moreClickAt activates the copy of #more with the key the way a keypress does; for tests.
@@ -478,12 +475,11 @@ func (m *Model) moreClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // twiceClick activates the last copy of #twice the way a keypress does; for tests.
@@ -517,12 +513,11 @@ func (m *Model) twiceClick() {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // twiceClickAt activates the copy of #twice with the key the way a keypress does; for tests.
@@ -558,12 +553,11 @@ func (m *Model) twiceClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop0_cursor
 	m.__focusID, m.__focusLoop0_cursor = 0, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop0_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -681,4 +675,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:d4a13692a9d2a373f490a2111ba808d2
+pass sha256:8658a4e2a39e23887e8e823e58c860ea

@@ -110,7 +110,7 @@ func testRefs(t test.Test, p page) {
 ui.app { page }
 c.main #cgtk4 { gtk4.app { ui.window { page } } }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:968ebcb488a0cb3938b483ac212e9ce6
+sha256:3f33afd7a29f3d1591f66d16e2e6e990
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:968ebcb488a0cb3938b483ac212e9ce6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:ddf58bc7d456f549e021387a14b87b57
+sha256:ec89418df0eb9bae638ec3d683f2459e
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:ddf58bc7d456f549e021387a14b87b57
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:7512029e3af04b4695397c6641ec8b0d
+sha256:6351c3fb7bbf81ca18e5a8b5bf795326
 {
   "results": [
     {
@@ -188,7 +188,7 @@ sha256:7512029e3af04b4695397c6641ec8b0d
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:44cf7de00d266557f453fb81aef1ab37
+sha256:09e693250a8d0cae0602f2932ebbf2b8
 {
   "results": [
     {
@@ -214,7 +214,7 @@ sha256:44cf7de00d266557f453fb81aef1ab37
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:42c7c6a845df1fd47c624f4b120a2515
+sha256:030a9a386e8de688d4a0e6b77cfad0f5
 {
   "results": [
     {

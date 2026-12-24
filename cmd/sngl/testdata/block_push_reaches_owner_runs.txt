@@ -89,7 +89,7 @@ go.main #gtk {
     }
 }
 -- testrun/bubbletea/go/push.sngl/held/1 --
-sha256:b4d2d7d0a1b3f52b244c27ffd6b2399f
+sha256:2decc6cec745c1de283baa5100e5d2b8
 {
   "results": [
     {
@@ -99,7 +99,7 @@ sha256:b4d2d7d0a1b3f52b244c27ffd6b2399f
   ]
 }
 -- testrun/bubbletea/go/push.sngl/shell/1 --
-sha256:32f73fd29212b690e25fc74321cfd137
+sha256:bcd4ab0dca0fb608816033027a89221f
 {
   "results": [
     {

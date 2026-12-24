@@ -70,7 +70,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:14cb023a298d076cdea8df1197f7dc89
+sha256:ebd74e5d47e18c9ec7b1edf1eefdb2a8
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:14cb023a298d076cdea8df1197f7dc89
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:dd16efeb5c9a87308355dafd8e8c2ae6
+sha256:25f8845a5d398a133097a8a448209182
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:dd16efeb5c9a87308355dafd8e8c2ae6
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:a70a8ba13bb76f7d6c02d9e922cef8d7
+sha256:12a9a331b5792edfa347b5a75c12597f
 {
   "results": [
     {

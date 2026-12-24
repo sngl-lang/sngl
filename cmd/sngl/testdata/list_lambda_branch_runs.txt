@@ -65,7 +65,7 @@ sha256:8333be0208f33d3a419b11ec60e9df3c
   ]
 }
 -- testrun/bubbletea/go/app.sngl/compass/1 --
-sha256:3c46bbe33b495fa4164b9d7ffdbc83e2
+sha256:eed0f84fd9e4f3f266df25d82ae41085
 {
   "results": [
     {

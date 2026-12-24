@@ -250,8 +250,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	if m.__floats.Open() {
 		switch msg := msg.(type) {
 		case tea.KeyPressMsg:
@@ -2033,7 +2033,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:7d73beb7f5cfbf7de1118e6374cd0c9b
+pass sha256:e7250da73ba0b50cae7d06767871d346
 -- run/go/fyne --
 pass sha256:ddc5d35fb3cf3bc5463dda8ffdb986b5
 -- run/go/gtk4 --

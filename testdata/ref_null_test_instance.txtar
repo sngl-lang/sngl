@@ -224,8 +224,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -279,12 +277,11 @@ func (m *Model) toggleClick() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // hitClick activates the #hit widget the way a keypress does; for tests.
@@ -292,12 +289,11 @@ func (m *Model) hitClick() {
 	prev := m.__focusID
 	m.__focusID = 1
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m *Model) labelPresent() bool {
@@ -1947,7 +1943,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4f73eff16fc9c9962f3ea70fbfc4c612
+pass sha256:d9aeb0e037b52186bf786825755e6875
 -- run/go/fyne --
 pass sha256:c8e1a351ab005718398bdc62a63c8045
 -- run/go/gtk4 --

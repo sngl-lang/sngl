@@ -695,7 +695,7 @@ sha256:00146976c27726e4165b427c0eb1a0ad
   "stdout": "app"
 }
 -- testrun/build/bubbletea/go/tui/shared.sngl/1 --
-sha256:08ede5d9148a47cc4bcdea85b5cec044
+sha256:a0fdc657c94d6d7e92eb5637b5febf11
 {
   "stdout": "tui"
 }

@@ -206,8 +206,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -247,11 +245,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) go__r0Click() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -402,4 +399,4 @@ func snglStatic_DoubledPtr() *[0]byte { return (*[0]byte)(C.snglStatic_Doubled) 
 // snglStatic_Doubled_TEST_CCPtr is snglStatic_Doubled as the function pointer C calls: snglStatic_Doubled_TEST_CC, which calls it TEST_CC.
 func snglStatic_Doubled_TEST_CCPtr() *[0]byte { return (*[0]byte)(C.snglStatic_Doubled_TEST_CC_get()) }
 -- run/go/bubbletea --
-pass sha256:a094aa5e39ca6be8ee88b07bb473fcc5
+pass sha256:54c1c2fb7a372c22ccfb90e7523b5dad

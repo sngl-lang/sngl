@@ -167,7 +167,7 @@ func testD(t test.Test, p page) { t.assert(p.d.value == "three other 90071992547
 ui.app { page }
 c.main #cgtk4 { gtk4.app { ui.window { page } } }
 -- testrun/android/kotlin/held.sngl/page/1 --
-sha256:fa5af0c22cc30c5abd815cb3f104854d
+sha256:2dad20cf6f3c88102bac3eb78342eb5b
 {
   "results": [
     {
@@ -185,7 +185,7 @@ sha256:fa5af0c22cc30c5abd815cb3f104854d
   ]
 }
 -- testrun/android/kotlin/sized.sngl/page/1 --
-sha256:9cdcefcd4f0f11e65dbeb57e66ef0f0e
+sha256:e2eb519a9c581fbe516ce98271be3832
 {
   "results": [
     {
@@ -211,7 +211,7 @@ sha256:9cdcefcd4f0f11e65dbeb57e66ef0f0e
   ]
 }
 -- testrun/bubbletea/go/held.sngl/page/1 --
-sha256:bbe92b13fbcdc1e70f3ff253cea1b12b
+sha256:fc22305ceadd1e6a02f31e05c264a06d
 {
   "results": [
     {
@@ -229,7 +229,7 @@ sha256:bbe92b13fbcdc1e70f3ff253cea1b12b
   ]
 }
 -- testrun/bubbletea/go/sized.sngl/page/1 --
-sha256:89f56a31a3efb14563545cc2a8f1befb
+sha256:5524a1c1c1e46524d949ce0f73236f02
 {
   "results": [
     {
@@ -255,7 +255,7 @@ sha256:89f56a31a3efb14563545cc2a8f1befb
   ]
 }
 -- testrun/gtk4/c/held.sngl/page/1 --
-sha256:ba59b85e56b749d8e97226f47c4c876e
+sha256:62be2393073d7d2a88bd611c4c7692b3
 {
   "results": [
     {
@@ -273,7 +273,7 @@ sha256:ba59b85e56b749d8e97226f47c4c876e
   ]
 }
 -- testrun/gtk4/c/sized.sngl/page/1 --
-sha256:57548d5127e6f9bd95b93df84f01a87b
+sha256:72ef9d8ca65eb382e773b7628dbde8b8
 {
   "results": [
     {
@@ -299,7 +299,7 @@ sha256:57548d5127e6f9bd95b93df84f01a87b
   ]
 }
 -- testrun/gtk4/go/held.sngl/page/1 --
-sha256:1c75712828ee024583dfaff15449a661
+sha256:aade1771aaf8f7bc46a77ea6db1fbbfd
 {
   "results": [
     {
@@ -317,7 +317,7 @@ sha256:1c75712828ee024583dfaff15449a661
   ]
 }
 -- testrun/gtk4/go/sized.sngl/page/1 --
-sha256:162884d71a509f490f62f6ad65900f8a
+sha256:b4e5847867f06418e576e09b6b3161a4
 {
   "results": [
     {
@@ -343,7 +343,7 @@ sha256:162884d71a509f490f62f6ad65900f8a
   ]
 }
 -- testrun/html/none/held.sngl/page/1 --
-sha256:2948072e8ac250d5f8d4f35d89cc4530
+sha256:3753d25453b83e58603b77efb1dde128
 {
   "results": [
     {
@@ -361,7 +361,7 @@ sha256:2948072e8ac250d5f8d4f35d89cc4530
   ]
 }
 -- testrun/html/none/sized.sngl/page/1 --
-sha256:055113d02b3b41a779558edf11387889
+sha256:798fc830c8ee05e14a0b493a41d39b04
 {
   "results": [
     {

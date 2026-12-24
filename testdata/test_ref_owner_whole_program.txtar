@@ -294,8 +294,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -359,12 +357,11 @@ func (m *Model) tsClick() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // hitClick activates the #hit widget the way a keypress does; for tests.
@@ -372,12 +369,11 @@ func (m *Model) hitClick() {
 	prev := m.__focusID
 	m.__focusID = 1
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // kClick activates the #k widget the way a keypress does; for tests.
@@ -385,12 +381,11 @@ func (m *Model) kClick() {
 	prev := m.__focusID
 	m.__focusID = 2
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // tpClick activates the #tp widget the way a keypress does; for tests.
@@ -398,12 +393,11 @@ func (m *Model) tpClick() {
 	prev := m.__focusID
 	m.__focusID = 3
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // hit__1Click activates the #hit__1 widget the way a keypress does; for tests.
@@ -411,12 +405,11 @@ func (m *Model) hit__1Click() {
 	prev := m.__focusID
 	m.__focusID = 4
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // k__own0Click activates the #k__own0 widget the way a keypress does; for tests.
@@ -424,12 +417,11 @@ func (m *Model) k__own0Click() {
 	prev := m.__focusID
 	m.__focusID = 5
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m *Model) kPresent() bool {
@@ -3063,7 +3055,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4a6afc3919388f3ca50974feb35cbba2
+pass sha256:f38c9022223d8a017e4cfdaabb50f73c
 -- run/go/fyne --
 pass sha256:fcb5df017d6945f02550999af8630b0d
 -- run/go/gtk4 --

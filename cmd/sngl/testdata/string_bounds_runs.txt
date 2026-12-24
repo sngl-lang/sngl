@@ -74,7 +74,7 @@ func testCharacters(t test.Test, m main) {
     t.assert(m.swapped.value == "a.$&")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ad2de804b547cfd6c310319666fdab22
+sha256:5f4baa9df152e4c0e7348e7ebad529d2
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:ad2de804b547cfd6c310319666fdab22
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:5c4311c52f61a5a39d494be876cf3849
+sha256:9e78b2e68451b8b8f07516397f9396fc
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:5c4311c52f61a5a39d494be876cf3849
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:495d4549223e530ac6dceb98b006f045
+sha256:b6f0e989623be9829876ae688fd60ddd
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:495d4549223e530ac6dceb98b006f045
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:e923579263fd05d5f1275d5351385abd
+sha256:1287d7289177bb108c6d9feafac4895d
 {
   "results": [
     {
@@ -146,7 +146,7 @@ sha256:e923579263fd05d5f1275d5351385abd
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:300517b945ba8b347451ec043d7dc3e6
+sha256:8e558400b27bf438c7a69fa06ab9a240
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:300517b945ba8b347451ec043d7dc3e6
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:10a7ebb54afdc8592534a84ed072011b
+sha256:f737f9d3fd35e4681398ca3537d55cb6
 {
   "results": [
     {

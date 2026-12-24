@@ -563,8 +563,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case __snglPostMsg:
 		msg()
@@ -656,4 +654,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:16b90ff8d57a13426b14833a4193d95f
+pass sha256:10b9a77744d48d1c8f5ac3fdcdc8f8c7

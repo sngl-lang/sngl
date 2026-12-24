@@ -214,8 +214,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -268,11 +266,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) countClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m Model) View() tea.View {
@@ -333,9 +330,9 @@ package main
 #include "calls.h"
 #include <stdint.h>
 
-extern int snglCallback_int__int_5f6d756078e1(int, void *);
-extern void snglCallback_void__void_5f6d756078e1(void *);
-extern void snglRelease_5f6d756078e1(void *);
+extern int snglCallback_int__int_c4cff75c8cca(int, void *);
+extern void snglCallback_void__void_c4cff75c8cca(void *);
+extern void snglRelease_c4cff75c8cca(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -369,14 +366,14 @@ func snglClosure(ctx unsafe.Pointer) any {
 // A value C holds is registered as a closure is, and let go the same way.
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-//export snglRelease_5f6d756078e1
-func snglRelease_5f6d756078e1(ctx unsafe.Pointer) { snglRelease(ctx) }
+//export snglRelease_c4cff75c8cca
+func snglRelease_c4cff75c8cca(ctx unsafe.Pointer) { snglRelease(ctx) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_5f6d756078e1) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_c4cff75c8cca) }
 
-//export snglCallback_int__int_5f6d756078e1
-func snglCallback_int__int_5f6d756078e1(a0 C.int, ctx unsafe.Pointer) C.int {
+//export snglCallback_int__int_c4cff75c8cca
+func snglCallback_int__int_c4cff75c8cca(a0 C.int, ctx unsafe.Pointer) C.int {
 	fn, ok := snglClosure(ctx).(func(int) int)
 	var r C.int
 	if ok {
@@ -385,18 +382,18 @@ func snglCallback_int__int_5f6d756078e1(a0 C.int, ctx unsafe.Pointer) C.int {
 	return r
 }
 
-// snglCallback_int__intPtr is snglCallback_int__int_5f6d756078e1 as the function pointer C calls.
-func snglCallback_int__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__int_5f6d756078e1) }
+// snglCallback_int__intPtr is snglCallback_int__int_c4cff75c8cca as the function pointer C calls.
+func snglCallback_int__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__int_c4cff75c8cca) }
 
-//export snglCallback_void__void_5f6d756078e1
-func snglCallback_void__void_5f6d756078e1(ctx unsafe.Pointer) {
+//export snglCallback_void__void_c4cff75c8cca
+func snglCallback_void__void_c4cff75c8cca(ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func())
 	if ok {
 		fn()
 	}
 }
 
-// snglCallback_void__voidPtr is snglCallback_void__void_5f6d756078e1 as the function pointer C calls.
-func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_5f6d756078e1) }
+// snglCallback_void__voidPtr is snglCallback_void__void_c4cff75c8cca as the function pointer C calls.
+func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_c4cff75c8cca) }
 -- run/go/bubbletea --
-pass sha256:4828136f3f5bde117bb6b62c1f04d978
+pass sha256:bbded5dcb72e72479232210cbb28d433

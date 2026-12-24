@@ -75,8 +75,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	switch msg := msg.(type) {
 	case snglWakeMsg:
 		if m.__asleep[0] && m.__drawn[0] {
@@ -951,7 +951,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8c34bca533c63c30f26aa99654987963
+pass sha256:8318b19476469c716569f49c01cebb06
 -- run/go/fyne --
 pass sha256:c5a7c871600b1700108e49e1350c08fb
 -- run/go/gtk4 --

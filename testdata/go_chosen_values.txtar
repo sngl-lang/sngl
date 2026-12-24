@@ -161,8 +161,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -232,11 +232,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) moreClick() {
 	prev := m.__focusID
 	m.__focusID = 2
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // nameInInput puts v in the #nameIn widget; for tests.
@@ -608,6 +607,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:1699b02b093f2b9be371d4fa67d8b269
+pass sha256:589884f22668293076e4b7d32b965248
 -- run/go/fyne --
 pass sha256:6cedfb16cc400062f13c3f7a143896c2

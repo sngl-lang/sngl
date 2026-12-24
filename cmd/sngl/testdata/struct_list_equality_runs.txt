@@ -106,7 +106,7 @@ func testAnOptionOfAStructComparesWhatItHolds(t test.Test, c page) {
     t.assert(x == y)
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:2f76be84c53a01d49c29a56ce73177fe
+sha256:7adeab85c2c7dc072a062fd23e1569d1
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:2f76be84c53a01d49c29a56ce73177fe
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:db0f8db09a14a93dc4f8eff72be5335c
+sha256:9fe28047171629c6999629eeb5a5c1d0
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:db0f8db09a14a93dc4f8eff72be5335c
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:073c9d651b105c87d91996274c83602d
+sha256:167aeb98d03d6cec224d92d67ab55268
 {
   "results": [
     {
@@ -184,7 +184,7 @@ sha256:073c9d651b105c87d91996274c83602d
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:8c0f1739115ec3e0888df969230bba10
+sha256:4e5802e6bc03cb122ead67e40bfb38c5
 {
   "results": [
     {
@@ -210,7 +210,7 @@ sha256:8c0f1739115ec3e0888df969230bba10
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:319e1f11469f368ce506304a3a1b9214
+sha256:40435773666ce6b0a2983ff6e777be87
 {
   "results": [
     {

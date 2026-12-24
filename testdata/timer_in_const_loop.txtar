@@ -124,8 +124,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case timerTickMsg0:
 		for __copy0, p := range periods {
@@ -2682,7 +2680,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a5783a6f8684b34b2dab457c678fb739
+pass sha256:c72ec26419c5ce0a06e16b0d19b55bd7
 -- run/go/fyne --
 pass sha256:a22738049066b1b2f17790d80d65e7cb
 -- run/go/gtk4 --

@@ -102,7 +102,7 @@ ui.app {
     pickAgain()
 }
 -- testrun/android/kotlin/app.sngl/pick/1 --
-sha256:15bf74a6428fe615e7f35d88b4d85aed
+sha256:957861473172ef5ede685ac538b64f94
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:15bf74a6428fe615e7f35d88b4d85aed
   ]
 }
 -- testrun/android/kotlin/app.sngl/pickAgain/1 --
-sha256:09f4c4f040170591328a14d22eefe765
+sha256:89173313c72dac19fcf391661778fb2e
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:09f4c4f040170591328a14d22eefe765
   ]
 }
 -- testrun/bubbletea/go/app.sngl/pick/1 --
-sha256:308603aecb0bd59745dcd77afab29d50
+sha256:bd4d6eb95967e01a8d285707d6849eb0
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:308603aecb0bd59745dcd77afab29d50
   ]
 }
 -- testrun/bubbletea/go/app.sngl/pickAgain/1 --
-sha256:e2473d4f4705c7abc29675a7e6321763
+sha256:c98424c65daba8d66ab00d0653e617c7
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:e2473d4f4705c7abc29675a7e6321763
   ]
 }
 -- testrun/fyne/go/app.sngl/pick/1 --
-sha256:7254dbf9e819ac1f858d6a71947aa960
+sha256:10fec9a9b40fe27139b2f8167c0a4139
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:7254dbf9e819ac1f858d6a71947aa960
   ]
 }
 -- testrun/fyne/go/app.sngl/pickAgain/1 --
-sha256:431864fde5dcbeee67611066a25d6b7a
+sha256:b80efffd830aab2044a1ea964a67c913
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:431864fde5dcbeee67611066a25d6b7a
   ]
 }
 -- testrun/gtk4/go/app.sngl/pick/1 --
-sha256:945b3d5c824689d83ca640dafafcad05
+sha256:d5ade39b23fc3aa3466cef6d5487bf47
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:945b3d5c824689d83ca640dafafcad05
   ]
 }
 -- testrun/gtk4/go/app.sngl/pickAgain/1 --
-sha256:2b27a1268ae24db8da6bdb619f512157
+sha256:2426ae0d377dfc6c4368359b080b5c52
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:2b27a1268ae24db8da6bdb619f512157
   ]
 }
 -- testrun/html/none/app.sngl/pick/1 --
-sha256:c1eb97d855031e67a7ab77ccf4e6c031
+sha256:f010b5abaecd3f7a695f05d3b735cce6
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:c1eb97d855031e67a7ab77ccf4e6c031
   ]
 }
 -- testrun/html/none/app.sngl/pickAgain/1 --
-sha256:6abb93909a0198694db30db1799df543
+sha256:7fff214af0e8827349fc4acba7011b34
 {
   "results": [
     {

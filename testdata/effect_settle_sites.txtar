@@ -322,8 +322,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case timerTickMsg0:
 		if m.__timer0[msg.key] == msg.gen && true {
@@ -430,4 +428,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:4ff6468fc9b9a4e065d810e08f692b57
+pass sha256:dccab1d457b4a9677a83f42f79ba533c

@@ -402,8 +402,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -468,12 +466,11 @@ func (m *Model) hit__reach0Click() {
 	prev := m.__focusID
 	m.__focusID = 0
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // hit__reach1Click activates the last copy of #hit__reach1 the way a keypress does; for tests.
@@ -506,12 +503,11 @@ func (m *Model) hit__reach1Click() {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // hit__reach1ClickAt activates the copy of #hit__reach1 with the key the way a keypress does; for tests.
@@ -546,12 +542,11 @@ func (m *Model) hit__reach1ClickAt(key string) {
 	prev, prevAt := m.__focusID, m.__focusLoop1_cursor
 	m.__focusID, m.__focusLoop1_cursor = 1, pos
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID, m.__focusLoop1_cursor = prev, prevAt
 	_ = m.View()
-	_ = cmd
 }
 
 // hit__reach2Click activates the #hit__reach2 widget the way a keypress does; for tests.
@@ -559,12 +554,11 @@ func (m *Model) hit__reach2Click() {
 	prev := m.__focusID
 	m.__focusID = 2
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // hit__reach3Click activates the #hit__reach3 widget the way a keypress does; for tests.
@@ -572,12 +566,11 @@ func (m *Model) hit__reach3Click() {
 	prev := m.__focusID
 	m.__focusID = 3
 	m.__pressing = true
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__pressing = false
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 func (m *Model) done__reach1Present() bool {
@@ -4595,7 +4588,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:d54d98f704c5f0c899706089455912b2
+pass sha256:0fd87755a1eeb0499f7d779556286741
 -- run/go/fyne --
 pass sha256:99bf440069257c51109c2dd2284945d1
 -- run/go/gtk4 --

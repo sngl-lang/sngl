@@ -50,7 +50,7 @@ func testArgumentEvaluatedOnce(t Test, c panel) {
     t.assert(c.got == 11)
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:7b890b9eb8c440d4589837725edc8804
+sha256:95b12bb30fa1b9b369cf734b77421e5d
 {
   "results": [
     {

@@ -151,7 +151,7 @@ func testEachCopyReadsItsOwnThroughAParam(t test.Test, c held) {
     t.assert(c.r[0].seen.value == "p")
 }
 -- testrun/android/kotlin/app.sngl/held/1 --
-sha256:403f2453d976469deef02f5984b138d5
+sha256:d70e6c585b1024ac8ac93499f9dcf32b
 {
   "results": [
     {
@@ -197,7 +197,7 @@ sha256:403f2453d976469deef02f5984b138d5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/held/1 --
-sha256:5144c4fc279f7d990f3ca5aef9ef31f2
+sha256:e00d23fe20ad047447c849a6bd75fd5e
 {
   "results": [
     {
@@ -243,7 +243,7 @@ sha256:5144c4fc279f7d990f3ca5aef9ef31f2
   ]
 }
 -- testrun/fyne/go/app.sngl/held/1 --
-sha256:14a4d4a900591026b3d1f6705a221626
+sha256:bfde290c640262c8773092412ee4fd9e
 {
   "results": [
     {
@@ -289,7 +289,7 @@ sha256:14a4d4a900591026b3d1f6705a221626
   ]
 }
 -- testrun/gtk4/go/app.sngl/held/1 --
-sha256:09b74d44879f955dbf330a7498424474
+sha256:b46e89cb1427a4c7d1e14552f228c78f
 {
   "results": [
     {
@@ -335,7 +335,7 @@ sha256:09b74d44879f955dbf330a7498424474
   ]
 }
 -- testrun/html/none/app.sngl/held/1 --
-sha256:cdbe24d47d34e71909b2c275820ccfea
+sha256:d7d445a6bb06acac684f6bdfae589c6d
 {
   "results": [
     {

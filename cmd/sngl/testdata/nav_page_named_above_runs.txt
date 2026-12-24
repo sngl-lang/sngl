@@ -120,7 +120,7 @@ sha256:424580fc650efa3581685e882587e5d9
   ]
 }
 -- testrun/bubbletea/go/app.sngl/library/1 --
-sha256:fcd9d808718492ea1de793e392bbf61a
+sha256:12fcbdce10be710195b29cec5d3f44b0
 {
   "results": [
     {

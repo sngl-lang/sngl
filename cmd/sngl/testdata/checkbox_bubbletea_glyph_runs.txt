@@ -29,7 +29,7 @@ func testBoxes(t test.Test, c boxes) {
     t.snapshot("boxes")
 }
 -- testrun/bubbletea/go/app.sngl/boxes/1 --
-sha256:91d68bb074f2f875b42924244309af2e
+sha256:ee7aa57f7e3e6197f31df97697ebb4d4
 {
   "results": [
     {

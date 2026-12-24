@@ -102,7 +102,7 @@ c.main #cwin32 {
   "Hello": {"translations": {"fr": "Bonjour"}}
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:735d7ca4f31c41430bbbfd55d36ab954
+sha256:eec5518d02e38dc8ed6c1e1c58215fee
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:735d7ca4f31c41430bbbfd55d36ab954
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:35b9407d057a45d9915034e98af5da61
+sha256:3558ac6efa61274919346830f13c87ab
 {
   "results": [
     {
@@ -130,7 +130,7 @@ sha256:35b9407d057a45d9915034e98af5da61
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:c0ade9009854ef080999646b4f54c79c
+sha256:9e00201eb5e739acd3f4f992d9bf7ec3
 {
   "results": [
     {
@@ -144,7 +144,7 @@ sha256:c0ade9009854ef080999646b4f54c79c
   ]
 }
 -- testrun/html/none/app.sngl/shelf/1 --
-sha256:6a024feee25ad02ecd53cd7b0587440b
+sha256:8db03a73ece71e0d6414404c302841c9
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:6a024feee25ad02ecd53cd7b0587440b
   ]
 }
 -- testrun/win32/c/app.sngl/shelf/1 --
-sha256:0ce833199a3d4f49c35ea1c029262143
+sha256:00b090a03990bd9fd3b6ea3752349874
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:0ce833199a3d4f49c35ea1c029262143
   ]
 }
 -- testrun/win32/go/app.sngl/shelf/1 --
-sha256:6d1bca970d8b4f926e11b7e8f83ce1a5
+sha256:893a2985aef9cc4176b7d57c93938256
 {
   "results": [
     {

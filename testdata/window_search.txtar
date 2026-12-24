@@ -3499,8 +3499,8 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
 	var cmd tea.Cmd
+	var cmds []tea.Cmd
 	if __kp, ok := msg.(tea.KeyPressMsg); ok && !(__kp.Code == 'c' && __kp.Mod == tea.ModCtrl) {
 		switch {
 		case m.open && __kp.Code == tea.KeyEsc:
@@ -5341,7 +5341,7 @@ window.__sngl_boot = () => {
 -- run/c/win32 --
 pass sha256:1af813c4b2817559ea3d605862999e8a
 -- run/go/bubbletea --
-pass sha256:38f0f01ef5e65adb8235b30d3d141878
+pass sha256:2d4c29c65d737144c0c9a74131ac12eb
 -- run/go/fyne --
 pass sha256:7f40780adbb57ca9e91a4545a6faed0e
 -- run/go/gtk4 --

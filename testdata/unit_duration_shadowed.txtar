@@ -90,9 +90,6 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -104,7 +101,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 		}
 	}
-	return m, tea.Batch(cmds...)
+	return m, nil
 }
 
 func (m Model) View() tea.View {
@@ -240,6 +237,6 @@ fun _snglFloatStr(n: Number): String {
 }
 
 -- run/go/bubbletea --
-pass sha256:1a671a7c7c6d26ea9d9fb37b49474b38
+pass sha256:3026287dbbec74d199154445cb7cba70
 -- run/kotlin/android --
 pass sha256:d23cd1c7b527d186336c4fd0b28e5728

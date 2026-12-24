@@ -51,7 +51,7 @@ ui.app {
     ui.text(value="{shareOr(held)}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:400d1a50249b11c542bfa78deb3ed5d9
+sha256:3757b1b2a1f5d07d78dd4d4417ec9dac
 {
   "results": [
     {
@@ -65,7 +65,7 @@ sha256:400d1a50249b11c542bfa78deb3ed5d9
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:b7387d38b425041e9a9ad583257a8483
+sha256:3cf205425c07c6e6669788a2e48bea13
 {
   "results": [
     {
@@ -79,7 +79,7 @@ sha256:b7387d38b425041e9a9ad583257a8483
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:a0419601361044aef8b656da861888ea
+sha256:daa4db734e2a919182efb692fc0583e3
 {
   "results": [
     {

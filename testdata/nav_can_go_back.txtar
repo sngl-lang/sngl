@@ -165,8 +165,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -214,11 +212,10 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) toAboutClick() {
 	prev := m.__focusID
 	m.__focusID = 0
-	nm, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	nm, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	*m = nm.(Model)
 	m.__focusID = prev
 	_ = m.View()
-	_ = cmd
 }
 
 // mainBack presses esc, the #main window's way back; for tests.
@@ -2132,7 +2129,7 @@ class MainScreenTest {
 
 }
 -- run/go/bubbletea --
-pass sha256:f4e966ef42815f9a7a173ec455b3f867
+pass sha256:42cbf23aad431c43088d907595aae747
 -- run/go/fyne --
 pass sha256:e5107e59b2dfcf60f61cf7f544b54e45
 -- run/go/gtk4 --

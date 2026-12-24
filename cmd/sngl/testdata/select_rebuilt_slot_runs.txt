@@ -62,7 +62,7 @@ func testAChoiceAfterTheSelectIsBuiltAgain(t test.Test, c page) {
     t.assert(c.kind == "Blue")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:524c0b239ba13a9b0949a681b842505e
+sha256:14402270fb41dfa43d7a83976c70d4b2
 {
   "results": [
     {
@@ -72,7 +72,7 @@ sha256:524c0b239ba13a9b0949a681b842505e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:c47ab3eef7b9f21530e08691a82f3221
+sha256:b3b6701cb2ddf9a549be4044ff76b423
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:c47ab3eef7b9f21530e08691a82f3221
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:179c55501df28e6ebd0775a652c58fbb
+sha256:0410ea1e3cc1de94dad889795638d4da
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:179c55501df28e6ebd0775a652c58fbb
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:61ec425a853f8f3a6494bc9072c11691
+sha256:d43fa0642dc5b84b6a2a4573e892b445
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:61ec425a853f8f3a6494bc9072c11691
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:07195ae99c2c43f6dc4df71e0bd6be60
+sha256:9d582024fbbb4fa1f3d539cbc3f6fa03
 {
   "results": [
     {

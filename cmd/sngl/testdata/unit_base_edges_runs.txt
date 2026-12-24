@@ -115,7 +115,7 @@ struct Row {
     v unit { m int8, k = 10m } = 2k
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:4abf130e848ec0821994cf9279bd3378
+sha256:0ef2a0f542f7c6e9d323ec3c5a42dc82
 {
   "results": [
     {
@@ -145,7 +145,7 @@ sha256:4abf130e848ec0821994cf9279bd3378
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:a5611f24037cbf317bf81ce01810ab18
+sha256:98c8997e478d9765a04f97cc74cf35ad
 {
   "results": [
     {
@@ -175,7 +175,7 @@ sha256:a5611f24037cbf317bf81ce01810ab18
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:51f0ebea4a181e5e6c60beacbfd7d6fd
+sha256:76297bd3ad3e01c05e6c8f933e5b67a5
 {
   "results": [
     {
@@ -205,7 +205,7 @@ sha256:51f0ebea4a181e5e6c60beacbfd7d6fd
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:8abc1a59a1d1c0ee7cf76f017c818cf5
+sha256:b280d4d6e60315fa7ef6a62381fe3d7e
 {
   "results": [
     {
@@ -235,7 +235,7 @@ sha256:8abc1a59a1d1c0ee7cf76f017c818cf5
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:5d37d3f8fc327240a31ccf4230a9e354
+sha256:e7df624b952bd3246f0404a00a2ea021
 {
   "results": [
     {

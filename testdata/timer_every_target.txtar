@@ -175,8 +175,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case timerTickMsg0:
 		if m.__timer0[msg.key] == msg.gen && m.running {
@@ -1442,7 +1440,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:faa8a5a6416e36570bcc78f1c4d4097c
+pass sha256:a107468b43a4afaf625b07c2f3bee0ec
 -- run/go/fyne --
 pass sha256:4a9b3f92616e4ccc43e6f23162d2c05a
 -- run/go/gtk4 --

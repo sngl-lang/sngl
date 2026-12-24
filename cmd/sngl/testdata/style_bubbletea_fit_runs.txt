@@ -65,7 +65,7 @@ ui.app {
     fit
 }
 -- testrun/bubbletea/go/app.sngl/fit/1 --
-sha256:d5c41c953cd48bbe4dd3979de1c0f714
+sha256:2eda31908a5cd56ca0252dd58805250f
 {
   "results": [
     {

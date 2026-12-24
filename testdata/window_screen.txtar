@@ -105,8 +105,6 @@ func (m Model) Init() tea.Cmd {
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
-	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
@@ -305,6 +303,6 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/go/bubbletea --
-pass sha256:9a045acf9b2ccb7ca1b2be7963140f59
+pass sha256:88e26924d7f2e7cb43376a4af94d9690
 -- run/kotlin/android --
 pass sha256:ff9ec69315d8d849d892c5571d5b7a5e
