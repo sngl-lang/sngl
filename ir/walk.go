@@ -443,7 +443,7 @@ func ownEntered(decl any, pkg *Package) {
 		return
 	}
 	v := reflect.ValueOf(decl)
-	if _, mine := b.canon[v.Pointer()]; mine {
+	if _, mine := b.canon(v.Pointer()); mine {
 		b.own(v)
 	}
 }

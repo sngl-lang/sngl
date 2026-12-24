@@ -75,8 +75,6 @@ type Build struct {
 	holdsT map[reflect.Type]bool
 	// made is the shells in the order they were made.
 	made []reflect.Value
-	// making is the shells copyOf has not finished.
-	making map[uintptr]bool
 	// queue is the shells of functions and components whose bodies the build
 	// has yet to make its own, which it does before the call that made them
 	// returns to its caller (leave): no pass sees a body the build has not
@@ -86,12 +84,11 @@ type Build struct {
 	draining bool
 	only     target
 	// shells maps a checked struct's address to the build's copy of it, a
-	// pointer value of the same type; canon maps a copy's address back.
+	// pointer value of the same type; mine is what the build knows of each
+	// struct of its own, by its address.
 	shells map[uintptr]reflect.Value
-	canon  map[uintptr]reflect.Value
-	// owned holds each shell whose body is the build's own.
-	owned map[uintptr]bool
-	pkgs  map[*Package]*Package
+	mine   map[uintptr]ownCopy
+	pkgs   map[*Package]*Package
 	// types maps a checked type to the build's: the same type with the
 	// declaration it names, and those its parts name, the build's shells.
 	types map[*Type]*Type
@@ -112,6 +109,36 @@ type Build struct {
 	reached func([]Symbol)
 	noted   int
 	noting  bool
+}
+
+// ownCopy is what a build knows of one struct of its own. The three were a
+// map each, over the same addresses, and with shells were two fifths of what
+// a build's copy allocated.
+type ownCopy struct {
+	// of is the checked struct it is a copy of, which has its type; nil for
+	// a declaration a pass made.
+	of unsafe.Pointer
+	// owned says its body is the build's own; making that copyOf has not
+	// finished it.
+	owned, making bool
+}
+
+// canon is the checked struct the build's copy at p is of, and whether it is
+// a copy of one.
+func (b *Build) canon(p uintptr) (unsafe.Pointer, bool) {
+	of := b.mine[p].of
+	return of, of != nil
+}
+
+// shellCounts is the fewest shells a build for each target has ended its
+// copy with, which every later one makes too: what a build sizes its maps
+// for, grown from nothing they allocated twice what they held.
+var shellCounts sync.Map // target -> int
+
+func noteShells(t target, n int) {
+	if was, ok := shellCounts.Load(t); !ok || n < was.(int) {
+		shellCounts.Store(t, n)
+	}
 }
 
 // SetReachedHook has f told of the library declarations the build of pkg
@@ -171,13 +198,17 @@ func newBuild(pkg *Package, platform, language string, sel *Output) *Package {
 		return nil
 	}
 	FreezeShared(pkg)
+	only := target{platform, language}
+	size := 0
+	if n, ok := shellCounts.Load(only); ok {
+		size = n.(int)
+	}
 	b := &Build{
-		only:   target{platform, language},
-		shells: map[uintptr]reflect.Value{},
-		canon:  map[uintptr]reflect.Value{},
-		owned:  map[uintptr]bool{},
+		only:   only,
+		shells: make(map[uintptr]reflect.Value, size),
+		mine:   make(map[uintptr]ownCopy, size),
 		pkgs:   map[*Package]*Package{},
-		types:  map[*Type]*Type{},
+		types:  make(map[*Type]*Type, size),
 	}
 	for _, t := range []*Type{TypInvalid, TypBool, TypInt, TypFloat, TypString, TypNull, TypVoid} {
 		b.types[t] = t
@@ -247,6 +278,7 @@ func newBuild(pkg *Package, platform, language string, sel *Output) *Package {
 	out.OverriddenFor = b.only.key()
 	b.leave()
 	b.resolveLists(out)
+	noteShells(only, len(b.shells))
 	return out
 }
 
@@ -324,11 +356,14 @@ func Checked[S any](pkg *Package, sym S) S {
 		return sym
 	}
 	b := pkg.Build
-	for _, m := range []map[uintptr]reflect.Value{b.copies, b.canon} {
-		if c, ok := m[v.Pointer()]; ok {
-			if out, ok := c.Interface().(S); ok {
-				return out
-			}
+	if c, ok := b.copies[v.Pointer()]; ok {
+		if out, ok := c.Interface().(S); ok {
+			return out
+		}
+	}
+	if c, ok := b.canon(v.Pointer()); ok {
+		if out, ok := reflect.NewAt(v.Type().Elem(), c).Interface().(S); ok {
+			return out
 		}
 	}
 	return sym
@@ -532,18 +567,14 @@ func (b *Build) copyOf(v reflect.Value) reflect.Value {
 		nv.Elem().FieldByIndex(idx).SetBool(false)
 	}
 	b.shells[v.Pointer()] = nv
-	b.canon[nv.Pointer()] = v
 	b.made = append(b.made, nv)
 	// Until the lists below are the shell's own, it still holds the checked
 	// declaration's, and making them so can come back around to this shell
 	// -- its package's shell lists the type whose method names it. Owning it
 	// then would write through those lists, so that waits for the copy.
-	if b.making == nil {
-		b.making = map[uintptr]bool{}
-	}
-	b.making[nv.Pointer()] = true
+	b.mine[nv.Pointer()] = ownCopy{of: v.UnsafePointer(), making: true}
 	b.fixStruct(nv.Elem(), true, false, nil)
-	delete(b.making, nv.Pointer())
+	b.mine[nv.Pointer()] = ownCopy{of: v.UnsafePointer()}
 	switch nv.Interface().(type) {
 	case *Func, *Component:
 		// The body is read when the outermost call returns, not here: it
@@ -560,7 +591,7 @@ func (b *Build) copyOf(v reflect.Value) reflect.Value {
 // own makes the body under the shell sh the build's.
 func (b *Build) own(sh reflect.Value) {
 	p := sh.Pointer()
-	if b.owned[p] {
+	if b.mine[p].owned {
 		return
 	}
 	if _, frozen := b.frozenOf(sh); frozen {
@@ -573,7 +604,8 @@ func (b *Build) own(sh reflect.Value) {
 // nil for a declaration owned on its own account, whose set is its own.
 func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 	p := sh.Pointer()
-	if b.owned[p] {
+	rec := b.mine[p]
+	if rec.owned {
 		return
 	}
 	if _, frozen := b.frozenOf(sh); frozen {
@@ -581,13 +613,14 @@ func (b *Build) ownWith(sh reflect.Value, own map[uintptr]bool) {
 		// does not reach -- is nobody's to own.
 		return
 	}
-	if b.making[p] {
+	if rec.making {
 		// Its lists are still the checked declaration's; copyOf queues it.
 		return
 	}
 	b.enter()
 	defer b.leave()
-	b.owned[p] = true
+	rec.owned = true
+	b.mine[p] = rec
 	if own == nil {
 		own = b.ownSet(sh)
 	}
@@ -647,8 +680,8 @@ func (b *Build) ownSet(sh reflect.Value) map[uintptr]bool {
 	// declaration declared -- so they are keyed back to the checked addresses
 	// a body still names.
 	for k := range own {
-		if c, ok := b.canon[k]; ok {
-			own[c.Pointer()] = true
+		if c, ok := b.canon(k); ok {
+			own[uintptr(c)] = true
 		}
 	}
 	return own
@@ -773,8 +806,8 @@ func (b *Build) fixPtr(p reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 		// so a reader follows it without asking. What the body itself
 		// declares -- a local, a lambda -- is owned with it.
 		at := p.Pointer()
-		if c, ok := b.canon[at]; ok {
-			at = c.Pointer()
+		if c, ok := b.canon(at); ok {
+			at = uintptr(c)
 		}
 		sh := b.of(p)
 		if own[at] {
@@ -790,7 +823,7 @@ func (b *Build) fixPtr(p reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 		// it. One carrying a mark says for itself whether it is shared;
 		// one without is shared exactly where its holder was just copied.
 		has, frozen := b.frozenOf(p)
-		if _, mine := b.canon[p.Pointer()]; mine || (has && !frozen) {
+		if _, mine := b.canon(p.Pointer()); mine || (has && !frozen) {
 			b.fixStruct(p.Elem(), false, deep, own)
 			return p
 		}
@@ -803,7 +836,7 @@ func (b *Build) fixPtr(p reflect.Value, fresh, deep bool, own map[uintptr]bool) 
 			nv.Elem().FieldByIndex(ti.frozen).SetBool(false)
 		}
 		b.shells[p.Pointer()] = nv
-		b.canon[nv.Pointer()] = reflect.ValueOf(p.Interface())
+		b.mine[nv.Pointer()] = ownCopy{of: p.UnsafePointer()}
 		b.fixStruct(nv.Elem(), true, deep, own)
 		return nv
 	}

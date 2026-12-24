@@ -714,7 +714,7 @@ func (w *rewriter) own(decl any, frozen bool, pkg *Package) {
 		return
 	}
 	v := reflect.ValueOf(decl)
-	if _, mine := w.build.canon[v.Pointer()]; mine {
+	if _, mine := w.build.canon(v.Pointer()); mine {
 		w.build.own(v)
 	}
 }
