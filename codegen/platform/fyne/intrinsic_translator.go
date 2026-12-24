@@ -761,10 +761,11 @@ func (t *fyneTranslator) removeChild(parent, child ir.Expr) []ir.Stmt {
 const slotParentParam = "__parent"
 
 // qualifyParentExpr renames the slot-function parameter `parent` to
-// slotParentParam, the typed parameter emitIRSlotFunc declares.
+// slotParentParam, the typed parameter emitIRSlotFunc declares. A program's
+// own `#parent` is an element like any other.
 func (t *fyneTranslator) qualifyParentExpr(e ir.Expr) ir.Expr {
 	if id, ok := e.(*ir.Ident); ok {
-		if id.Name == "parent" {
+		if _, isParam := id.Sym.In(t.gc.Ctx.Pkg).(*ir.Param); isParam && id.Name == "parent" {
 			return &ir.Ident{Name: slotParentParam, Type: ir.NativeGoPointerOf("fyne.Container")}
 		}
 		if t.isLocalRef(id.Name) {

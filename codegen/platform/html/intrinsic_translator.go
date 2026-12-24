@@ -132,10 +132,15 @@ func (g *htmlGen) refuseUntagged() {
 
 // nodeRef is node with an element-ref name resolved to the variable the
 // element was emitted as. Identity for a ref the page emitted under its own
-// name, which is every synthesized `__nN`.
+// name, which is every synthesized `__nN`, and for a loop variable or a
+// parameter, which may share a program's `#id`.
 func (t *htmlTranslator) nodeRef(node ir.Expr) ir.Expr {
 	id, isIdent := node.(*ir.Ident)
 	if !isIdent || !id.IsElementRef || t.refToVar == nil {
+		return node
+	}
+	switch id.Sym.In(t.jc.Ctx.Pkg).(type) {
+	case *ir.LoopVar, *ir.Param:
 		return node
 	}
 	v, mapped := t.refToVar[id.Name]

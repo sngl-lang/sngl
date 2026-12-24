@@ -1,0 +1,115 @@
+# The function that puts a slot's entries in place is the compiler's, and its
+# names are no element's: a page with an `#n`, an `#e` or a `#parent` had html
+# insert that element over and over where each entry goes.
+
+sngl test --platform=none app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var words = ["a", "b"]
+    var taps = 0
+    ui.vbox #parent {
+        ui.text #n(value="{taps}")
+        ui.text #e(value="{taps} taps")
+        for var i, &w = words {
+            ui.button #b(text=*w, @click {
+                *w = "{*w}{i}"
+                taps += 1
+            })
+        }
+        ui.button #more(text="more", @click { words.push("c") })
+    }
+}
+
+func testEachEntryIsPlaced(t test.Test, c page) {
+    c.b[1].click()
+    t.assert(c.words == ["a", "b1"])
+    c.more.click()
+    c.b[2].click()
+    t.assert(c.words == ["a", "b1", "c2"])
+    t.assert(c.n.value == "2")
+    t.assert(c.e.value == "2 taps")
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:d16024a9eee4e6f6d0d3d093870784cd
+{
+  "results": [
+    {
+      "Desc": "EachEntryIsPlaced",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:391b29963283ca611035f6fc9151c8b9
+{
+  "results": [
+    {
+      "Desc": "EachEntryIsPlaced",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:b266726eecab6c01076388b5b6412f40
+{
+  "results": [
+    {
+      "Desc": "EachEntryIsPlaced",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:6f208722fcd646c45ca9b1a89682eac6
+{
+  "results": [
+    {
+      "Desc": "EachEntryIsPlaced",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:0d4ca57d5788facc8da1f80d77ca70f6
+{
+  "results": [
+    {
+      "Desc": "EachEntryIsPlaced",
+      "Passed": true
+    }
+  ]
+}
