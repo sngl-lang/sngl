@@ -96,7 +96,7 @@ func TestFyneTranslator_OnAppendChild(t *testing.T) {
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
 	// Walker passes the slot-func param Ident bare; translator renames
 	// to slotParentParam to match emitIRSlotFunc's typed-slot prologue.
-	parent := &ir.Ident{Name: "parent"}
+	parent := &ir.Ident{Name: "parent", Sym: ir.SymRef(&ir.Param{Name: "parent"})}
 	child := synthNodeRef("__n0")
 	got := renderStmts(gc, tr.OnAppendChild(context.Background(), parent, child))
 	want := "__parent.Add(m.__n0)"
@@ -174,7 +174,7 @@ func TestFyneStmtDispatch_PlaceSlot(t *testing.T) {
 	stmt := &ir.CallStmt{Call: &ir.Call{
 		Func: ir.RefTo(&ir.Func{Name: ir.NodeOpPlaceSlot, Intrinsic: ir.NodeOpPlaceSlot}),
 		Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
+			{Value: &ir.Ident{Name: "parent", IsElementRef: true, Sym: ir.SymRef(&ir.Param{Name: "parent"})}},
 			{Value: &ir.Ident{Name: "__placed", Type: entries}},
 			{Value: &ir.Ident{Name: "__slot0", Type: entries, Synthesized: true, Sym: ir.SymRef(slotVar)}},
 		},
@@ -280,7 +280,7 @@ func TestFyneStmtDispatch_ReactiveForRecurses(t *testing.T) {
 			&ir.CallStmt{Call: &ir.Call{
 				Func: ir.RefTo(appendChild),
 				Args: []ir.CallArg{
-					{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
+					{Value: &ir.Ident{Name: "parent", IsElementRef: true, Sym: ir.SymRef(&ir.Param{Name: "parent"})}},
 					{Value: &ir.Ident{Name: "__n5", IsElementRef: true, Synthesized: true}},
 				},
 			}},

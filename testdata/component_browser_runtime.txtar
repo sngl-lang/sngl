@@ -1694,7 +1694,7 @@ sha256:9a0c34623d61730abd9a48c8cf81d248
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/rebased/1 --
-sha256:c5046ff794acf9035a4652a9b3c604a2
+sha256:6e4d97908b103d22ed5efe5b086651bb
 {
   "results": [
     {
