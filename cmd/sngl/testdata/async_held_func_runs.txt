@@ -587,7 +587,193 @@ sha256:2459e29c04adcfa0f68b085b3795407a
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:3bfaa00bd477c0f64dcea27eb3af6166
+sha256:13f5046933863a7e68c4511d3b62d0c7
+{
+  "results": [
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:6653515c51614dd95dd3f4597f7951f5
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:fd70920dc2594509725c3289e716e1b6
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
+    {
+      "Desc": "CopiedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Index",
+      "Passed": true
+    },
+    {
+      "Desc": "List",
+      "Passed": true
+    },
+    {
+      "Desc": "Map",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Passed",
+      "Passed": true
+    },
+    {
+      "Desc": "Payload",
+      "Passed": true
+    },
+    {
+      "Desc": "PayloadByName",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Struct",
+      "Passed": true
+    },
+    {
+      "Desc": "ThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "Wrapped",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:a7c170c78bba2c55f5a6a9db231967cb
 {
   "results": [
     {

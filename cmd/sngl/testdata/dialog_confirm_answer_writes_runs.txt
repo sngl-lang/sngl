@@ -247,7 +247,109 @@ sha256:496a8b45679268ce103fd2b9aee1160a
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:4aeb32fa67f35d022081d93bf7cd19fc
+sha256:35ed62b4cdbc70ec584ca893447f412b
+{
+  "results": [
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:4d1a606071addee907758391a2ed7993
+{
+  "results": [
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:7de58fa43ebd49d29db129041c44b879
+{
+  "results": [
+    {
+      "Desc": "AnUntrackedVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AskedOnlyWhereItMatters",
+      "Passed": true
+    },
+    {
+      "Desc": "InACondition",
+      "Passed": true
+    },
+    {
+      "Desc": "InAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "InsideAnExpression",
+      "Passed": true
+    },
+    {
+      "Desc": "ItsAnswerIgnored",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadingItsOwnWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:0a77dde4aa6ff25bf74cc7ee4ba88a9c
 {
   "results": [
     {

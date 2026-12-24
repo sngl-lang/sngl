@@ -50,7 +50,17 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:46c7495196bdeda80423e0b57eb29298
+sha256:ff9e70d46f682d8ff29bd27d3dd8013c
+{
+  "results": [
+    {
+      "Desc": "Duration",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/panel/1 --
+sha256:6f91e9a1d3e7ff372b4be50d2e8e65c9
 {
   "results": [
     {

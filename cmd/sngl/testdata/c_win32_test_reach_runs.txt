@@ -455,7 +455,85 @@ c.main #cwin32 {
     }
 }
 -- testrun/win32/c/branch.sngl/branch/1 --
-sha256:caf428e1b9960494f46ecbd2f4b8e822
+sha256:c082445639d53e166b62a164f5158379
+{
+  "results": [
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "GoneWithItsBranch",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/context.sngl/main/1 --
+sha256:fca628ef4859e3d8280500edccc2b6b0
+{
+  "results": [
+    {
+      "Desc": "Context",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/copies.sngl/main/1 --
+sha256:f8dad32da8110bc0934c66a33679a952
+{
+  "results": [
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    },
+    {
+      "Desc": "Drop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/deepfire.sngl/main/1 --
+sha256:e06ec577af2bb84030a3a1e0d892146e
+{
+  "results": [
+    {
+      "Desc": "Fire",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/forward.sngl/main/1 --
+sha256:23d14a609e3b0ee905d6d50ba405c745
+{
+  "results": [
+    {
+      "Desc": "Forward",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/panel.sngl/panel/1 --
+sha256:9b5fa53fa1f491968dd64dd83674514a
+{
+  "results": [
+    {
+      "Desc": "Panel",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/reserved.sngl/main/1 --
+sha256:8bb64ab3059434fa63d5654a4808b2c9
+{
+  "results": [
+    {
+      "Desc": "Reserved",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/slot.sngl/main/1 --
+sha256:1e439b6ae1f4a417ccf45a22a3cba514
 {
   "results": [
     {

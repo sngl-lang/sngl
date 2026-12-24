@@ -342,7 +342,157 @@ sha256:a6b6457d6b2ec946d6a49a975717fa05
   ]
 }
 -- testrun/gtk4/c/cell.sngl/pair/1 --
-sha256:181b28df8135d3637e6be09a5bb5fd9c
+sha256:c84bd709155dbfe5302eb0658e7e8012
+{
+  "results": [
+    {
+      "Desc": "EachCopyReadsItsOwnCell",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/inputs.sngl/field/1 --
+sha256:a9d080bb0116f729bd560fa0cc81e604
+{
+  "results": [
+    {
+      "Desc": "OneInputIsTheTests",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/inputs.sngl/pair/1 --
+sha256:fac2e814532c6f1d5c5abd9e7575c349
+{
+  "results": [
+    {
+      "Desc": "EachInputIsItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/state.sngl/pair/1 --
+sha256:ad116ad07b1b0a12ef1f8637b1324be1
+{
+  "results": [
+    {
+      "Desc": "Own",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/cell.sngl/pair/1 --
+sha256:66cdd821d13df67dded7698d0509da00
+{
+  "results": [
+    {
+      "Desc": "EachCopyReadsItsOwnCell",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/inputs.sngl/field/1 --
+sha256:a6bb9b5e8b3c733695fce8d37db7db37
+{
+  "results": [
+    {
+      "Desc": "OneInputIsTheTests",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/inputs.sngl/pair/1 --
+sha256:d5853468be50e4fcb7118a6e79a92cf5
+{
+  "results": [
+    {
+      "Desc": "EachInputIsItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/state.sngl/pair/1 --
+sha256:ce87fdb9ce0f264f35c1964124cceb6e
+{
+  "results": [
+    {
+      "Desc": "Own",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/cell.sngl/pair/1 --
+sha256:3bce5d6f36bfb83f3f6fe4501f20ad99
+{
+  "results": [
+    {
+      "Desc": "EachCopyReadsItsOwnCell",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/inputs.sngl/field/1 --
+sha256:aa4acad4d6f29fc51541e80c4b34edd5
+{
+  "results": [
+    {
+      "Desc": "OneInputIsTheTests",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/inputs.sngl/pair/1 --
+sha256:889482402389ff1966b18aad354a281c
+{
+  "results": [
+    {
+      "Desc": "EachInputIsItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/state.sngl/pair/1 --
+sha256:bec4dc0e7db8dadbf18605c964d5fe61
+{
+  "results": [
+    {
+      "Desc": "Own",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/cell.sngl/pair/1 --
+sha256:4758c336ffaaf02a4c06f779ef4121ed
+{
+  "results": [
+    {
+      "Desc": "EachCopyReadsItsOwnCell",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/inputs.sngl/field/1 --
+sha256:2d43afeae54e084a2a6b56e7784c7f28
+{
+  "results": [
+    {
+      "Desc": "OneInputIsTheTests",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/inputs.sngl/pair/1 --
+sha256:012fe88a9bfda614dda4d5b64065eedc
+{
+  "results": [
+    {
+      "Desc": "EachInputIsItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/state.sngl/pair/1 --
+sha256:68f2b5d22cdb3d11b504cf153c1d89ba
 {
   "results": [
     {

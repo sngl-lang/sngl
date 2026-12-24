@@ -158,7 +158,49 @@ sha256:b77a5c14ab464a82e0f2d9d33728e75d
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:0b8e8b2309d27784641a02674e38943e
+sha256:68246e195954a01d69eb99bd18f2205d
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:1de376e4dffb94caa80c18f1c3ddab81
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:b2874a7c12e9ac102840b3928af0276a
+{
+  "results": [
+    {
+      "Desc": "Defaults",
+      "Passed": true
+    },
+    {
+      "Desc": "EachAnswersItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:bde70b6aaa3d1d37d4e94c3e6dac6dd1
 {
   "results": [
     {

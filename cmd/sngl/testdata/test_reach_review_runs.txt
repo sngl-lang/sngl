@@ -1629,7 +1629,371 @@ sha256:5c268624d4c3d04eb564b9b2ce3c8c42
   ]
 }
 -- testrun/gtk4/c/sitecall.sngl/main/1 --
-sha256:35818e4bfb90859a213bcca3d4ec5236
+sha256:459e94f870431a3e8df90cafd4e24470
+{
+  "results": [
+    {
+      "Desc": "ProgramCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/context.sngl/main/1 --
+sha256:98fd458a899f9cdbf523fadd4105d20f
+{
+  "results": [
+    {
+      "Desc": "Context",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/copies.sngl/main/1 --
+sha256:7102c91a0baeb39dea8bb547993a708e
+{
+  "results": [
+    {
+      "Desc": "Drop",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/deepfire.sngl/main/1 --
+sha256:e42df010d9be4fc1971a2eb4bb73d980
+{
+  "results": [
+    {
+      "Desc": "Fire",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/emptyfocus.sngl/main/1 --
+sha256:437be6608182b84e932069db8d4c8881
+{
+  "results": [
+    {
+      "Desc": "EmptyLoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/folded.sngl/main/1 --
+sha256:e077aff95b6ccf71cffc0d3ed3d04621
+{
+  "results": [
+    {
+      "Desc": "Folded",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/foldedread.sngl/main/1 --
+sha256:1907ffb46406204caeb2625160ff7e51
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/forward.sngl/main/1 --
+sha256:91f712fb9d67745de96612a0853789ec
+{
+  "results": [
+    {
+      "Desc": "Forward",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/gone.sngl/main/1 --
+sha256:bb7b65695ec5818a6cc8b1f1cea357df
+{
+  "results": [
+    {
+      "Desc": "Gone",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/heldread.sngl/main/1 --
+sha256:0a75f3d35d77a4d344b806a0a7f455b7
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/nested.sngl/main/1 --
+sha256:67eef4159daa7a7fe1a4bd84ed5eb3bb
+{
+  "results": [
+    {
+      "Desc": "Nested",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/page.sngl/main/1 --
+sha256:40f31f6621ca5690e25153314f25c1aa
+{
+  "results": [
+    {
+      "Desc": "Page",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/present.sngl/main/1 --
+sha256:a9b99c210bd9c8150bf0bc91683c0c78
+{
+  "results": [
+    {
+      "Desc": "None",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoRoots",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/reserved.sngl/main/1 --
+sha256:bf0c6ca659f802e6906f06af4a20a1b5
+{
+  "results": [
+    {
+      "Desc": "Reserved",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/seq.sngl/main/1 --
+sha256:18ec9236bd477c7e9c0d966c5e97426e
+{
+  "results": [
+    {
+      "Desc": "Seq",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/shrink.sngl/main/1 --
+sha256:60c9fd4743ddcb1fc755babc24761f0a
+{
+  "results": [
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested2",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/sitecall.sngl/main/1 --
+sha256:c7b72bba6cbfaaa18ea44e05300e6b93
+{
+  "results": [
+    {
+      "Desc": "ProgramCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/unnamedcond.sngl/main/1 --
+sha256:82a380ffab8a8d3a080e86c3110b4965
+{
+  "results": [
+    {
+      "Desc": "Nested",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/context.sngl/main/1 --
+sha256:bc598e4d4eca1e3563a5bff01db1699f
+{
+  "results": [
+    {
+      "Desc": "Context",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/copies.sngl/main/1 --
+sha256:661d0216fc997c6fe5ff79dd1b7a7dba
+{
+  "results": [
+    {
+      "Desc": "Drop",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/deepfire.sngl/main/1 --
+sha256:dd3f4b328bf79c06ac1e437bb01f8183
+{
+  "results": [
+    {
+      "Desc": "Fire",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/emptyfocus.sngl/main/1 --
+sha256:d14e29b521f1d874aa9c3293159af71e
+{
+  "results": [
+    {
+      "Desc": "EmptyLoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/folded.sngl/main/1 --
+sha256:c9379d1d7d28e0dd4cdd0c8954224e76
+{
+  "results": [
+    {
+      "Desc": "Folded",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/foldedread.sngl/main/1 --
+sha256:7eaa1d53bddc270e7f0eb218eb18468a
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/forward.sngl/main/1 --
+sha256:889dcb9d561e741517a9c0b9e7f67387
+{
+  "results": [
+    {
+      "Desc": "Forward",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/gone.sngl/main/1 --
+sha256:264ba3e512cb9e1f567ad22a2bbd0f2f
+{
+  "results": [
+    {
+      "Desc": "Gone",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/heldread.sngl/main/1 --
+sha256:360b3e10558e2bf26acdfb9cc76bb892
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/nested.sngl/main/1 --
+sha256:e5d6be235e466865457e7a8f894c82ea
+{
+  "results": [
+    {
+      "Desc": "Nested",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/present.sngl/main/1 --
+sha256:cc00300f642c3bcf896bdb89fc8ae7a2
+{
+  "results": [
+    {
+      "Desc": "None",
+      "Passed": true
+    },
+    {
+      "Desc": "TwoRoots",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/reserved.sngl/main/1 --
+sha256:8234e4aa571fcc91f42278d9ff05768d
+{
+  "results": [
+    {
+      "Desc": "Reserved",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/seq.sngl/main/1 --
+sha256:cfe0fe29f1f7ccb0dab9b9598068841a
+{
+  "results": [
+    {
+      "Desc": "Seq",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/shrink.sngl/main/1 --
+sha256:a0f90a1b23a3e1087320848bdab3d109
+{
+  "results": [
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested2",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/sitecall.sngl/main/1 --
+sha256:7ab4c592b04b96ad0aaea82eb6c21a8b
+{
+  "results": [
+    {
+      "Desc": "ProgramCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/unnamedcond.sngl/main/1 --
+sha256:35151f7be7625ad6c2902f115a8065b4
+{
+  "results": [
+    {
+      "Desc": "Nested",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/sitecall.sngl/main/1 --
+sha256:275739a352b9c2be161773bf76da4988
 {
   "results": [
     {

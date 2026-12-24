@@ -314,7 +314,41 @@ const char *interop_item_text(HWND list, int i) {
 }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:9f32f14b77c88c072c1b4f142e448ba2
+sha256:03ed3fe2f39af4c274fa31606cf79f95
+{
+  "results": [
+    {
+      "Desc": "ATimerTicks",
+      "Passed": true
+    },
+    {
+      "Desc": "AWindowProcedureAnswers",
+      "Passed": true
+    },
+    {
+      "Desc": "AStringIsAnLparam",
+      "Passed": true
+    },
+    {
+      "Desc": "AStructIsReadAndWrittenThroughAnLparam",
+      "Passed": true
+    },
+    {
+      "Desc": "AWindowIsAnLparam",
+      "Passed": true
+    },
+    {
+      "Desc": "ANotifyIsReadThroughItsLparam",
+      "Passed": true
+    },
+    {
+      "Desc": "AnItemsTextCrossesInItsStruct",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/_/2 --
+sha256:f4b8c957914788868cf342edc50dca0b
 {
   "results": [
     {

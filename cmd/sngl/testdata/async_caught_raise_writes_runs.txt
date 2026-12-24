@@ -264,7 +264,97 @@ sha256:778e291d0133adc92d03bc431bb21dcc
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:9faf76b991db36dc393bfc31d9f5c108
+sha256:e4958e64ea928caa05e8a6e8695c17d4
+{
+  "results": [
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:a8729fdae61ef86f629be087bc817f5e
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:13630834dbb05ac88377846dac07cd33
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:2f5944a328f736faa8ac2019dae76463
 {
   "results": [
     {

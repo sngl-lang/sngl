@@ -54,7 +54,12 @@ c.main {
     }
 }
 -- testrun/build/win32/c/app.sngl/1 --
-sha256:f18dc63697c63191540f2f3293fbacf6
+sha256:08bfc3628e76bfe017a69ca7a5c465e3
+{
+  "stdout": "app.exe"
+}
+-- testrun/build/win32/c/app386.sngl/1 --
+sha256:5fdf608cef2085581881d5411ab68312
 {
   "stdout": "app.exe"
 }

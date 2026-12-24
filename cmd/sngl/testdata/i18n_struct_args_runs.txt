@@ -114,7 +114,51 @@ sha256:392411ee6f613bad2afc4a1f6f97e679
   ]
 }
 -- testrun/gtk4/c/app.sngl/Greeter/1 --
-sha256:37124c4a42456a07a8c61a651c75faaf
+sha256:a2c767c98212c37e2c83de59f50ff798
+{
+  "results": [
+    {
+      "Desc": "Literal",
+      "Passed": true
+    },
+    {
+      "Desc": "NamedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "ComputedOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/Greeter/1 --
+sha256:16d601bd108c461ce42aa33ba732727f
+{
+  "results": [
+    {
+      "Desc": "ComputedOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "Literal",
+      "Passed": true
+    },
+    {
+      "Desc": "NamedStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/Greeter/1 --
+sha256:3109ec9ac0e3d70d41aeb3c9e6599801
 {
   "results": [
     {

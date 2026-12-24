@@ -4626,4 +4626,8 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:286f7197d3662e9188d4fa64f579deeb
 -- run/go/fyne --
-pass sha256:f08cf6d2872bf3e92535efc943c858a7
+pass sha256:bbb254dfc9214363d624dd06e89c4b9d
+-- run/go/gtk4 --
+pass sha256:35599ddf2bf420d33b1f8b28f3cc5c59
+-- run/none/html --
+pass sha256:5a7afbb9971b36713a1ba351afcdfce5

@@ -262,7 +262,35 @@ sha256:60e110c5a74fc5713f0eca1bc06a9487
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:ecc343a04b303affb539b01e37dff8f4
+sha256:a83f944c51634ba19165ab69e245215a
+{
+  "results": [
+    {
+      "Desc": "Const",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:3e91e88058ae239d5143ca544cf4cd8a
+{
+  "results": [
+    {
+      "Desc": "Text",
+      "Passed": true
+    },
+    {
+      "Desc": "Translated",
+      "Passed": true
+    },
+    {
+      "Desc": "Small",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/bad.sngl/page/1 --
+sha256:c9ecae8269ce8173c81622b13dd47813
 {
   "results": [
     {

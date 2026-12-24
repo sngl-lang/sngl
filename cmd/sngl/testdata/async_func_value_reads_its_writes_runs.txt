@@ -428,7 +428,133 @@ sha256:01d0ba6787bb76cff9114a7ec2939169
 sha256:1b56ee5a5109741853470ac4b3313e28
 {}
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:3f014240469fa0f3431eb42af4f13ea9
+sha256:a2c49cdbf3009d88dcbf1da551b1376c
+{
+  "results": [
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:67b529ff269ab2938dba45fe3dc35bb5
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:65cbda363bc52aaab6ae8c7ae6576ea2
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:8132b216f9b4c524165d111548566890
 {
   "results": [
     {

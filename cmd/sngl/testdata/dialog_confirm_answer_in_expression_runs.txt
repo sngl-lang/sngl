@@ -264,7 +264,97 @@ sha256:74087e4599a744c6c9d81394172adf5b
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:bf9376be57e26cd7bae1b98560a3a097
+sha256:e5f0a1eeb49b8dfc29fa1782d9aa1f61
+{
+  "results": [
+    {
+      "Desc": "InATernary",
+      "Passed": true
+    },
+    {
+      "Desc": "InABranch",
+      "Passed": true
+    },
+    {
+      "Desc": "InAnArm",
+      "Passed": true
+    },
+    {
+      "Desc": "InAnIndex",
+      "Passed": true
+    },
+    {
+      "Desc": "Adding",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:d9ff0c81d398014194d63e3f2a0e3807
+{
+  "results": [
+    {
+      "Desc": "Adding",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringNothing",
+      "Passed": true
+    },
+    {
+      "Desc": "InABranch",
+      "Passed": true
+    },
+    {
+      "Desc": "InATernary",
+      "Passed": true
+    },
+    {
+      "Desc": "InAnArm",
+      "Passed": true
+    },
+    {
+      "Desc": "InAnIndex",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:56d7a54a1b282a216aeafb91787bfc88
+{
+  "results": [
+    {
+      "Desc": "Adding",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringNothing",
+      "Passed": true
+    },
+    {
+      "Desc": "InABranch",
+      "Passed": true
+    },
+    {
+      "Desc": "InATernary",
+      "Passed": true
+    },
+    {
+      "Desc": "InAnArm",
+      "Passed": true
+    },
+    {
+      "Desc": "InAnIndex",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:630a5795a7b16ab6d462d3bfde037cbe
 {
   "results": [
     {

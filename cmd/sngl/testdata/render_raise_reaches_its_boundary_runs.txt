@@ -371,7 +371,179 @@ sha256:98906b1f8cd51c3557ef5a656219f656
   ]
 }
 -- testrun/gtk4/c/app.sngl/fallback/1 --
-sha256:24faf00efb1200d7a824ff1f449c84f4
+sha256:d4fa465c3f046f9bf74d76325ce79854
+{
+  "results": [
+    {
+      "Desc": "TheFallbackStands",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/first/1 --
+sha256:d7bb0118a01c394f994aa7444a5ad0b9
+{
+  "results": [
+    {
+      "Desc": "TheFirstDrawIsHeard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/split/1 --
+sha256:491aa3961c8248f6be5bec6a10beb87b
+{
+  "results": [
+    {
+      "Desc": "TheRenderNotTheClickHearsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "TheRenderGoesOn",
+      "Passed": true
+    },
+    {
+      "Desc": "APropsValueIsItsZero",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/fallback/1 --
+sha256:33afb38a8abede83a6e63cdb27d1409d
+{
+  "results": [
+    {
+      "Desc": "TheFallbackStands",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/first/1 --
+sha256:0ef25f0c1a91bc3eda0a7b066a0000ae
+{
+  "results": [
+    {
+      "Desc": "TheFirstDrawIsHeard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/split/1 --
+sha256:df364565219382ee74f7e4db0d66d5dc
+{
+  "results": [
+    {
+      "Desc": "APropsValueIsItsZero",
+      "Passed": true
+    },
+    {
+      "Desc": "TheRenderGoesOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TheRenderNotTheClickHearsIt",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/card.sngl/cards/1 --
+sha256:481264250c7543ab15867b470ecb9ccc
+{
+  "results": [
+    {
+      "Desc": "AHandlerUpdatesANodeUnderItsBoundary",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/fallback/1 --
+sha256:9a2ead3a9d3ff82e667a484780aa2809
+{
+  "results": [
+    {
+      "Desc": "TheFallbackStands",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/first/1 --
+sha256:d28ca3569532821508dfbdbb396fba7b
+{
+  "results": [
+    {
+      "Desc": "TheFirstDrawIsHeard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/split/1 --
+sha256:222d9729bd9079ff5d98763ebba2f5f2
+{
+  "results": [
+    {
+      "Desc": "APropsValueIsItsZero",
+      "Passed": true
+    },
+    {
+      "Desc": "TheRenderGoesOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TheRenderNotTheClickHearsIt",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/card.sngl/cards/1 --
+sha256:d6b8b01e073c2953d48cfaa663f80f90
+{
+  "results": [
+    {
+      "Desc": "AHandlerUpdatesANodeUnderItsBoundary",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/fallback/1 --
+sha256:80fd0e662c227ddee76bdc6a19c681a3
+{
+  "results": [
+    {
+      "Desc": "TheFallbackStands",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/first/1 --
+sha256:7e6b20f9b48c8abb155b46314afbfa9d
+{
+  "results": [
+    {
+      "Desc": "TheFirstDrawIsHeard",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/split/1 --
+sha256:bf2e55b70dab22019428ec0c5090cc3a
+{
+  "results": [
+    {
+      "Desc": "TheRenderNotTheClickHearsIt",
+      "Passed": true
+    },
+    {
+      "Desc": "TheRenderGoesOn",
+      "Passed": true
+    },
+    {
+      "Desc": "APropsValueIsItsZero",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/card.sngl/cards/1 --
+sha256:775a208d8244f711bfff672c27054560
 {
   "results": [
     {

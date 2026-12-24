@@ -692,7 +692,185 @@ sha256:18ecc91a45a0f1396d107b027bec5b2c
   ]
 }
 -- testrun/gtk4/c/app.sngl/both/1 --
-sha256:f25f61743c1a4429f8c424f3c6d5d23f
+sha256:b016726787a7cc59d2b275393a3b6db9
+{
+  "results": [
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/changes.sngl/page/1 --
+sha256:6a1d99ad362bd5684ba898723f8c1b69
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/made.sngl/_/1 --
+sha256:941770367daa4855f4fe0f23740da0b0
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/made.sngl/page/1 --
+sha256:f8f6667d68c2c43525f55adc67f613e4
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/both/1 --
+sha256:24cd06a8063d0ea2328272aa6b651f25
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/changes.sngl/page/1 --
+sha256:7d6077ce1603e3b719ba2dd0c27d6330
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/both/1 --
+sha256:84aaf8d5414f89b7289d70e4ace7738f
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/changes.sngl/page/1 --
+sha256:85a39674e62cd52ceda46ac7651cfbb3
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/made.sngl/_/1 --
+sha256:e110e6383bab5d1d8acec562b032b90d
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/made.sngl/page/1 --
+sha256:45eab40da858666853a85b898cbfbeff
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/both/1 --
+sha256:1a502a5cba63b4a05e25d04f4124b2dd
+{
+  "results": [
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/changes.sngl/page/1 --
+sha256:646137f94e2327b154af8014664f4e14
 {
   "results": [
     {

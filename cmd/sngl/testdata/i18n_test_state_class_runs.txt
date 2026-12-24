@@ -153,7 +153,77 @@ sha256:a754cbe78d24c9ba8dbe78e536a94083
   ]
 }
 -- testrun/gtk4/c/app.sngl/greeting/1 --
-sha256:b44293061101b901e0de3b9414f63df9
+sha256:976c68d40a0d0e7fcb13517368810919
+{
+  "results": [
+    {
+      "Desc": "Greets",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/plain/1 --
+sha256:8d55d5923fd39e0148acc7ca5c2fe1a4
+{
+  "results": [
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/greeting/1 --
+sha256:6eb9b607cc11a3ae0a2969585d6f421f
+{
+  "results": [
+    {
+      "Desc": "Greets",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/plain/1 --
+sha256:154e8096160bd1dd8a7367d932140908
+{
+  "results": [
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/greeting/1 --
+sha256:e35f999152b02a8a06b747ee9a92aff1
+{
+  "results": [
+    {
+      "Desc": "Greets",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/plain/1 --
+sha256:9a1e5ea058fbb104a322434e30ccf692
+{
+  "results": [
+    {
+      "Desc": "Plain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/greeting/1 --
+sha256:c6b40ae833cf23911914863f855f0ee4
+{
+  "results": [
+    {
+      "Desc": "Greets",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/plain/1 --
+sha256:90b4cc6d79314d45d5affa44823a527a
 {
   "results": [
     {

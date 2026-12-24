@@ -259,7 +259,103 @@ sha256:c42a939a109053b49c19bc6791f8b5c5
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:e8eae47287560a8b9e6c8fb1431f3b30
+sha256:1ef97c15f3a0e7494099dcfe4b33f54a
+{
+  "results": [
+    {
+      "Desc": "Load",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/order.sngl/main/1 --
+sha256:d92357b946d247a6b635ba2542de28f1
+{
+  "results": [
+    {
+      "Desc": "MountsRunInOrder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:c421a4fc11f71629069eb02cbd2911c0
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/order.sngl/main/1 --
+sha256:046b27138607da87d5485d0d502d8ee8
+{
+  "results": [
+    {
+      "Desc": "MountsRunInOrder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:15ed6bfd1aa8566ef5bc1fab28a88d42
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/order.sngl/main/1 --
+sha256:f5053ac5ffefb8d3768768c54d3fca8a
+{
+  "results": [
+    {
+      "Desc": "MountsRunInOrder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:f2d0c5187315e0892d5288b6fa103cb0
 {
   "results": [
     {

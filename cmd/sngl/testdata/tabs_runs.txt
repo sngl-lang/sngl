@@ -286,7 +286,39 @@ sha256:f0f552583bf2d3d064f8088d9a9a983e
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:f5cb53158a112be11149a224572d26d1
+sha256:ec21b64accfa0e57926c79257db15dfa
+{
+  "results": [
+    {
+      "Desc": "TheSelectedPanelIsShown",
+      "Passed": true
+    },
+    {
+      "Desc": "SwitchingShowsAnotherPanel",
+      "Passed": true
+    },
+    {
+      "Desc": "APanelKeepsStateOfItsOwn",
+      "Passed": true
+    },
+    {
+      "Desc": "ALoopInAPanelIsIndexedByItself",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/pair/1 --
+sha256:c12190d69f027860b1f83e960ca5758b
+{
+  "results": [
+    {
+      "Desc": "TwoStripsArePressedEachThroughItsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/wrapped/1 --
+sha256:1fc2967a406698f52212f599beebec57
 {
   "results": [
     {

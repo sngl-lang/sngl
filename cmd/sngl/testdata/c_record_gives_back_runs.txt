@@ -277,7 +277,51 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/anchor.sngl/rows/1 --
-sha256:872bb42117341e0a1defe2f2851acb74
+sha256:93e6fbaf0e4b94b5efa427b7441ca933
+{
+  "results": [
+    {
+      "Desc": "ARebuiltListKeepsNoMoreLabels",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/rows/1 --
+sha256:f3ca072d462c12577cd7e3ec82470419
+{
+  "results": [
+    {
+      "Desc": "ARebuiltListKeepsNoMore",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/closure.sngl/rows/1 --
+sha256:621f9a1e7ff09f0aacfd64e8ac423aa0
+{
+  "results": [
+    {
+      "Desc": "ARebuiltListsHandlersKeepNoMore",
+      "Passed": true
+    },
+    {
+      "Desc": "AReplacedClosureGivesBackWhatItCaptured",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/rows/1 --
+sha256:dec0eb2bf50632beb8b25ac5aeff7d3a
+{
+  "results": [
+    {
+      "Desc": "ARebuiltListKeepsNoMore",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/closure.sngl/rows/1 --
+sha256:904512f26fee0e795260e2e9e96f5649
 {
   "results": [
     {

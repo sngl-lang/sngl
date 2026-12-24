@@ -279,7 +279,97 @@ sha256:92afb80ce55fece07867ecd87e3da50d
   ]
 }
 -- testrun/gtk4/c/app.sngl/reader/1 --
-sha256:68879e7727cc4dfeb3cf9ad7a52d1959
+sha256:9c7c5406860a771c183b5bfa3f9d7ea7
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/bound.sngl/form/1 --
+sha256:2464a01d408c6ac4c2aa97d890dfb94a
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/reader/1 --
+sha256:30f3f78218957dff725bb6f8ce3d339d
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/bound.sngl/form/1 --
+sha256:f06752329c340346328cf35c0d9f98dc
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/branches.sngl/page/1 --
+sha256:936fb30c4ec4e3681325e44e44e9b6ae
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/reader/1 --
+sha256:ea0ceb4e9501d8c226f76e5940fa2c06
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/bound.sngl/form/1 --
+sha256:fe44a5cdd0e6f6a0594c00fb428b00cc
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/branches.sngl/page/1 --
+sha256:8f74c3d957b43437388184584feca0ab
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/reader/1 --
+sha256:c601fa076c2a90caa64ba7375715b6b4
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/bound.sngl/form/1 --
+sha256:6a0878ca64fc2360ddfa3236c8d418bc
 {
   "results": [
     {

@@ -190,7 +190,31 @@ sha256:68b3224748f71b924372e6019067733d
   ]
 }
 -- testrun/gtk4/c/app.sngl/moved/1 --
-sha256:c716ccbccdaa57765eed3bfc03b2cec2
+sha256:46ec7e1a30a5fe7fca02447c51e099cd
+{
+  "results": [
+    {
+      "Desc": "RemoteFollowsItsURL",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/pictures/1 --
+sha256:9f95c16d830876835182619943f3bf42
+{
+  "results": [
+    {
+      "Desc": "RemoteLoads",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoteFails",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/late.sngl/overtaken/1 --
+sha256:08fabe72fa63953e7dd4fdaab38ba407
 {
   "results": [
     {

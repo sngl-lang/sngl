@@ -439,7 +439,117 @@ void sngl_keep_int(int_cb f, void *data) { kept = f; kept_data = data; }
 void sngl_fire(void) { if (kept) kept(5, kept_data); }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:0099f6add7c5712d6f8b57ce2125edf9
+sha256:bc41f0e2f3b756da6c49ec6a09fc6f41
+{
+  "results": [
+    {
+      "Desc": "TheWindowBuilds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/_/2 --
+sha256:d2fb9c54380de38a7aea835d686f8045
+{
+  "results": [
+    {
+      "Desc": "TheWindowBuilds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:b5a2f582fcf6e9eb961a245c7e4e8acb
+{
+  "results": [
+    {
+      "Desc": "PressesReachTheirHandlers",
+      "Passed": true
+    },
+    {
+      "Desc": "ValuesReachTheirHandlers",
+      "Passed": true
+    },
+    {
+      "Desc": "DrawsTheWindow",
+      "Passed": true
+    }
+  ],
+  "snapshots": {
+    "big.png": "iVBORw0KGgoAAAANSUhEUgAAAMgAAACMCAIAAAC283GzAAAExklEQVR4nOzcsU7rSBSHcXuULhUKQqJPGjoehSdNTYdET0eVN0A2VIjOXvn6jtfYxgmJWZH17z8S8tiDrwSfzowuOd/i/f09EZk6IV4AC1jAAtavB2vx52uyXC7jneTozXG5XA5+b/Pyo99snN1YjAAxSdov/9F/yPhVY3FgmWkvq6+bBe1SVN9spp1rW+HstsLO6GMUn3xKf81XK8ff4/Du8H7k4R1Vs6LqPwILVXOjqgKrc1pCFapOp+rvGat/Em/faQ5P7TWDadZ0SGp/I8hmAlnqNz2T3/T/8IwFLGABC1jAAhawgAUsYAELWMACFrBmBdbi4+Pj+fn59fW1LMt4U+TIpGm6Wq1ubm7Sh4eH6+vr9Xodguqlep1avYqi2O12Ly8v4e3tDVWomoSq6swewmazyfM8lGWJKlRNQlXDVgVVMzeMCQewgAUsYAELWMCaOVgVWOmfxFl3CixgHQmWiqVi/UjFSpKkLMu6aKVp2v4jRBrTTJuv/af6Cvf0FRr1aEPWXPcvOtfAAtYnsOqitZeP9gK1ql+rgNUF64jspdAZa+5nrBNBUbo6pUvFGqtYzYl+kLnxp8CaOVgVWIPQDD4an9oKbYXDW6FMFWABC1jAOiOw0jQtiiJORU5NURQhhLBarXa7HbawNQlb9WfeLy4u0izLdOno0pm+S4fGiMaIxojGiMaIxojGiMaIxojGiMaIxojGaMYaI1IQUhBSEFIQUhBSEFIQUhBSEFIQUhBSEFIQUhBSEFIQUhBSEFKQc5GC6N/q928BaxqwZNos/DD+/WF8UcOav0l07vQXAAtYe8BqSxzq647WoTO1FdoKD90Ko6Hob1lql6jBqYqlYu2vWP0Nrr39lWXZmcZVKpaKta9iDVamQdpULBVrrGI1AFXlqCf8GJ8CC1jDYPX56NwZn9oKbYXf3gqNIwYpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQgpyO+Xgtzf38drkclSfWzm7u4uTkUmyHa7dcZyxnLGcsY6nzMWsIAFLGABC1jAAhawgAUsYAELWMACFrCABSxgAQtYwAIWsIAFLGABC1jAAhawgAUsYAFrGrCqjyZvt9s4FZkmWuy12Gux12KvxV6LvRZ7LfZa7LXYa7HXYq/Ffs4t9sAC1o+AVf0/1tPTU57ngxrSEMLl5eXt7W28IXJQ0sfHx6urq/V6HcJA9apdpVmWYQtb32Ir5Hn+FVXV4xA2m02WZfGGyEEJtZU7TgcSQiDrJuv+rqx7uFAlSZL8w94dozAIBGEURrCb1vtfyYvY2gcRzWAw7uIGInzzN0vSPpaZnRfi5HTjBCxgAQtYwAIWsIAFLGAB6ylgXb4mXL5HiHxm2dh8+Vu59eV9GIbtA6WKalGTx3Gcpsmu0K6w5a6Q885557xz3jnvnHfOO+ed885557xz3jnvnHfOO+e9rfMOLGABC1jAAhawgAUsYAHrIWB122HJujeMCAtEC8SbC8Ru5wlSkGqC1Psn9ofa8YqIw2UmUpg+A5TpybdXJkypkuozTxkmU6Gp0FRoKvy7qRBYwPoJWKc91jzPWiutVW1rVee86730XrW9V3/6zclNJlKS1wCByOc1t+BR7wAAAABJRU5ErkJggg==",
+    "one.png": "iVBORw0KGgoAAAANSUhEUgAAAMgAAAB5CAIAAADzrPkZAAAEMElEQVR4nOzcsU7rSBSHcXuULhUKQqJPGjoehSdNTYdET0eVN0A2VIjOXvl6x9fXNgmEiUTk338k5HFMVoJPZ85ecr7F+/t7JpI6IV4AC1jAAtavB2vx52u2XC7jnezow3G5XE5+b/fmR7+zdXZrsQeIJOm/+Un/Q9avWosvlpn+Y+1190C/FLU3u62jcO5H4SBjjOIr/2T8zGdPat4175p3zXuC5h1YwDoNWINuybKSrOb/CsedeP9O1zz1n5lM90y/0+p/ow5sPh1Y7pc9n1+2HkuPdf49VrwAFrCABSxgAQtYwAIWsIAFLGDNEKzFx8fH8/Pz6+trXdfxpsiRyfN8tVrd3NzkDw8P19fX6/U6BNVL9fpp9aqqarfbvby8hLe3N1ShKglVTc8ewmazKcsy1HWNKlQloapjq4Gq21tWwgUsYAELWMACFrBmDlYDVv4ncTfcAgtYR4KlYqlYJ6lYWZbVdd0WrTzP+3+EyGO6bfd1/Kq5wgNzhVa7+pB11+OLwTWwgPUPWG3ROshH/wG1alyrgDUE64gcpFCPNfce64egKF2D0qVi7atYXUc/ydz+V4E1c7AasCahmXxp/9ZR6CicPgolVYAFLGAB64zAyvO8qqq4FflpqqoKIYTVarXb7bCFrSRstZ95v7i4yIuiMKVjSif9lA6NEY0RjRGNEY0RjRGNEY0RjRGNEY0RjRGN0Yw1RqQgpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQgpCCkIKQg5yIFMb81nt8CVhqwJG0Wfhh/fxif1LDubxKDO+MHgAWsA2D1JQ7t9UDrMNg6Ch2FXz0Ko6Ho/7LUL1GTWxVLxTpcscYHXP/4q+t6sI1PqVgq1qGKNVmZJmlTsVSsfRWrA6gpRyPhx/4tsIA1DdaYj8Gd/VtHoaPw20ehdcQiBSEFIQUhBSEFIQUhBSEFIQUhBSEFIQUhBSEFIQUhBSEFIQUhBSEFIQUhBSEFIQUhBfn9UpD7+/t4LZIszcdm7u7u4lYkQbbbrR5Lj6XH0mOdT48FLGABC1jAAhawgAUsYAELWMACFrCABSxgAQtYwAIWsIAFLGABC1jAAhawgAUsYAELWMBKA1bz0eTtdhu3ImlixN6IvRF7I/ZG7I3YG7E3Ym/E3oi9EXsj9kbs5zxiDyxgnQSs5t+xnp6eyrKc1JCGEC4vL29vb+MNkS8lf3x8vLq6Wq/XIUxUr9ZVWhQFtrD1LbZCWZafUdW8HMJmsymKIt4Q+VJCa+WO24mEEMi6ybq/K+ueLlRZlmX/sXfHJgDDMBBFl9D+K2kRDRFESBWIAklj/KRGuP7V3Qe7XB8uYAELWMACFrCABSxgAQtYq4A1pgljHmHtfbuxefhW7kzeI+J6MObVtJqcmVWlK9QV/tkVct4575x3zjvnnfO+t/N+DAA2qa5rgSIQ5AAAAABJRU5ErkJggg=="
+  }
+}
+-- testrun/win32/c/app.sngl/main/2 --
+sha256:fc8b39ef0a72267e25e77da6a41374b5
+{
+  "results": [
+    {
+      "Desc": "PressesReachTheirHandlers",
+      "Passed": true
+    },
+    {
+      "Desc": "ValuesReachTheirHandlers",
+      "Passed": true
+    },
+    {
+      "Desc": "DrawsTheWindow",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/async.sngl/main/1 --
+sha256:97efafb52083e6b546ec0ad4c9d5937f
+{
+  "results": [
+    {
+      "Desc": "WorkRunsOnTheLoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/callback.sngl/_/1 --
+sha256:8aa51268b7fdbe55e25bd4d5771670d1
+{
+  "results": [
+    {
+      "Desc": "AWriteFromACallbackOutlivesIt",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/empty.sngl/main/1 --
+sha256:4e0ce2a76512196b6846c8daae762ae7
+{
+  "results": [
+    {
+      "Desc": "AnEmptyHandlerIsTriggered",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/rect.sngl/main/1 --
+sha256:4ffc42550b34812e25926bd6e83436ad
+{
+  "results": [
+    {
+      "Desc": "ARectOfTheProgramsOwn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/retained.sngl/_/1 --
+sha256:cd13979dd8b55816a73137e3f8c7cac5
+{
+  "results": [
+    {
+      "Desc": "AKeptClosureWritesTheLocalItOutlived",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/store.sngl/_/1 --
+sha256:fc3fe8c15916187d9c293778edec4fde
 {
   "results": [
     {

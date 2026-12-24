@@ -109,7 +109,37 @@ sha256:2f50cfd8158ca270fa4791e05e2fde03
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:bf154cb0de06c1251da7cd358224969a
+sha256:1ee60fe68aa2ac3d8c521cd9d1c5145d
+{
+  "results": [
+    {
+      "Desc": "AColorPrintsAsItsHex",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:9e5b716a1f0a4f97f5eb2c3aa1d7dede
+{
+  "results": [
+    {
+      "Desc": "AColorPrintsAsItsHex",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:a72085b620548c330fb9f03bf72a9c9e
+{
+  "results": [
+    {
+      "Desc": "AColorPrintsAsItsHex",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:398caebd1a472b8534762cd0ff31493c
 {
   "results": [
     {

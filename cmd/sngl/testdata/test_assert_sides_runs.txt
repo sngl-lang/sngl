@@ -410,7 +410,37 @@ sha256:a773d3ea62c8d8d0873cfd8aaa5fbd91
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:78c63c0b0ab96dc30ae6b00b9a926ec6
+sha256:d784ecb0ce7cd552acafe75634a65753
+{
+  "results": [
+    {
+      "Desc": "CallsOnce",
+      "Error": "assert failed: wanted 5, got 1 (next())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 5, got 1 (next())"
+        },
+        {
+          "Message": "assert failed: wanted 2 (next()) \u003e 3 (next())"
+        },
+        {
+          "Message": "assert failed: wanted \"k\", got \"k4\" (label())"
+        },
+        {
+          "Message": "assert failed: wanted 6, got 4 (calls)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 5, got 1 (next())",
+        "assert failed: wanted 2 (next()) \u003e 3 (next())",
+        "assert failed: wanted \"k\", got \"k4\" (label())",
+        "assert failed: wanted 6, got 4 (calls)"
+      ]
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:f0a4fe0315ccd47405cdbdb7e3219d22
 {
   "results": [
     {

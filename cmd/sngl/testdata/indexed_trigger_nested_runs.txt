@@ -258,7 +258,21 @@ sha256:05726c1cf1933cbfffb12f0590320c3f
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:f6b2749060b03a83c5fffcc7bf48c69d
+sha256:6d3de76d8a34d82bf84c92c77e0845de
+{
+  "results": [
+    {
+      "Desc": "OneCopyOfANestedLoop",
+      "Passed": true
+    },
+    {
+      "Desc": "AfterTheLoopsRenderAgain",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/single/1 --
+sha256:5f8862173e9d38fdfa525345855c0e41
 {
   "results": [
     {

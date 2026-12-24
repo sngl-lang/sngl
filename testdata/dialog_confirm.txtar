@@ -15534,9 +15534,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:0aecc15c69d16e950753fbb742a7755d
+pass sha256:c2e2ed867ebb438fd5e061f84103e404
 -- run/c/win32 --
-pass sha256:eab9f128741aa8a90a8e73005b7faa0e
+pass sha256:72f77f45affebd630c83a12866c8f54a
 -- run/go/bubbletea --
 pass sha256:2d47a1eae1c03eeffd4f843553276af4
 -- run/go/fyne --

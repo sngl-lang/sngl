@@ -275,7 +275,125 @@ sha256:baeeb747d7d8ad1ee9aaed915f83e21a
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:903e9dbbbd9a843f1da74d8350cbc068
+sha256:09836d9ddb8b4ac37095d761f23b8e27
+{
+  "results": [
+    {
+      "Desc": "Decode",
+      "Passed": true
+    },
+    {
+      "Desc": "Encode",
+      "Passed": true
+    },
+    {
+      "Desc": "RoundTrip",
+      "Passed": true
+    },
+    {
+      "Desc": "Failures",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/panel/1 --
+sha256:607d44043c8b6b7ac79216d9545efe98
+{
+  "results": [
+    {
+      "Desc": "InAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/_/1 --
+sha256:385eb87a673e4f56e70d7181fa5a2a73
+{
+  "results": [
+    {
+      "Desc": "Decode",
+      "Passed": true
+    },
+    {
+      "Desc": "Encode",
+      "Passed": true
+    },
+    {
+      "Desc": "Failures",
+      "Passed": true
+    },
+    {
+      "Desc": "RoundTrip",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/panel/1 --
+sha256:0c337865d23913366b3456122c6f203c
+{
+  "results": [
+    {
+      "Desc": "InAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/_/1 --
+sha256:5bbae125c79f89dc8d123f82b3ff7c30
+{
+  "results": [
+    {
+      "Desc": "Decode",
+      "Passed": true
+    },
+    {
+      "Desc": "Encode",
+      "Passed": true
+    },
+    {
+      "Desc": "Failures",
+      "Passed": true
+    },
+    {
+      "Desc": "RoundTrip",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/panel/1 --
+sha256:201e714b37e97914a2e613bacc66a5a1
+{
+  "results": [
+    {
+      "Desc": "InAHandler",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/_/1 --
+sha256:d5e6e857cd65f0e72187955035aa67b0
+{
+  "results": [
+    {
+      "Desc": "Decode",
+      "Passed": true
+    },
+    {
+      "Desc": "Encode",
+      "Passed": true
+    },
+    {
+      "Desc": "RoundTrip",
+      "Passed": true
+    },
+    {
+      "Desc": "Failures",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/panel/1 --
+sha256:61d442bbcdec7f166d6eed3f5b73f9fb
 {
   "results": [
     {

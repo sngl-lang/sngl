@@ -417,7 +417,145 @@ sha256:0bf374669bf61c4788445b1cd096b200
   ]
 }
 -- testrun/gtk4/c/bare.sngl/main/1 --
-sha256:662c19ba3f8185c7c3b482484b3f6f9b
+sha256:5d853faa54c7c1fc2597eeb41eb772c3
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:e0d0ced1eebe88d164551b79b2af9072
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/bare.sngl/main/1 --
+sha256:db725d6ac4a4f7090434d85b17b99d8e
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/held.sngl/main/1 --
+sha256:174e45cc004539e1155028636664ca35
+{
+  "results": [
+    {
+      "Desc": "ALifetimeNotNamed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnotherOfItsName",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:a643b4a6523b2e04dc4b911d414ad41e
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/bare.sngl/main/1 --
+sha256:c31674e363618210e4ce9a00bd4beef8
+{
+  "results": [
+    {
+      "Desc": "Both",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavesOneAsking",
+      "Passed": true
+    },
+    {
+      "Desc": "Next",
+      "Passed": true
+    },
+    {
+      "Desc": "OpenedThenClosed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/held.sngl/main/1 --
+sha256:b25d6181062e7fb4972850bae88f03e2
+{
+  "results": [
+    {
+      "Desc": "ALifetimeNotNamed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnotherOfItsName",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/bare.sngl/main/1 --
+sha256:e68a492c72a190b90d9e43d1abd3fed3
 {
   "results": [
     {

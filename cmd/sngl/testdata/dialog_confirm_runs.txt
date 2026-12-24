@@ -286,7 +286,109 @@ sha256:52dbc629f2aeed4911442ef48f0416ee
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:a37b4b2dc8d6d8178997961fe0a7afd5
+sha256:782c3d3b0b61c0e99f3b4797d4a6dd9f
+{
+  "results": [
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:dea09ef4737a0d383207d872bc8ab311
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:f549a59156d1f751079bce8a25756283
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:d2d0a189cf3522625421c471bc6d94e8
 {
   "results": [
     {

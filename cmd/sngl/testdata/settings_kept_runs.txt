@@ -116,7 +116,12 @@ sha256:635a2a3f47c86f3180838c25104931eb
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/c/keptc/c.sngl/1 --
-sha256:30c399930652566a1e0aabaa731a16e3
+sha256:94cbb2091d5ad9acde8ad5d89dc6b952
+{
+  "stdout": "count 0\n"
+}
+-- testrun/run/gtk4/c/keptc/c.sngl/2 --
+sha256:94cbb2091d5ad9acde8ad5d89dc6b952
 {
   "stdout": "count 1\n"
 }

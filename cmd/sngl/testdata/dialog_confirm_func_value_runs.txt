@@ -294,10 +294,108 @@ sha256:e837d2e7da30949b6ca4a6babcdc3f29
   ]
 }
 -- testrun/gobuild/.../1 --
-sha256:1d80eed80473939ac54d870d1e95ad45
+sha256:22ec055efff9aa1b5a580c72335dbc3d
 {}
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:ba696976b7911d65b8af4513dd71329f
+sha256:c8a017e87398441ad4450cc1f2fac696
+{
+  "results": [
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:7cb642c47aa61b757a70fdae052b2a53
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/reads.sngl/page/1 --
+sha256:2164facbaecf74ea0ec7222d2417e9ce
+{
+  "results": [
+    {
+      "Desc": "Literal",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:840985c4785fc2037b5c523f59e09739
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/reads.sngl/page/1 --
+sha256:c89d708cd0f01e049d10ce27649026c7
+{
+  "results": [
+    {
+      "Desc": "Literal",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:6a29fc8328e5cd762b8c7654d86af488
 {
   "results": [
     {

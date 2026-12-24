@@ -198,7 +198,17 @@ sha256:8916a2eda0c9bf0aeac438a88bbb765f
   ]
 }
 -- testrun/gtk4/c/f2.sngl/page/1 --
-sha256:8709a62a98776bedc6fa12fb76cc9aec
+sha256:9751e5eb1ea66271a843b769a179b0c5
+{
+  "results": [
+    {
+      "Desc": "Place",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/f5.sngl/page/1 --
+sha256:0210bd6575af76f21b5f471b4102d055
 {
   "results": [
     {
